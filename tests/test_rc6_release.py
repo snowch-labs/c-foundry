@@ -56,6 +56,12 @@ class Release(unittest.TestCase):
         self.assertLess(skip, lines.index('npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts '
                                           '--no-audit --no-fund'))
 
+    def test_hosted_browser_check_knows_the_original_rc4_page(self):
+        import re
+        script = Path('tests/browser.cjs').read_text()
+        self.assertEqual(re.findall(r"^const ORIGINAL_RC4 = '([0-9a-f]{64})';$", script, re.M),
+                         [release.RC4['index.html']])
+
     def test_status_asks_pages_for_the_live_file(self):
         with patch('subprocess.run') as run:
             run.return_value.stdout = '404'
