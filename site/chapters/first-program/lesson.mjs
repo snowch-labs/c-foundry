@@ -1,4 +1,5 @@
 import { connect } from '../../linux/guest.mjs';
+import { releaseLoader } from './release-loader.mjs';
 
 const el = id => document.getElementById(id);
 const code = el('code');
@@ -7,9 +8,10 @@ const saving = 'Draft saved in this browser. Reset example clears it.';
 const unavailable = 'Browser storage unavailable. Copy your code before leaving.';
 let session;
 
-// A release adds linux/release.mjs, which names it and pins its source
-// supplement. Without that module the lesson uses GCC only, as on RC.4.
-const release = import('../../linux/release.mjs').then(show, () => null);
+// A release adds linux/release.mjs. Without it (a 404) the lesson uses GCC
+// only, as on RC.4. Any other failure is shown by the next Build, which retries.
+const release = releaseLoader(new URL('../../linux/release.mjs', import.meta.url));
+release().then(info => info && show(info), () => {});
 
 function show(info) {
   const shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
@@ -56,7 +58,9 @@ function fail(owner, error) {
 }
 
 async function start(owner) {
-  const info = await release;
+  el('status').textContent = 'Checking for release details…';
+  const info = await release();
+  if (info) show(info);
   owner.controller.signal.throwIfAborted();
   return info ? startRelease(owner, info) : startGcc(owner);
 }
@@ -101,7 +105,7 @@ async function startRelease(owner, info) {
   const prepared = el('prepared').checked;
   if (prepared) {
     el('status').textContent = 'Checking the ' + info.label + ' source supplement…';
-    const extra = await fetch('./review/rc6-source.tar', {cache:'no-store', redirect:'error',signal});
+    const extra = await fetch('./review/source-supplement.tar', {cache:'no-store', redirect:'error',signal});
     if (extra.status !== 200 || extra.headers.get('content-length') !== String(info.supplement.bytes))
       throw Error(info.label + ' source unavailable.');
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',await extra.arrayBuffer()));

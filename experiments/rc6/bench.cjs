@@ -389,7 +389,6 @@ async function main() {
           prefix,
           lesson,
           head,
-          html,
           image: state.get('staged'),
         });
         return;

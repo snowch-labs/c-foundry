@@ -5,15 +5,42 @@ const assert = require('node:assert/strict');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const course = '/c-foundry/';
 const releases = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
+const supplementPath = course + 'review/source-supplement.tar';
+// The home page shows these in its own HTML in both modes. C Foundry and shared check them.
+const WARNING = ['Use trusted code only', 'Keep secrets out of the guest'];
+const LAUNCH = 'linux/site/index.html';
 
 // The shared manifest at the runtime revision names the release being built.
+// Label rule: a tag v0.1.0-rc.N with N of 7 or more is labelled RC.N. Each label
+// then names one release, and none can be read as RC.4, the base, or RC.6, the
+// legacy release. Any other tag fails until a new rule is agreed.
 function release(text) {
   const manifest = JSON.parse(text);
-  assert.equal(manifest?.course?.repository, 'snowch-labs/c-foundry', 'Not a C Foundry release');
-  const number = /^v\d+\.\d+\.\d+-rc\.(\d+)$/.exec(manifest.tag);
-  assert.ok(number, 'Unexpected release tag');
-  assert.match(String(manifest.assets?.source), /^[a-z0-9][a-z0-9.-]*\.tar$/);
-  return { tag: manifest.tag, label: 'RC.' + number[1], source: manifest.assets.source };
+  assert.ok(manifest && typeof manifest === 'object' && !Array.isArray(manifest), 'Manifest is not an object');
+  assert.equal(manifest.course?.repository, 'snowch-labs/c-foundry', 'Not a C Foundry release');
+  assert.equal(typeof manifest.tag, 'string', 'Release tag is not a string');
+  const number = /^v0\.1\.0-rc\.([1-9]\d{0,3})$/.exec(manifest.tag);
+  assert.ok(number && Number(number[1]) >= 7, 'Unexpected release tag. The label rule covers v0.1.0-rc.7 and later');
+  const source = manifest.assets?.source;
+  assert.equal(typeof source, 'string', 'Source file name is not a string');
+  assert.match(source, /^[a-z0-9][a-z0-9.-]*\.tar$/, 'Unexpected source file name');
+  return { tag: manifest.tag, label: 'RC.' + number[1], source };
+}
+
+// Check the bytes that ship, after every change the build makes.
+function checkHooks(files, prefix, lesson, info) {
+  const html = files.get(course + 'index.html').toString();
+  for (const hook of ['id="prepared"', 'id="compiler"', 'id="release-source"', 'id="release-page"',
+    'href="review/source-supplement.tar" download', 'href="review/index.html"', 'class="release-label"',
+    'href="' + LAUNCH + '"', ...WARNING])
+    assert.ok(html.includes(hook), 'Lesson page lacks ' + hook);
+  const code = files.get(lesson).toString();
+  assert.ok(code.includes("releaseLoader(new URL('../../linux/release.mjs', import.meta.url))"),
+    'Lesson does not load linux/release.mjs');
+  assert.ok(code.includes("fetch('./review/source-supplement.tar'"), 'Lesson does not check the supplement');
+  const url = releases + 'download/' + info.tag + '/' + info.source;
+  assert.ok(files.get(prefix + 'index.html').toString().includes('href="' + url + '"'),
+    'Notices page lacks ' + url);
 }
 
 function pins(text) {
@@ -33,7 +60,7 @@ function checkCourse(files, reviewed) {
   }
 }
 
-function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) {
+function assemble({ files: base, prefix, lesson, image }, info, reviewed) {
   const { stage } = require(path.resolve(process.env.SHARED, 'platform/experiments/rc6/static.cjs'));
   const files = new Map(base);
   files.delete('/blank');
@@ -52,7 +79,7 @@ function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) 
     ['-B', path.join(__dirname, 'source.py')],
     { maxBuffer: 8 * 1024 ** 2 },
   );
-  files.set('/c-foundry/review/rc6-source.tar', archive);
+  files.set(supplementPath, archive);
   // The reviewed lesson shows its release controls and notices once this loads.
   const supplement = { bytes: archive.length, sha256: sha(archive) };
   files.set(
@@ -62,10 +89,6 @@ function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) 
         ',source=' + JSON.stringify(info.source) + ',supplement=' + JSON.stringify(supplement) + ';\n',
     ),
   );
-  for (const hook of ['id="prepared"', 'id="compiler"', 'id="release-source"', 'id="release-page"',
-    'href="review/rc6-source.tar" download', 'href="review/index.html"', 'class="release-label"'])
-    assert.ok(html.includes(hook), 'Lesson page lacks ' + hook);
-  assert.ok(files.get(lesson).includes("import('../../linux/release.mjs')"));
   const downloads = '<a href="' + releases + 'download/' + info.tag + '/' + info.source + '">Complete ' +
     info.label + ' course source (tar)</a> · ' +
     '<a href="' + releases + 'tag/' + info.tag + '">' + info.label + ' release and offline bundle</a>';
@@ -73,7 +96,7 @@ function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) 
   const originalIndex = files.get(index);
   const updated = originalIndex.toString().replace('</h1>',
     '</h1><p>This RC.4 base is part of the modified ' + info.label + ' course guest. ' +
-    'For the session helper and TinyCC, also get the <a href="../../review/rc6-source.tar">' +
+    'For the session helper and TinyCC, also get the <a href="../../review/source-supplement.tar">' +
     info.label + ' supplement</a> ' +
     'and <a href="../../review/index.html">added notices</a>.</p><p>' + downloads + '</p>');
   assert.ok(updated.includes(downloads));
@@ -108,6 +131,7 @@ function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) 
         '</ul>',
     ),
   );
+  checkHooks(files, prefix, lesson, info);
   checkCourse(files, reviewed);
   return { files, disks, descriptor };
 }

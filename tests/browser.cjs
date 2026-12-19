@@ -32,7 +32,14 @@ async function verify(browser) {
   }
   const controls = page.locator('#runtime a');
   assert.equal(await controls.count(),5);
+  assert.ok(await page.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
   await page.locator('#build').focus();
+  // The notices link sits beside the controls and comes next in tab order.
+  const notices = page.locator('.controls a[href="linux/site/index.html"]');
+  await page.keyboard.press('Tab');
+  assert.ok(await notices.isVisible());
+  assert.equal(await notices.innerText(),'Runtime source and notices');
+  assert.ok(await notices.evaluate(a=>a===document.activeElement));
   for(const link of await controls.all()){
     await page.keyboard.press('Tab');
     assert.ok(await link.isVisible());

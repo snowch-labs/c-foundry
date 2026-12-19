@@ -1,4 +1,4 @@
-"""Deterministic supplemental sources for the private RC.6 tree. No guest state."""
+"""Deterministic source supplement for a release built by build.cjs. No guest state."""
 from hashlib import sha256
 from io import BytesIO
 import os
@@ -54,7 +54,7 @@ files['SHA256SUMS'] = ''.join(f'{sha256(data).hexdigest()}  {name}\n'
                               for name, data in sorted(files.items())).encode()
 with tarfile.open(fileobj=sys.stdout.buffer, mode='w|', format=tarfile.USTAR_FORMAT) as archive:
     for name, data in sorted(files.items()):
-        item = tarfile.TarInfo('rc6/' + name)
+        item = tarfile.TarInfo('supplement/' + name)
         item.size = len(data)
         item.mode = 0o755 if name.endswith('.sh') else 0o644
         archive.addfile(item, BytesIO(data))

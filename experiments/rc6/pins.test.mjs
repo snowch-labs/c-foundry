@@ -22,14 +22,26 @@ test('the shared manifest names the release', () => {
   };
   assert.deepEqual(build.release(JSON.stringify(manifest)),
     { tag: 'v0.1.0-rc.7', label: 'RC.7', source: 'c-foundry-source.tar' });
-  for (const bad of [
-    null,
-    { ...manifest, tag: 'v0.1.0-rc.7"' },
-    { ...manifest, tag: 'latest' },
-    { ...manifest, course: { repository: 'snowch-labs/other' } },
-    { ...manifest, assets: { source: '../source.tar' } },
-  ])
-    assert.throws(() => build.release(JSON.stringify(bad)));
+  assert.equal(build.release(JSON.stringify({ ...manifest, tag: 'v0.1.0-rc.12' })).label, 'RC.12');
+  const cases = [
+    [null, /not an object/],
+    [[manifest], /not an object/],
+    [{ ...manifest, course: { repository: 'snowch-labs/other' } }, /Not a C Foundry release/],
+    [{ ...manifest, tag: ['v0.1.0-rc.7'] }, /tag is not a string/],
+    [{ ...manifest, tag: 'v0.1.0-rc.7"' }, /Unexpected release tag/],
+    [{ ...manifest, tag: 'latest' }, /Unexpected release tag/],
+    // Labels must name one release: other series, leading zeros and RC.4 to RC.6 are refused.
+    [{ ...manifest, tag: 'v0.2.0-rc.7' }, /Unexpected release tag/],
+    [{ ...manifest, tag: 'v1.1.0-rc.7' }, /Unexpected release tag/],
+    [{ ...manifest, tag: 'v0.1.0-rc.07' }, /Unexpected release tag/],
+    [{ ...manifest, tag: 'v0.1.0-rc.6' }, /Unexpected release tag/],
+    [{ ...manifest, tag: 'v0.1.0-rc.4' }, /Unexpected release tag/],
+    [{ ...manifest, assets: { source: ['c-foundry-source.tar'] } }, /Source file name is not a string/],
+    [{ ...manifest, assets: {} }, /Source file name is not a string/],
+    [{ ...manifest, assets: { source: '../source.tar' } }, /Unexpected source file name/],
+  ];
+  for (const [bad, message] of cases)
+    assert.throws(() => build.release(JSON.stringify(bad)), message, JSON.stringify(bad));
 });
 
 test('reviewed lesson files ship unchanged and nothing else is added beside them', () => {
@@ -75,6 +87,7 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
     const site = path.join(here, '../../site/');
     const html = fs.readFileSync(site + 'index.html', 'utf8');
     const notice = Buffer.from('<h1>Runtime</h1>');
+    const shipped = (files, name) => files.get(name).toString();
     const base = new Map([
       ['/c-foundry/index.html', Buffer.from(html)],
       [lesson, fs.readFileSync(site + 'chapters/first-program/lesson.mjs')],
@@ -85,19 +98,39 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
     ]);
     const reviewed = new Map([['index.html', sha(html)], ['chapters/first-program/lesson.mjs', sha(base.get(lesson))]]);
     const info = { tag: 'v0.1.0-rc.7', label: 'RC.7', source: 'c-foundry-source.tar' };
-    const input = { files: base, prefix, lesson, html, image: {} };
+    const input = { files: base, prefix, lesson, image: {} };
     const { files } = build.assemble(input, info, reviewed);
     assert.equal(files.get('/c-foundry/linux/release.mjs').toString(),
       'export const tag="v0.1.0-rc.7",label="RC.7",source="c-foundry-source.tar",supplement=' +
       JSON.stringify({ bytes: 10, sha256: sha('supplement') }) + ';\n');
-    assert.equal(files.get('/c-foundry/review/rc6-source.tar').toString(), 'supplement');
-    assert.ok(files.get(prefix + 'index.html').includes('download/v0.1.0-rc.7/c-foundry-source.tar">Complete RC.7'));
+    assert.equal(shipped(files, '/c-foundry/review/source-supplement.tar'), 'supplement');
+    assert.ok(!files.has('/c-foundry/review/rc6-source.tar'));
+    // C Foundry and shared both need the versioned source URL in the notices page.
+    assert.ok(shipped(files, prefix + 'index.html').includes(
+      'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.7/c-foundry-source.tar'));
+    assert.ok(shipped(files, prefix + 'index.html').includes('download/v0.1.0-rc.7/c-foundry-source.tar">Complete RC.7'));
     assert.ok(!files.has('/blank') && !files.has(prefix + 'install.mjs'));
-    assert.throws(() => build.assemble({ ...input, html: html.replace(' id="release-page"', '') }, info, reviewed),
-      /lacks id="release-page"/);
-    const old = new Map(base).set(lesson, Buffer.from('no release module'));
-    assert.throws(() => build.assemble({ ...input, files: old }, info,
-      new Map(reviewed).set('chapters/first-program/lesson.mjs', sha('no release module'))));
+    assert.equal(shipped(files, '/c-foundry/index.html'), html);
+    // Hooks are checked on the bytes that ship, with the reviewed pins changed to match.
+    const page = (text) => {
+      const changed = new Map(base).set('/c-foundry/index.html', Buffer.from(text));
+      return () => build.assemble({ ...input, files: changed }, info, new Map(reviewed).set('index.html', sha(text)));
+    };
+    for (const hook of [' id="release-page"', 'href="linux/site/index.html"', 'Use trusted code only',
+      'Keep secrets out of the guest', 'href="review/source-supplement.tar" download'])
+      assert.throws(page(html.replaceAll(hook, '')), new RegExp('lacks ' + hook.trim().replace(/[.]/g, '\\.')));
+    const code = (text, message) => {
+      const changed = new Map(base).set(lesson, Buffer.from(text));
+      assert.throws(() => build.assemble({ ...input, files: changed }, info,
+        new Map(reviewed).set('chapters/first-program/lesson.mjs', sha(text))), message);
+    };
+    const original = base.get(lesson).toString();
+    code('no release module', /does not load linux\/release.mjs/);
+    code(original.replace("'./review/source-supplement.tar'", "'./review/rc6-source.tar'"), /does not check the supplement/);
+    // The notices page must keep the versioned source link.
+    const broken = new Map(base).set(prefix + 'index.html', Buffer.from('<p>no heading</p>'))
+      .set(prefix + 'SHA256SUMS', Buffer.from(sha('<p>no heading</p>') + '  index.html\n'));
+    assert.throws(() => build.assemble({ ...input, files: broken }, info, reviewed));
     const extra = new Map(base).set('/c-foundry/notes.html', Buffer.from('x'));
     assert.throws(() => build.assemble({ ...input, files: extra }, info, reviewed), /Unreviewed course file/);
   } finally {

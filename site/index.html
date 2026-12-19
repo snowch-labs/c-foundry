@@ -40,7 +40,7 @@ int main(void)
     return 0;
 }
 </textarea>
-      <p data-release hidden><strong class="release-label"></strong> · Use trusted code only. Keep secrets out of the guest.</p>
+      <p><span data-release hidden><strong class="release-label"></strong> · </span>Use trusted code only. Keep secrets out of the guest.</p>
       <label data-release hidden><input type="checkbox" id="prepared"> Restore a clean snapshot and use TinyCC for simple message edits</label>
       <p data-release hidden>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
       <p data-release hidden>Compiler <output id="compiler" aria-live="polite">Stopped</output></p>
@@ -48,13 +48,14 @@ int main(void)
         <button id="build" disabled>Build and run</button>
         <button id="run" disabled>Run last build</button>
         <button id="stop" disabled>Stop Linux</button>
+        <a href="linux/site/index.html">Runtime source and notices</a>
       </div>
       <p data-release hidden><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> · <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
-      <p data-release hidden>For same-site source, download both the RC.4 base and the
-      <a href="review/rc6-source.tar" download><span class="release-label"></span> source supplement (tar)</a>.
+      <p data-release hidden>For same-site source, download both the RC.4 runtime source and the
+      <a href="review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>.
       <a href="review/index.html">Added licences and rebuild instructions</a></p>
       <nav id="runtime" aria-label="Runtime downloads and licences">
-        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download><span data-plain>Complete</span><span data-release hidden>RC.4 base</span> source (gzip, 790 MB)</a>
+        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 runtime source (gzip, 790 MB)</a>
         <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
         <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
         <a href="linux/site/index.html">Notices, build instructions and reporting</a>
