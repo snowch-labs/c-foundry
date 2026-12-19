@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Source and executable · C Foundry</title>
+<link rel="stylesheet" href="course.css">
+<script type="module" src="chapters/first-program/lesson.mjs"></script>
+<header><b><span aria-hidden="true">C</span> C Foundry</b><small>01 &nbsp; / &nbsp; First program</small></header>
+<main>
+  <h1>Which program runs?</h1>
+  <p class="lead">Edit one line of C and see what changes when you rebuild.</p>
+  <div class="layout">
+    <article>
+      <h2>Try it in three steps</h2>
+      <ol>
+        <li><strong>Build and run</strong> the example. GCC compiles <code>main.c</code> into a program called <code>compass</code>. Look for <code>North</code> in the output.</li>
+        <li>Change <code>North</code> to <code>South</code> in the editor. Leave the double quotes in place.</li>
+        <li>Predict what <strong>Run last build</strong> will print, then try it. Finally, choose <strong>Build and run</strong> again.</li>
+      </ol>
+      <fieldset>
+        <legend>What will the last build print?</legend>
+        <label><input type="radio" name="prediction" value="North"> North</label>
+        <label><input type="radio" name="prediction" value="South"> South</label>
+      </fieldset>
+      <p id="feedback" role="status"></p>
+      <details><summary>Why does the output change?</summary>
+        <p>The editor changes source text. Running starts the executable from the last successful build. Rebuilding translates your edited text into a new executable.</p>
+        <p>Try a third direction. If you edit twice and build once, which version can you run?</p>
+      </details>
+    </article>
+    <section aria-label="C workspace">
+      <div class="bar"><label for="code">main.c</label><button id="reset">Reset example</button></div>
+      <textarea id="code" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="4096" rows="8">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    puts("North");
+    return 0;
+}
+</textarea>
+      <div class="controls">
+        <button id="build" disabled>Build and run</button>
+        <button id="run" disabled>Run last build</button>
+        <button id="stop" disabled>Stop Linux</button>
+      </div>
+      <nav id="runtime" aria-label="Runtime downloads and licences">
+        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>Complete source (gzip, 790 MB)</a>
+        <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+        <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+        <a href="linux/site/index.html">Notices, build instructions and reporting</a>
+        <a href="linux/site/terms.html">Licence texts</a>
+      </nav>
+      <p id="status" role="status">JavaScript is required to run C.</p>
+      <h2>Output</h2>
+      <pre id="output" tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+      <p id="storage"></p>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>GCC runs in <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Browser Linux v0.1.0-rc.4</a> (shared v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its executable and files. Run only code you trust.</p>
+  <nav aria-label="Source and licences">
+    <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a>
+    <a href="linux/LICENSE.txt">Shared interface licence</a>
+    <a href="https://github.com/snowch-labs/c-foundry">Course repository</a>
+  </nav>
+</footer>
+</html>

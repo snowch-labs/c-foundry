@@ -1,0 +1,43 @@
+:root {
+  --bg:#faf8f2; --ink:#182f2e; --accent:#ad3b13; --line:#bcc5bb; --card:#fffefa;
+  font: 106%/1.55 system-ui,sans-serif; color:var(--ink); background:var(--bg);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#122122;--ink:#edf4e7;--accent:#ffad84;--line:#57706e;--card:#1c302f}
+}
+*{box-sizing:border-box}
+body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
+header,.bar,.controls,nav,header b{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding:1.1rem 0;border-bottom:1px solid var(--line)}
+header b{font-size:1.18rem;letter-spacing:-.04em}
+header span{font:bold 1.35rem monospace;background:var(--accent);color:var(--card);padding:.2rem .5rem;border-radius:.45rem}
+small,footer,#storage{font-size:.88rem}
+h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin:1em 0 .18em}
+.lead{margin:0 0 2rem;font-size:1.18rem}
+.layout{display:grid;grid-template-columns: 4fr 6fr;gap:clamp(1.5rem,4vw,4rem);align-items:start}
+section,article{min-width:0}
+h2{font-size:1rem;margin:.5rem 0}
+ol{padding-left:1.4rem}
+li{padding-left:.4rem;margin-bottom:1rem}
+li::marker,a,summary{color:var(--accent);font-weight:650}
+fieldset{margin:0;padding:0;border:none;min-width:0}
+legend{font-weight:650}
+fieldset label{display:inline-block;min-height:44px;padding:.65rem 1rem .65rem 0}
+input{accent-color:var(--accent)}
+summary,button,label,input{cursor:pointer}
+section{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:1rem}
+.bar label,code,pre,textarea{font:1rem/1.55 ui-monospace,monospace}
+textarea,pre{display:block;width:100%;background:#122727;color:#e2f6d6;border-radius:.55rem;padding:1rem;border:0;margin:.6rem 0;resize:vertical}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+button{min-height:44px;border:1px solid var(--line);color:inherit;background:var(--card);border-radius:.5rem;font:inherit;font-weight:600;padding:.5rem .8rem}
+#build{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button:hover:enabled,summary:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#status{margin:1rem 0;overflow-wrap:anywhere}
+#storage{margin-bottom:0}
+footer{margin:2.5rem 0;border-top:1px solid var(--line)}
+nav{column-gap:1.1rem}
+@media(max-width:52rem){.layout{grid-template-columns:100%}textarea,pre{padding:.65rem}section{padding:.7rem}}
+#runtime{font-size:.85rem;margin-top:.9rem;row-gap:.4rem}
