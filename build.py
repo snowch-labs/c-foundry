@@ -5,6 +5,7 @@ import hashlib
 import subprocess
 import shutil
 import sys
+import tempfile
 
 SHARED = Path('.work/shared')
 REV = '216e43d5f68d7645f1b9d15c6faae065f0214144'
@@ -85,7 +86,24 @@ def verify():
     return manifest
 
 
-def build():
+def assemble(live):
+    command = [sys.executable, '-I', '-B', SHARED/'pages/rc4.py', SITE]
+    if not live:
+        subprocess.run([*command, CACHE], check=True)
+        return
+    # Check the human-facing release page and let the pinned assembler fetch
+    # both tar files anonymously into a new directory, even on a warm runner.
+    subprocess.run(['curl', '-q', '--proto', '=https', '--proto-redir', '=https',
+                    '-fsSL', '--retry', '2', '--max-time', '60', '-o', '/dev/null',
+                    BASE+'/releases/tag/'+VERSION], check=True)
+    with tempfile.TemporaryDirectory() as fresh:
+        subprocess.run([*command, fresh], check=True)
+        for name in (SOURCE, 'complete-offline-release.tar'):
+            archive = Path(fresh)/name
+            print(name, archive.stat().st_size, digest(archive), flush=True)
+
+
+def build(live=False):
     preflight()
     CACHE.mkdir(exist_ok=True)
     (SITE/'linux').mkdir(parents=True, exist_ok=False)
@@ -94,7 +112,7 @@ def build():
         shutil.copyfile(COURSE/name, SITE/name)
     for target, source in ADAPTER.items():
         shutil.copyfile(SHARED/source, SITE/target)
-    subprocess.run([sys.executable, '-I', '-B', SHARED/'pages/rc4.py', SITE, CACHE], check=True)
+    assemble(live)
     Path('.work/SHA256SUMS').write_text(verify())
 
 
@@ -103,7 +121,9 @@ if __name__ == '__main__':
         require(verify() == Path('.work/SHA256SUMS').read_text(), 'Build changed after sealing')
     elif sys.argv[1:] == ['preflight']:
         preflight()
+    elif sys.argv[1:] == ['live']:
+        build(live=True)
     elif len(sys.argv) == 1:
         build()
     else:
-        raise SystemExit('Use build.py [preflight|verify]')
+        raise SystemExit('Use build.py [preflight|live|verify]')

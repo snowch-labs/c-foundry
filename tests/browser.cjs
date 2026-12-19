@@ -29,7 +29,18 @@ async function verify(browser) {
     await page.setViewportSize({width,height:800});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
-  for(const link of await page.locator('footer a[href^="linux/"]').all()){
+  const controls = page.locator('#runtime a');
+  assert.equal(await controls.count(),4);
+  await page.locator('#build').focus();
+  for(const link of await controls.all()){
+    await page.keyboard.press('Tab');
+    assert.ok(await link.isVisible());
+    assert.ok(await link.evaluate(a=>a===document.activeElement));
+  }
+  assert.equal(await controls.nth(0).getAttribute('href'),'linux/complete-corresponding-source.tar.gz');
+  assert.equal(await controls.nth(1).getAttribute('href'),
+    'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar');
+  for(const link of await page.locator('a[href^="linux/"]').all()){
     await link.focus();
     assert.ok(await link.evaluate(a=>a===document.activeElement));
     const url = new URL(await link.getAttribute('href'),root);

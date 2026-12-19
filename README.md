@@ -47,3 +47,16 @@ Use a fresh output directory for each build. You can retain .work/cache.
 The assembler checks both cached downloads every time.
 
 Read the [release checklist and evidence](REVIEW.md) before proposing a change.
+
+## Source monitoring
+
+In a fresh checkout, use `python3 -B build.py live` in place of the regular
+build to check the RC.4 release page and both release downloads without
+reusing the cache. Allow about 2 GB of additional space for temporary
+inputs if keeping a populated cache. The pinned assembler rejects a wrong
+size or SHA-256 and compares the complete source to the embedded copy.
+
+[Verification](https://github.com/snowch-labs/c-foundry/actions/workflows/verify.yml) runs on pull requests,
+main pushes and manual dispatch. Once on the default branch it also runs
+weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
+local build. See [the source delivery review](REVIEW.md) for owner actions.

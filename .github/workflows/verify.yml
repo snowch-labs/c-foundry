@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * 2'
 permissions:
   contents: read
 concurrency:
@@ -29,8 +31,8 @@ jobs:
           python3 -B -m unittest discover -s tests
       - name: Install the shared project's locked browser harness
         run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
-      - name: Assemble one site and verify source and runtime
-        run: python3 -B build.py
+      - name: Verify live release downloads and assemble the course
+        run: python3 -B build.py live
       - name: Exercise the course over HTTP with real Linux and GCC
         run: |
           export CHROMIUM="$(command -v google-chrome)"

@@ -40,3 +40,4 @@ button:hover:enabled,summary:hover{text-decoration:underline}
 footer{margin:2.5rem 0;border-top:1px solid var(--line)}
 nav{column-gap:1.1rem}
 @media(max-width:52rem){.layout{grid-template-columns:100%}textarea,pre{padding:.65rem}section{padding:.7rem}}
+#runtime{font-size:.85rem;margin-top:.9rem;row-gap:.4rem}

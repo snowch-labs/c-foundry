@@ -1,3 +1,6 @@
+import hashlib
+import runpy
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,3 +51,38 @@ class Verification(unittest.TestCase):
                 path.write_text(entries)
                 with self.assertRaises(ValueError):
                     build.pins(path)
+
+    def test_live_check_requires_release_page(self):
+        failure = subprocess.CalledProcessError(22, 'curl')
+        with patch('build.subprocess.run', side_effect=failure) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                build.assemble(live=True)
+            run.assert_called_once()
+            self.assertEqual(run.call_args.args[0][-1], build.BASE+'/releases/tag/'+build.VERSION)
+
+    def test_live_assembly_cannot_use_a_warm_cache(self):
+        def offline(command, *, check):
+            self.assertTrue(check)
+            if command[0] == 'curl':
+                return
+            fresh = Path(command[-1])
+            self.assertNotEqual(fresh.resolve(), build.CACHE.resolve())
+            self.assertEqual(list(fresh.iterdir()), [])
+            raise subprocess.CalledProcessError(1, command)
+
+        with patch('build.subprocess.run', side_effect=offline):
+            with self.assertRaises(subprocess.CalledProcessError):
+                build.assemble(live=True)
+
+    def test_shared_downloader_rejects_truncation_and_same_length_corruption(self):
+        build.preflight()
+        shared = runpy.run_path(str(build.SHARED/'pages/rc4.py'))
+        self.assertEqual(shared['FILES'][build.SOURCE], (816824320, build.SOURCE_SHA))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pin = (4, hashlib.sha256(b'good').hexdigest())
+            with patch.dict(shared['FILES'], {build.SOURCE: pin}):
+                for bad in (b'goo', b'evil'):
+                    (root/build.SOURCE).write_bytes(bad)
+                    with self.assertRaisesRegex(ValueError, 'Wrong rc.4 archive'):
+                        shared['fetch'](root, build.SOURCE)

@@ -65,3 +65,40 @@ path exercises the shared release without a deployment. The workflow has
 read-only repository permissions. It cannot publish a release or deploy
 Pages. Source availability on a live course, human checks and independent
 release review remain pending. A green build does not grant release authority.
+
+## 2026-12-19 · Review of a GitHub-only source download
+
+**Retain the local compressed archive.** The current [RC.4 delivery
+decision](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licensing/decisions.md)
+offers the complete source beside Start on the same site. The earlier
+Pages plus Releases proposal concerned RC.3. The shared demo approval
+does not grant permission to deploy this course.
+
+The guest includes Linux under GPLv2. [GPLv2 section 3](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#section3)
+describes equivalent access from the same designated place. The
+[GNU FAQ](https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq.en.html#SourceAndBinaryOnDifferentSites)
+discusses an arrangement for a second site with clear adjacent directions
+and continued availability. Matching bytes today alone cannot establish
+those arrangements. [GPLv3 section 6(d)](https://www.gnu.org/licenses/gpl-3.0.en.html#section6)
+expressly allows a different server under conditions. This provision
+does not cover the whole guest. See the [component review](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licensing/rc4-offline.md)
+for the kmod and libkmod licensing choices, OpenSSL notices, GCC runtime
+terms, LLVM exceptions and relinking materials. The course leaves the
+guest, its notices and its linking arrangements unchanged.
+
+The maintainer verified anonymous downloads of the direct tar (816,824,320
+bytes) and the offline bundle (1,106,135,040 bytes) against the hashes above.
+The course offers the local gzip and versioned GitHub tar beside Build and
+run, with links to the notices and build instructions before boot. Runtime
+startup checks local availability with HEAD. It does not transfer the
+source archive. The shared assembler verifies the source embedded in the
+bundle, the separate tar and the inflated local download against one pin.
+
+The owner should record a reviewed delivery and retention arrangement for
+any proposed alternate location before removing the mirror. Preserve source
+for earlier recipients. Check actual public access after any move and weekly
+while served. The course workflow tests upstream and the locally staged
+site. It cannot attest to a live deployment. On any source access failure,
+the owner should suspend affected binary delivery, keep lawful sources
+available and follow the [shared incident procedure](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md).
+This is a technical review. No legal opinion or distribution approval is given.

@@ -45,6 +45,12 @@ int main(void)
         <button id="run" disabled>Run last build</button>
         <button id="stop" disabled>Stop Linux</button>
       </div>
+      <nav id="runtime" aria-label="Runtime downloads and licences">
+        <a href="linux/complete-corresponding-source.tar.gz" download>Complete source (gzip, 790 MB)</a>
+        <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+        <a href="linux/site/index.html">Notices, build instructions and reporting</a>
+        <a href="linux/site/terms.html">Licence texts</a>
+      </nav>
       <p id="status" role="status">JavaScript is required to run C.</p>
       <h2>Output</h2>
       <pre id="output" tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
@@ -55,10 +61,6 @@ int main(void)
 <footer>
   <p>GCC runs in <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Browser Linux v0.1.0-rc.4</a> (shared v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its executable and files. Run only code you trust.</p>
   <nav aria-label="Source and licences">
-    <a href="linux/site/index.html">Runtime notices and reporting</a>
-    <a href="linux/site/terms.html">Licence texts</a>
-    <a href="linux/complete-corresponding-source.tar.gz" download>Local runtime source (gzip, 817 MB unpacked)</a>
-    <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Complete runtime source on GitHub (817 MB)</a>
     <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a>
     <a href="linux/LICENSE.txt">Shared interface licence</a>
     <a href="https://github.com/snowch-labs/c-foundry">Course repository</a>
