@@ -144,3 +144,27 @@ deployment token. The upload and download actions transfer the checksum
 list between jobs. GitHub retains these temporary artifacts for one day.
 The course archive excludes the sibling source fixture. The earlier
 read-only workflow description records the initial review.
+
+## RC.6 candidate scope
+
+The owner selected the RC.4 delivery model and authorised MIT terms for
+the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
+Lesson rights remain unchanged. Preserve the shared MIT notice and the
+component notices, replacement rights and source in the
+[rebuild instructions](experiments/rc6/static/README.md).
+
+Keep the course on RC.4 until approved. The proposed shared v0.1.0-rc.6
+release pairs c-foundry-offline.tar with c-foundry-source.tar. The latter
+must match source.tar inside the bundle. The two same-site downloads
+are the existing pinned base mirror and /c-foundry/review/rc6-source.tar.
+Do not replace the RC.4 mirror. The course alone owns message selection
+and compiler policy. Keep the combined course archives out of the shared
+code tree.
+
+Before deployment, verify public release downloads, inventory and
+replacement access. Check both same-site sources at launch, weekly and
+after a move. The owner maintains contact, retention and withdrawal for
+affected versions. Suspend affected binaries if the source fails, preserve
+lawful downloads and restore the verified RC.4 site. The owner will
+check a physical tablet after launch. Keep device support unverified
+until those results are recorded.
