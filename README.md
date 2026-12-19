@@ -68,14 +68,13 @@ local build. See [the source delivery review](REVIEW.md) for owner actions.
 
 ## Deploy an approved course
 
-Use **Verify C Foundry → Run workflow** on main. Select the deployment
-checkbox only after approval. A push, pull request or weekly check cannot
-deploy. The workflow compares the tested inventory with `pages.sha256`
-before uploading only `.work/web/c-foundry/`. Review any inventory change
-and the source delivery conditions in [REVIEW.md](REVIEW.md) before
-updating that pin.
+Merging to main is the approval. When the shared project publishes a
+release built from a reviewed revision of main, [the release workflow](RELEASE.md)
+verifies it and deploys it. A pull request cannot deploy. Review the
+source delivery conditions in [REVIEW.md](REVIEW.md) before merging.
 
-After deployment and weekly, the workflow checks the public files against
-the approved inventory and exercises GCC at the course URL. Keep the pin
-and the scheduled build aligned with the approved version. Investigate
-any failed check immediately and follow the source recovery procedure.
+After each deployment and weekly, the workflow checks every public file
+against the release that should be live. A merge to main does not change
+that check. Investigate any failed check immediately and follow the
+source recovery procedure. The manual deployment in verify.yml remains
+only for [RC.6](RC6-RELEASE.md).

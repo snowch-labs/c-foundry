@@ -1,0 +1,155 @@
+name: Release C Foundry
+# Deploys the newest shared release built from a reviewed revision of main.
+# Merging a pull request is the only human step. See RELEASE.md.
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+    - cron: '7 6 * * 2'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-release
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.repository == 'snowch-labs/c-foundry' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+      tag: ${{ steps.plan.outputs.tag }}
+      legacy: ${{ steps.plan.outputs.legacy }}
+      key: ${{ steps.plan.outputs.key }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        name: Compare the live site with the release that should be live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B release.py plan
+      - id: refused
+        if: steps.plan.outputs.deploy == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.plan.outputs.key }}
+          path: .work/refused
+          lookup-only: true
+      - name: Stop if this release was already refused on this main commit
+        if: steps.refused.outputs.cache-hit == 'true'
+        run: |
+          echo "::error::This release failed verification earlier. Read that run. Merge a fix or change release.pin."
+          exit 1
+  stage:
+    needs: plan
+    if: needs.plan.outputs.deploy == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the release against site/ at its revision and stage the course
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: python3 -B release.py stage
+      - name: Remember the refusal until main changes
+        if: failure() && hashFiles('.work/refused/reason.txt') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ needs.plan.outputs.key }}
+          path: .work/refused
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: .work/release-site
+          retention-days: 1
+  pages:
+    needs: stage
+    if: github.repository == 'snowch-labs/c-foundry' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+  hosted:
+    needs: [plan, pages]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tag != '' &&
+      (needs.pages.result == 'success' || github.event.schedule == '7 6 * * 2' ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: .work/shared
+          persist-credentials: false
+      - name: Check every live file and run the release's own browser check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          revision=$(python3 -B release.py hosted)
+          if ! git cat-file -e "$revision:tests/release-browser.cjs" 2>/dev/null; then
+            echo "::warning::Course revision $revision has no tests/release-browser.cjs. No live browser check ran."
+            exit 0
+          fi
+          npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+          git worktree add --detach .work/course "$revision"
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          node .work/course/tests/release-browser.cjs
+  legacy:
+    # Remove with the legacy path once a pipeline release is live.
+    needs: plan
+    if: >-
+      needs.plan.outputs.legacy != '' &&
+      (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.plan.outputs.legacy == 'rc4' && '886723c2250fbc7890c72f9750dee31d0ef023b4' || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: .work/shared
+          persist-credentials: false
+      - name: Check the legacy live site with the code that deployed it
+        env:
+          LIVE: ${{ needs.plan.outputs.legacy }}
+        run: |
+          set -eu
+          npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          if [[ "$LIVE" == rc6 ]]; then
+            python3 -B rc6_release.py hosted
+            node tests/rc6-browser.cjs
+          else
+            python3 -B build.py live
+            python3 -B tests/hosted.py
+            node tests/browser.cjs --hosted
+          fi
