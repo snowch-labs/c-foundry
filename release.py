@@ -1,10 +1,12 @@
 """Find, verify and deploy the newest shared release built from this course.
 
-Merging a reviewed pull request is the only human step. The shared release
-is trusted for runtime and guest bytes only. Every lesson file it ships must
-match this repository's own site/ at the revision the release names.
+Merging a reviewed pull request is the only human step. A release counts only
+if the shared release workflow published it from shared main. It is trusted
+for runtime and guest bytes only. Every lesson file it ships must match this
+repository's own site/ at the revision the release names.
 """
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from hashlib import file_digest, sha256
 import json
 import os
@@ -27,7 +29,11 @@ SHARED = 'snowch-labs/course-and-lab-shared'
 PAGES = 'https://snowch-labs.github.io/'
 ROOT = PAGES + COURSE + '/'
 DOWNLOAD = 'https://github.com/' + SHARED + '/releases/download/'
-MANIFEST = 'https://raw.githubusercontent.com/' + SHARED + '/refs/tags/{}/platform/release/manifest.json'
+# Read at the commit the tag names, never through the movable tag.
+MANIFEST = 'https://raw.githubusercontent.com/' + SHARED + '/{}/platform/release/manifest.json'
+BOT = 'github-actions[bot]'
+WORKFLOW = '.github/workflows/release.yml'
+WARNING = ('Use trusted code only', 'Keep secrets out of the guest')
 MARKER = 'release.json'
 PIN = Path('release.pin')
 STAGE = Path('.work/release-site')
@@ -48,19 +54,45 @@ LEGACY = {
 }
 
 
+class Skip(ValueError):
+    """This release cannot be used. Plan warns and falls back to an older one."""
+
+
+class Blocked(Exception):
+    """A person must act. Plan reports it once and deploys nothing."""
+
+
+class Transient(Exception):
+    """No verdict yet. Nothing deploys, and it is not remembered as a refusal."""
+
+
+def skip_unless(condition, message):
+    if not condition:
+        raise Skip(message)
+
+
+def annotate(level, text):
+    text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+    print(f'::{level}::{text}', flush=True)
+
+
 def git(*args, binary=False):
     return subprocess.run(['git', *args], check=True, capture_output=True, text=not binary).stdout
 
 
 def api(path):
-    result = subprocess.run(['gh', 'api', path], check=True, capture_output=True, text=True)
+    """Read the GitHub REST API. Return None when GitHub answers 404."""
+    result = subprocess.run(['gh', 'api', path], capture_output=True, text=True)
+    if result.returncode and '(HTTP 404)' in result.stderr:
+        return None
+    result.check_returncode()
     return json.loads(result.stdout)
 
 
 def get(url, limit):
     """Fetch a small file over HTTPS without credentials or redirects."""
-    result = subprocess.run(['curl', '-q', '--proto', '=https', '-sS', '--retry', '2',
-                             '--max-time', '60', '--max-filesize', str(limit),
+    result = subprocess.run(['curl', '-q', '--proto', '=https', '-sS', '--retry', '3',
+                             '--retry-connrefused', '--max-time', '60', '--max-filesize', str(limit),
                              '-w', '%{http_code}', url], check=True, capture_output=True)
     return int(result.stdout[-3:]), result.stdout[:-3]
 
@@ -97,46 +129,104 @@ def pin():
     return value
 
 
-def manifest(tag):
+def tagged(tag):
+    """The commit a tag names. An annotated tag is followed once."""
+    ref = api(f'repos/{SHARED}/git/ref/tags/{tag}')
+    skip_unless(ref and ref.get('ref') == 'refs/tags/'+tag, 'Tag not found')
+    target_ = ref.get('object') or {}
+    if target_.get('type') == 'tag':
+        target_ = (api(f"repos/{SHARED}/git/tags/{target_.get('sha')}") or {}).get('object', {})
+    skip_unless(target_.get('type') == 'commit' and REVISION.fullmatch(str(target_.get('sha'))),
+                'The tag does not name a commit')
+    return target_['sha']
+
+
+def manifest(tag, commit):
     """Return the course fields of a pipeline release manifest, or None for any other release."""
-    require(TAG.fullmatch(tag), 'Unexpected tag')
-    status, body = get(MANIFEST.format(tag), 100_000)
+    status, body = get(MANIFEST.format(commit), 100_000)
     if status == 404:
         return None
-    require(status == 200, 'Manifest unavailable for '+tag)
-    m = json.loads(body)
+    if status != 200:
+        raise Transient(f'Manifest unavailable for {tag} (HTTP {status})')
+    try:
+        m = json.loads(body)
+    except ValueError:
+        raise Skip('Manifest is not JSON') from None
     if not isinstance(m, dict) or m.get('tag') != tag or not isinstance(m.get('course'), dict):
         return None
     if m['course'].get('repository') != REPO:
         return None
     revision, assets = m['course'].get('revision'), m.get('assets')
-    require(isinstance(revision, str) and REVISION.fullmatch(revision), 'Unexpected course revision')
-    require(isinstance(assets, dict) and all(isinstance(assets.get(k), str) and ASSET.fullmatch(assets[k])
-                                             for k in ('source', 'offline'))
-            and assets['source'] != assets['offline'], 'Unexpected asset names')
+    skip_unless(isinstance(revision, str) and REVISION.fullmatch(revision), 'Unexpected course revision')
+    skip_unless(isinstance(assets, dict) and all(isinstance(assets.get(k), str) and ASSET.fullmatch(assets[k])
+                                                 for k in ('source', 'offline'))
+                and assets['source'] != assets['offline'], 'Unexpected asset names')
     return dict(revision=revision, source=assets['source'], offline=assets['offline'])
 
 
+def when(value):
+    skip_unless(isinstance(value, str) and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', value),
+                'Unexpected time')
+    return datetime.fromisoformat(value)
+
+
+def on_main(commit):
+    """compare/<commit>...main is 'ahead' or 'identical' only when main contains the commit."""
+    found = api(f'repos/{SHARED}/compare/{commit}...main?per_page=1')
+    skip_unless(found and found.get('status') in ('ahead', 'identical'), 'Tag commit is not on shared main')
+
+
+def published_by_pipeline(row, commit):
+    """A successful shared release run on main for this commit published the release and both files.
+
+    The run passes only after it has downloaded both public files and compared every byte.
+    A release still being checked, or published or changed outside the run, does not count.
+    """
+    found = api(f'repos/{SHARED}/actions/workflows/release.yml/runs'
+                f'?branch=main&head_sha={commit}&status=success&per_page=100')
+    # Times are whole seconds in UTC. Both sides come from GitHub's clock.
+    times = [when(row.get('published_at'))] + [when(a.get('created_at')) for a in row['assets']]
+    for run in (found or {}).get('workflow_runs', []):
+        if (run.get('path') == WORKFLOW and run.get('head_sha') == commit and run.get('head_branch') == 'main'
+                and run.get('event') in ('workflow_run', 'workflow_dispatch')
+                and run.get('status') == 'completed' and run.get('conclusion') == 'success'
+                and (run.get('repository') or {}).get('full_name') == SHARED
+                and (run.get('head_repository') or {}).get('full_name') == SHARED
+                and all(when(run.get('created_at')) <= t <= when(run.get('updated_at')) for t in times)):
+            return
+    raise Skip('No successful shared release run on main published it')
+
+
 def candidate(row):
-    """Describe a published pipeline release for this course, with its API pins."""
+    """Describe a published pipeline release for this course, with its API pins.
+
+    Return None for any other release. Raise Skip if it is this course's but cannot be used.
+    """
     if row.get('draft') is not False:
         return None
-    tag = row['tag_name']
-    m = manifest(tag)
+    tag = row.get('tag_name')
+    skip_unless(isinstance(tag, str) and TAG.fullmatch(tag), 'Unexpected tag')
+    commit = tagged(tag)
+    m = manifest(tag, commit)
     if m is None:
         return None
-    assets = {a['name']: a for a in row['assets']}
-    require(set(assets) == {m['source'], m['offline']}, 'Release assets differ from the manifest')
+    skip_unless((row.get('author') or {}).get('login') == BOT, 'Not published by the shared release workflow')
+    skip_unless(row.get('target_commitish') == commit, 'Release target differs from its tag')
+    assets = {a.get('name'): a for a in row.get('assets', [])}
+    skip_unless(set(assets) != {m['source']}, 'Bundle withdrawn. Only the source is left')
+    skip_unless(set(assets) == {m['source'], m['offline']}, 'Release assets differ from the manifest')
     pins = {}
     for kind in ('source', 'offline'):
         a = assets[m[kind]]
         digest = a.get('digest')
-        require(a.get('state') == 'uploaded', 'Asset not uploaded '+a['name'])
-        require(type(a.get('size')) is int and 0 < a['size'] <= MAX_ASSET, 'Unexpected size '+a['name'])
-        require(isinstance(digest, str) and re.fullmatch('sha256:[0-9a-f]{64}', digest),
-                'Unexpected digest '+a['name'])
-        require(a.get('browser_download_url') == DOWNLOAD+tag+'/'+a['name'], 'Unexpected download URL')
+        skip_unless(a.get('state') == 'uploaded', 'Asset not uploaded '+a['name'])
+        skip_unless(type(a.get('size')) is int and 0 < a['size'] <= MAX_ASSET, 'Unexpected size '+a['name'])
+        skip_unless(isinstance(digest, str) and re.fullmatch('sha256:[0-9a-f]{64}', digest),
+                    'Unexpected digest '+a['name'])
+        skip_unless(a.get('browser_download_url') == DOWNLOAD+tag+'/'+a['name'], 'Unexpected download URL')
         pins[kind] = dict(name=a['name'], size=a['size'], sha256=digest[7:])
+    on_main(commit)
+    published_by_pipeline(row, commit)
     return dict(tag=tag, revision=m['revision'], assets=pins)
 
 
@@ -144,6 +234,7 @@ def releases():
     rows, page = [], 1
     while True:
         batch = api(f'repos/{SHARED}/releases?per_page=100&page={page}')
+        require(isinstance(batch, list), 'Unexpected release list')
         rows += batch
         if len(batch) < 100:
             return rows
@@ -151,23 +242,39 @@ def releases():
 
 
 def target(choice, live_state):
-    """The release that should be live, or None before the first pipeline release."""
+    """The release that should be live, or None before the first pipeline release.
+
+    Broken newer releases are skipped with a warning. Raise Blocked when the pinned
+    or live release is not valid, or when the live release changed after deployment.
+    """
     state, found = live_state
-    wanted = None if choice == 'latest' else choice
-    if choice == 'off':
-        if state != 'release':
-            return None
-        wanted = found['tag']
+    live_tag = found['tag'] if state == 'release' else None
+    if choice == 'off' and not live_tag:
+        return None
+    wanted = {'latest': None, 'off': live_tag}.get(choice, choice)
     rows = [r for r in releases() if r.get('draft') is False]
-    for row in sorted(rows, key=lambda r: r['published_at'], reverse=True):
-        if wanted and row['tag_name'] != wanted:
+    for row in sorted(rows, key=lambda r: str(r.get('published_at')), reverse=True):
+        tag = row.get('tag_name')
+        if wanted and tag != wanted:
             continue
-        release = candidate(row)
+        try:
+            release = candidate(row)
+        except Skip as error:
+            if wanted or tag == live_tag:
+                raise Blocked(f'Release {tag} cannot be used: {error}. Change release.pin.') from error
+            annotate('warning', f'Skipped shared release {tag}: {error}')
+            continue
+        if tag == live_tag and release != found:
+            raise Blocked(f'The live release {tag} changed after deployment or is no longer a pipeline '
+                          'release. A person must check it and change release.pin.')
         if release:
             return release
-        require(not wanted, f'Not a pipeline release for this course: {wanted}')
-    require(not wanted, f'No published release {wanted}')
-    require(state != 'release', 'The live release is no longer published')
+        if wanted:
+            raise Blocked(f'Not a pipeline release for this course: {wanted}. Change release.pin.')
+    if wanted:
+        raise Blocked(f'No published release {wanted}. Change release.pin.')
+    if live_tag:
+        raise Blocked(f'The live release {live_tag} is no longer published. Change release.pin.')
     return None
 
 
@@ -205,6 +312,20 @@ def lessons(revision):
             files[path.removeprefix('site/')] = sha256(data).hexdigest()
     reviewed = parse(git('show', revision+':course.sha256'))
     require(files == reviewed, 'site/ differs from course.sha256 at '+revision)
+    return files
+
+
+def reviewed(release):
+    """site/ at the release revision. Its home page must offer this release's source and the warning."""
+    files = lessons(release['revision'])
+    require('index.html' in files, 'No site/index.html at '+release['revision'])
+    html = git('show', release['revision']+':site/index.html')
+    tag, name = release['tag'], release['assets']['source']['name']
+    links = (DOWNLOAD+tag+'/'+name, f'https://github.com/{SHARED}/releases/tag/{tag}')
+    require(any(f'href="{link}"' in html for link in links),
+            f'site/index.html must link to the source of {tag}: {links[0]}')
+    for text in WARNING:
+        require(text in html, 'site/index.html must say: '+text)
     return files
 
 
@@ -274,19 +395,20 @@ def check_mirror(path, size, pin_):
     with tempfile.TemporaryDirectory() as temp:
         out = Path(temp)/'mirror'
         status = download(PAGES+path, out, size, follow=False)
-        require(status == '200' and out.stat().st_size == size and build.digest(out) == pin_,
-                'Shared Pages source redirected, missing or changed')
+        if status != '200':
+            raise Transient(f'Shared Pages answered {status} for {path}. A later run tries again.')
+        require(out.stat().st_size == size and build.digest(out) == pin_, 'Shared Pages source changed')
 
 
 def verify(release, directory, target_dir):
     """Every check before deployment. The live check repeats them."""
-    reviewed = lessons(release['revision'])
+    lesson_pins = reviewed(release)
     for asset in release['assets'].values():
         path = directory/asset['name']
         download(DOWNLOAD+release['tag']+'/'+asset['name'], path, asset['size'])
         check_asset(path, asset)
     expected, mirror = unpack(directory, release, target_dir)
-    compare(expected, reviewed)
+    compare(expected, lesson_pins)
     check_mirror(*mirror)
     (target_dir/MARKER).write_bytes(marker(release))
     expected[MARKER] = sha256(marker(release)).hexdigest()
@@ -312,25 +434,42 @@ def emit(env, values):
 
 
 def plan(env):
+    """Decide what this run does. A blocked deployment is reported once and is not a crash."""
     state, found = live()
     choice = pin()
-    release = target(choice, (state, found))
-    deploy = bool(release) and choice != 'off' and found != release
-    if deploy:
-        lessons(release['revision'])
-    values = dict(deploy=str(deploy).lower(), tag='', key='', legacy='' if release else state)
-    if release:
-        values.update(tag=release['tag'], key='refused-{}-{}-{}'.format(
-            release['tag'], release['assets']['offline']['sha256'], env.get('GITHUB_SHA', '')))
+    values = dict(deploy='false', tag='', key='', blocked='false',
+                  live=found['tag'] if state == 'release' else '',
+                  legacy='' if state == 'release' else state)
+    action = 'no change'
+    try:
+        release = target(choice, (state, found))
+        if release and choice != 'off' and release != found:
+            try:
+                gates(env)
+                reviewed(release)
+            except ValueError as error:
+                raise Blocked(f'Not deploying {release["tag"]}: {error}') from error
+            values.update(deploy='true', tag=release['tag'], key='refused-{}-{}-{}'.format(
+                release['tag'], release['assets']['offline']['sha256'], env.get('GITHUB_SHA', '')))
+            action = 'deploy ' + release['tag']
+    except Blocked as error:
+        values['blocked'] = 'true'
+        action = 'blocked'
+        annotate('error', str(error))
     emit(env, values)
-    action = 'deploy ' + release['tag'] if deploy else 'no change'
-    print(f"Live: {found['tag'] if found else state}. Pin: {choice}. Action: {action}.")
+    line = f"Live: {found['tag'] if found else state}. Pin: {choice}. Action: {action}."
+    print(line)
+    if env.get('GITHUB_STEP_SUMMARY'):
+        with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
+            out.write(line + '\n')
     return values
 
 
 def stage(env):
     gates(env)
-    release = target(pin(), live())
+    choice = pin()
+    require(choice != 'off', 'release.pin is off. Nothing deploys')
+    release = target(choice, live())
     require(release and release['tag'] == env.get('TAG'), 'The release changed after planning')
     with tempfile.TemporaryDirectory() as temp:
         try:
@@ -349,14 +488,19 @@ def check_live(expected):
 
 
 def hosted(env):
-    state, found = live()
-    release = target(pin(), (state, found))
-    require(release, 'No pipeline release should be live')
-    for delay in (0, 30, 90):
-        time.sleep(delay)
+    """Check that Pages serves the release plan named, and every public file."""
+    tag = env.get('TAG', '')
+    require(TAG.fullmatch(tag), 'No pipeline release to check')
+    rows = [r for r in releases() if r.get('draft') is False and r.get('tag_name') == tag]
+    require(len(rows) == 1, 'Not published: '+tag)
+    release = candidate(rows[0])
+    require(release, 'Not a pipeline release for this course: '+tag)
+    found = live()[1]
+    for delay in (30, 90):
         if found == release:
             break
-        state, found = live()
+        time.sleep(delay)
+        found = live()[1]
     require(found == release, 'Live site is not the release that should be live')
     with tempfile.TemporaryDirectory() as temp:
         expected = verify(release, Path(temp), Path(temp)/'site')
