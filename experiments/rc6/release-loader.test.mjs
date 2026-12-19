@@ -54,6 +54,31 @@ test('only a 404 means the plain site, and that answer is kept', async () => {
   assert.equal(calls.length, 1);
 });
 
+test('after a 404, one call with recheck asks again', async () => {
+  // A 404 during a deployment, then the release.
+  let { fetch, calls } = server(answer(404), answer(200, module));
+  let release = releaseLoader(url, { fetch, load });
+  assert.equal(await release(), null);
+  assert.equal((await release({ recheck: true })).tag, 'v0.1.0-rc.7');
+  assert.equal((await release({ recheck: true })).tag, 'v0.1.0-rc.7');
+  assert.equal(calls.length, 2);
+  // Only one recheck: a second 404 is kept.
+  ({ fetch, calls } = server(answer(404), answer(404), answer(200, module)));
+  release = releaseLoader(url, { fetch, load });
+  assert.equal(await release(), null);
+  assert.equal(await release({ recheck: true }), null);
+  assert.equal(await release({ recheck: true }), null);
+  assert.equal(await release(), null);
+  assert.equal(calls.length, 2);
+  // A recheck after a found release or an error asks nothing extra.
+  ({ fetch, calls } = server(answer(503), answer(404), answer(200, module)));
+  release = releaseLoader(url, { fetch, load });
+  await assert.rejects(release(), /HTTP 503/);
+  assert.equal(await release({ recheck: true }), null);
+  assert.equal((await release({ recheck: true })).tag, 'v0.1.0-rc.7');
+  assert.equal(calls.length, 3);
+});
+
 test('any other answer is an error and the next call tries again', async () => {
   for (const [first, message] of [
     [answer(500), /Release details unavailable \(HTTP 500\)/],

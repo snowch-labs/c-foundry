@@ -9,11 +9,16 @@ const unavailable = 'Browser storage unavailable. Copy your code before leaving.
 let session;
 
 // A release adds linux/release.mjs. Without it (a 404) the lesson uses GCC
-// only, as on RC.4. Any other failure is shown by the next Build, which retries.
+// only, as on RC.4. The first Build checks once more after a 404. Any other
+// failure is shown by the next Build, which retries.
 const release = releaseLoader(new URL('../../linux/release.mjs', import.meta.url));
-release().then(info => info && show(info), () => {});
+release().then(info => info && show(info)).catch(() => {});
 
 function show(info) {
+  // A browser may keep an older copy of this page without the release
+  // controls and notices. Only the GCC lesson can run on it.
+  if (['prepared', 'compiler', 'release-source', 'release-page'].some(id => !el(id)))
+    throw Error('This page is out of date. Reload the page.');
   const shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
   for (const node of document.querySelectorAll('.release-label')) node.textContent = info.label;
   el('release-source').href = shared + 'download/' + encodeURIComponent(info.tag) + '/' +
@@ -34,7 +39,7 @@ try {
 
 function controls(busy) {
   code.readOnly = busy;
-  el('prepared').disabled = Boolean(session);
+  if (el('prepared')) el('prepared').disabled = Boolean(session);
   el('build').disabled = busy;
   el('run').disabled = busy || !session?.compiled;
   el('stop').disabled = !session;
@@ -43,7 +48,7 @@ function controls(busy) {
 function stop(message) {
   const old = session;
   session = undefined;
-  el('compiler').textContent = 'Stopped';
+  if (el('compiler')) el('compiler').textContent = 'Stopped';
   clearTimeout(old?.timer);
   old?.controller.abort();
   old?.guest?.close();
@@ -59,7 +64,7 @@ function fail(owner, error) {
 
 async function start(owner) {
   el('status').textContent = 'Checking for release details…';
-  const info = await release();
+  const info = await release({recheck: true});
   if (info) show(info);
   owner.controller.signal.throwIfAborted();
   return info ? startRelease(owner, info) : startGcc(owner);

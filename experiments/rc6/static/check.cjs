@@ -103,7 +103,7 @@ async function lesson(origin, mode) {
     assert.equal(await page.locator('#source').evaluate(a => a.href), origin + '/' + source);
     assert.ok(!requests.some(x => x.includes('/linux/site/')));
     assert.equal(await page.textContent('#release-source'), 'Complete ' + release.label + ' course source (tar)');
-    assert.equal(await page.locator('#source').innerText(), 'RC.4 runtime source (gzip, 790 MB)');
+    assert.equal(await page.locator('#source').innerText(), 'RC.4 base source (gzip, 790 MB)');
     await statics(page);
     const opt = page.locator('#prepared');
     assert.equal(await opt.isChecked(), false);
@@ -275,7 +275,7 @@ async function plain(origin) {
     assert.equal(await page.textContent('#output'), 'North');
     assert.ok(requests.includes(marker));
     for (const id of ['prepared', 'release-source']) assert.equal(await page.locator('#' + id).isVisible(), false);
-    assert.equal(await page.locator('#source').innerText(), 'RC.4 runtime source (gzip, 790 MB)');
+    assert.equal(await page.locator('#source').innerText(), 'RC.4 base source (gzip, 790 MB)');
     await statics(page);
     assert.ok(!requests.some((x) => x === state || x.endsWith('/trial.mjs') || x.startsWith('c-foundry/review/')));
     assert.deepEqual(errors, []);
