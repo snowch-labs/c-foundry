@@ -81,11 +81,18 @@ LESSONS = {'index.html': home(), 'course.css': b'css', 'chapters/one/lesson.mjs'
 BASE = 'course-and-lab-shared/linux/base.tar.gz'
 
 
+def runtime(tag='v0.1.0-rc.7'):
+    """The runtime and review files every release bundle has, in web/."""
+    return {'linux/site/runtime.bin': b'guest', 'linux/site/index.html': notices(tag),
+            'linux/release.mjs': b'export const tag=%s;' % tag.encode(), 'review/index.html': b'<h1>Notices</h1>',
+            'review/GPL-2.txt': b'GPL 2', 'review/LGPL-2.txt': b'LGPL 2', 'review/LGPL-2.1.txt': b'LGPL 2.1'}
+
+
 def bundle(web=None, supplement=None, rows=None, embedded=None, mirror=b'base', extra_rows='', tag='v0.1.0-rc.7'):
-    """Build a source and offline pair in the RC.6 layout."""
-    runtime = {'linux/site/runtime.bin': b'guest', 'linux/site/index.html': notices(tag)}
-    web = dict({**LESSONS, **runtime} if web is None else web)
-    supplement = {'review/extra-source.tar': b'supplement'} if supplement is None else supplement
+    """Build a source and offline pair in the layout of experiments/rc6/static/assemble.sh."""
+    web = dict({**LESSONS, **runtime(tag)} if web is None else web)
+    # The supplement is only in source.tar, as assemble.sh leaves it out of web/.
+    supplement = {'review/source-supplement.tar': b'supplement'} if supplement is None else supplement
     # The release notes member makes each tag's files distinct, as real releases are.
     source = tar({BASE: mirror, 'NOTES': tag.encode(), **{'c-foundry/'+n: d for n, d in supplement.items()}})
     if rows is None:
@@ -109,8 +116,11 @@ class Fake:
         self.tags, self.annotated, self.status = {}, {}, {}
         # digest -> the shared commits whose release workflow on main attested it
         self.attested = {}
+        # digests that carry only another kind of attestation, such as an SBOM
+        self.other = set()
         self.caches = []
         self.marker, self.home, self.mirror, self.mirror_status = None, home, b'base', '200'
+        self.module = False
         self.downloads, self.verified = [], []
 
     def publish(self, tag, revision, pair=None, published=MAIN, manifest=True, repository=release.REPO):
@@ -142,6 +152,8 @@ class Fake:
             raise release.Unattested('Attestation check failed for '+Path(path).name)
 
     def api(self, path):
+        if path == f'repos/{release.REPO}/git/ref/heads/main':
+            return dict(ref='refs/heads/main', object=dict(type='commit', sha=self.head))
         own = f'repos/{release.REPO}/actions/caches?'
         if path.startswith(own):
             query = dict(parse_qsl(path[len(own):]))
@@ -153,8 +165,11 @@ class Fake:
         path = path[len(base):]
         if path.startswith('attestations/sha256:'):
             digest, query = path.removeprefix('attestations/sha256:').split('?')
-            assert query == 'per_page=1', query
-            return dict(attestations=[dict(bundle={})]) if self.attested.get(digest) else None
+            # GitHub filters by predicate type only when asked. Without it any attestation counts.
+            provenance = query == 'per_page=1&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1'
+            assert provenance or query == 'per_page=1', query
+            found = self.attested.get(digest) or (not provenance and digest in self.other)
+            return dict(attestations=[dict(bundle={})]) if found else None
         if path.startswith('releases?'):
             return self.rows if path.endswith('page=1') else []
         if path.startswith('git/ref/tags/'):
@@ -170,6 +185,8 @@ class Fake:
     def get(self, url, limit):
         if url.startswith(release.ROOT+release.MARKER+'?t='):
             return (200, self.marker) if self.marker is not None else (404, b'Not found')
+        if url.startswith(release.ROOT+release.MODULE+'?t='):
+            return (200, b'export') if self.module else (404, b'Not found')
         if url == release.ROOT:
             return 200, self.home
         for commit, m in self.manifests.items():
@@ -230,7 +247,7 @@ class Pipeline(unittest.TestCase):
             patcher = patch.object(release, name, lambda *a, _name=name, **k: getattr(self.fake, _name)(*a, **k))
             patcher.start()
             self.addCleanup(patcher.stop)
-        for patcher in (patch.object(release.time, 'sleep'),
+        for patcher in (patch.object(release.time, 'sleep'), patch.object(Fake, 'head', self.main, create=True),
                         patch.dict(release.LEGACY, {sha(HOME): 'rc4'}, clear=True)):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -293,6 +310,61 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Live marker unavailable'):
                 release.live()
 
+    def test_plain_build_of_a_main_revision_is_a_legacy_site_with_no_floor(self):
+        """verify.yml deploys main's plain build by hand: site/index.html as is, and no release module."""
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        for page in (LESSONS['index.html'], b'home B'):
+            self.fake.home = page
+            values = self.plan()
+            self.assertEqual((values['deploy'], values['tag'], values['legacy'], values['live']),
+                             ('true', 'v0.1.0-rc.7', 'plain', ''))
+            self.assertEqual(self.outputs()['legacy'], 'plain')
+            self.output.write_text('')
+        # Under off it stays, and nothing is blocked.
+        Path('release.pin').write_text('off\n')
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['blocked'], values['legacy']), ('false', 'false', 'plain'))
+        Path('release.pin').write_text('latest\n')
+        # A release bundle without its marker is not a plain build.
+        self.fake.module = True
+        with self.assertRaisesRegex(ValueError, 'Unrecognised live site'):
+            release.live()
+        self.fake.module = False
+        with patch.object(self.fake, 'get', side_effect=lambda url, limit: (
+                (502, b'') if release.MODULE in url else Fake.get(self.fake, url, limit))):
+            with self.assertRaisesRegex(ValueError, 'linux/release.mjs unavailable'):
+                release.live()
+        # Only a home page on main counts, byte for byte.
+        for page in (b'home C', b'home B\n', b'home', b'unknown'):
+            self.fake.home = page
+            with self.assertRaisesRegex(ValueError, 'Unrecognised live site', msg=page):
+                release.live()
+        # The blob id only finds the candidate. The bytes decide, so a SHA-1 collision is not enough.
+        blob = git('rev-parse', self.main+':site/index.html')
+        with patch.object(release, 'sha1', return_value=unittest.mock.Mock(hexdigest=lambda: blob)):
+            self.fake.home = b'forged'
+            with self.assertRaisesRegex(ValueError, 'Unrecognised live site'):
+                release.live()
+            self.fake.home = b'home B'
+            self.assertEqual(release.live(), ('plain', None))
+
+    def test_plain_build_page_made_by_a_merge_is_recognised(self):
+        try:
+            git('checkout', '-qb', 'topic')
+            commit({'site/index.html': b'home B\ntopic'}, 'Topic')
+            git('checkout', '-q', 'main')
+            commit({'site/index.html': b'home B\nmain'}, 'Main')
+            subprocess.run(['git', 'merge', '-q', 'topic'], capture_output=True)
+            Path('site/index.html').write_bytes(b'home B\nmerged')
+            merged = commit({}, 'Merge topic')
+            self.assertEqual(len(git('rev-list', '--parents', '-n1', merged).split()), 3)
+            for page in (b'home B\ntopic', b'home B\nmain', b'home B\nmerged', b'home B'):
+                self.fake.home = page
+                self.assertEqual(release.live(), ('plain', None), page)
+        finally:
+            git('reset', '-q', '--hard', self.main)
+            git('branch', '-qD', 'topic')
+
     def test_new_release_is_planned_then_staged(self):
         self.fake.publish('v0.1.0-rc.4', self.released, manifest=False, published='2026-12-18T00:00:00Z')
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -312,7 +384,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(marker['commit'], shared('v0.1.0-rc.7'))
         for name, data in LESSONS.items():
             self.assertEqual(staged[name], sha(data))
-        self.assertEqual(staged['review/extra-source.tar'], sha(b'supplement'))
+        self.assertEqual(staged['review/source-supplement.tar'], sha(b'supplement'))
         # Both files were verified against the commit the tag names.
         self.assertEqual(sorted(self.fake.verified), [('c-foundry-offline.tar', shared('v0.1.0-rc.7')),
                                                       ('c-foundry-source.tar', shared('v0.1.0-rc.7'))])
@@ -348,6 +420,16 @@ class Pipeline(unittest.TestCase):
         self.fake.publish('v0.1.0-rc.8', self.released, published='2026-12-21T00:00:00Z')
         self.assertEqual(self.plan()['tag'], 'v0.1.0-rc.8')
 
+    def test_live_release_whose_source_changed_is_reported_once(self):
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        deployed = self.expected_release()
+        deployed['assets']['source']['sha256'] = '0'*64
+        self.fake.marker = release.marker(deployed)
+        values = self.plan()
+        self.assertBlocked(values, '^The live release v0.1.0-rc.7 no longer offers its source c-foundry-source.tar '
+                                   'as deployed')
+        self.assertEqual(values['urgent'], 'true')
+
     def test_live_release_that_became_invalid_needs_a_person(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
         self.fake.marker = release.marker(self.expected_release())
@@ -361,7 +443,7 @@ class Pipeline(unittest.TestCase):
             tag='v0.1.0-rc.7', course=dict(repository=release.REPO, revision=self.released),
             assets=dict(source='c-foundry-source.tar', offline='c-foundry-offline.tar'))
         self.fake.attested.clear()
-        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No attestation for c-foundry-source.tar')
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No provenance attestation for c-foundry-source.tar')
 
     def test_live_release_whose_source_is_gone_fails_every_run(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -383,10 +465,29 @@ class Pipeline(unittest.TestCase):
         values = self.plan()
         self.assertEqual((values['deploy'], values['tag'], values['urgent'], self.annotations),
                          ('true', 'v0.1.0-rc.8', 'false', []))
-        # A pin to the gone release cannot be honoured, and still fails every run.
+        # A problem with the newer release is its own annotation. Each message appears once.
+        self.output.write_text('')
+        values = self.plan({**self.env, 'GITHUB_REF_PROTECTED': 'false'})
+        self.assertEqual((values['deploy'], values['blocked'], values['urgent']), ('false', 'true', 'true'))
+        self.assertEqual([level for level, _ in self.annotations], ['error', 'error'])
+        self.assertRegex(self.annotations[0][1], '^The live release v0.1.0-rc.7 is no longer published. Its source')
+        self.assertRegex(self.annotations[1][1], '^Not deploying v0.1.0-rc.8: Protect main')
+        # A pin to another release that cannot be used is a separate problem and stays.
+        self.fake.publish('v0.1.0-rc.6', self.released, published='2026-12-19T00:00:00Z')
+        for asset_ in self.row('v0.1.0-rc.6')['assets']:
+            del self.fake.attested[asset_['digest'][7:]]
+        Path('release.pin').write_text('v0.1.0-rc.6\n')
+        self.output.write_text('')
+        values = self.plan()
+        self.assertEqual([text[:40] for _, text in self.annotations],
+                         ['The live release v0.1.0-rc.7 is no longe', 'Release v0.1.0-rc.6 cannot be used: No p'])
+        self.assertEqual(values['urgent'], 'true')
+        # A pin to the gone release cannot be honoured, and still fails every run. The gone
+        # source says it all, so the pin's own message is not repeated.
         Path('release.pin').write_text('off\n')
         values = self.plan()
-        self.assertBlocked(values, 'is no longer published.*deleted or made a draft')
+        self.assertBlocked(values, '^The live release v0.1.0-rc.7 is no longer published. Its source is gone. '
+                                   'Change release.pin and restore the source.$')
         self.assertEqual(values['urgent'], 'true')
 
     def test_newest_pipeline_release_wins_and_others_are_ignored(self):
@@ -443,7 +544,7 @@ class Pipeline(unittest.TestCase):
         for change, message in ((deleted, 'v0.1.0-rc.8 is no longer published'),
                                 (draft, 'v0.1.0-rc.8 is no longer published'),
                                 (withdrawn, 'v0.1.0-rc.8 cannot be used: Bundle withdrawn'),
-                                (changed, 'v0.1.0-rc.8 cannot be used: No attestation'),
+                                (changed, 'v0.1.0-rc.8 cannot be used: No provenance attestation'),
                                 (moved, 'v0.1.0-rc.8 changed after deployment')):
             self.fake = Fake()
             self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
@@ -553,7 +654,7 @@ class Pipeline(unittest.TestCase):
         self.assertBlocked(self.plan(), 'No published release v9')
         self.fake.attested.pop(self.row('v0.1.0-rc.7')['assets'][1]['digest'][7:])
         Path('release.pin').write_text('v0.1.0-rc.7\n')
-        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No attestation for c-foundry-offline.tar')
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No provenance attestation for c-foundry-offline.tar')
         for bad in ('', 'two words', '../x', '-x'):
             Path('release.pin').write_text(bad+'\n')
             with self.assertRaisesRegex(ValueError, 'release.pin'):
@@ -646,7 +747,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.expected_release()['commit'], shared('v0.1.0-rc.7'))
         for asset_ in row['assets']:
             del self.fake.attested[asset_['digest'][7:]]
-            self.assertSkipped('No attestation for '+asset_['name'])
+            self.assertSkipped('No provenance attestation for '+asset_['name'])
             self.fake.attested[asset_['digest'][7:]] = {shared('v0.1.0-rc.7')}
 
     def test_tag_must_name_a_commit(self):
@@ -703,7 +804,7 @@ class Pipeline(unittest.TestCase):
                                       'linux/site/index.html': notices('v0.1.0-rc.7')})
         row['assets'][1] = asset('v0.1.0-rc.7', 'c-foundry-offline.tar', offline)
         self.fake.urls[release.DOWNLOAD+'v0.1.0-rc.7/c-foundry-offline.tar'] = offline
-        self.assertSkipped('No attestation for c-foundry-offline.tar')
+        self.assertSkipped('No provenance attestation for c-foundry-offline.tar')
 
     def test_hand_published_release_from_a_branch_is_never_deployed(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -717,8 +818,8 @@ class Pipeline(unittest.TestCase):
         values = self.plan()
         self.assertEqual((values['deploy'], values['blocked']), ('false', 'false'))
         self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.7: '
-                                             'No attestation for c-foundry-source.tar')])
-        with self.assertRaisesRegex(release.Skip, 'No attestation'):
+                                             'No provenance attestation for c-foundry-source.tar')])
+        with self.assertRaisesRegex(release.Skip, 'No provenance attestation'):
             self.stage()
         self.assertEqual(self.fake.downloads, [])
 
@@ -818,6 +919,26 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((values['deploy'], values['live']), ('false', 'v0.1.0-rc.7'))
         self.assertEqual([a[1].split(':')[0] for a in self.annotations],
                          ['Skipped shared release v0.1.0-rc.9', 'Skipped shared release v0.1.0-rc.8'])
+
+    def test_newer_release_with_only_another_kind_of_attestation_is_skipped_at_plan(self):
+        """gh verifies SLSA provenance only. A file with only an SBOM, say, must not reach stage."""
+        self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
+        self.fake.publish('v0.1.0-rc.8', self.released, published='2026-12-21T00:00:00Z')
+        for asset_ in self.row('v0.1.0-rc.8')['assets']:
+            digest = asset_['digest'][7:]
+            del self.fake.attested[digest]
+            self.fake.other.add(digest)
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['tag'], values['skipped'], values['blocked']),
+                         ('true', 'v0.1.0-rc.7', 'true', 'false'))
+        self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.8: '
+                                             'No provenance attestation for c-foundry-source.tar')])
+        self.stage()
+        self.assertEqual(self.verdict('verified').strip(), values['pair'])
+        # The same holds once rc.7 is live: rc.8 never blocks it.
+        self.fake.marker = release.marker(self.expected_release())
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['blocked'], values['live']), ('false', 'false', 'v0.1.0-rc.7'))
 
     def test_broken_newer_release_falls_back_to_the_next_valid_one(self):
         self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
@@ -922,7 +1043,7 @@ class Pipeline(unittest.TestCase):
         self.refuse((source, tar(members)), 'Missing source.tar')
         subprocess.run(['rm', '-rf', '.work'], check=True)
         self.fake = Fake()
-        source = tar({'c-foundry/review/extra-source.tar': b'supplement'})
+        source = tar({'c-foundry/review/source-supplement.tar': b'supplement'})
         _, offline = bundle(embedded=source)
         with patch.multiple(release, api=self.fake.api, get=self.fake.get, download=self.fake.download):
             self.refuse((source, offline), 'Missing '+BASE)
@@ -1003,6 +1124,7 @@ class Pipeline(unittest.TestCase):
             revision = commit({'site/index.html': page}, 'Home')
             self.env['GITHUB_SHA'] = revision
             self.fake = Fake()
+            self.fake.head = revision
             self.fake.publish('v0.1.0-rc.7', revision, bundle(web={**LESSONS, 'index.html': page}))
             self.assertBlocked(self.plan(), 'Not deploying v0.1.0-rc.7: site/index.html must say')
             with self.assertRaisesRegex(ValueError, 'must say'):
@@ -1033,15 +1155,34 @@ class Pipeline(unittest.TestCase):
             git('reset', '-q', '--hard', self.main)
 
     def test_bundle_notices_page_must_contain_this_release_source(self):
-        runtime = {'linux/site/runtime.bin': b'guest'}
+        files = {k: v for k, v in runtime().items() if k != 'linux/site/index.html'}
         for page, message in ((notices('v0.1.0-rc.6'), 'must contain .*/v0.1.0-rc.7/c-foundry-source.tar'),
                               (notices('v0.1.0-rc.7', 'other.tar'), 'must contain'),
                               (notices('v0.1.0-rc.7').replace(b'rc.7/', b'rc.7//'), 'must contain'),
-                              (None, 'has no linux/site/index.html')):
-            web = {**LESSONS, **runtime, **({'linux/site/index.html': page} if page else {})}
+                              (None, 'must list linux/site/index.html')):
+            web = {**LESSONS, **files, **({'linux/site/index.html': page} if page else {})}
             subprocess.run(['rm', '-rf', '.work'], check=True)
             self.fake = Fake()
             self.refuse(bundle(web=web), message)
+
+    def test_inventory_must_list_the_notices_licences_module_and_supplement(self):
+        self.assertEqual(release.LISTED, (
+            'linux/site/index.html', 'linux/release.mjs', 'review/index.html', 'review/GPL-2.txt',
+            'review/LGPL-2.txt', 'review/LGPL-2.1.txt', 'review/source-supplement.tar'))
+        source, offline = bundle()
+        with tarfile.open(fileobj=io.BytesIO(offline)) as archive:
+            members = {m.name: archive.extractfile(m).read() for m in archive.getmembers()}
+        with tarfile.open(fileobj=io.BytesIO(source)) as archive:
+            self.assertIn('c-foundry/review/source-supplement.tar', archive.getnames())
+        for name in release.LISTED:
+            subprocess.run(['rm', '-rf', '.work'], check=True)
+            self.fake = Fake()
+            # The file still ships, in web/ or in source.tar. Only its row is gone.
+            rows = [row for row in members['SHA256SUMS'].decode().splitlines(True)
+                    if not row.endswith('  c-foundry/'+name+'\n')]
+            self.assertEqual(len(rows), members['SHA256SUMS'].count(b'\n') - 1)
+            pair = source, tar({**members, 'SHA256SUMS': ''.join(rows).encode()})
+            self.refuse(pair, 'The inventory must list '+name)
 
     def test_pages_size_limit(self):
         with patch.object(release, 'LIMIT', 10):
@@ -1097,6 +1238,65 @@ class Pipeline(unittest.TestCase):
         values = self.plan({**self.env, 'GITHUB_REF_PROTECTED': 'false'})
         self.assertEqual((values['blocked'], self.annotations), ('false', []))
 
+    def test_only_a_run_for_the_head_of_main_deploys(self):
+        """A re-run of an old run keeps its old commit. It must not deploy."""
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.fake.head = 'f'*40
+        values = self.plan()
+        self.assertBlocked(values, f'Not deploying v0.1.0-rc.7: This run is for commit {self.main[:12]}, but main '
+                                   'is now at ffffffffffff. Only a run for the head of main deploys')
+        self.assertEqual(values['tag'], '')
+        for event, schedule, fails in (('schedule', '17,47 * * * *', 'false'), ('schedule', release.WEEKLY, 'true'),
+                                       ('workflow_dispatch', '', 'true'), ('push', '', 'true')):
+            self.output.write_text('')
+            self.plan({**self.env, 'GITHUB_EVENT_NAME': event, 'SCHEDULE': schedule})
+            self.assertEqual(self.outputs()['fail'], fails, event+schedule)
+        with self.assertRaisesRegex(ValueError, 'main is now at ffffffffffff'):
+            self.stage()
+        with self.assertRaisesRegex(ValueError, 'main is now at ffffffffffff'):
+            release.deploying(self.env)
+        for head in (None, 'abc', 7):
+            self.fake.head = head
+            with self.assertRaisesRegex(ValueError, 'Cannot read the head of main'):
+                release.deploying(self.env)
+        with patch.object(self.fake, 'api', return_value=None):
+            with self.assertRaisesRegex(ValueError, 'Cannot read the head of main'):
+                release.at_head(self.env)
+        self.assertEqual(self.fake.downloads, [])
+        self.assertFalse(release.STAGE.exists())
+        self.fake.head = self.main
+        release.deploying(self.env)
+        with self.assertRaisesRegex(ValueError, 'Checkout is not the run commit'):
+            release.deploying({**self.env, 'GITHUB_SHA': self.released})
+
+    def test_manual_deployment_never_replaces_a_live_pipeline_release_by_accident(self):
+        env = {**self.env, 'GITHUB_EVENT_NAME': 'workflow_dispatch'}
+        # No pipeline release is live: the legacy site or a plain build may be replaced.
+        with patch('builtins.print'):
+            release.manual(env)
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.fake.marker = release.marker(self.expected_release())
+        for pin in ('latest', 'v0.1.0-rc.7'):
+            Path('release.pin').write_text(pin+'\n')
+            with self.assertRaisesRegex(ValueError, '^A pipeline release is live. .* first merge a pull request '
+                                                    'that sets release.pin to off'):
+                release.manual(env)
+        Path('release.pin').write_text('off\n')
+        with patch('builtins.print') as out:
+            release.manual(env)
+        self.assertIn('release.pin is off', out.call_args.args[0])
+        # Even with off, an old run never deploys, and only main of this repository does.
+        self.fake.head = 'f'*40
+        with self.assertRaisesRegex(ValueError, 'main is now at ffffffffffff'):
+            release.manual(env)
+        self.fake.head = self.main
+        for key, value in (('GITHUB_REPOSITORY', 'fork/c-foundry'), ('GITHUB_REF', 'refs/heads/feature')):
+            with self.assertRaisesRegex(ValueError, 'Deploy only from main'):
+                release.manual({**env, key: value})
+        with patch.object(self.fake, 'get', return_value=(500, b'')):
+            with self.assertRaisesRegex(ValueError, 'Live marker unavailable'):
+                release.manual(env)
+
     def test_stage_requires_the_planned_release(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
         with self.assertRaisesRegex(ValueError, 'changed after planning'):
@@ -1119,6 +1319,8 @@ class Pipeline(unittest.TestCase):
         self.fake.marker = release.marker(self.expected_release())
         with patch.object(release, 'check_live') as check, patch('builtins.print') as out:
             self.hosted()
+        # Already live: no wait.
+        self.assertEqual(sum(call.args[0] for call in release.time.sleep.call_args_list), 0)
         expected = check.call_args.args[0]
         self.assertEqual(expected['release.json'], sha(self.fake.marker))
         self.assertEqual(expected['index.html'], sha(LESSONS['index.html']))
@@ -1140,6 +1342,30 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(release.Unattested, 'c-foundry-offline.tar'):
                 self.hosted()
             check.assert_not_called()
+
+    def test_hosted_waits_minutes_for_pages_to_serve_the_new_release(self):
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        served = release.marker(self.expected_release())
+        self.fake.home = b'not yet recognised'
+        waited = []
+
+        def sleep(seconds):
+            waited.append(seconds)
+            # Pages serves the release after about five minutes.
+            if sum(waited) >= 300:
+                self.fake.marker = served
+        with patch.object(release.time, 'sleep', side_effect=sleep), patch.object(release, 'check_live'), \
+                patch('builtins.print'):
+            self.hosted()
+        self.assertGreaterEqual(sum(waited), 300)
+        self.assertEqual(waited, sorted(waited))
+        self.assertGreaterEqual(sum(release.WAITS), 600)
+        self.fake.marker = None
+        with patch.object(release.time, 'sleep') as sleep, patch.object(release, 'check_live') as check:
+            with self.assertRaisesRegex(ValueError, r'not the release that should be live \(Unrecognised live site\)'):
+                self.hosted()
+        self.assertEqual(sum(call.args[0] for call in sleep.call_args_list), sum(release.WAITS))
+        check.assert_not_called()
 
     def test_hosted_needs_a_pipeline_release(self):
         for tag in ('', '../x'):
@@ -1239,14 +1465,48 @@ class Helpers(unittest.TestCase):
                     release.attest(Path('x.tar'), 'a'*40)
             self.assertIs(type(caught.exception), kind, (code, stderr))
 
+    def test_gh_2_106_not_found_is_definite_for_this_file_only(self):
+        """gh 2.106 on GitHub's runners reports a file with no provenance attestation as a 404."""
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'x.tar'
+            path.write_bytes(b'bundle')
+            query = 'predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1'
+            url = ('https://api.github.com/repos/snowch-labs/course-and-lab-shared/attestations/sha256:{}'
+                   '?per_page={}&{}')
+            line = 'Error: HTTP 404: Not Found ({})'
+            definite = [line.format(url.format(sha(b'bundle'), 30, query)),
+                        line.format(url.format(sha(b'bundle'), 100, query))]
+            transient = [line.format(url.format(sha(b'other'), 30, query)),
+                         line.format(url.format(sha(b'bundle'), 30, 'predicate_type=https%3A%2F%2Fspdx.dev%2FDocument')),
+                         line.format(url.format(sha(b'bundle'), 30, query).replace('snowch-labs/course-and-lab-shared',
+                                                                                    'evil/repo')),
+                         line.format(url.format(sha(b'bundle'), 30, query).replace('api.github.com', 'example.com')),
+                         line.format(url.format(sha(b'bundle'), 30, query)) + ' after',
+                         line.format(url.format(sha(b'bundle'), 30, query) + '&x=1'),
+                         line.format(url.format(sha(b'bundle'), 0, query)),
+                         'Error: HTTP 404: Not Found (https://api.github.com/repos/snowch-labs/course-and-lab-shared)',
+                         'Error: HTTP 404: Not Found',
+                         line.format(url.format(sha(b'bundle'), 30, query)).replace('404: Not Found', '403: Forbidden')]
+            for code, stderr, kind in ([(1, d, release.Unattested) for d in definite]
+                                       + [(1, t, release.Transient) for t in transient]
+                                       + [(2, definite[0], release.Transient)]):
+                result = subprocess.CompletedProcess([], code, '', '\u2717 Loading attestations from GitHub API '
+                                                     'failed\n\n' + stderr + '\n')
+                with patch.object(release.subprocess, 'run', return_value=result), \
+                        patch.object(release.time, 'sleep'):
+                    with self.assertRaises(kind, msg=stderr) as caught:
+                        release.attest(path, 'a'*40)
+                self.assertIs(type(caught.exception), kind, stderr)
+
     def test_existing_attestation_is_looked_up_by_digest(self):
         asset_ = dict(name='x.tar', sha256='b'*64)
         for found in (None, {}, dict(attestations=[]), []):
             with patch.object(release, 'api', return_value=found) as api:
-                with self.assertRaisesRegex(release.Skip, 'No attestation for x.tar'):
+                with self.assertRaisesRegex(release.Skip, 'No provenance attestation for x.tar'):
                     release.attested(asset_)
         self.assertEqual(api.call_args.args[0],
-                         f'repos/snowch-labs/course-and-lab-shared/attestations/sha256:{"b"*64}?per_page=1')
+                         f'repos/snowch-labs/course-and-lab-shared/attestations/sha256:{"b"*64}?per_page=1'
+                         '&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1')
         with patch.object(release, 'api', return_value=dict(attestations=[{}])):
             release.attested(asset_)
 
@@ -1289,7 +1549,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.flow['permissions'], dict(contents='read'))
         attestations = dict(contents='read', attestations='read')
         expected = dict(plan=dict(attestations, actions='read'), stage=attestations, hosted=attestations,
-                        pages=dict(pages='write', **{'id-token': 'write'}))
+                        pages=dict(contents='read', pages='write', **{'id-token': 'write'}))
         for name, job in self.jobs.items():
             self.assertEqual(job.get('permissions'), expected.get(name), name)
         for name in ('release.yml', 'verify.yml'):
@@ -1329,6 +1589,26 @@ class Workflow(unittest.TestCase):
         self.assertIn(f"github.event.schedule == '{release.WEEKLY}'", self.jobs['hosted']['if'])
         for name in ('stage', 'pages', 'hosted', 'legacy'):
             self.assertNotIn('blocked', str(self.jobs[name].get('needs')), name)
+
+    def test_both_pages_jobs_check_the_head_of_main_last_and_share_one_queue(self):
+        verify = workflow('verify.yml')
+        self.assertNotIn('concurrency', self.flow)
+        for flow, guard in ((self.flow, 'python3 -B release.py deploying'),
+                            (verify, 'python3 -B release.py manual')):
+            pages = flow['jobs']['pages']
+            self.assertEqual(pages['concurrency'], {'group': 'c-foundry-pages', 'cancel-in-progress': False})
+            self.assertEqual(pages['environment']['name'], 'github-pages')
+            names = [s.get('uses', '').split('@')[0] or s.get('run') for s in pages['steps']]
+            self.assertEqual(names, ['actions/checkout', guard, 'actions/deploy-pages'])
+            self.assertEqual(pages['steps'][1]['env'], {'GH_TOKEN': '${{ github.token }}'})
+            self.assertFalse(pages['steps'][0]['with']['persist-credentials'])
+        # Only Pages jobs queue. Plan, the failure signal and the checks never wait or cancel.
+        for flow in (self.flow, verify):
+            for name, job in flow['jobs'].items():
+                self.assertEqual('concurrency' in job, name == 'pages', name)
+        self.assertNotIn('cancel-in-progress: true', (WORKFLOWS/'release.yml').read_text())
+        # A manual deployment needs the same run and branch rules as before.
+        self.assertIn("inputs.deploy && github.ref == 'refs/heads/main'", verify['jobs']['pages']['if'])
 
     def test_legacy_checks_run_until_a_release_is_deployed(self):
         self.assertIn("needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true'",

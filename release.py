@@ -10,7 +10,7 @@ lesson file it ships must match this repository's own site/ at the revision
 the release names.
 """
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import file_digest, sha256
+from hashlib import file_digest, sha1, sha256
 from html.parser import HTMLParser
 import json
 import os
@@ -44,6 +44,13 @@ SIGNER = f'https://github.com/{SHARED}/.github/workflows/release.yml@{SOURCE_REF
 WARNING = ('Use trusted code only', 'Keep secrets out of the guest')
 LAUNCH = 'linux/site/index.html'
 MARKER = 'release.json'
+# Only the release builder writes this file. A plain build of main lacks it.
+MODULE = 'linux/release.mjs'
+# The inventory must list these, not only the bundle: the runtime notices, the
+# release module, the review notices and licence texts, and the source supplement.
+# Shared's plan requires the same list.
+LISTED = (LAUNCH, MODULE, 'review/index.html', 'review/GPL-2.txt', 'review/LGPL-2.txt', 'review/LGPL-2.1.txt',
+          'review/source-supplement.tar')
 PIN = Path('release.pin')
 STAGE = Path('.work/release-site')
 VERDICT = Path('.work/verdict')
@@ -61,10 +68,13 @@ HOME_LIMIT = 1024**2
 # The weekly scheduled run. A blocked or stuck state fails it.
 WEEKLY = '7 6 * * 2'
 REVISION = re.compile('[0-9a-f]{40}')
+# Seconds between looks for the new release on Pages after a deployment: about 12 minutes in all.
+WAITS = (15, 30, 60, 120, 240, 240)
 ASSET = re.compile(r'[a-z0-9][a-z0-9.-]*\.tar')
 ROW = re.compile(r'([0-9a-f]{64})  (.+)')
-# Sites deployed before this pipeline, known by their home page.
-# Remove both once RC.6 has shipped and a pipeline release is live.
+# Sites deployed before this pipeline, known by their home page. A plain build
+# of a main revision is also recognised, by plain(). Remove these two entries
+# and the legacy job once a pipeline release is live.
 LEGACY = {
     '778c2289262d7abcf7daec42eae8632837bc084baa3a7052dbb7af46a1a106f0': 'rc4',
     '7b717764f524122b199ec07da7bd88bd123186f74820ff09721337ae88da1700': 'rc6',
@@ -89,6 +99,10 @@ class Unattested(Skip):
 
 class SourceGone(Blocked):
     """The live release no longer offers the source it was deployed with. Every run fails."""
+
+
+class LiveInvalid(Blocked):
+    """The live release, kept or pinned, is gone or no longer valid."""
 
 
 def skip_unless(condition, message):
@@ -195,20 +209,35 @@ def on_main(commit):
     skip_unless(found and found.get('status') in ('ahead', 'identical'), 'Tag commit is not on shared main')
 
 
+# gh attestation verify asks for SLSA provenance only. Plan asks the same.
+PROVENANCE = 'predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1'
+
+
 def attested(asset):
-    """Cheap filter before any download: shared holds an attestation for this digest.
+    """Cheap filter before any download: shared holds a provenance attestation for this digest.
 
     This only shows that one exists. attest() verifies it once the file is here.
+    A file with only another kind of attestation is skipped here, as stage would refuse it.
     """
-    found = api(f"repos/{SHARED}/attestations/sha256:{asset['sha256']}?per_page=1")
+    found = api(f"repos/{SHARED}/attestations/sha256:{asset['sha256']}?per_page=1&{PROVENANCE}")
     skip_unless(isinstance(found, dict) and found.get('attestations'),
-                'No attestation for '+asset['name'])
+                'No provenance attestation for '+asset['name'])
 
 
 # The last line gh prints when verification itself says no, in gh 2.89 (pkg/cmd/attestation):
 # no attestation for the digest, a signature or certificate identity that does not match,
 # or a certificate extension (repository, ref, commit, runner) that does not match.
 DEFINITE = re.compile(r'Error: (no attestations found|verifying with issuer "|expected [A-Za-z]+ to be )')
+# gh 2.106 on GitHub's runners prints this instead when the file has no provenance attestation.
+# Only a 404 for exactly this file's digest counts.
+MISSING = 'Error: HTTP 404: Not Found (https://api.github.com/repos/{}/attestations/sha256:{}?per_page={}&{})'
+
+
+def missing(reason, path):
+    """Whether gh's last line says GitHub holds no provenance attestation for this file."""
+    found = re.fullmatch(r'Error: HTTP 404: Not Found \(https://api\.github\.com/repos/[^ ]*'
+                         r'\?per_page=([1-9][0-9]{0,3})&[^ ]*\)', reason)
+    return bool(found) and reason == MISSING.format(SHARED, build.digest(path), found[1], PROVENANCE)
 
 
 def attest(path, commit):
@@ -226,7 +255,7 @@ def attest(path, commit):
             return
     lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
     reason = lines[-1] if lines else 'no reason given'
-    if result.returncode == 1 and DEFINITE.match(reason):
+    if result.returncode == 1 and (DEFINITE.match(reason) or missing(reason, path)):
         raise Unattested(f'Attestation check failed for {path.name}: {reason}')
     raise Transient(f'Attestation check did not finish for {path.name} (exit {result.returncode}): {reason}')
 
@@ -381,7 +410,7 @@ def target(choice, live_state, status=None):
     wanted = choice if choice not in ('latest', 'off') else live_tag
     matches = [r for r in rows if r.get('tag_name') == wanted]
     if wanted == live_tag and not matches:
-        raise Blocked(f'The live release {wanted} is no longer published. It was deleted or made a draft. '
+        raise LiveInvalid(f'The live release {wanted} is no longer published. It was deleted or made a draft. '
                       'The pipeline never moves to an older release on its own. Change release.pin.')
     if not matches:
         raise Blocked(f'No published release {wanted}. Change release.pin.')
@@ -389,17 +418,42 @@ def target(choice, live_state, status=None):
         release = candidate(matches[0])
         verified = judged(release, status) if release else False
     except Skip as error:
-        raise Blocked(f'Release {wanted} cannot be used: {error}. Change release.pin.') from error
+        kind = LiveInvalid if wanted == live_tag else Blocked
+        raise kind(f'Release {wanted} cannot be used: {error}. Change release.pin.') from error
     if wanted == live_tag and release != found:
-        raise Blocked(f'The live release {wanted} changed after deployment or is no longer a pipeline '
+        raise LiveInvalid(f'The live release {wanted} changed after deployment or is no longer a pipeline '
                       'release. A person must check it and change release.pin.')
     if not release:
         raise Blocked(f'Not a pipeline release for this course: {wanted}. Change release.pin.')
     return release, verified, skipped
 
 
+def homes():
+    """Every version of site/index.html at a commit reachable from HEAD, by git blob id.
+
+    -m and --full-history also list a version that a merge commit made.
+    """
+    log = git('log', '--format=', '--raw', '--no-abbrev', '--no-renames', '--full-history', '-m', '--root',
+              'HEAD', '--', 'site/index.html')
+    return {line.split()[3] for line in log.splitlines() if line.startswith(':')}
+
+
+def plain(page):
+    """Whether Pages serves a plain build of a main revision, as verify.yml deploys it by hand.
+
+    Its home page is site/index.html at a commit on main, byte for byte, and it has
+    no release module. Plan runs at the head of main, so HEAD is main.
+    """
+    blob = sha1(b'blob %d\0' % len(page) + page).hexdigest()
+    if blob not in homes() or git('cat-file', 'blob', blob, binary=True) != page:
+        return False
+    status, _ = get(f'{ROOT}{MODULE}?t={time.time_ns()}', 1_000_000)
+    require(status in (200, 404), f'Live {MODULE} unavailable (HTTP {status})')
+    return status == 404
+
+
 def live():
-    """Name what Pages serves now: a pipeline release, a legacy site, or fail."""
+    """Name what Pages serves now: a pipeline release, a legacy site, a plain build of main, or fail."""
     # The query skips a stale CDN copy right after a deployment.
     status, body = get(f'{ROOT}{MARKER}?t={time.time_ns()}', 1_000_000)
     if status == 200:
@@ -414,6 +468,8 @@ def live():
     require(status == 404, 'Live marker unavailable')
     status, body = get(ROOT, 1_000_000)
     state = LEGACY.get(sha256(body).hexdigest()) if status == 200 else None
+    if not state and status == 200 and plain(body):
+        state = 'plain'
     require(state, 'Unrecognised live site')
     return state, None
 
@@ -558,12 +614,17 @@ def unpack(directory, release, target_dir):
 
 
 def compare(expected, reviewed):
-    """Lesson files come from this repository. Only runtime paths may be added."""
+    """Lesson files come from this repository. Only runtime paths may be added.
+
+    The inventory must list the notices, licence texts, release module and source supplement.
+    """
     for name, pin_ in reviewed.items():
         require(expected.get(name) == pin_, 'Lesson differs from site/ at the release revision: '+name)
     for name in expected:
         require(name in reviewed or name.startswith(RUNTIME), 'Unreviewed course file '+name)
     require(MARKER not in expected, 'Inventory uses the marker path')
+    for name in LISTED:
+        require(name in expected, 'The inventory must list '+name)
 
 
 def check_mirror(path, size, pin_):
@@ -597,14 +658,26 @@ def verify(release, directory, target_dir):
     return expected
 
 
+def at_head(env):
+    """The run's commit must still be the head of main. A re-run of an old run never deploys."""
+    run = env.get('GITHUB_SHA', '')
+    require(git('rev-parse', 'HEAD').strip() == run, 'Checkout is not the run commit')
+    found = api(f'repos/{REPO}/git/ref/heads/main')
+    head = ((found or {}).get('object') or {}).get('sha') if isinstance(found, dict) else None
+    require(isinstance(head, str) and REVISION.fullmatch(head), 'Cannot read the head of main')
+    require(head == run, f'This run is for commit {run[:12]}, but main is now at {head[:12]}. '
+            'Only a run for the head of main deploys, so a re-run of an old run deploys nothing. '
+            'Start a new run.')
+
+
 def gates(env):
-    """Deploy only from protected main of this repository."""
+    """Deploy only from protected main of this repository, at its head."""
     require(env.get('GITHUB_ACTIONS') == 'true', 'Deploy only from Actions')
     require(env.get('GITHUB_REPOSITORY') == REPO, 'Deploy only from '+REPO)
     require(env.get('GITHUB_REF') == 'refs/heads/main', 'Deploy only from main')
     require(env.get('GITHUB_REF_PROTECTED') == 'true', 'Protect main before deploying')
     require(env.get('GITHUB_EVENT_NAME') in ('schedule', 'workflow_dispatch', 'push'), 'Unexpected event')
-    require(git('rev-parse', 'HEAD').strip() == env.get('GITHUB_SHA'), 'Checkout is not the main commit')
+    at_head(env)
 
 
 def emit(env, values):
@@ -658,16 +731,19 @@ def plan(env):
                 '(verified earlier)' if verified else '(provisional until stage verifies the attestations)')
     except Blocked as error:
         problem = error
+    problems = [problem] if problem else []
     if state == 'release' and values['deploy'] != 'true':
         # Nothing replaces the live release in this run, so its source must still be there.
         try:
             source_offered(found)
         except SourceGone as gone:
-            problem = SourceGone(f'{gone} {problem or ""}'.strip())
-    if problem:
-        values.update(blocked='true', urgent=str(isinstance(problem, SourceGone)).lower())
+            # The gone source says what is wrong with the live release. Any other problem stays.
+            problems = [gone] + [p for p in problems if not isinstance(p, LiveInvalid)]
+    if problems:
+        values.update(blocked='true', urgent=str(isinstance(problems[0], SourceGone)).lower())
         action = 'blocked'
-        annotate('error', str(problem))
+        for item in problems:
+            annotate('error', str(item))
     values['fail'] = str(failing(env, values)).lower()
     emit(env, values)
     line = f"Live: {found['tag'] if found else state}. Pin: {choice}. Action: {action}."
@@ -722,13 +798,17 @@ def hosted(env):
     require(len(rows) == 1, 'Not published: '+tag)
     release = candidate(rows[0])
     require(release, 'Not a pipeline release for this course: '+tag)
-    found = live()[1]
-    for delay in (30, 90):
+    # Pages can take several minutes to serve a new deployment. Until then it may
+    # serve a mix of old and new files that live() does not recognise.
+    for delay in (0, *WAITS):
+        time.sleep(delay)
+        try:
+            found, error = live()[1], ''
+        except ValueError as problem:
+            found, error = None, f' ({problem})'
         if found == release:
             break
-        time.sleep(delay)
-        found = live()[1]
-    require(found == release, 'Live site is not the release that should be live')
+    require(found == release, 'Live site is not the release that should be live'+error)
     with tempfile.TemporaryDirectory() as temp:
         expected = verify(release, Path(temp), Path(temp)/'site')
     check_live(expected)
@@ -736,8 +816,30 @@ def hosted(env):
     print(release['revision'])
 
 
+def deploying(env):
+    """release.yml's Pages job, just before it deploys what stage verified."""
+    gates(env)
+
+
+def manual(env):
+    """verify.yml's manual Pages job, just before it deploys.
+
+    It must not replace a live pipeline release by accident, or deploy an old run.
+    """
+    require(env.get('GITHUB_REPOSITORY') == REPO and env.get('GITHUB_REF') == 'refs/heads/main',
+            'Deploy only from main of '+REPO)
+    at_head(env)
+    status, _ = get(f'{ROOT}{MARKER}?t={time.time_ns()}', 1_000_000)
+    require(status in (200, 404), f'Live marker unavailable (HTTP {status})')
+    require(status == 404 or pin() == 'off',
+            'A pipeline release is live. This manual deployment would replace it. To go back to an older '
+            'release, set release.pin to its tag in a pull request. To deploy this build instead, first '
+            'merge a pull request that sets release.pin to off. Then run this workflow again.')
+    print('Manual deployment allowed. ' + ('release.pin is off.' if status == 200 else 'No pipeline release is live.'))
+
+
 if __name__ == '__main__':
-    actions = dict(plan=plan, stage=stage, hosted=hosted)
+    actions = dict(plan=plan, stage=stage, hosted=hosted, deploying=deploying, manual=manual)
     if len(sys.argv) != 2 or sys.argv[1] not in actions:
-        sys.exit('Use release.py plan|stage|hosted')
+        sys.exit('Use release.py plan|stage|hosted|deploying|manual')
     actions[sys.argv[1]](os.environ)
