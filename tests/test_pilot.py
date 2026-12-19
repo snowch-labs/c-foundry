@@ -1,0 +1,158 @@
+import shutil
+import subprocess
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PilotParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lessons = []
+        self.current = None
+        self.capture = None
+        self.buffer = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        classes = values.get('class', '').split()
+        if tag == 'article' and 'pilot-lesson' in classes:
+            self.current = {'id': values['data-lesson'], 'code': '', 'expected': '', 'choices': 0, 'answer': None}
+            self.lessons.append(self.current)
+        elif self.current is not None:
+            if tag == 'textarea' and 'data-code' in values:
+                self.capture = 'code'
+                self.buffer = []
+            elif tag == 'pre' and 'data-expected' in values:
+                self.capture = 'expected'
+                self.buffer = []
+            elif tag == 'fieldset' and 'pilot-quiz' in classes:
+                self.current['answer'] = int(values['data-answer'])
+            elif tag == 'input' and values.get('type') == 'radio':
+                self.current['choices'] += 1
+
+    def handle_data(self, data):
+        if self.capture:
+            self.buffer.append(data)
+
+    def handle_endtag(self, tag):
+        if self.current is None:
+            return
+        if tag == 'textarea' and self.capture == 'code':
+            self.current['code'] = ''.join(self.buffer)
+            self.capture = None
+        elif tag == 'pre' and self.capture == 'expected':
+            self.current['expected'] = ''.join(self.buffer)
+            self.capture = None
+        elif tag == 'article':
+            self.current = None
+            self.capture = None
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if 'id' in values:
+            self.ids.add(values['id'])
+        for name in ('href', 'src'):
+            if name in values:
+                self.links.append(values[name])
+
+
+def parse_links(path):
+    parser = LinkParser()
+    parser.feed(path.read_text())
+    return parser
+
+
+def parse_chapter(name):
+    path = ROOT/'site/chapters'/name/'index.html'
+    raw = path.read_text()
+    parser = PilotParser()
+    parser.feed(raw)
+    return raw, parser.lessons
+
+
+class PilotContent(unittest.TestCase):
+    def test_structure_links_and_quizzes(self):
+        expected = {
+            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6'],
+            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5']
+        }
+        for chapter, ids in expected.items():
+            with self.subTest(chapter=chapter):
+                raw, lessons = parse_chapter(chapter)
+                self.assertEqual([lesson['id'] for lesson in lessons], ids)
+                self.assertNotIn('snowch.github.io', raw)
+                self.assertNotIn('href="#/', raw)
+                self.assertNotIn('Console', raw)
+                self.assertNotIn('Run code', raw)
+                self.assertNotIn('Editor tools', raw)
+                self.assertIn('data-source', raw)
+                self.assertIn('../pilot.mjs', raw)
+                for lesson in lessons:
+                    self.assertIn('int main', lesson['code'])
+                    self.assertTrue(lesson['expected'])
+                    self.assertGreater(lesson['choices'], 1)
+                    self.assertIsNotNone(lesson['answer'])
+                    self.assertLess(lesson['answer'], lesson['choices'])
+        self.assertIn('chapters/first-program/', (ROOT/'site/index.html').read_text())
+
+    def test_local_links_and_anchors(self):
+        pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
+        for page in pages:
+            with self.subTest(page=page.relative_to(ROOT).as_posix()):
+                parser = parse_links(page)
+                for link in parser.links:
+                    if link.startswith(('https://', 'http://', '/', 'data:', 'blob:')):
+                        continue
+                    target, _, fragment = link.partition('#')
+                    if not target:
+                        if fragment:
+                            self.assertIn(fragment, parser.ids)
+                        continue
+                    resolved = (page.parent/target).resolve()
+                    relative = resolved.relative_to(ROOT/'site').as_posix()
+                    if relative.startswith('linux/'):
+                        continue
+                    if target.endswith('/'):
+                        resolved = resolved/'index.html'
+                    self.assertTrue(resolved.exists(), link)
+                    if fragment and resolved.suffix == '.html':
+                        self.assertIn(fragment, parse_links(resolved).ids)
+
+    def test_javascript_syntax(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        result = subprocess.run([node, '--check', str(ROOT/'site/chapters/pilot.mjs')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_all_examples_compile_and_match_expected_output(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        for chapter in ('first-program', 'values'):
+            _, lessons = parse_chapter(chapter)
+            for lesson in lessons:
+                with self.subTest(lesson=lesson['id']), tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    source = root/'main.c'
+                    executable = root/'program'
+                    source.write_text(lesson['code'])
+                    compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(executable)], capture_output=True, text=True, timeout=30)
+                    self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                    executed = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
+                    self.assertEqual(executed.returncode, 0, executed.stderr)
+                    self.assertEqual(executed.stdout.rstrip('\n'), lesson['expected'].rstrip('\n'))
+
+
+if __name__ == '__main__':
+    unittest.main()

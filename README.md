@@ -66,6 +66,13 @@ main pushes and manual dispatch. Once on the default branch it also runs
 weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
 local build. See [the source delivery review](REVIEW.md) for owner actions.
 
+## Migration pilot
+
+The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
+`values`) alongside the original prototype. See [the pilot scope and review
+notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
+It is not an approved course release; `pages.sha256` remains unchanged.
+
 ## Deploy an approved course
 
 Use **Verify C Foundry → Run workflow** on main. Select the deployment

@@ -144,3 +144,18 @@ deployment token. The upload and download actions transfer the checksum
 list between jobs. GitHub retains these temporary artifacts for one day.
 The course archive excludes the sibling source fixture. The earlier
 read-only workflow description records the initial review.
+
+## Chapters 1–2 migration pilot — pending owner review
+
+See [MIGRATION-PILOT.md](MIGRATION-PILOT.md) for the exact source revisions,
+scope, omissions and review questions. The old original material is marked all
+rights reserved; the authenticated `snowch` administrator explicitly requested
+this limited pilot. No third-party manuals, CUDA material or old runtime
+binaries are included.
+
+This is a draft migration, not a readiness claim or deployment approval.
+A manual editorial self-check is recorded in `MIGRATION-PILOT.md`; independent
+humanisation, technical and learning review remain required. Real shared-v64
+browser journeys, screen-reader and physical-device checks, beginner observation,
+independent transfer and delayed recall also remain required. `pages.sha256` is
+intentionally unchanged.

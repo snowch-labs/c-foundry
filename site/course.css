@@ -41,3 +41,27 @@ footer{margin:2.5rem 0;border-top:1px solid var(--line)}
 nav{column-gap:1.1rem}
 @media(max-width:52rem){.layout{grid-template-columns:100%}textarea,pre{padding:.65rem}section{padding:.7rem}}
 #runtime{font-size:.85rem;margin-top:.9rem;row-gap:.4rem}
+.pilot-nav,.pilot-runtime-links{margin:1rem 0}
+.pilot-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
+.pilot-main{max-width:90rem;margin:auto}
+.pilot-review,.pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
+.pilot-outcomes,.pilot-contents{margin:1rem 0}
+.pilot-lesson{border-top:1px solid var(--line);padding:2rem 0;scroll-margin-top:1rem}
+.pilot-lesson>h2{font-size:1.35rem}
+.pilot-lesson section{border:0;background:transparent;padding:0;border-radius:0}
+.pilot-lesson section>h3{font-size:1rem;margin-bottom:.35rem}
+.pilot-editor{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem;margin:1rem 0}
+.pilot-editor>label{display:block;font-weight:650;margin-bottom:.35rem}
+.pilot-editor>input[data-prediction]{display:block;width:100%;min-height:44px;padding:.65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}
+.pilot-editor textarea{min-height:16rem}
+.pilot-expected{margin:1rem 0}
+.pilot-quiz{border:0;padding:0;margin:1.5rem 0;min-width:0}
+.pilot-quiz legend{font-weight:650;margin-bottom:.5rem}
+.pilot-quiz label{display:block;min-height:44px;padding:.55rem 0}
+.pilot-quiz button{margin-top:.5rem}
+.pilot-table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+.pilot-table caption{text-align:left;font-weight:650;margin-bottom:.5rem}
+.pilot-table th,.pilot-table td{border:1px solid var(--line);padding:.45rem;text-align:left;vertical-align:top}
+.pilot-table th{background:var(--card)}
+#stop-runtime{margin:.5rem 0 1rem}
+@media(max-width:52rem){.pilot-lesson{padding:1.25rem 0}.pilot-editor{padding:.7rem}}
