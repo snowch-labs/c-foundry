@@ -42,8 +42,9 @@ jobs:
           set -eu
           rt=.work/rc6/platform/experiments
           node --test "$rt"/rc5-profile/*.test.mjs "$rt"/rc6/*.test.* experiments/rc6/*.test.mjs
-          for f in experiments/rc6/{,static/}*.{cjs,mjs}; do node --check "$f"; done
+          for f in experiments/rc6/*.{cjs,mjs} experiments/rc6/static/*.cjs site/chapters/*/*.mjs; do node --check "$f"; done
           node --check tests/rc6-browser.cjs
+          node --check tests/release-browser.cjs
           bash -n experiments/rc6/run.sh
           bash -n experiments/rc6/static/rebuild.sh
           bash -n experiments/rc6/static/assemble.sh

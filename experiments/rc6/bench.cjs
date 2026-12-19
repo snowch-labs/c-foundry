@@ -13,11 +13,13 @@ const prefix = '/c-foundry/linux/site/';
 const lesson = '/c-foundry/chapters/first-program/lesson.mjs';
 const original = fs.readFileSync(web + lesson, 'utf8');
 const sha = (x) => createHash('sha256').update(x).digest('hex');
-assert.equal(sha(original), '26ec4a40d20b612c4baa26db5baf118755ee92bcc64b9377fc831ce94c32cb63');
-assert.equal(
-  sha(fs.readFileSync('.work/SHA256SUMS')),
-  'f69cebd5b8f8ce9103982805a45c9c4a06735aafbf8435be91871d31c3d66f44',
-);
+// Run against exactly the reviewed course. The pins live in course.sha256 and
+// build.py, and the guest has no git, so check the sealed site without it.
+const reviewed = fs.readFileSync('course.sha256', 'utf8').split('\n');
+assert.ok(reviewed.includes(sha(original) + '  chapters/first-program/lesson.mjs'), 'Unreviewed lesson');
+require('node:child_process').execFileSync('python3', ['-B', 'build.py', 'sealed'], {
+  stdio: ['ignore', 2, 2],
+});
 const { modules, seal } = fixture(
   fs.readFileSync(web + prefix + 'profiles.mjs'),
   fs.readFileSync(process.env.HELPER),
@@ -387,7 +389,6 @@ async function main() {
           prefix,
           lesson,
           head,
-          html,
           image: state.get('staged'),
         });
         return;

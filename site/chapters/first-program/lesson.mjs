@@ -1,4 +1,5 @@
 import { connect } from '../../linux/guest.mjs';
+import { releaseLoader } from './release-loader.mjs';
 
 const el = id => document.getElementById(id);
 const code = el('code');
@@ -6,6 +7,22 @@ const draft = 'c-foundry:first-program:1';
 const saving = 'Draft saved in this browser. Reset example clears it.';
 const unavailable = 'Browser storage unavailable. Copy your code before leaving.';
 let session;
+
+// A release adds linux/release.mjs. Without it (a 404) the lesson uses GCC
+// only, as on RC.4. Any other failure is shown by the next Build, which retries.
+const release = releaseLoader(new URL('../../linux/release.mjs', import.meta.url));
+release().then(info => info && show(info), () => {});
+
+function show(info) {
+  const shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
+  for (const node of document.querySelectorAll('.release-label')) node.textContent = info.label;
+  el('release-source').href = shared + 'download/' + encodeURIComponent(info.tag) + '/' +
+    encodeURIComponent(info.source);
+  el('release-page').href = shared + 'tag/' + encodeURIComponent(info.tag);
+  for (const node of document.querySelectorAll('[data-plain]')) node.hidden = true;
+  for (const node of document.querySelectorAll('[data-release]')) node.hidden = false;
+  return info;
+}
 
 try {
   const saved = localStorage.getItem(draft);
@@ -17,6 +34,7 @@ try {
 
 function controls(busy) {
   code.readOnly = busy;
+  el('prepared').disabled = Boolean(session);
   el('build').disabled = busy;
   el('run').disabled = busy || !session?.compiled;
   el('stop').disabled = !session;
@@ -25,6 +43,7 @@ function controls(busy) {
 function stop(message) {
   const old = session;
   session = undefined;
+  el('compiler').textContent = 'Stopped';
   clearTimeout(old?.timer);
   old?.controller.abort();
   old?.guest?.close();
@@ -39,6 +58,14 @@ function fail(owner, error) {
 }
 
 async function start(owner) {
+  el('status').textContent = 'Checking for release details…';
+  const info = await release();
+  if (info) show(info);
+  owner.controller.signal.throwIfAborted();
+  return info ? startRelease(owner, info) : startGcc(owner);
+}
+
+async function startGcc(owner) {
   const {signal} = owner.controller;
   el('status').textContent = 'Checking access to the matching runtime source…';
   if (location.origin !== 'https://snowch-labs.github.io' && location.hostname !== '127.0.0.1')
@@ -56,6 +83,49 @@ async function start(owner) {
   owner.guest = connect(vm);
   await Promise.all([owner.guest.ready, vm.prepareCompiler()]);
   signal.throwIfAborted();
+}
+
+// The release guest can restore a clean snapshot with TinyCC. GCC is the default.
+async function startRelease(owner, info) {
+  const {signal} = owner.controller;
+  const local = location.hostname === '127.0.0.1';
+  if ((!local && location.origin !== 'https://snowch-labs.github.io') ||
+      !['/c-foundry/', '/c-foundry/index.html'].includes(location.pathname))
+    throw Error('Open C Foundry on its approved site or use the offline preview.');
+  if (typeof WebAssembly === 'undefined')
+    throw Error('Linux needs WebAssembly. Enable it or open this lesson in a supported browser.');
+  if (!globalThis.crypto?.subtle)
+    throw Error('This browser cannot verify the runtime. Open the lesson in a secure browser context.');
+  el('status').textContent = 'Checking access to the RC.4 base source…';
+  const source = await fetch(el('source').href,
+    {method:'HEAD', cache:'no-store', redirect:'error', signal});
+  if (source.status !== 200 || source.headers.get('content-length') !== '790303732' ||
+      source.headers.get('content-type')?.includes('text/html'))
+    throw Error('Runtime source unavailable.');
+  const prepared = el('prepared').checked;
+  if (prepared) {
+    el('status').textContent = 'Checking the ' + info.label + ' source supplement…';
+    const extra = await fetch('./review/source-supplement.tar', {cache:'no-store', redirect:'error',signal});
+    if (extra.status !== 200 || extra.headers.get('content-length') !== String(info.supplement.bytes))
+      throw Error(info.label + ' source unavailable.');
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',await extra.arrayBuffer()));
+    const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    if (hex !== info.supplement.sha256) throw Error(info.label + ' source mismatch.');
+  }
+  el('status').textContent = prepared ? 'Restoring Linux…' : 'Starting Linux…';
+  const [runtime] = await Promise.all(
+    ['start','eligibility','runtime','trial','loader','profile-data','ping','session','profiles']
+      .map(name => import('../../linux/site/'+name+'.mjs')));
+  signal.throwIfAborted();
+  const guest = await runtime.launch(signal, error => fail(owner,error), {
+    prepared,
+    notify: text => { if (owner === session) el('compiler').textContent = text; }
+  });
+  if (signal.aborted) {
+    await guest.close();
+    signal.throwIfAborted();
+  }
+  owner.guest = guest;
 }
 
 // Keep source on stdin. Only a successful compilation replaces the executable.

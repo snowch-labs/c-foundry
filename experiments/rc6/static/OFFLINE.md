@@ -1,4 +1,4 @@
-# C Foundry RC.6 offline verification
+# C Foundry offline verification
 
 Use a trusted single-user Linux machine, Python 3.11 or newer, Bash, GNU
 tar and coreutils. Keep all guest files in private temporary memory.
@@ -14,7 +14,7 @@ Run the following with the verified offline archive in the parent directory.
     umask 077
     tar -xf ../c-foundry-offline.tar
     sha256sum source.tar
-    tar -xf source.tar -C web course-and-lab-shared/linux/complete-corresponding-source.tar.gz c-foundry/review/rc6-source.tar
+    tar -xf source.tar -C web course-and-lab-shared/linux/complete-corresponding-source.tar.gz c-foundry/review/source-supplement.tar
     python3 preview.py "$PIN"
 
 Open the printed local address in Chromium. The server checks every listed
@@ -28,8 +28,8 @@ throughout the test. See the course review link before starting Linux.
 Extract the standalone c-foundry-source.tar in its own empty directory. The same file is inside
 c-foundry-offline.tar as source.tar. It includes these instructions, the assembly and preview tools,
 the original base source at course-and-lab-shared/linux/complete-corresponding-source.tar.gz
-and the additional source at c-foundry/review/rc6-source.tar.
-Extract the supplement separately. Read rc6/course/experiments/rc6/static/README.md
+and the additional source at c-foundry/review/source-supplement.tar.
+Extract the supplement separately. Read supplement/course/experiments/rc6/static/README.md
 for compiler replacement, licence locations and capture instructions.
 Both source components are required. Preserve the terms in each archive.
 BUILD-LICENSE.txt lists the MIT build scripts. Lesson rights are unchanged.

@@ -1,19 +1,83 @@
 import hashlib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import build
 import rc6_release as release
+
+STATUS = release.status
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
 
 
 class Release(unittest.TestCase):
+    def setUp(self):
+        # No live release module: the plain site or a legacy site.
+        patcher = patch.object(release, 'status', return_value='404')
+        self.status = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_rc4_rollback_and_unknown_hosted_bytes(self):
         with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
             self.assertEqual(release.current(), 'rc4')
+        self.status.assert_called_once_with('linux/release.mjs')
         with patch('subprocess.check_output', return_value=b'unknown'):
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, 'Unrecognised live lesson'):
                 release.current()
+
+    def test_a_pipeline_release_is_not_the_plain_site(self):
+        # Same home page as this revision's plain build, plus the release module.
+        with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
+            self.status.return_value = '200'
+            with self.assertRaisesRegex(ValueError, 'A pipeline release is live'):
+                release.current()
+            for answer in ('500', '301', '000'):
+                self.status.return_value = answer
+                with self.assertRaisesRegex(ValueError, 'Cannot tell which site is live.*answered '+answer):
+                    release.current()
+
+    def test_status_asks_pages_for_the_live_file(self):
+        with patch('subprocess.run') as run:
+            run.return_value.stdout = '404'
+            self.assertEqual(STATUS('linux/release.mjs'), '404')
+        command = run.call_args.args[0]
+        self.assertEqual(command[-1], 'https://snowch-labs.github.io/c-foundry/linux/release.mjs')
+        self.assertNotIn('-f', command)
+        self.assertTrue(run.call_args.kwargs['check'])
+
+    def test_original_rc4_and_rc6_sites_stay_recognised(self):
+        with patch.dict(release.RC4, {'index.html': sha(b'rc4 home')}):
+            with patch('subprocess.check_output', return_value=b'rc4 home'):
+                self.assertEqual(release.current(), 'rc4')
+        with patch.object(release, 'HOME', sha(b'rc6 home')):
+            with patch('subprocess.check_output', return_value=b'rc6 home'):
+                self.status.return_value = '200'
+                self.assertEqual(release.current(), 'rc6')
+
+    def test_rc4_inventory_for_this_build_or_the_original_site(self):
+        course = build.pins(Path('course.sha256'))
+        runtime = {'linux/guest.mjs': 'a'*64, 'linux/site/SHA256SUMS': 'b'*64}
+        rows = {**course, **runtime}
+        order = lambda names: sorted(names, key=PurePosixPath)
+        manifest = ''.join(rows[n]+'  '+n+'\n' for n in order(rows))
+        with patch('subprocess.run') as run:
+            self.assertEqual(release.rc4_inventory(manifest, course['index.html']), manifest)
+            self.assertEqual(run.call_args.args[0], ['sha256sum', '--check', 'pages.sha256'])
+        old = {'index.html': 'c'*64, 'chapters/first-program/lesson.mjs': 'd'*64}
+        rows = {**runtime, **old}
+        original = ''.join(rows[n]+'  '+n+'\n' for n in order(rows))
+        with patch.dict(release.RC4, old, clear=True), \
+                patch.object(release, 'RC4_INVENTORY', sha(original.encode())), \
+                patch('subprocess.run', side_effect=AssertionError('pages.sha256 is for this build')):
+            self.assertEqual(release.rc4_inventory(manifest, 'c'*64), original)
+            changed = manifest.replace('a'*64, 'e'*64)
+            with self.assertRaisesRegex(ValueError, 'RC.4 inventory'):
+                release.rc4_inventory(changed, 'c'*64)
+            with self.assertRaisesRegex(ValueError, 'Unrecognised'):
+                release.rc4_inventory(manifest, 'f'*64)
 
     def test_archive_checks_size_and_digest_before_extraction(self):
         with tempfile.TemporaryDirectory() as tmp:

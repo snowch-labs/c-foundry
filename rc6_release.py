@@ -1,7 +1,7 @@
 """Verify the paired RC.6 downloads before staging or checking Pages."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import runpy
 import shutil
 import subprocess
@@ -19,7 +19,17 @@ PINS = {
 }
 INVENTORY = 'e282aad75fc9a262e5880dc7c83ab2933df952299c72ae73d29d6a34d1913822'
 HOME = '7b717764f524122b199ec07da7bd88bd123186f74820ff09721337ae88da1700'
+# The RC.4 site deployed from 886723c: its lesson files and whole inventory.
+RC4 = {
+    'chapters/first-program/lesson.mjs': '26ec4a40d20b612c4baa26db5baf118755ee92bcc64b9377fc831ce94c32cb63',
+    'course.css': 'a124927dd11504c9f54eab5192ee005b5bc3b83ce15c8ecdb3f99a28a3ed2890',
+    'index.html': '778c2289262d7abcf7daec42eae8632837bc084baa3a7052dbb7af46a1a106f0',
+}
+RC4_INVENTORY = 'f69cebd5b8f8ce9103982805a45c9c4a06735aafbf8435be91871d31c3d66f44'
 PREFIX = 'web/c-foundry/'
+LIVE = 'https://snowch-labs.github.io/c-foundry/'
+# Only the release builder writes this file. The plain site and both legacy sites lack it.
+RELEASE_MODULE = 'linux/release.mjs'
 EXTRA = 'c-foundry/review/rc6-source.tar'
 
 
@@ -78,14 +88,52 @@ def unpack(directory, target):
     return expected
 
 
-def current():
+def home():
     page = subprocess.check_output(['curl', '-qfsS', '--max-time', '60', '--max-filesize',
-                                    '100000', 'https://snowch-labs.github.io/c-foundry/'])
-    if sha256(page).hexdigest() == HOME:
+                                    '100000', LIVE])
+    return sha256(page).hexdigest()
+
+
+def status(name):
+    """The HTTP status Pages gives for a live file. A network failure raises."""
+    return subprocess.run(['curl', '-qsS', '--max-time', '60', '-o', '/dev/null', '-w', '%{http_code}',
+                           LIVE+name], check=True, capture_output=True, text=True).stdout
+
+
+def current():
+    """rc6, or rc4 for the original RC.4 site or this revision's own GCC-only build.
+
+    A pipeline release has the same home page as this revision's plain build,
+    so tell them apart by the file only the release builder writes.
+    """
+    page = home()
+    if page == HOME:
         return 'rc6'
-    build.require(sha256(page).hexdigest() == build.pins(Path('course.sha256'))['index.html'],
+    found = status(RELEASE_MODULE)
+    build.require(found != '200', 'A pipeline release is live. release.yml checks it, not this legacy check')
+    build.require(found == '404', f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}')
+    build.require(page in (RC4['index.html'], build.pins(Path('course.sha256'))['index.html']),
                   'Unrecognised live lesson')
     return 'rc4'
+
+
+def rc4_inventory(manifest, page):
+    """The rows a live rc4 site must match, given this revision's sealed build."""
+    if page == build.pins(Path('course.sha256'))['index.html']:
+        subprocess.run(['sha256sum', '--check', 'pages.sha256'], check=True)
+        return manifest
+    build.require(page == RC4['index.html'], 'Unrecognised live lesson')
+    # Lessons changed since RC.4. The runtime did not, so swap the lesson rows back.
+    reviewed = build.pins(Path('course.sha256'))
+    rows = {}
+    for line in manifest.splitlines():
+        pin, name = line.split('  ', 1)
+        if name not in reviewed:
+            rows[name] = pin
+    rows.update(RC4)
+    text = ''.join(rows[name]+'  '+name+'\n' for name in sorted(rows, key=PurePosixPath))
+    build.require(sha256(text.encode()).hexdigest() == RC4_INVENTORY, 'Not the RC.4 inventory')
+    return text
 
 
 def main(action):

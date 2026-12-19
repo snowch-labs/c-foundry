@@ -1,4 +1,4 @@
-# RC.6 guest and course build
+# Release guest and course build
 
 Use a trusted single-user Linux machine with at least 4 GB free on
 /dev/shm. Never commit guest state. Keep each new capture private until
@@ -14,9 +14,15 @@ to their respective files. Keep all notices with the paired source.
 Follow the course README to prepare the original RC.4 fixture, locked
 Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
 make, patch, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
-Use an executable build volume. Set SHARED to the absolute path of shared
-revision 2b0e963a4a5855625b8468814e789ac8e39949cc. The RC.4 fixture
-continues to use its original separate pin.
+Use an executable build volume. Set SHARED to the absolute path of a
+shared checkout at the release tag. Its platform/release/manifest.json
+names the release and its source file. The build accepts only tags
+v0.1.0-rc.N with N of 7 or more and labels them RC.N. That keeps each
+label unique and apart from RC.4, the base, and RC.6, the legacy
+release. Another tag fails the build until a new label rule is agreed.
+RC.6 itself was built from course revision 886723c with shared revision
+2b0e963 by the earlier builder. The RC.4 fixture continues to use its
+original separate pin.
 
 Set REVIEW_INPUTS to an absolute directory with musl 1.2.3 from
 musl.libc.org named musl.tar.gz and Debian's tcc source package
@@ -45,13 +51,26 @@ shuts it down and removes its disposable fault copy. Remove the original
 temporary directory when private review ends. A workspace restart
 can discard it.
 
+After a pipeline release is deployed, run `node tests/release-browser.cjs`
+with the same NODE_PATH and CHROMIUM. It reads the tag from the live
+linux/release.mjs. It checks the notices page, the warning, the links and
+both compilers. Set ROOT to test another copy of the site. Nothing runs
+it automatically yet.
+
 ## Scope
 
 The capture uses a fresh blank browser, the fixed toolchain and a
 disposable compile. The builder prepares all files twice from that
-one capture and compares every digest. It composes the private entry
-point with the pinned lesson at build time. No lesson rewriting or
-pack expansion happens in the test server. Every disk block is a file.
+one capture and compares every digest. Lesson files ship exactly as
+pinned in course.sha256. The build adds linux/release.mjs, which names
+the release and pins the source supplement. The lesson shows the restore
+option and the added source links only once that module loads. If the
+file answers 404 the page is the GCC-only RC.4 lesson. Any other failure
+shows an error and the next Build tries again. The warning and the link
+to linux/site/index.html are in the page's own HTML in both modes. The
+build writes the versioned source link into that notices page and checks
+the page hooks on the bytes it ships. No pack expansion happens in
+the test server. Every disk block is a file.
 The checker fetches and hashes every file before and after testing.
 
 GCC is the default. The optional restore only uses TinyCC for the
@@ -90,14 +109,14 @@ reverse engineer for debugging modifications as permitted by those terms.
 
 ## Source supplement and replacement
 
-The RC.4 base offer remains separate. Download rc6-source.tar from the
-course source links. Check its SHA-256 against the external site inventory.
+The RC.4 base offer remains separate. Download source-supplement.tar from
+the course source links. Check its SHA-256 against the external site inventory.
 Extract in a new empty directory. The following rebuilds both added tools
 without using installed musl, TinyCC binaries or an external checkout.
 
 ~~~sh
-tar xf rc6-source.tar
-cd rc6
+tar xf source-supplement.tar
+cd supplement
 sha256sum --strict -c SHA256SUMS
 bash course/experiments/rc6/static/rebuild.sh "$PWD/inputs" "$PWD/output" \
   "$PWD/shared/platform/experiments/rc5-profile/session.c"
