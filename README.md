@@ -68,10 +68,12 @@ local build. See [the source delivery review](REVIEW.md) for owner actions.
 
 ## Deploy an approved course
 
-Merging to main is the approval. When the shared project publishes a
-release built from a reviewed revision of main, [the release workflow](RELEASE.md)
-verifies it and deploys it. A pull request cannot deploy. Review the
-source delivery conditions in [REVIEW.md](REVIEW.md) before merging.
+Merging to main is the approval. When the shared project publishes an
+attested release built from a reviewed revision of main,
+[the release workflow](RELEASE.md) verifies it and deploys it. A pull
+request cannot deploy. Main must be protected and the `github-pages`
+environment must allow main only. Review the source delivery conditions
+in [REVIEW.md](REVIEW.md) before merging.
 
 After each deployment and weekly, the workflow checks every public file
 against the release that should be live. A merge to main does not change
