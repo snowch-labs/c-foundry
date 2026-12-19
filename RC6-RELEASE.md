@@ -2,6 +2,8 @@
 
 Legacy. This manual path is for RC.6 only. Later releases follow
 [RELEASE.md](RELEASE.md). Remove this file once a pipeline release is live.
+While a pipeline release is live, the manual deployment refuses to run
+unless `release.pin` is `off`. RELEASE.md says how to roll back.
 
 Keep both release assets and the physical device check pending until
 the owner has approved the corresponding actions. No PR or green build

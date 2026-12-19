@@ -78,6 +78,7 @@ in [REVIEW.md](REVIEW.md) before merging.
 After each deployment and weekly, the workflow checks every public file
 against the release that should be live. A merge to main does not change
 that check. Investigate any failed check immediately and follow the
-source recovery procedure. The manual deployment in verify.yml remains
-for the legacy sites only: [RC.6](RC6-RELEASE.md), and RC.4 as its
-rollback. It checks the built course against `pages.sha256` first.
+source recovery procedure. The manual deployment in verify.yml deploys
+main's plain build, or [RC.6](RC6-RELEASE.md). It checks the built course
+against `pages.sha256` first. It refuses while a pipeline release is
+live, unless `release.pin` is `off`. See [RELEASE.md](RELEASE.md).

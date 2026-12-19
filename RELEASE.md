@@ -36,6 +36,16 @@ environment rule at all.
    the run stops without downloading anything. A push to main or a
    manual run does the same.
 
+Only a run for the head of main deploys. Plan, stage and the Pages job
+each ask GitHub for the head of main and stop if it is not the run's
+commit. So a re-run of an old run deploys nothing. Its plan reports
+Blocked.
+
+Runs do not wait for each other. Only the Pages jobs queue: the one in
+release.yml and the manual one in verify.yml share one concurrency
+group. So two deployments never run at once, and a run that only plans
+never cancels another.
+
 Between steps 1 and 2, main is ahead of the live site. That is normal.
 Pages keeps serving the last release and the checks stay green.
 
@@ -78,13 +88,19 @@ home page or any lesson. It may add files only under `linux/` and
   names.
 - The release has exactly those two files, uploaded, with the download
   URLs GitHub gives them.
-- Both files carry a GitHub artifact attestation with SLSA provenance.
+- Both files carry a GitHub artifact attestation with SLSA provenance
+  (`https://slsa.dev/provenance/v1`).
   Its certificate identity must be exactly
   `https://github.com/snowch-labs/course-and-lab-shared/.github/workflows/release.yml@refs/heads/main`.
   It must come from a run on `refs/heads/main` at the tagged commit, on a
   GitHub-hosted runner. Attest both files before publishing the release.
 - The bundle's `linux/site/index.html` contains the versioned source URL
   `https://github.com/snowch-labs/course-and-lab-shared/releases/download/<tag>/<source file>`.
+- The inventory, `SHA256SUMS`, lists these course files, not only the
+  bundle: `linux/site/index.html`, `linux/release.mjs`,
+  `review/index.html`, `review/GPL-2.txt`, `review/LGPL-2.txt`,
+  `review/LGPL-2.1.txt` and `review/source-supplement.tar`. Shared's
+  plan requires the same list.
 - The files of a published release never change. The source stays
   published while the release is live.
 
@@ -99,12 +115,14 @@ Plan downloads nothing. It checks that:
 - the manifest at that commit names this repository and a full commit;
 - the release has exactly the two files the manifest names, uploaded,
   with the expected download URLs, sizes and SHA-256 digests;
-- shared holds an attestation for each digest. This only shows that one
-  exists, so plan's choice is provisional until stage verifies it;
+- shared holds an SLSA provenance attestation for each digest. This only
+  shows that one exists, so plan's choice is provisional until stage
+  verifies it. A file with only another kind of attestation is skipped
+  here;
 - the release revision is on main here, its `site/` matches its own
   `course.sha256`, and its home page meets the rules above and is not
   over 1 MiB;
-- the run is on protected main of snowch-labs/c-foundry.
+- the run is on protected main of snowch-labs/c-foundry, at its head.
 
 Stage then downloads both files and checks, before it opens either, that:
 
@@ -121,6 +139,7 @@ Then stage checks that:
 - every course file matches the inventory;
 - every file in `site/` at that commit ships byte for byte, and any
   other file lives under `linux/` or `review/`;
+- the inventory lists the files named above;
 - the bundle's `linux/site/index.html` contains this release's source URL;
 - the shared source mirror matches the paired source, and shared Pages
   serves the same bytes without a redirect;
@@ -186,7 +205,10 @@ If the release is pinned or live, either verdict Blocks deployment.
 Only a definite answer is a verdict. gh must exit with status 1 and end
 with one of the errors that verification itself gives: no attestation
 for the file, a signature or identity that does not match, or a
-certificate value that does not match. Any other failure of gh is
+certificate value that does not match. The gh on GitHub's runners
+reports a file with no provenance attestation as `HTTP 404: Not Found`
+for the attestations of that file's digest. Only a 404 for exactly that
+address counts. Any other failure of gh is
 treated as a network or tooling failure. So is a network error, or a
 redirect from shared Pages. These stop the deployment and leave no
 verdict. A later run tries again. GitHub drops a cache entry after 7
@@ -228,16 +250,17 @@ replaces it or a person acts. Restore the source first.
 
 After each deployment, and every Tuesday, the live check repeats all of
 the checks above for the live release, attestations included, and
-compares every public file.
+compares every public file. After a deployment it waits up to about 12
+minutes for Pages to serve the new release.
 
-Known gap: no release yet has `tests/release-browser.cjs`. The check runs
-it from the release commit when it exists. Until then, no browser test
-runs against a pipeline release. The run passes with a warning in its
-summary. The existing browser tests check RC.4 and RC.6 pages only.
+The live check also runs `tests/release-browser.cjs` from the release's
+course revision. Known gap: a release built from a revision without that
+file gets no browser test. The run passes with a warning in its summary.
 
 ## Hold or roll back
 
-`release.pin` decides what goes live. Change it in a pull request.
+`release.pin` decides what goes live. Change it in a pull request and
+merge it. The run for the merge acts on it.
 
 - `latest` deploys the valid release with the highest version, if it is
   higher than the live one. This is the default.
@@ -249,8 +272,23 @@ summary. The existing browser tests check RC.4 and RC.6 pages only.
 Set it back to `latest` once the problem is fixed. A pin cannot take
 the site offline. If the files of the live release change, deployment
 is Blocked until a person checks it. Pin another release, or wait for a
-newer one. If source access fails, follow the
-[shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md).
+newer one.
+
+To serve no release at all, for example when release source access
+fails:
+
+1. Merge a pull request that sets `release.pin` to `off`.
+2. Run Verify C Foundry on main with deploy selected and rc6 clear. It
+   deploys main's plain build: main's lessons on the RC.4 runtime, GCC
+   only. The build must match `pages.sha256`.
+3. Check the live readback in that run.
+4. Once the problem is fixed, set `release.pin` back to `latest` in a
+   pull request. The pipeline then deploys the highest valid release.
+
+Without step 1 the manual deployment refuses to replace a live release.
+Follow the
+[shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md)
+as well.
 
 ## What no person checks any more
 
@@ -263,20 +301,37 @@ by reviewing the pull requests in both repositories. Review a merge as if
 it were the deployment, because it is. Device, accessibility, licence and
 learner checks stay manual.
 
-## Legacy path
+## Manual deployment and sites without a release
 
-RC.4 is live today. RC.6 goes out through the manual path in
-[RC6-RELEASE.md](RC6-RELEASE.md), because its bundle rewrites the home
-page and lesson. This pipeline would refuse it. The same manual workflow
-can still deploy RC.4, as the RC.6 rollback.
+The original RC.4 site is live today. RC.6 was never deployed.
 
-The weekly check recognises the RC.4 and RC.6 sites and checks them with
-the code that deployed them. It keeps doing so until a pipeline release
-is live, not just published. Any other site fails.
+Verify C Foundry can still deploy by hand, from main with deploy
+selected:
 
-Do not use the manual deployment once a pipeline release is live, unless
-`release.pin` is `off`. The pipeline would put the release back. After a
-content merge, the manual RC.4 deployment fails its `pages.sha256` check.
-Updating that pin would publish main's lessons, which no check recognises.
-Remove the legacy inputs, rc6_release.py,
-RC6-RELEASE.md and the legacy job once a pipeline release is live.
+- With rc6 clear, it deploys main's plain build: main's lessons on the
+  RC.4 runtime, GCC only. The build must match `pages.sha256`. A
+  content pull request that does not update that file makes it fail.
+- With rc6 selected, it deploys the published RC.6 pair. See
+  [RC6-RELEASE.md](RC6-RELEASE.md). This pipeline would refuse RC.6,
+  because its bundle rewrites the home page and lesson.
+
+Its Pages job refuses to deploy while a pipeline release is live,
+unless `release.pin` is `off`. It also refuses a run that is not for the
+head of main.
+
+Without `release.json`, the pipeline recognises three sites: the
+original RC.4 site, the RC.6 site, and a plain build of main. A plain
+build has no `linux/release.mjs`, and its home page is byte for byte
+`site/index.html` at a commit on main. Any other site fails every run.
+None of these sites has a version. So under `latest` the pipeline
+deploys the highest valid release over any of them. A manual deployment
+stays live only while `release.pin` is `off` or no valid release exists.
+
+Every Tuesday the legacy job checks these sites: RC.4 with the code that
+deployed it, RC.6 and a plain build with main. A plain build of an older
+main fails that check once main's lessons change. Deploy main again, or
+let a release replace it.
+
+Remove the rc6 input, rc6_release.py's RC.6 checks, RC6-RELEASE.md and
+the RC.4 and RC.6 entries in `LEGACY` once a pipeline release is live.
+Keep the plain build. It is the way to serve no release.
