@@ -160,4 +160,6 @@ jobs:
           else
             python3 -B tests/hosted.py
             node tests/browser.cjs --hosted
+            node tests/pilot-browser.cjs --hosted
+            node tests/pilot-real-browser.cjs --hosted
           fi

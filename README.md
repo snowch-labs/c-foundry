@@ -19,6 +19,20 @@ and the matching [complete corresponding source](https://github.com/snowch-labs/
 The course calls the shared v64 C development profile and guest protocol.
 This repository tracks no runtime binaries.
 
+## Licence and reporting
+
+Original course work is under the [MIT licence](LICENSE), matching the shared
+project. Third-party material, including the guest, emulator, GCC and other
+runtime components, retains its own terms. See the [release evidence and
+pending reviews](REVIEW.md) for provenance and distribution obligations; a
+licence file does not constitute publication approval.
+
+Report a licence concern or request missing source through the
+[shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md#report-a-concern),
+which lists the private reporting route. Every course page links the runtime's
+notices, build instructions and reporting route. The owner must confirm this
+route is monitored before publication.
+
 ## Verify locally
 
 Use Linux with Python 3.11+, Git, curl, gzip, GNU tar and coreutils, Node 22+,
@@ -65,6 +79,13 @@ size or SHA-256 and compares the complete source to the embedded copy.
 main pushes and manual dispatch. Once on the default branch it also runs
 weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
 local build. See [the source delivery review](REVIEW.md) for owner actions.
+
+## Migration pilot
+
+The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
+`values`) alongside the original prototype. See [the pilot scope and review
+notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
+It is not an approved course release; `pages.sha256` remains unchanged.
 
 ## Deploy an approved course
 

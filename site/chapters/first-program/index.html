@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 1: Your first C program · C Foundry migration pilot</title>
+<link rel="stylesheet" href="../../course.css">
+<script type="module" src="../pilot.mjs"></script>
+<header><b><span aria-hidden="true">C</span> C Foundry</b><small>Migration pilot · review draft</small></header>
+<nav class="pilot-nav" aria-label="Pilot chapters"><a href="../../">Prototype</a><a href="../first-program/" aria-current="page">1. Your first C program</a><a href="../values/" >2. Values, types, and expressions</a></nav>
+<main class="pilot-main">
+<p class="pilot-review"><strong>Review draft:</strong> the ten core lessons across Chapters 1–2 are being migrated. Optional extensions, curated references, bundled manual readers, native checker commands and chapter practices are not included. Lesson 1.6 is partial. This page is not approved for deployment.</p>
+<h1>Chapter 1: Your first C program</h1>
+<p class="lead">Write and run your first C program. Learn how to change its output, fix a compiler error and look up a function in the documentation.</p>
+<section class="pilot-outcomes"><h2>Outcomes</h2><ul><li>Run a complete C program and change what it prints.</li>
+<li>Write a valid main and format a short output message.</li>
+<li>Use the first compiler error to repair a missing semicolon.</li>
+<li>Explain a function’s return value and check it with a small program; the full manual-reading workflow is pending.</li></ul></section>
+<nav class="pilot-contents" aria-label="Chapter lessons"><h2>Lessons</h2><ol><li><a href="#lesson-1">1.1 Run your first C program</a></li>
+<li><a href="#lesson-2">1.2 Statements in main run in order</a></li>
+<li><a href="#lesson-3">1.3 Printing with printf</a></li>
+<li><a href="#lesson-4">1.4 Reading compiler errors</a></li>
+<li><a href="#lesson-6">1.6 Finding and reading C documentation</a></li></ol></nav>
+<nav class="pilot-runtime-links" aria-label="Runtime downloads and licences">
+<a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>Complete source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a>
+</nav>
+<p id="runtime-status" role="status">JavaScript is required to run C.</p>
+<button id="stop-runtime" type="button" disabled>Stop shared Linux</button>
+<article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
+<h2>1.1 Run your first C program</h2>
+
+<p>The editor contains a complete C program in a file named main.c. What will appear in Output when you run it?</p>
+<p>Code is what you write in the editor. Output is what the program writes when it runs. Find the greeting in <strong>Output</strong> after the first run.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-1">What greeting will appear in Output?</label>
+<input id="prediction-first-program-1" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-1">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-first-program-1" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello, C!\n&quot;);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello, C!</pre></details>
+<section><h3>Walkthrough</h3><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the greeting and then a newline. Lesson 2 explains the other lines of <code>main</code>.</p></section>
+
+<section><h3>Watch for</h3><p>Change only the text between the quotation marks. Without both quotation marks the program no longer builds. Output then shows a diagnostic instead of the greeting, and <a href="#lesson-4">Lesson 4 shows how to read it</a>.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>You change the line to printf("Hi\nthere\n"); and run the program. What does Output show?</legend>
+<label><input type="radio" name="quiz-first-program-1" value="0"> One line: Hi\nthere\n</label>
+<label><input type="radio" name="quiz-first-program-1" value="1"> Hi and there on two separate lines</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Each \n inside the quotes starts a new line. Output shows Hi, then there on the next line.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, change Hello, C! inside the quotes to Hello, Ada!. Keep the quotes and the \n that starts a new line.<br>
+Predict the new greeting, then choose Build and run.<br>
+Find the greeting in Output. Which part of the source controls it?</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
+<h2>1.2 Statements in main run in order</h2>
+
+<p>Lesson 1 ran a program with one printf call. With two calls, which line appears first, and does return 0 add anything to the output?</p>
+<p><code>int main(void)</code> defines a function, a named group of instructions. Here <code>main</code> takes no arguments and returns an integer status. The braces surround its body. A call such as <code>printf(...);</code> is a statement, an instruction that ends with a semicolon in this case. Text from <code>//</code> to the end of the line is a comment, a note for readers that the compiler ignores.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-2">Which two lines will Output show, and will returning zero add a line?</label>
+<input id="prediction-first-program-2" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-2">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-first-program-2" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    // Print two messages, in order.
+    printf(&quot;First\n&quot;);
+    printf(&quot;Second\n&quot;);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>First
+Second</pre></details>
+<section><h3>Walkthrough</h3><p>The first printf completes before the second call is reached. Each string contains a newline, so the two calls produce two lines. Returning 0 tells the environment that the program completed successfully. It is a status, not a request to print the number zero.</p></section>
+
+<section><h3>Watch for</h3><p>Braces group statements. Many statements end in a semicolon. A missing semicolon can cause an error on the following line. <a href="#lesson-4">Lesson 4 shows how to find and fix that error</a>.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>A program calls printf three times to print A, B and C on separate lines. You move the line that prints C above the line that prints A. What does Output show?</legend>
+<label><input type="radio" name="quiz-first-program-2" value="0"> A, B and C on three lines</label>
+<label><input type="radio" name="quiz-first-program-2" value="1"> Only C</label>
+<label><input type="radio" name="quiz-first-program-2" value="2"> C, A and B on three lines</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Statements in main run from top to bottom. The moved call now runs first, and the other two keep their order.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, move the whole line that prints Second, including its semicolon, above the line that prints First.<br>
+Predict the two Output lines, then choose Build and run.<br>
+Compare Output with your prediction. Did return 0 add a third line?</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3">
+<h2>1.3 Printing with printf</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>So far printf has printed fixed text. How can a call print a number, and how do you print a percent sign when % has a special meaning to printf?</p>
+<p>A string literal is text enclosed in double quotes. Inside those quotes, <code>\n</code> is an escape that stands for a newline. A <code>%</code> sequence is different: <code>printf</code> reads it as a conversion when it formats the output.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-3">Write your prediction before running.</label>
+<input id="prediction-first-program-3" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-3">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-first-program-3" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Count: %d\n&quot;, 3);
+    printf(&quot;Progress: 100%%\n&quot;);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Count: 3
+Progress: 100%</pre></details>
+<section><h3>Walkthrough</h3><p>The first argument to <code>printf</code> is the format string. Its ordinary text is copied to the output. In the first call, <code>%d</code> uses the <code>int</code> argument <code>3</code> and prints its decimal digits. In the second call, <code>%%</code> writes one percent sign without using an additional argument. Both calls specify a newline with <code>\n</code>. <a href="../values/#lesson-1">Chapter 2 introduces more types and formats</a>.</p></section>
+
+<section><h3>Watch for</h3><p>Write <code>\n</code> with a backslash. Keep the type of each argument consistent with the format. The C standard does not define what happens when a conversion argument has the wrong type.</p></section>
+<fieldset class="pilot-quiz" data-answer="0">
+<legend>What does printf("%d%%", 25) print?</legend>
+<label><input type="radio" name="quiz-first-program-3" value="0"> 25%</label>
+<label><input type="radio" name="quiz-first-program-3" value="1"> 25%%</label>
+<label><input type="radio" name="quiz-first-program-3" value="2"> %d%</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>The %d consumes 25; %% contributes one literal percent sign.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, change 3 to 7 in the first call and 100%% to 75%% in the second format string.<br>
+Predict both Output lines, then choose Build and run.<br>
+Compare both lines with your prediction. How many arguments after the format string does each call use?</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4">
+<h2>1.4 Reading compiler errors</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Lesson 2 warned that a missing semicolon can stop the build. A diagnostic is a message from the build tools about your code. When a build fails, read the first error, find the source location it reports and make one small correction.</p>
+<p>The starter is valid. Removing the semicolon after <code>printf("Hello\n")</code> makes the statement incomplete. A compiler might point at the missing semicolon or at the next line, where it discovers the statement is unfinished. Fix the first error first: later errors are often caused by it.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-4">Write your prediction before running.</label>
+<input id="prediction-first-program-4" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-4">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-first-program-4" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello\n&quot;);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello</pre></details>
+<section><h3>Walkthrough</h3><p>The original program prints <code>Hello</code>. After removing the semicolon, read <strong>Output</strong>. Find the file, line and column near the first error. The exact wording and location can vary with the compiler. After this failure, Output keeps any previous successful output and labels it as earlier output.</p></section>
+
+<section><h3>Watch for</h3><p>Do not change a large number of lines to silence a list of errors. A small edit-and-recompile cycle makes it easier to connect a cause with its effect.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>The compiler points at return, but the preceding printf has no semicolon. What should you inspect first?</legend>
+<label><input type="radio" name="quiz-first-program-4" value="0"> The closing brace of main</label>
+<label><input type="radio" name="quiz-first-program-4" value="1"> The preceding printf statement</label>
+<label><input type="radio" name="quiz-first-program-4" value="2"> The value returned from main</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Start at the preceding statement. The compiler can discover that a statement is incomplete after the place where the semicolon belongs.</p>
+</fieldset>
+<section><h3>Try it</h3><p>Choose Build and run with the unchanged main.c and find Hello in Output.<br>
+Remove only the semicolon after printf("Hello\n").<br>
+Predict which line the first error will name, then choose Build and run. Find that error in Output.<br>
+Restore the semicolon and run again. Confirm that Output shows Hello.<br>
+Optional: to keep a copy of main.c, copy the editor text.</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-6" data-lesson="first-program-6">
+<h2>1.6 Finding and reading C documentation</h2>
+<p class="pilot-pending">Partial migration: the C example and core explanation are included. The old bundled manual reader, POSIX demonstrations and native checker commands are not included in this pilot.</p>
+<p>Every printf call so far has returned a value that the program ignored. What is that value? This partial lesson checks the answer with a small program; the old manual-reading workflow is not included.</p>
+<p>A function’s manual page describes its contract: which header to include, which arguments to pass, what the function does and what it returns. For <code>printf</code>, the RETURN VALUE section specifies the number of characters written. The full optional reading map is not included in this pilot.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-6">Write your prediction before running.</label>
+<input id="prediction-first-program-6" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-6">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-first-program-6" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int written = printf(&quot;Hi!\n&quot;);
+    printf(&quot;count=%d\n&quot;, written);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hi!
+count=4</pre></details>
+<section><h3>Walkthrough</h3><p>The original first call writes H, i, ! and a newline. That makes four characters. The variable <code>written</code> stores the value returned by that call. The second call uses <code>%d</code> to display it. Other functions can use different rules for their return values. Look up the contract when you use a new function.</p></section>
+
+<section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed in the source. <code>\n</code> is two characters in the source but writes one newline.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>What does printf("%d\n", 42) return?</legend>
+<label><input type="radio" name="quiz-first-program-6" value="0"> 4: the format string %d\n has four characters</label>
+<label><input type="radio" name="quiz-first-program-6" value="1"> 42: the value of its argument</label>
+<label><input type="radio" name="quiz-first-program-6" value="2"> 3: it writes 4, 2 and a newline</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>printf returns the number of characters it wrote. The conversion %d writes the two digits of 42, and \n writes one newline.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, replace Hi! in the first printf format string with C%%. Leave \n and the quotation marks unchanged. Enter your predicted return value in the prediction field, then choose Build and run. Compare your prediction with count= in Output. If you are unsure, review the explanation above before running.</p></section>
+</article>
+<p class="pilot-pending"><strong>Not migrated in this pilot:</strong> optional extensions, curated reference sections, bundled manual readers, native checker commands and chapter practice. Lesson 1.6 retains only its runnable C example and core return-value explanation. Continue to <a href="../values/">Chapter 2</a> when you are ready.</p>
+</main>
+<footer><p>GCC runs in shared Browser Linux v0.1.0-rc.4 (v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears executables and guest files but retains browser drafts. Run only code you trust.</p><nav aria-label="Source and licences"><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a><a href="../../linux/LICENSE.txt">Shared interface licence</a><a href="../../LICENSE.txt">Course MIT licence</a><a href="https://github.com/snowch-labs/c-foundry">Course repository</a><a href="../values/">Chapter 2</a></nav></footer>
+</html>

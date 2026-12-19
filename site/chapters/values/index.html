@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 2: Values, types, and expressions · C Foundry migration pilot</title>
+<link rel="stylesheet" href="../../course.css">
+<script type="module" src="../pilot.mjs"></script>
+<header><b><span aria-hidden="true">C</span> C Foundry</b><small>Migration pilot · review draft</small></header>
+<nav class="pilot-nav" aria-label="Pilot chapters"><a href="../../">Prototype</a><a href="../first-program/" >1. Your first C program</a><a href="../values/" aria-current="page">2. Values, types, and expressions</a></nav>
+<main class="pilot-main">
+<p class="pilot-review"><strong>Review draft:</strong> the ten core lessons across Chapters 1–2 are being migrated. Optional extensions, curated references, bundled manual readers, native checker commands and chapter practices are not included. Chapter 1’s Lesson 1.6 is partial. This page is not approved for deployment.</p>
+<h1>Chapter 2: Values, types, and expressions</h1>
+<p class="lead">Choose types for the values your program uses. Learn how assignments store results, how C calculates expressions, and what happens at the limits of an integer type.</p>
+<section class="pilot-outcomes"><h2>Outcomes</h2><ul><li>Choose and initialize basic C17 types with matching printf formats.</li>
+<li>Predict which variables change after an assignment.</li>
+<li>Predict integer division, remainders and casts before running a program.</li>
+<li>Distinguish defined unsigned wrap from undefined signed overflow.</li></ul></section>
+<nav class="pilot-contents" aria-label="Chapter lessons"><h2>Lessons</h2><ol><li><a href="#lesson-1">2.1 Basic types and their printf formats</a></li>
+<li><a href="#lesson-2">2.2 Variables and assignment</a></li>
+<li><a href="#lesson-3">2.3 Integer division and remainder</a></li>
+<li><a href="#lesson-4">2.4 Keeping the fraction with a cast</a></li>
+<li><a href="#lesson-5">2.5 Unsigned wrap and signed overflow</a></li></ol></nav>
+<nav class="pilot-runtime-links" aria-label="Runtime downloads and licences">
+<a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>Complete source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a>
+</nav>
+<p id="runtime-status" role="status">JavaScript is required to run C.</p>
+<button id="stop-runtime" type="button" disabled>Stop shared Linux</button>
+<article class="pilot-lesson" id="lesson-1" data-lesson="values-1">
+<h2>2.1 Basic types and their printf formats</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Chapter 1 printed whole numbers with %d. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which printf conversion displays it.</p>
+<p><code>int</code> holds whole numbers. <code>double</code> holds floating-point numbers, which can represent or approximate fractions. <code>char</code> is an integer type used for character-sized storage. Use single quotes for a character constant such as <code>'A'</code>. In C17, <code>&lt;stdbool.h&gt;</code> provides <code>bool</code>, <code>true</code> and <code>false</code>.</p>
+<div class="pilot-editor">
+<label for="prediction-values-1">Which value will each format display on the first line?</label>
+<input id="prediction-values-1" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-1">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-values-1" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    int count = 7;
+    double distance = 2.5;
+    char letter = &#39;A&#39;;
+    bool ready = true;
+    printf(&quot;%d %.1f %c %d\n&quot;, count, distance, letter, ready);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>7 2.5 A 1</pre></details>
+<section><h3>Walkthrough</h3><p>Each field uses the conversion that matches its argument's type, as the table shows. The bool argument converts to int for printf, so true appears as 1 and false appears as 0.</p></section>
+<table class="pilot-table"><caption>How the first printf displays each field</caption><thead><tr><th scope="col">Declaration</th><th scope="col">Format</th><th scope="col">Output</th></tr></thead><tbody><tr><td>int count = 7</td><td>%d</td><td>7</td></tr>
+<tr><td>double distance = 2.5</td><td>%.1f</td><td>2.5</td></tr>
+<tr><td>char letter = &#39;A&#39;</td><td>%c</td><td>A</td></tr>
+<tr><td>bool ready = true</td><td>%d</td><td>1</td></tr></tbody></table>
+<section><h3>Watch for</h3><p>The format string does not convert an incorrectly typed argument into the expected type. For example, passing a double to %d is not a safe shortcut.</p></section>
+<fieldset class="pilot-quiz" data-answer="0">
+<legend>Which format is appropriate for printing a double with one decimal place?</legend>
+<label><input type="radio" name="quiz-values-1" value="0"> %.1f</label>
+<label><input type="radio" name="quiz-values-1" value="1"> %c</label>
+<label><input type="radio" name="quiz-values-1" value="2"> %d</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>The f conversion expects a double; .1 requests one digit after the decimal point.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, change ready from true to false.<br>
+Predict which of the four fields will change, then choose Build and run.<br>
+Check that field in Output.</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-2" data-lesson="values-2">
+<h2>2.2 Variables and assignment</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Lesson 1 printed values written into the program. A variable gives a value a name, so a later statement can use it or change it. Initialization gives a variable its starting value; assignment replaces that value.</p>
+<p><code>int quantity = 3;</code> initializes quantity to 3. <code>quantity = 4;</code> assigns a new value. An expression such as <code>unit_price * quantity</code> is calculated when its statement runs, from the values the variables hold at that moment.</p>
+<div class="pilot-editor">
+<label for="prediction-values-2">What will the original program print for total and quantity?</label>
+<input id="prediction-values-2" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-2">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-values-2" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int unit_price = 7;
+    int quantity = 3;
+    int total = unit_price * quantity;
+    quantity = 4;
+    printf(&quot;%d %d\n&quot;, total, quantity);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>21 4</pre></details>
+<section><h3>Walkthrough</h3><p>total is calculated when its initializer runs. It stores 21; it is not a formula that automatically tracks quantity. Assigning 4 to quantity changes that object only. The later printf therefore prints the old calculated total and the new quantity. To update total, evaluate the multiplication and assign again.</p></section>
+<table class="pilot-table"><caption>Stored values after each statement in the original main.c</caption><thead><tr><th scope="col">Statement</th><th scope="col">unit_price</th><th scope="col">quantity</th><th scope="col">total</th></tr></thead><tbody><tr><td>int unit_price = 7;</td><td>7</td><td>—</td><td>—</td></tr>
+<tr><td>int quantity = 3;</td><td>7</td><td>3</td><td>—</td></tr>
+<tr><td>int total = unit_price * quantity;</td><td>7</td><td>3</td><td>21</td></tr>
+<tr><td>quantity = 4;</td><td>7</td><td>4</td><td>21</td></tr></tbody></table>
+<section><h3>Watch for</h3><p>Give a local variable a value before reading it. After int quantity; inside main, quantity has no defined value until an assignment stores one.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>After int a = 2; int b = a; a = 5; what value does b hold?</legend>
+<label><input type="radio" name="quiz-values-2" value="0"> 5</label>
+<label><input type="radio" name="quiz-values-2" value="1"> 2</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>b received a copy of the value 2 when it was initialized. The later assignment changes only a.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, add total = unit_price * quantity; on the line after quantity = 4;.<br>
+Predict both numbers, then choose Build and run.<br>
+Compare Output with your prediction. Which statement recalculated total?</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-3" data-lesson="values-3">
+<h2>2.3 Integer division and remainder</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Lesson 2 multiplied two ints. Dividing two ints works differently: the result is also an int, so any fraction is lost. The remainder operator % gives what the division left over.</p>
+<p>With two integer operands, / gives the whole-number quotient and discards the fractional part. % gives the remainder. For example, 7 / 2 gives 3, and 7 % 2 gives 1 because 7 = 3 × 2 + 1. The divisor must not be zero.</p>
+<div class="pilot-editor">
+<label for="prediction-values-3">What quotient and remainder do 7 / 2 and 7 % 2 give?</label>
+<input id="prediction-values-3" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-3">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-values-3" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;%d %d\n&quot;, 7 / 2, 7 % 2);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>3 1</pre></details>
+<section><h3>Walkthrough</h3><p>The quotient 3 and the remainder 1 rebuild the original value: 3 × 2 + 1 is 7. The next lesson shows how to keep the fractional part of a quotient.</p></section>
+
+<section><h3>Watch for</h3><p>With a negative operand, / still discards the fraction toward zero: -9 / 4 is -2, not -3, and -9 % 4 is -1. The rule still holds: -2 × 4 + (-1) is -9.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>What does printf("%d %d\n", 17 / 5, 17 % 5); print?</legend>
+<label><input type="radio" name="quiz-values-3" value="0"> 3.4 2</label>
+<label><input type="radio" name="quiz-values-3" value="1"> 2 3</label>
+<label><input type="radio" name="quiz-values-3" value="2"> 3 2</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>17 / 5 keeps only the whole quotient 3. Because 17 = 3 × 5 + 2, 17 % 5 is 2.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, change 7 / 2 to 9 / 4 and 7 % 2 to 9 % 4.<br>
+Predict the quotient and remainder, then choose Build and run.<br>
+Read the Output line. Multiply the quotient by 4 and add the remainder: do you get 9?</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-4" data-lesson="values-4">
+<h2>2.4 Keeping the fraction with a cast</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Lesson 3 showed that 7 / 2 gives 3. To keep the fraction, an operand must already be a double when the division happens. Converting the finished integer result is too late.</p>
+<p>When arithmetic mixes an int and a double, C converts the int to double before calculating. A cast such as <code>(double)</code> requests that conversion explicitly. In (double)7 / 2, the cast converts 7, so the division uses double. In (double)(7 / 2), it converts the result of a division that has already happened.</p>
+<div class="pilot-editor">
+<label for="prediction-values-4">What does each division produce before assignment to double?</label>
+<input id="prediction-values-4" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-4">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-values-4" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+
+int main(void) {
+    double fractional = (double)7 / 2;
+    double truncated = 7 / 2;
+    printf(&quot;%.1f %.1f\n&quot;, fractional, truncated);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>3.5 3.0</pre></details>
+<section><h3>Walkthrough</h3><p>fractional receives 3.5 because the cast converts 7 to double before the division. truncated receives 3.0 because integer division has already produced 3; converting that result cannot bring back the fraction.</p></section>
+<table class="pilot-table"><caption>When the quotient acquires its type</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td>(double)7 / 2</td><td>double 3.5</td><td>3.5</td></tr>
+<tr><td>(double)(7 / 2)</td><td>int 3</td><td>3.0</td></tr>
+<tr><td>7 / 2</td><td>int 3</td><td>3.0</td></tr></tbody></table>
+<section><h3>Watch for</h3><p>Changing the type of the receiving variable does not help: double half = 7 / 2; stores 3.0, because the right-hand side is evaluated as int division first.</p></section>
+<fieldset class="pilot-quiz" data-answer="0">
+<legend>Given int total = 7, count = 2;, which expression gives 3.5?</legend>
+<label><input type="radio" name="quiz-values-4" value="0"> (double)total / count</label>
+<label><input type="radio" name="quiz-values-4" value="1"> total / count * 1.0</label>
+<label><input type="radio" name="quiz-values-4" value="2"> (double)(total / count)</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Converting total before dividing makes the division use double, so the fraction is kept. The other two divide two ints first, which gives 3.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, replace the initializer of fractional with (double)(7 / 2). Predict both numbers, then choose Build and run.<br>
+Replace that initializer with 7.0 / 2. Predict, then choose Build and run.<br>
+For each version, name the type of the operands at the moment of division.</p></section>
+</article>
+<article class="pilot-lesson" id="lesson-5" data-lesson="values-5">
+<h2>2.5 Unsigned wrap and signed overflow</h2>
+<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
+<p>Every int so far held a small value. An integer type holds only a finite range, and unsigned and signed types behave differently at its edge.</p>
+<p><code>&lt;limits.h&gt;</code> names the edges of each range: <code>INT_MIN</code> and <code>INT_MAX</code> for int, and <code>UINT_MAX</code> for unsigned int. Unsigned arithmetic wraps modulo one more than UINT_MAX, so 0 − 1 gives UINT_MAX. If an int calculation goes past INT_MAX or INT_MIN, the behavior is undefined: C defines no result, so check the operands before calculating.</p>
+<div class="pilot-editor">
+<label for="prediction-values-5">Will subtracting one from unsigned zero make the comparison true?</label>
+<input id="prediction-values-5" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-5">main.c</label><button type="button" data-reset>Reset example</button></div>
+<textarea id="code-values-5" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void) {
+    unsigned int value = 0;
+    value -= 1;
+    printf(&quot;%d\n&quot;, value == UINT_MAX);
+    return 0;
+}
+</textarea>
+<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
+<p data-status role="status">Choose Build and run to start shared Linux.</p>
+<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p data-storage></p>
+</div>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>1</pre></details>
+<section><h3>Walkthrough</h3><p>value starts at unsigned zero. Subtracting one produces UINT_MAX. The comparison is true, so printf displays 1. C guarantees that result for unsigned int arithmetic. Undefined signed overflow provides no guaranteed result to check.</p></section>
+<table class="pilot-table"><caption>Illustrative 4-bit unsigned range, 0 through 15. The actual unsigned int uses its own range.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table>
+<section><h3>Watch for</h3><p>Unsigned wrap is defined but can still be a bug: subtracting 1 from an unsigned count of 0 gives UINT_MAX, a huge value, not -1. Check before subtracting from an unsigned value that might be zero.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>On one machine, the int calculation INT_MAX + 1 printed -2147483648. What does that show?</legend>
+<label><input type="radio" name="quiz-values-5" value="0"> Signed int always wraps to INT_MIN</label>
+<label><input type="radio" name="quiz-values-5" value="1"> Nothing guaranteed: the behavior is undefined, so another build may differ</label>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>An observed result of undefined behavior is not a language rule. A different compiler or optimization level may produce something else.</p>
+</fieldset>
+<section><h3>Try it</h3><p>In main.c, change value -= 1; to value -= 2;. Predict whether value == UINT_MAX is still true, then choose Build and run.<br>
+Change the comparison to value == UINT_MAX - 1. Predict, then choose Build and run.<br>
+Use the 4-bit table: what would 0 − 2 give there, and how does that explain both Output results?</p></section>
+</article>
+<p class="pilot-pending"><strong>Not migrated in this pilot:</strong> optional extensions, curated reference sections, bundled manual readers, native checker commands and chapter practice. Return to <a href="../first-program/">Chapter 1</a> or the <a href="../../">original prototype</a>.</p>
+</main>
+<footer><p>GCC runs in shared Browser Linux v0.1.0-rc.4 (v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears executables and guest files but retains browser drafts. Run only code you trust.</p><nav aria-label="Source and licences"><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a><a href="../../linux/LICENSE.txt">Shared interface licence</a><a href="../../LICENSE.txt">Course MIT licence</a><a href="https://github.com/snowch-labs/c-foundry">Course repository</a><a href="../first-program/">Chapter 1</a></nav></footer>
+</html>

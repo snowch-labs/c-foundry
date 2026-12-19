@@ -10,3 +10,5 @@ for n in {1..30}; do
 done
 kill -0 "$server"
 node tests/browser.cjs
+node tests/pilot-browser.cjs
+node tests/pilot-real-browser.cjs
