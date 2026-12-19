@@ -15,9 +15,9 @@ TAG = 'v0.1.0-rc.6'
 BASE = build.BASE + '/releases/download/' + TAG + '/c-foundry-'
 PINS = {
     'source.tar': ('136db836e44d3725e116380ac67da343e31785755ff3428015a96a10e7d8d54f', 792360960),
-    'offline.tar': ('34c1b87754651f619e89022234fcf0963f9fe9f37298761225b4450e230c601c', 1096796160),
+    'offline.tar': ('8f81afd21f98acd9362fb1757c295f6ba5ca00f5aa047a59e8f8d2976f559eb6', 1096796160),
 }
-INVENTORY = 'e282aad75fc9a262e5880dc7c83ab2933df952299c72ae73d29d6a34d1913822'
+INVENTORY = '276e843dd874c572adc05724fdd22516ab1a744f5ab3a894520e3e51017df8a9'
 HOME = '7b717764f524122b199ec07da7bd88bd123186f74820ff09721337ae88da1700'
 PREFIX = 'web/c-foundry/'
 EXTRA = 'c-foundry/review/rc6-source.tar'
