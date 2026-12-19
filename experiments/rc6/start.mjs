@@ -5,13 +5,14 @@ import {connect} from '../guest.mjs';
 import {bootProfile} from './profiles.mjs';
 import {spec,options} from './trial.mjs';
 
-function quickCompiler(guest,vm) {
+function quickCompiler(guest,vm,notify) {
   const gcc='gcc -std=c17 -Wall -Wextra';
   const tcc='/tmp/tiny/tcc -B/tmp/tiny -Wall';
   let prepared=false;
   return {...guest, async run(script,input){
     if(!script.includes(gcc))return guest.run(script,input);
     if(!prepared && messageOnly(input)){
+      notify('TinyCC');
       let command=script.replace(gcc,tcc);
       if(options.stdin) {
         // Preserve the last good executable. Only the compiler reads learner input.
@@ -22,24 +23,27 @@ function quickCompiler(guest,vm) {
       const result=await guest.run(command,input);
       if(result.expired || !result.status)return result;
     }
+    if (!prepared) notify('Loading GCC…');
     performance.mark('gcc-fallback');
     await vm.prepareCompiler();
+    notify('GCC');
     prepared=true;
     return guest.run(script,input);
   }};
 }
 
-export async function launch(signal,fail) {
+export async function launch(signal,fail,{prepared=true,notify=()=>{}}={}) {
   const root='./linux/site/';
-  if (spec) {
+  if (prepared && spec) {
     const ready = await restore(root,fail,signal,spec);
     if (ready) {
       performance.mark('restored');
       if(options.eager) await ready.vm.prepareCompiler();
-      return options.tiny ? quickCompiler(ready.guest,ready.vm) : ready.guest;
+      return options.tiny ? quickCompiler(ready.guest,ready.vm,notify) : ready.guest;
     }
     performance.mark('fallback');
   }
+  notify('Starting Linux with GCC…');
   const vm=await bootProfile('c-dev',root,fail,{signal});
   const guest=connect(vm);
   if(options.install) {
@@ -49,9 +53,10 @@ export async function launch(signal,fail) {
       const {install}=await import('./install.mjs');
       await guest.ready;
       await install(vm,JSON.parse(new TextDecoder().decode(data)));
-      return quickCompiler(guest,vm);
+      return quickCompiler(guest,vm,notify);
     }catch(e){await guest.close();throw e;}
   }
   await Promise.all([guest.ready,vm.prepareCompiler()]);
+  notify('GCC');
   return guest;
 }

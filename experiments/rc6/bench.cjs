@@ -367,6 +367,12 @@ async function main() {
           files.delete(prefix + name);
         continue;
       }
+      if (arg === 'static') {
+        assert.deepEqual(process.argv.slice(2), ['+staged', 'static']);
+        await new Promise(resolve => server.close(resolve));
+        require('./static/build.cjs')({files, prefix, lesson, head, html, image:state.get('staged')});
+        return;
+      }
       if (arg.startsWith('+')) await prepare(arg.slice(1));
       else {
         try {
@@ -378,7 +384,7 @@ async function main() {
       }
     }
   } finally {
-    server.close();
+    if (server.listening) server.close();
   }
 }
 main().catch((e) => {
