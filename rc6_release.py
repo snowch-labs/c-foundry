@@ -1,6 +1,7 @@
 """Verify the paired RC.6 downloads before staging or checking Pages."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha256
+import json
 from pathlib import Path, PurePosixPath
 import runpy
 import shutil
@@ -30,6 +31,8 @@ PREFIX = 'web/c-foundry/'
 LIVE = 'https://snowch-labs.github.io/c-foundry/'
 # Only the release builder writes this file. The plain site and both legacy sites lack it.
 RELEASE_MODULE = 'linux/release.mjs'
+# Only the release pipeline in release.yml writes this file, beside the release module.
+MARKER = 'release.json'
 EXTRA = 'c-foundry/review/rc6-source.tar'
 
 
@@ -100,20 +103,46 @@ def status(name):
                            LIVE+name], check=True, capture_output=True, text=True).stdout
 
 
+def marker():
+    """The pipeline's release.json on Pages, or None for a 404. Anything else that is not one raises."""
+    result = subprocess.run(['curl', '-qsS', '--max-time', '60', '--max-filesize', '1000000', '-w', '%{http_code}',
+                             LIVE+MARKER], check=True, capture_output=True)
+    code, body = result.stdout[-3:].decode(), result.stdout[:-3]
+    if code == '404':
+        return None
+    build.require(code == '200', f'Cannot tell which site is live: {MARKER} answered {code}')
+    try:
+        found = json.loads(body)
+    except ValueError:
+        found = None
+    assets = found.get('assets') if isinstance(found, dict) else None
+    build.require(isinstance(found, dict) and isinstance(found.get('tag'), str) and isinstance(assets, dict)
+                  and all(isinstance(assets.get(k), dict) and isinstance(assets[k].get('name'), str)
+                          and isinstance(assets[k].get('sha256'), str) for k in ('source', 'offline')),
+                  f'Cannot tell which site is live: {MARKER} is not a pipeline release marker')
+    return found
+
+
 def current():
     """rc6, release for a pipeline release, or rc4 for the original RC.4 site or this revision's own GCC-only build.
 
     A pipeline release can have the same home page as this revision's plain
-    build, so tell them apart by the file only the release builder writes.
-    release.yml checks a pipeline release. The legacy checks do not.
+    build. It has both the release module, which only the release builder
+    writes, and release.json, which only release.yml writes. A site with
+    one and not the other is not recognised. release.yml checks a pipeline
+    release. The legacy checks do not.
     """
     page = home()
     if page == HOME:
         return 'rc6'
     found = status(RELEASE_MODULE)
-    if found == '200':
+    build.require(found in ('200', '404'), f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}')
+    released = marker()
+    build.require((found == '200') == (released is not None),
+                  f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}, but {MARKER} '
+                  + ('is missing' if released is None else 'is present'))
+    if released:
         return 'release'
-    build.require(found == '404', f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}')
     build.require(page in (RC4['index.html'], build.pins(Path('course.sha256'))['index.html']),
                   'Unrecognised live lesson')
     return 'rc4'

@@ -8,6 +8,10 @@ import build
 import rc6_release as release
 
 STATUS = release.status
+MARKER = release.marker
+RELEASE = dict(tag='v0.1.0-rc.7', commit='a'*40, revision='b'*40,
+               assets=dict(source=dict(name='c-foundry-source.tar', size=1, sha256='c'*64),
+                           offline=dict(name='c-foundry-offline.tar', size=2, sha256='d'*64)))
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -19,6 +23,10 @@ class Release(unittest.TestCase):
         patcher = patch.object(release, 'status', return_value='404')
         self.status = patcher.start()
         self.addCleanup(patcher.stop)
+        # No release.json either.
+        patcher = patch.object(release, 'marker', return_value=None)
+        self.marker = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_rc4_rollback_and_unknown_hosted_bytes(self):
         with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
@@ -29,11 +37,19 @@ class Release(unittest.TestCase):
                 release.current()
 
     def test_a_pipeline_release_is_not_the_plain_site(self):
-        # Same home page as this revision's plain build, plus the release module.
+        # Same home page as this revision's plain build, plus the release module and release.json.
         for page in (Path('site/index.html').read_bytes(), b'a later reviewed home page'):
             with patch('subprocess.check_output', return_value=page):
-                self.status.return_value = '200'
+                self.status.return_value, self.marker.return_value = '200', RELEASE
                 self.assertEqual(release.current(), 'release')
+        # Either file alone is not a pipeline release, and not the plain site either.
+        with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
+            for module, marker, missing in (('200', None, 'is missing'), ('404', RELEASE, 'is present')):
+                self.status.return_value, self.marker.return_value = module, marker
+                with self.assertRaisesRegex(ValueError, f'linux/release.mjs answered {module}, but release.json '
+                                                        + missing):
+                    release.current()
+        self.marker.return_value = None
         with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
             for answer in ('500', '301', '000'):
                 self.status.return_value = answer
@@ -71,6 +87,32 @@ class Release(unittest.TestCase):
         script = Path('tests/browser.cjs').read_text()
         self.assertEqual(re.findall(r"^const ORIGINAL_RC4 = '([0-9a-f]{64})';$", script, re.M),
                          [release.RC4['index.html']])
+
+    def test_marker_must_be_a_pipeline_release_marker(self):
+        def served(body, code=b'200'):
+            run = patch('subprocess.run')
+            mock = run.start()
+            self.addCleanup(run.stop)
+            mock.return_value.stdout = body + code
+            return mock
+        import json
+        run = served(json.dumps(RELEASE).encode())
+        self.assertEqual(MARKER(), RELEASE)
+        self.assertEqual(run.call_args.args[0][-1], 'https://snowch-labs.github.io/c-foundry/release.json')
+        self.assertTrue(run.call_args.kwargs['check'])
+        served(b'Not Found', b'404')
+        self.assertIsNone(MARKER())
+        bad = [b'{not json', b'[]', b'{}', json.dumps(dict(RELEASE, tag=7)).encode(),
+               json.dumps(dict(RELEASE, assets=dict(source=RELEASE['assets']['source']))).encode(),
+               json.dumps(dict(RELEASE, assets=dict(RELEASE['assets'], offline=dict(name='x')))).encode()]
+        for body in bad:
+            served(body)
+            with self.assertRaisesRegex(ValueError, 'release.json is not a pipeline release marker', msg=body):
+                MARKER()
+        for code in (b'500', b'301', b'000'):
+            served(b'', code)
+            with self.assertRaisesRegex(ValueError, 'release.json answered '+code.decode()):
+                MARKER()
 
     def test_status_asks_pages_for_the_live_file(self):
         with patch('subprocess.run') as run:
