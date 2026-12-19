@@ -9,7 +9,9 @@ function assemble({ files: base, prefix, lesson, html, image }) {
   const files = new Map(base);
   files.delete('/blank');
   files.delete(prefix + 'install.mjs');
-  const { descriptor, disks } = stage(files, prefix, image);
+  const { descriptor, disks } = stage(
+    files, prefix, image, 'https://snowch-labs.github.io/c-foundry/linux/site/',
+  );
   files.set(
     prefix + 'trial.mjs',
     Buffer.from(
@@ -45,26 +47,45 @@ function assemble({ files: base, prefix, lesson, html, image }) {
         ),
     ),
   );
+  const releases = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
+  const downloads = '<a href="' + releases + 'download/v0.1.0-rc.6/c-foundry-source.tar">Complete RC.6 course source (tar)</a> · ' +
+    '<a href="' + releases + 'tag/v0.1.0-rc.6">RC.6 release and offline bundle</a>';
   const home = html
     .replace('GCC compiles', 'The selected compiler builds')
     .replace(
       '<div class="controls">',
-      `<p><strong>Private RC.6 test</strong> · Distribution on hold</p>
+      `<p><strong>RC.6</strong> · Use trusted code only. Keep secrets out of the guest.</p>
       <label><input type="checkbox" id="prepared"> Restore a clean snapshot and use TinyCC for simple message edits</label>
       <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
       <p>Compiler <output id="compiler" aria-live="polite">Stopped</output></p>
       <div class="controls">`,
     )
     .replace('Complete source (gzip', 'RC.4 base source (gzip')
-    .replace('GCC runs in', 'This test adds experimental files to')
+    .replace('GCC runs in', 'The RC.6 guest adds a session helper and TinyCC to')
     .replace(
       '<nav id="runtime"',
-      `<p>The RC.4 links cover the base only. <a href="review/index.html">Review added inputs and open issues</a></p>
+      `<p>${downloads}</p>
+      <p>For same-site source, download both the RC.4 base and the
+      <a href="review/rc6-source.tar" download>RC.6 source supplement (tar)</a>.
+      <a href="review/index.html">Added licences and rebuild instructions</a></p>
       <nav id="runtime"`,
     );
   assert.ok(home.includes('id="prepared"') && files.get(lesson).includes("el('prepared').disabled"));
   files.set('/c-foundry/index.html', Buffer.from(home));
+  const index = prefix + 'index.html';
+  const originalIndex = files.get(index);
+  const updated = originalIndex.toString().replace('</h1>',
+    '</h1><p>This RC.4 base is part of the modified RC.6 course guest. ' +
+    'For the session helper and TinyCC, also get the <a href="../../review/rc6-source.tar">RC.6 supplement</a> ' +
+    'and <a href="../../review/index.html">added notices</a>.</p><p>' + downloads + '</p>');
+  assert.ok(updated.includes(downloads));
+  const sums = prefix + 'SHA256SUMS';
+  const row = sha(originalIndex) + '  index.html';
+  assert.ok(files.get(sums).toString().split('\n').includes(row));
+  files.set(index, Buffer.from(updated));
+  files.set(sums, Buffer.from(files.get(sums).toString().replace(row, sha(updated) + '  index.html')));
   const review = '/c-foundry/review/';
+  files.set(review + 'BUILD-LICENSE.txt', fs.readFileSync(path.join(__dirname, 'BUILD-LICENSE.txt')));
   for (const name of ['GPL-2', 'LGPL-2', 'LGPL-2.1']) {
     files.set(review + name + '.txt', fs.readFileSync('/usr/share/common-licenses/' + name));
   }
@@ -82,9 +103,9 @@ function assemble({ files: base, prefix, lesson, html, image }) {
   files.set(
     review + 'index.html',
     Buffer.from(
-      '<!doctype html><meta charset="utf-8"><title>Private RC.6 inputs</title>' +
-        '<h1>Private review only</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
-        'Use the RC.4 base sources together with the RC.6 supplement below. Distribution remains on hold.</p><ul>' +
+      '<!doctype html><meta charset="utf-8"><title>RC.6 source and licences</title>' +
+        '<h1>RC.6 changes and source</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
+        'Use the RC.4 base sources together with the RC.6 supplement below. See BUILD-LICENSE.txt for the MIT build scripts. Lesson rights are unchanged.</p><ul>' +
         links +
         '</ul>',
     ),

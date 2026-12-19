@@ -42,6 +42,7 @@ for name in ('README.md', 'REVIEW.md', 'build.py', 'course.sha256', 'pages.sha25
              'site/index.html', 'site/course.css', 'site/chapters/first-program/lesson.mjs'):
     add('course/' + name, course / name)
 for name in ('bench.cjs', 'compiler.cjs', 'eligibility.mjs', 'install.mjs', 'run.sh', 'start.mjs',
+             'static/BUILD-LICENSE.txt', 'static/assemble.sh', 'static/preview.py', 'static/OFFLINE.md',
              'static/build.cjs', 'static/entry.mjs', 'static/check.cjs', 'static/source.py',
              'static/inputs.sha256', 'static/repacked.sha256', 'static/repack.py', 'static/rebuild.sh', 'static/README.md'):
     rel = 'experiments/rc6/' + name

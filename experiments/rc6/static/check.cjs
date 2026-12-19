@@ -89,6 +89,11 @@ async function lesson(origin, mode) {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('request', (r) => requests.push(new URL(r.url()).pathname.slice(1)));
     await page.goto(origin + '/c-foundry/');
+    const added = page.locator('a[download][href="review/rc6-source.tar"]');
+    await added.waitFor({state:'visible'});
+    assert.equal(await added.evaluate(a => a.href), origin + '/' + supplement);
+    assert.equal(await page.locator('#source').evaluate(a => a.href), origin + '/' + source);
+    assert.ok(!requests.some(x => x.includes('/linux/site/')));
     const opt = page.locator('#prepared');
     assert.equal(await opt.isChecked(), false);
     if (mode !== 'gcc') await opt.check();
@@ -140,6 +145,62 @@ async function lesson(origin, mode) {
     await browser.close();
   }
 }
+// Exercise browser origin checks without sending trial bytes to an external site.
+// Every HTTP request is fulfilled from the sealed tree or refused.
+async function hostedTrial() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+  const approved = 'https://snowch-labs.github.io';
+  try {
+    for (const mode of ['hosted', 'changed-pin', 'other-host']) {
+      const origin = mode === 'other-host' ? 'https://other.invalid' : approved;
+      const page = await browser.newPage({ serviceWorkers: 'block' });
+      page.setDefaultTimeout(90000);
+      const requests = [];
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        const name = url.pathname === '/c-foundry/' ? 'c-foundry/index.html' : url.pathname.slice(1);
+        if (url.origin !== origin || !entries.has(name) || !['GET', 'HEAD'].includes(req.method()))
+          return route.abort();
+        requests.push(name);
+        const file = path.join(root, name);
+        const headers = {
+          'content-type': mime[path.extname(file)] || 'application/octet-stream',
+          'content-length': String(fs.statSync(file).size),
+        };
+        return route.fulfill({headers, ...(req.method() === 'HEAD' ? {body:''} : {path:file})});
+      });
+      await page.goto(origin + '/c-foundry/');
+      assert.equal(await page.locator('a[href$="/v0.1.0-rc.6/c-foundry-source.tar"]').count(), 1);
+      if (mode === 'changed-pin') {
+        await page.evaluate(async () => {
+          const {spec} = await import('./linux/site/trial.mjs');
+          spec.sha256 = '0'.repeat(64);
+        });
+      }
+      await page.check('#prepared');
+      await page.click('#build');
+      await page.waitForSelector('#build:enabled');
+      const output = await page.textContent('#output');
+      assert.equal(requests.includes(state), mode === 'hosted');
+      if (mode === 'other-host') {
+        assert.match(output, /approved site/);
+        assert.ok(!requests.includes(source));
+      } else {
+        assert.equal(output, 'North');
+        assert.equal(await page.textContent('#compiler'), mode === 'hosted' ? 'TinyCC' : 'GCC');
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(JSON.stringify({mode, simulatedHTTPS:true, passed:true}));
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   verifyTree();
   await serve(root, async (origin) => {
@@ -160,6 +221,7 @@ async function main() {
       await browser.close();
     }
   });
+  await hostedTrial();
   const tmp = fs.mkdtempSync(path.join(dir, 'faults-'));
   try {
     fs.cpSync(root, tmp, { recursive: true, filter: from => from !== path.join(root,source) });

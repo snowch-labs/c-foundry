@@ -1,7 +1,14 @@
-// Private adapter. The build checks the original lesson digest before composing it.
+// RC.6 lesson adapter. The build checks the original lesson digest before composing it.
 async function start(owner) {
   const {signal} = owner.controller;
-  if (location.hostname !== '127.0.0.1') throw Error('Private test only');
+  const local = location.hostname === '127.0.0.1';
+  if ((!local && location.origin !== 'https://snowch-labs.github.io') ||
+      !['/c-foundry/', '/c-foundry/index.html'].includes(location.pathname))
+    throw Error('Open C Foundry on its approved site or use the offline preview.');
+  if (typeof WebAssembly === 'undefined')
+    throw Error('Linux needs WebAssembly. Enable it or open this lesson in a supported browser.');
+  if (!globalThis.crypto?.subtle)
+    throw Error('This browser cannot verify the runtime. Open the lesson in a secure browser context.');
   el('status').textContent = 'Checking access to the RC.4 base source…';
   const source = await fetch(el('source').href,
     {method:'HEAD', cache:'no-store', redirect:'error', signal});
@@ -15,7 +22,8 @@ async function start(owner) {
     if (extra.status !== 200 || extra.headers.get('content-length') !== 'SOURCE_BYTES')
       throw Error('RC.6 source unavailable.');
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',await extra.arrayBuffer()));
-    if (digest.toHex() !== 'SOURCE_SHA256') throw Error('RC.6 source mismatch.');
+    const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    if (hex !== 'SOURCE_SHA256') throw Error('RC.6 source mismatch.');
   }
   el('status').textContent = prepared ? 'Restoring Linux…' : 'Starting Linux…';
   const [runtime] = await Promise.all(

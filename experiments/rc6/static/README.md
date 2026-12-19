@@ -1,9 +1,13 @@
-# Private static RC.6 trial
+# RC.6 guest and course build
 
-Use a trusted single-user Linux machine with at least 3 GB free on
-/dev/shm. The ordinary production build stays on RC.4. No Pages or
-release workflow consumes this directory. Never commit the test site,
-publish a snapshot or keep the guest after the review period.
+Use a trusted single-user Linux machine with at least 4 GB free on
+/dev/shm. Never commit guest state. Keep each new capture private until
+its exact inventory has passed review and the owner authorises release.
+The usual production build remains pinned to RC.4.
+
+BUILD-LICENSE.txt lists the MIT build and relinking scripts. The course
+content retains its existing terms. Shared and third-party notices apply
+to their respective files. Keep all notices with the paired source.
 
 ## Reproduce
 
@@ -11,7 +15,7 @@ Follow the course README to prepare the original RC.4 fixture, locked
 Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
 make, patch, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
 Use an executable build volume. Set SHARED to the absolute path of shared
-revision 50b3d34c76e4cb01d6f62c46fa7b886885186571. The RC.4 fixture
+revision 2b0e963a4a5855625b8468814e789ac8e39949cc. The RC.4 fixture
 continues to use its original separate pin.
 
 Set REVIEW_INPUTS to an absolute directory with musl 1.2.3 from
@@ -56,8 +60,18 @@ to switch modes. A separate copy tests damaged state, missing base source, and m
 or damaged supplemental source. The checker also runs two simultaneous
 restores to compare isolation without logging identifiers. This local test does not simulate the Pages CDN or
 verify tablets. Treat the review directory as partial evidence.
-The guest still needs a security review, source completeness and
-relinking verification, and independent licensing review before release.
+Capture requires a fresh loopback browser. The staged profile also binds
+restoration to the exact HTTPS runtime directory below the C Foundry Pages
+path. The guest has no configured network device. Treat captured memory as
+public and never use it for secrets. Obtain security, source, relinking
+and independent licensing review for each new candidate.
+
+Run bash experiments/rc6/static/assemble.sh with the verified directory,
+inventory SHA-256 and a new empty private tmpfs directory. The script
+compares repeat builds and the embedded and standalone source. The release
+names for source.tar and offline.tar are c-foundry-source.tar and
+c-foundry-offline.tar on the shared v0.1.0-rc.6 release. OFFLINE.md
+describes verification and local use.
 
 
 ## Repack and notices
@@ -77,7 +91,7 @@ reverse engineer for debugging modifications as permitted by those terms.
 ## Source supplement and replacement
 
 The RC.4 base offer remains separate. Download rc6-source.tar from the
-private review page. Check its SHA-256 against the external site inventory.
+course source links. Check its SHA-256 against the external site inventory.
 Extract in a new empty directory. The following rebuilds both added tools
 without using installed musl, TinyCC binaries or an external checkout.
 
