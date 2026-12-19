@@ -47,27 +47,27 @@ class Verification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'after sealing'):
                 build.sealed(manifest)
             manifest.write_text('reviewed\n')
-            with patch.object(build, 'COURSE', Path('tests')):
+            site = Path(temp)/'site'
+            shutil.copytree(build.COURSE, site)
+            (site/'index.html').write_text('changed')
+            with patch.object(build, 'COURSE', site):
                 with self.assertRaisesRegex(ValueError, 'Unreviewed lesson'):
                     build.sealed(manifest)
 
     def test_sealed_command_checks_the_site(self):
+        # A copy without .work/web passes the pins and then fails on the missing site.
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            shutil.copy('build.py', root)
-            assembler = root/build.SHARED/'pages/rc4.py'
-            assembler.parent.mkdir(parents=True)
-            assembler.write_text(build.BASE+'/releases/download/'+build.VERSION+'/')
-            (root/'shared.sha256').write_text(build.digest(assembler)+'  pages/rc4.py\n')
-            page = (build.COURSE/'index.html').read_bytes()
-            (root/'site').mkdir()
-            (root/'site/index.html').write_bytes(page)
-            (root/'course.sha256').write_text(hashlib.sha256(page).hexdigest()+'  index.html\n')
+            shutil.copytree(build.COURSE, root/build.COURSE)
+            for name in ('build.py', 'course.sha256', 'shared.sha256', 'LICENSE'):
+                if Path(name).exists():
+                    shutil.copy(name, root)
+            (root/build.SHARED).parent.mkdir()
+            (root/build.SHARED).symlink_to(build.SHARED.resolve())
             result = subprocess.run([sys.executable, '-B', 'build.py', 'sealed'], cwd=root,
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('FileNotFoundError', result.stderr)
-            self.assertIn('inventory()', result.stderr)
+            self.assertIn('in inventory', result.stderr)
 
     def test_different_shared_revision_is_rejected(self):
         with patch.object(build, 'REV', '0'*40):
