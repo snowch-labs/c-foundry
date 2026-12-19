@@ -1,0 +1,47 @@
+name: Verify C Foundry
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: .work/shared
+          persist-credentials: false
+      - name: Verify inputs and rejection tests
+        run: |
+          python3 -B build.py preflight
+          python3 -B -m unittest discover -s tests
+      - name: Install the shared project's locked browser harness
+        run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+      - name: Assemble one site and verify source and runtime
+        run: python3 -B build.py
+      - name: Exercise the course over HTTP with real Linux and GCC
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          bash tests/check-browser.sh
+      - name: Verify tested bytes and record evidence
+        run: |
+          python3 -B build.py verify
+          {
+            echo "Course $(git rev-parse HEAD)"
+            echo "Shared $(git -C .work/shared rev-parse HEAD)"
+            google-chrome --version
+            sha256sum .work/SHA256SUMS
+          } >> "$GITHUB_STEP_SUMMARY"

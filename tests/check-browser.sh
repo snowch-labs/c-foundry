@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+python3 -m http.server 8156 --bind 127.0.0.1 --directory .work/web > .work/http.log 2>&1 &
+server=$!
+trap 'kill "$server" || true' EXIT
+for n in {1..30}; do
+  kill -0 "$server"
+  if curl -fsS http://127.0.0.1:8156/c-foundry/ >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+kill -0 "$server"
+node tests/browser.cjs
