@@ -27,11 +27,11 @@ runtime components, retains its own terms. See the [release evidence and
 pending reviews](REVIEW.md) for provenance and distribution obligations; a
 licence file does not constitute publication approval.
 
-Report a licence concern or request missing source privately at
-[chsnow123@gmail.com](mailto:chsnow123@gmail.com?subject=Snowch%20Labs%20licence%20report)
-with the subject “Snowch Labs licence report”. Every course page links the
-runtime's notices, build instructions and reporting route. The owner must
-confirm this route is monitored before publication.
+Report a licence concern or request missing source through the
+[shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md#report-a-concern),
+which lists the private reporting route. Every course page links the runtime's
+notices, build instructions and reporting route. The owner must confirm this
+route is monitored before publication.
 
 ## Verify locally
 

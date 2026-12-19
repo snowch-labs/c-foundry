@@ -56,10 +56,10 @@ int main(void) {
 <section><h3>Walkthrough</h3><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the greeting and then a newline. Lesson 2 explains the other lines of <code>main</code>.</p></section>
 
 <section><h3>Watch for</h3><p>Change only the text between the quotation marks. Without both quotation marks the program no longer builds. Output then shows a diagnostic instead of the greeting, and <a href="#lesson-4">Lesson 4 shows how to read it</a>.</p></section>
-<fieldset class="pilot-quiz" data-answer="0">
+<fieldset class="pilot-quiz" data-answer="1">
 <legend>You change the line to printf("Hi\nthere\n"); and run the program. What does Output show?</legend>
-<label><input type="radio" name="quiz-first-program-1" value="0"> Hi and there on two separate lines</label>
-<label><input type="radio" name="quiz-first-program-1" value="1"> One line: Hi\nthere\n</label>
+<label><input type="radio" name="quiz-first-program-1" value="0"> One line: Hi\nthere\n</label>
+<label><input type="radio" name="quiz-first-program-1" value="1"> Hi and there on two separate lines</label>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>Each \n inside the quotes starts a new line. Output shows Hi, then there on the next line.</p>
@@ -96,11 +96,11 @@ Second</pre></details>
 <section><h3>Walkthrough</h3><p>The first printf completes before the second call is reached. Each string contains a newline, so the two calls produce two lines. Returning 0 tells the environment that the program completed successfully. It is a status, not a request to print the number zero.</p></section>
 
 <section><h3>Watch for</h3><p>Braces group statements. Many statements end in a semicolon. A missing semicolon can cause an error on the following line. <a href="#lesson-4">Lesson 4 shows how to find and fix that error</a>.</p></section>
-<fieldset class="pilot-quiz" data-answer="0">
+<fieldset class="pilot-quiz" data-answer="2">
 <legend>A program calls printf three times to print A, B and C on separate lines. You move the line that prints C above the line that prints A. What does Output show?</legend>
-<label><input type="radio" name="quiz-first-program-2" value="0"> C, A and B on three lines</label>
-<label><input type="radio" name="quiz-first-program-2" value="1"> A, B and C on three lines</label>
-<label><input type="radio" name="quiz-first-program-2" value="2"> Only C</label>
+<label><input type="radio" name="quiz-first-program-2" value="0"> A, B and C on three lines</label>
+<label><input type="radio" name="quiz-first-program-2" value="1"> Only C</label>
+<label><input type="radio" name="quiz-first-program-2" value="2"> C, A and B on three lines</label>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>Statements in main run from top to bottom. The moved call now runs first, and the other two keep their order.</p>
@@ -174,11 +174,11 @@ int main(void) {
 <section><h3>Walkthrough</h3><p>The original program prints <code>Hello</code>. After removing the semicolon, read <strong>Output</strong>. Find the file, line and column near the first error. The exact wording and location can vary with the compiler. After this failure, Output keeps any previous successful output and labels it as earlier output.</p></section>
 
 <section><h3>Watch for</h3><p>Do not change a large number of lines to silence a list of errors. A small edit-and-recompile cycle makes it easier to connect a cause with its effect.</p></section>
-<fieldset class="pilot-quiz" data-answer="0">
+<fieldset class="pilot-quiz" data-answer="1">
 <legend>The compiler points at return, but the preceding printf has no semicolon. What should you inspect first?</legend>
-<label><input type="radio" name="quiz-first-program-4" value="0"> The preceding printf statement</label>
-<label><input type="radio" name="quiz-first-program-4" value="1"> The value returned from main</label>
-<label><input type="radio" name="quiz-first-program-4" value="2"> The closing brace of main</label>
+<label><input type="radio" name="quiz-first-program-4" value="0"> The closing brace of main</label>
+<label><input type="radio" name="quiz-first-program-4" value="1"> The preceding printf statement</label>
+<label><input type="radio" name="quiz-first-program-4" value="2"> The value returned from main</label>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>Start at the preceding statement. The compiler can discover that a statement is incomplete after the place where the semicolon belongs.</p>
@@ -216,11 +216,11 @@ count=4</pre></details>
 <section><h3>Walkthrough</h3><p>The original first call writes H, i, ! and a newline. That makes four characters. The variable <code>written</code> stores the value returned by that call. The second call uses <code>%d</code> to display it. Other functions can use different rules for their return values. Look up the contract when you use a new function.</p></section>
 
 <section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed in the source. <code>\n</code> is two characters in the source but writes one newline.</p></section>
-<fieldset class="pilot-quiz" data-answer="0">
+<fieldset class="pilot-quiz" data-answer="2">
 <legend>What does printf("%d\n", 42) return?</legend>
-<label><input type="radio" name="quiz-first-program-6" value="0"> 3: it writes 4, 2 and a newline</label>
-<label><input type="radio" name="quiz-first-program-6" value="1"> 4: the format string %d\n has four characters</label>
-<label><input type="radio" name="quiz-first-program-6" value="2"> 42: the value of its argument</label>
+<label><input type="radio" name="quiz-first-program-6" value="0"> 4: the format string %d\n has four characters</label>
+<label><input type="radio" name="quiz-first-program-6" value="1"> 42: the value of its argument</label>
+<label><input type="radio" name="quiz-first-program-6" value="2"> 3: it writes 4, 2 and a newline</label>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>printf returns the number of characters it wrote. The conversion %d writes the two digits of 42, and \n writes one newline.</p>

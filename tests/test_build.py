@@ -49,6 +49,16 @@ class Verification(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Shipped course licence'):
                     build.preflight()
 
+    def test_every_html_page_requires_pinned_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'chapters/first-program').mkdir(parents=True)
+            (root/'index.html').write_bytes((build.COURSE/'index.html').read_bytes())
+            chapter = (build.COURSE/'chapters/first-program/index.html').read_text()
+            (root/'chapters/first-program/index.html').write_text(chapter.replace(f'href="{build.TAG}"', 'href="changed"', 1))
+            with self.assertRaisesRegex(ValueError, 'chapters/first-program/index.html'):
+                build.check_release_links(root)
+
     def test_different_shared_revision_is_rejected(self):
         with patch.object(build, 'REV', '0'*40):
             with self.assertRaisesRegex(ValueError, 'shared revision'):

@@ -16,7 +16,8 @@ const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => {
     busy: false,
     compiled: false,
     source: undefined,
-    lastOutput: ''
+    lastOutput: '',
+    warnings: ''
   };
   return lesson;
 });
@@ -90,7 +91,10 @@ async function start(created) {
   const {bootProfile} = await import('../linux/site/profiles.mjs');
   signal.throwIfAborted();
   const vm = await bootProfile('c-dev', new URL('../linux/site/', import.meta.url).href,
-    error => { if (owner === created) runtimeStatus.textContent = error.message; }, {signal});
+    error => {
+      if (owner === created)
+        stopRuntime('Linux error: ' + error.message + ' Drafts are retained; choose Build and run to retry.');
+    }, {signal});
   if (owner !== created) {
     await vm.destroy();
     throw Error('Linux stopped.');
@@ -128,38 +132,63 @@ function compileCommand(lesson) {
   const directory = '/tmp/c-foundry-pilot/' + lesson.id;
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
-    'cat > main.c && gcc -std=c17 -Wall -Wextra main.c -o next && mv -f next program'
+    'cat > main.c && timeout -s TERM -k 5 120 gcc -std=c17 -Wall -Wextra main.c -o next && mv -f next program'
   ].join('\n');
+}
+
+function programOutput(lesson, result) {
+  const sections = [];
+  if (lesson.warnings) sections.push('Compiler warnings:\n' + lesson.warnings);
+  const output = (result.out + result.err).trimEnd();
+  if (output) sections.push(output);
+  return sections.join('\n\n');
 }
 
 async function run(lesson, build) {
   const ticket = generation;
   const text = lesson.code.value;
   let current;
-  let warnings = '';
   lesson.status.textContent = build ? 'Waiting for shared Linux and GCC…' : 'Waiting for the last successful build…';
+  const watchdog = setTimeout(() => {
+    if (ticket === generation)
+      stopRuntime('Linux stopped after 6 minutes without a response. Drafts are retained; choose Build and run to retry.');
+  }, 360000);
   try {
     current = await getOwner();
     if (build) {
       lesson.status.textContent = 'Compiling main.c with GCC…';
       const result = await current.guest.run(compileCommand(lesson), text + '\n');
       if (current !== owner) return;
-      if (result.expired) throw Error('Compilation timed out.');
+      if (result.expired || result.status === 124) {
+        const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
+        lesson.output.textContent = earlier + 'Build diagnostic:\nCompilation timed out. Linux is still running; fix the code and rebuild.';
+        lesson.status.textContent = lesson.compiled ? 'Compilation timed out. Last successful build is unchanged.' : 'Compilation timed out. Fix the code and rebuild.';
+        return;
+      }
       if (result.status) {
         const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
         lesson.output.textContent = earlier + 'Build diagnostic:\n' + (result.err || 'Build failed.');
         lesson.status.textContent = lesson.compiled ? 'Build failed. Last successful build is unchanged.' : 'Fix the error and rebuild.';
         return;
       }
-      warnings = result.err;
+      lesson.warnings = result.err.trimEnd();
       lesson.compiled = true;
       lesson.source = text;
     }
     lesson.status.textContent = build ? 'Running the new build…' : 'Running the last successful build…';
-    const result = await current.guest.run('cd /tmp/c-foundry-pilot/' + lesson.id + ' && ./program');
+    const timeout = Number(lesson.article.dataset.timeout || 30);
+    if (!Number.isFinite(timeout) || timeout <= 0) throw Error('Invalid program timeout.');
+    const result = await current.guest.run('cd /tmp/c-foundry-pilot/' + lesson.id + ' && timeout -s TERM -k 5 ' + timeout + ' ./program');
     if (current !== owner) return;
-    if (result.expired) throw Error('Program timed out.');
-    const textOutput = (warnings + result.out + result.err).trimEnd() || '(no output)';
+    if (result.expired || result.status === 124) {
+      const output = programOutput(lesson, result);
+      const message = 'Program timed out. Linux is still running; edit the code and rebuild.';
+      lesson.lastOutput = output ? output + '\n\n' + message : message;
+      lesson.output.textContent = lesson.lastOutput;
+      lesson.status.textContent = message;
+      return;
+    }
+    const textOutput = programOutput(lesson, result) || '(no output)';
     lesson.lastOutput = textOutput;
     lesson.output.textContent = textOutput;
     lesson.status.textContent = result.status ? 'Program exited with status ' + result.status :
@@ -172,6 +201,7 @@ async function run(lesson, build) {
     lesson.status.textContent = message;
     runtimeStatus.textContent = 'Runtime unavailable. Choose Build and run to retry.';
   } finally {
+    clearTimeout(watchdog);
     if (ticket === generation) {
       lesson.busy = false;
       controls(lesson);
@@ -209,6 +239,7 @@ for (const lesson of lessons) {
     lesson.compiled = false;
     lesson.source = undefined;
     lesson.lastOutput = '';
+    lesson.warnings = '';
     lesson.output.textContent = 'Waiting for your first build.';
     lesson.status.textContent = 'Example restored. Choose Build and run.';
     try {

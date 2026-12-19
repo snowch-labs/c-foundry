@@ -88,10 +88,12 @@ class PilotContent(unittest.TestCase):
             'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6'],
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5']
         }
+        expected_answers = {'first-program': [1, 2, 0, 1, 2], 'values': [0, 1, 2, 0, 1]}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
                 self.assertEqual([lesson['id'] for lesson in lessons], ids)
+                self.assertEqual([lesson['answer'] for lesson in lessons], expected_answers[chapter])
                 self.assertNotIn('snowch.github.io', raw)
                 self.assertNotIn('href="#/', raw)
                 self.assertNotIn('Console', raw)

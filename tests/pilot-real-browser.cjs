@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
       await page.locator(`#${id} [data-build]`).click();
       await wait(id, expected);
     };
+    const output = id => page.textContent(`#${id} [data-output]`);
     await page.goto(root + 'chapters/first-program/');
     failSource = true;
     await page.locator('#lesson-1 [data-build]').click();
@@ -38,25 +39,62 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#stop-runtime').isDisabled(), true);
     failSource = false;
     await build('lesson-1', 'Built and ran');
-    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
+    assert.equal(await output('lesson-1'), 'Hello, C!');
     const first = await page.inputValue('#lesson-1 [data-code]');
-    await page.fill('#lesson-1 [data-code]', first.replace('Hello, C!', 'Hello, Ada!'));
+    const warningSource = first.replace('Hello, C!', 'Hello, Ada!').replace('    return 0;', '    int unused;\n    return 0;');
+    await page.fill('#lesson-1 [data-code]', warningSource);
     await build('lesson-1', 'Built and ran');
-    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, Ada!');
-    await build('lesson-4', 'Built and ran');
-    assert.equal(await page.textContent('#lesson-4 [data-output]'), 'Hello');
+    const warningOutput = await output('lesson-1');
+    assert.match(warningOutput, /Compiler warnings:\n[\s\S]*unused/);
+    assert.match(warningOutput, /Hello, Ada!/);
+    await page.locator('#lesson-1 [data-run]').click();
+    await wait('lesson-1', 'Ran the last');
+    assert.equal(await output('lesson-1'), warningOutput);
+    const secondOriginal = await page.inputValue('#lesson-2 [data-code]');
+    for (const [id, expected] of [
+      ['lesson-2', 'First\nSecond'],
+      ['lesson-3', 'Count: 3\nProgress: 100%'],
+      ['lesson-6', 'Hi!\ncount=4'],
+      ['lesson-4', 'Hello']
+    ]) {
+      await build(id, 'Built and ran');
+      assert.equal(await output(id), expected);
+    }
     assert.match(await page.textContent('#runtime-status'), /ready/);
+    await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
+    await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');
+    await build('lesson-2', 'Program timed out');
+    assert.match(await output('lesson-2'), /Program timed out/);
+    assert.match(await page.textContent('#runtime-status'), /ready/);
+    assert.equal(await page.locator('#lesson-2 [data-build]').isEnabled(), true);
+    await page.fill('#lesson-2 [data-code]', secondOriginal);
+    await build('lesson-2', 'Built and ran');
+    assert.equal(await output('lesson-2'), 'First\nSecond');
+    await page.locator('#lesson-2').evaluate(article => { delete article.dataset.timeout; });
     const fourth = await page.inputValue('#lesson-4 [data-code]');
     await page.fill('#lesson-4 [data-code]', fourth.replace(';', ''));
     await build('lesson-4', 'Build failed');
-    assert.match(await page.textContent('#lesson-4 [data-output]'), /Earlier output:[\s\S]*Hello[\s\S]*Build diagnostic:[\s\S]*error:/);
+    assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Build diagnostic:[\s\S]*error:/);
     await page.locator('#lesson-4 [data-run]').click();
     await wait('lesson-4', 'Ran the last');
-    assert.equal(await page.textContent('#lesson-4 [data-output]'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello');
+    await page.locator('#stop-runtime').click();
+    assert.equal(await page.locator('[data-run]:enabled').count(), 0);
+    await page.goto(root + 'chapters/values/');
+    for (const [id, expected] of [
+      ['lesson-1', '7 2.5 A 1'],
+      ['lesson-2', '21 4'],
+      ['lesson-3', '3 1'],
+      ['lesson-4', '3.5 3.0'],
+      ['lesson-5', '1']
+    ]) {
+      await build(id, 'Built and ran');
+      assert.equal(await output(id), expected);
+    }
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 pilot failed-start retry, build, edit, shared guest, diagnostic and previous output');
+    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, timeout recovery, diagnostics and previous output');
   } finally {
     await browser.close();
   }
