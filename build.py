@@ -63,6 +63,9 @@ def preflight():
     for path, sha in pins(Path('shared.sha256')).items():
         actual = SHARED / path
         require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
+    licence = Path('LICENSE').read_bytes()
+    require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
+    require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
     require(files(COURSE) == pins(Path('course.sha256')), 'Unreviewed lesson files')
     html = (COURSE/'index.html').read_text()
     release = BASE+'/releases/download/'+VERSION+'/'

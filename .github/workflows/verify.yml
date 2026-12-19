@@ -114,3 +114,5 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node tests/browser.cjs --hosted
+          node tests/pilot-browser.cjs --hosted
+          node tests/pilot-real-browser.cjs --hosted

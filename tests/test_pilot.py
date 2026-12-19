@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -97,6 +98,7 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Run code', raw)
                 self.assertNotIn('Editor tools', raw)
                 self.assertIn('data-source', raw)
+                self.assertIn('href="../../LICENSE.txt"', raw)
                 self.assertIn('../pilot.mjs', raw)
                 for lesson in lessons:
                     self.assertIn('int main', lesson['code'])
@@ -104,7 +106,9 @@ class PilotContent(unittest.TestCase):
                     self.assertGreater(lesson['choices'], 1)
                     self.assertIsNotNone(lesson['answer'])
                     self.assertLess(lesson['answer'], lesson['choices'])
-        self.assertIn('chapters/first-program/', (ROOT/'site/index.html').read_text())
+        index = (ROOT/'site/index.html').read_text()
+        self.assertIn('chapters/first-program/', index)
+        self.assertIn('href="LICENSE.txt"', index)
 
     def test_local_links_and_anchors(self):
         pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
@@ -128,6 +132,23 @@ class PilotContent(unittest.TestCase):
                     self.assertTrue(resolved.exists(), link)
                     if fragment and resolved.suffix == '.html':
                         self.assertIn(fragment, parse_links(resolved).ids)
+
+    def test_text_contrast_ratios(self):
+        css = (ROOT/'site/course.css').read_text()
+        blocks = re.findall(r':root\s*\{(.*?)\}', css, re.S)
+        self.assertEqual(len(blocks), 2)
+
+        def luminance(colour):
+            channels = [int(colour[i:i+2], 16)/255 for i in (1, 3, 5)]
+            linear = [value/12.92 if value <= 0.04045 else ((value+0.055)/1.055)**2.4 for value in channels]
+            return sum(value*weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        for theme, block in zip(('light', 'dark'), blocks):
+            colours = dict(re.findall(r'--([\w-]+):(#[0-9a-fA-F]{6})', block))
+            for foreground, background in (('ink', 'bg'), ('ink', 'card'), ('accent', 'bg'), ('accent', 'card'), ('card', 'accent')):
+                with self.subTest(theme=theme, foreground=foreground, background=background):
+                    lighter, darker = sorted((luminance(colours[foreground]), luminance(colours[background])), reverse=True)
+                    self.assertGreaterEqual((lighter+0.05)/(darker+0.05), 4.5)
 
     def test_javascript_syntax(self):
         node = shutil.which('node')

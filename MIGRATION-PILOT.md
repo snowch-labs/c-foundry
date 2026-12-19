@@ -9,7 +9,7 @@ Draft for owner review. This pilot is not an approved course release and grants 
 - Source: `snowch/c-foundry-old` at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`.
 - Target base: `snowch-labs/c-foundry` at `183eee68bf7164696f8a4a17d40416e6ce3e8602`.
 - Shared runtime: `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144`, Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- The old repository's `LICENSE` says “All rights reserved” for original material. The authenticated `snowch` account has admin access to both repositories and explicitly requested this limited migration pilot for review. This record is not a licence grant for any other reuse.
+- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The authenticated `snowch` account has admin access to both repositories and requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. Independent rights review and separate publication approval remain pending in `REVIEW.md`.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
 
 ## Included
@@ -48,10 +48,11 @@ These omissions are review items, not claims that the two chapters are complete 
 
 ## Verification and review still required
 
-- Real shared-v64 browser journeys for failed-start retry, build, edit, failed build, previous output, reset, drafts and quiz feedback. `tests/pilot-browser.cjs` and `tests/pilot-real-browser.cjs` are included in `tests/check-browser.sh`, but were not run locally because this sandbox has no Chrome or cached runtime.
+- Fresh full CI and real shared-v64 browser journeys for this licence/check candidate. Previous code candidate `de8e400` passed run `50496569884`, but these changes require a new run. Browser tests were not run locally because this sandbox has no Chrome or cached runtime.
+- Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.
-- Separate owner approval and a reviewed `pages.sha256` update before any deployment.
+- Separate owner publication/deployment approval and a reviewed `pages.sha256` update before any deployment. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
 
 ## Editorial review record
 
