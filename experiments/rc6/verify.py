@@ -36,7 +36,20 @@ def verify(name, blocks, modes, captures, checks):
             kind = r['mode']
             require(0 < r['first'] <= r['nav'] and r['repeat'] > 0 and r['bytes'] > 0, where)
             marks = r['marks']
-            if kind in ('broken', 'badkey'):
+            if name == 'limited-gzip' and kind == 'rc4':
+                files = {file: size for file, _, _, size in r['transfer']}
+                require(set(files) == {'libv86.mjs', 'v86.wasm'}, where + ' RC.4 files')
+                require(all(0 < size < 1000000 for size in files.values()), where + ' RC.4 gzip')
+            if name in ('limited-transfer', 'limited-probe', 'limited-gzip') and kind not in (
+                    'rc4', 'stdin', 'corrupt'):
+                files = {file: (start, end, size) for file, start, end, size in r['transfer']}
+                start, end, _ = files['prepared.gz']
+                for asset in ('libv86.mjs', 'v86.wasm'):
+                    first, last, size = files[asset]
+                    overlap = max(first, start) < min(last, end)
+                    require(overlap == (kind != 'compact'), where + ' overlap')
+                    require((0 < size < 1000000) == (kind != 'parallel'), where + ' compression')
+            if kind in ('broken', 'badkey', 'corrupt'):
                 require('fallback' in marks and 'restored' not in marks and r['packs'] == 5, where)
             elif kind in ('rc4', 'live', 'tinyboot'):
                 require(not marks and r['packs'] == (1 if kind == 'tinyboot' else 5), where)
@@ -53,3 +66,7 @@ if __name__ == '__main__':
     verify('limited', 3, 'rc4 staged raw', 'staged', '')
     verify('stdin', 3, 'rc4 staged stdin', 'staged', 'stdincheck')
     verify('limited-stdin', 3, 'rc4 staged stdin', 'staged', 'stdincheck')
+
+    verify('limited-transfer', 3, 'rc4 stdin parallel compact combined', 'staged', 'corrupt')
+    verify('limited-probe', 3, 'rc4 combined ping batch', 'staged', 'batchcheck')
+    verify('limited-gzip', 3, 'rc4 compact combined batch', 'staged', '')

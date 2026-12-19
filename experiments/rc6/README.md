@@ -104,3 +104,51 @@ the temporary main.c write. It keeps the rename after successful
 compilation and sends the original text to GCC on a TinyCC error.
 The stdincheck trial exercises the same recovery cases as check.
 Run `python3 experiments/rc6/verify.py` to audit the recorded [results](RESULTS.md).
+
+## Download and readiness trials
+
+Use the same 100 Mbps configuration for both runs. The first compares
+four variants of direct compiler input. The second keeps both transfer
+changes and tests the readiness check and module requests.
+
+~~~sh
+NETWORK=limited bash experiments/rc6/run.sh \
+  block +staged rc4 stdin parallel compact combined \
+  block +staged parallel combined rc4 stdin compact \
+  block +staged compact stdin combined parallel rc4 corrupt > .work/transfer.jsonl
+NETWORK=limited bash experiments/rc6/run.sh \
+  block +staged ping batch combined rc4 \
+  block +staged rc4 combined batch ping \
+  block +staged batch rc4 ping combined batchcheck > .work/probe.jsonl
+~~~
+
+- parallel requests the snapshot alongside the emulator and firmware.
+- compact uses HTTP gzip for the emulator JavaScript and WebAssembly.
+  The browser decodes both before the loader checks lengths and hashes.
+  The snapshot keeps its separate gzip wrapper in all variants.
+- combined uses parallel and compact together.
+- ping uses combined and asks the serial agent to echo a random nonce
+  after the fresh session checks. This replaces a shell command.
+- batch uses ping and requests the module graph in parallel after
+  the source check. All machine transfers still begin after Build.
+
+The transfer arrays record filenames, request start and end times in
+milliseconds since navigation, then encoded bytes. The verifier checks
+the measured overlap and payload sizes. The corrupt case damages the
+snapshot in combined mode. The batchcheck case tests compiler recovery.
+The local compression setting models a server feature. Pages may already
+compress these assets. Verify actual response sizes before projecting
+savings on the hosted lesson.
+
+For a comparison with the same HTTP encoding across all modes,
+include the two compressed assets in the local RC.4 control.
+
+~~~sh
+RC4_GZIP=1 NETWORK=limited bash experiments/rc6/run.sh \
+  block +staged rc4 compact combined batch \
+  block +staged combined batch rc4 compact \
+  block +staged batch compact combined rc4 > .work/gzip.jsonl
+~~~
+
+See the [transfer results](TRANSFER.md) for comparisons with the
+compressed control and the earlier uncompressed one.

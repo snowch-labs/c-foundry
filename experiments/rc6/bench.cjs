@@ -27,7 +27,20 @@ modules.set('install.mjs', fs.readFileSync(path.join(__dirname, 'install.mjs')))
 const files = new Map();
 const html = fs.readFileSync(web + 'c-foundry/index.html', 'utf8');
 let block = 0;
-const record = (row) => console.log(JSON.stringify({ block, network: process.env.NETWORK === 'limited' ? 'limited' : undefined, ...row }));
+const compressed = new Map();
+for (const name of ['libv86.mjs', 'v86.wasm']) {
+  const file = prefix + name;
+  compressed.set(file, require('node:zlib').gzipSync(fs.readFileSync(web + file)));
+}
+let compress = false;
+const record = (row) =>
+  console.log(
+    JSON.stringify({
+      block,
+      network: process.env.NETWORK === 'limited' ? 'limited' : undefined,
+      ...row,
+    }),
+  );
 for (const row of fs.readFileSync('.work/SHA256SUMS', 'utf8').trimEnd().split('\n')) {
   const [pin, name] = row.split('  ');
   const file = '/c-foundry/' + name;
@@ -42,6 +55,13 @@ const adapter =
   original.slice(0, original.indexOf('  const {bootProfile}')) +
   "  const {launch}=await import('../../linux/site/start.mjs');\n  owner.guest=await launch(signal,error=>fail(owner,error));\n  signal.throwIfAborted();\n}\n" +
   original.slice(original.indexOf('// Keep source'));
+// Keep the lesson's source gate. Request the known module graph together after it passes.
+const batch = adapter.replace(
+  "await import('../../linux/site/start.mjs')",
+  "await Promise.all(['start','runtime','trial','loader','profile-data','ping','session','profiles']" +
+    ".map(name => import('../../linux/site/'+name+'.mjs'))).then(([start]) => start)",
+);
+assert.notEqual(batch, adapter);
 let base;
 async function browserRun(task) {
   const browser = await chromium.launch({
@@ -109,11 +129,26 @@ async function prepare(mode) {
   state.set(mode, sealed);
 }
 async function trial(mode) {
+  const ping = ['ping', 'batch', 'batchcheck'].includes(mode);
+  const lessonCode =
+    mode === 'rc4' || mode === 'live' ? original : mode.startsWith('batch') ? batch : adapter;
+  compress =
+    (mode === 'rc4' && process.env.RC4_GZIP === '1') ||
+    ping ||
+    ['compact', 'combined', 'corrupt'].includes(mode);
+  const parallel = ping || ['parallel', 'combined', 'corrupt'].includes(mode);
   const key =
     {
       eager: 'primed',
       raw: 'staged',
       stdin: 'staged',
+      parallel: 'staged',
+      compact: 'staged',
+      combined: 'staged',
+      ping: 'staged',
+      batch: 'staged',
+      batchcheck: 'staged',
+      corrupt: 'staged',
       stdincheck: 'staged',
       broken: 'staged',
       badkey: 'staged',
@@ -126,7 +161,8 @@ async function trial(mode) {
     tiny: ['tiny', 'primed', 'staged'].includes(key),
     eager: ['eager', 'cold', 'warm'].includes(mode),
   };
-  if (mode === 'stdin' || mode === 'stdincheck') options.stdin = true;
+  if (mode !== 'rc4' && (parallel || compress || mode === 'stdin' || mode === 'stdincheck'))
+    options.stdin = true;
   if (mode === 'tinyboot') {
     const tool = Buffer.from(JSON.stringify(require('./compiler.cjs').tiny(process.env.TCC)));
     files.set(prefix + 'tools.json', tool);
@@ -144,11 +180,13 @@ async function trial(mode) {
       sha256: sha(body),
       bytes: body.length,
     };
+    if (ping) spec.ping = true;
+    if (parallel) spec.parallel = true;
     if (mode === 'badkey') spec.machine += '-wrong';
     files.delete(prefix + 'prepared.gz');
     files.delete(prefix + 'prepared.bin');
     const served = Buffer.from(body);
-    if (mode === 'broken') served[0] ^= 1;
+    if (mode === 'broken' || mode === 'corrupt') served[0] ^= 1;
     files.set(prefix + (raw ? 'prepared.bin' : 'prepared.gz'), served);
   }
   files.set(
@@ -161,7 +199,7 @@ async function trial(mode) {
         : html,
     ),
   );
-  files.set(lesson, Buffer.from(mode === 'rc4' ? original : adapter));
+  files.set(lesson, Buffer.from(lessonCode));
   files.set(
     prefix + 'trial.mjs',
     Buffer.from(
@@ -183,10 +221,7 @@ async function trial(mode) {
     page.setDefaultTimeout(45000);
     const response = page.waitForResponse((r) => r.url().endsWith(lesson));
     await page.goto(mode === 'live' ? 'https://snowch-labs.github.io/c-foundry/' : base + 'c-foundry/');
-    assert.equal(
-      sha(await (await response).body()),
-      sha(mode === 'rc4' || mode === 'live' ? original : adapter),
-    );
+    assert.equal(sha(await (await response).body()), sha(lessonCode));
     await page.waitForSelector('#build:enabled');
     const click = () =>
       page.evaluate(async () => {
@@ -210,10 +245,23 @@ async function trial(mode) {
         performance.getEntriesByType('mark').map((e) => [e.name, Math.round(e.startTime)]),
       ),
     }));
+    if (parallel || compress) {
+      stats.transfer = await page.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .filter((e) => /\/(prepared\.gz|libv86\.mjs|v86\.wasm)$/.test(e.name))
+          .map((e) => [
+            e.name.split('/').pop(),
+            Math.round(e.startTime),
+            Math.round(e.responseEnd),
+            e.encodedBodySize,
+          ]),
+      );
+    }
     assert.equal(out, 'North');
     if (image)
       assert.ok(
-        stats.marks[['broken', 'badkey'].includes(mode) ? 'fallback' : 'restored'],
+        stats.marks[['broken', 'badkey', 'corrupt'].includes(mode) ? 'fallback' : 'restored'],
         JSON.stringify(stats),
       );
     if (options.tiny && !stats.marks.fallback) assert.ok(!stats.marks['gcc-fallback']);
@@ -221,7 +269,7 @@ async function trial(mode) {
     await page.fill('#code', (await page.inputValue('#code')).replace('North', 'South'));
     const [repeat, out2] = await click();
     assert.equal(out2, 'South');
-    if (mode === 'check' || mode === 'stdincheck') {
+    if (['check', 'stdincheck', 'batchcheck'].includes(mode)) {
       await page.fill('#code', '#include <stdio.h>\nint main( {');
       const [, err] = await click();
       assert.match(err, /error:/);
@@ -250,7 +298,9 @@ async function main() {
       if (req.method === 'HEAD') return res.end();
       return fs.createReadStream(web + head).pipe(res);
     }
-    const data = files.get(url);
+    const gzip = compress && compressed.has(url) && /\bgzip\b/.test(req.headers['accept-encoding']);
+    const data = gzip ? compressed.get(url) : files.get(url);
+    if (gzip) res.setHeader('Content-Encoding', 'gzip');
     if (!data) return res.writeHead(404).end();
     res.writeHead(200, {
       'Cache-Control': 'no-store',
@@ -271,6 +321,7 @@ async function main() {
     for (const arg of process.argv.slice(2)) {
       if (arg === 'block') {
         block++;
+        compress = false;
         state.clear();
         for (const name of ['prepared.gz', 'prepared.bin', 'tools.json', 'trial.mjs'])
           files.delete(prefix + name);

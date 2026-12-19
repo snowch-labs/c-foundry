@@ -4,7 +4,8 @@ from statistics import median
 import sys
 
 rows = [json.loads(line) for line in open(sys.argv[1]) if line.strip()]
-modes = ['live', 'rc4', 'tinyboot', 'cold', 'warm', 'packed', 'tiny', 'primed', 'eager', 'staged', 'raw', 'stdin']
+modes = ['live', 'rc4', 'tinyboot', 'cold', 'warm', 'packed', 'tiny', 'primed', 'eager', 'staged', 'raw', 'stdin',
+         'parallel', 'compact', 'combined', 'ping', 'batch']
 groups = {key: [row for row in rows if row.get('mode') == key] for key in modes}
 
 
@@ -35,7 +36,10 @@ print('| From | To | Median saved (s) | Faster blocks |')
 print('|---|---|---:|---:|')
 for a,b in [('rc4','tinyboot'), ('rc4','cold'), ('cold','warm'), ('warm','packed'),
             ('tinyboot','tiny'), ('tiny','primed'), ('eager','primed'), ('primed','staged'),
-            ('staged','raw'), ('rc4','staged'), ('rc4','raw'), ('staged','stdin'), ('rc4','stdin')]:
+            ('staged','raw'), ('rc4','staged'), ('rc4','raw'), ('staged','stdin'), ('rc4','stdin'),
+            ('stdin','parallel'), ('stdin','compact'), ('compact','combined'),
+            ('parallel','combined'), ('stdin','combined'), ('combined','ping'),
+            ('ping','batch'), ('combined','batch'), ('compact','batch'), ('rc4','batch')]:
     pairs = []
     for block in sorted(set(r['block'] for r in rows)):
         x,y = [[r for r in groups[k] if r['block']==block and 'error' not in r] for k in (a,b)]

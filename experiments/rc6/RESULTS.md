@@ -1,5 +1,7 @@
 # RC.6 first program trials · 19 December 2026
 
+See the [network follow-up](TRANSFER.md) for the matched gzip comparison.
+
 The [public lesson](https://snowch-labs.github.io/c-foundry/) still uses
 RC.4 and GCC. Its live median from Build to North was 15.34 seconds in
 three fresh browsers. The same lesson served locally took 14.03 seconds.
