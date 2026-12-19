@@ -153,9 +153,9 @@ old runtime binaries are included.
 
 This is a draft migration, not a readiness claim or deployment approval.
 A manual editorial self-check is recorded in `MIGRATION-PILOT.md`; independent
-humanisation, technical and learning review remain required. The previous code
-candidate `de8e400` passed real shared-v64 browser journeys in CI run
-`50496569884`; a fresh run is required for the licence and check changes.
+humanisation, technical and learning review remain required. Recorded candidate
+`248d29c` passed real shared-v64 browser journeys in CI run `50504132522`;
+every new head requires a fresh run, as detailed in the evidence register below.
 Screen-reader and physical-device checks, beginner observation, independent
 transfer and delayed recall also remain required. `pages.sha256` is
 intentionally unchanged.
@@ -174,7 +174,7 @@ reserved. No third-party material is relicensed.
 | Material | Origin and exact revision | Terms, modifications and scope | Outstanding obligation |
 | --- | --- | --- | --- |
 | Migrated Chapter 1–2 prose and C examples | `snowch/c-foundry-old` at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright 2026 Christopher Snow. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Independent reviewer must confirm the owner's rights to relicense and distribute the exact migrated material; preserve the MIT notice. |
-| New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate head and inventory digest must be recorded with fresh CI | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
+| New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded below and in the PR evidence brief | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Shared guest interface | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped as `linux/guest.mjs` and `linux/LICENSE.txt`. | Preserve interface notice and corresponding source access. |
 | Browser Linux, emulator, GCC and other runtime components | Shared RC.4; archive and inventory digests are recorded above | Third-party terms remain unchanged. Runtime and notices are shipped without replacing guest or linking arrangements. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
@@ -192,6 +192,12 @@ publication. Anonymous source retrieval, reporting, retention and rollback on
 the actual hosted route remain pending; local simulations are not hosted
 evidence.
 
+### Candidate evidence register
+
+- At `2026-12-19T15:33:12Z`, candidate `248d29c66a2a105aa93582577b68a0353c59bc41` had been tested as merge `47cd5a61188d0a57e8ab35fcd3700f152a8a22b3` onto base `886723c2250fbc7890c72f9750dee31d0ef023b4`. [CI run `50504132522`](https://github.com/snowch-labs/c-foundry/actions/runs/50504132522) passed `course` and `rc6-source`; `pages` and `hosted` were skipped. Eighteen tests passed with Google Chrome `158.0.8127.88`; the 1,066-file, 254,489,698-byte inventory manifest SHA-256 was `ed02a20f54495a1b814bea1138fbdeeddf9cc8cfd1537b69caef03ea84178050`.
+- The exact evidence and review questions were posted in the [PR licensing review brief](https://github.com/snowch-labs/c-foundry/pull/4#issuecomment-7869614077). An approved Copilot review request produced no reviewer, report or review Actions run by `2026-12-19T15:33:12Z`. Independent licensing review therefore remains pending; no alternate request was submitted. Any later report applies only to its stated candidate.
+- This evidence-record edit creates a new head. The current head's CI and independent review must be recorded in the PR body before distribution; an earlier pass does not transfer automatically.
+
 ### Shared acceptance gates
 
 The gate structure follows shared `docs/lab-acceptance.md` at the pinned
@@ -202,11 +208,11 @@ not a retroactive pre-release pass.
 
 | Gate | Current status and evidence |
 | --- | --- |
-| Starter CI | **Pending fresh candidate.** Previous candidate `de8e400` passed run `50496569884`. This change adds licence inventory/rejection checks, pilot keyboard/touch/storage-failure and CSS text-contrast coverage, and hosted pilot tests. |
-| Lesson tests | **Partial.** All ten examples pass strict host GCC compilation/output checks; representative real-v64 build, edit, failure and recovery paths passed previously. Fresh full CI and independent technical-accuracy review are pending. |
+| Starter CI | **Automated gate adopted; latest recorded candidate passed.** See the evidence register. Every new head requires fresh CI; hosted pilot tests remain pending actual deployment. |
+| Lesson tests | **Partial.** All ten examples pass strict host GCC compilation/output checks; representative real-v64 build, edit, failure and recovery paths passed for the recorded candidate. Independent technical-accuracy review is pending. |
 | Teaching review | **Pending independent reviewer.** Apply shared's quality guide and worksheet; record keep, simplify, remove, defer, optional or teach-differently decisions for every section. |
 | Learner validation | **Pending human participants.** Set participants and success thresholds before observation. Record uncoached first success, wrong turns, prompts, an independent changed task and recall after about a week. |
-| Accessibility and UX | **Partial automated evidence.** Keyboard, touch, narrow-layout and CSS text-contrast checks exist; fresh CI is pending. Actual screen reader, focus/status announcements, browser zoom, rendered both-theme contrast, physical tablet and recovery walkthroughs remain pending. |
+| Accessibility and UX | **Partial automated evidence.** Keyboard, touch, narrow-layout and CSS text-contrast checks passed for the recorded candidate. Actual screen reader, focus/status announcements, browser zoom, rendered both-theme contrast, physical tablet and recovery walkthroughs remain pending. |
 | Distribution | **Pending.** Require a fresh independent licensing subagent, full CI, clean-checkout reproducibility, actual hosted anonymous source/reporting/rollback checks, and separate explicit owner publication and deployment decisions. |
 
 Following shared policy, the routine licensing review may be performed by a

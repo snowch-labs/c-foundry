@@ -40,15 +40,15 @@ These omissions are review items, not claims that the two chapters are complete 
 
 ## Local verification
 
-- `python3 -B tests/test_pilot.py` — 4 tests passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes and JavaScript syntax also passed.
-- `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — all 14 tests passed against the pinned shared revision.
+- `python3 -B tests/test_pilot.py` — 5 tests passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
+- `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — all 18 tests passed against the pinned shared revision, including the incoming RC.6 tests and licence-drift rejection.
 - A local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs match exactly after HTML decoding; this one-time check is not a test-suite dependency on the private repository.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` was not changed.
 
 ## Verification and review still required
 
-- Fresh full CI and real shared-v64 browser journeys for this licence/check candidate. Previous code candidate `de8e400` passed run `50496569884`, but these changes require a new run. Browser tests were not run locally because this sandbox has no Chrome or cached runtime.
+- Fresh full CI and real shared-v64 browser journeys for every new head. Recorded candidate `248d29c` passed run `50504132522`; this evidence-record edit and every later head require a new run, with current status recorded in the PR body. Browser tests were not run locally because this sandbox has no Chrome or cached runtime.
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.
