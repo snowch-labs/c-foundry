@@ -65,3 +65,17 @@ size or SHA-256 and compares the complete source to the embedded copy.
 main pushes and manual dispatch. Once on the default branch it also runs
 weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
 local build. See [the source delivery review](REVIEW.md) for owner actions.
+
+## Deploy an approved course
+
+Use **Verify C Foundry → Run workflow** on main. Select the deployment
+checkbox only after approval. A push, pull request or weekly check cannot
+deploy. The workflow compares the tested inventory with `pages.sha256`
+before uploading only `.work/web/c-foundry/`. Review any inventory change
+and the source delivery conditions in [REVIEW.md](REVIEW.md) before
+updating that pin.
+
+After deployment and weekly, the workflow checks the public files against
+the approved inventory and exercises GCC at the course URL. Keep the pin
+and the scheduled build aligned with the approved version. Investigate
+any failed check immediately and follow the source recovery procedure.

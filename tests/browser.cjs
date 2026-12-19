@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 async function verify(browser) {
-  const root = 'http://127.0.0.1:8156/c-foundry/';
+  const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
   const sourcePath = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
   const page = await browser.newPage({viewport:{width:360,height:800},hasTouch:true});
   const errors = [];
