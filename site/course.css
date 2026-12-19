@@ -59,7 +59,7 @@ nav{column-gap:1.1rem}
 .pilot-quiz legend{font-weight:650;margin-bottom:.5rem}
 .pilot-quiz label{display:block;min-height:44px;padding:.55rem 0}
 .pilot-quiz button{margin-top:.5rem}
-.pilot-table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+.pilot-table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem;table-layout:fixed;overflow-wrap:anywhere}
 .pilot-table caption{text-align:left;font-weight:650;margin-bottom:.5rem}
 .pilot-table th,.pilot-table td{border:1px solid var(--line);padding:.45rem;text-align:left;vertical-align:top}
 .pilot-table th{background:var(--card)}
