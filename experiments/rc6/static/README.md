@@ -9,9 +9,9 @@ publish a snapshot or keep the guest after the review period.
 
 Follow the course README to prepare the original RC.4 fixture, locked
 Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
-make, dpkg-dev, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
+make, patch, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
 Use an executable build volume. Set SHARED to the absolute path of shared
-revision d2d54932790b59b7366b461112a931b6e95471ca. The RC.4 fixture
+revision 50b3d34c76e4cb01d6f62c46fa7b886885186571. The RC.4 fixture
 continues to use its original separate pin.
 
 Set REVIEW_INPUTS to an absolute directory with musl 1.2.3 from
@@ -60,6 +60,20 @@ The guest still needs a security review, source completeness and
 relinking verification, and independent licensing review before release.
 
 
+## Repack and notices
+
+The original signed descriptor is provenance for the original Debian
+inputs. It does not authenticate the repack. The original upstream tar
+never enters the supplement. repack.py omits the unused DECUS test
+tests/tests2/46_grep.c and its expected output. The original licence
+record is preserved. The tests licence referenced by Debian as
+tests/test2/LICENSE is at tests/tests2/LICENSE. repacked.sha256 pins the
+filtered tar and the unchanged inputs. The native compiler target does
+not build these tests. Do not run the upstream full test suite from
+this subset. Keep the upstream terms when redistributing or modifying
+covered sources. Users may replace or relink the LGPL components and
+reverse engineer for debugging modifications as permitted by those terms.
+
 ## Source supplement and replacement
 
 The RC.4 base offer remains separate. Download rc6-source.tar from the
@@ -75,7 +89,7 @@ bash course/experiments/rc6/static/rebuild.sh "$PWD/inputs" "$PWD/output" \
   "$PWD/shared/platform/experiments/rc5-profile/session.c"
 ~~~
 
-The build applies Debian's patches with dpkg-source, compiles the native
+The build applies Debian's three patches in series with zero fuzz, compiles the native
 TinyCC driver with its libtcc.a and links both tools statically with
 musl. The build produces a second compiler by relinking tcc.o and
 libtcc.a and compares both files. To exercise replacement, edit a source

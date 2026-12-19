@@ -22,9 +22,10 @@ def add(name, path, digest=None):
     files[name] = data
 
 
-for row in (here / 'inputs.sha256').read_text().splitlines():
+for row in (here / 'repacked.sha256').read_text().splitlines():
     digest, name = row.split('  ')
-    add('inputs/' + name, inputs / name, digest)
+    folder = Path(os.environ['TCC']).parent if name == 'tinycc-native.tar.bz2' else inputs
+    add('inputs/' + name, folder / name, digest)
 for name in ('GPL-2', 'LGPL-2', 'LGPL-2.1'):
     add('licenses/' + name, Path('/usr/share/common-licenses') / name)
 add('licenses/TinyCC', Path(os.environ['TCC']) / 'debian/copyright',
@@ -42,7 +43,7 @@ for name in ('README.md', 'REVIEW.md', 'build.py', 'course.sha256', 'pages.sha25
     add('course/' + name, course / name)
 for name in ('bench.cjs', 'compiler.cjs', 'eligibility.mjs', 'install.mjs', 'run.sh', 'start.mjs',
              'static/build.cjs', 'static/entry.mjs', 'static/check.cjs', 'static/source.py',
-             'static/inputs.sha256', 'static/rebuild.sh', 'static/README.md'):
+             'static/inputs.sha256', 'static/repacked.sha256', 'static/repack.py', 'static/rebuild.sh', 'static/README.md'):
     rel = 'experiments/rc6/' + name
     add('course/' + rel, course / rel)
 files['SHA256SUMS'] = ''.join(f'{sha256(data).hexdigest()}  {name}\n'
