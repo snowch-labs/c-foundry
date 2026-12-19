@@ -56,6 +56,16 @@ class Release(unittest.TestCase):
         self.assertLess(skip, lines.index('npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts '
                                           '--no-audit --no-fund'))
 
+    def test_course_job_runs_the_release_stub_check(self):
+        import yaml
+        flow = yaml.safe_load(Path('.github/workflows/verify.yml').read_text())
+        steps = flow['jobs']['course']['steps']
+        names = [step.get('name') for step in steps]
+        stub = names.index('Exercise the release-mode lesson code with stub runtime files')
+        self.assertLess(names.index("Install the shared project's locked browser harness"), stub)
+        self.assertEqual(steps[stub]['run'].splitlines()[-1], 'node tests/release-stub.cjs')
+        self.assertIn('node --check tests/release-stub.cjs', flow['jobs']['rc6-source']['steps'][-1]['run'])
+
     def test_hosted_browser_check_knows_the_original_rc4_page(self):
         import re
         script = Path('tests/browser.cjs').read_text()
