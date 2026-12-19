@@ -1,13 +1,14 @@
 """Find, verify and deploy the newest shared release built from this course.
 
 Merging a reviewed pull request is the only human step. A release counts only
-if the shared release workflow published it from shared main. It is trusted
+if both of its files carry a GitHub artifact attestation from the shared
+release workflow on shared main, at the commit the tag names. It is trusted
 for runtime and guest bytes only. Every lesson file it ships must match this
 repository's own site/ at the revision the release names.
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
 from hashlib import file_digest, sha256
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -31,13 +32,17 @@ ROOT = PAGES + COURSE + '/'
 DOWNLOAD = 'https://github.com/' + SHARED + '/releases/download/'
 # Read at the commit the tag names, never through the movable tag.
 MANIFEST = 'https://raw.githubusercontent.com/' + SHARED + '/{}/platform/release/manifest.json'
-BOT = 'github-actions[bot]'
-WORKFLOW = '.github/workflows/release.yml'
+# The only workflow whose attestations count, and the ref it must run from.
+SIGNER = SHARED + '/.github/workflows/release.yml'
+SOURCE_REF = 'refs/heads/main'
+# The course home page must show both sentences and link to the runtime
+# notices page in its own HTML, not only after a script runs.
 WARNING = ('Use trusted code only', 'Keep secrets out of the guest')
+LAUNCH = 'linux/site/index.html'
 MARKER = 'release.json'
 PIN = Path('release.pin')
 STAGE = Path('.work/release-site')
-REFUSED = Path('.work/refused')
+VERDICT = Path('.work/verdict')
 RUNTIME = ('linux/', 'review/')
 MIRROR = 'course-and-lab-shared/'
 LIMIT = 1024**3
@@ -64,6 +69,14 @@ class Blocked(Exception):
 
 class Transient(Exception):
     """No verdict yet. Nothing deploys, and it is not remembered as a refusal."""
+
+
+class Unattested(Skip):
+    """The attestation check failed. The release did not come from the shared pipeline."""
+
+
+class SourceGone(Blocked):
+    """The live release no longer offers the source it was deployed with. Every run fails."""
 
 
 def skip_unless(condition, message):
@@ -164,43 +177,40 @@ def manifest(tag, commit):
     return dict(revision=revision, source=assets['source'], offline=assets['offline'])
 
 
-def when(value):
-    skip_unless(isinstance(value, str) and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', value),
-                'Unexpected time')
-    return datetime.fromisoformat(value)
-
-
 def on_main(commit):
     """compare/<commit>...main is 'ahead' or 'identical' only when main contains the commit."""
     found = api(f'repos/{SHARED}/compare/{commit}...main?per_page=1')
     skip_unless(found and found.get('status') in ('ahead', 'identical'), 'Tag commit is not on shared main')
 
 
-def published_by_pipeline(row, commit):
-    """A successful shared release run on main for this commit published the release and both files.
+def attested(asset):
+    """Cheap filter before any download: shared holds an attestation for this digest.
 
-    The run passes only after it has downloaded both public files and compared every byte.
-    A release still being checked, or published or changed outside the run, does not count.
+    This only shows that one exists. attest() verifies it once the file is here.
     """
-    found = api(f'repos/{SHARED}/actions/workflows/release.yml/runs'
-                f'?branch=main&head_sha={commit}&status=success&per_page=100')
-    # Times are whole seconds in UTC. Both sides come from GitHub's clock.
-    times = [when(row.get('published_at'))] + [when(a.get('created_at')) for a in row['assets']]
-    for run in (found or {}).get('workflow_runs', []):
-        if (run.get('path') == WORKFLOW and run.get('head_sha') == commit and run.get('head_branch') == 'main'
-                and run.get('event') in ('workflow_run', 'workflow_dispatch')
-                and run.get('status') == 'completed' and run.get('conclusion') == 'success'
-                and (run.get('repository') or {}).get('full_name') == SHARED
-                and (run.get('head_repository') or {}).get('full_name') == SHARED
-                and all(when(run.get('created_at')) <= t <= when(run.get('updated_at')) for t in times)):
+    found = api(f"repos/{SHARED}/attestations/sha256:{asset['sha256']}?per_page=1")
+    skip_unless(isinstance(found, dict) and found.get('attestations'),
+                'No attestation for '+asset['name'])
+
+
+def attest(path, commit):
+    """Verify the file's attestation: shared's release workflow, on main, at the tagged commit."""
+    command = ['gh', 'attestation', 'verify', str(path), '--repo', SHARED, '--signer-workflow', SIGNER,
+               '--source-ref', SOURCE_REF, '--source-digest', commit, '--deny-self-hosted-runners']
+    for delay in (0, 20):
+        time.sleep(delay)
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode == 0:
             return
-    raise Skip('No successful shared release run on main published it')
+    reason = (result.stderr.strip().splitlines() or ['no reason given'])[-1]
+    raise Unattested(f'Attestation check failed for {path.name}: {reason}')
 
 
 def candidate(row):
     """Describe a published pipeline release for this course, with its API pins.
 
     Return None for any other release. Raise Skip if it is this course's but cannot be used.
+    These checks need no download. The attestation itself is verified in verify().
     """
     if row.get('draft') is not False:
         return None
@@ -210,8 +220,6 @@ def candidate(row):
     m = manifest(tag, commit)
     if m is None:
         return None
-    skip_unless((row.get('author') or {}).get('login') == BOT, 'Not published by the shared release workflow')
-    skip_unless(row.get('target_commitish') == commit, 'Release target differs from its tag')
     assets = {a.get('name'): a for a in row.get('assets', [])}
     skip_unless(set(assets) != {m['source']}, 'Bundle withdrawn. Only the source is left')
     skip_unless(set(assets) == {m['source'], m['offline']}, 'Release assets differ from the manifest')
@@ -226,8 +234,50 @@ def candidate(row):
         skip_unless(a.get('browser_download_url') == DOWNLOAD+tag+'/'+a['name'], 'Unexpected download URL')
         pins[kind] = dict(name=a['name'], size=a['size'], sha256=digest[7:])
     on_main(commit)
-    published_by_pipeline(row, commit)
-    return dict(tag=tag, revision=m['revision'], assets=pins)
+    for pin_ in pins.values():
+        attested(pin_)
+    return dict(tag=tag, commit=commit, revision=m['revision'], assets=pins)
+
+
+def pair(release):
+    """Names one tag with one pair of files. Verdicts are remembered under it."""
+    return '{}-{}-{}'.format(release['tag'], release['assets']['source']['sha256'],
+                             release['assets']['offline']['sha256'])
+
+
+def verdicts(main):
+    """Verdicts that stage saved in the Actions cache of main, for this main commit or any.
+
+    Only main's own runs can write caches on refs/heads/main.
+    """
+    keys, page = set(), 1
+    while True:
+        found = api(f'repos/{REPO}/actions/caches?ref=refs/heads/main&per_page=100&page={page}')
+        require(isinstance(found, dict) and isinstance(found.get('actions_caches'), list),
+                'Unexpected cache list')
+        keys |= {c.get('key') for c in found['actions_caches'] if c.get('ref') == 'refs/heads/main'}
+        if len(found['actions_caches']) < 100:
+            break
+        page += 1
+    status = {}
+    for key in keys:
+        for kind in ('refused', 'unattested'):
+            if isinstance(key, str) and key.startswith(kind+'-') and key.endswith('-'+main):
+                status[key[len(kind)+1:-len(main)-1]] = kind
+    for key in keys:
+        if isinstance(key, str) and key.startswith('verified-'):
+            status.setdefault(key.removeprefix('verified-'), 'verified')
+    return status
+
+
+def judged(release, status):
+    """Apply what an earlier stage found for exactly this pair of files."""
+    verdict = status.get(pair(release))
+    if verdict == 'refused':
+        raise Blocked(f"Release {release['tag']} failed verification earlier on this main commit. "
+                      'Read that run. Merge a fix or change release.pin.')
+    skip_unless(verdict != 'unattested', 'Its attestation check failed earlier on this main commit')
+    return verdict == 'verified'
 
 
 def releases():
@@ -241,16 +291,32 @@ def releases():
         page += 1
 
 
-def target(choice, live_state):
+def source_offered(found):
+    """The live release must still offer the exact source file it was deployed with."""
+    source = found['assets']['source']
+    row = next((r for r in releases() if r.get('draft') is False and r.get('tag_name') == found['tag']), None)
+    if row is None:
+        raise SourceGone(f"The live release {found['tag']} is no longer published. Its source is gone. "
+                         'Change release.pin and restore the source.')
+    offered = [a for a in row.get('assets', []) if a.get('name') == source['name']]
+    if not (len(offered) == 1 and offered[0].get('state') == 'uploaded'
+            and offered[0].get('digest') == 'sha256:'+source['sha256']):
+        raise SourceGone(f"The live release {found['tag']} no longer offers its source {source['name']} "
+                         'as deployed. Change release.pin and restore the source.')
+
+
+def target(choice, live_state, status=None):
     """The release that should be live, or None before the first pipeline release.
 
     Broken newer releases are skipped with a warning. Raise Blocked when the pinned
     or live release is not valid, or when the live release changed after deployment.
+    status holds earlier stage verdicts by pair(). Return the release and whether
+    an earlier stage verified exactly these files.
     """
     state, found = live_state
     live_tag = found['tag'] if state == 'release' else None
     if choice == 'off' and not live_tag:
-        return None
+        return None, False
     wanted = {'latest': None, 'off': live_tag}.get(choice, choice)
     rows = [r for r in releases() if r.get('draft') is False]
     for row in sorted(rows, key=lambda r: str(r.get('published_at')), reverse=True):
@@ -259,6 +325,7 @@ def target(choice, live_state):
             continue
         try:
             release = candidate(row)
+            verified = judged(release, status or {}) if release else False
         except Skip as error:
             if wanted or tag == live_tag:
                 raise Blocked(f'Release {tag} cannot be used: {error}. Change release.pin.') from error
@@ -268,14 +335,12 @@ def target(choice, live_state):
             raise Blocked(f'The live release {tag} changed after deployment or is no longer a pipeline '
                           'release. A person must check it and change release.pin.')
         if release:
-            return release
+            return release, verified
         if wanted:
             raise Blocked(f'Not a pipeline release for this course: {wanted}. Change release.pin.')
     if wanted:
         raise Blocked(f'No published release {wanted}. Change release.pin.')
-    if live_tag:
-        raise Blocked(f'The live release {live_tag} is no longer published. Change release.pin.')
-    return None
+    return None, False
 
 
 def live():
@@ -284,7 +349,12 @@ def live():
     status, body = get(f'{ROOT}{MARKER}?t={time.time_ns()}', 1_000_000)
     if status == 200:
         found = json.loads(body)
-        require(isinstance(found, dict) and isinstance(found.get('tag'), str), 'Unexpected live marker')
+        assets = found.get('assets') if isinstance(found, dict) else None
+        require(isinstance(found.get('tag') if isinstance(found, dict) else None, str)
+                and isinstance(assets, dict)
+                and all(isinstance(assets.get(k), dict) and isinstance(assets[k].get('name'), str)
+                        and isinstance(assets[k].get('sha256'), str) for k in ('source', 'offline')),
+                'Unexpected live marker')
         return 'release', found
     require(status == 404, 'Live marker unavailable')
     status, body = get(ROOT, 1_000_000)
@@ -315,18 +385,60 @@ def lessons(revision):
     return files
 
 
+class Visible(HTMLParser):
+    """Text and link targets a reader sees without scripts: not in script, style, template or hidden."""
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    CONCEALED = {'script', 'style', 'template'}
+
+    def __init__(self, text):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.text, self.links = [], [], []
+        self.feed(text)
+        self.close()
+
+    def hidden(self):
+        return any(concealed for _, concealed in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        concealed = tag in self.CONCEALED or any(name == 'hidden' for name, _ in attrs)
+        if tag == 'a' and not (concealed or self.hidden()):
+            self.links += [value for name, value in attrs if name == 'href']
+        if tag not in self.VOID:
+            self.stack.append((tag, concealed))
+
+    def handle_startendtag(self, tag, attrs):
+        # HTML ignores the slash, so <div hidden/> stays open.
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack)-1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if not self.hidden():
+            self.text.append(' '.join(data.split()))
+
+
 def reviewed(release):
-    """site/ at the release revision. Its home page must offer this release's source and the warning."""
+    """site/ at the release revision. Its home page must show the warning and link to the notices."""
     files = lessons(release['revision'])
     require('index.html' in files, 'No site/index.html at '+release['revision'])
-    html = git('show', release['revision']+':site/index.html')
-    tag, name = release['tag'], release['assets']['source']['name']
-    links = (DOWNLOAD+tag+'/'+name, f'https://github.com/{SHARED}/releases/tag/{tag}')
-    require(any(f'href="{link}"' in html for link in links),
-            f'site/index.html must link to the source of {tag}: {links[0]}')
-    for text in WARNING:
-        require(text in html, 'site/index.html must say: '+text)
+    page = Visible(git('show', release['revision']+':site/index.html'))
+    for sentence in WARNING:
+        require(any(sentence in text for text in page.text),
+                f'site/index.html must say "{sentence}" in visible static HTML')
+    require(LAUNCH in page.links, f'site/index.html must link to {LAUNCH} in visible static HTML')
     return files
+
+
+def offers_source(release, site):
+    """The runtime notices page that the home page links to names this release's source file."""
+    url = DOWNLOAD + release['tag'] + '/' + release['assets']['source']['name']
+    page = site/LAUNCH
+    require(page.is_file(), 'The bundle has no '+LAUNCH)
+    require(url in Visible(page.read_text()).links, f'{LAUNCH} must link to {url} in visible static HTML')
 
 
 def member(archive, name):
@@ -407,8 +519,12 @@ def verify(release, directory, target_dir):
         path = directory/asset['name']
         download(DOWNLOAD+release['tag']+'/'+asset['name'], path, asset['size'])
         check_asset(path, asset)
+    # Both files are here and match the API. Verify their origin before opening either.
+    for asset in release['assets'].values():
+        attest(directory/asset['name'], release['commit'])
     expected, mirror = unpack(directory, release, target_dir)
     compare(expected, lesson_pins)
+    offers_source(release, target_dir)
     check_mirror(*mirror)
     (target_dir/MARKER).write_bytes(marker(release))
     expected[MARKER] = sha256(marker(release)).hexdigest()
@@ -434,28 +550,41 @@ def emit(env, values):
 
 
 def plan(env):
-    """Decide what this run does. A blocked deployment is reported once and is not a crash."""
+    """Decide what this run does. A blocked deployment is reported once and is not a crash.
+
+    Plan downloads nothing. Stage verifies the attestations, so a decision to
+    deploy files no stage has verified yet is provisional.
+    """
     state, found = live()
     choice = pin()
-    values = dict(deploy='false', tag='', key='', blocked='false',
+    values = dict(deploy='false', tag='', pair='', verified='false', blocked='false', urgent='false',
                   live=found['tag'] if state == 'release' else '',
                   legacy='' if state == 'release' else state)
     action = 'no change'
+    problem = None
     try:
-        release = target(choice, (state, found))
+        release, verified = target(choice, (state, found), verdicts(env.get('GITHUB_SHA', '')))
         if release and choice != 'off' and release != found:
             try:
                 gates(env)
                 reviewed(release)
             except ValueError as error:
                 raise Blocked(f'Not deploying {release["tag"]}: {error}') from error
-            values.update(deploy='true', tag=release['tag'], key='refused-{}-{}-{}'.format(
-                release['tag'], release['assets']['offline']['sha256'], env.get('GITHUB_SHA', '')))
-            action = 'deploy ' + release['tag']
+            values.update(deploy='true', tag=release['tag'], pair=pair(release), verified=str(verified).lower())
+            action = f"deploy {release['tag']} " + (
+                '(verified earlier)' if verified else '(provisional until stage verifies the attestations)')
     except Blocked as error:
-        values['blocked'] = 'true'
+        problem = error
+    if state == 'release' and values['deploy'] != 'true':
+        # Nothing replaces the live release in this run, so its source must still be there.
+        try:
+            source_offered(found)
+        except SourceGone as gone:
+            problem = SourceGone(f'{gone} {problem or ""}'.strip())
+    if problem:
+        values.update(blocked='true', urgent=str(isinstance(problem, SourceGone)).lower())
         action = 'blocked'
-        annotate('error', str(error))
+        annotate('error', str(problem))
     emit(env, values)
     line = f"Live: {found['tag'] if found else state}. Pin: {choice}. Action: {action}."
     print(line)
@@ -465,19 +594,33 @@ def plan(env):
     return values
 
 
+def record(kind, text):
+    """Leave a verdict for the workflow to save in the Actions cache."""
+    VERDICT.mkdir(parents=True, exist_ok=True)
+    (VERDICT/kind).write_text(text + '\n')
+
+
 def stage(env):
+    """Verify exactly the release plan chose, then stage it. Record the verdict."""
     gates(env)
     choice = pin()
     require(choice != 'off', 'release.pin is off. Nothing deploys')
-    release = target(choice, live())
-    require(release and release['tag'] == env.get('TAG'), 'The release changed after planning')
+    tag = env.get('TAG', '')
+    require(TAG.fullmatch(tag) and choice in ('latest', tag), 'The release changed after planning')
+    rows = [r for r in releases() if r.get('draft') is False and r.get('tag_name') == tag]
+    require(len(rows) == 1, 'The release changed after planning')
+    release = candidate(rows[0])
+    require(release and pair(release) == env.get('PAIR'), 'The release changed after planning')
     with tempfile.TemporaryDirectory() as temp:
         try:
             verify(release, Path(temp), STAGE)
-        except (ValueError, tarfile.TarError) as error:
-            REFUSED.mkdir(parents=True, exist_ok=True)
-            (REFUSED/'reason.txt').write_text(str(error) + '\n')
+        except Unattested as error:
+            record('unattested', str(error))
             raise
+        except (ValueError, tarfile.TarError) as error:
+            record('refused', str(error))
+            raise
+    record('verified', pair(release))
     print('Staged', release['tag'], 'from course revision', release['revision'], file=sys.stderr)
 
 

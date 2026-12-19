@@ -1,6 +1,5 @@
 """Release pipeline checks with a fixture repository, fake API and fake downloads."""
 from contextlib import redirect_stdout
-from datetime import datetime, timedelta
 from hashlib import sha1, sha256
 import io
 import json
@@ -21,6 +20,7 @@ import release
 HOME = b'legacy RC.4 home page'
 MAIN = '2026-12-20T00:00:00Z'
 WARNING = b'<p>Use trusted code only. Keep secrets out of the guest.</p>'
+LAUNCH = b'<a href="linux/site/index.html">Runtime source and notices</a>'
 
 
 def sha(data):
@@ -32,23 +32,15 @@ def shared(tag):
     return sha1(tag.encode()).hexdigest()
 
 
-def shift(stamp, minutes):
-    moved = datetime.fromisoformat(stamp) + timedelta(minutes=minutes)
-    return moved.strftime('%Y-%m-%dT%H:%M:%SZ')
+def home(body=b'<main>home A</main>'):
+    """A course home page that names no release: the warning and the notices link only."""
+    return body + LAUNCH + WARNING
 
 
-def home(*tags):
-    links = b''.join(b'<a href="%s%s/c-foundry-source.tar">Source</a>' % (release.DOWNLOAD.encode(), t.encode())
-                     for t in tags)
-    return b'<main>home A</main>' + links + WARNING
-
-
-def run(commit, published, **changes):
-    """A successful shared release run that published at the given time."""
-    return dict(dict(path=release.WORKFLOW, head_sha=commit, head_branch='main', event='workflow_run',
-                     status='completed', conclusion='success', repository=dict(full_name=release.SHARED),
-                     head_repository=dict(full_name=release.SHARED),
-                     created_at=shift(published, -10), updated_at=shift(published, 10)), **changes)
+def notices(tag, name='c-foundry-source.tar'):
+    """The runtime notices page the builder writes. It names the release source."""
+    return b'<h1>Notices</h1><p><a href="%s%s/%s">Complete source</a></p>' % (
+        release.DOWNLOAD.encode(), tag.encode(), name.encode())
 
 
 def git(*args):
@@ -85,16 +77,17 @@ def tar(members):
     return buffer.getvalue()
 
 
-LESSONS = {'index.html': home('v0.1.0-rc.7', 'v0.1.0-rc.8'), 'course.css': b'css',
-           'chapters/one/lesson.mjs': b'lesson'}
+LESSONS = {'index.html': home(), 'course.css': b'css', 'chapters/one/lesson.mjs': b'lesson'}
 BASE = 'course-and-lab-shared/linux/base.tar.gz'
 
 
-def bundle(web=None, supplement=None, rows=None, embedded=None, mirror=b'base', extra_rows=''):
+def bundle(web=None, supplement=None, rows=None, embedded=None, mirror=b'base', extra_rows='', tag='v0.1.0-rc.7'):
     """Build a source and offline pair in the RC.6 layout."""
-    web = dict({**LESSONS, 'linux/site/runtime.bin': b'guest'} if web is None else web)
+    runtime = {'linux/site/runtime.bin': b'guest', 'linux/site/index.html': notices(tag)}
+    web = dict({**LESSONS, **runtime} if web is None else web)
     supplement = {'review/extra-source.tar': b'supplement'} if supplement is None else supplement
-    source = tar({BASE: mirror, **{'c-foundry/'+n: d for n, d in supplement.items()}})
+    # The release notes member makes each tag's files distinct, as real releases are.
+    source = tar({BASE: mirror, 'NOTES': tag.encode(), **{'c-foundry/'+n: d for n, d in supplement.items()}})
     if rows is None:
         listed = {**{'c-foundry/'+n: d for n, d in {**web, **supplement}.items()}, BASE: b'base'}
         rows = ''.join(f'{sha(d)}  {n}\n' for n, d in sorted(listed.items())) + extra_rows
@@ -103,44 +96,65 @@ def bundle(web=None, supplement=None, rows=None, embedded=None, mirror=b'base', 
     return source, tar(members)
 
 
-def asset(tag, name, data, created=MAIN):
+def asset(tag, name, data):
     return dict(name=name, size=len(data), digest='sha256:'+sha(data), state='uploaded',
-                browser_download_url=release.DOWNLOAD+tag+'/'+name, created_at=created)
+                browser_download_url=release.DOWNLOAD+tag+'/'+name)
 
 
 class Fake:
-    """Stands in for the GitHub API, raw manifests, Pages and release downloads."""
+    """Stands in for the GitHub API, raw manifests, Pages, release downloads and attestations."""
 
     def __init__(self, home=HOME):
         self.rows, self.manifests, self.urls = [], {}, {}
-        self.tags, self.annotated, self.status, self.runs = {}, {}, {}, {}
+        self.tags, self.annotated, self.status = {}, {}, {}
+        # digest -> the shared commits whose release workflow on main attested it
+        self.attested = {}
+        self.caches = []
         self.marker, self.home, self.mirror, self.mirror_status = None, home, b'base', '200'
-        self.downloads = []
+        self.downloads, self.verified = [], []
 
     def publish(self, tag, revision, pair=None, published=MAIN, manifest=True, repository=release.REPO):
-        """Publish as the shared release workflow does, from a commit on shared main."""
-        source, offline = pair or bundle()
+        """Publish as the shared release workflow does, from a commit on shared main, and attest both files."""
+        source, offline = pair or bundle(tag=tag)
         commit = shared(tag)
         names = ('c-foundry-source.tar', 'c-foundry-offline.tar')
         self.rows.append(dict(tag_name=tag, draft=False, published_at=published, target_commitish=commit,
-                              author=dict(login=release.BOT),
-                              assets=[asset(tag, n, d, shift(published, -1))
-                                      for n, d in zip(names, (source, offline))]))
+                              author=dict(login='github-actions[bot]'),
+                              assets=[asset(tag, n, d) for n, d in zip(names, (source, offline))]))
         for name, data in zip(names, (source, offline)):
             self.urls[release.DOWNLOAD+tag+'/'+name] = data
+            self.attested.setdefault(sha(data), set()).add(commit)
         self.tags[tag] = dict(ref='refs/tags/'+tag, object=dict(type='commit', sha=commit))
         self.status[commit] = 'ahead'
-        self.runs[commit] = [run(commit, published)]
         if manifest:
             self.manifests[commit] = dict(tag=tag, title='x', course=dict(
                 repository=repository, revision=revision),
                 assets=dict(source=names[0], offline=names[1]))
         return self.rows[-1]
 
+    def cache(self, key, ref='refs/heads/main'):
+        self.caches.append(dict(key=key, ref=ref))
+
+    def attest(self, path, commit):
+        """gh attestation verify: the file's digest must be attested by shared main at this commit."""
+        self.verified.append((Path(path).name, commit))
+        if commit not in self.attested.get(sha(Path(path).read_bytes()), ()):
+            raise release.Unattested('Attestation check failed for '+Path(path).name)
+
     def api(self, path):
+        own = f'repos/{release.REPO}/actions/caches?'
+        if path.startswith(own):
+            query = dict(parse_qsl(path[len(own):]))
+            assert query['ref'] == 'refs/heads/main', query
+            page = int(query['page']) - 1
+            return dict(total_count=len(self.caches), actions_caches=self.caches[page*100:page*100+100])
         base = f'repos/{release.SHARED}/'
         assert path.startswith(base), path
         path = path[len(base):]
+        if path.startswith('attestations/sha256:'):
+            digest, query = path.removeprefix('attestations/sha256:').split('?')
+            assert query == 'per_page=1', query
+            return dict(attestations=[dict(bundle={})]) if self.attested.get(digest) else None
         if path.startswith('releases?'):
             return self.rows if path.endswith('page=1') else []
         if path.startswith('git/ref/tags/'):
@@ -151,12 +165,7 @@ class Fake:
             commit, rest = path.removeprefix('compare/').split('...')
             assert rest == 'main?per_page=1', rest
             return dict(status=self.status[commit]) if commit in self.status else None
-        workflow, query = path.split('?')
-        assert workflow == 'actions/workflows/release.yml/runs', workflow
-        query = dict(parse_qsl(query))
-        assert (query['branch'], query['status']) == ('main', 'success'), query
-        # Return every run for the commit. The code must check each field itself.
-        return dict(total_count=1, workflow_runs=self.runs.get(query['head_sha'], []))
+        raise AssertionError(path)
 
     def get(self, url, limit):
         if url.startswith(release.ROOT+release.MARKER+'?t='):
@@ -216,8 +225,9 @@ class Pipeline(unittest.TestCase):
                         GITHUB_REF='refs/heads/main', GITHUB_REF_PROTECTED='true',
                         GITHUB_EVENT_NAME='schedule', GITHUB_SHA=self.main,
                         GITHUB_OUTPUT=str(self.output))
-        for name in ('api', 'get', 'download'):
-            patcher = patch.object(release, name, getattr(self.fake, name))
+        # Tests replace self.fake. Always use the current one.
+        for name in ('api', 'get', 'download', 'attest'):
+            patcher = patch.object(release, name, lambda *a, _name=name, **k: getattr(self.fake, _name)(*a, **k))
             patcher.start()
             self.addCleanup(patcher.stop)
         for patcher in (patch.object(release.time, 'sleep'),
@@ -243,7 +253,16 @@ class Pipeline(unittest.TestCase):
         self.assertRegex(self.annotations[0][1], message)
 
     def stage(self, tag='v0.1.0-rc.7'):
-        return release.stage({**self.env, 'TAG': tag})
+        """Stage with the tag and pair that plan would pass on."""
+        rows = [r for r in self.fake.rows if r['tag_name'] == tag]
+        try:
+            pair = release.pair(release.candidate(rows[0]))
+        except (IndexError, TypeError, ValueError):
+            pair = ''
+        return release.stage({**self.env, 'TAG': tag, 'PAIR': pair})
+
+    def verdict(self, kind):
+        return (release.VERDICT/kind).read_text() if (release.VERDICT/kind).exists() else None
 
     def row(self, tag='v0.1.0-rc.7'):
         return next(r for r in self.fake.rows if r['tag_name'] == tag)
@@ -265,9 +284,10 @@ class Pipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unrecognised live site'):
             release.plan(self.env)
         self.fake.home = HOME
-        self.fake.marker = b'[]'
-        with self.assertRaisesRegex(ValueError, 'Unexpected live marker'):
-            release.plan(self.env)
+        for marker in (b'[]', b'{"tag": "v0.1.0-rc.7"}', b'{"tag": "x", "assets": {"source": {}}}'):
+            self.fake.marker = marker
+            with self.assertRaisesRegex(ValueError, 'Unexpected live marker'):
+                release.plan(self.env)
         self.fake.marker = None
         with patch.object(release, 'get', return_value=(500, b'')):
             with self.assertRaisesRegex(ValueError, 'Live marker unavailable'):
@@ -280,16 +300,27 @@ class Pipeline(unittest.TestCase):
         # RC.4 stays live, and checked, until the release is actually deployed.
         self.assertEqual((values['deploy'], values['tag'], values['legacy']), ('true', 'v0.1.0-rc.7', 'rc4'))
         self.assertEqual((values['blocked'], values['live'], self.annotations), ('false', '', []))
-        offline = self.expected_release()['assets']['offline']['sha256']
-        self.assertEqual(values['key'], f'refused-v0.1.0-rc.7-{offline}-{self.main}')
+        assets = self.expected_release()['assets']
+        pair = f"v0.1.0-rc.7-{assets['source']['sha256']}-{assets['offline']['sha256']}"
+        self.assertEqual((values['pair'], values['verified']), (pair, 'false'))
         self.assertEqual(self.fake.downloads, [])
+        self.assertEqual(self.fake.verified, [])
         self.stage()
         staged = release.build.files(release.STAGE)
-        self.assertEqual(json.loads((release.STAGE/'release.json').read_bytes()), self.expected_release())
+        marker = json.loads((release.STAGE/'release.json').read_bytes())
+        self.assertEqual(marker, self.expected_release())
+        self.assertEqual(marker['commit'], shared('v0.1.0-rc.7'))
         for name, data in LESSONS.items():
             self.assertEqual(staged[name], sha(data))
         self.assertEqual(staged['review/extra-source.tar'], sha(b'supplement'))
-        self.assertFalse(release.REFUSED.exists())
+        # Both files were verified against the commit the tag names.
+        self.assertEqual(sorted(self.fake.verified), [('c-foundry-offline.tar', shared('v0.1.0-rc.7')),
+                                                      ('c-foundry-source.tar', shared('v0.1.0-rc.7'))])
+        self.assertEqual((self.verdict('verified'), self.verdict('refused'), self.verdict('unattested')),
+                         (pair+'\n', None, None))
+        # Once stage has verified the pair, plan says so.
+        self.fake.cache('verified-'+pair)
+        self.assertEqual(self.plan()['verified'], 'true')
 
     def test_main_ahead_of_the_release_still_deploys_the_release(self):
         self.assertNotEqual(Path('site/index.html').read_bytes(), LESSONS['index.html'])
@@ -322,9 +353,41 @@ class Pipeline(unittest.TestCase):
         self.fake.marker = release.marker(self.expected_release())
         self.fake.status[shared('v0.1.0-rc.7')] = 'diverged'
         self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: Tag commit is not on shared main')
+        self.assertEqual(self.outputs()['urgent'], 'false')
         self.fake.status[shared('v0.1.0-rc.7')] = 'ahead'
         del self.fake.manifests[shared('v0.1.0-rc.7')]
         self.assertBlocked(self.plan(), 'no longer a pipeline release')
+        self.fake.manifests[shared('v0.1.0-rc.7')] = dict(
+            tag='v0.1.0-rc.7', course=dict(repository=release.REPO, revision=self.released),
+            assets=dict(source='c-foundry-source.tar', offline='c-foundry-offline.tar'))
+        self.fake.attested.clear()
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No attestation for c-foundry-source.tar')
+
+    def test_live_release_whose_source_is_gone_fails_every_run(self):
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.fake.marker = release.marker(self.expected_release())
+        source = self.row()['assets'][0]
+        for change in (lambda: self.row()['assets'].pop(0), lambda: source.update(state='starter'),
+                       lambda: source.update(digest='sha256:'+'0'*64), lambda: self.fake.rows.clear()):
+            self.fake.rows[:] = []
+            self.fake.publish('v0.1.0-rc.7', self.released)
+            source = self.row()['assets'][0]
+            change()
+            self.output.write_text('')
+            values = self.plan()
+            self.assertBlocked(values, 'live release v0.1.0-rc.7 (no longer offers its source|is no longer published)')
+            self.assertEqual(self.outputs()['urgent'], 'true')
+        # A newer valid release replaces it. Nothing is blocked.
+        self.fake.publish('v0.1.0-rc.8', self.released, published='2026-12-21T00:00:00Z')
+        self.output.write_text('')
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['tag'], values['urgent'], self.annotations),
+                         ('true', 'v0.1.0-rc.8', 'false', []))
+        # A pin to the gone release cannot be honoured, and still fails every run.
+        Path('release.pin').write_text('off\n')
+        values = self.plan()
+        self.assertBlocked(values, 'is no longer published.*No published release v0.1.0-rc.7')
+        self.assertEqual(values['urgent'], 'true')
 
     def test_newest_pipeline_release_wins_and_others_are_ignored(self):
         self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
@@ -354,8 +417,12 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(self.fake.downloads, [])
 
     def test_live_release_that_disappeared_needs_a_person(self):
-        self.fake.marker = b'{"tag": "v0.1.0-rc.7"}'
-        self.assertBlocked(self.plan(), 'no longer published')
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.fake.marker = release.marker(self.expected_release())
+        self.fake.rows.clear()
+        values = self.plan()
+        self.assertBlocked(values, 'no longer published')
+        self.assertEqual(values['urgent'], 'true')
 
     # Pin and rollback
 
@@ -369,9 +436,9 @@ class Pipeline(unittest.TestCase):
         self.assertBlocked(self.plan(), 'Not a pipeline release for this course: v0.1.0-rc.4')
         Path('release.pin').write_text('v9\n')
         self.assertBlocked(self.plan(), 'No published release v9')
-        self.row('v0.1.0-rc.7')['author'] = dict(login='someone')
+        self.fake.attested.pop(self.row('v0.1.0-rc.7')['assets'][1]['digest'][7:])
         Path('release.pin').write_text('v0.1.0-rc.7\n')
-        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: Not published by')
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.7 cannot be used: No attestation for c-foundry-offline.tar')
         for bad in ('', 'two words', '../x', '-x'):
             Path('release.pin').write_text(bad+'\n')
             with self.assertRaisesRegex(ValueError, 'release.pin'):
@@ -452,20 +519,20 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(release.Skip, 'Unexpected tag'):
                 release.candidate(dict(row, tag_name=tag))
 
-    # Provenance: only the shared release workflow, on shared main, counts
+    # Provenance: only files attested by the shared release workflow on shared main count
 
     def assertSkipped(self, message):
         with self.assertRaisesRegex(release.Skip, message):
             self.expected_release()
 
-    def test_release_must_be_published_by_the_workflow_from_the_tagged_commit(self):
+    def test_authorship_and_target_are_not_trusted_attestation_is(self):
         row = self.fake.publish('v0.1.0-rc.7', self.released)
-        for author in (dict(login='maintainer'), None, {}):
-            row['author'] = author
-            self.assertSkipped('Not published by the shared release workflow')
-        row['author'] = dict(login=release.BOT)
-        row['target_commitish'] = 'main'
-        self.assertSkipped('Release target differs from its tag')
+        row['author'], row['target_commitish'] = dict(login='maintainer'), 'main'
+        self.assertEqual(self.expected_release()['commit'], shared('v0.1.0-rc.7'))
+        for asset_ in row['assets']:
+            del self.fake.attested[asset_['digest'][7:]]
+            self.assertSkipped('No attestation for '+asset_['name'])
+            self.fake.attested[asset_['digest'][7:]] = {shared('v0.1.0-rc.7')}
 
     def test_tag_must_name_a_commit(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -499,45 +566,87 @@ class Pipeline(unittest.TestCase):
         del self.fake.status[commit]
         self.assertSkipped('not on shared main')
 
-    def test_a_successful_shared_release_run_must_have_published_it(self):
+    def test_attestation_from_another_commit_or_workflow_is_refused_at_stage(self):
+        # An attestation exists, so plan chooses the release. Stage verifies it and refuses.
         self.fake.publish('v0.1.0-rc.7', self.released)
-        commit = shared('v0.1.0-rc.7')
-        good = self.fake.runs[commit][0]
-        for key, value in (('path', '.github/workflows/other.yml'), ('head_sha', 'f'*40),
-                           ('head_branch', 'feature'), ('event', 'push'), ('status', 'in_progress'),
-                           ('conclusion', 'failure'), ('repository', dict(full_name='fork/shared')),
-                           ('head_repository', dict(full_name='fork/shared')), ('head_repository', None),
-                           ('created_at', shift(MAIN, 1)), ('updated_at', shift(MAIN, -2))):
-            self.fake.runs[commit] = [dict(good, **{key: value})]
-            self.assertSkipped('No successful shared release run')
-        self.fake.runs[commit] = []
-        self.assertSkipped('No successful shared release run')
-        # Any one matching run is enough.
-        self.fake.runs[commit] = [dict(good, conclusion='failure'), good]
-        self.assertIsNotNone(self.expected_release())
+        offline = self.row()['assets'][1]['digest'][7:]
+        self.fake.attested[offline] = {'f'*40}
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['verified']), ('true', 'false'))
+        with self.assertRaisesRegex(release.Unattested, 'c-foundry-offline.tar'):
+            self.stage()
+        self.assertIsNotNone(self.verdict('unattested'))
+        self.assertIsNone(self.verdict('refused'))
+        self.assertFalse(release.STAGE.exists())
+        # Nothing was unpacked: origin is checked before the files are used.
+        self.assertFalse(any(release.STAGE.parent.glob('release-site*')))
 
-    def test_files_changed_after_the_run_do_not_count(self):
-        row = self.fake.publish('v0.1.0-rc.7', self.released)
-        row['assets'][1]['created_at'] = shift(MAIN, 11)
-        self.assertSkipped('No successful shared release run')
-        row['assets'][1]['created_at'] = shift(MAIN, -11)
-        self.assertSkipped('No successful shared release run')
-        row['assets'][1]['created_at'] = 'yesterday'
-        self.assertSkipped('Unexpected time')
+    def test_a_swapped_asset_has_no_attestation(self):
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        row = self.row()
+        source, offline = bundle(web={**LESSONS, 'linux/site/runtime.bin': b'other guest',
+                                      'linux/site/index.html': notices('v0.1.0-rc.7')})
+        row['assets'][1] = asset('v0.1.0-rc.7', 'c-foundry-offline.tar', offline)
+        self.fake.urls[release.DOWNLOAD+'v0.1.0-rc.7/c-foundry-offline.tar'] = offline
+        self.assertSkipped('No attestation for c-foundry-offline.tar')
 
     def test_hand_published_release_from_a_branch_is_never_deployed(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
-        row = self.row()
-        row['author'] = dict(login='maintainer')
         self.fake.status[shared('v0.1.0-rc.7')] = 'behind'
-        self.fake.runs[shared('v0.1.0-rc.7')] = []
         values = self.plan()
         self.assertEqual((values['deploy'], values['blocked'], values['legacy']), ('false', 'false', 'rc4'))
         self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.7: '
-                                             'Not published by the shared release workflow')])
-        with self.assertRaisesRegex(ValueError, 'changed after planning'):
+                                             'Tag commit is not on shared main')])
+        self.fake.status[shared('v0.1.0-rc.7')] = 'ahead'
+        self.fake.attested.clear()
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['blocked']), ('false', 'false'))
+        self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.7: '
+                                             'No attestation for c-foundry-source.tar')])
+        with self.assertRaisesRegex(release.Skip, 'No attestation'):
             self.stage()
         self.assertEqual(self.fake.downloads, [])
+
+    # Verdicts that stage saved in the Actions cache
+
+    def pair(self, tag='v0.1.0-rc.7'):
+        return release.pair(self.expected_release(tag))
+
+    def test_failed_attestation_check_falls_back_until_main_changes(self):
+        self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
+        self.fake.publish('v0.1.0-rc.8', self.released, published='2026-12-21T00:00:00Z')
+        self.fake.cache(f"unattested-{self.pair('v0.1.0-rc.8')}-{self.main}")
+        values = self.plan()
+        self.assertEqual((values['deploy'], values['tag'], values['blocked']), ('true', 'v0.1.0-rc.7', 'false'))
+        self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.8: '
+                                             'Its attestation check failed earlier on this main commit')])
+        # Pinned, or live, it needs a person.
+        Path('release.pin').write_text('v0.1.0-rc.8\n')
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.8 cannot be used: Its attestation check failed')
+        # Another main commit, another ref or another pair: no verdict.
+        Path('release.pin').write_text('latest\n')
+        for key, ref in ((f"unattested-{self.pair('v0.1.0-rc.8')}-{self.released}", 'refs/heads/main'),
+                         (f"unattested-{self.pair('v0.1.0-rc.8')}-{self.main}", 'refs/pull/1/merge'),
+                         (f"unattested-{self.pair('v0.1.0-rc.7')}x-{self.main}", 'refs/heads/main')):
+            self.fake.caches = [dict(key=key, ref=ref)]
+            self.assertEqual(self.plan()['tag'], 'v0.1.0-rc.8', key)
+
+    def test_refused_release_needs_a_person_until_main_changes(self):
+        self.fake.publish('v0.1.0-rc.7', self.released, published='2026-12-20T00:00:00Z')
+        self.fake.publish('v0.1.0-rc.8', self.released, published='2026-12-21T00:00:00Z')
+        self.fake.cache(f"refused-{self.pair('v0.1.0-rc.8')}-{self.main}")
+        self.fake.cache(f"verified-{self.pair('v0.1.0-rc.8')}")
+        self.assertBlocked(self.plan(), 'v0.1.0-rc.8 failed verification earlier')
+        self.fake.caches[0]['key'] = f"refused-{self.pair('v0.1.0-rc.8')}-{self.released}"
+        self.assertEqual(self.plan()['tag'], 'v0.1.0-rc.8')
+
+    def test_verdicts_are_read_page_by_page(self):
+        self.fake.caches = [dict(key=f'other-{i}', ref='refs/heads/main') for i in range(100)]
+        self.fake.cache(f'unattested-x-{self.main}')
+        self.assertEqual(release.verdicts(self.main), {'x': 'unattested'})
+        with patch.object(release, 'api', return_value=None):
+            with self.assertRaisesRegex(ValueError, 'Unexpected cache list'):
+                release.verdicts(self.main)
 
     # Falling back past releases that cannot be used
 
@@ -550,9 +659,10 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((values['deploy'], values['live'], values['blocked']), ('false', 'v0.1.0-rc.7', 'false'))
         self.assertEqual(self.annotations, [('warning', 'Skipped shared release v0.1.0-rc.8: '
                                              'Bundle withdrawn. Only the source is left')])
-        # Shared is still checking the public downloads: its run has not passed yet.
+        # Shared has not attested it.
         self.fake.publish('v0.1.0-rc.9', self.released, published='2026-12-22T00:00:00Z')
-        self.fake.runs[shared('v0.1.0-rc.9')][0].update(status='in_progress', conclusion=None)
+        for asset_ in self.row('v0.1.0-rc.9')['assets']:
+            del self.fake.attested[asset_['digest'][7:]]
         values = self.plan()
         self.assertEqual((values['deploy'], values['live']), ('false', 'v0.1.0-rc.7'))
         self.assertEqual([a[1].split(':')[0] for a in self.annotations],
@@ -590,7 +700,8 @@ class Pipeline(unittest.TestCase):
         self.fake.publish('v0.1.0-rc.7', self.released, pair)
         with self.assertRaisesRegex(ValueError, message):
             self.stage()
-        self.assertTrue((release.REFUSED/'reason.txt').exists())
+        self.assertRegex(self.verdict('refused'), message)
+        self.assertIsNone(self.verdict('verified'))
 
     def test_wrong_digest_or_size_is_refused(self):
         source, offline = bundle()
@@ -685,51 +796,83 @@ class Pipeline(unittest.TestCase):
         self.fake.mirror_status = '301'
         with self.assertRaisesRegex(release.Transient, 'Shared Pages answered 301'):
             self.stage()
-        self.assertFalse(release.REFUSED.exists())
+        self.assertFalse(release.VERDICT.exists())
         self.fake.marker = release.marker(self.expected_release())
         with patch.object(release, 'check_live') as check:
             with self.assertRaises(release.Transient):
                 release.hosted({**self.env, 'TAG': 'v0.1.0-rc.7'})
             check.assert_not_called()
 
-    # The home page offers this release's source and the warning (licence)
+    # The home page shows the warning and links to the runtime notices in its own HTML (licence)
 
-    def test_home_page_must_offer_this_release_source_and_the_warning(self):
-        tag_page = f'https://github.com/{release.SHARED}/releases/tag/v0.1.0-rc.7'.encode()
-        good = (b'<a href="' + tag_page + b'">Release</a>' + WARNING,
-                home('v0.1.0-rc.7'))
-        bad = {'must link to the source of v0.1.0-rc.7': (home('v0.1.0-rc.6'), home()),
-               'must say: Use trusted code only': (home('v0.1.0-rc.7').replace(b'Use trusted', b'Use any'),),
-               'must say: Keep secrets out': (home('v0.1.0-rc.7').replace(b'Keep secrets', b'Keep'),)}
+    def test_home_page_must_show_the_warning_and_the_notices_link_without_scripts(self):
+        sentences = b'Use trusted code only. Keep secrets out of the guest.'
+        good = (home(),
+                b'<p hidden>Old <b>text</b></p><img src="x"><input type="checkbox" hidden><br/><section><div class="controls"><button>Start'
+                b'</button> ' + LAUNCH + b'</div><p>' + sentences + b'</p></section>',
+                b'<p>Use   trusted\n code only. Keep secrets out of the&#32;guest.</p>' + LAUNCH)
+        bad = {'must say "Use trusted code only"': (
+                   home().replace(b'Use trusted', b'Use any'),
+                   LAUNCH + b'<p hidden>' + sentences + b'</p>',
+                   LAUNCH + b'<div hidden><p>' + sentences + b'</p></div>',
+                   LAUNCH + b'<p><span data-release hidden>' + sentences + b'</span></p>',
+                   LAUNCH + b'<div hidden/><p>' + sentences + b'</p>',
+                   LAUNCH + b'<script>"' + sentences + b'"</script>',
+                   LAUNCH + b'<template><p>' + sentences + b'</p></template>',
+                   LAUNCH + b'<style>/*' + sentences + b'*/</style>',
+                   LAUNCH + b'<!-- ' + sentences + b' -->',
+                   LAUNCH + b'<p title="' + sentences + b'">x</p>',
+                   LAUNCH + b'<p>Use trusted code <i>only</i>. Keep secrets out of the guest.</p>'),
+               'must say "Keep secrets out of the guest"': (home().replace(b'Keep secrets', b'Keep'),),
+               'must link to linux/site/index.html': (
+                   WARNING,
+                   WARNING + b'<p hidden>' + LAUNCH + b'</p>',
+                   WARNING + b'<a hidden href="linux/site/index.html">x</a>',
+                   WARNING + b'<a href="./linux/site/index.html">x</a>',
+                   WARNING + b'<a href="/c-foundry/linux/site/index.html">x</a>',
+                   WARNING + b'<link href="linux/site/index.html">',
+                   WARNING + b'<script>x = \'' + LAUNCH + b'\'</script>')}
         try:
             for page in good:
-                Path('release.pin').write_text('latest\n')
                 revision = commit({'site/index.html': page}, 'Home')
                 self.fake = Fake()
                 self.fake.publish('v0.1.0-rc.7', revision)
-                with patch.multiple(release, api=self.fake.api, get=self.fake.get):
-                    self.assertEqual(release.reviewed(self.expected_release())['index.html'], sha(page))
+                self.assertEqual(release.reviewed(self.expected_release())['index.html'], sha(page))
             for message, pages in bad.items():
                 for page in pages:
                     revision = commit({'site/index.html': page}, 'Home')
-                    self.env['GITHUB_SHA'] = revision
                     self.fake = Fake()
-                    self.fake.publish('v0.1.0-rc.7', revision, bundle(web={**LESSONS, 'index.html': page}))
-                    with patch.multiple(release, api=self.fake.api, get=self.fake.get,
-                                        download=self.fake.download):
-                        self.assertBlocked(self.plan(), 'Not deploying v0.1.0-rc.7: site/index.html ' + message)
-                        subprocess.run(['rm', '-rf', '.work'], check=True)
-                        with self.assertRaisesRegex(ValueError, message):
-                            self.stage()
+                    self.fake.publish('v0.1.0-rc.7', revision)
+                    with self.assertRaisesRegex(ValueError, 'site/index.html ' + message, msg=page):
+                        release.reviewed(self.expected_release())
+            # Plan reports it once, and stage refuses it.
+            page = home().replace(b'Keep secrets', b'Keep')
+            revision = commit({'site/index.html': page}, 'Home')
+            self.env['GITHUB_SHA'] = revision
+            self.fake = Fake()
+            self.fake.publish('v0.1.0-rc.7', revision, bundle(web={**LESSONS, 'index.html': page}))
+            self.assertBlocked(self.plan(), 'Not deploying v0.1.0-rc.7: site/index.html must say')
+            with self.assertRaisesRegex(ValueError, 'must say'):
+                self.stage()
             Path('site/index.html').unlink()
             revision = commit({}, 'No home')
             self.fake = Fake()
             self.fake.publish('v0.1.0-rc.7', revision)
-            with patch.multiple(release, api=self.fake.api, get=self.fake.get):
-                with self.assertRaisesRegex(ValueError, 'No site/index.html'):
-                    release.reviewed(self.expected_release())
+            with self.assertRaisesRegex(ValueError, 'No site/index.html'):
+                release.reviewed(self.expected_release())
         finally:
             git('reset', '-q', '--hard', self.main)
+
+    def test_bundle_notices_page_must_link_to_this_release_source(self):
+        runtime = {'linux/site/runtime.bin': b'guest'}
+        for page, message in ((notices('v0.1.0-rc.6'), 'must link to .*/v0.1.0-rc.7/c-foundry-source.tar'),
+                              (notices('v0.1.0-rc.7', 'other.tar'), 'must link to'),
+                              (b'<p hidden>' + notices('v0.1.0-rc.7') + b'</p>', 'must link to'),
+                              (None, 'has no linux/site/index.html')):
+            web = {**LESSONS, **runtime, **({'linux/site/index.html': page} if page else {})}
+            subprocess.run(['rm', '-rf', '.work'], check=True)
+            self.fake = Fake()
+            self.refuse(bundle(web=web), message)
 
     def test_pages_size_limit(self):
         with patch.object(release, 'LIMIT', 10):
@@ -756,7 +899,7 @@ class Pipeline(unittest.TestCase):
         with patch.object(release, 'download', side_effect=subprocess.CalledProcessError(22, 'curl')):
             with self.assertRaises(subprocess.CalledProcessError):
                 self.stage()
-        self.assertFalse(release.REFUSED.exists())
+        self.assertFalse(release.VERDICT.exists())
 
     # Deployment gates
 
@@ -776,7 +919,7 @@ class Pipeline(unittest.TestCase):
         self.fake.publish('v0.1.0-rc.7', self.released)
         values = self.plan({**self.env, 'GITHUB_REF_PROTECTED': 'false'})
         self.assertBlocked(values, 'Not deploying v0.1.0-rc.7: Protect main before deploying')
-        self.assertEqual((values['tag'], values['key'], values['legacy']), ('', '', 'rc4'))
+        self.assertEqual((values['tag'], values['pair'], values['legacy']), ('', '', 'rc4'))
         self.assertEqual(self.outputs()['blocked'], 'true')
         self.assertEqual(self.fake.downloads, [])
         # Nothing to deploy: the gates do not matter and nothing is reported.
@@ -789,6 +932,13 @@ class Pipeline(unittest.TestCase):
         self.fake.publish('v0.1.0-rc.7', self.released)
         with self.assertRaisesRegex(ValueError, 'changed after planning'):
             self.stage('v0.1.0-rc.6')
+        pair = self.pair()
+        for tag, pin, planned in (('v0.1.0-rc.7', 'latest', pair.replace('-', '-0', 1)),
+                                  ('v0.1.0-rc.7', 'v0.1.0-rc.8', pair), ('../x', 'latest', pair)):
+            Path('release.pin').write_text(pin+'\n')
+            with self.assertRaisesRegex(ValueError, 'changed after planning'):
+                release.stage({**self.env, 'TAG': tag, 'PAIR': planned})
+        self.assertEqual(self.fake.downloads, [])
 
     # Live check
 
@@ -812,11 +962,13 @@ class Pipeline(unittest.TestCase):
                 self.hosted()
             check.assert_not_called()
             self.fake.marker = release.marker(self.expected_release())
-            self.fake.urls[release.DOWNLOAD+'v0.1.0-rc.7/c-foundry-offline.tar'] = b'changed'
+            url = release.DOWNLOAD+'v0.1.0-rc.7/c-foundry-offline.tar'
+            good, self.fake.urls[url] = self.fake.urls[url], b'changed'
             with self.assertRaisesRegex(ValueError, 'release pin'):
                 self.hosted()
-            self.fake.runs[shared('v0.1.0-rc.7')] = []
-            with self.assertRaisesRegex(ValueError, 'No successful shared release run'):
+            self.fake.urls[url] = good
+            self.fake.attested[sha(good)] = {'f'*40}
+            with self.assertRaisesRegex(release.Unattested, 'c-foundry-offline.tar'):
                 self.hosted()
             check.assert_not_called()
 
@@ -850,6 +1002,39 @@ class Helpers(unittest.TestCase):
         command = run_.call_args.args[0]
         self.assertIn('--retry', command)
         self.assertIn('--retry-connrefused', command)
+
+    def test_attestation_is_verified_for_shared_main_at_the_tagged_commit(self):
+        ok = subprocess.CompletedProcess([], 0, '', '')
+        bad = subprocess.CompletedProcess([], 1, '', 'Loading\n✗ Verification failed: no matching attestation\n')
+        with patch.object(release.subprocess, 'run', return_value=ok) as run_, \
+                patch.object(release.time, 'sleep') as sleep:
+            release.attest(Path('/tmp/c-foundry-source.tar'), 'a'*40)
+        self.assertEqual(run_.call_args.args[0], [
+            'gh', 'attestation', 'verify', '/tmp/c-foundry-source.tar',
+            '--repo', 'snowch-labs/course-and-lab-shared',
+            '--signer-workflow', 'snowch-labs/course-and-lab-shared/.github/workflows/release.yml',
+            '--source-ref', 'refs/heads/main', '--source-digest', 'a'*40, '--deny-self-hosted-runners'])
+        self.assertEqual(run_.call_count, 1)
+        # One retry, then a definite verdict.
+        with patch.object(release.subprocess, 'run', side_effect=[bad, ok]) as run_, \
+                patch.object(release.time, 'sleep'):
+            release.attest(Path('x.tar'), 'a'*40)
+        with patch.object(release.subprocess, 'run', return_value=bad) as run_, \
+                patch.object(release.time, 'sleep'):
+            with self.assertRaisesRegex(release.Unattested, 'x.tar: ✗ Verification failed: no matching'):
+                release.attest(Path('x.tar'), 'a'*40)
+        self.assertEqual(run_.call_count, 2)
+
+    def test_existing_attestation_is_looked_up_by_digest(self):
+        asset_ = dict(name='x.tar', sha256='b'*64)
+        for found in (None, {}, dict(attestations=[]), []):
+            with patch.object(release, 'api', return_value=found) as api:
+                with self.assertRaisesRegex(release.Skip, 'No attestation for x.tar'):
+                    release.attested(asset_)
+        self.assertEqual(api.call_args.args[0],
+                         f'repos/snowch-labs/course-and-lab-shared/attestations/sha256:{"b"*64}?per_page=1')
+        with patch.object(release, 'api', return_value=dict(attestations=[{}])):
+            release.attested(asset_)
 
     def test_api_returns_none_for_404_only(self):
         missing = subprocess.CompletedProcess([], 1, '{"message": "Not Found"}', 'gh: Not Found (HTTP 404)\n')
@@ -888,34 +1073,40 @@ class Workflow(unittest.TestCase):
 
     def test_only_pages_can_write_and_nothing_writes_contents(self):
         self.assertEqual(self.flow['permissions'], dict(contents='read'))
+        attestations = dict(contents='read', attestations='read')
+        expected = dict(plan=dict(attestations, actions='read'), stage=attestations, hosted=attestations,
+                        pages=dict(pages='write', **{'id-token': 'write'}))
         for name, job in self.jobs.items():
-            expected = dict(pages='write', **{'id-token': 'write'}) if name == 'pages' else None
-            self.assertEqual(job.get('permissions'), expected, name)
+            self.assertEqual(job.get('permissions'), expected.get(name), name)
         for name in ('release.yml', 'verify.yml'):
             self.assertNotRegex((WORKFLOWS/name).read_text(), r'contents:\s*write')
 
-    def test_a_cached_refusal_holds_the_deployment(self):
+    def test_stage_saves_its_verdict_where_plan_reads_it(self):
         plan = self.jobs['plan']
-        lookup = next(s for s in plan['steps'] if s.get('id') == 'refused')
-        self.assertEqual(lookup['if'], "steps.plan.outputs.deploy == 'true'")
-        self.assertTrue(lookup['uses'].startswith('actions/cache/restore@'))
-        self.assertEqual(lookup['with'], dict(key='${{ steps.plan.outputs.key }}', path='.work/refused',
-                                              **{'lookup-only': True}))
-        self.assertEqual(plan['outputs']['deploy'],
-                         "${{ steps.plan.outputs.deploy == 'true' && steps.refused.outputs.cache-hit != 'true' }}")
-        self.assertEqual(plan['outputs']['blocked'],
-                         "${{ steps.plan.outputs.blocked == 'true' || steps.refused.outputs.cache-hit == 'true' }}")
-        hold = plan['steps'][-1]
-        self.assertEqual(hold['if'], "steps.refused.outputs.cache-hit == 'true'")
-        self.assertIn('::error::', hold['run'])
-        self.assertNotIn('exit', hold['run'])
-        save = next(s for s in self.jobs['stage']['steps'] if s.get('uses', '').startswith('actions/cache/save@'))
-        self.assertEqual(save['if'], "failure() && hashFiles('.work/refused/reason.txt') != ''")
-        self.assertEqual(save['with'], dict(key='${{ needs.plan.outputs.key }}', path='.work/refused'))
+        self.assertEqual(len(plan['steps']), 2)
+        for name in ('deploy', 'blocked', 'urgent', 'tag', 'pair', 'verified', 'live', 'legacy'):
+            self.assertEqual(plan['outputs'][name], '${{ steps.plan.outputs.%s }}' % name)
+        stage = self.jobs['stage']['steps']
+        run = next(s for s in stage if 'release.py stage' in s.get('run', ''))
+        self.assertEqual(run['env']['PAIR'], '${{ needs.plan.outputs.pair }}')
+        saves = {s['with']['key']: s for s in stage if s.get('uses', '').startswith('actions/cache/save@')}
+        self.assertEqual(saves.keys(), {'refused-${{ needs.plan.outputs.pair }}-${{ github.sha }}',
+                                        'unattested-${{ needs.plan.outputs.pair }}-${{ github.sha }}',
+                                        'verified-${{ needs.plan.outputs.pair }}'})
+        for key, save in saves.items():
+            kind = key.split('-')[0]
+            self.assertEqual(save['with']['path'], str(release.VERDICT))
+            self.assertLess(stage.index(run), stage.index(save))
+            self.assertEqual(save['if'], "needs.plan.outputs.verified != 'true'" if kind == 'verified' else
+                             f"failure() && hashFiles('.work/verdict/{kind}') != ''")
+        # The verified verdict is saved only after stage passed: no status function means success().
+        upload = next(s for s in stage if s.get('uses', '').startswith('actions/upload-pages-artifact@'))
+        self.assertEqual(stage.index(upload), len(stage) - 1)
 
     def test_blocked_runs_fail_except_on_a_schedule(self):
         blocked = self.jobs['blocked']
-        self.assertEqual(blocked['if'], "needs.plan.outputs.blocked == 'true' && github.event_name != 'schedule'")
+        self.assertEqual(blocked['if'], "needs.plan.outputs.blocked == 'true' && "
+                         "(github.event_name != 'schedule' || needs.plan.outputs.urgent == 'true')")
         self.assertIn('exit 1', blocked['steps'][-1]['run'])
         for name in ('stage', 'pages', 'hosted', 'legacy'):
             self.assertNotIn('blocked', str(self.jobs[name].get('needs')), name)
