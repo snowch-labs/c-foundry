@@ -67,7 +67,7 @@ class Verification(unittest.TestCase):
             result = subprocess.run([sys.executable, '-B', 'build.py', 'sealed'], cwd=root,
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('in inventory', result.stderr)
+            self.assertIn('ValueError: No built site at .work/web/c-foundry. Run build.py first', result.stderr)
 
     def test_different_shared_revision_is_rejected(self):
         with patch.object(build, 'REV', '0'*40):

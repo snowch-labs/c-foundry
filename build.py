@@ -123,6 +123,7 @@ def inventory():
     for target, source in ADAPTER.items():
         expected[target] = digest(SHARED/source)
     inventory = SITE/RUNTIME/'SHA256SUMS'
+    require(inventory.is_file(), 'No built site at '+str(SITE)+'. Run build.py first')
     expected[RUNTIME+'SHA256SUMS'] = UPDATED
     require(digest(inventory) == expected[RUNTIME+'SHA256SUMS'], 'Unexpected shared runtime inventory')
     for name, sha in pins(inventory).items():
