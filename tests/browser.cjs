@@ -3,13 +3,14 @@ const assert = require('node:assert/strict');
 
 async function verify(browser) {
   const root = 'http://127.0.0.1:8156/c-foundry/';
+  const sourcePath = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
   const page = await browser.newPage({viewport:{width:360,height:800},hasTouch:true});
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if (m.type()==='error') console.log(m.text().slice(0,260));});
   await page.route('**/*', route => {
     const url = route.request().url();
-    if (url.startsWith(root) || url.startsWith('blob:')) return route.continue();
+    if (url === new URL(sourcePath,root).href || url.startsWith(root) || url.startsWith('blob:')) return route.continue();
     errors.push('Unexpected request '+url);
     return route.abort();
   });
@@ -30,16 +31,21 @@ async function verify(browser) {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }
   const controls = page.locator('#runtime a');
-  assert.equal(await controls.count(),4);
+  assert.equal(await controls.count(),5);
   await page.locator('#build').focus();
   for(const link of await controls.all()){
     await page.keyboard.press('Tab');
     assert.ok(await link.isVisible());
     assert.ok(await link.evaluate(a=>a===document.activeElement));
   }
-  assert.equal(await controls.nth(0).getAttribute('href'),'linux/complete-corresponding-source.tar.gz');
+  assert.equal(await controls.nth(0).getAttribute('href'),sourcePath);
   assert.equal(await controls.nth(1).getAttribute('href'),
     'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar');
+  assert.equal(await controls.nth(2).getAttribute('href'),
+    'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4');
+  const index = await page.evaluate(async () => (await fetch('linux/site/index.html')).text());
+  for (const link of (await controls.all()).slice(0,3))
+    assert.ok(index.includes('href="'+await link.getAttribute('href')+'"'));
   for(const link of await page.locator('a[href^="linux/"]').all()){
     await link.focus();
     assert.ok(await link.evaluate(a=>a===document.activeElement));

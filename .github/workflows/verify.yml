@@ -31,7 +31,7 @@ jobs:
           python3 -B -m unittest discover -s tests
       - name: Install the shared project's locked browser harness
         run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
-      - name: Verify live release downloads and assemble the course
+      - name: Verify shared Pages and release downloads and assemble the course
         run: python3 -B build.py live
       - name: Exercise the course over HTTP with real Linux and GCC
         run: |

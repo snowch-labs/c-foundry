@@ -41,9 +41,12 @@ function fail(owner, error) {
 async function start(owner) {
   const {signal} = owner.controller;
   el('status').textContent = 'Checking access to the matching runtime source…';
-  const source = await fetch('./linux/complete-corresponding-source.tar.gz',
+  if (location.origin !== 'https://snowch-labs.github.io' && location.hostname !== '127.0.0.1')
+    throw Error('Runtime source unavailable on this host.');
+  const source = await fetch(el('source').href,
     {method:'HEAD', cache:'no-store', redirect:'error', signal});
-  if (source.status !== 200 || source.headers.get('content-type')?.includes('text/html'))
+  if (source.status !== 200 || source.headers.get('content-length') !== '790303732' ||
+      source.headers.get('content-type')?.includes('text/html'))
     throw Error('Runtime source unavailable.');
   el('status').textContent = 'Starting Linux and preparing GCC…';
   const {bootProfile} = await import('../../linux/site/profiles.mjs');

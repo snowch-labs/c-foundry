@@ -27,7 +27,7 @@ and [source access policy](https://github.com/snowch-labs/course-and-lab-shared/
 The shared assembler verifies the release inputs, embedded and standalone
 source, licence inventory, packed blocks and local compressed source.
 The site offers the source before Linux starts. Preserve both direct
-and local access and the runtime reporting contact. Review the release
+and same-site access and the runtime reporting contact. Review the release
 terms, build recipes, relinking instructions and retention obligations
 with an independent reviewer before any distribution.
 
@@ -68,7 +68,7 @@ release review remain pending. A green build does not grant release authority.
 
 ## 2026-12-19 · Review of a GitHub-only source download
 
-**Retain the local compressed archive.** The current [RC.4 delivery
+**For a release-only proposal, retain the local compressed archive.** The current [RC.4 delivery
 decision](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licensing/decisions.md)
 offers the complete source beside Start on the same site. The earlier
 Pages plus Releases proposal concerned RC.3. The shared demo approval
@@ -102,3 +102,35 @@ site. It cannot attest to a live deployment. On any source access failure,
 the owner should suspend affected binary delivery, keep lawful sources
 available and follow the [shared incident procedure](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md).
 This is a technical review. No legal opinion or distribution approval is given.
+
+## 2026-12-19 · Same-site access through shared Pages
+
+The proposed [downstream policy](https://github.com/snowch-labs/course-and-lab-shared/blob/d04c5d378efdfa2f0efa0c5e9b2d1d423fa8ab7d/docs/licensing/source-distribution.md#downstream-rc4-source-access)
+keeps equivalent copying available on the course origin. The proposed
+course at `https://snowch-labs.github.io/c-foundry/` offers the
+[shared gzip](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz),
+direct release tar and release page beside Build and run and in the
+runtime index. No login, payment or Linux boot is required. Local notices,
+terms, reporting, replacement and build directions stay accessible.
+
+The pinned assembler first verifies the original inputs. The course changes
+only the source offer in the generated runtime index and its SHA256SUMS row.
+The resulting runtime inventory SHA-256 is
+`2215f25b51b323c5d8005829f238da54c6c942d859e4388753712db0ceb1e185`.
+The 790,303,732-byte gzip has SHA-256
+`ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613`.
+The expanded tar must match the complete source above. The local HTTP
+fixture lives outside the course payload. A launch checks availability
+and size only. Live CI downloads and checks the full source independently.
+
+Before deployment, the snowch-labs owner must accept responsibility for
+both paths, reporting, monitoring and retention for all affected recipients.
+Keep the unversioned shared URL pinned to these bytes. Stage and verify
+replacement access before moving any dependency. A new hostname, operator,
+guest or licence change requires fresh review. Check the deployed course
+at publication, weekly and after changes. On failure suspend direct binary
+access too. Recover the pinned shared download or rebuild the course with
+the verified local archive and relative links from revision `0ec7aee`.
+Retest all paths, repeat review and obtain owner approval before resuming.
+The course checks cannot take a deployed site offline. This PR proposes
+a build only. It grants no permission to distribute.

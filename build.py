@@ -13,6 +13,14 @@ VERSION = 'v0.1.0-rc.4'
 SOURCE = 'complete-corresponding-source.tar'
 SOURCE_SHA = '9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08'
 BASE = 'https://github.com/snowch-labs/course-and-lab-shared'
+TAG = BASE+'/releases/tag/'+VERSION
+TAR = BASE+'/releases/download/'+VERSION+'/'+SOURCE
+SHARED_PATH = '/course-and-lab-shared/linux/'+SOURCE+'.gz'
+MIRROR = Path('.work/web')/SHARED_PATH.lstrip('/')
+GZIP_SIZE = 790303732
+GZIP_SHA = 'ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613'
+ORIGINAL = '0b36b8542958ac84b49ba87638ab38def203c634c328c0e15ce7a91590fdd07b'
+UPDATED = '2215f25b51b323c5d8005829f238da54c6c942d859e4388753712db0ceb1e185'
 SITE = Path('.work/web/c-foundry')
 CACHE = Path('.work/cache')
 RUNTIME = 'linux/site/'
@@ -59,8 +67,45 @@ def preflight():
     html = (COURSE/'index.html').read_text()
     release = BASE+'/releases/download/'+VERSION+'/'
     require(release in (SHARED/'pages/rc4.py').read_text(), 'Release differs from the pinned assembler')
-    for link in (BASE+'/tree/'+REV, BASE+'/releases/tag/'+VERSION, release+SOURCE):
+    for link in (BASE+'/tree/'+REV, TAG, release+SOURCE, SHARED_PATH):
         require(f'href="{link}"' in html, 'Missing pinned link '+link)
+
+
+def check_gzip(path):
+    require(path.stat().st_size == GZIP_SIZE and digest(path) == GZIP_SHA,
+            'Unexpected Pages archive')
+    with gzip.open(path) as stream:
+        require(hashlib.file_digest(stream, 'sha256').hexdigest() == SOURCE_SHA, 'Source mismatch')
+
+
+def check_pages():
+    # Do not follow redirects. Both the status and the bytes must match.
+    with tempfile.TemporaryDirectory() as temp:
+        archive = Path(temp)/MIRROR.name
+        result = subprocess.run(['curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
+                                 '--max-time', '600', '--max-filesize', str(GZIP_SIZE),
+                                 '-o', archive, '-w', '%{http_code}',
+                                 'https://snowch-labs.github.io'+SHARED_PATH],
+                                check=True, text=True, capture_output=True)
+        require(result.stdout == '200', 'Shared Pages source redirected or unavailable')
+        check_gzip(archive)
+        print('Verified shared Pages gzip', GZIP_SIZE, GZIP_SHA, flush=True)
+
+
+def adapt_index(runtime):
+    inventory = runtime/'SHA256SUMS'
+    index = runtime/'index.html'
+    require(digest(inventory) == ORIGINAL, 'Unexpected upstream inventory')
+    before = pins(inventory)['index.html']
+    require(digest(index) == before, 'Unexpected upstream index')
+    old = f'href="../{MIRROR.name}">Complete source (gzip, both profiles)</a>'
+    new = (f'href="{SHARED_PATH}">Complete source (gzip, both profiles)</a> · '
+           f'<a href="{TAR}">Complete source (tar)</a> · '
+           f'<a href="{TAG}">RC.4 release and offline bundle</a>')
+    html = index.read_text()
+    require(html.count(old) == 1, 'Unexpected source offer')
+    index.write_text(html.replace(old, new))
+    inventory.write_text(inventory.read_text().replace(before+'  index.html', digest(index)+'  index.html'))
 
 
 def verify():
@@ -69,14 +114,11 @@ def verify():
     for target, source in ADAPTER.items():
         expected[target] = digest(SHARED/source)
     inventory = SITE/RUNTIME/'SHA256SUMS'
-    expected[RUNTIME+'SHA256SUMS'] = '0b36b8542958ac84b49ba87638ab38def203c634c328c0e15ce7a91590fdd07b'
+    expected[RUNTIME+'SHA256SUMS'] = UPDATED
     require(digest(inventory) == expected[RUNTIME+'SHA256SUMS'], 'Unexpected shared runtime inventory')
     for name, sha in pins(inventory).items():
         expected[RUNTIME+name] = sha
-    mirror = 'linux/'+SOURCE+'.gz'
-    with gzip.open(SITE/mirror) as stream:
-        require(hashlib.file_digest(stream, 'sha256').hexdigest() == SOURCE_SHA, 'Source mismatch')
-    expected[mirror] = digest(SITE/mirror)
+    check_gzip(MIRROR)
     actual = files(SITE)
     require(actual == expected, 'Site differs from the reviewed inventory')
     total = sum((SITE/name).stat().st_size for name in actual)
@@ -113,6 +155,12 @@ def build(live=False):
     for target, source in ADAPTER.items():
         shutil.copyfile(SHARED/source, SITE/target)
     assemble(live)
+    if live:
+        check_pages()
+    adapt_index(SITE/RUNTIME)
+    # Simulate the shared project alongside the course for localhost only.
+    MIRROR.parent.mkdir(parents=True, exist_ok=False)
+    (SITE/'linux'/MIRROR.name).rename(MIRROR)
     Path('.work/SHA256SUMS').write_text(verify())
 
 

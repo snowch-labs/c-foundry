@@ -86,3 +86,30 @@ class Verification(unittest.TestCase):
                     (root/build.SOURCE).write_bytes(bad)
                     with self.assertRaisesRegex(ValueError, 'Wrong rc.4 archive'):
                         shared['fetch'](root, build.SOURCE)
+
+    def test_pages_rejects_redirect_even_with_matching_body(self):
+        with patch('build.subprocess.run', return_value=subprocess.CompletedProcess([], 0, '302')) as run:
+            with self.assertRaisesRegex(ValueError, 'redirected'):
+                build.check_pages()
+            command = run.call_args.args[0]
+            self.assertEqual(command[-1], 'https://snowch-labs.github.io'+build.SHARED_PATH)
+            self.assertNotIn('-L', command)
+
+    def test_pages_rejects_truncation_corruption_and_wrong_tar(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'source.gz'
+            good = build.gzip.compress(b'tar')
+            with patch.multiple(build, GZIP_SIZE=len(good), GZIP_SHA=hashlib.sha256(good).hexdigest()):
+                for data in (good[:-1], good[:-1]+b'x', good):
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError):
+                        build.check_gzip(path)
+                with patch.object(build, 'SOURCE_SHA', hashlib.sha256(b'tar').hexdigest()):
+                    build.check_gzip(path)
+
+    def test_runtime_index_requires_reviewed_input(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'SHA256SUMS').write_text('unexpected')
+            with self.assertRaisesRegex(ValueError, 'upstream inventory'):
+                build.adapt_index(root)
