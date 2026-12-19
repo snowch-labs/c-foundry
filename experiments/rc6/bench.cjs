@@ -213,7 +213,7 @@ async function trial(mode) {
       options.tiny
         ? html
             .replace('GCC compiles', 'TinyCC or GCC compiles')
-            .replace('GCC runs', 'This private test uses TinyCC with GCC fallback. GCC runs')
+            .replace('Code runs in a guest', 'This private test uses TinyCC with GCC fallback. Code runs in a guest')
         : html,
     ),
   );
