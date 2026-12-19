@@ -863,11 +863,11 @@ class Pipeline(unittest.TestCase):
         finally:
             git('reset', '-q', '--hard', self.main)
 
-    def test_bundle_notices_page_must_link_to_this_release_source(self):
+    def test_bundle_notices_page_must_contain_this_release_source(self):
         runtime = {'linux/site/runtime.bin': b'guest'}
-        for page, message in ((notices('v0.1.0-rc.6'), 'must link to .*/v0.1.0-rc.7/c-foundry-source.tar'),
-                              (notices('v0.1.0-rc.7', 'other.tar'), 'must link to'),
-                              (b'<p hidden>' + notices('v0.1.0-rc.7') + b'</p>', 'must link to'),
+        for page, message in ((notices('v0.1.0-rc.6'), 'must contain .*/v0.1.0-rc.7/c-foundry-source.tar'),
+                              (notices('v0.1.0-rc.7', 'other.tar'), 'must contain'),
+                              (notices('v0.1.0-rc.7').replace(b'rc.7/', b'rc.7//'), 'must contain'),
                               (None, 'has no linux/site/index.html')):
             web = {**LESSONS, **runtime, **({'linux/site/index.html': page} if page else {})}
             subprocess.run(['rm', '-rf', '.work'], check=True)

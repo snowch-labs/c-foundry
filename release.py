@@ -434,11 +434,14 @@ def reviewed(release):
 
 
 def offers_source(release, site):
-    """The runtime notices page that the home page links to names this release's source file."""
+    """The runtime notices page that the home page links to names this release's source file.
+
+    As shared's plan checks it: the URL appears in the page's bytes.
+    """
     url = DOWNLOAD + release['tag'] + '/' + release['assets']['source']['name']
     page = site/LAUNCH
     require(page.is_file(), 'The bundle has no '+LAUNCH)
-    require(url in Visible(page.read_text()).links, f'{LAUNCH} must link to {url} in visible static HTML')
+    require(url.encode() in page.read_bytes(), f'{LAUNCH} must contain {url}')
 
 
 def member(archive, name):

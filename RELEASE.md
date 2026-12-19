@@ -37,8 +37,8 @@ Pages keeps serving the last release and the checks stay green.
 
 The home page does not name a release. Any shared release built from the
 revision can ship it. `site/index.html` must contain, in its own HTML and
-not inside an element marked `hidden`, `<script>`, `<style>` or
-`<template>`:
+not inside `<script>`, `<style>`, `<template>` or any element with a
+`hidden` attribute:
 
 - the sentences `Use trusted code only` and `Keep secrets out of the guest`.
   Each sentence must sit in one piece of text, not split by a tag;
@@ -66,10 +66,8 @@ home page or any lesson. It may add files only under `linux/` and
   snowch-labs/course-and-lab-shared, run from `refs/heads/main` at the
   tagged commit on a GitHub-hosted runner. Attest both files before
   publishing the release.
-- The bundle's `linux/site/index.html` links to the versioned source,
-  exactly
-  `href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/<tag>/<source file>"`,
-  in its own HTML.
+- The bundle's `linux/site/index.html` contains the versioned source URL
+  `https://github.com/snowch-labs/course-and-lab-shared/releases/download/<tag>/<source file>`.
 - The files of a published release never change. The source stays
   published while the release is live.
 
@@ -105,7 +103,7 @@ Then stage checks that:
 - every course file matches the inventory;
 - every file in `site/` at that commit ships byte for byte, and any
   other file lives under `linux/` or `review/`;
-- the bundle's `linux/site/index.html` links to this release's source;
+- the bundle's `linux/site/index.html` contains this release's source URL;
 - the shared source mirror matches the paired source, and shared Pages
   serves the same bytes without a redirect;
 - the site stays under 1 GiB.
