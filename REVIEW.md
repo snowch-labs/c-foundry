@@ -134,3 +134,13 @@ the verified local archive and relative links from revision `0ec7aee`.
 Retest all paths, repeat review and obtain owner approval before resuming.
 The course checks cannot take a deployed site offline. This PR proposes
 a build only. It grants no permission to distribute.
+
+## Pages deployment
+
+The deployment workflow adds no files to the reviewed course. The owner
+authorised deploying the first lesson. The build and hosted tests use
+read-only repository access. Only the separate Pages job can request a
+deployment token. The upload and download actions transfer the checksum
+list between jobs. GitHub retains these temporary artifacts for one day.
+The course archive excludes the sibling source fixture. The earlier
+read-only workflow description records the initial review.
