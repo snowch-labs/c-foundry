@@ -18,6 +18,7 @@ const entries = new Map(
     .split('\n')
     .map((line) => [line.slice(66), line.slice(0, 64)]),
 );
+const supplement = 'c-foundry/review/rc6-source.tar';
 const state = 'c-foundry/linux/site/prepared.gz';
 const source = 'course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
 const mime = {
@@ -96,14 +97,15 @@ async function lesson(origin, mode) {
       await page.waitForSelector('#build:enabled');
       return page.textContent('#output');
     };
-    if (mode === 'no-source') {
-      assert.match(await click(), /source unavailable/i);
+    if (['no-source', 'no-extra', 'bad-extra'].includes(mode)) {
+      assert.match(await click(), /source (unavailable|mismatch)/i);
       assert.ok(!requests.includes(state));
       assert.ok(!requests.some((x) => x.includes('/linux/site/')));
     } else {
       assert.equal(await click(), 'North');
       const fast = mode === 'restore';
       assert.equal(await page.textContent('#compiler'), fast ? 'TinyCC' : 'GCC');
+      assert.equal(requests.includes(supplement), mode !== 'gcc');
       assert.equal(requests.includes(state), mode !== 'gcc');
       assert.equal(await opt.isDisabled(), true);
       const marks = await page.evaluate(() => performance.getEntriesByType('mark').map((m) => m.name));
@@ -144,16 +146,38 @@ async function main() {
     await readback(origin);
     await lesson(origin, 'restore');
     await lesson(origin, 'gcc');
+    const { isolation } = require(
+      path.resolve(process.env.SHARED, 'platform/experiments/rc6/isolation.cjs'),
+    );
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+    });
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + '/c-foundry/');
+      console.log(JSON.stringify({ isolation: await page.evaluate(isolation, './linux/site/') }));
+    } finally {
+      await browser.close();
+    }
   });
   const tmp = fs.mkdtempSync(path.join(dir, 'faults-'));
   try {
-    fs.cpSync(root, tmp, { recursive: true });
+    fs.cpSync(root, tmp, { recursive: true, filter: from => from !== path.join(root,source) });
+    // Only unlink this second name when simulating the absent mirror.
+    fs.linkSync(path.join(root,source), path.join(tmp,source));
     const file = path.join(tmp, state);
     const body = fs.readFileSync(file);
     body[0] ^= 1;
     fs.writeFileSync(file, body);
     await serve(tmp, async (origin) => {
       await lesson(origin, 'corrupt');
+      const extra = path.join(tmp, supplement);
+      const data = fs.readFileSync(extra);
+      data[0] ^= 1;
+      fs.writeFileSync(extra, data);
+      await lesson(origin, 'bad-extra');
+      fs.unlinkSync(extra);
+      await lesson(origin, 'no-extra');
       fs.unlinkSync(path.join(tmp, source));
       await lesson(origin, 'no-source');
     });

@@ -17,6 +17,32 @@ concurrency:
   group: verify-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  rc6-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: d2d54932790b59b7366b461112a931b6e95471ca
+          path: .work/rc6
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Check the paired private harness without publishing guest files
+        run: |
+          set -eu
+          rt=.work/rc6/platform/experiments
+          node --test "$rt"/rc5-profile/*.test.mjs "$rt"/rc6/*.test.* experiments/rc6/*.test.mjs
+          for f in experiments/rc6/{,static/}*.{cjs,mjs}; do node --check "$f"; done
+          bash -n experiments/rc6/run.sh
+          bash -n experiments/rc6/static/rebuild.sh
+          python3 -m py_compile experiments/rc6/static/source.py
+          python3 -B experiments/rc6/verify.py
   course:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

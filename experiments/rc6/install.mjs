@@ -10,6 +10,6 @@ export async function install(vm,tool){
     } else if(b!==13)line=(line+String.fromCharCode(b)).slice(-64);
    };
    vm.add_listener('serial0-output-byte',handler);
-   vm.serial0_send('mkdir -p /tmp/tiny/include && cp /mnt/host/*.h /tmp/tiny/include/ && cp /mnt/host/tcc /mnt/host/libtcc1.a /tmp/tiny/ && chmod 700 /tmp/tiny/tcc && echo TINY_READY\n');
+   vm.serial0_send('mkdir -p /tmp/tiny/include && cp /mnt/host/*.h /tmp/tiny/include/ && cp /mnt/host/tcc /tmp/tiny/ && chmod 700 /tmp/tiny/tcc && echo TINY_READY\n');
   });
 }

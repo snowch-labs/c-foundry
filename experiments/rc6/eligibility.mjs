@@ -10,3 +10,9 @@ export function messageOnly(input) {
   // No escapes, directives, trigraphs or additional statements.
   return !/[^A-Za-z0-9 ,.!_-]/.test(message);
 }
+
+// Compile only the exact puts exercise. Use the existing guest startup files and libc.
+const lib = '/usr/lib/x86_64-linux-gnu';
+export const tinyCommand = '/tmp/tiny/tcc -B/tmp/tiny -Wall -nostdlib -nostdinc -I/tmp/tiny/include ' +
+  lib+'/crt1.o '+lib+'/crti.o';
+export const tinyLibraries = ' -lc '+lib+'/crtn.o';

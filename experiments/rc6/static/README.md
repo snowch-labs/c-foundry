@@ -7,14 +7,20 @@ publish a snapshot or keep the guest after the review period.
 
 ## Reproduce
 
-Follow the [benchmark setup](../README.md) for the verified RC.4
-fixture, compiler, helper and browser. Use both RC.6 integration
-checkouts. Set REVIEW_INPUTS to an absolute directory containing the
-musl source archive named musl.tar.gz and its extracted COPYRIGHT at
-musl-1.2.3/COPYRIGHT. Supply the signed Debian TinyCC source descriptor
-as tcc-signed.dsc and the upstream and Debian tarballs by the names
-in build.cjs. The build checks their SHA-256 pins. Run from the course
-root with a clean local browser.
+Follow the course README to prepare the original RC.4 fixture, locked
+Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
+make, dpkg-dev, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
+Use an executable build volume. Set SHARED to the absolute path of shared
+revision d2d54932790b59b7366b461112a931b6e95471ca. The RC.4 fixture
+continues to use its original separate pin.
+
+Set REVIEW_INPUTS to an absolute directory with musl 1.2.3 from
+musl.libc.org named musl.tar.gz and Debian's tcc source package
+0.9.27+git20200814.62c30a4a-1 from the Debian pool under main/t/tcc.
+Save its original signed descriptor as tcc.dsc. Keep the two tarballs
+under their original names in inputs.sha256. Verify provenance before
+use. The build pins all four files and checks tarballs against the
+descriptor. It does not authenticate the Debian signature.
 
 ~~~sh
 set -eu
@@ -46,8 +52,55 @@ The checker fetches and hashes every file before and after testing.
 
 GCC is the default. The optional restore only uses TinyCC for the
 starter and plain message edits. Other changes load GCC. Stop Linux
-to switch modes. A separate copy tests corrupt state and missing
-base source. This local test does not simulate the Pages CDN or
+to switch modes. A separate copy tests damaged state, missing base source, and missing
+or damaged supplemental source. The checker also runs two simultaneous
+restores to compare isolation without logging identifiers. This local test does not simulate the Pages CDN or
 verify tablets. Treat the review directory as partial evidence.
 The guest still needs a security review, source completeness and
 relinking verification, and independent licensing review before release.
+
+
+## Source supplement and replacement
+
+The RC.4 base offer remains separate. Download rc6-source.tar from the
+private review page. Check its SHA-256 against the external site inventory.
+Extract in a new empty directory. The following rebuilds both added tools
+without using installed musl, TinyCC binaries or an external checkout.
+
+~~~sh
+tar xf rc6-source.tar
+cd rc6
+sha256sum --strict -c SHA256SUMS
+bash course/experiments/rc6/static/rebuild.sh "$PWD/inputs" "$PWD/output" \
+  "$PWD/shared/platform/experiments/rc5-profile/session.c"
+~~~
+
+The build applies Debian's patches with dpkg-source, compiles the native
+TinyCC driver with its libtcc.a and links both tools statically with
+musl. The build produces a second compiler by relinking tcc.o and
+libtcc.a and compares both files. To exercise replacement, edit a source
+in output/src, put output/musl/bin first in PATH, then run make tcc
+inside output/src. For a changed musl or session helper, rebuild into a
+fresh directory from reviewed inputs. Recompute pins for a private fork
+only after reviewing all differences. The exact compiler digest lives
+in compiler.cjs and the helper digest and sizes live in shared fixture.cjs
+and runtime.mjs. Recapture and regenerate the inventory and source offer
+after replacement. Never patch a sealed snapshot.
+
+The compiler in /tmp/tiny/tcc and session helper in /tmp/session are
+rebuilt from these sources. The installer copies only the compiler and a
+local one-line puts declaration. The lesson selects that declaration only
+for a fixed program with a plain message. The verbose capture compile
+checks the include and link trace. It uses the guest's existing glibc
+startup objects, libc, loader and libc_nonshared.a. It excludes the TinyCC
+runtime archive and bundled headers. The libtcc.a linked into the compiler
+is distinct from the excluded libtcc1.a. No compiled learner output enters
+the snapshot. See compiler.cjs, eligibility.mjs, install.mjs and bench.cjs.
+
+To rebuild the site, use the extracted course and shared directories as
+the two checkouts. Prepare the RC.4 baseline in course/.work using the
+pinned assembler described in course/README.md and the original RC.4
+release inputs. Use the build and browser commands above with SHARED
+pointing to extracted shared and REVIEW_INPUTS pointing to inputs.
+Retain the base source offer, course notices, licence texts and this
+supplement together. Third-party licence terms continue to apply.

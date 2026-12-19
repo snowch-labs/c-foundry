@@ -1,5 +1,5 @@
 // Private test adapter. The normal lesson retains its pre-boot source check.
-import {messageOnly} from './eligibility.mjs';
+import {messageOnly,tinyCommand,tinyLibraries} from './eligibility.mjs';
 import {restore} from './runtime.mjs';
 import {connect} from '../guest.mjs';
 import {bootProfile} from './profiles.mjs';
@@ -7,7 +7,7 @@ import {spec,options} from './trial.mjs';
 
 function quickCompiler(guest,vm,notify) {
   const gcc='gcc -std=c17 -Wall -Wextra';
-  const tcc='/tmp/tiny/tcc -B/tmp/tiny -Wall';
+  const tcc=tinyCommand;
   let prepared=false;
   return {...guest, async run(script,input){
     if(!script.includes(gcc))return guest.run(script,input);
@@ -20,6 +20,7 @@ function quickCompiler(guest,vm,notify) {
         if(!command.includes(fromFile))throw Error('Unexpected compile command');
         command=command.replace(fromFile,tcc+' -o next -');
       }
+      command=command.replace(' && mv -f next compass',tinyLibraries+' && mv -f next compass');
       const result=await guest.run(command,input);
       if(result.expired || !result.status)return result;
     }

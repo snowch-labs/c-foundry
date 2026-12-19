@@ -14,15 +14,11 @@ Do not use a shared computer or a browser with learner data.
 2. Set SHARED to the absolute path of the shared RC.6 research checkout.
    The normal site build retains its original shared revision. This
    separate checkout supplies only the opt-in benchmark runtime.
-3. Set MUSL to a local static installation of musl 1.2.3. The test used
-   musl-1.2.3.tar.gz from musl.libc.org, SHA-256
-   7d5b0b6062521e4627e099e4c9dc8248d32a30285e959b7eecaa780cf8cfd4a4,
-   configured with `--disable-shared` and an absolute prefix. The build
-   used Debian GCC 14.2.0-19. Verify any helper mismatch before proceeding.
-4. Set TCC_DEB to Debian amd64 tcc 0.9.27+git20200814.62c30a4a-1.
-   Use a verified Debian package. The script checks its SHA-256 and
-   the fixture checks the extracted inputs again. No binary is in Git.
-5. Set CHROMIUM if the executable is outside /usr/bin/chromium. Use a
+3. Follow the [source setup](static/README.md) for REVIEW_INPUTS.
+   The current prototype builds TinyCC and the helper from pinned
+   sources. The historical timings used Debian's binary package,
+   headers and runtime archive. Do not attribute them to this new build.
+4. Set CHROMIUM if the executable is outside /usr/bin/chromium. Use a
    Chromium version with Uint8Array base64 and hex conversion support.
 
 ~~~sh
@@ -77,7 +73,7 @@ the test fixture. The default Pages output, published source links and
 deployment workflow exclude the experiment. The source offer for the
 original machine does not cover this new combination. Keep the original
 Debian package, copyright, sources, packaging and relinking evidence.
-Review TinyCC, libtcc1, included headers, generated code, musl, guest
+Review TinyCC, the local puts declaration, generated code, musl, guest
 state, notices, privacy, isolation and retention before distribution.
 The original libtcc1 file exception cannot be applied to the entire
 toolchain. No new distribution approval is implied.

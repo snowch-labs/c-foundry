@@ -1,24 +1,17 @@
-// Only the private harness can supply the pinned, separately obtained Debian toolchain.
+// Ship no TinyCC startup objects or bundled headers in the private guest.
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 function tiny(root) {
-  const dir = 'lib/x86_64-linux-gnu/tcc/';
-  const names = [
-    'bin/tcc',
-    ...['float', 'stdalign', 'stdarg', 'stdbool', 'stddef', 'stdnoreturn', 'tcclib', 'varargs'].map(
-      (n) => dir + 'include/' + n + '.h',
-    ),
-    dir + 'libtcc1.a',
+  const data = fs.readFileSync(path.join(root, 'tcc'));
+  assert.equal(
+    createHash('sha256').update(data).digest('hex'),
+    '6df1f92c4c2dfd930b8ab79b2d0096629c4fbdd8f894fe77a1d08b48a96232e0',
+  );
+  return [
+    ['tcc', data.toString('base64')],
+    ['stdio.h', Buffer.from('extern int puts(const char *);\n').toString('base64')],
   ];
-  const hash = createHash('sha256');
-  const input = names.map((n) => {
-    const data = fs.readFileSync(path.join(root, 'usr', n));
-    hash.update(createHash('sha256').update(data).digest('hex') + '  ' + n + '\n');
-    return [path.basename(n), data.toString('base64')];
-  });
-  assert.equal(hash.digest('hex'), 'e9910a323f19b69e88d2fb9b2d0112515bac3cb9a297452445c24c49f9687341');
-  return input;
 }
 module.exports = { tiny };

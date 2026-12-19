@@ -3,19 +3,20 @@
 set -euo pipefail
 umask 077
 : "${SHARED:?absolute path to the shared RC.6 checkout}"
-: "${MUSL:?absolute path to the pinned static musl installation}"
-: "${TCC_DEB:?absolute path to the pinned Debian compiler package}"
+: "${REVIEW_INPUTS:?absolute directory containing the pinned sources}"
 export CHROMIUM="${CHROMIUM:-/usr/bin/chromium}"
 export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 python3 -B build.py verify >&2
 sha256sum --check pages.sha256 >&2
 work=$(mktemp -d "$PWD/.work/rc6.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-export HELPER="$work/session" TCC="$work/compiler"
-"$MUSL/bin/musl-gcc" -static -Wall -Wextra -Werror -Os -s -Wl,--build-id=none \
-  "$SHARED/platform/experiments/rc5-profile/session.c" -o "$HELPER"
-echo "86f491f0deafd195ca7bd822aceb184cf8e44b86f79ea81b7a1874bc4e95867a  $TCC_DEB" | sha256sum -c - >&2
-dpkg-deb -x "$TCC_DEB" "$TCC"
+export HELPER="$work/tools/session" TCC="$work/tools/src"
+if ! bash experiments/rc6/static/rebuild.sh "$REVIEW_INPUTS" "$work/tools" \
+    "$SHARED/platform/experiments/rc5-profile/session.c" >"$work/build.log" 2>&1; then
+  tail -40 "$work/build.log" >&2
+  exit 1
+fi
+tail -2 "$work/build.log" >&2
 if (( $# )); then
   node experiments/rc6/bench.cjs "$@"
 else

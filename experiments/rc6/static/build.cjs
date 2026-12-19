@@ -16,10 +16,19 @@ function assemble({ files: base, prefix, lesson, html, image }) {
       'export const spec=' + JSON.stringify(descriptor) + ',options={tiny:true,stdin:true};\n',
     ),
   );
+  const archive = require('node:child_process').execFileSync(
+    'python3',
+    ['-B', path.join(__dirname, 'source.py')],
+    { maxBuffer: 8 * 1024 ** 2 },
+  );
+  files.set('/c-foundry/review/rc6-source.tar', archive);
   const original = files.get(lesson).toString();
   const code =
     original.slice(original.indexOf('const el ='), original.indexOf('async function start(owner)')) +
-    fs.readFileSync(path.join(__dirname, 'entry.mjs'), 'utf8') +
+    fs
+      .readFileSync(path.join(__dirname, 'entry.mjs'), 'utf8')
+      .replace('SOURCE_BYTES', String(archive.length))
+      .replace('SOURCE_SHA256', sha(archive)) +
     '\n' +
     original.slice(original.indexOf('// Keep source'));
   files.set(
@@ -56,28 +65,15 @@ function assemble({ files: base, prefix, lesson, html, image }) {
   assert.ok(home.includes('id="prepared"') && files.get(lesson).includes("el('prepared').disabled"));
   files.set('/c-foundry/index.html', Buffer.from(home));
   const review = '/c-foundry/review/';
-  const inputs = {
-    'musl.tar.gz': '7d5b0b6062521e4627e099e4c9dc8248d32a30285e959b7eecaa780cf8cfd4a4',
-    'musl-1.2.3/COPYRIGHT': 'f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af',
-    'tcc-signed.dsc': '4a1ec4ede08df2d25f1d057866343a4baf12925bd52db9aea8379d9a9d7a91ea',
-    'tcc_0.9.27+git20200814.62c30a4a.orig.tar.bz2':
-      'd63c113bcdd657f51c8ee197a0b0a24203603313e19a52b5f678d40ab7f5df35',
-    'tcc_0.9.27+git20200814.62c30a4a-1.debian.tar.xz':
-      '27036dd5f67b6ce3b8212080d1d6e55b1f7b2e54a23d0f2a4af38090a8d75716',
-  };
-  for (const [name, digest] of Object.entries(inputs)) {
-    const data = fs.readFileSync(path.join(process.env.REVIEW_INPUTS, name));
-    assert.equal(sha(data), digest);
-    files.set(review + path.basename(name), data);
+  for (const name of ['GPL-2', 'LGPL-2', 'LGPL-2.1']) {
+    files.set(review + name + '.txt', fs.readFileSync('/usr/share/common-licenses/' + name));
   }
-  const copyright = fs.readFileSync(path.join(process.env.TCC, 'usr/share/doc/tcc/copyright'));
-  assert.equal(sha(copyright), 'cbc67ed9530ac30b60e382b02968efc5a7de2895f50cd7c51e6c70811a8df115');
-  files.set(review + 'tinycc.txt', copyright);
+  files.set(review + 'tinycc.txt', fs.readFileSync(path.join(process.env.TCC, 'debian/copyright')));
   files.set(
-    review + 'session.c',
-    fs.readFileSync(path.join(process.env.SHARED, 'platform/experiments/rc5-profile/session.c')),
+    review + 'musl.txt',
+    fs.readFileSync(path.join(process.env.TCC, '../musl-1.2.3/COPYRIGHT')),
   );
-  files.set(review + 'build.sh', fs.readFileSync(path.join(__dirname, '../run.sh')));
+  files.set(review + 'rebuild.txt', fs.readFileSync(path.join(__dirname, 'README.md')));
   const links = [...files.keys()]
     .filter((k) => k.startsWith(review))
     .sort()
@@ -87,8 +83,8 @@ function assemble({ files: base, prefix, lesson, html, image }) {
     review + 'index.html',
     Buffer.from(
       '<!doctype html><meta charset="utf-8"><title>Private RC.6 inputs</title>' +
-        '<h1>Private review only</h1><p>The guest adds Debian TinyCC, headers, libtcc1 and a static musl session helper. ' +
-        'These inputs support review. Source completeness, relinking, isolation and distribution rights remain open.</p><ul>' +
+        '<h1>Private review only</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
+        'Use the RC.4 base sources together with the RC.6 supplement below. Distribution remains on hold.</p><ul>' +
         links +
         '</ul>',
     ),
@@ -111,7 +107,11 @@ module.exports = function build(input) {
           assert.ok(key.startsWith('/') && path.posix.normalize(key) === key);
           const dest = path.join(root, key);
           fs.mkdirSync(path.dirname(dest), { recursive: true });
-          if (key === input.head) fs.copyFileSync('.work/web' + key, dest, fs.constants.COPYFILE_EXCL);
+          if (key === input.head) {
+            // The unchanged sibling mirror is one input shared by both course assemblies.
+            if (name === 'web') fs.copyFileSync('.work/web' + key, dest, fs.constants.COPYFILE_EXCL);
+            else fs.linkSync(path.join(dir,'web',key), dest);
+          }
           else {
             fs.writeFileSync(dest, files.get(key), { flag: 'wx' });
             bytes += files.get(key).length;

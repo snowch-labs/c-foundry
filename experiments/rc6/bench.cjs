@@ -94,13 +94,25 @@ async function prepare(mode) {
           async (vm, guest) => {
             if (tool) {
               const { install } = await import('./c-foundry/linux/site/install.mjs');
+              const { tinyCommand, tinyLibraries } = await import(
+                './c-foundry/linux/site/eligibility.mjs'
+              );
               await install(vm, tool);
               if (kind === 'tiny') return;
               const r = await guest.run(
-                '/tmp/tiny/tcc -B/tmp/tiny -o /tmp/check - && rm /tmp/check',
+                tinyCommand + ' -vv -o /tmp/check -' + tinyLibraries + ' && rm /tmp/check',
                 '#include <stdio.h>\nint main(void){puts("preparation");return 0;}\n',
               );
-              if (r.status) throw Error(JSON.stringify(r));
+              const trace = r.out + r.err;
+              if (
+                r.status ||
+                r.expired ||
+                /libtcc1/.test(trace) ||
+                !trace.includes('libc.so.6') ||
+                !trace.includes('/tmp/tiny/include/stdio.h') ||
+                !trace.includes('crtn.o')
+              )
+                throw Error(JSON.stringify(r));
             }
             if (kind === 'warm') {
               await vm.prepareCompiler();
@@ -369,8 +381,15 @@ async function main() {
       }
       if (arg === 'static') {
         assert.deepEqual(process.argv.slice(2), ['+staged', 'static']);
-        await new Promise(resolve => server.close(resolve));
-        require('./static/build.cjs')({files, prefix, lesson, head, html, image:state.get('staged')});
+        await new Promise((resolve) => server.close(resolve));
+        require('./static/build.cjs')({
+          files,
+          prefix,
+          lesson,
+          head,
+          html,
+          image: state.get('staged'),
+        });
         return;
       }
       if (arg.startsWith('+')) await prepare(arg.slice(1));
