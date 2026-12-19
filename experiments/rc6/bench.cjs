@@ -5,7 +5,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 const { performance } = require('node:perf_hooks');
-const { fixture, complete } = require(
+const { fixture, complete, auditDisks } = require(
   path.resolve(process.env.SHARED, 'platform/experiments/rc6/fixture.cjs'),
 );
 const web = '.work/web/';
@@ -23,6 +23,7 @@ const { modules, seal } = fixture(
   fs.readFileSync(process.env.HELPER),
 );
 modules.set('start.mjs', fs.readFileSync(path.join(__dirname, 'start.mjs')));
+modules.set('eligibility.mjs', fs.readFileSync(path.join(__dirname, 'eligibility.mjs')));
 modules.set('install.mjs', fs.readFileSync(path.join(__dirname, 'install.mjs')));
 const files = new Map();
 const html = fs.readFileSync(web + 'c-foundry/index.html', 'utf8');
@@ -48,7 +49,10 @@ for (const row of fs.readFileSync('.work/SHA256SUMS', 'utf8').trimEnd().split('\
   assert.equal(sha(data), pin);
   files.set(file, data);
 }
+const published = new Set(files.keys());
 complete(files, prefix);
+const disks = auditDisks(files, prefix, JSON.parse(files.get(prefix + 'c-dev.json')));
+const missing = new Set([...files.keys()].filter((name) => !published.has(name)));
 const head = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
 const state = new Map();
 const adapter =
@@ -58,7 +62,7 @@ const adapter =
 // Keep the lesson's source gate. Request the known module graph together after it passes.
 const batch = adapter.replace(
   "await import('../../linux/site/start.mjs')",
-  "await Promise.all(['start','runtime','trial','loader','profile-data','ping','session','profiles']" +
+  "await Promise.all(['start','eligibility','runtime','trial','loader','profile-data','ping','session','profiles']" +
     ".map(name => import('../../linux/site/'+name+'.mjs'))).then(([start]) => start)",
 );
 assert.notEqual(batch, adapter);
@@ -279,6 +283,42 @@ async function trial(mode) {
       await click();
       assert.match(await page.textContent('#status'), /status 7/);
       assert.ok(await page.evaluate(() => performance.getEntriesByName('gcc-fallback').length > 0));
+    }
+    if (process.env.COMPAT === '1') {
+      assert.ok(['rc4', 'batch'].includes(mode));
+      const reads = await page.evaluate(() =>
+        performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname),
+      );
+      const required = [...new Set(reads.filter((name) => missing.has(name)))].sort();
+      stats.delivery = {
+        disks,
+        omitted: missing.size,
+        omittedBytes: [...missing].reduce((sum, name) => sum + files.get(name).length, 0),
+        required: required.map((name) => name.slice(prefix.length)),
+      };
+      const starter = await page.inputValue('#code');
+      const edit = async (source) => {
+        await page.fill('#code', source);
+        const [elapsed, output] = await click();
+        return { elapsed, output };
+      };
+      const west = await edit(starter.replace('South', 'West'));
+      assert.equal(await page.evaluate(() => performance.getEntriesByName('gcc-fallback').length), 0);
+      assert.equal(west.output, 'West');
+      const file = await edit(starter.replace('"South"', '__FILE__'));
+      assert.equal(file.output, 'main.c');
+      const fallback = await page.evaluate(() => performance.getEntriesByName('gcc-fallback').length);
+      assert.equal(fallback, mode === 'batch' ? 1 : 0);
+      const warning = await edit(starter.replace('puts(', 'int unused; puts('));
+      assert.match(warning.output, /warning:.*unused/);
+      assert.ok(warning.output.endsWith('South'));
+      const invalid = await edit(starter.replace('return 0;', 'return ( ;'));
+      assert.match(invalid.output, /error:/);
+      await page.click('#run');
+      await page.waitForFunction(() => document.querySelector('#output').textContent === 'South');
+      const fixed = await edit(starter.replace('South', 'East'));
+      assert.equal(fixed.output, 'East');
+      stats.compat = { west: west.elapsed, file: file.elapsed, fallback, fixed: fixed.elapsed };
     }
     record({ mode, first, repeat, ...stats });
   });

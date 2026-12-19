@@ -36,11 +36,21 @@ def verify(name, blocks, modes, captures, checks):
             kind = r['mode']
             require(0 < r['first'] <= r['nav'] and r['repeat'] > 0 and r['bytes'] > 0, where)
             marks = r['marks']
-            if name == 'limited-gzip' and kind == 'rc4':
+            if name == 'limited-compat':
+                delivery = r['delivery']
+                require(delivery['disks'] == {
+                    'count': 934,
+                    'sha256': '20ba61bb7bff916f61583bb45565711d731f3f44cb5596bfb36b2d2ddda580b6',
+                }, where + ' disk inventory')
+                require(delivery['omitted'] == 140 and delivery['omittedBytes'] == 36487168, where)
+                require(bool(delivery['required']) == (kind == 'batch'), where + ' fixture reads')
+                require(r['compat']['fallback'] == int(kind == 'batch'), where + ' GCC handoff')
+                require(all(r['compat'][k] > 0 for k in ('west', 'file', 'fixed')), where)
+            if name in ('limited-gzip', 'limited-compat') and kind == 'rc4':
                 files = {file: size for file, _, _, size in r['transfer']}
                 require(set(files) == {'libv86.mjs', 'v86.wasm'}, where + ' RC.4 files')
                 require(all(0 < size < 1000000 for size in files.values()), where + ' RC.4 gzip')
-            if name in ('limited-transfer', 'limited-probe', 'limited-gzip') and kind not in (
+            if name in ('limited-transfer', 'limited-probe', 'limited-gzip', 'limited-compat') and kind not in (
                     'rc4', 'stdin', 'corrupt'):
                 files = {file: (start, end, size) for file, start, end, size in r['transfer']}
                 start, end, _ = files['prepared.gz']
@@ -70,3 +80,4 @@ if __name__ == '__main__':
     verify('limited-transfer', 3, 'rc4 stdin parallel compact combined', 'staged', 'corrupt')
     verify('limited-probe', 3, 'rc4 combined ping batch', 'staged', 'batchcheck')
     verify('limited-gzip', 3, 'rc4 compact combined batch', 'staged', '')
+    verify('limited-compat', 2, 'rc4 batch', 'staged', '')

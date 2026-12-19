@@ -63,11 +63,11 @@ the program. Compile error recovery and GCC fallback use the check case.
 Broken state and wrong machine identity use broken and badkey. All three
 need +staged first. Those controls are separate from the speed cohorts.
 
-TinyCC is a test choice for this small exercise. Other prefixes and
-compiler failures use GCC, and further compiles stay on GCC in that VM.
-The simple prefix check is not a compatibility guarantee. The actual
-course promises GCC. An alternative requires differential tests for
-diagnostics, headers, flags and generated code and clear learner wording.
+The experimental TinyCC path accepts the starter and plain ASCII
+message edits only. All other changes and ordinary TinyCC compilation
+errors select GCC for the rest of the session. The published lesson
+continues to use GCC. See [release preparation](READINESS.md) for
+compatibility tests, delivery gaps and the remaining reviews.
 
 ## Keep it private
 

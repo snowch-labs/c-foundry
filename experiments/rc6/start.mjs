@@ -1,4 +1,5 @@
 // Private test adapter. The normal lesson retains its pre-boot source check.
+import {messageOnly} from './eligibility.mjs';
 import {restore} from './runtime.mjs';
 import {connect} from '../guest.mjs';
 import {bootProfile} from './profiles.mjs';
@@ -10,7 +11,7 @@ function quickCompiler(guest,vm) {
   let prepared=false;
   return {...guest, async run(script,input){
     if(!script.includes(gcc))return guest.run(script,input);
-    if(!prepared && input.startsWith('#include <stdio.h>\n')){
+    if(!prepared && messageOnly(input)){
       let command=script.replace(gcc,tcc);
       if(options.stdin) {
         // Preserve the last good executable. Only the compiler reads learner input.
