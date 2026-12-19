@@ -27,6 +27,9 @@ RC4 = {
 }
 RC4_INVENTORY = 'f69cebd5b8f8ce9103982805a45c9c4a06735aafbf8435be91871d31c3d66f44'
 PREFIX = 'web/c-foundry/'
+LIVE = 'https://snowch-labs.github.io/c-foundry/'
+# Only the release builder writes this file. The plain site and both legacy sites lack it.
+RELEASE_MODULE = 'linux/release.mjs'
 EXTRA = 'c-foundry/review/rc6-source.tar'
 
 
@@ -87,15 +90,28 @@ def unpack(directory, target):
 
 def home():
     page = subprocess.check_output(['curl', '-qfsS', '--max-time', '60', '--max-filesize',
-                                    '100000', 'https://snowch-labs.github.io/c-foundry/'])
+                                    '100000', LIVE])
     return sha256(page).hexdigest()
 
 
+def status(name):
+    """The HTTP status Pages gives for a live file. A network failure raises."""
+    return subprocess.run(['curl', '-qsS', '--max-time', '60', '-o', '/dev/null', '-w', '%{http_code}',
+                           LIVE+name], check=True, capture_output=True, text=True).stdout
+
+
 def current():
-    """rc6, or rc4 for the original RC.4 site or this revision's own GCC-only build."""
+    """rc6, or rc4 for the original RC.4 site or this revision's own GCC-only build.
+
+    A pipeline release has the same home page as this revision's plain build,
+    so tell them apart by the file only the release builder writes.
+    """
     page = home()
     if page == HOME:
         return 'rc6'
+    found = status(RELEASE_MODULE)
+    build.require(found != '200', 'A pipeline release is live. release.yml checks it, not this legacy check')
+    build.require(found == '404', f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}')
     build.require(page in (RC4['index.html'], build.pins(Path('course.sha256'))['index.html']),
                   'Unrecognised live lesson')
     return 'rc4'
