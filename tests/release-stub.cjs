@@ -146,13 +146,19 @@ async function main() {
     for (const href of ['review/source-supplement.tar', 'review/index.html'])
       assert.ok(await page.locator(`a[href="${href}"]`).isVisible(), href);
     assert.equal(await page.locator('[data-plain]').first().isVisible(), false);
+    assert.equal(await footer(page),
+      'The RC.7 guest adds a session helper and TinyCC to Browser Linux v0.1.0-rc.4');
   }
   async function notices(page) {
     assert.ok(await page.getByText(warning).isVisible());
     assert.ok(await page.locator('.controls a[href="linux/site/index.html"]').isVisible());
     assert.equal(await page.innerText('#source'), 'RC.4 base source (gzip, 790 MB)');
     assert.ok(await page.locator('#runtime a[href="linux/site/index.html"]').isVisible());
+    // The footer points to the notices for the exact runtime, and names 216e43d5 as the RC.4 base.
+    assert.ok(await page.locator('footer a[href="linux/site/index.html"]').isVisible());
+    assert.ok(await page.getByText('RC.4 base build and interface source').isVisible());
   }
+  const footer = async (page) => (await page.innerText('footer p')).split(' (shared v64 c-dev).')[0];
 
   try {
     // Without scripts the page is the same in both modes: the warning and every notice link show.
@@ -161,6 +167,8 @@ async function main() {
       const { context, page } = await open({ javaScriptEnabled: false });
       await notices(page);
       assert.equal(await page.isVisible('#prepared'), false);
+      // True on the plain site and on a release, whose guest is built on RC.4.
+      assert.equal(await footer(page), 'Code runs in a guest based on Browser Linux v0.1.0-rc.4');
       await context.close();
     }
     passed.push('scripts off');
