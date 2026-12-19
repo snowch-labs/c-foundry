@@ -2,10 +2,39 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
-const { stage } = require(path.resolve(process.env.SHARED, 'platform/experiments/rc6/static.cjs'));
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const course = '/c-foundry/';
+const releases = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
 
-function assemble({ files: base, prefix, lesson, html, image }) {
+// The shared manifest at the runtime revision names the release being built.
+function release(text) {
+  const manifest = JSON.parse(text);
+  assert.equal(manifest?.course?.repository, 'snowch-labs/c-foundry', 'Not a C Foundry release');
+  const number = /^v\d+\.\d+\.\d+-rc\.(\d+)$/.exec(manifest.tag);
+  assert.ok(number, 'Unexpected release tag');
+  assert.match(String(manifest.assets?.source), /^[a-z0-9][a-z0-9.-]*\.tar$/);
+  return { tag: manifest.tag, label: 'RC.' + number[1], source: manifest.assets.source };
+}
+
+function pins(text) {
+  return new Map(text.trimEnd().split('\n').map((row) => row.split('  ').reverse()));
+}
+
+// Every reviewed lesson file ships unchanged. Anything else is runtime or review.
+function checkCourse(files, reviewed) {
+  for (const [name, pin] of reviewed) {
+    assert.ok(files.has(course + name), 'Missing lesson file ' + name);
+    assert.equal(sha(files.get(course + name)), pin, 'Changed lesson file ' + name);
+  }
+  for (const key of files.keys()) {
+    assert.ok(key.startsWith(course), 'Outside the course ' + key);
+    const name = key.slice(course.length);
+    assert.ok(reviewed.has(name) || /^(linux|review)\//.test(name), 'Unreviewed course file ' + name);
+  }
+}
+
+function assemble({ files: base, prefix, lesson, html, image }, info, reviewed) {
+  const { stage } = require(path.resolve(process.env.SHARED, 'platform/experiments/rc6/static.cjs'));
   const files = new Map(base);
   files.delete('/blank');
   files.delete(prefix + 'install.mjs');
@@ -24,59 +53,28 @@ function assemble({ files: base, prefix, lesson, html, image }) {
     { maxBuffer: 8 * 1024 ** 2 },
   );
   files.set('/c-foundry/review/rc6-source.tar', archive);
-  const original = files.get(lesson).toString();
-  const code =
-    original.slice(original.indexOf('const el ='), original.indexOf('async function start(owner)')) +
-    fs
-      .readFileSync(path.join(__dirname, 'entry.mjs'), 'utf8')
-      .replace('SOURCE_BYTES', String(archive.length))
-      .replace('SOURCE_SHA256', sha(archive)) +
-    '\n' +
-    original.slice(original.indexOf('// Keep source'));
+  // The reviewed lesson shows its release controls and notices once this loads.
+  const supplement = { bytes: archive.length, sha256: sha(archive) };
   files.set(
-    lesson,
+    '/c-foundry/linux/release.mjs',
     Buffer.from(
-      code
-        .replace(
-          'code.readOnly = busy;',
-          "code.readOnly = busy;\n  el('prepared').disabled = Boolean(session);",
-        )
-        .replace(
-          'session = undefined;',
-          "session = undefined;\n  el('compiler').textContent = 'Stopped';",
-        ),
+      'export const tag=' + JSON.stringify(info.tag) + ',label=' + JSON.stringify(info.label) +
+        ',source=' + JSON.stringify(info.source) + ',supplement=' + JSON.stringify(supplement) + ';\n',
     ),
   );
-  const releases = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
-  const downloads = '<a href="' + releases + 'download/v0.1.0-rc.6/c-foundry-source.tar">Complete RC.6 course source (tar)</a> · ' +
-    '<a href="' + releases + 'tag/v0.1.0-rc.6">RC.6 release and offline bundle</a>';
-  const home = html
-    .replace('GCC compiles', 'The selected compiler builds')
-    .replace(
-      '<div class="controls">',
-      `<p><strong>RC.6</strong> · Use trusted code only. Keep secrets out of the guest.</p>
-      <label><input type="checkbox" id="prepared"> Restore a clean snapshot and use TinyCC for simple message edits</label>
-      <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
-      <p>Compiler <output id="compiler" aria-live="polite">Stopped</output></p>
-      <div class="controls">`,
-    )
-    .replace('Complete source (gzip', 'RC.4 base source (gzip')
-    .replace('GCC runs in', 'The RC.6 guest adds a session helper and TinyCC to')
-    .replace(
-      '<nav id="runtime"',
-      `<p>${downloads}</p>
-      <p>For same-site source, download both the RC.4 base and the
-      <a href="review/rc6-source.tar" download>RC.6 source supplement (tar)</a>.
-      <a href="review/index.html">Added licences and rebuild instructions</a></p>
-      <nav id="runtime"`,
-    );
-  assert.ok(home.includes('id="prepared"') && files.get(lesson).includes("el('prepared').disabled"));
-  files.set('/c-foundry/index.html', Buffer.from(home));
+  for (const hook of ['id="prepared"', 'id="compiler"', 'id="release-source"', 'id="release-page"',
+    'href="review/rc6-source.tar" download', 'href="review/index.html"', 'class="release-label"'])
+    assert.ok(html.includes(hook), 'Lesson page lacks ' + hook);
+  assert.ok(files.get(lesson).includes("import('../../linux/release.mjs')"));
+  const downloads = '<a href="' + releases + 'download/' + info.tag + '/' + info.source + '">Complete ' +
+    info.label + ' course source (tar)</a> · ' +
+    '<a href="' + releases + 'tag/' + info.tag + '">' + info.label + ' release and offline bundle</a>';
   const index = prefix + 'index.html';
   const originalIndex = files.get(index);
   const updated = originalIndex.toString().replace('</h1>',
-    '</h1><p>This RC.4 base is part of the modified RC.6 course guest. ' +
-    'For the session helper and TinyCC, also get the <a href="../../review/rc6-source.tar">RC.6 supplement</a> ' +
+    '</h1><p>This RC.4 base is part of the modified ' + info.label + ' course guest. ' +
+    'For the session helper and TinyCC, also get the <a href="../../review/rc6-source.tar">' +
+    info.label + ' supplement</a> ' +
     'and <a href="../../review/index.html">added notices</a>.</p><p>' + downloads + '</p>');
   assert.ok(updated.includes(downloads));
   const sums = prefix + 'SHA256SUMS';
@@ -103,23 +101,28 @@ function assemble({ files: base, prefix, lesson, html, image }) {
   files.set(
     review + 'index.html',
     Buffer.from(
-      '<!doctype html><meta charset="utf-8"><title>RC.6 source and licences</title>' +
-        '<h1>RC.6 changes and source</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
-        'Use the RC.4 base sources together with the RC.6 supplement below. See BUILD-LICENSE.txt for the MIT build scripts. Lesson rights are unchanged.</p><ul>' +
+      '<!doctype html><meta charset="utf-8"><title>' + info.label + ' source and licences</title>' +
+        '<h1>' + info.label + ' changes and source</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
+        'Use the RC.4 base sources together with the ' + info.label + ' supplement below. See BUILD-LICENSE.txt for the MIT build scripts. Lesson rights are unchanged.</p><ul>' +
         links +
         '</ul>',
     ),
   );
+  checkCourse(files, reviewed);
   return { files, disks, descriptor };
 }
 
-module.exports = function build(input) {
+function build(input) {
   process.umask(0o077);
+  const named = release(
+    fs.readFileSync(path.join(process.env.SHARED, 'platform/release/manifest.json'), 'utf8'),
+  );
+  const reviewed = pins(fs.readFileSync('course.sha256', 'utf8'));
   assert.equal(fs.statfsSync('/dev/shm').type, 0x01021994);
   const dir = fs.mkdtempSync('/dev/shm/rc6-private-');
   try {
     function write(name) {
-      const { files, disks, descriptor } = assemble(input);
+      const { files, disks, descriptor } = assemble(input, named, reviewed);
       const root = path.join(dir, name);
       let bytes = 0;
       const inventory = [...files.keys(), input.head]
@@ -159,4 +162,8 @@ module.exports = function build(input) {
     fs.rmSync(dir, { recursive: true, force: true });
     throw error;
   }
-};
+}
+module.exports = build;
+module.exports.release = release;
+module.exports.checkCourse = checkCourse;
+module.exports.assemble = assemble;

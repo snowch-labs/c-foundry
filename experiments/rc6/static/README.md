@@ -14,9 +14,11 @@ to their respective files. Keep all notices with the paired source.
 Follow the course README to prepare the original RC.4 fixture, locked
 Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
 make, patch, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
-Use an executable build volume. Set SHARED to the absolute path of shared
-revision 2b0e963a4a5855625b8468814e789ac8e39949cc. The RC.4 fixture
-continues to use its original separate pin.
+Use an executable build volume. Set SHARED to the absolute path of a
+shared checkout at the release tag. Its platform/release/manifest.json
+names the release and its source file. RC.6 itself was built from course
+revision 886723c with shared revision 2b0e963. The RC.4 fixture continues
+to use its original separate pin.
 
 Set REVIEW_INPUTS to an absolute directory with musl 1.2.3 from
 musl.libc.org named musl.tar.gz and Debian's tcc source package
@@ -49,9 +51,12 @@ can discard it.
 
 The capture uses a fresh blank browser, the fixed toolchain and a
 disposable compile. The builder prepares all files twice from that
-one capture and compares every digest. It composes the private entry
-point with the pinned lesson at build time. No lesson rewriting or
-pack expansion happens in the test server. Every disk block is a file.
+one capture and compares every digest. Lesson files ship exactly as
+pinned in course.sha256. The build adds linux/release.mjs, which names
+the release and pins the source supplement. The lesson shows the restore
+option and the added source links only once that module loads. Without
+it the page is the GCC-only RC.4 lesson. No pack expansion happens in
+the test server. Every disk block is a file.
 The checker fetches and hashes every file before and after testing.
 
 GCC is the default. The optional restore only uses TinyCC for the

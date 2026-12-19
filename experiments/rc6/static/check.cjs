@@ -19,6 +19,8 @@ const entries = new Map(
     .map((line) => [line.slice(66), line.slice(0, 64)]),
 );
 const supplement = 'c-foundry/review/rc6-source.tar';
+const marker = 'c-foundry/linux/release.mjs';
+let release;
 const state = 'c-foundry/linux/site/prepared.gz';
 const source = 'course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
 const mime = {
@@ -94,6 +96,8 @@ async function lesson(origin, mode) {
     assert.equal(await added.evaluate(a => a.href), origin + '/' + supplement);
     assert.equal(await page.locator('#source').evaluate(a => a.href), origin + '/' + source);
     assert.ok(!requests.some(x => x.includes('/linux/site/')));
+    assert.equal(await page.textContent('#release-source'), 'Complete ' + release.label + ' course source (tar)');
+    assert.equal(await page.locator('#source').innerText(), 'RC.4 base source (gzip, 790 MB)');
     const opt = page.locator('#prepared');
     assert.equal(await opt.isChecked(), false);
     if (mode !== 'gcc') await opt.check();
@@ -173,7 +177,7 @@ async function hostedTrial() {
         return route.fulfill({headers, ...(req.method() === 'HEAD' ? {body:''} : {path:file})});
       });
       await page.goto(origin + '/c-foundry/');
-      assert.equal(await page.locator('a[href$="/v0.1.0-rc.6/c-foundry-source.tar"]').count(), 1);
+      assert.equal(await page.locator(`a[href$="/${release.tag}/${release.source}"]`).count(), 1);
       if (mode === 'changed-pin') {
         await page.evaluate(async () => {
           const {spec} = await import('./linux/site/trial.mjs');
@@ -201,8 +205,35 @@ async function hostedTrial() {
   }
 }
 
+// Without the release module the page is the plain GCC lesson and loads no RC.6 files.
+async function plain(origin) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+  try {
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    page.setDefaultTimeout(90000);
+    const requests = [];
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => requests.push(new URL(r.url()).pathname.slice(1)));
+    await page.goto(origin + '/c-foundry/');
+    await page.waitForSelector('#build:enabled');
+    await page.click('#build');
+    await page.waitForFunction(() => /Built and ran|Linux stopped/.test(document.querySelector('#status').textContent));
+    assert.equal(await page.textContent('#output'), 'North');
+    assert.ok(requests.includes(marker));
+    for (const id of ['prepared', 'release-source']) assert.equal(await page.locator('#' + id).isVisible(), false);
+    assert.equal(await page.locator('#source').innerText(), 'Complete source (gzip, 790 MB)');
+    assert.ok(!requests.some((x) => x === state || x.endsWith('/trial.mjs') || x.startsWith('c-foundry/review/')));
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ mode: 'no-release', passed: true, requests: requests.length }));
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   verifyTree();
+  release = await import(require('node:url').pathToFileURL(path.join(root, marker)));
   await serve(root, async (origin) => {
     await readback(origin);
     await lesson(origin, 'restore');
@@ -233,6 +264,9 @@ async function main() {
     fs.writeFileSync(file, body);
     await serve(tmp, async (origin) => {
       await lesson(origin, 'corrupt');
+      fs.renameSync(path.join(tmp, marker), path.join(tmp, marker + '.off'));
+      await plain(origin);
+      fs.renameSync(path.join(tmp, marker + '.off'), path.join(tmp, marker));
       const extra = path.join(tmp, supplement);
       const data = fs.readFileSync(extra);
       data[0] ^= 1;

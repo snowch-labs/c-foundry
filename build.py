@@ -60,6 +60,11 @@ def files(root):
 def preflight():
     rev = subprocess.check_output(['git', '-C', SHARED, 'rev-parse', 'HEAD'], text=True).strip()
     require(rev == REV, 'Unexpected shared revision')
+    check_inputs()
+
+
+def check_inputs():
+    """The reviewed pins. Unlike preflight this needs no git."""
     for path, sha in pins(Path('shared.sha256')).items():
         actual = SHARED / path
         require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
@@ -110,6 +115,10 @@ def adapt_index(runtime):
 
 def verify():
     preflight()
+    return inventory()
+
+
+def inventory():
     expected = pins(Path('course.sha256'))
     for target, source in ADAPTER.items():
         expected[target] = digest(SHARED/source)
@@ -126,6 +135,12 @@ def verify():
     manifest = ''.join(sha+'  '+name+'\n' for name,sha in actual.items())
     print(len(actual), 'files,', total, 'bytes. SHA-256', hashlib.sha256(manifest.encode()).hexdigest())
     return manifest
+
+
+def sealed(manifest=Path('.work/SHA256SUMS')):
+    """Check the sealed site against the pins inside the guest build, which has no git."""
+    check_inputs()
+    require(inventory() == manifest.read_text(), 'Build changed after sealing')
 
 
 def assemble(live):
@@ -169,9 +184,11 @@ if __name__ == '__main__':
         require(verify() == Path('.work/SHA256SUMS').read_text(), 'Build changed after sealing')
     elif sys.argv[1:] == ['preflight']:
         preflight()
+    elif sys.argv[1:] == ['sealed']:
+        sealed()
     elif sys.argv[1:] == ['live']:
         build(live=True)
     elif len(sys.argv) == 1:
         build()
     else:
-        raise SystemExit('Use build.py [preflight|live|verify]')
+        raise SystemExit('Use build.py [preflight|live|verify|sealed]')
