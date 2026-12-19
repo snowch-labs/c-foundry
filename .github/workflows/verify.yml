@@ -152,6 +152,12 @@ jobs:
           set -eu
           revision=$(python3 -B rc6_release.py current)
           if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then test "$revision" = "$EXPECTED"; fi
+          if [[ "$revision" == release ]]; then
+            message="A pipeline release is live. release.yml checks it, with tests/release-browser.cjs from the release revision. This legacy check skipped it."
+            echo "::notice::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"

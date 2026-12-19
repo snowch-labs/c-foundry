@@ -101,16 +101,18 @@ def status(name):
 
 
 def current():
-    """rc6, or rc4 for the original RC.4 site or this revision's own GCC-only build.
+    """rc6, release for a pipeline release, or rc4 for the original RC.4 site or this revision's own GCC-only build.
 
-    A pipeline release has the same home page as this revision's plain build,
-    so tell them apart by the file only the release builder writes.
+    A pipeline release can have the same home page as this revision's plain
+    build, so tell them apart by the file only the release builder writes.
+    release.yml checks a pipeline release. The legacy checks do not.
     """
     page = home()
     if page == HOME:
         return 'rc6'
     found = status(RELEASE_MODULE)
-    build.require(found != '200', 'A pipeline release is live. release.yml checks it, not this legacy check')
+    if found == '200':
+        return 'release'
     build.require(found == '404', f'Cannot tell which site is live: {RELEASE_MODULE} answered {found}')
     build.require(page in (RC4['index.html'], build.pins(Path('course.sha256'))['index.html']),
                   'Unrecognised live lesson')

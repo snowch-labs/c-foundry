@@ -30,14 +30,31 @@ class Release(unittest.TestCase):
 
     def test_a_pipeline_release_is_not_the_plain_site(self):
         # Same home page as this revision's plain build, plus the release module.
+        for page in (Path('site/index.html').read_bytes(), b'a later reviewed home page'):
+            with patch('subprocess.check_output', return_value=page):
+                self.status.return_value = '200'
+                self.assertEqual(release.current(), 'release')
         with patch('subprocess.check_output', return_value=Path('site/index.html').read_bytes()):
-            self.status.return_value = '200'
-            with self.assertRaisesRegex(ValueError, 'A pipeline release is live'):
-                release.current()
             for answer in ('500', '301', '000'):
                 self.status.return_value = answer
                 with self.assertRaisesRegex(ValueError, 'Cannot tell which site is live.*answered '+answer):
                     release.current()
+
+    def test_weekly_check_leaves_a_pipeline_release_to_release_yml(self):
+        import yaml
+        flow = yaml.safe_load(Path('.github/workflows/verify.yml').read_text())
+        run = flow['jobs']['hosted']['steps'][-1]['run']
+        lines = [line.strip() for line in run.splitlines()]
+        current = lines.index('revision=$(python3 -B rc6_release.py current)')
+        expected = lines.index('if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then test "$revision" = "$EXPECTED"; fi')
+        skip = lines.index('if [[ "$revision" == release ]]; then')
+        # A manual deployment must still find its own site. Only then is a pipeline release skipped.
+        self.assertLess(current, expected)
+        self.assertLess(expected, skip)
+        self.assertEqual(lines[skip+4:skip+6], ['exit 0', 'fi'])
+        self.assertIn('release.yml checks it', lines[skip+1])
+        self.assertLess(skip, lines.index('npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts '
+                                          '--no-audit --no-fund'))
 
     def test_status_asks_pages_for_the_live_file(self):
         with patch('subprocess.run') as run:
