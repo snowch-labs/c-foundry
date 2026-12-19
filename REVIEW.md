@@ -249,3 +249,28 @@ Success criteria to validate before claiming readiness:
 | Lesson 1.6: function contracts and `printf` return value | Manual-reading workflow is omitted; only core explanation and program check are present. | **Pending.** Keep the partial scope or restore a self-contained manual route before calling it complete. | Finding and applying a contract rather than counting source characters. | Technical/learning review and learner prediction with a new function. |
 | Chapter 2 Lessons 1–5: types, assignment, division, casts and wrap | Automated examples pass; independent and learner evidence is missing. | **Pending.** Keep, simplify or reteach after review. | Identifying types at the operation and distinguishing defined wrap from undefined overflow. | Contrasting predictions and independent transfer. |
 | Omitted extensions, references and chapter practices | Not migrated; the pilot must not imply a complete course. | **Pending owner scope decision.** Restore, replace or explicitly defer them. | Independent practice and transfer without worked answers. | Owner scope review and learning assessment. |
+
+## RC.6 candidate scope
+
+The owner selected the RC.4 delivery model and authorised MIT terms for
+the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
+That RC.6 candidate left lesson rights unchanged; the separate pilot licence
+request above is recorded independently. Preserve the shared MIT notice and the
+component notices, replacement rights and source in the
+[rebuild instructions](experiments/rc6/static/README.md).
+
+Keep the course on RC.4 until approved. The proposed shared v0.1.0-rc.6
+release pairs c-foundry-offline.tar with c-foundry-source.tar. The latter
+must match source.tar inside the bundle. The two same-site downloads
+are the existing pinned base mirror and /c-foundry/review/rc6-source.tar.
+Do not replace the RC.4 mirror. The course alone owns message selection
+and compiler policy. Keep the combined course archives out of the shared
+code tree.
+
+Before deployment, verify public release downloads, inventory and
+replacement access. Check both same-site sources at launch, weekly and
+after a move. The owner maintains contact, retention and withdrawal for
+affected versions. Suspend affected binaries if the source fails, preserve
+lawful downloads and restore the verified RC.4 site. The owner will
+check a physical tablet after launch. Keep device support unverified
+until those results are recorded.

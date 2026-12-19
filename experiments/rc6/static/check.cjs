@@ -1,0 +1,255 @@
+// Read only the sealed tree. Fault injection uses a separate disposable copy.
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { chromium } = require('playwright');
+const [dir, pin] = process.argv.slice(2);
+assert.match(dir, /^\/dev\/shm\/rc6-private-[a-zA-Z0-9]+$/);
+assert.equal(fs.realpathSync(dir), dir);
+assert.equal(fs.statSync(dir).mode & 0o077, 0);
+const root = path.join(dir, 'web');
+const inventory = fs.readFileSync(path.join(dir, 'SHA256SUMS'), 'utf8');
+assert.equal(createHash('sha256').update(inventory).digest('hex'), pin);
+const entries = new Map(
+  inventory
+    .trimEnd()
+    .split('\n')
+    .map((line) => [line.slice(66), line.slice(0, 64)]),
+);
+const supplement = 'c-foundry/review/rc6-source.tar';
+const state = 'c-foundry/linux/site/prepared.gz';
+const source = 'course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
+const mime = {
+  '.html': 'text/html',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.gz': 'application/gzip',
+};
+function verifyTree() {
+  const names = fs
+    .readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((item) => {
+      assert.ok(item.isFile() || item.isDirectory());
+      return item.isFile();
+    })
+    .map((item) => path.relative(root, path.join(item.parentPath, item.name)))
+    .sort();
+  assert.deepEqual(names, [...entries.keys()]);
+}
+async function serve(folder, task) {
+  let origin;
+  const server = http.createServer((req, res) => {
+    if (
+      req.headers.host !== new URL(origin).host ||
+      req.headers['sec-fetch-site'] === 'cross-site' ||
+      !['GET', 'HEAD'].includes(req.method)
+    )
+      return res.writeHead(403).end();
+    const name = req.url === '/c-foundry/' ? 'c-foundry/index.html' : req.url.slice(1);
+    const file = path.join(folder, name);
+    if (!entries.has(name) || !fs.existsSync(file)) return res.writeHead(404).end();
+    res.writeHead(200, {
+      'Content-Length': fs.statSync(file).size,
+      'Cache-Control': 'no-store',
+      'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
+    });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  origin = 'http://127.0.0.1:' + server.address().port;
+  try {
+    await task(origin);
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+}
+async function readback(origin) {
+  for (const [name, digest] of entries) {
+    const response = await fetch(origin + '/' + name, { redirect: 'error' });
+    assert.equal(response.status, 200, name);
+    const hash = createHash('sha256');
+    for await (const chunk of response.body) hash.update(chunk);
+    assert.equal(hash.digest('hex'), digest, name);
+  }
+  console.log(JSON.stringify({ readback: entries.size, sha256: pin }));
+}
+async function lesson(origin, mode) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+  });
+  try {
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    page.setDefaultTimeout(90000);
+    const requests = [],
+      errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => requests.push(new URL(r.url()).pathname.slice(1)));
+    await page.goto(origin + '/c-foundry/');
+    const added = page.locator('a[download][href="review/rc6-source.tar"]');
+    await added.waitFor({state:'visible'});
+    assert.equal(await added.evaluate(a => a.href), origin + '/' + supplement);
+    assert.equal(await page.locator('#source').evaluate(a => a.href), origin + '/' + source);
+    assert.ok(!requests.some(x => x.includes('/linux/site/')));
+    const opt = page.locator('#prepared');
+    assert.equal(await opt.isChecked(), false);
+    if (mode !== 'gcc') await opt.check();
+    const click = async (id = 'build') => {
+      await page.click('#' + id);
+      await page.waitForSelector('#build:enabled');
+      return page.textContent('#output');
+    };
+    if (['no-source', 'no-extra', 'bad-extra'].includes(mode)) {
+      assert.match(await click(), /source (unavailable|mismatch)/i);
+      assert.ok(!requests.includes(state));
+      assert.ok(!requests.some((x) => x.includes('/linux/site/')));
+    } else {
+      assert.equal(await click(), 'North');
+      const fast = mode === 'restore';
+      assert.equal(await page.textContent('#compiler'), fast ? 'TinyCC' : 'GCC');
+      assert.equal(requests.includes(supplement), mode !== 'gcc');
+      assert.equal(requests.includes(state), mode !== 'gcc');
+      assert.equal(await opt.isDisabled(), true);
+      const marks = await page.evaluate(() => performance.getEntriesByType('mark').map((m) => m.name));
+      assert.equal(marks.includes('restored'), fast);
+      assert.equal(marks.includes('fallback'), mode === 'corrupt');
+      if (fast) {
+        assert.ok(!requests.some((x) => x.includes('/packs/')));
+        const starter = await page.inputValue('#code');
+        await page.fill('#code', starter.replace('North', 'South'));
+        assert.equal(await click('run'), 'North');
+        assert.equal(await click(), 'South');
+        assert.equal(await page.textContent('#compiler'), 'TinyCC');
+        await page.fill('#code', starter.replace('"North"', '__FILE__'));
+        assert.equal(await click(), 'main.c');
+        assert.equal(await page.textContent('#compiler'), 'GCC');
+        await page.fill('#code', starter.replace('return 0;', 'return ( ;'));
+        assert.match(await click(), /error:/);
+        assert.equal(await click('run'), 'main.c');
+        await page.fill('#code', starter.replace('North', 'East'));
+        assert.equal(await click(), 'East');
+        await page.click('#stop');
+        assert.equal(await opt.isDisabled(), false);
+        await page.reload();
+        assert.match(await page.inputValue('#code'), /East/);
+        await page.click('#reset');
+        assert.equal(await page.inputValue('#code'), starter);
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ mode, passed: true, requests: requests.length }));
+  } finally {
+    await browser.close();
+  }
+}
+// Exercise browser origin checks without sending trial bytes to an external site.
+// Every HTTP request is fulfilled from the sealed tree or refused.
+async function hostedTrial() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+  const approved = 'https://snowch-labs.github.io';
+  try {
+    for (const mode of ['hosted', 'changed-pin', 'other-host']) {
+      const origin = mode === 'other-host' ? 'https://other.invalid' : approved;
+      const page = await browser.newPage({ serviceWorkers: 'block' });
+      page.setDefaultTimeout(90000);
+      const requests = [];
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        const name = url.pathname === '/c-foundry/' ? 'c-foundry/index.html' : url.pathname.slice(1);
+        if (url.origin !== origin || !entries.has(name) || !['GET', 'HEAD'].includes(req.method()))
+          return route.abort();
+        requests.push(name);
+        const file = path.join(root, name);
+        const headers = {
+          'content-type': mime[path.extname(file)] || 'application/octet-stream',
+          'content-length': String(fs.statSync(file).size),
+        };
+        return route.fulfill({headers, ...(req.method() === 'HEAD' ? {body:''} : {path:file})});
+      });
+      await page.goto(origin + '/c-foundry/');
+      assert.equal(await page.locator('a[href$="/v0.1.0-rc.6/c-foundry-source.tar"]').count(), 1);
+      if (mode === 'changed-pin') {
+        await page.evaluate(async () => {
+          const {spec} = await import('./linux/site/trial.mjs');
+          spec.sha256 = '0'.repeat(64);
+        });
+      }
+      await page.check('#prepared');
+      await page.click('#build');
+      await page.waitForSelector('#build:enabled');
+      const output = await page.textContent('#output');
+      assert.equal(requests.includes(state), mode === 'hosted');
+      if (mode === 'other-host') {
+        assert.match(output, /approved site/);
+        assert.ok(!requests.includes(source));
+      } else {
+        assert.equal(output, 'North');
+        assert.equal(await page.textContent('#compiler'), mode === 'hosted' ? 'TinyCC' : 'GCC');
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(JSON.stringify({mode, simulatedHTTPS:true, passed:true}));
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main() {
+  verifyTree();
+  await serve(root, async (origin) => {
+    await readback(origin);
+    await lesson(origin, 'restore');
+    await lesson(origin, 'gcc');
+    const { isolation } = require(
+      path.resolve(process.env.SHARED, 'platform/experiments/rc6/isolation.cjs'),
+    );
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+    });
+    try {
+      const page = await browser.newPage();
+      await page.goto(origin + '/c-foundry/');
+      console.log(JSON.stringify({ isolation: await page.evaluate(isolation, './linux/site/') }));
+    } finally {
+      await browser.close();
+    }
+  });
+  await hostedTrial();
+  const tmp = fs.mkdtempSync(path.join(dir, 'faults-'));
+  try {
+    fs.cpSync(root, tmp, { recursive: true, filter: from => from !== path.join(root,source) });
+    // Only unlink this second name when simulating the absent mirror.
+    fs.linkSync(path.join(root,source), path.join(tmp,source));
+    const file = path.join(tmp, state);
+    const body = fs.readFileSync(file);
+    body[0] ^= 1;
+    fs.writeFileSync(file, body);
+    await serve(tmp, async (origin) => {
+      await lesson(origin, 'corrupt');
+      const extra = path.join(tmp, supplement);
+      const data = fs.readFileSync(extra);
+      data[0] ^= 1;
+      fs.writeFileSync(extra, data);
+      await lesson(origin, 'bad-extra');
+      fs.unlinkSync(extra);
+      await lesson(origin, 'no-extra');
+      fs.unlinkSync(path.join(tmp, source));
+      await lesson(origin, 'no-source');
+    });
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  verifyTree();
+  await serve(root, readback);
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
