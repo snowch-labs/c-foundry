@@ -16,7 +16,11 @@ Playwright harness and Chromium. Use Debian 13 amd64, GCC 14.2.0-19,
 make, patch, binutils, GNU tar, gzip, bzip2, xz, Python 3 and Node 24.
 Use an executable build volume. Set SHARED to the absolute path of a
 shared checkout at the release tag. Its platform/release/manifest.json
-names the release and its source file. The build accepts only tags
+names the release and its source file. The builder does not check which
+course commit it runs from. Shared's build job checks that the course
+checkout is the course revision. Shared's publish step checks the shipped
+lesson files against course.sha256 at that revision. C Foundry checks the
+whole inventory again before deployment. The build accepts only tags
 v0.1.0-rc.N with N of 7 or more and labels them RC.N. That keeps each
 label unique and apart from RC.4, the base, and RC.6, the legacy
 release. Another tag fails the build until a new label rule is agreed.
@@ -54,8 +58,10 @@ can discard it.
 After a pipeline release is deployed, run `node tests/release-browser.cjs`
 with the same NODE_PATH and CHROMIUM. It reads the tag from the live
 linux/release.mjs. It checks the notices page, the warning, the links and
-both compilers. Set ROOT to test another copy of the site. Nothing runs
-it automatically yet.
+both compilers. Set ROOT to test another copy of the site. It parses
+linux/release.mjs in the exact form the build writes. It never runs it.
+The release workflow, release.yml, runs it from the release revision after
+each deployment and in its weekly check.
 
 ## Scope
 
@@ -65,8 +71,12 @@ one capture and compares every digest. Lesson files ship exactly as
 pinned in course.sha256. The build adds linux/release.mjs, which names
 the release and pins the source supplement. The lesson shows the restore
 option and the added source links only once that module loads. If the
-file answers 404 the page is the GCC-only RC.4 lesson. Any other failure
-shows an error and the next Build tries again. The warning and the link
+file answers 404 the page is the GCC-only lesson on the RC.4 runtime. The
+first Build after a 404 checks once more, in case the page loaded during a
+deployment. Any other failure shows an error and the next Build tries
+again. A browser may keep an older copy of the home page without the
+release controls. With a release, the lesson then asks the learner to
+reload the page. The warning and the link
 to linux/site/index.html are in the page's own HTML in both modes. The
 build writes the versioned source link into that notices page and checks
 the page hooks on the bytes it ships. No pack expansion happens in
@@ -87,9 +97,9 @@ and independent licensing review for each new candidate.
 
 Run bash experiments/rc6/static/assemble.sh with the verified directory,
 inventory SHA-256 and a new empty private tmpfs directory. The script
-compares repeat builds and the embedded and standalone source. The release
-names for source.tar and offline.tar are c-foundry-source.tar and
-c-foundry-offline.tar on the shared v0.1.0-rc.6 release. OFFLINE.md
+compares repeat builds and the embedded and standalone source. The shared
+manifest names source.tar and offline.tar on each release. On the shared
+v0.1.0-rc.6 release they are c-foundry-source.tar and c-foundry-offline.tar. OFFLINE.md
 describes verification and local use.
 
 
