@@ -1,5 +1,6 @@
 name: Release C Foundry
-# Deploys the newest shared release built from a reviewed revision of main.
+# Deploys the highest-version valid shared release built from a reviewed
+# revision of main, when it is newer than the live one.
 # Merging a pull request is the only human step. See RELEASE.md.
 on:
   schedule:
@@ -28,6 +29,7 @@ jobs:
       deploy: ${{ steps.plan.outputs.deploy }}
       blocked: ${{ steps.plan.outputs.blocked }}
       urgent: ${{ steps.plan.outputs.urgent }}
+      fail: ${{ steps.plan.outputs.fail }}
       tag: ${{ steps.plan.outputs.tag }}
       pair: ${{ steps.plan.outputs.pair }}
       verified: ${{ steps.plan.outputs.verified }}
@@ -42,20 +44,22 @@ jobs:
         name: Compare the live site with the release that should be live and check the gates
         env:
           GH_TOKEN: ${{ github.token }}
+          # Tells the weekly run from the 30-minute runs.
+          SCHEDULE: ${{ github.event.schedule }}
         run: python3 -B release.py plan
   blocked:
-    # Scheduled runs pass with the plan job's error annotation, unless the live
-    # release's source is gone. Every other blocked run fails.
+    # release.py decides. The 30-minute runs pass with the plan job's
+    # annotations, unless the live release's source is gone. A blocked
+    # deployment fails every other run. A skipped newer release fails the
+    # weekly run and a manual run.
     needs: plan
-    if: >-
-      needs.plan.outputs.blocked == 'true' &&
-      (github.event_name != 'schedule' || needs.plan.outputs.urgent == 'true')
+    if: needs.plan.outputs.fail == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Fail because deployment is blocked
+      - name: Fail because deployment is blocked or a newer release was skipped
         run: |
-          echo "Deployment is blocked. The plan job's annotation says why."
+          echo "Deployment is blocked, or a newer release was skipped. The plan job's annotations say why."
           exit 1
   stage:
     needs: plan
@@ -95,7 +99,7 @@ jobs:
         with:
           key: verified-${{ needs.plan.outputs.pair }}
           path: .work/verdict
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: .work/release-site
           retention-days: 1
@@ -112,7 +116,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   hosted:
     needs: [plan, pages]
     if: >-
@@ -146,7 +150,8 @@ jobs:
           path: .work/shared
           persist-credentials: false
       - name: Run the release's own browser check
-        # No token here. This runs course code from the release revision.
+        # This step gets no GH_TOKEN. It runs course code from the release
+        # revision. The job's token can only read.
         env:
           REVISION: ${{ steps.live.outputs.revision }}
         run: |

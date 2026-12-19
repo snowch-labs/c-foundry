@@ -1,10 +1,13 @@
-"""Find, verify and deploy the newest shared release built from this course.
+"""Find, verify and deploy shared releases built from this course.
 
-Merging a reviewed pull request is the only human step. A release counts only
-if both of its files carry a GitHub artifact attestation from the shared
-release workflow on shared main, at the commit the tag names. It is trusted
-for runtime and guest bytes only. Every lesson file it ships must match this
-repository's own site/ at the revision the release names.
+Merging a reviewed pull request is the only human step. Under release.pin
+latest, the pipeline deploys the valid release with the highest version, and
+only if that version is higher than the live one. It never moves to an older
+release on its own. A release counts only if both of its files carry a GitHub
+artifact attestation from the shared release workflow on shared main, at the
+commit the tag names. It is trusted for runtime and guest bytes only. Every
+lesson file it ships must match this repository's own site/ at the revision
+the release names.
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha256
@@ -33,8 +36,9 @@ DOWNLOAD = 'https://github.com/' + SHARED + '/releases/download/'
 # Read at the commit the tag names, never through the movable tag.
 MANIFEST = 'https://raw.githubusercontent.com/' + SHARED + '/{}/platform/release/manifest.json'
 # The only workflow whose attestations count, and the ref it must run from.
-SIGNER = SHARED + '/.github/workflows/release.yml'
+# gh matches --cert-identity exactly. --signer-workflow would be a prefix match.
 SOURCE_REF = 'refs/heads/main'
+SIGNER = f'https://github.com/{SHARED}/.github/workflows/release.yml@{SOURCE_REF}'
 # The course home page must show both sentences and link to the runtime
 # notices page in its own HTML, not only after a script runs.
 WARNING = ('Use trusted code only', 'Keep secrets out of the guest')
@@ -48,6 +52,14 @@ MIRROR = 'course-and-lab-shared/'
 LIMIT = 1024**3
 MAX_ASSET = 3 * 1024**3
 TAG = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}')
+# A version tag: v<major>.<minor>.<patch>, with an optional pre-release such as -rc.7.
+NUMBER = '(?:0|[1-9][0-9]*)'
+IDENT = f'(?:{NUMBER}|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+VERSION = re.compile(fr'v({NUMBER})\.({NUMBER})\.({NUMBER})(?:-({IDENT}(?:\.{IDENT})*))?')
+# GitHub's contents API gives no content for a larger file, so shared refuses it too.
+HOME_LIMIT = 1024**2
+# The weekly scheduled run. A blocked or stuck state fails it.
+WEEKLY = '7 6 * * 2'
 REVISION = re.compile('[0-9a-f]{40}')
 ASSET = re.compile(r'[a-z0-9][a-z0-9.-]*\.tar')
 ROW = re.compile(r'([0-9a-f]{64})  (.+)')
@@ -72,7 +84,7 @@ class Transient(Exception):
 
 
 class Unattested(Skip):
-    """The attestation check failed. The release did not come from the shared pipeline."""
+    """gh gave a definite verdict: these files did not come from the shared pipeline."""
 
 
 class SourceGone(Blocked):
@@ -136,7 +148,7 @@ def parse(text):
 
 
 def pin():
-    """latest follows the newest release, off deploys nothing, a tag holds there."""
+    """latest moves up to the highest valid version, off deploys nothing, a tag holds there."""
     value = PIN.read_text().strip()
     require(value in ('latest', 'off') or TAG.fullmatch(value), 'Unexpected release.pin')
     return value
@@ -193,17 +205,30 @@ def attested(asset):
                 'No attestation for '+asset['name'])
 
 
+# The last line gh prints when verification itself says no, in gh 2.89 (pkg/cmd/attestation):
+# no attestation for the digest, a signature or certificate identity that does not match,
+# or a certificate extension (repository, ref, commit, runner) that does not match.
+DEFINITE = re.compile(r'Error: (no attestations found|verifying with issuer "|expected [A-Za-z]+ to be )')
+
+
 def attest(path, commit):
-    """Verify the file's attestation: shared's release workflow, on main, at the tagged commit."""
-    command = ['gh', 'attestation', 'verify', str(path), '--repo', SHARED, '--signer-workflow', SIGNER,
+    """Verify the file's attestation: shared's release workflow, on main, at the tagged commit.
+
+    Raise Unattested only when gh gives a definite verdict. Any other failure,
+    such as a network or signing service error, raises Transient.
+    """
+    command = ['gh', 'attestation', 'verify', str(path), '--repo', SHARED, '--cert-identity', SIGNER,
                '--source-ref', SOURCE_REF, '--source-digest', commit, '--deny-self-hosted-runners']
     for delay in (0, 20):
         time.sleep(delay)
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode == 0:
             return
-    reason = (result.stderr.strip().splitlines() or ['no reason given'])[-1]
-    raise Unattested(f'Attestation check failed for {path.name}: {reason}')
+    lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
+    reason = lines[-1] if lines else 'no reason given'
+    if result.returncode == 1 and DEFINITE.match(reason):
+        raise Unattested(f'Attestation check failed for {path.name}: {reason}')
+    raise Transient(f'Attestation check did not finish for {path.name} (exit {result.returncode}): {reason}')
 
 
 def candidate(row):
@@ -240,9 +265,20 @@ def candidate(row):
 
 
 def pair(release):
-    """Names one tag with one pair of files. Verdicts are remembered under it."""
-    return '{}-{}-{}'.format(release['tag'], release['assets']['source']['sha256'],
-                             release['assets']['offline']['sha256'])
+    """Names one tag, the commit it named, and one pair of files. Verdicts are remembered under it."""
+    return '{}-{}-{}-{}'.format(release['tag'], release['commit'], release['assets']['source']['sha256'],
+                                release['assets']['offline']['sha256'])
+
+
+def version(tag):
+    """A sortable key for a version tag, or None. Semantic Versioning order: v0.1.0-rc.9 < v0.1.0-rc.10 < v0.1.0."""
+    found = VERSION.fullmatch(tag) if isinstance(tag, str) and TAG.fullmatch(tag) else None
+    if not found:
+        return None
+    core = tuple(int(part) for part in found.groups()[:3])
+    if found[4] is None:
+        return core + ((1,),)
+    return core + ((0,) + tuple((0, int(p), '') if p.isdigit() else (1, 0, p) for p in found[4].split('.')),)
 
 
 def verdicts(main):
@@ -271,11 +307,9 @@ def verdicts(main):
 
 
 def judged(release, status):
-    """Apply what an earlier stage found for exactly this pair of files."""
+    """Apply what an earlier stage found for exactly this tag, commit and pair of files."""
     verdict = status.get(pair(release))
-    if verdict == 'refused':
-        raise Blocked(f"Release {release['tag']} failed verification earlier on this main commit. "
-                      'Read that run. Merge a fix or change release.pin.')
+    skip_unless(verdict != 'refused', 'It failed verification earlier on this main commit. Read that run')
     skip_unless(verdict != 'unattested', 'Its attestation check failed earlier on this main commit')
     return verdict == 'verified'
 
@@ -308,39 +342,60 @@ def source_offered(found):
 def target(choice, live_state, status=None):
     """The release that should be live, or None before the first pipeline release.
 
-    Broken newer releases are skipped with a warning. Raise Blocked when the pinned
-    or live release is not valid, or when the live release changed after deployment.
-    status holds earlier stage verdicts by pair(). Return the release and whether
-    an earlier stage verified exactly these files.
+    Return the release, whether an earlier stage verified exactly these files,
+    and the tags of newer releases that were skipped. status holds earlier stage
+    verdicts by pair().
+
+    Under latest, only releases with a higher version than the live one count.
+    The highest valid one wins. Broken ones are skipped with a warning. If none
+    is valid, the live release stays, and it must still be exactly what was
+    deployed. Raise Blocked when it is not, or when a pinned release is not
+    valid. Only a pin can move the site to an older release.
     """
     state, found = live_state
     live_tag = found['tag'] if state == 'release' else None
     if choice == 'off' and not live_tag:
-        return None, False
-    wanted = {'latest': None, 'off': live_tag}.get(choice, choice)
+        return None, False, []
+    status = status or {}
     rows = [r for r in releases() if r.get('draft') is False]
-    for row in sorted(rows, key=lambda r: str(r.get('published_at')), reverse=True):
-        tag = row.get('tag_name')
-        if wanted and tag != wanted:
-            continue
-        try:
-            release = candidate(row)
-            verified = judged(release, status or {}) if release else False
-        except Skip as error:
-            if wanted or tag == live_tag:
-                raise Blocked(f'Release {tag} cannot be used: {error}. Change release.pin.') from error
-            annotate('warning', f'Skipped shared release {tag}: {error}')
-            continue
-        if tag == live_tag and release != found:
-            raise Blocked(f'The live release {tag} changed after deployment or is no longer a pipeline '
-                          'release. A person must check it and change release.pin.')
-        if release:
-            return release, verified
-        if wanted:
-            raise Blocked(f'Not a pipeline release for this course: {wanted}. Change release.pin.')
-    if wanted:
+    skipped = []
+    if choice == 'latest':
+        floor = version(live_tag) if live_tag else None
+        if live_tag and floor is None:
+            raise Blocked(f'The live release {live_tag} has no version number, so no release can be '
+                          'compared with it. Pin a release in release.pin.')
+        newer = [(version(r.get('tag_name')), r) for r in rows]
+        newer = [(key, r) for key, r in newer if key and (floor is None or key > floor)]
+        for _, row in sorted(newer, key=lambda item: item[0], reverse=True):
+            tag = row['tag_name']
+            try:
+                release = candidate(row)
+                if release is None:
+                    continue
+                return release, judged(release, status), skipped
+            except Skip as error:
+                annotate('warning', f'Skipped shared release {tag}: {error}')
+                skipped.append(tag)
+        if not live_tag:
+            return None, False, skipped
+    wanted = choice if choice not in ('latest', 'off') else live_tag
+    matches = [r for r in rows if r.get('tag_name') == wanted]
+    if wanted == live_tag and not matches:
+        raise Blocked(f'The live release {wanted} is no longer published. It was deleted or made a draft. '
+                      'The pipeline never moves to an older release on its own. Change release.pin.')
+    if not matches:
         raise Blocked(f'No published release {wanted}. Change release.pin.')
-    return None, False
+    try:
+        release = candidate(matches[0])
+        verified = judged(release, status) if release else False
+    except Skip as error:
+        raise Blocked(f'Release {wanted} cannot be used: {error}. Change release.pin.') from error
+    if wanted == live_tag and release != found:
+        raise Blocked(f'The live release {wanted} changed after deployment or is no longer a pipeline '
+                      'release. A person must check it and change release.pin.')
+    if not release:
+        raise Blocked(f'Not a pipeline release for this course: {wanted}. Change release.pin.')
+    return release, verified, skipped
 
 
 def live():
@@ -422,10 +477,16 @@ class Visible(HTMLParser):
 
 
 def reviewed(release):
-    """site/ at the release revision. Its home page must show the warning and link to the notices."""
+    """site/ at the release revision. Its home page must show the warning and link to the notices.
+
+    This is a floor that a machine can check. It cannot see CSS, a closed
+    <details> or similar. People review the home page.
+    """
     files = lessons(release['revision'])
     require('index.html' in files, 'No site/index.html at '+release['revision'])
-    page = Visible(git('show', release['revision']+':site/index.html'))
+    data = git('show', release['revision']+':site/index.html', binary=True)
+    require(len(data) <= HOME_LIMIT, 'site/index.html is over 1 MiB. Shared refuses it too')
+    page = Visible(data.decode())
     for sentence in WARNING:
         require(any(sentence in text for text in page.text),
                 f'site/index.html must say "{sentence}" in visible static HTML')
@@ -547,9 +608,27 @@ def gates(env):
 
 
 def emit(env, values):
+    """Write step outputs. The live tag comes from Pages, so no value may break a line."""
+    for key, value in values.items():
+        require(isinstance(value, str) and '\n' not in value and '\r' not in value,
+                'Unexpected line break in output '+key)
     with open(env['GITHUB_OUTPUT'], 'a') as out:
         for key, value in values.items():
             out.write(f'{key}={value}\n')
+
+
+def failing(env, values):
+    """Whether this run must fail so that a person notices.
+
+    A gone source fails every run. A blocked deployment fails every run but the
+    30-minute schedule. A skipped newer release fails the weekly run and a manual
+    run. The 30-minute runs stay green with the plan job's annotations.
+    """
+    event = env.get('GITHUB_EVENT_NAME')
+    weekly = event == 'workflow_dispatch' or (event == 'schedule' and env.get('SCHEDULE') == WEEKLY)
+    frequent = event == 'schedule' and not weekly
+    return (values['urgent'] == 'true' or (values['blocked'] == 'true' and not frequent)
+            or (values['skipped'] == 'true' and weekly))
 
 
 def plan(env):
@@ -561,12 +640,13 @@ def plan(env):
     state, found = live()
     choice = pin()
     values = dict(deploy='false', tag='', pair='', verified='false', blocked='false', urgent='false',
-                  live=found['tag'] if state == 'release' else '',
+                  skipped='false', fail='false', live=found['tag'] if state == 'release' else '',
                   legacy='' if state == 'release' else state)
     action = 'no change'
     problem = None
     try:
-        release, verified = target(choice, (state, found), verdicts(env.get('GITHUB_SHA', '')))
+        release, verified, skipped = target(choice, (state, found), verdicts(env.get('GITHUB_SHA', '')))
+        values['skipped'] = str(bool(skipped)).lower()
         if release and choice != 'off' and release != found:
             try:
                 gates(env)
@@ -588,6 +668,7 @@ def plan(env):
         values.update(blocked='true', urgent=str(isinstance(problem, SourceGone)).lower())
         action = 'blocked'
         annotate('error', str(problem))
+    values['fail'] = str(failing(env, values)).lower()
     emit(env, values)
     line = f"Live: {found['tag'] if found else state}. Pin: {choice}. Action: {action}."
     print(line)
