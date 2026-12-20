@@ -137,7 +137,7 @@ export function mount(main, {runner, environment}) {
     stage('Checking access to the RC.4 base source…', 'starting');
     await checkBaseSource(el('source'), signal);
     stage('Checking the ' + info.label + ' source supplement…', 'starting');
-    const extra = await fetch(new URL('../../review/source-supplement.tar', import.meta.url), {cache:'no-store', redirect:'error', signal});
+    const extra = await fetch('./review/source-supplement.tar', {cache:'no-store', redirect:'error', signal});
     if (extra.status !== 200 || extra.headers.get('content-type')?.includes('text/html'))
       throw Error(info.label + ' source unavailable.');
     // GitHub Pages may compress this tar. Content-Length is then the compressed
