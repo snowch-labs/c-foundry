@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    # A deployment from here needs release.pin to be off on main, with or without rc6.
+    # So a merged pull request always authorises it. See RELEASE.md.
     inputs:
       rc6:
         description: Verify the published RC.6 archive pair and select it instead of RC.4
@@ -128,7 +130,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Refuse to replace a live pipeline release or to deploy an old run
+      # release.py refuses unless release.pin is off, and refuses a run that is not for the head of main.
+      - name: Deploy only with release.pin off and only for the head of main
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B release.py manual

@@ -213,13 +213,18 @@ def on_main(commit):
 PROVENANCE = 'predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1'
 
 
+def provenance(digest):
+    """Shared's provenance attestations for a digest. None when GitHub answers 404."""
+    return api(f'repos/{SHARED}/attestations/sha256:{digest}?per_page=1&{PROVENANCE}')
+
+
 def attested(asset):
     """Cheap filter before any download: shared holds a provenance attestation for this digest.
 
     This only shows that one exists. attest() verifies it once the file is here.
     A file with only another kind of attestation is skipped here, as stage would refuse it.
     """
-    found = api(f"repos/{SHARED}/attestations/sha256:{asset['sha256']}?per_page=1&{PROVENANCE}")
+    found = provenance(asset['sha256'])
     skip_unless(isinstance(found, dict) and found.get('attestations'),
                 'No provenance attestation for '+asset['name'])
 
@@ -255,8 +260,17 @@ def attest(path, commit):
             return
     lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
     reason = lines[-1] if lines else 'no reason given'
-    if result.returncode == 1 and (DEFINITE.match(reason) or missing(reason, path)):
+    if result.returncode == 1 and DEFINITE.match(reason):
         raise Unattested(f'Attestation check failed for {path.name}: {reason}')
+    if result.returncode == 1 and missing(reason, path):
+        # A 404 is a verdict only if GitHub gives it again. A short API fault must not refuse a release.
+        try:
+            again = provenance(build.digest(path))
+        except (subprocess.SubprocessError, OSError, ValueError) as error:
+            raise Transient(f'Attestation lookup did not finish for {path.name}: {error}') from error
+        if again is None:
+            raise Unattested(f'Attestation check failed for {path.name}: {reason}')
+        raise Transient(f'Attestation lookup for {path.name} answered 404, then not 404. A later run tries again.')
     raise Transient(f'Attestation check did not finish for {path.name} (exit {result.returncode}): {reason}')
 
 
@@ -824,18 +838,17 @@ def deploying(env):
 def manual(env):
     """verify.yml's manual Pages job, just before it deploys.
 
-    It must not replace a live pipeline release by accident, or deploy an old run.
+    Every manual deployment needs release.pin to be off, so a merged pull request
+    always authorises it. It must not deploy an old run either.
     """
     require(env.get('GITHUB_REPOSITORY') == REPO and env.get('GITHUB_REF') == 'refs/heads/main',
             'Deploy only from main of '+REPO)
     at_head(env)
-    status, _ = get(f'{ROOT}{MARKER}?t={time.time_ns()}', 1_000_000)
-    require(status in (200, 404), f'Live marker unavailable (HTTP {status})')
-    require(status == 404 or pin() == 'off',
-            'A pipeline release is live. This manual deployment would replace it. To go back to an older '
-            'release, set release.pin to its tag in a pull request. To deploy this build instead, first '
-            'merge a pull request that sets release.pin to off. Then run this workflow again.')
-    print('Manual deployment allowed. ' + ('release.pin is off.' if status == 200 else 'No pipeline release is live.'))
+    require(pin() == 'off',
+            'A manual deployment needs release.pin to be off. First merge a pull request that sets '
+            'release.pin to off. Then run this workflow again. To go back to an older release instead, '
+            'set release.pin to its tag in a pull request.')
+    print('Manual deployment allowed. release.pin is off.')
 
 
 if __name__ == '__main__':

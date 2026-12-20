@@ -8,8 +8,8 @@ Run workflow, copies a digest or approves a deployment.
 Deployment is safe only with these settings. Check them before the first
 pipeline release and after any change to the repository settings.
 
-- main here needs a pull request with an approving review before a
-  merge. No one may push to main directly.
+- main here needs a pull request and a passing `course` check before a
+  merge. No one may push to main directly, force push or delete it.
 - The `github-pages` environment allows deployments from main only. Give
   it no required reviewers and no wait timer.
 - GitHub pauses schedules after 60 days without repository activity.
@@ -19,9 +19,20 @@ The owner must set the first two in the repository settings. They are
 requirements, not checks. release.py checks `GITHUB_REF_PROTECTED`.
 GitHub sets it to true when any branch protection rule or ruleset
 applies to main. It proves that some rule exists. It does not prove that
-the rule needs a pull request or a review, or that no one can bypass it.
+the rule needs a pull request or a check, or that no one can bypass it.
 Deployment is Blocked when it is false. release.py cannot read the
 environment rule at all.
+
+No approving review is required. The owner accepts this, because only
+the owner and agents the owner starts can write to this repository. The
+owner merges pull requests. GitHub does not enforce that. Any token with
+write access can open a pull request and merge it once `course` passes.
+The pipeline then deploys what it merged. Keep write access to that
+group.
+
+Strict status checks are off. So a pull request's `course` check may
+have run against an older main. After another pull request merges,
+re-run CI on an open pull request before merging it.
 
 ## How a release reaches Pages
 
@@ -36,10 +47,10 @@ environment rule at all.
    the run stops without downloading anything. A push to main or a
    manual run does the same.
 
-Only a run for the head of main deploys. Plan, stage and the Pages job
-each ask GitHub for the head of main and stop if it is not the run's
-commit. So a re-run of an old run deploys nothing. Its plan reports
-Blocked.
+Only a run for the head of main deploys. Stage and the Pages job each
+ask GitHub for the head of main and stop if it is not the run's commit.
+Plan asks only when it is about to deploy. So a re-run of an old run
+deploys nothing. If it would deploy, its plan reports Blocked.
 
 Runs do not wait for each other. Only the Pages jobs queue: the one in
 release.yml and the manual one in verify.yml share one concurrency
@@ -208,7 +219,9 @@ for the file, a signature or identity that does not match, or a
 certificate value that does not match. The gh on GitHub's runners
 reports a file with no provenance attestation as `HTTP 404: Not Found`
 for the attestations of that file's digest. Only a 404 for exactly that
-address counts. Any other failure of gh is
+address counts. Stage then asks the attestations API again, with the
+provenance filter that plan uses. Only a second 404 makes a verdict. Any
+other answer leaves no verdict. Any other failure of gh is
 treated as a network or tooling failure. So is a network error, or a
 redirect from shared Pages. These stop the deployment and leave no
 verdict. A later run tries again. GitHub drops a cache entry after 7
@@ -222,6 +235,13 @@ that stage has not verified. Stage verifies every file itself and
 ignores the verdicts. A blocked release can only let a lower version
 deploy if that version is valid and still newer than the live one. A
 verdict cannot make the pipeline move to an older release.
+
+A wrong verdict, for example one left by a GitHub outage, holds until
+main changes. Its cache key ends with the commit of main here. GitHub
+drops it after about 7 days, as plan only lists it and never restores
+it. To clear it sooner, merge any change to main. Or delete the cache
+entry: its key starts with `unattested-` or `refused-` and the tag. Use
+Actions, Caches, or `gh cache delete <key>`.
 
 ## When deployment is Blocked
 
@@ -267,7 +287,8 @@ merge it. The run for the merge acts on it.
 - A tag such as `v0.1.0-rc.7` deploys that release and stays there.
   Use it to roll back. It is the only way to go to an older release.
   The old release is verified again first.
-- `off` deploys nothing and keeps checking what is live.
+- `off` deploys nothing and keeps checking what is live. Every manual
+  deployment needs it.
 
 Set it back to `latest` once the problem is fixed. A pin cannot take
 the site offline. If the files of the live release change, deployment
@@ -282,10 +303,14 @@ fails:
    deploys main's plain build: main's lessons on the RC.4 runtime, GCC
    only. The build must match `pages.sha256`.
 3. Check the live readback in that run.
-4. Once the problem is fixed, set `release.pin` back to `latest` in a
-   pull request. The pipeline then deploys the highest valid release.
+4. Once the problem is fixed, set `release.pin` back in a pull request.
+   Under `latest` the pipeline deploys the highest valid release. That
+   can be older than the release that was live before step 1, for
+   example if a newer one was withdrawn meanwhile. To return to a
+   particular release, set `release.pin` to its tag. Set it to `latest`
+   later.
 
-Without step 1 the manual deployment refuses to replace a live release.
+Without step 1 the manual deployment refuses to run.
 Follow the
 [shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md)
 as well.
@@ -315,9 +340,12 @@ selected:
   [RC6-RELEASE.md](RC6-RELEASE.md). This pipeline would refuse RC.6,
   because its bundle rewrites the home page and lesson.
 
-Its Pages job refuses to deploy while a pipeline release is live,
-unless `release.pin` is `off`. It also refuses a run that is not for the
-head of main.
+Its Pages job refuses every deployment unless `release.pin` on main is
+`off`, whether or not a pipeline release is live. So a merged pull
+request always authorises a manual deployment. This applies with rc6
+selected too. `release.pin` is `latest` today, so today's manual path
+needs a pull request that sets it to `off` first. The job also refuses a
+run that is not for the head of main.
 
 Without `release.json`, the pipeline recognises three sites: the
 original RC.4 site, the RC.6 site, and a plain build of main. A plain
@@ -325,7 +353,8 @@ build has no `linux/release.mjs`, and its home page is byte for byte
 `site/index.html` at a commit on main. Any other site fails every run.
 None of these sites has a version. So under `latest` the pipeline
 deploys the highest valid release over any of them. A manual deployment
-stays live only while `release.pin` is `off` or no valid release exists.
+stays live while `release.pin` is `off`. Under `latest` it stays only
+until a valid release exists.
 
 Every Tuesday the legacy job checks these sites: RC.4 with the code that
 deployed it, RC.6 and a plain build with main. A plain build of an older

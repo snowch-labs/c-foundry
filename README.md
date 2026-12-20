@@ -80,5 +80,6 @@ against the release that should be live. A merge to main does not change
 that check. Investigate any failed check immediately and follow the
 source recovery procedure. The manual deployment in verify.yml deploys
 main's plain build, or [RC.6](RC6-RELEASE.md). It checks the built course
-against `pages.sha256` first. It refuses while a pipeline release is
-live, unless `release.pin` is `off`. See [RELEASE.md](RELEASE.md).
+against `pages.sha256` first. It refuses unless `release.pin` on main is
+`off`, whether or not a pipeline release is live. So it needs a merged
+pull request that sets the pin to `off` first. See [RELEASE.md](RELEASE.md).

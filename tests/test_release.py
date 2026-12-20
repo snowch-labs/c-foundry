@@ -1272,22 +1272,22 @@ class Pipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Checkout is not the run commit'):
             release.deploying({**self.env, 'GITHUB_SHA': self.released})
 
-    def test_manual_deployment_never_replaces_a_live_pipeline_release_by_accident(self):
+    def test_every_manual_deployment_needs_release_pin_off(self):
         env = {**self.env, 'GITHUB_EVENT_NAME': 'workflow_dispatch'}
-        # No pipeline release is live: the legacy site or a plain build may be replaced.
-        with patch('builtins.print'):
-            release.manual(env)
-        self.fake.publish('v0.1.0-rc.7', self.released)
-        self.fake.marker = release.marker(self.expected_release())
-        for pin in ('latest', 'v0.1.0-rc.7'):
-            Path('release.pin').write_text(pin+'\n')
-            with self.assertRaisesRegex(ValueError, '^A pipeline release is live. .* first merge a pull request '
-                                                    'that sets release.pin to off'):
+        # With or without a live pipeline release, only a merged pin of off allows it.
+        for live in (False, True):
+            if live:
+                self.fake.publish('v0.1.0-rc.7', self.released)
+                self.fake.marker = release.marker(self.expected_release())
+            for pin in ('latest', 'v0.1.0-rc.7'):
+                Path('release.pin').write_text(pin+'\n')
+                with self.assertRaisesRegex(ValueError, '^A manual deployment needs release.pin to be off. '
+                                                        'First merge a pull request that sets release.pin to off'):
+                    release.manual(env)
+            Path('release.pin').write_text('off\n')
+            with patch('builtins.print') as out:
                 release.manual(env)
-        Path('release.pin').write_text('off\n')
-        with patch('builtins.print') as out:
-            release.manual(env)
-        self.assertIn('release.pin is off', out.call_args.args[0])
+            self.assertIn('release.pin is off', out.call_args.args[0])
         # Even with off, an old run never deploys, and only main of this repository does.
         self.fake.head = 'f'*40
         with self.assertRaisesRegex(ValueError, 'main is now at ffffffffffff'):
@@ -1296,9 +1296,9 @@ class Pipeline(unittest.TestCase):
         for key, value in (('GITHUB_REPOSITORY', 'fork/c-foundry'), ('GITHUB_REF', 'refs/heads/feature')):
             with self.assertRaisesRegex(ValueError, 'Deploy only from main'):
                 release.manual({**env, key: value})
-        with patch.object(self.fake, 'get', return_value=(500, b'')):
-            with self.assertRaisesRegex(ValueError, 'Live marker unavailable'):
-                release.manual(env)
+        Path('release.pin').write_text('../x\n')
+        with self.assertRaisesRegex(ValueError, 'Unexpected release.pin'):
+            release.manual(env)
 
     def test_stage_requires_the_planned_release(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -1496,10 +1496,40 @@ class Helpers(unittest.TestCase):
                 result = subprocess.CompletedProcess([], code, '', '\u2717 Loading attestations from GitHub API '
                                                      'failed\n\n' + stderr + '\n')
                 with patch.object(release.subprocess, 'run', return_value=result), \
-                        patch.object(release.time, 'sleep'):
+                        patch.object(release, 'api', return_value=None), patch.object(release.time, 'sleep'):
                     with self.assertRaises(kind, msg=stderr) as caught:
                         release.attest(path, 'a'*40)
                 self.assertIs(type(caught.exception), kind, stderr)
+
+    def test_a_404_is_a_verdict_only_if_the_api_answers_404_again(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'x.tar'
+            path.write_bytes(b'bundle')
+            url = (f'https://api.github.com/repos/snowch-labs/course-and-lab-shared/attestations/sha256:'
+                   f'{sha(b"bundle")}?per_page=30&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1')
+            result = subprocess.CompletedProcess([], 1, '', f'Error: HTTP 404: Not Found ({url})\n')
+            failed = subprocess.CalledProcessError(1, ['gh'], '', 'gh: Server Error (HTTP 502)')
+            for answer, kind in ((None, release.Unattested), (dict(attestations=[dict(bundle={})]), release.Transient),
+                                 (dict(attestations=[]), release.Transient), ({}, release.Transient),
+                                 (failed, release.Transient), (ValueError('bad JSON'), release.Transient),
+                                 (OSError('no gh'), release.Transient)):
+                again = dict(side_effect=answer) if isinstance(answer, Exception) else dict(return_value=answer)
+                with patch.object(release.subprocess, 'run', return_value=result), \
+                        patch.object(release, 'api', **again) as api, patch.object(release.time, 'sleep'):
+                    with self.assertRaises(kind, msg=answer) as caught:
+                        release.attest(path, 'a'*40)
+                self.assertIs(type(caught.exception), kind, answer)
+                # The same predicate-filtered lookup that plan uses.
+                api.assert_called_once_with(f'repos/snowch-labs/course-and-lab-shared/attestations/sha256:'
+                                            f'{sha(b"bundle")}?per_page=1'
+                                            '&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1')
+        # A verdict from verification itself needs no second lookup.
+        bad = subprocess.CompletedProcess([], 1, '', 'Error: no attestations found\n')
+        with patch.object(release.subprocess, 'run', return_value=bad), \
+                patch.object(release, 'api') as api, patch.object(release.time, 'sleep'):
+            with self.assertRaises(release.Unattested):
+                release.attest(Path('x.tar'), 'a'*40)
+        api.assert_not_called()
 
     def test_existing_attestation_is_looked_up_by_digest(self):
         asset_ = dict(name='x.tar', sha256='b'*64)
