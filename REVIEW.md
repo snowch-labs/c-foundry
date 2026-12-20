@@ -190,6 +190,12 @@ search paywalled books. AI-drafted text can echo a source without an exact
 match. It does not prove originality and it is not a legal opinion. Merging
 this pull request is the owner's decision to release with that uncertainty.
 
+On 2026-12-20 the owner confirmed the scope of the MIT licence. It covers all
+original work in this repository, including the home lesson, the tests and the
+release scripts, as well as the chapters. Third-party terms are unchanged.
+`README.md` now says so beside its licence statement. `LICENSE` and
+`site/LICENSE.txt` are unchanged.
+
 ### Provenance inventory
 
 | Material | Origin and exact revision | Terms, modifications and scope | Outstanding obligation |
