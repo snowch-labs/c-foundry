@@ -1,5 +1,12 @@
 # RC.6 operator checklist
 
+Legacy. This manual path is for RC.6 only. Later releases follow
+[RELEASE.md](RELEASE.md). Remove this file once a pipeline release is live.
+The manual deployment refuses to run unless `release.pin` on main is
+`off`, whether or not a pipeline release is live. It is `latest` today.
+So any deployment below first needs a merged pull request that sets it
+to `off`. RELEASE.md says how to roll back and how to set it back.
+
 Keep both release assets and the physical device check pending until
 the owner has approved the corresponding actions. No PR or green build
 publishes a guest. Keep trial captures out of Git and CI artifacts.
@@ -17,7 +24,8 @@ publishes a guest. Keep trial captures out of Git and CI artifacts.
    clear. This downloads the release anonymously, checks both archive pins,
    the identical embedded source, same-site base mirror, site size and
    every course file. It stages no Pages artifact in this mode.
-4. Only with deployment approval, repeat with rc6 and deploy selected.
+4. Only with deployment approval, merge a pull request that sets
+   `release.pin` to `off`. Then repeat with rc6 and deploy selected.
    This uses the reviewed course files from the release, without a new
    capture. After publication check the live job. It repeats the source
    and inventory checks and exercises both startup modes and keyboard
@@ -28,16 +36,14 @@ publishes a guest. Keep trial captures out of Git and CI artifacts.
    rotation and suspend results before claiming device support.
 
 If access fails, suspend affected binary service and keep lawful source
-available. With rollback authority run the same manual workflow on main
-with deploy selected and rc6 clear. This deploys main's plain GCC-only
-course on the RC.4 runtime. Its lessons are main's lessons, not the
-original RC.4 lessons, and its build must match pages.sha256. If
-pages.sha256 does not match main, the deployment stops. With the release
-pipeline in place, first merge a pull request that sets release.pin to
-off, as RELEASE.md describes. Otherwise the manual deployment refuses to
-replace a live release, and the pipeline replaces the plain course with
-the newest valid release. Verify the live readback. Report discrepancies
-through the
+available. With rollback authority, first merge a pull request that sets
+release.pin to off, as RELEASE.md describes. Every manual deployment
+needs that. Then run the same manual workflow on main with deploy
+selected and rc6 clear. This deploys main's plain GCC-only course on the
+RC.4 runtime. Its lessons are main's lessons, not the original RC.4
+lessons, and its build must match pages.sha256. If pages.sha256 does not
+match main, the deployment stops. Verify the live readback. Report
+discrepancies through the
 [shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md).
 Do not replace or delete superseded source. Escalate any affected earlier
 recipients to the owner before resuming delivery.
