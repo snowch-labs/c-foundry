@@ -21,6 +21,34 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     await ready('lesson-1');
     assert.equal(await page.locator('.pilot-lesson').count(), 6);
+    // Runner state and Stop Linux are in the header. Lesson content comes before any
+    // runtime administration, and nothing sits between an editor and its Output.
+    assert.equal(await page.locator('header #runtime-status').count(), 1);
+    assert.equal(await page.locator('header #stop-runtime').count(), 1);
+    assert.equal(await page.evaluate(() => {
+      const first = document.querySelector('.pilot-lesson');
+      return [...document.querySelectorAll('.pilot-runtime, #runtime-status, #stop-runtime')]
+        .every(node => node.closest('header') || first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), true);
+    // Beside each Build and run: the runtime name and version, both warnings and the source links, after Output.
+    for (const editor of await page.locator('.pilot-editor').all()) {
+      const notes = await editor.evaluate(node => {
+        const output = node.querySelector('[data-output]');
+        const runtime = [...node.querySelectorAll('.pilot-runtime')];
+        return {after: runtime.every(item => output.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING),
+          text: runtime[0]?.innerText, links: [...node.querySelectorAll('.pilot-runtime a')].map(a => a.getAttribute('href'))};
+      });
+      assert.equal(notes.after, true);
+      assert.equal(notes.text, 'GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.');
+      assert.deepEqual(notes.links, ['/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
+        'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
+        'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4', '../../linux/site/index.html', '../../linux/site/terms.html']);
+    }
+    // The source links are reached by keyboard straight after the lesson's Output, without starting Linux.
+    await page.locator('#lesson-1 [data-output]').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'RC.4 base source (gzip, 790 MB)');
+    assert.equal(await page.evaluate(() => document.activeElement.closest('.pilot-editor') === document.querySelector('#lesson-1 .pilot-editor')), true);
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
     for (const name of ['Build and run', 'Run last build', 'Reset example', 'Check answer']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
@@ -46,7 +74,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
     await page.locator('#lesson-1 [data-build]').click();
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
-    assert.match(await page.textContent('#runtime-status'), /^The first Build and run starts Linux/);
+    assert.match(await page.textContent('#runtime-status'), /^Linux starts on your first Build and run/);
     await page.fill('#lesson-1 [data-code]', starter);
     await page.locator('#lesson-1 [data-check]').click();
     assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);
@@ -88,13 +116,60 @@ const assert = require('node:assert/strict');
     const original = await page.inputValue('#lesson-1 [data-code]');
     await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
     await page.fill('#lesson-1 [data-prediction]', 'Hello, Ada!');
-    await page.reload();
+    // Lesson 1.1's check was answered correctly, so it is done. Lesson 1.2 is not.
+    const progress = () => page.textContent('[data-progress]');
+    const done = id => page.locator(`.pilot-contents a[href="#${id}"] + .pilot-done`).isVisible();
+    assert.equal(await done('lesson-1'), true);
+    assert.equal(await done('lesson-2'), false);
+    assert.match(await progress(), /^You have done 1 of the 6 parts of this chapter\./);
+    // An output from an earlier visit, kept with the draft. Its program is gone from Linux.
+    const secondCode = await page.inputValue('#lesson-2 [data-code]');
+    await page.evaluate(code => {
+      const key = 'c-foundry:pilot:first-program-2';
+      const saved = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify({...saved, output:{text:'First\nSecond', source:code, last:'First\nSecond'}}));
+    }, secondCode);
+    // Leave the page and come back.
+    await page.goto(root + 'chapters/values/');
+    await ready('lesson-1');
+    await page.locator('.pilot-nav a[href="../first-program/"]').click();
+    await page.waitForURL(root + 'chapters/first-program/');
     await ready('lesson-1');
     assert.match(await page.inputValue('#lesson-1 [data-code]'), /Hello, Ada!/);
     assert.equal(await page.inputValue('#lesson-1 [data-prediction]'), 'Hello, Ada!');
+    // The answer checks: the option last chosen, and the explanations already earned.
+    assert.equal(await page.isChecked(`#lesson-1 input[value="${(correct + 2) % choices}"]`), true);
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), '');
+    assert.equal(await page.isChecked(`#lesson-2 input[value="${wrong.at(-1)}"]`), true);
+    assert.match(await page.textContent('#lesson-2 [data-quiz-feedback]'), /^Not quite\. /);
+    assert.equal(await page.locator('#lesson-2 [data-quiz-explanation]').isVisible(), true);
+    assert.equal(await done('lesson-1'), true);
+    assert.match(await progress(), /^You have done 1 of the 6 parts/);
+    // The earlier output is shown and marked as such; Run last build stays off.
+    assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
+    assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('pilot-stale')), true);
+    assert.equal(await page.isDisabled('#lesson-2 [data-run]'), true);
+    assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Not built on this visit.');
+    // Reset asks first. Cancelled, it keeps everything; accepted, it clears the example but keeps the check and the done mark.
+    page.removeAllListeners('dialog');
+    page.once('dialog', dialog => dialog.dismiss());
+    await page.locator('#lesson-2 [data-reset]').tap();
+    assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
+    page.on('dialog', dialog => dialog.accept());
+    await page.locator('#lesson-2 [data-reset]').tap();
+    assert.equal(await page.textContent('#lesson-2 [data-output]'), 'Waiting for your first build.');
+    assert.equal(await page.locator('#lesson-2 [data-stale]').isVisible(), false);
     await page.locator('#lesson-1 [data-reset]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
     assert.equal(await page.inputValue('#lesson-1 [data-prediction]'), '');
+    await page.reload();
+    await ready('lesson-1');
+    assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
+    assert.equal(await page.textContent('#lesson-2 [data-output]'), 'Waiting for your first build.');
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    assert.equal(await done('lesson-1'), true);
     for (const width of [320, 390, 820, 1280]) {
       await page.setViewportSize({width, height:800});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -119,7 +194,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-prediction]', 'storage check');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, runner in the header, notices beside each launch control, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

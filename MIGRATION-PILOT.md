@@ -21,6 +21,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
+- Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The end of each chapter says how many parts are done. The home page keeps its prediction and last output the same way, and its Reset example asks before clearing work.
+- Linux's state and Stop Linux are in each chapter page's header. The two warnings, the runtime name and version and the source links follow each lesson's Output, so they sit beside every Build and run without coming between an editor and its Output. On the home page the compiler choice and the source links follow Output.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
 
 ## Adaptations

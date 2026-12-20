@@ -41,7 +41,7 @@ footer{margin:2.5rem 0;border-top:1px solid var(--line)}
 nav{column-gap:1.1rem}
 @media(max-width:52rem){.layout{grid-template-columns:100%}textarea,pre{padding:.65rem}section{padding:.7rem}}
 #runtime{font-size:.85rem;margin-top:.9rem;row-gap:.4rem}
-.pilot-nav,.pilot-runtime-links{margin:1rem 0}
+.pilot-nav{margin:1rem 0}
 .pilot-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
 .pilot-main{max-width:90rem;margin:auto}
 .pilot-review,.pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
@@ -63,7 +63,6 @@ nav{column-gap:1.1rem}
 .pilot-table caption{text-align:left;font-weight:650;margin-bottom:.5rem}
 .pilot-table th,.pilot-table td{border:1px solid var(--line);padding:.45rem;text-align:left;vertical-align:top}
 .pilot-table th{background:var(--card)}
-#stop-runtime{margin:.5rem 0 1rem}
 @media(max-width:52rem){.pilot-lesson{padding:1.25rem 0}.pilot-editor{padding:.7rem}}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pilot-editor textarea[wrap=off]{white-space:pre;overflow-wrap:normal;overflow-x:auto}
@@ -85,3 +84,14 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 /* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. */
 .pilot-editor pre.pilot-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
+/* Course-wide runner state and Stop Linux sit in the header, away from the lessons. */
+.pilot-header{justify-content:flex-start}
+.pilot-runner{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-left:auto}
+.pilot-runner p{margin:0;font-size:.88rem;max-width:34rem;overflow-wrap:anywhere}
+/* Runtime name, warnings and source links follow each lesson's output. */
+.pilot-runtime,.workspace-notes{font-size:.85rem;margin:.6rem 0;overflow-wrap:anywhere}
+.pilot-runtime-links{display:flex;flex-wrap:wrap;column-gap:1.1rem;row-gap:.4rem}
+.pilot-done{font-weight:400}
+#earlier{margin:.35rem 0;font-weight:650}
+#output.earlier{border:2px dashed var(--line)}
+.workspace-notes details{margin-top:.6rem}

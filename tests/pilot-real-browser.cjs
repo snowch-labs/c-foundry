@@ -55,6 +55,9 @@ const {edits} = require('./try-it-edits.json');
     await page.locator('#lesson-1 [data-build]').click();
     await wait('lesson-1', 'Linux stopped');
     assert.equal(await page.locator('#stop-runtime').isDisabled(), true);
+    // The failure is reported in the status line, not as program output.
+    assert.match(await page.textContent('#lesson-1 [data-status]'), /^Linux stopped\. Runtime source unavailable\. Your code and output are kept\./);
+    assert.equal(await output('lesson-1'), 'Waiting for your first build.');
     failSource = false;
     await page.fill('#lesson-1 [data-prediction]', 'Hello, C!');
     await build('lesson-1', 'Built and ran');
@@ -198,8 +201,30 @@ const {edits} = require('./try-it-edits.json');
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
+    // A failed start keeps the last real output.
+    failSource = true;
+    await page.locator('#lesson-4 [data-build]').click();
+    await wait('lesson-4', 'Linux stopped');
+    assert.equal(await output('lesson-4'), 'Hello');
+    assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
+    failSource = false;
+    // Answer Lesson 1.1's check, then leave and come back.
+    const answer = await page.locator('#lesson-1 .pilot-quiz').getAttribute('data-answer');
+    await page.check(`#lesson-1 input[value="${answer}"]`);
+    await page.locator('#lesson-1 [data-check]').click();
     await page.reload();
+    await page.waitForFunction(() => document.querySelector('#lesson-4 [data-status]').textContent === 'Not built on this visit.');
+    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.isDisabled('#lesson-4 [data-run]'), true);
+    assert.equal(await page.isChecked(`#lesson-1 input[value="${answer}"]`), true);
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
+    for (const id of ['lesson-1', 'chapter-task'])
+      assert.equal(await page.locator(`.pilot-contents a[href="#${id}"] + .pilot-done`).isVisible(), true, id);
+    assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts of this chapter\./);
     await tryEdits('first-program');
+    const kept = await output('lesson-3');
     await page.goto(root + 'chapters/values/');
     await tryEdits('values');
     // Lesson 2.1 step 3: a double given to %d. GCC warns; the number is not defined by C.
@@ -238,8 +263,15 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await output('lesson-5'), label);
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
+    // Back on Chapter 1 by its link: the answer, the last output (marked as earlier) and the done marks are kept.
+    await page.locator('.pilot-nav a[href="../first-program/"]').click();
+    await page.waitForFunction(() => document.querySelector('#lesson-3 [data-status]').textContent === 'Not built on this visit.');
+    assert.equal(await output('lesson-3'), kept);
+    assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

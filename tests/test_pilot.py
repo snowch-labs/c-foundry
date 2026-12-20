@@ -149,6 +149,62 @@ class PilotContent(unittest.TestCase):
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
 
+    def test_runtime_notices_beside_each_launch_control(self):
+        """Shared rules SD-1 and RRC-2: the warnings, the runtime name and version and
+        the source links sit beside every control that starts Linux. CDG-49 and CDG-51:
+        nothing sits between an editor and its Output, and lesson content comes first."""
+        shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/'
+        links = ('/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
+                 shared + 'download/v0.1.0-rc.4/complete-corresponding-source.tar',
+                 shared + 'tag/v0.1.0-rc.4', '../../linux/site/index.html', '../../linux/site/terms.html')
+        for chapter in ('first-program', 'values'):
+            raw, _ = parse_chapter(chapter)
+            editors = raw.split('<div class="pilot-editor">')[1:]
+            self.assertEqual(len(editors), raw.count('data-build'))
+            self.assertEqual(len(editors), 6)
+            for index, editor in enumerate(editors):
+                editor = editor[:editor.index('<p class="pilot-runtime pilot-runtime-links">') + 2000]
+                with self.subTest(chapter=chapter, editor=index):
+                    between = editor[editor.index('</textarea>'):editor.index('data-output')]
+                    for admin in ('<a ', 'pilot-runtime', 'checkbox', 'Use trusted', 'Stop Linux'):
+                        self.assertNotIn(admin, between)
+                    after = editor[editor.index('data-output'):]
+                    self.assertIn('<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. '
+                                  'Use trusted code only. Keep secrets out of the guest.</p>', after)
+                    for link in links:
+                        self.assertIn(f'href="{link}"', after)
+            # The header holds the runner state and Stop Linux; the lessons come straight after the contents.
+            header = raw[raw.index('<header'):raw.index('</header>')]
+            self.assertIn('id="runtime-status" role="status"', header)
+            self.assertIn('<button id="stop-runtime" type="button" disabled>Stop Linux</button>', header)
+            before = raw[raw.index('<main'):raw.index('<article')]
+            for admin in ('runtime-status', 'Stop Linux', 'RC.4 base source', 'pilot-runtime'):
+                self.assertNotIn(admin, before)
+            self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw[raw.index('<footer'):])
+            self.assertRegex(raw, r'<span data-progress data-finished="You have finished Chapter \d[^"]*">End of Chapter \d')
+        home = (ROOT/'site/index.html').read_text()
+        between = home[home.index('</textarea>'):home.index('<h2>Output</h2>')]
+        # Only the controls, the notices link beside them and the status line.
+        for admin in ('checkbox', 'id="runtime"', 'review/', 'release-source', 'Use trusted', 'id="compiler"'):
+            self.assertNotIn(admin, between)
+        self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="linux/site/index.html">'])
+        after = home[home.index('<h2>Output</h2>'):home.index('</section>')]
+        for needed in ('Use trusted code only. Keep secrets out of the guest.</p>', 'id="runtime"', 'id="prepared"',
+                       '<summary>Compiler choice</summary>', 'id="compiler"', 'Browser Linux v0.1.0-rc.4.'):
+            self.assertIn(needed, after)
+
+    def test_saved_work_uses_the_draft_keys(self):
+        """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the quiz answer, the last
+        output and completion, under the keys the drafts already use."""
+        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
+        self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
+        self.assertIn('output:lesson.saved, quiz:lesson.quiz, done:lesson.done', pilot)
+        home = (ROOT/'site/chapters/first-program/lesson.mjs').read_text()
+        self.assertIn("const draft = 'c-foundry:first-program:1';", home)
+        self.assertIn("const work = draft + ':work';", home)
+        # The home reset asks first, as the chapter reset does.
+        self.assertIn("!confirm('Reset the example and clear its saved draft?')", home)
+
     def test_try_it_edits(self):
         gcc = shutil.which('gcc')
         if gcc is None:

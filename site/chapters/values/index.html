@@ -7,7 +7,7 @@
 <title>Chapter 2: Values, types, and expressions · C Foundry</title>
 <link rel="stylesheet" href="../../course.css">
 <script type="module" src="../pilot.mjs"></script>
-<header><b><span aria-hidden="true">C</span> C Foundry</b><small>Chapter 2 of 2</small></header>
+<header class="pilot-header"><b><span aria-hidden="true">C</span> C Foundry</b><small>Chapter 2 of 2</small><div class="pilot-runner"><p id="runtime-status" role="status">JavaScript is required to run C.</p><button id="stop-runtime" type="button" disabled>Stop Linux</button></div></header>
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../">Which program runs?</a><a href="../first-program/" >1. Your first C program</a><a href="../values/" aria-current="page">2. Values, types, and expressions</a></nav>
 <main class="pilot-main">
 <p class="pilot-review">This version of the course has two chapters. Practice sets, optional extra lessons and reference pages are not included yet.</p>
@@ -25,15 +25,6 @@
 <li><a href="#lesson-4">2.4 Keeping the fraction with a cast</a></li>
 <li><a href="#lesson-5">2.5 Unsigned numbers wrap around</a></li>
 <li><a href="#chapter-task">Chapter 2 task: share the biscuits</a></li></ol></nav>
-<nav class="pilot-runtime-links" aria-label="Runtime downloads and licences">
-<a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
-<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
-<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
-<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
-<a href="../../linux/site/terms.html">Licence texts</a>
-</nav>
-<p id="runtime-status" role="status">JavaScript is required to run C.</p>
-<button id="stop-runtime" type="button" disabled>Stop Linux</button>
 <article class="pilot-lesson" id="lesson-1" data-lesson="values-1">
 <h2>2.1 Basic types and their printf formats</h2>
 <p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
@@ -64,6 +55,12 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-1">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare the last number with your prediction.</li>
@@ -127,6 +124,12 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-2">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare Output with your prediction.</li>
@@ -184,6 +187,12 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-3">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare Output with your prediction.</li>
@@ -237,6 +246,12 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-4">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare Output with your prediction.</li>
@@ -295,6 +310,12 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-5">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare the first line with your prediction and with the second line.</li>
@@ -361,10 +382,16 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-task">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-runtime pilot-runtime-links"><a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
+<a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
+<a href="../../linux/site/index.html">Notices, build instructions and reporting</a>
+<a href="../../linux/site/terms.html">Licence texts</a></p>
 </div>
 <p>If you get stuck, look back at <a href="#lesson-3">Lesson 2.3</a> for the quotient and remainder and <a href="#lesson-4">Lesson 2.4</a> for the exact share.</p>
 </article>
-<p class="pilot-next">You have finished Chapter 2, the last chapter in this version. Go back to <a href="../first-program/">Chapter 1</a> or to <a href="../../">Which program runs?</a></p>
+<p class="pilot-next"><span data-progress data-finished="You have finished Chapter 2, the last chapter in this version.">End of Chapter 2, the last chapter in this version.</span> Go back to <a href="../first-program/">Chapter 1</a> or to <a href="../../">Which program runs?</a></p>
 </main>
 <footer><p>GCC runs in shared Browser Linux v0.1.0-rc.4 (v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears executables and guest files but retains browser drafts. Run only code you trust.</p><p>Use trusted code only. Keep secrets out of the guest.</p><nav aria-label="Source and licences"><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a><a href="../../linux/LICENSE.txt">Shared interface licence</a><a href="../../LICENSE.txt">Course MIT licence</a><a href="https://github.com/snowch-labs/c-foundry">Course repository</a><a href="../first-program/">Chapter 1</a></nav></footer>
 </html>
