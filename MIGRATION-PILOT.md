@@ -9,7 +9,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
 - Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Shared runtime: `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144`, Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. Independent rights review remains pending in `REVIEW.md`.
+- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
+- On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
 
 ## Included
@@ -58,7 +59,7 @@ These omissions are review items, not claims that the two chapters are complete 
 
 ## Editorial review record
 
-The Humanizer skill was unavailable in this session, so a manual editorial self-check covered the new migration notes, labels and adapted instructions. It removed stale Console/Run-code/export directions, checked that instructions match the actual controls, and marked omitted workflows and pending evidence explicitly. Original lesson prose is largely preserved. This is not independent human review; owner review is requested in the draft PR.
+The Humanizer skill was unavailable in this session, so a manual editorial self-check covered the new migration notes, labels and adapted instructions. It removed stale Console/Run-code/export directions, checked that instructions match the actual controls, and marked omitted workflows and pending evidence explicitly. Original lesson prose is largely preserved. The owner wrote it with AI tools, as stated on 2026-12-20. The pilot pages, tests and documents were written by AI coding agents at the owner's direction. The self-check was not repeated after later commits changed the chapter pages. This is not independent human review; owner review is requested in the draft PR.
 
 ## Questions for the reviewer
 

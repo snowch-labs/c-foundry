@@ -169,11 +169,32 @@ relicensing; it is not independent confirmation of authorship, a legal opinion,
 or publication approval. The old source revision remains marked all rights
 reserved. No third-party material is relicensed.
 
+On 2026-12-20 the owner stated, in answer to the independent review:
+
+- The owner wrote the migrated lesson text, examples and quizzes with AI
+  tools. No other person contributed. Which tools were used is not recorded.
+- The MIT licence covers all original work in this repository: the lessons,
+  the earlier prototype, tests and scripts. Third-party runtime files keep
+  their own terms.
+- The owner was not sure whether any lesson material derives from a
+  textbook, another course or a website.
+
+Because of the last answer, an automated originality check was made on
+2026-12-20 at `8972d7b`. It read all ten lessons and the home page lesson and
+ran 70 web searches using only text from the lesson files. It found no copied
+or closely paraphrased text. The closest resemblance is lesson 2.4 on casts,
+which makes the same three points as one online tutorial. That resemblance
+rests on search summaries only, and no sentence matched. The check has limits.
+It could not open several tutorial sites for a full comparison. It cannot
+search paywalled books. AI-drafted text can echo a source without an exact
+match. It does not prove originality and it is not a legal opinion. Merging
+this pull request is the owner's decision to release with that uncertainty.
+
 ### Provenance inventory
 
 | Material | Origin and exact revision | Terms, modifications and scope | Outstanding obligation |
 | --- | --- | --- | --- |
-| Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Independent reviewer must confirm the owner's rights to relicense and distribute the exact migrated material; preserve the MIT notice. |
+| Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Shared guest interface | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped as `linux/guest.mjs` and `linux/LICENSE.txt`. | Preserve interface notice and corresponding source access. |
 | Browser Linux, emulator, GCC and other runtime components | Shared RC.4; archive and inventory digests are recorded above | Third-party terms remain unchanged. Runtime and notices are shipped without replacing guest or linking arrangements. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
@@ -223,9 +244,10 @@ role. That automated review can miss problems and cannot grant rights, provide a
 legal opinion, or approve publication. An independent automated licensing
 review of this pull request at `12cd7e8` was made on 2026-12-20. It is not a
 legal opinion. It held the change until the owner records provenance for the
-migrated lessons, and that hold remains open. Its other wording fixes were
-applied in the commit that records this review. Its humanisation-scope finding
-and owner follow-ups remain open.
+migrated lessons. The owner's statement of 2026-12-20 is now recorded under
+"Shared licence adoption". The reviewer has not re-reviewed it. Its other
+wording fixes were applied in the commit that records this review. The
+editorial record in `MIGRATION-PILOT.md` now says who wrote the lesson prose.
 
 ### Learning review worksheet
 
