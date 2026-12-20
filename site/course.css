@@ -78,6 +78,7 @@ button[aria-disabled=true]{opacity:.55;cursor:default}
 .pilot-snippet{margin:.6rem 0}
 .pilot-snippet code,.pilot-snippet samp{font:inherit}
 .pilot-takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1.5rem 0 0}
+.pilot-contents{display:block}
 .pilot-contents ol{list-style:none;padding-left:0}
 .pilot-contents li{padding-left:0;margin-bottom:.4rem}
 pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
