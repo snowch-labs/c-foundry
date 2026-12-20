@@ -1,0 +1,296 @@
+// One reading document and one Linux guest for the whole course, with real
+// Linux and GCC over HTTP. Links between the course's pages swap the page in
+// place, so the guest started in Chapter 1 builds Chapter 2 without a new boot.
+// Also covers leaving during a build, back and forward, deep links, direct
+// loads of each page's address, saved work, idle release, the header's Start,
+// the first-start introduction, the recovery dialog, and keyboard focus.
+// Set SHOTS to a folder to save 390 px and 1280 px screenshots for review.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+const root = 'http://127.0.0.1:8156/c-foundry/';
+const ch1 = root + 'chapters/first-program/';
+const ch2 = root + 'chapters/values/';
+const LOOP = '#include <stdio.h>\n\nint main(void)\n{\n    for (;;) {\n    }\n}\n';
+const BOOT = 370000;
+
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
+  const errors = [];
+  const watch = page => {
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      // The home lesson asks for release details; a build without a release has none.
+      const expected = /\/(favicon\.ico|linux\/release\.mjs)$/.test(response.url()) && response.status() === 404;
+      if (response.status() >= 400 && !expected) errors.push(response.status() + ' ' + response.url());
+    });
+  };
+  const shot = async (page, name) => {
+    if (process.env.SHOTS) await page.screenshot({path: path.join(process.env.SHOTS, name + '.png')});
+  };
+  try {
+    // Each old address loads on its own, with the header, and with the lesson
+    // a deep link names in view.
+    for (const [url, heading] of [
+      [root, /Which program runs/], [root + 'index.html', /Which program runs/],
+      [ch1, /first C program/], [ch1 + 'index.html', /first C program/],
+      [ch2, /Values, types/], [ch2 + 'index.html', /Values, types/],
+    ]) {
+      const page = await browser.newPage();
+      watch(page);
+      const response = await page.goto(url);
+      assert.equal(response.status(), 200, url);
+      assert.match(await page.textContent('main h1'), heading, url);
+      await page.locator('header #code-runner-open').waitFor();
+      assert.equal(await page.locator('header #app-status-open, header #header-theme-toggle, header #manuals-open').count(), 3, url);
+      await page.close();
+    }
+    {
+      const page = await browser.newPage({viewport: {width: 390, height: 844}});
+      watch(page);
+      await page.goto(ch2 + '#lesson-3');
+      await page.locator('header #code-runner-open').waitFor();
+      const top = await page.evaluate(() => document.getElementById('lesson-3').getBoundingClientRect().top);
+      assert(top > -2 && top < 200, 'deep link shows lesson 2.3, top ' + top);
+      await page.close();
+    }
+    // Without scripts each page still reads, with its lessons and links.
+    {
+      const context = await browser.newContext({javaScriptEnabled: false});
+      const page = await context.newPage();
+      await page.goto(ch1);
+      assert.equal(await page.locator('.pilot-lesson').count(), 6);
+      await page.click('.pilot-nav a[href="../values/"]');
+      await page.waitForURL(ch2);
+      assert.match(await page.textContent('main h1'), /Values, types/);
+      await context.close();
+    }
+
+    const context = await browser.newContext({viewport: {width: 1280, height: 900}, reducedMotion: 'reduce'});
+    const page = await context.newPage();
+    watch(page);
+    const runner = () => page.evaluate(() => {
+      const r = window.cFoundryCodeRunner;
+      return {state: r.state, boots: r.boots, guest: r.worker?.mark ?? null, reason: r.reason, document: window.documentMark ?? null};
+    });
+    const wait = async (id, text) => {
+      await page.waitForFunction(({id, text}) => {
+        const article = document.getElementById(id);
+        return article.querySelector('[data-build]').getAttribute('aria-disabled') !== 'true' && article.querySelector('[data-status]').textContent.includes(text);
+      }, {id, text}, {timeout: BOOT});
+    };
+    const build = async (id, text = 'Built and ran') => {
+      const start = Date.now();
+      await page.locator(`#${id} [data-build]`).click();
+      await wait(id, text);
+      return Date.now() - start;
+    };
+    const focused = () => page.evaluate(() => {
+      const node = document.activeElement;
+      return node.id || node.getAttribute('data-runner-close') !== null && 'runner-close' || node.tagName + ':' + node.textContent.trim().slice(0, 40);
+    });
+    const follow = async (selector, url) => {
+      await page.locator(selector).first().click();
+      await page.waitForURL(url);
+      await page.waitForFunction(() => document.activeElement?.matches('main h1'));
+    };
+
+    // First start in Chapter 1: the introduction opens once, focused on its
+    // heading. Escape acknowledges it and returns focus to Build and run.
+    await page.goto(ch1);
+    await page.evaluate(() => { window.documentMark = 'one document'; });
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'ch1-390');
+    await page.setViewportSize({width: 1280, height: 900});
+    await shot(page, 'ch1-1280');
+    const firstStart = Date.now();
+    await page.locator('#lesson-1 [data-build]').click();
+    await page.locator('#code-runner-intro-dialog').waitFor({state: 'visible'});
+    assert.equal(await focused(), 'runner-intro-title');
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'intro-390');
+    await page.setViewportSize({width: 1280, height: 900});
+    await page.keyboard.press('Escape');
+    await page.locator('#code-runner-intro-dialog').waitFor({state: 'hidden'});
+    assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:code-runner-intro:1')), '1');
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#lesson-1 [data-build]')), true);
+    await wait('lesson-1', 'Built and ran');
+    const firstMs = Date.now() - firstStart;
+    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
+    await page.evaluate(() => { window.cFoundryCodeRunner.worker.mark = 'guest one'; });
+    assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
+    await page.fill('#lesson-2 [data-prediction]', 'saved prediction');
+
+    // A link to Chapter 2 keeps the document and the guest. The second build
+    // needs no new boot.
+    await follow('.pilot-nav a[href="../values/"]', ch2);
+    assert.match(await page.title(), /Values/);
+    assert.equal(await page.getAttribute('.pilot-nav a[href="../values/"]', 'aria-current'), 'page');
+    const secondMs = await build('lesson-1');
+    const after = await runner();
+    assert.deepEqual(after, {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
+    assert(secondMs < 15000, 'Chapter 2 build without a boot took ' + secondMs + ' ms');
+    console.log(`First Chapter 1 build with boot ${firstMs} ms; first Chapter 2 build after the link ${secondMs} ms; boots ${after.boots}`);
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'ch2-after-link-390');
+    await page.setViewportSize({width: 1280, height: 900});
+    await shot(page, 'ch2-after-link-1280');
+
+    // Back and forward swap pages in the same document. Saved work returns.
+    await page.goBack();
+    await page.waitForURL(ch1);
+    await page.locator('#lesson-2 [data-prediction]').waitFor();
+    assert.equal(await page.inputValue('#lesson-2 [data-prediction]'), 'saved prediction');
+    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
+    assert.equal((await runner()).document, 'one document');
+    await page.goForward();
+    await page.waitForURL(ch2);
+    await page.locator('#lesson-1 [data-output]').waitFor();
+    assert.notEqual(await page.textContent('#lesson-1 [data-output]'), 'Waiting for your first build.');
+    assert.deepEqual(await runner(), after);
+    // A link with a fragment opens the other chapter at that lesson.
+    await page.goBack();
+    await page.waitForURL(ch1);
+    await page.locator('a[href="../values/#lesson-1"]').click();
+    await page.waitForURL(ch2 + '#lesson-1');
+    const top = await page.evaluate(() => document.getElementById('lesson-1').getBoundingClientRect().top);
+    assert(top > -2 && top < 200, 'linked lesson in view, top ' + top);
+    assert.equal((await runner()).document, 'one document');
+
+    // The home lesson shares the same guest.
+    await follow('header [data-home]', root);
+    assert.match(await page.textContent('header [data-home]'), /^C\s+C Foundry$/);
+    await page.waitForFunction(() => !document.getElementById('build').disabled);
+    await page.click('#build');
+    await page.waitForFunction(() => document.getElementById('status').textContent.includes('Built and ran'), null, {timeout: BOOT});
+    assert.deepEqual(await runner(), after);
+
+    // Leaving a lesson while its build runs stops that job and Linux, and
+    // keeps the code. The next build starts Linux again.
+    await follow('a[href="chapters/first-program/"]', ch1);
+    await page.fill('#lesson-1 [data-code]', LOOP);
+    await page.locator('#lesson-1 [data-build]').click();
+    await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'running', null, {timeout: 60000});
+    // Reduced motion: the busy badge does not spin.
+    assert.equal(await page.locator('#code-runner-open .lab-header-badge > svg').evaluate(node => getComputedStyle(node).animationName), 'none');
+    await follow('.pilot-nav a[href="../values/"]', ch2);
+    const left = await runner();
+    assert.deepEqual(left, {state: 'stopped', boots: 1, guest: null, reason: 'Build stopped and Linux stopped. Your code and earlier results are kept.', document: 'one document'});
+    assert.match(await page.textContent('#lesson-1 [data-stale]'), /^(This output is from an earlier visit|Linux has stopped since this output)\./);
+    await build('lesson-2');
+    assert.equal((await runner()).boots, 2);
+    await page.goBack();
+    await page.waitForURL(ch1);
+    await page.locator('#lesson-1 [data-code]').waitFor();
+    assert.equal(await page.inputValue('#lesson-1 [data-code]'), LOOP);
+    await page.goForward();
+    await page.waitForURL(ch2);
+
+    // Keep ready 5 minutes: after 5 idle minutes Linux stops and frees its
+    // memory. The header's Start then prepares it without running anything.
+    await page.locator('#code-runner-open').click();
+    assert.equal(await focused(), 'runner-close');
+    await page.selectOption('#code-runner-timeout', '5');
+    assert.notEqual(await page.textContent('[data-runner-memory]'), '0.0 MiB');
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'panel-390');
+    await page.setViewportSize({width: 1280, height: 900});
+    await shot(page, 'panel-1280');
+    await page.keyboard.press('Escape');
+    assert.equal(await focused(), 'code-runner-open');
+    assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:code-runner-idle-minutes')), '5');
+    await page.evaluate(() => {
+      window.cFoundryCodeRunner.idleSince -= 6 * 60_000;
+      dispatchEvent(new Event('focus'));
+    });
+    assert.deepEqual(await runner(), {state: 'stopped', boots: 2, guest: null, reason: 'Linux stopped after 5 minutes without a build. Your code and results are kept.', document: 'one document'});
+    assert.equal(await page.getAttribute('#code-runner-open .lab-header-badge', 'data-badge'), 'neutral');
+    await page.locator('#code-runner-open').click();
+    assert.equal(await page.textContent('[data-runner-memory]'), '0.0 MiB');
+    const outputs = await page.locator('[data-output]').allTextContents();
+    await page.locator('[data-runner-start]').click();
+    await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'ready', null, {timeout: BOOT});
+    assert.equal((await runner()).boots, 3);
+    assert.deepEqual(await page.locator('[data-output]').allTextContents(), outputs);
+    await page.keyboard.press('Escape');
+    const preparedMs = await build('lesson-3');
+    assert.equal((await runner()).boots, 3);
+    console.log(`Build after the header's Start ${preparedMs} ms`);
+
+    // Keyboard: each header dialog opens from the keyboard, focuses inside,
+    // and returns focus to its control on Escape.
+    for (const [control, dialog, inside] of [
+      ['#code-runner-open', '#code-runner-dialog', '[data-runner-close]'],
+      ['#app-status-open', '#app-status-dialog', '#app-status-dialog button'],
+      ['#manuals-open', '#manuals-dialog', '[data-manuals-close]'],
+    ]) {
+      await page.focus(control);
+      await page.keyboard.press('Enter');
+      await page.locator(dialog).waitFor({state: 'visible'});
+      assert.equal(await page.evaluate(selector => document.activeElement === document.querySelector(selector), inside), true, control);
+      if (control === '#app-status-open') {
+        await page.setViewportSize({width: 390, height: 844});
+        await shot(page, 'status-390');
+        await page.setViewportSize({width: 1280, height: 900});
+      }
+      await page.keyboard.press('Escape');
+      await page.locator(dialog).waitFor({state: 'hidden'});
+      assert.equal(await focused(), control.slice(1));
+    }
+    const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
+    await page.focus('#header-theme-toggle');
+    await page.keyboard.press('Enter');
+    assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme ?? ''), theme);
+    await shot(page, 'ch2-theme-1280');
+    // Tab from the top reaches the home link, then the header controls in order.
+    await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
+    await page.focus('header [data-home]');
+    const order = [];
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      order.push(await focused());
+    }
+    assert.deepEqual(order, ['code-runner-open', 'manuals-open', 'app-status-open', 'header-theme-toggle']);
+    // Forced colours: controls keep a visible focus outline.
+    await page.emulateMedia({forcedColors: 'active'});
+    await page.focus('#code-runner-open');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    assert.notEqual(await page.locator('#code-runner-open').evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+    await page.emulateMedia({forcedColors: 'none'});
+
+    // The recovery dialog: Escape keeps the lesson and returns focus. Reload
+    // saves first; if saving fails, the page does not reload.
+    await page.focus('#lesson-3 [data-build]');
+    await page.evaluate(() => window.cFoundryCodeRunner.showRuntimeRecovery());
+    await page.locator('#runtime-recovery-dialog').waitFor({state: 'visible'});
+    assert.equal(await focused(), 'runtime-recovery-title');
+    await page.keyboard.press('Escape');
+    await page.locator('#runtime-recovery-dialog').waitFor({state: 'hidden'});
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#lesson-3 [data-build]')), true);
+    await page.evaluate(() => {
+      window.keepSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw Error('Storage is full.'); };
+      window.cFoundryCodeRunner.showRuntimeRecovery();
+    });
+    await page.locator('[data-runtime-reload]').click();
+    await page.locator('#runtime-recovery-dialog-error').waitFor({state: 'visible'});
+    assert.match(await page.textContent('#runtime-recovery-dialog-error'), /^Reload cancelled: Storage is full\./);
+    assert.equal((await runner()).document, 'one document');
+    await page.evaluate(() => { Storage.prototype.setItem = window.keepSetItem; });
+    await Promise.all([page.waitForEvent('load'), page.locator('[data-runtime-reload]').click()]);
+    await page.waitForURL(ch2);
+    await page.locator('#lesson-3 [data-output]').waitFor();
+    assert.equal((await runner()).document, null);
+    assert.notEqual(await page.textContent('#lesson-3 [data-output]'), 'Waiting for your first build.');
+
+    assert.deepEqual(errors, []);
+    console.log('PASS one document and one Linux across the course');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
