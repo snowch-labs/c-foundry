@@ -19,6 +19,20 @@ and the matching [complete corresponding source](https://github.com/snowch-labs/
 The course calls the shared v64 C development profile and guest protocol.
 This repository tracks no runtime binaries.
 
+## Licence and reporting
+
+Original course work is under the [MIT licence](LICENSE), matching the shared
+project. Third-party material, including the guest, emulator, GCC and other
+runtime components, retains its own terms. See the [release evidence and
+pending reviews](REVIEW.md) for provenance and distribution obligations; a
+licence file does not constitute publication approval.
+
+Report a licence concern or report missing source through the
+[shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern),
+which lists the private reporting route. Every course page links the runtime's
+notices, build instructions and reporting route. On 2026-12-18 the owner
+confirmed monitoring the reporting mailbox, as [recorded in shared](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licensing/decisions.md#current-owner-decision-for-rc4-and-retained-versions).
+
 ## Verify locally
 
 Use Linux with Python 3.11+, Git, curl, gzip, GNU tar and coreutils, Node 22+,
@@ -65,6 +79,13 @@ size or SHA-256 and compares the complete source to the embedded copy.
 main pushes and manual dispatch. Once on the default branch it also runs
 weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
 local build. See [the source delivery review](REVIEW.md) for owner actions.
+
+## Migration pilot
+
+The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
+`values`) alongside the original prototype. See [the pilot scope and review
+notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
+Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each chapter page has a short line saying which parts of the course are not included yet.
 
 ## Deploy an approved course
 

@@ -57,6 +57,15 @@ def files(root):
     return result
 
 
+def check_release_links(root):
+    release = BASE+'/releases/download/'+VERSION+'/'
+    for path in sorted(root.rglob('*.html')):
+        html = path.read_text()
+        for link in (BASE+'/tree/'+REV, TAG, release+SOURCE, SHARED_PATH):
+            require(f'href="{link}"' in html,
+                    f'Missing pinned link {link} in {path.relative_to(root).as_posix()}')
+
+
 def preflight():
     rev = subprocess.check_output(['git', '-C', SHARED, 'rev-parse', 'HEAD'], text=True).strip()
     require(rev == REV, 'Unexpected shared revision')
@@ -68,12 +77,13 @@ def check_inputs():
     for path, sha in pins(Path('shared.sha256')).items():
         actual = SHARED / path
         require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
+    licence = Path('LICENSE').read_bytes()
+    require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
+    require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
     require(files(COURSE) == pins(Path('course.sha256')), 'Unreviewed lesson files')
-    html = (COURSE/'index.html').read_text()
     release = BASE+'/releases/download/'+VERSION+'/'
     require(release in (SHARED/'pages/rc4.py').read_text(), 'Release differs from the pinned assembler')
-    for link in (BASE+'/tree/'+REV, TAG, release+SOURCE, SHARED_PATH):
-        require(f'href="{link}"' in html, 'Missing pinned link '+link)
+    check_release_links(COURSE)
 
 
 def check_gzip(path):

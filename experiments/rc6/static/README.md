@@ -5,9 +5,10 @@ Use a trusted single-user Linux machine with at least 4 GB free on
 its exact inventory has passed review and the owner authorises release.
 The usual production build remains pinned to RC.4.
 
-BUILD-LICENSE.txt lists the MIT build and relinking scripts. The course
-content retains its existing terms. Shared and third-party notices apply
-to their respective files. Keep all notices with the paired source.
+BUILD-LICENSE.txt lists the MIT build and relinking scripts. Original
+course work is under the MIT licence in the course `LICENSE`; third-party
+terms are unchanged. Shared and third-party notices apply to their
+respective files. Keep all notices with the paired source.
 
 ## Reproduce
 

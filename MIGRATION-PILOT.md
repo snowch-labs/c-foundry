@@ -1,0 +1,97 @@
+# Chapters 1–2 migration pilot
+
+## Status
+
+Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval: the next shared release built from a main that contains it ships these pages. On 2026-12-20 the owner decided to remove the “not approved for deployment” sentence from the pilot pages and to reword the home page link for learners. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
+
+## Source and authorization
+
+- Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
+- Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
+- Shared runtime: `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144`, Browser Linux `v0.1.0-rc.4`, v64 c-dev.
+- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
+- On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
+- No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
+
+## Included
+
+- All five core topics from Chapter 1, `first-program`.
+- All five core topics from Chapter 2, `values`.
+- Explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks and example tables for every core topic. On 2026-12-20 the pages were revised against two reviews and the shared course design guide. Every lesson now has a specific prediction, a numbered Try it list, an answer check with feedback for each option and an explanation, and a takeaway. Each chapter ends with a task whose output the page compares with a target.
+- Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
+- Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
+- Previous successful output remains visible and labelled when a later build fails.
+- The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
+
+## Adaptations
+
+- “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
+- Old lesson links within these two chapters point to the new static lesson anchors.
+- The first build starts shared Linux lazily. Each chapter page shares one guest across its lessons and serializes build/run requests.
+- Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
+- The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet.
+- The shared guest interface limits every file a command writes to 48 KB. The chapter runner writes main.c (up to 48 KB) and runs programs under that limit, but lets the compiler step alone write up to 1 MB, because GCC's assembly and object files are often twice the size of main.c. Without this, dense programs over about 21 KB failed with a GCC internal compiler error. If GCC still reaches the 1 MB limit, the page says so in plain words.
+- The Chapter 2 task re-runs a matching program with 14 biscuits, so a program that types the answers into `printf` does not pass. The task checkers ignore spaces at the ends of lines and a missing final newline, and say when they did.
+
+## Not included
+
+- Optional lesson extensions and curated reference sections.
+- Bundled manual readers, manual texts, POSIX demonstrations and native checker commands.
+- Chapter practices and their old exercise scaffolds.
+- The old inline Wasm compiler, 32-bit guest, offline service worker and generated native mirrors.
+- GPU/CUDA material and all later chapters.
+
+These omissions are review items, not claims that the two chapters are complete migrations.
+
+## Local verification
+
+- `python3 -B tests/test_pilot.py` — passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
+- `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — passed against the pinned shared revision, including the incoming RC.6 tests, licence-drift rejection and chapter-link checks.
+- Before the 2026-12-20 revision, a local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs matched exactly after HTML decoding. The revision changed several examples, including Lessons 1.4, 1.6 and 2.5, so that comparison no longer describes the pages. Their outputs are now captured from GCC 12.2 on the shared guest.
+- In the guest, through the chapter pages, `tests/pilot-real-browser.cjs` checks: every starter's output; every Try it edit listed in `tests/try-it-edits.json` (output and exit status); the 1.4 messages, including the four message locations of the missing-quote example and the quiz message; the 2.1 mismatch warning; both chapter tasks, the checker's difference messages and the Chapter 2 re-run with 14 biscuits; the 2.5 quiz answer; a dense 47 KB program; the compiler-limit message; and the missing-`main` hint.
+- With the host GCC (version of the machine running the tests, with `-Werror`), `tests/test_pilot.py` checks every starter, the same Try it edits from `tests/try-it-edits.json`, and the task reference solutions, including that a typed-in Chapter 2 answer fails the 14-biscuit re-run.
+- `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
+- `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
+- After the merge with `main`, the real-guest browser checks in `tests/check-browser.sh` and the release-mode stub check `tests/release-stub.cjs` ran locally with Chromium. Results for each head are in the PR body.
+
+## Verification and review still required
+
+- Fresh full CI and real shared-v64 browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
+- No hosted check has run the pilot pages on a pipeline release site. Locally, `tests/pilot-real-browser.cjs` and `tests/release-browser.cjs` passed with this `site/` copied over the published RC.8 offline bundle and served from 127.0.0.1. The release workflow's live check runs `tests/release-browser.cjs`, which covers the home page lesson only.
+- Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
+- Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
+- Beginner observation, independent transfer and delayed recall before any readiness claim.
+- The owner's review of the scope line that replaced the review-draft banner, before merging, because the merge is the release approval. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
+
+## Editorial review record
+
+The original lesson prose was written by the owner with AI tools, as stated on 2026-12-20. The pilot pages, tests and documents were written by AI coding agents at the owner's direction.
+
+An earlier manual self-check covered the first migration notes, labels and adapted instructions. It removed stale Console/Run-code/export directions.
+
+On 2026-12-20 an AI coding agent revised both chapter pages and then reviewed their wording by hand. The Humanizer skill was not available in that session.
+
+- **What was checked:** all learner-facing text on both chapter pages (intros, predictions, Try it steps, walkthroughs, tables, Watch for notes, quiz options, per-option feedback, explanations, takeaways and tasks), the status, hint and error messages in `site/chapters/pilot.mjs` and `site/chapters/messages.mjs`, and the home page instructions.
+- **Method:** the visible text was extracted and each sentence was read against the shared guide's three questions: would you say this to the reader, can the reader tell what happened and what to do next, and does the wording match the lesson, controls and observed behaviour. Quoted compiler messages and outputs were compared with GCC 12.2 on the guest by `tests/pilot-real-browser.cjs`.
+- **What changed:** migration and developer wording was removed (the review banner, per-lesson pending notes, “Prototype”, “Build diagnostic”). Repeated prediction questions in Lesson 1.2 were cut. A Watch for note that repeated the lesson was replaced with the pitfall. A claim about other compilers that could not be checked was removed. The Chapter 1 task now says that the status line will report a difference after the planned change. Sentences that the inline-code rules had left without commas were split.
+- **Not covered:** the footer, runtime and source links and their labels, runtime notices, the home lesson's own status messages in `site/chapters/first-program/lesson.mjs`, and the repository documents.
+
+This was an AI agent's self-review. No human reviewer has checked the wording, and no learner, screen-reader or physical-device testing has been done. Owner review is requested in the draft PR.
+
+### Second pass, 2026-12-20
+
+An independent AI re-review of the pages (a different agent session) found sentences that still failed the guide's questions, including seven stilted "The function `printf`…" openings, quiz feedback that repeated the explanation, run-on quiz options, the same 1.6 rule stated three times, mixed number styles and two answer hints above prediction boxes. A further AI coding agent then revised the pages and repeated the review by hand, as a second pass. The Humanizer skill was not used.
+
+- **What was checked:** every sentence added or changed in this pass on both chapter pages (Lessons 1.1–1.6, 2.1–2.5, both tasks, quiz options, feedback and explanations), and the runner messages added to `site/chapters/messages.mjs` and `site/chapters/pilot.mjs` (task checker results, the 14-biscuit re-run, the compiler-limit message, the missing-`main` hint and the scroll note).
+- **Method:** the changed text was extracted from the diff and read against the guide's three questions, and every claim about C or GCC was checked against output captured in the guest. The two reference links were opened: the GCC 12.2 manual (it says it corresponds to GCC 12.2.0) and the Linux manual page for printf (its RETURN VALUE section gives the number of bytes printed and a negative value on error).
+- **What changed:** "The function `printf`…" openings were reworded; "Correct." feedback no longer repeats the explanation; 1.6 states its rule once in the walkthrough and once in the takeaway; 1.6 now says the manual counts bytes; the 2.5 quiz with run-on options was replaced; the 2.2 and 2.3 hints were removed; "Ten biscuits … four children"; 1.4 and 2.1 were shortened, and 2.5 was cut to one idea.
+- **Not covered:** the same exclusions as the first pass, and text that this pass did not change. The runtime status "Checking that the Linux source download is available…" is part of the source check and was left as it is.
+
+This second pass was also done by AI agents. No human has reviewed the wording.
+
+## Questions for the reviewer
+
+1. Is the core lesson wording and sequence suitable for the new prototype, or should any lesson be simplified further?
+2. Are the narrowed Lesson 1.6 and the omitted practices/extensions acceptable for this review pilot?
+3. Does the shared-v64 build/run and draft behaviour match the intended learner experience?
+4. Should the next pilot be Chapter 3 (`control-flow`) or a small native multi-file chapter to test a different migration risk?

@@ -13,8 +13,8 @@ Shared revision `216e43d5f68d7645f1b9d15c6faae065f0214144` supplies the
 Pages assembler, serial interface and test harness. The assembled site
 includes the shared MIT licence beside the unmodified guest interface.
 The shared interface licence covers that component. Third-party packages
-retain their respective licences. This change grants no new licence over
-original course content.
+retain their respective licences. Original course work is under the MIT
+licence in `LICENSE`.
 
 | Input | SHA-256 |
 |---|---|
@@ -145,11 +145,152 @@ list between jobs. GitHub retains these temporary artifacts for one day.
 The course archive excludes the sibling source fixture. The earlier
 read-only workflow description records the initial review.
 
+## Chapters 1–2 migration pilot — pending owner review
+
+See [MIGRATION-PILOT.md](MIGRATION-PILOT.md) for the exact source revisions,
+scope, omissions and review questions. No third-party manuals, CUDA material or
+old runtime binaries are included.
+
+This is a draft migration, not a readiness claim or deployment approval.
+An AI agent's manual wording review of 2026-12-20 is recorded in `MIGRATION-PILOT.md`; independent
+humanisation, technical and learning review remain required. Current-head CI
+and real shared-v64 browser evidence is recorded in the PR body; every new head
+requires a fresh run. Screen-reader and physical-device checks, beginner
+observation, independent transfer and delayed recall also remain required. `course.sha256`
+and `pages.sha256` record the pilot, as `main` requires of every content change.
+Merging is the release approval (see [RELEASE.md](RELEASE.md)).
+
+## Shared licence adoption — requested, independent review pending
+
+On 2026-12-19 the owner asked to adopt shared's licence and checks for this
+pilot. The repository `LICENSE` and shipped `site/LICENSE.txt` now contain
+shared's exact MIT text for original course work. This records the requested
+relicensing; it is not independent confirmation of authorship, a legal opinion,
+or publication approval. The old source revision remains marked all rights
+reserved. No third-party material is relicensed.
+
+On 2026-12-20 the owner stated, in answer to the independent review:
+
+- The owner wrote the migrated lesson text, examples and quizzes with AI
+  tools. No other person contributed. Which tools were used is not recorded.
+- The MIT licence covers all original work in this repository: the lessons,
+  the earlier prototype, tests and scripts. Third-party runtime files keep
+  their own terms.
+- The owner was not sure whether any lesson material derives from a
+  textbook, another course or a website.
+
+Because of the last answer, an automated originality check was made on
+2026-12-20 at `8972d7b`. It read all ten lessons and the home page lesson and
+ran 70 web searches using only text from the lesson files. It found no copied
+or closely paraphrased text. The closest resemblance is lesson 2.4 on casts,
+which makes the same three points as one online tutorial. That resemblance
+rests on search summaries only, and no sentence matched. The check has limits.
+It could not open several tutorial sites for a full comparison. It cannot
+search paywalled books. AI-drafted text can echo a source without an exact
+match. It does not prove originality and it is not a legal opinion. Merging
+this pull request is the owner's decision to release with that uncertainty.
+
+### Provenance inventory
+
+| Material | Origin and exact revision | Terms, modifications and scope | Outstanding obligation |
+| --- | --- | --- | --- |
+| Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
+| New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
+| Shared guest interface | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped as `linux/guest.mjs` and `linux/LICENSE.txt`. | Preserve interface notice and corresponding source access. |
+| Browser Linux, emulator, GCC and other runtime components | Shared RC.4; archive and inventory digests are recorded above | Third-party terms remain unchanged. Runtime and notices are shipped without replacing guest or linking arrangements. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
+| Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
+
+No third-party manual texts, CUDA material, old emulator binaries, generated
+course archives, credentials or private session records are included.
+
+### Reporting and source access
+
+The private reporting route is listed in [shared's compliance and remediation
+policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md#report-a-concern).
+Every course page retains the runtime's “Notices, build instructions and
+reporting” link and now links the course MIT notice. On 2026-12-18 the owner
+confirmed monitoring the reporting mailbox, as [recorded in shared](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licensing/decisions.md#current-owner-decision-for-rc4-and-retained-versions). Anonymous source retrieval, reporting,
+retention and rollback on the actual hosted route remain pending; local simulations are not hosted
+evidence.
+
+### Evidence location
+
+Exact candidate heads, tested merges, CI runs, browser versions, inventory
+digests and review reports are recorded in the PR body for each candidate, not
+in tracked files. This avoids documentation-only commits invalidating their own
+evidence. Every new head requires fresh CI and independent review; earlier
+passes do not transfer automatically.
+
+### Shared acceptance gates
+
+The gate structure follows shared `docs/lab-acceptance.md` at the pinned
+revision. Missing applicable evidence remains pending. The owner asked the
+agent to run every available verification; this does not waive independent or
+human gates, and any later post-live verification would be additional evidence,
+not a retroactive pre-release pass.
+
+| Gate | Current status and evidence |
+| --- | --- |
+| Starter CI | **Automated gate adopted.** Current-head evidence is recorded in the PR body; every new head requires fresh CI. Hosted pilot tests remain pending actual deployment. |
+| Lesson tests | **Partial.** The suite covers all ten examples with host GCC and real-v64 builds, editing, failures, warnings and timeout recovery; current-head results are recorded in the PR body. Independent technical-accuracy review is pending. |
+| Teaching review | **Pending independent reviewer.** Apply shared's quality guide and worksheet; record keep, simplify, remove, defer, optional or teach-differently decisions for every section. |
+| Learner validation | **Pending human participants.** Set participants and success thresholds before observation. Record uncoached first success, wrong turns, prompts, an independent changed task and recall after about a week. |
+| Humanisation | **Self-review only.** On 2026-12-20 an AI coding agent reviewed all learner-facing chapter text, quiz feedback and runner messages by hand against the guide's three questions. An independent AI re-review then found remaining failures, and a second AI pass by hand revised the changed text; `MIGRATION-PILOT.md` records both passes, their methods, changes and exclusions. The Humanizer skill was not used. Independent human review is pending. |
+| Accessibility and UX | **Partial automated evidence.** Keyboard, touch, narrow-layout and CSS text-contrast checks are automated; current-head results are recorded in the PR body. Actual screen reader, focus/status announcements, browser zoom, rendered both-theme contrast, physical tablet and recovery walkthroughs remain pending. |
+| Distribution | **Pending.** Require a fresh independent licensing subagent, full CI, clean-checkout reproducibility, actual hosted anonymous source/reporting/rollback checks, and the owner's merge decision, which is the release approval. |
+
+Following shared policy, the routine licensing review may be performed by a
+fresh, read-only independent subagent with separate context and no implementation
+role. That automated review can miss problems and cannot grant rights, provide a
+legal opinion, or approve publication. An independent automated licensing
+review of this pull request at `12cd7e8` was made on 2026-12-20. It is not a
+legal opinion. It held the change until the owner records provenance for the
+migrated lessons. The owner's statement of 2026-12-20 is now recorded under
+"Shared licence adoption". The reviewer has not re-reviewed it. Its other
+wording fixes were applied in the commit that records this review. The
+editorial record in `MIGRATION-PILOT.md` now says who wrote the lesson prose.
+
+### Learning review worksheet
+
+Success criteria to validate before claiming readiness:
+
+- By the end, I can edit, predict, build and debug small C17 programs using
+  statements, `printf`, values, assignment, integer division, casts and unsigned
+  wrap in the browser editor with GCC. Success is an independent changed task
+  without coaching.
+- I can explain or predict output and the distinction between source and the
+  last successful build because I understand statement order, types at the
+  moment of an operation, and signed versus unsigned behaviour.
+- A week later I should still remember those mechanisms and be able to look up
+  a function's contract, including `printf`'s return value.
+- When a format, operand or operator changes, I can identify the type at the
+  operation, predict the result, build it and compare the evidence.
+
+| Dimension | Evidence to seek | Rating, reference and limits |
+| --- | --- | --- |
+| Technical accuracy | Claims, examples, edge cases and runtime limits against real behaviour or authoritative documentation. | **Unknown independent rating.** Automated examples passed previously; fresh CI and technical review pending. |
+| Objectives and sequence | Prerequisites before use; learners can name the task and why it matters. | **Unknown.** Independent section review pending. |
+| Mental model | Learners explain mechanisms, predict contrasting cases and identify analogy limits. | **Unknown.** Learner observation pending. |
+| Learner effort | Avoidable decisions, lookups and context switches. | **Unknown.** Beginner walkthrough pending. |
+| Interaction and access | Next action, results, feedback and recovery with the learner's input method. | **Partial automated evidence.** Actual screen-reader, browser-zoom, rendered-contrast and physical-device evidence pending. |
+| Assessment and feedback | Tasks distinguish reasoning from copying; feedback addresses misconceptions and permits retry. | **Unknown.** Independent assessment and learner review pending. |
+| Engagement and confidence | Meaningful choices and calibration of confidence against performance. | **Unknown.** Learner observation pending. |
+| Retention | Unaided reconstruction after a delay. | **Unknown.** No delayed study has been performed. |
+| Practical competence and transfer | Independent changed task with justification and normal tools/references. | **Unknown.** No independent transfer study has been performed. |
+
+| Section and objective | Evidence and learner consequence | Decision and concrete edit | What stays challenging? | How to check |
+| --- | --- | --- | --- | --- |
+| Chapter 1 Lessons 1–4: first program, statements, formats and diagnostics | Automated examples pass; independent and learner evidence is missing. | **Pending.** Keep, simplify or reteach after review. | Prediction, edit-build cycles and diagnostic reasoning. | Independent section review and an uncoached changed task. |
+| Lesson 1.6: `printf` return value | Narrowed on 2026-12-20 to what `printf` returns, with a link to its manual page. The manual-reading workflow is deferred. | **Narrowed; review pending.** A fuller documentation lesson is deferred to a later change. | Counting written characters rather than source characters. | Technical/learning review and learner prediction with a new format string. |
+| Chapter 2 Lessons 1–5: types, assignment, division, casts and wrap | Automated examples pass; independent and learner evidence is missing. | **Pending.** Keep, simplify or reteach after review. | Identifying types at the operation and distinguishing defined wrap from undefined overflow. | Contrasting predictions and independent transfer. |
+| Omitted extensions, references and chapter practices | Not migrated; the pilot must not imply a complete course. | **Pending owner scope decision.** Restore, replace or explicitly defer them. | Independent practice and transfer without worked answers. | Owner scope review and learning assessment. |
+
 ## RC.6 candidate scope
 
 The owner selected the RC.4 delivery model and authorised MIT terms for
 the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
-Lesson rights remain unchanged. Preserve the shared MIT notice and the
+That RC.6 candidate left lesson rights unchanged; the separate pilot licence
+request above is recorded independently. Preserve the shared MIT notice and the
 component notices, replacement rights and source in the
 [rebuild instructions](experiments/rc6/static/README.md).
 

@@ -1,0 +1,383 @@
+import html
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PilotParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lessons = []
+        self.current = None
+        self.capture = None
+        self.buffer = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        classes = values.get('class', '').split()
+        if tag == 'article' and 'pilot-lesson' in classes:
+            self.current = {'id': values['data-lesson'], 'code': '', 'expected': '', 'target': '', 'prediction': '',
+                            'choices': 0, 'answer': None, 'feedback': [], 'takeaway': '', 'order': []}
+            self.lessons.append(self.current)
+        elif self.current is not None:
+            if (tag in ('div', 'section', 'fieldset', 'details') and not {'bar', 'controls'} & set(classes)) or \
+                    (tag == 'p' and 'pilot-takeaway' in classes):
+                self.current['order'].append(' '.join([tag, *classes]))
+            if tag == 'textarea' and 'data-code' in values:
+                self.start('code')
+            elif tag == 'pre' and 'data-expected' in values:
+                self.start('expected')
+            elif tag == 'pre' and 'data-target' in values:
+                self.start('target')
+            elif tag == 'label' and values.get('for', '').startswith('prediction-'):
+                self.start('prediction')
+            elif tag == 'template' and 'data-feedback' in values:
+                self.start('feedback')
+            elif tag == 'p' and 'pilot-takeaway' in classes:
+                self.start('takeaway')
+            elif tag == 'fieldset' and 'pilot-quiz' in classes:
+                self.current['answer'] = int(values['data-answer'])
+            elif tag == 'input' and values.get('type') == 'radio':
+                self.current['choices'] += 1
+
+    def start(self, name):
+        self.capture = name
+        self.buffer = []
+
+    def handle_data(self, data):
+        if self.capture:
+            self.buffer.append(data)
+
+    def handle_endtag(self, tag):
+        if self.current is None:
+            return
+        ends = {'code': 'textarea', 'expected': 'pre', 'target': 'pre', 'prediction': 'label',
+                'feedback': 'template', 'takeaway': 'p'}
+        if self.capture and ends[self.capture] == tag:
+            text = ''.join(self.buffer)
+            if self.capture == 'feedback':
+                self.current['feedback'].append(text)
+            else:
+                self.current[self.capture] = text
+            self.capture = None
+        elif tag == 'article':
+            self.current = None
+            self.capture = None
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if 'id' in values:
+            self.ids.add(values['id'])
+        for name in ('href', 'src'):
+            if name in values:
+                self.links.append(values[name])
+
+
+def parse_links(path):
+    parser = LinkParser()
+    parser.feed(path.read_text())
+    return parser
+
+
+def parse_chapter(name):
+    path = ROOT/'site/chapters'/name/'index.html'
+    raw = path.read_text()
+    parser = PilotParser()
+    parser.feed(raw)
+    return raw, parser.lessons
+
+
+class PilotContent(unittest.TestCase):
+    def test_structure_links_and_quizzes(self):
+        expected = {
+            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6', 'first-program-task'],
+            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
+        }
+        # Spread the correct answers across positions.
+        expected_answers = {'first-program': [2, 1, 0, 3, 1], 'values': [2, 1, 3, 0, 2]}
+        for chapter, ids in expected.items():
+            with self.subTest(chapter=chapter):
+                raw, lessons = parse_chapter(chapter)
+                self.assertEqual([lesson['id'] for lesson in lessons], ids)
+                *lessons, task = lessons
+                self.assertEqual([lesson['answer'] for lesson in lessons], expected_answers[chapter])
+                self.assertNotIn('snowch.github.io', raw)
+                self.assertNotIn('href="#/', raw)
+                self.assertNotIn('Console', raw)
+                self.assertNotIn('Run code', raw)
+                self.assertNotIn('Editor tools', raw)
+                self.assertIn('data-source', raw)
+                self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
+                self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
+                self.assertIn('href="../../LICENSE.txt"', raw)
+                self.assertIn('../pilot.mjs', raw)
+                self.assertNotIn('Write your prediction before running.', raw)
+                for lesson in lessons:
+                    with self.subTest(lesson=lesson['id']):
+                        self.assertIn('int main', lesson['code'])
+                        self.assertTrue(lesson['expected'])
+                        # A specific question, answered by running the example.
+                        self.assertTrue(lesson['prediction'].strip().endswith('?'), lesson['prediction'])
+                        # Three or four options, each with its own feedback.
+                        self.assertIn(lesson['choices'], (3, 4))
+                        self.assertEqual(len(lesson['feedback']), lesson['choices'])
+                        for index, text in enumerate(lesson['feedback']):
+                            self.assertTrue(text.startswith('Correct.' if index == lesson['answer'] else 'Not quite.'), text)
+                        self.assertTrue(lesson['takeaway'].startswith('Takeaway:'))
+                        # Try it comes straight after the editor and its output.
+                        order = lesson['order']
+                        self.assertEqual(order[order.index('div pilot-editor') + 1], 'section pilot-try')
+                        self.assertEqual(order[-1], 'p pilot-takeaway')
+                # The chapter task has a target the page checks, and no quiz.
+                self.assertTrue(task['target'])
+                self.assertIsNone(task['answer'])
+        index = (ROOT/'site/index.html').read_text()
+        self.assertIn('chapters/first-program/', index)
+        self.assertIn('href="LICENSE.txt"', index)
+
+    def test_try_it_edits(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
+        # edits in the guest with GCC 12.2; this check uses the host GCC.
+        edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values') for lesson in parse_chapter(chapter)[1]}
+        self.assertGreaterEqual(len(edits), 13)
+        for edit in edits:
+            code = lessons[edit['lesson']]['code']
+            for old, new in edit['replace']:
+                self.assertEqual(code.count(old), 1, old)
+                code = code.replace(old, new)
+            with self.subTest(lesson=edit['lesson'], output=edit['output']), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root/'main.c').write_text(code)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+                self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
+
+    def test_chapter_tasks_are_achievable(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        # Reference solutions; the guest test builds the same programs.
+        solutions = {
+            'first-program': '#include <stdio.h>\n\nint main(void) {\n    printf("Battery: 45%%\\n");\n    printf("Charging\\n");\n    return 0;\n}\n',
+            'values': ('#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n'
+                       '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n'
+                       '    printf("%d are left over.\\n", biscuits % children);\n'
+                       '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n'),
+        }
+        def build_and_run(root, code, strict=True):
+            (root/'main.c').write_text(code)
+            # The page builds without -Werror; a typed-in answer leaves the variables unused.
+            flags = ['-Werror'] if strict else []
+            compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', *flags, str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            return subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10).stdout.rstrip('\n')
+
+        for chapter, solution in solutions.items():
+            raw, lessons = parse_chapter(chapter)
+            task = lessons[-1]
+            # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
+            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', raw, flags=re.S)
+            for line in task['target'].split('\n'):
+                self.assertNotIn(line, page)
+            with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root/'main.c').write_text(solution)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+                self.assertEqual(executed.stdout.rstrip('\n'), task['target'])
+                variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
+                if variant:
+                    # The page re-runs a matching program with a changed value. A correct
+                    # solution passes; one that types the answers into printf does not.
+                    pattern, replacement = (html.unescape(part) for part in variant.groups())
+                    want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S).group(1)
+                    self.assertEqual(build_and_run(root, re.sub(pattern, replacement, solution)), want)
+                    typed = ('#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n'
+                             '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n'
+                             '    printf("Exact share: 2.5\\n");\n    return 0;\n}\n')
+                    self.assertEqual(build_and_run(root, typed, strict=False), task['target'])
+                    self.assertNotEqual(build_and_run(root, re.sub(pattern, replacement, typed), strict=False), want)
+                if task['code']:
+                    (root/'main.c').write_text(task['code'])
+                    compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                    self.assertEqual(compiled.returncode, 0, compiled.stderr)
+
+    def test_corrected_claims(self):
+        first, _ = parse_chapter('first-program')
+        values, lessons = parse_chapter('values')
+        # GCC 12.2 in the guest names the printf line, not the next one.
+        self.assertNotIn('error on the following line', first)
+        self.assertIn("main.c:4:22: error: expected ';' before 'return'", first)
+        # 0 - 1 is int arithmetic. Only unsigned operands wrap, and there is no UINT_MIN.
+        self.assertNotIn('0 − 1 gives UINT_MAX', values)
+        self.assertIn('there is no <code>UINT_MIN</code>', values)
+        unsigned = lessons[4]['code']
+        self.assertIn('%u', unsigned)
+        for operator in ('-=', '=='):
+            self.assertNotIn(operator, unsigned)
+
+    def test_inline_code_rules(self):
+        """The shared guide's rules: inline code names one thing; code with a space,
+        equals sign, bracket or pipe goes in a block; no sentence starts with code;
+        no punctuation straight after code; at most two code spans a sentence."""
+        blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
+        for chapter in ('first-program', 'values'):
+            raw, _ = parse_chapter(chapter)
+            raw = re.sub(r'<pre\b.*?</pre>', '', raw, flags=re.S)
+            for tag, inner in blocks.findall(raw):
+                text = re.sub(r'<input[^>]*>', '', inner).strip()
+                spans = re.findall(r'<code>(.*?)</code>', text, re.S)
+                alone = len(spans) == 1 and re.fullmatch(r'<code>.*?</code>', text, re.S)
+                with self.subTest(chapter=chapter, text=text[:80]):
+                    for span in spans:
+                        if not alone:
+                            self.assertIsNone(re.search(r'[ =()\[\]{}|]', span), span)
+                    self.assertIsNone(re.search(r'</code>[.,;:]', text))
+                    if not alone:
+                        self.assertIsNone(re.search(r'(^|[.!?:]\s+)<code>', re.sub(r'^<strong>[^<]*</strong>\s*', '', text)))
+                    for sentence in re.split(r'(?<=[.!?])\s+', text):
+                        self.assertLessEqual(sentence.count('<code>'), 2, sentence)
+
+    def test_local_links_and_anchors(self):
+        pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
+        for page in pages:
+            with self.subTest(page=page.relative_to(ROOT).as_posix()):
+                parser = parse_links(page)
+                for link in parser.links:
+                    if link.startswith(('https://', 'http://', '/', 'data:', 'blob:')):
+                        continue
+                    target, _, fragment = link.partition('#')
+                    if not target:
+                        if fragment:
+                            self.assertIn(fragment, parser.ids)
+                        continue
+                    resolved = (page.parent/target).resolve()
+                    relative = resolved.relative_to(ROOT/'site').as_posix()
+                    # The runtime assembler adds linux/. A shared release adds review/. See RELEASE.md.
+                    if relative.startswith(('linux/', 'review/')):
+                        continue
+                    if target.endswith('/'):
+                        resolved = resolved/'index.html'
+                    self.assertTrue(resolved.exists(), link)
+                    if fragment and resolved.suffix == '.html':
+                        self.assertIn(fragment, parse_links(resolved).ids)
+
+    def test_text_contrast_ratios(self):
+        css = (ROOT/'site/course.css').read_text()
+        blocks = re.findall(r':root\s*\{(.*?)\}', css, re.S)
+        self.assertEqual(len(blocks), 2)
+
+        def luminance(colour):
+            channels = [int(colour[i:i+2], 16)/255 for i in (1, 3, 5)]
+            linear = [value/12.92 if value <= 0.04045 else ((value+0.055)/1.055)**2.4 for value in channels]
+            return sum(value*weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        for theme, block in zip(('light', 'dark'), blocks):
+            colours = dict(re.findall(r'--([\w-]+):(#[0-9a-fA-F]{6})', block))
+            for foreground, background in (('ink', 'bg'), ('ink', 'card'), ('accent', 'bg'), ('accent', 'card'), ('card', 'accent')):
+                with self.subTest(theme=theme, foreground=foreground, background=background):
+                    lighter, darker = sorted((luminance(colours[foreground]), luminance(colours[background])), reverse=True)
+                    self.assertGreaterEqual((lighter+0.05)/(darker+0.05), 4.5)
+
+    def test_javascript_syntax(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        for name in ('pilot.mjs', 'messages.mjs'):
+            result = subprocess.run([node, '--check', str(ROOT/'site/chapters'/name)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_runner_messages(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const m = await import(process.argv[1]);
+console.log(JSON.stringify({
+  fits: m.sizeMessage('x'.repeat(48 * 1024 - 1)),
+  over: m.sizeMessage('x'.repeat(48 * 1024)),
+  wide: m.sizeMessage('\u00e9'.repeat(25000)),
+  three: m.exitMessage(3),
+  segv: m.exitMessage(139),
+  fpe: m.exitMessage(136),
+  fsize: m.exitMessage(153),
+  curly: m.CURLY_QUOTES.test('printf(\u201cHi\u201d);'),
+  straight: m.CURLY_QUOTES.test('printf("Hi");'),
+  curlyHint: m.buildHint('printf(\u201cHi\u201d);', ''),
+  noMain: m.buildHint('', "(.text+0x17): undefined reference to `main'"),
+  noHint: m.buildHint('int main(void) { return 0 }', "main.c:1:26: error: expected ';' before '}' token"),
+  limit: m.compilerLimitReached('gcc: internal compiler error: File size limit exceeded signal terminated program cc1'),
+  noLimit: m.compilerLimitReached("main.c:4:22: error: expected ';' before 'return'"),
+  limitOutput: m.COMPILER_LIMIT_OUTPUT,
+  compilerKb: m.COMPILER_FILE_KB
+}));
+'''
+        url = (ROOT/'site/chapters/messages.mjs').as_uri()
+        result = subprocess.run([node, '--input-type=module', '-e', script, url], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        values = json.loads(result.stdout)
+        # main.c plus the newline the page adds must fit in the guest's 48 KB file limit.
+        self.assertEqual(values['fits'], '')
+        self.assertEqual(values['over'], 'main.c is 49 KB. This page builds files up to 48 KB. Make it shorter, then build again.')
+        self.assertTrue(values['wide'].startswith('main.c is 49 KB.'))
+        self.assertEqual(values['three'], 'Program exited with status 3.')
+        self.assertTrue(values['segv'].startswith('Program exited with status 139: segmentation fault'))
+        self.assertTrue(values['fpe'].startswith('Program exited with status 136: arithmetic error'))
+        self.assertTrue(values['fsize'].startswith('Program exited with status 153: output limit reached'))
+        self.assertTrue(values['curly'])
+        self.assertFalse(values['straight'])
+        self.assertIn('curly quotation marks', values['curlyHint'])
+        self.assertIn('no function called main', values['noMain'])
+        self.assertEqual(values['noHint'], '')
+        # GCC reports the file limit as an internal compiler error; the page explains the limit instead.
+        self.assertTrue(values['limit'])
+        self.assertFalse(values['noLimit'])
+        self.assertNotIn('bug', values['limitOutput'])
+        self.assertIn('1 MB', values['limitOutput'])
+        self.assertEqual(values['compilerKb'], 1024)
+        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
+        self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", pilot)
+        # The editor must not cut long files short.
+        for chapter in ('first-program', 'values'):
+            raw, _ = parse_chapter(chapter)
+            self.assertNotIn('maxlength', raw)
+
+    def test_all_examples_compile_and_match_expected_output(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        for chapter in ('first-program', 'values'):
+            _, lessons = parse_chapter(chapter)
+            for lesson in lessons[:-1]:
+                with self.subTest(lesson=lesson['id']), tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    source = root/'main.c'
+                    executable = root/'program'
+                    source.write_text(lesson['code'])
+                    compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(executable)], capture_output=True, text=True, timeout=30)
+                    self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                    executed = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
+                    self.assertEqual(executed.returncode, 0, executed.stderr)
+                    self.assertEqual(executed.stdout.rstrip('\n'), lesson['expected'].rstrip('\n'))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,126 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('dialog', dialog => dialog.accept());
+    const ready = async id => page.waitForFunction(value => document.querySelector(`#${value} [data-build]`).getAttribute('aria-disabled') === 'false', id);
+    const answer = async id => Number(await page.locator(`#${id} .pilot-quiz`).getAttribute('data-answer'));
+    const selectKeyboard = async (id, value) => {
+      await page.locator(`#${id} input[value="0"]`).focus();
+      if (value === 0) await page.keyboard.press('Space');
+      for (let index = 0; index < value; index += 1) await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator(`#${id} [data-check]`).evaluate(button => button === document.activeElement), true);
+    };
+    await page.goto(root + 'chapters/first-program/');
+    await ready('lesson-1');
+    assert.equal(await page.locator('.pilot-lesson').count(), 6);
+    // Each lesson's controls and output have their own accessible names and a visible Output heading.
+    for (const name of ['Build and run', 'Run last build', 'Reset example', 'Check answer']) {
+      const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
+      assert.equal(new Set(names).size, names.length, name);
+    }
+    assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
+    assert.equal(await page.locator('#lesson-1 [data-output]').getAttribute('aria-live'), null);
+    assert.equal(await page.locator('#lesson-1 .pilot-output-heading').isVisible(), true);
+    assert.equal(await page.getByRole('heading', {name:'Output of lesson 1.1'}).count(), 1);
+    // The editor does not wrap or cap its length, and it shows the caret's line and column.
+    assert.equal(await page.locator('[data-code][maxlength]').count(), 0);
+    assert.equal(await page.locator('#lesson-1 [data-code]').getAttribute('wrap'), 'off');
+    await page.locator('#lesson-1 [data-code]').focus();
+    await page.keyboard.press('Control+End');
+    assert.equal(await page.textContent('#lesson-1 [data-position]'), 'Line 7, column 1');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    assert.equal(await page.textContent('#lesson-1 [data-position]'), 'Line 4, column 27');
+    // A file over the limit is refused with a clear message, before Linux starts.
+    const starter = await page.inputValue('#lesson-1 [data-code]');
+    await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
+    await page.locator('#lesson-1 [data-build]').click();
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
+    assert.match(await page.textContent('#runtime-status'), /^The first Build and run starts Linux/);
+    await page.fill('#lesson-1 [data-code]', starter);
+    await page.locator('#lesson-1 [data-check]').click();
+    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);
+    const correct = await answer('lesson-1');
+    const choices = await page.locator('#lesson-1 input[type=radio]').count();
+    const feedbacks = await page.locator('#lesson-1 template[data-feedback]').evaluateAll(nodes => nodes.map(node => node.content.textContent));
+    // A wrong answer gets that option's feedback and another try; the explanation, which gives the answer, waits.
+    await selectKeyboard('lesson-1', (correct + 1) % choices);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), feedbacks[(correct + 1) % choices] + ' Choose another answer and check again.');
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), false);
+    await selectKeyboard('lesson-1', correct);
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), '');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    // Once revealed, the explanation stays when the learner looks at other options.
+    await page.locator(`#lesson-1 input[value="${(correct + 2) % choices}"]`).check();
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    // After every wrong answer has been tried, the explanation is shown.
+    const second = await answer('lesson-2');
+    const wrong = [0, 1, 2, 3].filter(value => value !== second);
+    for (const [index, value] of wrong.entries()) {
+      await page.check(`#lesson-2 input[value="${value}"]`);
+      await page.locator('#lesson-2 [data-check]').click();
+      assert.match(await page.textContent('#lesson-2 [data-quiz-feedback]'), /^Not quite\. /);
+      assert.equal(await page.locator('#lesson-2 [data-quiz-explanation]').isVisible(), index === wrong.length - 1);
+    }
+    // Code and messages wider than a phone screen scroll sideways, with a note and keyboard access.
+    const quizMessage = page.locator('#lesson-4 .pilot-quiz pre.pilot-snippet');
+    assert.equal(await quizMessage.evaluate(node => node.scrollWidth > node.clientWidth), true);
+    assert.equal(await quizMessage.getAttribute('tabindex'), '0');
+    assert.match(await page.locator('#lesson-4 .pilot-quiz .pilot-scroll-note').textContent(), /Scroll it sideways/);
+    assert.equal(await page.locator('#lesson-4 .pilot-quiz .pilot-scroll-note').isVisible(), true);
+    await page.setViewportSize({width:1280, height:800});
+    await page.waitForFunction(() => document.querySelector('#lesson-4 .pilot-quiz .pilot-scroll-note').hidden);
+    assert.equal(await quizMessage.getAttribute('tabindex'), null);
+    await page.setViewportSize({width:360, height:800});
+    const original = await page.inputValue('#lesson-1 [data-code]');
+    await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
+    await page.fill('#lesson-1 [data-prediction]', 'Hello, Ada!');
+    await page.reload();
+    await ready('lesson-1');
+    assert.match(await page.inputValue('#lesson-1 [data-code]'), /Hello, Ada!/);
+    assert.equal(await page.inputValue('#lesson-1 [data-prediction]'), 'Hello, Ada!');
+    await page.locator('#lesson-1 [data-reset]').tap();
+    assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
+    assert.equal(await page.inputValue('#lesson-1 [data-prediction]'), '');
+    for (const width of [320, 390, 820, 1280]) {
+      await page.setViewportSize({width, height:800});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    }
+    await page.goto(root + 'chapters/values/');
+    await ready('lesson-1');
+    assert.equal(await page.locator('.pilot-lesson').count(), 6);
+    const valuesAnswer = await answer('lesson-1');
+    await page.check(`#lesson-1 input[value="${valuesAnswer}"]`);
+    await page.locator('#lesson-1 [data-check]').click();
+    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Correct/);
+    for (const width of [320, 390, 820, 1280]) {
+      await page.setViewportSize({width, height:800});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    }
+    const valuesOriginal = await page.inputValue('#lesson-1 [data-code]');
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
+    await page.reload();
+    await ready('lesson-1');
+    await page.fill('#lesson-1 [data-code]', valuesOriginal + '\n// storage check\n');
+    assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
+    await page.fill('#lesson-1 [data-prediction]', 'storage check');
+    assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
+    assert.deepEqual(errors, []);
+    console.log('PASS pilot structure, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, reset, responsive layout and storage failure');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

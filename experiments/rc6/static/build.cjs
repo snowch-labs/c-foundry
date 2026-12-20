@@ -126,7 +126,7 @@ function assemble({ files: base, prefix, lesson, image }, info, reviewed) {
     Buffer.from(
       '<!doctype html><meta charset="utf-8"><title>' + info.label + ' source and licences</title>' +
         '<h1>' + info.label + ' changes and source</h1><p>The guest adds TinyCC rebuilt from Debian sources, a puts declaration and a session helper. Both tools link musl statically. ' +
-        'Use the RC.4 base sources together with the ' + info.label + ' supplement below. See BUILD-LICENSE.txt for the MIT build scripts. Lesson rights are unchanged.</p><ul>' +
+        'Use the RC.4 base sources together with the ' + info.label + ' supplement below. See BUILD-LICENSE.txt for the MIT build scripts. Original course work is under the MIT licence in <a href="../LICENSE.txt">LICENSE.txt</a>. Third-party terms are unchanged.</p><ul>' +
         links +
         '</ul>',
     ),

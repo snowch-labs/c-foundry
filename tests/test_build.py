@@ -36,6 +36,31 @@ class Verification(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build.preflight()
 
+    def test_course_licence_matches_shared_and_shipped_notice(self):
+        build.preflight()
+        expected = (build.SHARED/'LICENSE').read_bytes()
+        self.assertEqual(Path('LICENSE').read_bytes(), expected)
+        self.assertEqual((build.COURSE/'LICENSE.txt').read_bytes(), expected)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in build.files(build.COURSE):
+                (root/name).parent.mkdir(parents=True, exist_ok=True)
+                (root/name).write_bytes((build.COURSE/name).read_bytes())
+            (root/'LICENSE.txt').write_text('changed')
+            with patch.object(build, 'COURSE', root):
+                with self.assertRaisesRegex(ValueError, 'Shipped course licence'):
+                    build.preflight()
+
+    def test_every_html_page_requires_pinned_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'chapters/first-program').mkdir(parents=True)
+            (root/'index.html').write_bytes((build.COURSE/'index.html').read_bytes())
+            chapter = (build.COURSE/'chapters/first-program/index.html').read_text()
+            (root/'chapters/first-program/index.html').write_text(chapter.replace(f'href="{build.TAG}"', 'href="changed"', 1))
+            with self.assertRaisesRegex(ValueError, 'chapters/first-program/index.html'):
+                build.check_release_links(root)
+
     def test_sealed_check_uses_pins_without_git(self):
         with tempfile.TemporaryDirectory() as temp, \
                 patch('build.subprocess.check_output', side_effect=AssertionError('git')), \
