@@ -3,6 +3,10 @@ import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
 const asText = value => typeof value === 'string' ? value : '';
+// Each lesson's last successful build, with the Linux that holds it. A lesson
+// keeps its build when the learner leaves the page and comes back while the
+// same Linux runs.
+const builds = new Map();
 
 // Mounts a chapter page's lessons on the course's code runner. The runner owns
 // the one Linux guest; this page keeps each lesson's draft, prediction, answer
@@ -74,6 +78,7 @@ export function mount(main, {runner, environment}) {
     try {
       const saved = localStorage.getItem(lesson.key);
       if (saved === null) {
+        lesson.status.textContent = 'Not built yet.';
         lesson.storage.textContent = 'Edits are saved in this browser.';
         return;
       }
@@ -85,14 +90,28 @@ export function mount(main, {runner, environment}) {
         lesson.quiz = {selected:asText(quiz.selected), tried:Array.isArray(quiz.tried) ? quiz.tried.filter(value => typeof value === 'string') : [],
           checked:quiz.checked === true, revealed:quiz.revealed === true};
       lesson.done = draft.done === true;
-      // The program that made this output may no longer exist in Linux, so the output
-      // is marked as earlier and Run last build stays off until the next build.
+      lesson.status.textContent = 'Not built yet.';
+      // The same Linux still holds this lesson's last build, so Run last build works.
+      const kept = builds.get(lesson.id);
+      if (kept && runner.worker && kept.worker === runner.worker) {
+        lesson.compiled = true;
+        lesson.source = kept.source;
+        lesson.warnings = kept.warnings;
+        lesson.status.textContent = 'Built before you left this page. Linux still has this build.';
+      }
+      // Otherwise the program that made this output is gone from Linux, so the
+      // output is marked as earlier and Run last build stays off until the next build.
       if (draft.output && typeof draft.output.text === 'string') {
         lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last)};
         lesson.output.textContent = lesson.saved.text;
         lesson.lastOutput = lesson.saved.last;
-        markStale(lesson, true, EARLIER);
-        lesson.status.textContent = 'Not built on this visit.';
+        if (lesson.compiled && lesson.saved.source === lesson.source) {
+          lesson.shown = lesson.source;
+          markStale(lesson, lesson.code.value !== lesson.shown);
+        } else {
+          markStale(lesson, true, EARLIER);
+          if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
+        }
       }
       lesson.storage.textContent = 'Draft restored in this browser.';
     } catch {
@@ -189,6 +208,7 @@ export function mount(main, {runner, environment}) {
   // Linux stopped: from the header, after the idle time, or after a failure.
   // Every build is gone with it; the outputs stay, marked as older.
   function stopped() {
+    builds.clear();
     for (const lesson of lessons) {
       if (!lesson.compiled && lesson.shown === undefined) continue;
       if (lesson.compiled && !lesson.busy) lesson.status.textContent = 'Linux stopped. Build again to run this example.';
@@ -254,6 +274,7 @@ export function mount(main, {runner, environment}) {
       lesson.warnings = result.err.trimEnd();
       lesson.compiled = true;
       lesson.source = text;
+      builds.set(lesson.id, {worker: runner.worker, source: text, warnings: lesson.warnings});
     }
     const result = reply.run;
     if (result.expired || result.status === 124) {
@@ -358,6 +379,7 @@ export function mount(main, {runner, environment}) {
       if (lesson.prediction) lesson.prediction.value = '';
       lesson.compiled = false;
       lesson.source = undefined;
+      builds.delete(lesson.id);
       lesson.lastOutput = '';
       lesson.warnings = '';
       lesson.saved = undefined;

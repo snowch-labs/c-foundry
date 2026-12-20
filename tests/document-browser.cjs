@@ -61,6 +61,7 @@ const BOOT = 370000;
       const page = await context.newPage();
       await page.goto(ch1);
       assert.equal(await page.locator('.pilot-lesson').count(), 6);
+      assert.equal(await page.textContent('#lesson-1 [data-status]'), 'JavaScript is required to build and run C.');
       await page.click('.pilot-nav a[href="../values/"]');
       await page.waitForURL(ch2);
       assert.match(await page.textContent('main h1'), /Values, types/);
@@ -93,7 +94,7 @@ const BOOT = 370000;
     const follow = async (selector, url) => {
       await page.locator(selector).first().click();
       await page.waitForURL(url);
-      await page.waitForFunction(() => document.activeElement?.matches('main h1'));
+      await page.waitForFunction(() => document.activeElement?.matches('main h1, main [id]'));
     };
 
     // First start in Chapter 1: the introduction opens once, focused on its
@@ -144,6 +145,13 @@ const BOOT = 370000;
     assert.equal(await page.inputValue('#lesson-2 [data-prediction]'), 'saved prediction');
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
     assert.equal((await runner()).document, 'one document');
+    // The same Linux still holds lesson 1.1's build, so Run last build works.
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Built before you left this page. Linux still has this build.');
+    assert.equal(await page.locator('#lesson-1 [data-stale]').isHidden(), true);
+    await page.locator('#lesson-1 [data-run]').click();
+    await wait('lesson-1', 'Ran the last successful build.');
+    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
+    assert.equal((await runner()).boots, 1);
     await page.goForward();
     await page.waitForURL(ch2);
     await page.locator('#lesson-1 [data-output]').waitFor();
@@ -156,6 +164,8 @@ const BOOT = 370000;
     await page.waitForURL(ch2 + '#lesson-1');
     const top = await page.evaluate(() => document.getElementById('lesson-1').getBoundingClientRect().top);
     assert(top > -2 && top < 200, 'linked lesson in view, top ' + top);
+    // Focus moves to the linked lesson, as on a full page load.
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lesson-1');
     assert.equal((await runner()).document, 'one document');
 
     // The home lesson shares the same guest.

@@ -6,6 +6,8 @@
 // that fails to load) is an ordinary page load.
 export function createRouter({root, routes, appId, leave, enter}) {
   const pages = new Map();
+  // The router restores scroll itself, after the page is swapped in.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let current = route(location.href);
   let sequence = 0;
 
@@ -49,12 +51,14 @@ export function createRouter({root, routes, appId, leave, enter}) {
     if (subtitle) document.querySelector('header [data-subtitle]')?.replaceChildren(...subtitle.childNodes);
   }
 
+  // Focus follows the link, as on a full page load: the named part of the
+  // page if there is one, otherwise the page's heading.
   function arrive(url, scroll) {
     const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
-    const heading = document.querySelector('main h1');
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.focus({preventScroll: true});
+    const focus = target || document.querySelector('main h1');
+    if (focus) {
+      if (!focus.matches('a[href], button, input, select, textarea, [tabindex]')) focus.tabIndex = -1;
+      focus.focus({preventScroll: true});
     }
     if (target) target.scrollIntoView();
     else scrollTo(0, scroll ?? 0);

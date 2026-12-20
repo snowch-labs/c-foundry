@@ -16,7 +16,7 @@ export function mountAppStatus(actions, {runtime, links}) {
   dialog.setAttribute('aria-labelledby', 'app-status-title');
   dialog.innerHTML = `<div class="status-heading"><h2 id="app-status-title">App status</h2><button type="button" data-status-close>Close</button></div>
 <p id="offline-status">Online. This course has no offline copy, so it needs a connection.</p>
-<details id="app-status-details"><summary>Version and download details</summary>
+<details id="app-status-details"><summary>Version and licence details</summary>
 <p data-status-runtime></p>
 <p class="status-links"></p>
 </details>`;

@@ -273,6 +273,8 @@ export function mount(main, {runner, environment}) {
     code.focus();
   });
   for (const input of main.querySelectorAll('input[name=prediction]')) input.addEventListener('change', keep);
+  // The header's Start starts Linux the way this lesson would, TinyCC included.
+  environment.page = start;
   el('build').addEventListener('click', () => run(true));
   el('run').addEventListener('click', () => run(false));
   el('status').textContent = runner.worker && environment.current ? 'Linux is ready. Choose Build and run.' : 'Choose Build and run to start Linux.';
@@ -286,6 +288,7 @@ export function mount(main, {runner, environment}) {
     },
     unmount() {
       mounted = false;
+      if (environment.page === start) environment.page = null;
       // Leaving the page during a build stops that build. Linux stays otherwise.
       runner.detach(client);
       runner.removeEventListener('change', changed);

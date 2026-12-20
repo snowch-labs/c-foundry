@@ -24,7 +24,10 @@ This repository tracks no runtime binaries.
 Original course work is under the [MIT licence](LICENSE), matching the shared
 project. It covers all original work in this repository, including the home
 lesson, the tests and the release scripts. Third-party material, including the
-guest, emulator, GCC and other runtime components, retains its own terms. See
+guest, emulator, GCC and other runtime components, retains its own terms. The
+app shell in `site/shell/` is copied unchanged from the shared project, under
+the same MIT licence. Its Material Symbols icons are under the Apache License
+2.0 (`site/shell/header-controls.LICENSE.txt`). See
 the [release evidence and pending reviews](REVIEW.md) for provenance and
 distribution obligations; a licence file does not constitute publication
 approval.

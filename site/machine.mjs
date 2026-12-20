@@ -16,11 +16,13 @@ const SOURCE = {href: new URL('/course-and-lab-shared/linux/complete-correspondi
 export const environment = {
   current: null,
   offered: null,
+  // The start that the page in view uses for the header's Start, if it has one.
+  page: null,
   // A lesson offers a start before it asks the runner for a build. The runner
   // takes it only if it has to start Linux for that build.
   offer(plan) { this.offered = plan; },
   take() {
-    const plan = this.offered;
+    const plan = this.offered ?? this.page;
     this.offered = null;
     return plan;
   },

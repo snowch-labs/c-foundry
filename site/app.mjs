@@ -17,7 +17,7 @@ const ROOT = new URL('./', import.meta.url);
 const ROUTES = ['', 'chapters/first-program/', 'chapters/values/'];
 const SHARED = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
 const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
-const printf = {tool: 'printf (GNU C Library)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36'};
+const printf = {tool: 'printf (Linux man-pages)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36 on this page'};
 
 export const shell = defineShell({
   appId: 'c-foundry',
@@ -32,6 +32,10 @@ export const shell = defineShell({
       memoryLabel: 'Emulator memory allocated',
       timeLabel: 'Last build and run',
       measureNote: 'Memory is the emulator’s WebAssembly memory, which holds the guest’s 256 MiB. It excludes the rest of the browser. Time is wall time on this device from Build and run to the result, including any start of Linux.',
+      keepReady: 'Keep Linux ready between builds',
+      timeoutHelp: 'Linux stops and frees its memory after this time without a build. Saved in this browser.',
+      introPolicy: label => `Linux stops after <span data-intro-minutes></span> minutes without a build. Use <strong>${label}</strong> in the header to change the time or free memory sooner. Your code and results are kept.`,
+      busyRestart: label => `Wait for the build to finish, or use Stop run in ${label}, then try again.`,
       introPurpose: 'Linux and the C compiler run in this browser tab, on your device’s processor and memory. Keeping Linux ready means later builds, in every lesson and chapter, do not start it again.',
       introPreparing: () => 'Starting Linux and the C compiler. This does not run your program.',
       introRunning: 'Your build continues while this dialog is open.',
@@ -59,6 +63,8 @@ export const shell = defineShell({
   },
   manuals: {
     headerTargets: ['header .header-actions'],
+    // The printf page is from the Linux man-pages project, not the GNU C Library.
+    text: {docs: 'Read the manual'},
     references: {'': [gcc], 'chapters/first-program/': [gcc, printf], 'chapters/values/': [gcc, printf]},
   },
 });
