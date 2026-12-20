@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval: the next shared release built from a main that contains it ships these pages. The pilot pages carry a “not approved for deployment” banner until the owner decides to remove it. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
+Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval: the next shared release built from a main that contains it ships these pages. On 2026-12-20 the owner decided to remove the “not approved for deployment” sentence from the pilot pages and to reword the home page link for learners. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
 
 ## Source and authorization
 
