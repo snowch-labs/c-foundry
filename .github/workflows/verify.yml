@@ -42,8 +42,10 @@ jobs:
           set -eu
           rt=.work/rc6/platform/experiments
           node --test "$rt"/rc5-profile/*.test.mjs "$rt"/rc6/*.test.* experiments/rc6/*.test.mjs
-          for f in experiments/rc6/{,static/}*.{cjs,mjs}; do node --check "$f"; done
+          for f in experiments/rc6/*.{cjs,mjs} experiments/rc6/static/*.cjs site/chapters/*/*.mjs; do node --check "$f"; done
           node --check tests/rc6-browser.cjs
+          node --check tests/release-browser.cjs
+          node --check tests/release-stub.cjs
           bash -n experiments/rc6/run.sh
           bash -n experiments/rc6/static/rebuild.sh
           bash -n experiments/rc6/static/assemble.sh
@@ -70,6 +72,11 @@ jobs:
           python3 -B -m unittest discover -s tests
       - name: Install the shared project's locked browser harness
         run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+      - name: Exercise the release-mode lesson code with stub runtime files
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          node tests/release-stub.cjs
       - name: Verify shared Pages and release downloads and assemble the course
         run: python3 -B build.py live
       - name: Exercise the course over HTTP with real Linux and GCC
@@ -151,6 +158,12 @@ jobs:
           set -eu
           revision=$(python3 -B rc6_release.py current)
           if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then test "$revision" = "$EXPECTED"; fi
+          if [[ "$revision" == release ]]; then
+            message="A pipeline release is live. release.yml checks it, with tests/release-browser.cjs from the release revision. This legacy check skipped it."
+            echo "::notice::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"

@@ -10,7 +10,7 @@ here=$(dirname "$(realpath "$0")")
 test "$(sha256sum "$root/SHA256SUMS" | cut -d' ' -f1)" = "$pin"
 (cd "$root/web"; sha256sum --strict --quiet -c ../SHA256SUMS; test -z "$(find . ! -type d ! -type f -print -quit)"; diff -u <(cut -c67- ../SHA256SUMS | LC_ALL=C sort) <(find . -type f -printf '%P\n' | LC_ALL=C sort))
 base=course-and-lab-shared/linux/complete-corresponding-source.tar.gz
-extra=c-foundry/review/rc6-source.tar
+extra=c-foundry/review/source-supplement.tar
 archive=(tar --format=gnu --sort=name --mode='u=rwX,go=rX' --owner=0 --group=0 --mtime=@0)
 kit=(assemble.sh OFFLINE.md preview.py BUILD-LICENSE.txt)
 sources(){ "${archive[@]}" -cf - -C "$here" "${kit[@]}" -C "$root/web" "$base" "$extra"; }

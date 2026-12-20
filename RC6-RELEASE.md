@@ -29,8 +29,15 @@ publishes a guest. Keep trial captures out of Git and CI artifacts.
 
 If access fails, suspend affected binary service and keep lawful source
 available. With rollback authority run the same manual workflow on main
-with deploy selected and rc6 clear to restore the original RC.4 course.
-Verify the live readback. Report discrepancies through the
+with deploy selected and rc6 clear. This deploys main's plain GCC-only
+course on the RC.4 runtime. Its lessons are main's lessons, not the
+original RC.4 lessons, and its build must match pages.sha256. If
+pages.sha256 does not match main, the deployment stops. With the release
+pipeline in place, first merge a pull request that sets release.pin to
+off, as RELEASE.md describes. Otherwise the manual deployment refuses to
+replace a live release, and the pipeline replaces the plain course with
+the newest valid release. Verify the live readback. Report discrepancies
+through the
 [shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md).
 Do not replace or delete superseded source. Escalate any affected earlier
 recipients to the owner before resuming delivery.
