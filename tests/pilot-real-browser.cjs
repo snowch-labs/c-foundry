@@ -75,6 +75,19 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-4 [data-code]', fourth.replace(';', ''));
     await build('lesson-4', 'Build failed');
     assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Build diagnostic:[\s\S]*error:/);
+    // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
+    const trim = text => text.split('\n').map(line => line.trimEnd()).join('\n').trim();
+    const diagnostic = async id => trim((await output(id)).split('Build diagnostic:\n')[1]);
+    const quoted = async (id, index) => trim(await page.locator(`#${id} .pilot-snippet`).nth(index).textContent());
+    assert.equal(await diagnostic('lesson-4'), await quoted('lesson-4', 1));
+    await page.fill('#lesson-4 [data-code]', fourth.replace('\\n");', '\\n);'));
+    await build('lesson-4', 'Build failed');
+    const messages = (await diagnostic('lesson-4')).match(/^main\.c:\d+:\d+: (warning|error):/gm);
+    assert.deepEqual(messages.map(line => line.split(': ')[1].replace(':', '')), ['warning', 'error', 'error', 'error']);
+    const quiz = await quoted('lesson-4', 2);
+    await page.fill('#lesson-4 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n")\n    printf("Done\\n");\n    return 0;\n}\n');
+    await build('lesson-4', 'Build failed');
+    assert.equal(await diagnostic('lesson-4'), quiz);
     await page.locator('#lesson-4 [data-run]').click();
     await wait('lesson-4', 'Ran the last');
     assert.equal(await output('lesson-4'), 'Hello');
@@ -86,11 +99,17 @@ const assert = require('node:assert/strict');
       ['lesson-2', '21 4'],
       ['lesson-3', '3 1'],
       ['lesson-4', '3.5 3.0'],
-      ['lesson-5', '1']
+      ['lesson-5', '4294967295\n4294967295']
     ]) {
       await build(id, 'Built and ran');
       assert.equal(await output(id), expected);
     }
+    // The 2.5 quiz shows a program and the output it gave on this page.
+    const program = await page.locator('#lesson-5 .pilot-quiz pre code').textContent();
+    const shown = await page.locator('#lesson-5 .pilot-quiz samp').textContent();
+    await page.fill('#lesson-5 [data-code]', program + '\n');
+    await build('lesson-5', 'Built and ran');
+    assert.equal(await output('lesson-5'), shown);
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.deepEqual(errors, []);

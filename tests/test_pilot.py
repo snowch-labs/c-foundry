@@ -88,7 +88,7 @@ class PilotContent(unittest.TestCase):
             'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6'],
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5']
         }
-        expected_answers = {'first-program': [1, 2, 0, 1, 2], 'values': [0, 1, 2, 0, 1]}
+        expected_answers = {'first-program': [1, 2, 0, 3, 2], 'values': [0, 1, 2, 0, 2]}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -113,6 +113,20 @@ class PilotContent(unittest.TestCase):
         index = (ROOT/'site/index.html').read_text()
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
+
+    def test_corrected_claims(self):
+        first, _ = parse_chapter('first-program')
+        values, lessons = parse_chapter('values')
+        # GCC 12.2 in the guest names the printf line, not the next one.
+        self.assertNotIn('error on the following line', first)
+        self.assertIn("main.c:4:22: error: expected ';' before 'return'", first)
+        # 0 - 1 is int arithmetic. Only unsigned operands wrap, and there is no UINT_MIN.
+        self.assertNotIn('0 − 1 gives UINT_MAX', values)
+        self.assertIn('there is no <code>UINT_MIN</code>', values)
+        unsigned = lessons[4]['code']
+        self.assertIn('%u', unsigned)
+        for operator in ('-=', '=='):
+            self.assertNotIn(operator, unsigned)
 
     def test_local_links_and_anchors(self):
         pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
