@@ -2,14 +2,14 @@
 
 ## Status
 
-Draft for owner review. This pilot is not an approved course release and grants no deployment or distribution approval. `pages.sha256` is intentionally unchanged.
+Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval: the next shared release built from a main that contains it ships these pages. The pilot pages carry a “not approved for deployment” banner until the owner decides to remove it. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
 
 ## Source and authorization
 
-- Source: `snowch/c-foundry-old` at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`.
-- Target base: `snowch-labs/c-foundry` at `183eee68bf7164696f8a4a17d40416e6ce3e8602`.
+- Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
+- Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Shared runtime: `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144`, Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The authenticated `snowch` account has admin access to both repositories and requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. Independent rights review and separate publication approval remain pending in `REVIEW.md`.
+- The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. Independent rights review remains pending in `REVIEW.md`.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
 
 ## Included
@@ -19,7 +19,7 @@ Draft for owner review. This pilot is not an approved course release and grants 
 - The original explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks, answer explanations, core try-it edits and example tables.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
-- The existing prototype page and its runtime remain separate and unchanged in behaviour.
+- The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
 
 ## Adaptations
 
@@ -44,15 +44,17 @@ These omissions are review items, not claims that the two chapters are complete 
 - `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — passed against the pinned shared revision, including the incoming RC.6 tests, licence-drift rejection and chapter-link checks.
 - A local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs match exactly after HTML decoding; this one-time check is not a test-suite dependency on the private repository.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
-- `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` was not changed.
+- `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
+- After the merge with `main`, the real-guest browser checks in `tests/check-browser.sh` and the release-mode stub check `tests/release-stub.cjs` ran locally with Chromium. Results for each head are in the PR body.
 
 ## Verification and review still required
 
-- Fresh full CI and real shared-v64 browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence. Browser tests were not run locally because this sandbox has no Chrome or cached runtime.
+- Fresh full CI and real shared-v64 browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
+- No hosted check has run the pilot pages on a pipeline release site. Locally, `tests/pilot-real-browser.cjs` and `tests/release-browser.cjs` passed with this `site/` copied over the published RC.8 offline bundle and served from 127.0.0.1. The release workflow's live check runs `tests/release-browser.cjs`, which covers the home page lesson only.
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.
-- Separate owner publication/deployment approval and a reviewed `pages.sha256` update before any deployment. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
+- The owner's decision on the review-draft banner before merging, because the merge is the release approval. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
 
 ## Editorial review record
 

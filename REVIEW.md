@@ -156,8 +156,9 @@ A manual editorial self-check is recorded in `MIGRATION-PILOT.md`; independent
 humanisation, technical and learning review remain required. Current-head CI
 and real shared-v64 browser evidence is recorded in the PR body; every new head
 requires a fresh run. Screen-reader and physical-device checks, beginner
-observation, independent transfer and delayed recall also remain required. `pages.sha256` is
-intentionally unchanged.
+observation, independent transfer and delayed recall also remain required. `course.sha256`
+and `pages.sha256` record the pilot, as `main` requires of every content change.
+Merging is the release approval (see [RELEASE.md](RELEASE.md)).
 
 ## Shared licence adoption — requested, independent review pending
 
@@ -172,7 +173,7 @@ reserved. No third-party material is relicensed.
 
 | Material | Origin and exact revision | Terms, modifications and scope | Outstanding obligation |
 | --- | --- | --- | --- |
-| Migrated Chapter 1–2 prose and C examples | `snowch/c-foundry-old` at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright 2026 Christopher Snow. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Independent reviewer must confirm the owner's rights to relicense and distribute the exact migrated material; preserve the MIT notice. |
+| Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Independent reviewer must confirm the owner's rights to relicense and distribute the exact migrated material; preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Shared guest interface | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped as `linux/guest.mjs` and `linux/LICENSE.txt`. | Preserve interface notice and corresponding source access. |
 | Browser Linux, emulator, GCC and other runtime components | Shared RC.4; archive and inventory digests are recorded above | Third-party terms remain unchanged. Runtime and notices are shipped without replacing guest or linking arrangements. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
@@ -214,7 +215,7 @@ not a retroactive pre-release pass.
 | Teaching review | **Pending independent reviewer.** Apply shared's quality guide and worksheet; record keep, simplify, remove, defer, optional or teach-differently decisions for every section. |
 | Learner validation | **Pending human participants.** Set participants and success thresholds before observation. Record uncoached first success, wrong turns, prompts, an independent changed task and recall after about a week. |
 | Accessibility and UX | **Partial automated evidence.** Keyboard, touch, narrow-layout and CSS text-contrast checks are automated; current-head results are recorded in the PR body. Actual screen reader, focus/status announcements, browser zoom, rendered both-theme contrast, physical tablet and recovery walkthroughs remain pending. |
-| Distribution | **Pending.** Require a fresh independent licensing subagent, full CI, clean-checkout reproducibility, actual hosted anonymous source/reporting/rollback checks, and separate explicit owner publication and deployment decisions. |
+| Distribution | **Pending.** Require a fresh independent licensing subagent, full CI, clean-checkout reproducibility, actual hosted anonymous source/reporting/rollback checks, and the owner's merge decision, which is the release approval. |
 
 Following shared policy, the routine licensing review may be performed by a
 fresh, read-only independent subagent with separate context and no implementation

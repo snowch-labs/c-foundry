@@ -85,7 +85,7 @@ local build. See [the source delivery review](REVIEW.md) for owner actions.
 The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
 `values`) alongside the original prototype. See [the pilot scope and review
 notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
-It is not an approved course release; `pages.sha256` remains unchanged.
+Merging it is the release approval described in [RELEASE.md](RELEASE.md). Its pages say they are a review draft until the owner removes that banner.
 
 ## Deploy an approved course
 
