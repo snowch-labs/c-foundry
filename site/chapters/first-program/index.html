@@ -33,11 +33,10 @@
 <button id="stop-runtime" type="button" disabled>Stop shared Linux</button>
 <article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
 <h2>1.1 Run your first C program</h2>
-
-<p>The editor contains a complete C program in a file named main.c. What will appear in Output when you run it?</p>
-<p>Code is what you write in the editor. Output is what the program writes when it runs. Find the greeting in <strong>Output</strong> after the first run.</p>
+<p>The editor below holds a complete C program in a file named <code>main.c</code>. Code is what you write in the editor. Output is what the program writes when it runs.</p>
+<p>The program uses <code>printf</code> to write text. The name is short for print formatted.</p>
 <div class="pilot-editor">
-<label for="prediction-first-program-1">What greeting will appear in Output?</label>
+<label for="prediction-first-program-1">Look at the <code>printf</code> line. Write exactly what you expect Output to show. Will the quotation marks or the <code>\n</code> appear in it?</label>
 <input id="prediction-first-program-1" data-prediction type="text" autocomplete="off">
 <div class="bar"><label for="code-first-program-1">main.c<span class="visually-hidden"> for lesson 1.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.1</span></button></div>
 <textarea id="code-first-program-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-1">#include &lt;stdio.h&gt;
@@ -57,29 +56,37 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
+<section class="pilot-try"><h3>Try it</h3><ol>
+<li>Choose Build and run. Compare Output with your prediction.</li>
+<li>Change the <code>printf</code> line to the line below. Keep the quotation marks and the semicolon.<pre class="pilot-snippet"><code>printf("Hello, Ada!\n");</code></pre></li>
+<li>Build and run again. Which part of <code>main.c</code> decides what Output shows?</li>
+</ol></section>
+<section><h3>Walkthrough</h3><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. Together they mean newline, so they end the line. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p></section>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello, C!</pre></details>
-<section><h3>Walkthrough</h3><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the greeting and then a newline. Lesson 2 explains the other lines of <code>main</code>.</p></section>
-
-<section><h3>Watch for</h3><p>Change only the text between the quotation marks. Without both quotation marks the program no longer builds. Output then shows a diagnostic instead of the greeting, and <a href="#lesson-4">Lesson 4 shows how to read it</a>.</p></section>
-<fieldset class="pilot-quiz" data-answer="1">
-<legend>You change the line to printf("Hi\nthere\n"); and run the program. What does Output show?</legend>
-<label><input type="radio" name="quiz-first-program-1" value="0"> One line: Hi\nthere\n</label>
-<label><input type="radio" name="quiz-first-program-1" value="1"> Hi and there on two separate lines</label>
+<section><h3>Watch for</h3><p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="#lesson-4">Lesson 1.4 shows how to read them</a>.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>You change the <code>printf</code> line to the line below and build again. What does Output show?</legend>
+<pre class="pilot-snippet"><code>printf("Hi\nthere\n");</code></pre>
+<label><input type="radio" name="quiz-first-program-1" value="0"> Hi\nthere\n on one line</label>
+<template data-feedback="0">Not quite. <code>printf</code> does not print the two characters of <code>\n</code> as they are written. Each one ends a line.</template>
+<label><input type="radio" name="quiz-first-program-1" value="1"> Hi there on one line, with a space between them</label>
+<template data-feedback="1">Not quite. The <code>\n</code> is not a space. It ends the line, so there starts on a new line.</template>
+<label><input type="radio" name="quiz-first-program-1" value="2"> Hi on one line, and there on the next line</label>
+<template data-feedback="2">Correct. Each <code>\n</code> ends a line.</template>
+<label><input type="radio" name="quiz-first-program-1" value="3"> "Hi" and "there" on two lines, with quotation marks</label>
+<template data-feedback="3">Not quite. The quotation marks show where the text starts and ends. They are not printed.</template>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>Each \n inside the quotes starts a new line. Output shows Hi, then there on the next line.</p>
+<p data-quiz-explanation hidden>Inside the quotes, each <code>\n</code> ends a line, and the quotation marks are not printed. Output shows Hi, then there on the next line.</p>
 </fieldset>
-<section><h3>Try it</h3><p>In main.c, change Hello, C! inside the quotes to Hello, Ada!. Keep the quotes and the \n that starts a new line.<br>
-Predict the new greeting, then choose Build and run.<br>
-Find the greeting in Output. Which part of the source controls it?</p></section>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> The function <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
 </article>
 <article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
 <h2>1.2 Statements in main run in order</h2>
-
-<p>Lesson 1 ran a program with one printf call. With two calls, which line appears first, and does return 0 add anything to the output?</p>
-<p><code>int main(void)</code> defines a function, a named group of instructions. Here <code>main</code> takes no arguments and returns an integer status. The braces surround its body. A call such as <code>printf(...);</code> is a statement, an instruction that ends with a semicolon in this case. Text from <code>//</code> to the end of the line is a comment, a note for readers that the compiler ignores.</p>
+<p>Lesson 1.1 ran a program with one <code>printf</code> call. With two calls, which line appears first? And does the return line add anything to Output?</p>
+<p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in it is a statement, and each statement here ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people that the compiler ignores.</p>
 <div class="pilot-editor">
-<label for="prediction-first-program-2">Which two lines will Output show, and will returning zero add a line?</label>
+<label for="prediction-first-program-2">Which two lines will Output show, in which order? Will the return line add a third line?</label>
 <input id="prediction-first-program-2" data-prediction type="text" autocomplete="off">
 <div class="bar"><label for="code-first-program-2">main.c<span class="visually-hidden"> for lesson 1.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <textarea id="code-first-program-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-2">#include &lt;stdio.h&gt;
@@ -101,33 +108,38 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>First
-Second</pre></details>
-<section><h3>Walkthrough</h3><p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines. The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under the buttons, for example Program exited with status 3.</p></section>
-
-<section><h3>Watch for</h3><p>The braces group the statements of <code>main</code> and each statement here ends with a semicolon. <a href="#lesson-4">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p></section>
-<fieldset class="pilot-quiz" data-answer="2">
-<legend>A program calls printf three times to print A, B and C on separate lines. You move the line that prints C above the line that prints A. What does Output show?</legend>
-<label><input type="radio" name="quiz-first-program-2" value="0"> A, B and C on three lines</label>
-<label><input type="radio" name="quiz-first-program-2" value="1"> Only C</label>
-<label><input type="radio" name="quiz-first-program-2" value="2"> C, A and B on three lines</label>
-<button type="button" data-check>Check answer</button>
-<p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>Statements in main run from top to bottom. The moved call now runs first, and the other two keep their order.</p>
-</fieldset>
-<section><h3>Try it</h3><ol>
+<section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare Output with your prediction. Did the return line add a third line?</li>
 <li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li>
 <li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under the buttons.<pre class="pilot-snippet"><code>return 3;</code></pre></li>
 </ol></section>
+<section><h3>Walkthrough</h3><p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines.</p>
+<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under the buttons, for example Program exited with status 3.</p></section>
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>First
+Second</pre></details>
+<section><h3>Watch for</h3><p>The braces group the statements of <code>main</code> and each statement here ends with a semicolon. <a href="#lesson-4">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>A program calls <code>printf</code> three times to print A, B and C on separate lines. You move the line that prints C above the line that prints A. What does Output show?</legend>
+<label><input type="radio" name="quiz-first-program-2" value="0"> A, B and C on three lines</label>
+<template data-feedback="0">Not quite. The order of the statements decides the order of the output, not the letters they print.</template>
+<label><input type="radio" name="quiz-first-program-2" value="1"> C, A and B on three lines</label>
+<template data-feedback="1">Correct. The line that prints C now runs first, and the other two keep their order.</template>
+<label><input type="radio" name="quiz-first-program-2" value="2"> C, B and A on three lines</label>
+<template data-feedback="2">Not quite. Only one line moved. The lines that print A and B keep their order.</template>
+<label><input type="radio" name="quiz-first-program-2" value="3"> C, A and B, then 0 on a fourth line</label>
+<template data-feedback="3">Not quite. The return line reports a status. It does not print anything.</template>
+<button type="button" data-check>Check answer</button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Statements in <code>main</code> run from top to bottom. The moved call now runs first, and the other two keep their order.</p>
+</fieldset>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
 </article>
 <article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3">
 <h2>1.3 Printing with printf</h2>
-<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
-<p>So far printf has printed fixed text. How can a call print a number, and how do you print a percent sign when % has a special meaning to printf?</p>
-<p>A string literal is text enclosed in double quotes. Inside those quotes, <code>\n</code> is an escape that stands for a newline. A <code>%</code> sequence is different: <code>printf</code> reads it as a conversion when it formats the output.</p>
+<p>So far <code>printf</code> has printed fixed text. How can a call print a number? And how do you print a percent sign, when a percent sign has a special meaning to <code>printf</code> as well?</p>
+<p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside it, the compiler turns <code>\n</code> into a newline before the program runs. A sequence that starts with a percent sign is different. The compiler leaves it alone, and <code>printf</code> reads it as a conversion when the program runs.</p>
 <div class="pilot-editor">
-<label for="prediction-first-program-3">Write your prediction before running.</label>
+<label for="prediction-first-program-3">What two lines will Output show?</label>
 <input id="prediction-first-program-3" data-prediction type="text" autocomplete="off">
 <div class="bar"><label for="code-first-program-3">main.c<span class="visually-hidden"> for lesson 1.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.3</span></button></div>
 <textarea id="code-first-program-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-3">#include &lt;stdio.h&gt;
@@ -148,27 +160,35 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
+<section class="pilot-try"><h3>Try it</h3><ol>
+<li>Choose Build and run. Compare both lines with your prediction.</li>
+<li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="pilot-snippet"><code>printf("Count: %d\n", 7);
+printf("Progress: 75%%\n");</code></pre></li>
+<li>How many arguments after the format string does each call use?</li>
+</ol></section>
+<section><h3>Walkthrough</h3><p>The function <code>printf</code> copies the ordinary text of the format string to Output. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument. <a href="../values/#lesson-1">Chapter 2 introduces more types and their conversions</a>.</p></section>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Count: 3
 Progress: 100%</pre></details>
-<section><h3>Walkthrough</h3><p>The first argument to <code>printf</code> is the format string. Its ordinary text is copied to the output. In the first call, <code>%d</code> uses the <code>int</code> argument <code>3</code> and prints its decimal digits. In the second call, <code>%%</code> writes one percent sign without using an additional argument. Both calls specify a newline with <code>\n</code>. <a href="../values/#lesson-1">Chapter 2 introduces more types and formats</a>.</p></section>
-
-<section><h3>Watch for</h3><p>Write <code>\n</code> with a backslash. Keep the type of each argument consistent with the format. The C standard does not define what happens when a conversion argument has the wrong type.</p></section>
+<section><h3>Watch for</h3><p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. GCC warns about most of these mistakes, and this page shows its warnings at the top of Output.</p></section>
 <fieldset class="pilot-quiz" data-answer="0">
-<legend>What does printf("%d%%", 25) print?</legend>
+<legend>What does the call below print?</legend>
+<pre class="pilot-snippet"><code>printf("%d%%\n", 25);</code></pre>
 <label><input type="radio" name="quiz-first-program-3" value="0"> 25%</label>
+<template data-feedback="0">Correct. The <code>%d</code> prints 25, and <code>%%</code> prints one percent sign.</template>
 <label><input type="radio" name="quiz-first-program-3" value="1"> 25%%</label>
-<label><input type="radio" name="quiz-first-program-3" value="2"> %d%</label>
+<template data-feedback="1">Not quite. Two percent signs in the format string ask for one in the output.</template>
+<label><input type="radio" name="quiz-first-program-3" value="2"> 25</label>
+<template data-feedback="2">Not quite. The <code>%%</code> does print something: one percent sign.</template>
+<label><input type="radio" name="quiz-first-program-3" value="3"> %d%</label>
+<template data-feedback="3">Not quite. The <code>%d</code> is replaced by the argument 25, so it is not printed as it is written.</template>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>The %d consumes 25; %% contributes one literal percent sign.</p>
+<p data-quiz-explanation hidden>The <code>%d</code> uses the argument 25. The <code>%%</code> adds one percent sign and uses no argument.</p>
 </fieldset>
-<section><h3>Try it</h3><p>In main.c, change 3 to 7 in the first call and 100%% to 75%% in the second format string.<br>
-Predict both Output lines, then choose Build and run.<br>
-Compare both lines with your prediction. How many arguments after the format string does each call use?</p></section>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
 </article>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4">
 <h2>1.4 Reading compiler errors</h2>
-<p class="pilot-pending">The optional extension and its old manual/native workflows are not migrated in this pilot.</p>
 <p>Lesson 1.2 said that each statement here ends with a semicolon. When code breaks a rule like that, the compiler cannot build a program. GCC, the compiler on this page, prints error messages instead. This lesson shows how to read the first one and fix it.</p>
 <p>Each message starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. Next comes the word error or warning, then the message. Below it, GCC copies the line from <code>main.c</code> and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
@@ -193,7 +213,12 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello</pre></details>
+<section class="pilot-try"><h3>Try it</h3><ol>
+<li>Choose Build and run with the unchanged program. Output shows Hello.</li>
+<li>Delete the semicolon at the end of line 4, after the closing parenthesis. The line and column under the editor show where the cursor is. Build and run. Find the line and column of the first error, and compare the line with your prediction.</li>
+<li>Put the semicolon back. Then delete the closing quotation mark, the one just after <code>\n</code> on line 4. Predict how many messages Output will list, then build and run.</li>
+<li>Fix only the problem the first message names, then build and run again. Did the other messages go away?</li>
+</ol></section>
 <section><h3>Walkthrough</h3><p>Without the semicolon, GCC 12.2 on this page prints the message below.</p>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
 main.c:4:22: error: expected ';' before 'return'
@@ -202,10 +227,10 @@ main.c:4:22: error: expected ';' before 'return'
       |                      ;
     5 |     return 0;
       |     ~~~~~~</code></pre>
-<p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is GCC's suggested fix. Some other compilers report line 5 instead.</p>
+<p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests. Some other compilers report line 5 instead.</p>
 <p>A missing quotation mark gives four messages: one warning and three errors. Only the first describes the real problem. The others come from GCC trying to carry on after it, so fix the first one and build again before you read the rest.</p>
 <p>A warning does not stop the build. GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build, so there is no new program to run.</p></section>
-
+<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello</pre></details>
 <section><h3>Watch for</h3><p>Change one thing at a time and build again. If you change many lines to silence a long list of errors, it is hard to tell which change fixed what.</p></section>
 <fieldset class="pilot-quiz" data-answer="3">
 <legend>A different program fails to build with the message below. Which single edit fixes it?</legend>
@@ -217,27 +242,25 @@ main.c:4:28: error: expected ';' before 'printf'
     5 |     printf("Done\n");
       |     ~~~~~~</code></pre>
 <label><input type="radio" name="quiz-first-program-4" value="0"> Delete the <code>printf</code> call on line 5</label>
+<template data-feedback="0">Not quite. Line 5 is where GCC noticed the problem. The location 4:28 points at line 4.</template>
 <label><input type="radio" name="quiz-first-program-4" value="1"> Add a semicolon at the end of line 5</label>
+<template data-feedback="1">Not quite. Line 5 already ends with a semicolon. In 4:28 the first number is the line and the second is the column.</template>
 <label><input type="radio" name="quiz-first-program-4" value="2"> Add a semicolon inside the quotation marks on line 4, after <code>\n</code></label>
+<template data-feedback="2">Not quite. Text inside the quotation marks is printed. A semicolon there would appear in Output, and the statement would still have no ending.</template>
 <label><input type="radio" name="quiz-first-program-4" value="3"> Add a semicolon after the closing parenthesis on line 4</label>
+<template data-feedback="3">Correct. Line 4, column 28 is just after the closing parenthesis, and GCC shows the semicolon it expects there.</template>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>The location 4:28 means line 4, column 28, just after the closing parenthesis. GCC noticed the problem at the <code>printf</code> on line 5, but the semicolon belongs on line 4, and GCC shows it there.</p>
 </fieldset>
-<section><h3>Try it</h3><ol>
-<li>Choose Build and run with the unchanged program. Output shows Hello.</li>
-<li>Delete the semicolon at the end of line 4, after the closing parenthesis. Build and run. Find the line and column of the first error and compare the line with your prediction.</li>
-<li>Put the semicolon back. Then delete the closing quotation mark, the one just after <code>\n</code> on line 4. Predict how many messages Output will list, then build and run.</li>
-<li>Fix only the problem the first message names, then build and run again. Did the other messages go away?</li>
-</ol></section>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Read the line and column of the first error, fix that one thing, and build again.</p>
 </article>
 <article class="pilot-lesson" id="lesson-6" data-lesson="first-program-6">
-<h2>1.6 Finding and reading C documentation</h2>
-<p class="pilot-pending">Partial migration: the C example and core explanation are included. The old bundled manual reader, POSIX demonstrations and native checker commands are not included in this pilot.</p>
-<p>Every printf call so far has returned a value that the program ignored. What is that value? This partial lesson checks the answer with a small program; the old manual-reading workflow is not included.</p>
-<p>A function’s manual page describes its contract: which header to include, which arguments to pass, what the function does and what it returns. For <code>printf</code>, the RETURN VALUE section specifies the number of characters written. The full optional reading map is not included in this pilot.</p>
+<h2>1.6 What printf returns</h2>
+<p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
+<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the value that <code>printf</code> returns under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
 <div class="pilot-editor">
-<label for="prediction-first-program-6">Write your prediction before running.</label>
+<label for="prediction-first-program-6">The first call prints Hi! and a newline. What number will the line starting with count= show?</label>
 <input id="prediction-first-program-6" data-prediction type="text" autocomplete="off">
 <div class="bar"><label for="code-first-program-6">main.c<span class="visually-hidden"> for lesson 1.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.6</span></button></div>
 <textarea id="code-first-program-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-6">#include &lt;stdio.h&gt;
@@ -258,21 +281,57 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
+<section class="pilot-try"><h3>Try it</h3><ol>
+<li>Choose Build and run. Compare the number after count= with your prediction.</li>
+<li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run.<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li>
+<li>Did the format string or the printed text decide the number?</li>
+</ol></section>
+<section><h3>Walkthrough</h3><p>The function <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
+<p>The manual page for <code>printf</code> describes this in its RETURN VALUE section. It also says what <code>printf</code> returns when writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hi!
 count=4</pre></details>
-<section><h3>Walkthrough</h3><p>The original first call writes H, i, ! and a newline. That makes four characters. The variable <code>written</code> stores the value returned by that call. The second call uses <code>%d</code> to display it. Other functions can use different rules for their return values. Look up the contract when you use a new function.</p></section>
-
-<section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed in the source. <code>\n</code> is two characters in the source but writes one newline.</p></section>
-<fieldset class="pilot-quiz" data-answer="2">
-<legend>What does printf("%d\n", 42) return?</legend>
-<label><input type="radio" name="quiz-first-program-6" value="0"> 4: the format string %d\n has four characters</label>
-<label><input type="radio" name="quiz-first-program-6" value="1"> 42: the value of its argument</label>
-<label><input type="radio" name="quiz-first-program-6" value="2"> 3: it writes 4, 2 and a newline</label>
+<section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>What number does the call below return?</legend>
+<pre class="pilot-snippet"><code>printf("%d\n", 42);</code></pre>
+<label><input type="radio" name="quiz-first-program-6" value="0"> 4, because the format string has four characters</label>
+<template data-feedback="0">Not quite. The function counts what it writes, not the characters in the format string.</template>
+<label><input type="radio" name="quiz-first-program-6" value="1"> 3: the characters 4 and 2, and a newline</label>
+<template data-feedback="1">Correct. The <code>%d</code> writes two digits, and <code>\n</code> writes one newline.</template>
+<label><input type="radio" name="quiz-first-program-6" value="2"> 42, the value of its argument</label>
+<template data-feedback="2">Not quite. The argument is what gets printed. The return value counts the characters written.</template>
 <button type="button" data-check>Check answer</button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>printf returns the number of characters it wrote. The conversion %d writes the two digits of 42, and \n writes one newline.</p>
+<p data-quiz-explanation hidden>The function <code>printf</code> returns the number of characters it wrote. The conversion <code>%d</code> writes the two digits of 42, and <code>\n</code> writes one newline.</p>
 </fieldset>
-<section><h3>Try it</h3><p>In main.c, replace Hi! in the first printf format string with C%%. Leave \n and the quotation marks unchanged. Enter your predicted return value in the prediction field, then choose Build and run. Compare your prediction with count= in Output. If you are unsure, review the explanation above before running.</p></section>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> The function <code>printf</code> returns how many characters it wrote. A function’s documentation says what it returns.</p>
+</article>
+<article class="pilot-lesson" id="chapter-task" data-lesson="first-program-task">
+<h2>Chapter 1 task: write a program</h2>
+<p>Write a whole program yourself. The editor below starts empty. Your program must print exactly the two lines under Target output, and return 0.</p>
+<h3>Target output</h3>
+<pre class="pilot-snippet pilot-target" data-target>Score: 90%
+Done</pre>
+<section class="pilot-try"><h3>Try it</h3><ol>
+<li>Type the program into <code>main.c</code>. Start with the include line and <code>main</code> as in every lesson.</li>
+<li>Choose Build and run. If the build fails, fix the first error and build again.</li>
+<li>Read the status line under the buttons. It says whether your output matches the target.</li>
+<li>When it matches, change 90 to 75. Predict both lines, then build and run.</li>
+</ol></section>
+<div class="pilot-editor">
+<div class="bar"><label for="code-first-program-task">main.c<span class="visually-hidden"> for the Chapter 1 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 1 task</span></button></div>
+<textarea id="code-first-program-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-task"></textarea>
+<p class="pilot-position" id="position-first-program-task" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for the Chapter 1 task</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for the Chapter 1 task</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-first-program-task">Output<span class="visually-hidden"> of the Chapter 1 task</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-task">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+</div>
+<p>If you get stuck, look back at the program in <a href="#lesson-3">Lesson 1.3</a>, which prints a percent sign.</p>
 </article>
 <p class="pilot-pending"><strong>Not migrated in this pilot:</strong> optional extensions, curated reference sections, bundled manual readers, native checker commands and chapter practice. Lesson 1.6 retains only its runnable C example and core return-value explanation. Continue to <a href="../values/">Chapter 2</a> when you are ready.</p>
 </main>

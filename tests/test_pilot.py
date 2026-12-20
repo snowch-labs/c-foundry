@@ -22,19 +22,33 @@ class PilotParser(HTMLParser):
         values = dict(attrs)
         classes = values.get('class', '').split()
         if tag == 'article' and 'pilot-lesson' in classes:
-            self.current = {'id': values['data-lesson'], 'code': '', 'expected': '', 'choices': 0, 'answer': None}
+            self.current = {'id': values['data-lesson'], 'code': '', 'expected': '', 'target': '', 'prediction': '',
+                            'choices': 0, 'answer': None, 'feedback': [], 'takeaway': '', 'order': []}
             self.lessons.append(self.current)
         elif self.current is not None:
+            if (tag in ('div', 'section', 'fieldset', 'details') and not {'bar', 'controls'} & set(classes)) or \
+                    (tag == 'p' and 'pilot-takeaway' in classes):
+                self.current['order'].append(' '.join([tag, *classes]))
             if tag == 'textarea' and 'data-code' in values:
-                self.capture = 'code'
-                self.buffer = []
+                self.start('code')
             elif tag == 'pre' and 'data-expected' in values:
-                self.capture = 'expected'
-                self.buffer = []
+                self.start('expected')
+            elif tag == 'pre' and 'data-target' in values:
+                self.start('target')
+            elif tag == 'label' and values.get('for', '').startswith('prediction-'):
+                self.start('prediction')
+            elif tag == 'template' and 'data-feedback' in values:
+                self.start('feedback')
+            elif tag == 'p' and 'pilot-takeaway' in classes:
+                self.start('takeaway')
             elif tag == 'fieldset' and 'pilot-quiz' in classes:
                 self.current['answer'] = int(values['data-answer'])
             elif tag == 'input' and values.get('type') == 'radio':
                 self.current['choices'] += 1
+
+    def start(self, name):
+        self.capture = name
+        self.buffer = []
 
     def handle_data(self, data):
         if self.capture:
@@ -43,11 +57,14 @@ class PilotParser(HTMLParser):
     def handle_endtag(self, tag):
         if self.current is None:
             return
-        if tag == 'textarea' and self.capture == 'code':
-            self.current['code'] = ''.join(self.buffer)
-            self.capture = None
-        elif tag == 'pre' and self.capture == 'expected':
-            self.current['expected'] = ''.join(self.buffer)
+        ends = {'code': 'textarea', 'expected': 'pre', 'target': 'pre', 'prediction': 'label',
+                'feedback': 'template', 'takeaway': 'p'}
+        if self.capture and ends[self.capture] == tag:
+            text = ''.join(self.buffer)
+            if self.capture == 'feedback':
+                self.current['feedback'].append(text)
+            else:
+                self.current[self.capture] = text
             self.capture = None
         elif tag == 'article':
             self.current = None
@@ -86,14 +103,16 @@ def parse_chapter(name):
 class PilotContent(unittest.TestCase):
     def test_structure_links_and_quizzes(self):
         expected = {
-            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6'],
-            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5']
+            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6', 'first-program-task'],
+            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
         }
-        expected_answers = {'first-program': [1, 2, 0, 3, 2], 'values': [0, 1, 2, 0, 2]}
+        # Spread the correct answers across positions.
+        expected_answers = {'first-program': [2, 1, 0, 3, 1], 'values': [2, 1, 3, 0, 2]}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
                 self.assertEqual([lesson['id'] for lesson in lessons], ids)
+                *lessons, task = lessons
                 self.assertEqual([lesson['answer'] for lesson in lessons], expected_answers[chapter])
                 self.assertNotIn('snowch.github.io', raw)
                 self.assertNotIn('href="#/', raw)
@@ -105,15 +124,89 @@ class PilotContent(unittest.TestCase):
                 self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
                 self.assertIn('href="../../LICENSE.txt"', raw)
                 self.assertIn('../pilot.mjs', raw)
+                self.assertNotIn('Write your prediction before running.', raw)
                 for lesson in lessons:
-                    self.assertIn('int main', lesson['code'])
-                    self.assertTrue(lesson['expected'])
-                    self.assertGreater(lesson['choices'], 1)
-                    self.assertIsNotNone(lesson['answer'])
-                    self.assertLess(lesson['answer'], lesson['choices'])
+                    with self.subTest(lesson=lesson['id']):
+                        self.assertIn('int main', lesson['code'])
+                        self.assertTrue(lesson['expected'])
+                        # A specific question, answered by running the example.
+                        self.assertTrue(lesson['prediction'].strip().endswith('?'), lesson['prediction'])
+                        # Three or four options, each with its own feedback.
+                        self.assertIn(lesson['choices'], (3, 4))
+                        self.assertEqual(len(lesson['feedback']), lesson['choices'])
+                        for index, text in enumerate(lesson['feedback']):
+                            self.assertTrue(text.startswith('Correct.' if index == lesson['answer'] else 'Not quite.'), text)
+                        self.assertTrue(lesson['takeaway'].startswith('Takeaway:'))
+                        # Try it comes straight after the editor and its output.
+                        order = lesson['order']
+                        self.assertEqual(order[order.index('div pilot-editor') + 1], 'section pilot-try')
+                        self.assertEqual(order[-1], 'p pilot-takeaway')
+                # The chapter task has a target the page checks, and no quiz.
+                self.assertTrue(task['target'])
+                self.assertIsNone(task['answer'])
         index = (ROOT/'site/index.html').read_text()
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
+
+    def test_try_it_edits(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        # (chapter, lesson index, replacements, expected output) for edits the lessons ask for.
+        # The same outputs were seen in the guest with GCC 12.2.
+        edits = [
+            ('first-program', 1, [('    return 0;', '    return 3;')], 'First\nSecond', 3),
+            ('first-program', 2, [('"Count: %d\\n", 3', '"Count: %d\\n", 7'), ('100%%', '75%%')], 'Count: 7\nProgress: 75%', 0),
+            ('first-program', 4, [('printf("Hi!\\n")', 'printf("C%%\\n")')], 'C%\ncount=3', 0),
+            ('values', 0, [('%c %d', '%d %d')], '7 2.5 65 1', 0),
+            ('values', 1, [('    quantity = 4;\n', '    quantity = 4;\n    total = unit_price * quantity;\n')], '28 4', 0),
+            ('values', 2, [('7 / 2, 7 % 2', '9 / 4, 9 % 4')], '2 1', 0),
+            ('values', 2, [('7 / 2, 7 % 2', '-9 / 4, -9 % 4')], '-2 -1', 0),
+            ('values', 3, [('(double)7 / 2', '(double)(7 / 2)')], '3.0 3.0', 0),
+            ('values', 3, [('(double)7 / 2', '7.0 / 2')], '3.5 3.0', 0),
+            ('values', 4, [('value - 1', 'value - 2')], '4294967294\n4294967295', 0),
+            ('values', 4, [('    return 0;', '    printf("%d\\n", 0 - 1);\n    return 0;')], '4294967295\n4294967295\n-1', 0),
+        ]
+        for chapter, index, replacements, output, status in edits:
+            _, lessons = parse_chapter(chapter)
+            code = lessons[index]['code']
+            for old, new in replacements:
+                self.assertIn(old, code)
+                code = code.replace(old, new)
+            with self.subTest(lesson=lessons[index]['id'], output=output), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root/'main.c').write_text(code)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+                self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (status, output))
+
+    def test_chapter_tasks_are_achievable(self):
+        gcc = shutil.which('gcc')
+        if gcc is None:
+            self.skipTest('GCC is unavailable')
+        # Reference solutions; the guest test builds the same programs.
+        solutions = {
+            'first-program': '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n");\n    printf("Done\\n");\n    return 0;\n}\n',
+            'values': ('#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n'
+                       '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n'
+                       '    printf("%d are left over.\\n", biscuits % children);\n'
+                       '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n'),
+        }
+        for chapter, solution in solutions.items():
+            _, lessons = parse_chapter(chapter)
+            task = lessons[-1]
+            with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                (root/'main.c').write_text(solution)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+                self.assertEqual(executed.stdout.rstrip('\n'), task['target'])
+                if task['code']:
+                    (root/'main.c').write_text(task['code'])
+                    compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                    self.assertEqual(compiled.returncode, 0, compiled.stderr)
 
     def test_corrected_claims(self):
         first, _ = parse_chapter('first-program')
@@ -219,7 +312,7 @@ console.log(JSON.stringify({
             self.skipTest('GCC is unavailable')
         for chapter in ('first-program', 'values'):
             _, lessons = parse_chapter(chapter)
-            for lesson in lessons:
+            for lesson in lessons[:-1]:
                 with self.subTest(lesson=lesson['id']), tempfile.TemporaryDirectory() as temp:
                     root = Path(temp)
                     source = root/'main.c'

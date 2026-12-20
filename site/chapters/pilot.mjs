@@ -337,9 +337,10 @@ for (const lesson of lessons) {
         explanation.hidden = true;
         return;
       }
-      const correct = Number(selected.value) === Number(quiz.dataset.answer);
-      feedback.textContent = correct ? 'Correct. Compare your reasoning with the explanation.' : 'Not yet. Re-read the lesson and try another answer.';
-      explanation.hidden = !correct;
+      // Each option has its own feedback, which says why a wrong answer is wrong.
+      const option = quiz.querySelector(`template[data-feedback="${selected.value}"]`);
+      feedback.replaceChildren(option.content.cloneNode(true));
+      explanation.hidden = false;
     });
     quiz.addEventListener('change', () => {
       feedback.textContent = '';

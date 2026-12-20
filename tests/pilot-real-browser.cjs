@@ -82,6 +82,12 @@ const assert = require('node:assert/strict');
       assert.equal(await output(id), expected);
     }
     assert.match(await page.textContent('#runtime-status'), /ready/);
+    // The chapter task checks the learner's output against its target.
+    const scoreProgram = '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n");\n    printf("Done\\n");\n    return 0;\n}\n';
+    await page.fill('#chapter-task [data-code]', scoreProgram.replace('Done', 'done'));
+    await build('chapter-task', 'Your output differs from the target at line 2.');
+    await page.fill('#chapter-task [data-code]', scoreProgram);
+    await build('chapter-task', 'Built and ran the current source. Your output matches the target.');
     await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
     await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');
     await page.locator('#lesson-2 [data-build]').click();
@@ -156,6 +162,14 @@ const assert = require('node:assert/strict');
       await build(id, 'Built and ran');
       assert.equal(await output(id), expected);
     }
+    const biscuits = '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
+      '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n    printf("%d are left over.\\n", biscuits % children);\n' +
+      '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n';
+    await page.fill('#chapter-task [data-code]', biscuits);
+    await build('chapter-task', 'Your output matches the target.');
+    await page.fill('#chapter-task [data-code]', biscuits.replace('= 10;', '= 14;'));
+    await build('chapter-task', 'Your output differs from the target at line 1.');
+    assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
     // The 2.5 quiz shows a program and the output it gave on this page.
     const program = await page.locator('#lesson-5 .pilot-quiz pre code').textContent();
     const shown = await page.locator('#lesson-5 .pilot-quiz samp').textContent();
@@ -165,7 +179,7 @@ const assert = require('node:assert/strict');
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, stale output, focus, queueing, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

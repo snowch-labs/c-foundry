@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
     };
     await page.goto(root + 'chapters/first-program/');
     await ready('lesson-1');
-    assert.equal(await page.locator('.pilot-lesson').count(), 5);
+    assert.equal(await page.locator('.pilot-lesson').count(), 6);
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
     for (const name of ['Build and run', 'Run last build', 'Reset example']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
@@ -28,7 +28,8 @@ const assert = require('node:assert/strict');
     }
     assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
     assert.equal(await page.locator('#lesson-1 [data-output]').getAttribute('aria-live'), null);
-    assert.equal(await page.getByText('Output', {exact:true}).first().isVisible(), true);
+    assert.equal(await page.locator('#lesson-1 .pilot-output-heading').isVisible(), true);
+    assert.equal(await page.getByRole('heading', {name:'Output of lesson 1.1'}).count(), 1);
     // The editor does not wrap or cap its length, and it shows the caret's line and column.
     assert.equal(await page.locator('[data-code][maxlength]').count(), 0);
     assert.equal(await page.locator('#lesson-1 [data-code]').getAttribute('wrap'), 'off');
@@ -57,7 +58,12 @@ const assert = require('node:assert/strict');
     const choices = await page.locator('#lesson-1 input[type=radio]').count();
     await selectKeyboard('lesson-1', (correct + 1) % choices);
     await page.keyboard.press('Enter');
-    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Not yet/);
+    // A wrong answer gets feedback on that option, and the explanation is shown after any answer.
+    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /^Not quite\. /);
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    const feedbacks = await page.locator('#lesson-1 template[data-feedback]').evaluateAll(nodes => nodes.map(node => node.content.textContent));
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), feedbacks[(correct + 1) % choices]);
+    await page.locator(`#lesson-1 input[value="${correct}"]`).check();
     assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), false);
     const original = await page.inputValue('#lesson-1 [data-code]');
     await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
@@ -75,7 +81,7 @@ const assert = require('node:assert/strict');
     }
     await page.goto(root + 'chapters/values/');
     await ready('lesson-1');
-    assert.equal(await page.locator('.pilot-lesson').count(), 5);
+    assert.equal(await page.locator('.pilot-lesson').count(), 6);
     const valuesAnswer = await answer('lesson-1');
     await page.check(`#lesson-1 input[value="${valuesAnswer}"]`);
     await page.locator('#lesson-1 [data-check]').click();
