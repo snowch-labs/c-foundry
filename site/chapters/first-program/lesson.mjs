@@ -1,5 +1,6 @@
 import { connect } from '../../linux/guest.mjs';
 import { releaseLoader } from './release-loader.mjs';
+import { bootGcc, checkBaseSource } from '../base-runtime.mjs';
 
 const el = id => document.getElementById(id);
 const code = el('code');
@@ -73,17 +74,9 @@ async function start(owner) {
 async function startGcc(owner) {
   const {signal} = owner.controller;
   el('status').textContent = 'Checking access to the matching runtime source…';
-  if (location.origin !== 'https://snowch-labs.github.io' && location.hostname !== '127.0.0.1')
-    throw Error('Runtime source unavailable on this host.');
-  const source = await fetch(el('source').href,
-    {method:'HEAD', cache:'no-store', redirect:'error', signal});
-  if (source.status !== 200 || source.headers.get('content-length') !== '790303732' ||
-      source.headers.get('content-type')?.includes('text/html'))
-    throw Error('Runtime source unavailable.');
+  await checkBaseSource(el('source'), signal);
   el('status').textContent = 'Starting Linux and preparing GCC…';
-  const {bootProfile} = await import('../../linux/site/profiles.mjs');
-  signal.throwIfAborted();
-  const vm = await bootProfile('c-dev', './linux/site/', error => fail(owner, error), {signal});
+  const vm = await bootGcc('./linux/site/', error => fail(owner, error), signal);
   signal.throwIfAborted();
   owner.guest = connect(vm);
   await Promise.all([owner.guest.ready, vm.prepareCompiler()]);
@@ -102,11 +95,7 @@ async function startRelease(owner, info) {
   if (!globalThis.crypto?.subtle)
     throw Error('This browser cannot verify the runtime. Open the lesson in a secure browser context.');
   el('status').textContent = 'Checking access to the RC.4 base source…';
-  const source = await fetch(el('source').href,
-    {method:'HEAD', cache:'no-store', redirect:'error', signal});
-  if (source.status !== 200 || source.headers.get('content-length') !== '790303732' ||
-      source.headers.get('content-type')?.includes('text/html'))
-    throw Error('Runtime source unavailable.');
+  await checkBaseSource(el('source'), signal);
   const prepared = el('prepared').checked;
   if (prepared) {
     el('status').textContent = 'Checking the ' + info.label + ' source supplement…';

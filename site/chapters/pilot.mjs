@@ -1,4 +1,5 @@
 import { connect } from '../linux/guest.mjs';
+import { bootGcc, checkBaseSource } from './base-runtime.mjs';
 
 const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => {
   const lesson = {
@@ -80,21 +81,14 @@ function stopRuntime(message) {
 async function start(created) {
   const {signal} = created.controller;
   runtimeStatus.textContent = 'Checking access to the matching runtime source…';
-  if (location.origin !== 'https://snowch-labs.github.io' && location.hostname !== '127.0.0.1')
-    throw Error('Runtime source unavailable on this host.');
-  const response = await fetch(source.href, {method:'HEAD', cache:'no-store', redirect:'error', signal});
-  if (response.status !== 200 || response.headers.get('content-length') !== '790303732' ||
-      response.headers.get('content-type')?.includes('text/html'))
-    throw Error('Runtime source unavailable.');
+  await checkBaseSource(source, signal);
   if (owner !== created) throw Error('Linux stopped.');
   runtimeStatus.textContent = 'Starting shared Linux and preparing GCC…';
-  const {bootProfile} = await import('../linux/site/profiles.mjs');
-  signal.throwIfAborted();
-  const vm = await bootProfile('c-dev', new URL('../linux/site/', import.meta.url).href,
+  const vm = await bootGcc(new URL('../linux/site/', import.meta.url).href,
     error => {
       if (owner === created)
         stopRuntime('Linux error: ' + error.message + ' Drafts are retained; choose Build and run to retry.');
-    }, {signal});
+    }, signal);
   if (owner !== created) {
     await vm.destroy();
     throw Error('Linux stopped.');
