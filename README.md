@@ -27,11 +27,11 @@ runtime components, retains its own terms. See the [release evidence and
 pending reviews](REVIEW.md) for provenance and distribution obligations; a
 licence file does not constitute publication approval.
 
-Report a licence concern or request missing source through the
-[shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md#report-a-concern),
+Report a licence concern or report missing source through the
+[shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern),
 which lists the private reporting route. Every course page links the runtime's
-notices, build instructions and reporting route. The owner must confirm this
-route is monitored before publication.
+notices, build instructions and reporting route. On 2026-12-18 the owner
+confirmed monitoring the reporting mailbox, as [recorded in shared](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licensing/decisions.md#current-owner-decision-for-rc4-and-retained-versions).
 
 ## Verify locally
 

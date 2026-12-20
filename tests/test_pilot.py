@@ -100,6 +100,8 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Run code', raw)
                 self.assertNotIn('Editor tools', raw)
                 self.assertIn('data-source', raw)
+                self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
+                self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
                 self.assertIn('href="../../LICENSE.txt"', raw)
                 self.assertIn('../pilot.mjs', raw)
                 for lesson in lessons:

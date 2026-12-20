@@ -13,8 +13,8 @@ Shared revision `216e43d5f68d7645f1b9d15c6faae065f0214144` supplies the
 Pages assembler, serial interface and test harness. The assembled site
 includes the shared MIT licence beside the unmodified guest interface.
 The shared interface licence covers that component. Third-party packages
-retain their respective licences. This change grants no new licence over
-original course content.
+retain their respective licences. Original course work is under the MIT
+licence in `LICENSE`.
 
 | Input | SHA-256 |
 |---|---|
@@ -187,8 +187,8 @@ course archives, credentials or private session records are included.
 The private reporting route is listed in [shared's compliance and remediation
 policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md#report-a-concern).
 Every course page retains the runtime's “Notices, build instructions and
-reporting” link and now links the course MIT notice. The owner must confirm the
-route is monitored before publication. Anonymous source retrieval, reporting,
+reporting” link and now links the course MIT notice. On 2026-12-18 the owner
+confirmed monitoring the reporting mailbox, as [recorded in shared](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licensing/decisions.md#current-owner-decision-for-rc4-and-retained-versions). Anonymous source retrieval, reporting,
 retention and rollback on the actual hosted route remain pending; local simulations are not hosted
 evidence.
 
@@ -220,8 +220,12 @@ not a retroactive pre-release pass.
 Following shared policy, the routine licensing review may be performed by a
 fresh, read-only independent subagent with separate context and no implementation
 role. That automated review can miss problems and cannot grant rights, provide a
-legal opinion, or approve publication. No fresh independent licensing review has
-been recorded for this candidate.
+legal opinion, or approve publication. An independent automated licensing
+review of this pull request at `12cd7e8` was made on 2026-12-20. It is not a
+legal opinion. It held the change until the owner records provenance for the
+migrated lessons, and that hold remains open. Its other wording fixes were
+applied in the commit that records this review. Its humanisation-scope finding
+and owner follow-ups remain open.
 
 ### Learning review worksheet
 
