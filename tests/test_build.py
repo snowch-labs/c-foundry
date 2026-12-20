@@ -57,7 +57,8 @@ class Verification(unittest.TestCase):
             (root/'chapters/first-program').mkdir(parents=True)
             (root/'index.html').write_bytes((build.COURSE/'index.html').read_bytes())
             chapter = (build.COURSE/'chapters/first-program/index.html').read_text()
-            (root/'chapters/first-program/index.html').write_text(chapter.replace(f'href="{build.TAG}"', 'href="changed"', 1))
+            # Each lesson repeats the links beside its controls, so change every copy.
+            (root/'chapters/first-program/index.html').write_text(chapter.replace(f'href="{build.TAG}"', 'href="changed"'))
             with self.assertRaisesRegex(ValueError, 'chapters/first-program/index.html'):
                 build.check_release_links(root)
 

@@ -26,8 +26,15 @@ const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => (
   shown: undefined,
   isStale: false,
   lastOutput: '',
-  warnings: ''
+  warnings: '',
+  // Kept in this browser with the draft: the last output and the code that made it,
+  // the answer check and whether the lesson is done.
+  saved: undefined,
+  quiz: {selected: '', tried: [], checked: false, revealed: false},
+  done: false,
+  mark: undefined
 }));
+const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const runtimeStatus = document.querySelector('#runtime-status');
 const stopButton = document.querySelector('#stop-runtime');
 const source = document.querySelector('[data-source]');
@@ -45,14 +52,20 @@ function controls(lesson) {
   lesson.reset.disabled = lesson.busy;
 }
 
+function record(lesson) {
+  return {code:lesson.code.value, prediction:lesson.prediction?.value ?? '', output:lesson.saved, quiz:lesson.quiz, done:lesson.done};
+}
+
 function save(lesson) {
   try {
-    localStorage.setItem(lesson.key, JSON.stringify({code:lesson.code.value, prediction:lesson.prediction?.value ?? ''}));
+    localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     lesson.storage.textContent = 'Draft saved in this browser. Reset example clears it.';
   } catch {
     lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
   }
 }
+
+const asText = value => typeof value === 'string' ? value : '';
 
 function restore(lesson) {
   try {
@@ -64,10 +77,43 @@ function restore(lesson) {
     const draft = JSON.parse(saved);
     if (typeof draft.code === 'string') lesson.code.value = draft.code;
     if (typeof draft.prediction === 'string' && lesson.prediction) lesson.prediction.value = draft.prediction;
+    const quiz = draft.quiz;
+    if (quiz && typeof quiz === 'object')
+      lesson.quiz = {selected:asText(quiz.selected), tried:Array.isArray(quiz.tried) ? quiz.tried.filter(value => typeof value === 'string') : [],
+        checked:quiz.checked === true, revealed:quiz.revealed === true};
+    lesson.done = draft.done === true;
+    // The program that made this output no longer exists in Linux, so the output is
+    // marked as earlier and Run last build stays off until the next build.
+    if (draft.output && typeof draft.output.text === 'string') {
+      lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last)};
+      lesson.output.textContent = lesson.saved.text;
+      lesson.lastOutput = lesson.saved.last;
+      markStale(lesson, true, EARLIER);
+      lesson.status.textContent = 'Not built on this visit.';
+    }
     lesson.storage.textContent = 'Draft restored in this browser.';
   } catch {
     lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
   }
+}
+
+// Each lesson is done when its answer check is answered correctly, and a chapter
+// task when its output matches the target. The marks are kept in this browser.
+const progressText = document.querySelector('[data-progress]');
+function progress() {
+  const count = lessons.filter(lesson => lesson.done).length;
+  for (const lesson of lessons) if (lesson.mark) lesson.mark.hidden = !lesson.done;
+  if (!progressText) return;
+  progressText.textContent = count === lessons.length ? progressText.dataset.finished :
+    'You have done ' + count + ' of the ' + lessons.length + ' parts of this chapter. ' +
+    'A lesson is done when you answer its check correctly, and the task when your output matches the target.';
+}
+
+function complete(lesson) {
+  if (lesson.done) return;
+  lesson.done = true;
+  save(lesson);
+  progress();
 }
 
 function position(lesson) {
@@ -82,6 +128,10 @@ function position(lesson) {
 function show(lesson, text, shownSource) {
   lesson.output.textContent = text;
   lesson.shown = shownSource;
+  if (shownSource !== undefined) {
+    lesson.saved = {text, source:shownSource, last:lesson.lastOutput};
+    save(lesson);
+  }
   markStale(lesson, shownSource !== undefined && lesson.code.value !== shownSource);
   echo(lesson, shownSource !== undefined && shownSource === lesson.code.defaultValue);
   overflow(lesson.output);
@@ -310,12 +360,16 @@ async function run(lesson, build) {
     if (current !== owner) return;
     lesson.status.textContent = (result.status ? exitMessage(result.status) :
       build ? 'Built and ran the current source.' : 'Ran the last successful build.') + verdict;
+    if (verdict.startsWith(' Your output matches the target') && (!lesson.variant || verdict.includes(' The page also ran it with ')))
+      complete(lesson);
   } catch (error) {
     if (ticket !== generation || error.message === 'Linux stopped.' || (current && current !== owner)) return;
-    const message = 'Linux stopped. Your code is still here. Choose Build and run to try again.';
-    stopRuntime(message);
-    lesson.output.textContent = error.message;
-    lesson.status.textContent = message;
+    // A start or load failure is not a result of the learner's code: it goes in the
+    // status line, and the last genuine output stays, marked as older.
+    const reason = String(error.message || 'Linux did not respond.').trim();
+    stopRuntime('Linux stopped. Your code is still here. Choose Build and run to try again.');
+    lesson.status.textContent = 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
+      ' Your code and output are kept. Choose Build and run to try again.';
     runtimeStatus.textContent = 'Linux could not start or stopped responding. Choose Build and run to try again.';
   } finally {
     clearTimeout(watchdog);
@@ -365,7 +419,7 @@ for (const lesson of lessons) {
   lesson.run.addEventListener('click', () => request(lesson, false));
   lesson.reset.addEventListener('click', () => {
     if (lesson.busy) return;
-    if ((lesson.code.value !== lesson.code.defaultValue || lesson.prediction?.value) &&
+    if ((lesson.code.value !== lesson.code.defaultValue || lesson.prediction?.value || lesson.saved) &&
         !confirm('Reset this example and clear its saved draft?')) return;
     lesson.code.value = lesson.code.defaultValue;
     if (lesson.prediction) lesson.prediction.value = '';
@@ -373,11 +427,15 @@ for (const lesson of lessons) {
     lesson.source = undefined;
     lesson.lastOutput = '';
     lesson.warnings = '';
+    lesson.saved = undefined;
     show(lesson, 'Waiting for your first build.', undefined);
     setHint(lesson, '');
     lesson.status.textContent = 'Example restored. Choose Build and run.';
     try {
-      localStorage.removeItem(lesson.key);
+      // The answer check and the done mark are not part of the example, so they stay.
+      if (lesson.done || lesson.quiz.selected || lesson.quiz.tried.length)
+        localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+      else localStorage.removeItem(lesson.key);
       lesson.storage.textContent = 'Draft cleared.';
     } catch {
       lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
@@ -390,30 +448,54 @@ for (const lesson of lessons) {
   if (quiz) {
     const feedback = quiz.querySelector('[data-quiz-feedback]');
     const explanation = quiz.querySelector('[data-quiz-explanation]');
-    const options = quiz.querySelectorAll('input[type=radio]');
-    const tried = new Set();
+    const options = [...quiz.querySelectorAll('input[type=radio]')];
+    const state = lesson.quiz;
+    // Each option has its own feedback, which says why a wrong answer is wrong.
+    // The explanation, which gives the answer, waits for the right answer or
+    // until every wrong answer has been tried.
+    const render = () => {
+      const option = state.checked && quiz.querySelector(`template[data-feedback="${CSS.escape(state.selected)}"]`);
+      if (option) {
+        feedback.replaceChildren(option.content.cloneNode(true));
+        if (state.selected !== quiz.dataset.answer && !state.revealed) feedback.append(' Choose another answer and check again.');
+      } else feedback.textContent = '';
+      explanation.hidden = !state.revealed;
+    };
+    for (const input of options) input.checked = input.value === state.selected;
+    if (!options.some(input => input.checked)) state.selected = '';
+    render();
     quiz.querySelector('[data-check]').addEventListener('click', () => {
       const selected = quiz.querySelector('input[type=radio]:checked');
       if (!selected) {
         feedback.textContent = 'Choose an answer before checking.';
         return;
       }
-      // Each option has its own feedback, which says why a wrong answer is wrong.
-      // The explanation, which gives the answer, waits for the right answer or
-      // until every wrong answer has been tried.
-      const option = quiz.querySelector(`template[data-feedback="${selected.value}"]`);
-      feedback.replaceChildren(option.content.cloneNode(true));
       const correct = selected.value === quiz.dataset.answer;
-      if (!correct) tried.add(selected.value);
-      if (correct || tried.size === options.length - 1) explanation.hidden = false;
-      else feedback.append(' Choose another answer and check again.');
+      state.selected = selected.value;
+      state.checked = true;
+      if (!correct && !state.tried.includes(selected.value)) state.tried.push(selected.value);
+      if (correct || state.tried.length >= options.length - 1) state.revealed = true;
+      render();
+      save(lesson);
+      if (correct) complete(lesson);
     });
     quiz.addEventListener('change', () => {
-      feedback.textContent = '';
+      state.selected = quiz.querySelector('input[type=radio]:checked')?.value ?? '';
+      state.checked = false;
+      render();
+      save(lesson);
     });
   }
+  const link = document.querySelector(`.pilot-contents a[href="#${lesson.article.id}"]`);
+  if (link) {
+    lesson.mark = document.createElement('span');
+    lesson.mark.className = 'pilot-done';
+    lesson.mark.textContent = ' · done';
+    link.after(lesson.mark);
+  }
 }
+progress();
 
 stopButton.addEventListener('click', () => stopRuntime('Linux stopped. Your code is kept. Choose Build and run to start it again.'));
 addEventListener('pagehide', () => stopRuntime('Linux stopped. Choose Build and run to start it again.'));
-runtimeStatus.textContent = 'The first Build and run starts Linux and the C compiler on this page. It can take a few minutes.';
+runtimeStatus.textContent = 'Linux starts on your first Build and run. It can take a few minutes.';
