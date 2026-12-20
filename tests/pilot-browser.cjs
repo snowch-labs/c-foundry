@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
-    const ready = async id => page.waitForFunction(value => !document.querySelector(`#${value} [data-build]`).disabled, id);
+    const ready = async id => page.waitForFunction(value => document.querySelector(`#${value} [data-build]`).getAttribute('aria-disabled') === 'false', id);
     const answer = async id => Number(await page.locator(`#${id} .pilot-quiz`).getAttribute('data-answer'));
     const selectKeyboard = async (id, value) => {
       await page.locator(`#${id} input[value="0"]`).focus();
@@ -21,6 +21,32 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     await ready('lesson-1');
     assert.equal(await page.locator('.pilot-lesson').count(), 5);
+    // Each lesson's controls and output have their own accessible names and a visible Output heading.
+    for (const name of ['Build and run', 'Run last build', 'Reset example']) {
+      const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
+      assert.equal(new Set(names).size, names.length, name);
+    }
+    assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
+    assert.equal(await page.locator('#lesson-1 [data-output]').getAttribute('aria-live'), null);
+    assert.equal(await page.getByText('Output', {exact:true}).first().isVisible(), true);
+    // The editor does not wrap or cap its length, and it shows the caret's line and column.
+    assert.equal(await page.locator('[data-code][maxlength]').count(), 0);
+    assert.equal(await page.locator('#lesson-1 [data-code]').getAttribute('wrap'), 'off');
+    await page.locator('#lesson-1 [data-code]').focus();
+    await page.keyboard.press('Control+End');
+    assert.equal(await page.textContent('#lesson-1 [data-position]'), 'Line 7, column 1');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    assert.equal(await page.textContent('#lesson-1 [data-position]'), 'Line 4, column 27');
+    // A file over the limit is refused with a clear message, before Linux starts.
+    const starter = await page.inputValue('#lesson-1 [data-code]');
+    await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
+    await page.locator('#lesson-1 [data-build]').click();
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
+    assert.match(await page.textContent('#runtime-status'), /^The first Build and run starts Linux/);
+    await page.fill('#lesson-1 [data-code]', starter);
     await page.locator('#lesson-1 [data-check]').click();
     assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);
     const correct = await answer('lesson-1');
@@ -67,7 +93,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-prediction]', 'storage check');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, keyboard/touch quizzes, drafts, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

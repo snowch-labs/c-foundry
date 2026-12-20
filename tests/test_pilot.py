@@ -1,3 +1,4 @@
+import json
 import re
 import shutil
 import subprocess
@@ -172,8 +173,45 @@ class PilotContent(unittest.TestCase):
     def test_javascript_syntax(self):
         node = shutil.which('node')
         self.assertIsNotNone(node)
-        result = subprocess.run([node, '--check', str(ROOT/'site/chapters/pilot.mjs')], capture_output=True, text=True)
+        for name in ('pilot.mjs', 'messages.mjs'):
+            result = subprocess.run([node, '--check', str(ROOT/'site/chapters'/name)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_runner_messages(self):
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const m = await import(process.argv[1]);
+console.log(JSON.stringify({
+  fits: m.sizeMessage('x'.repeat(48 * 1024 - 1)),
+  over: m.sizeMessage('x'.repeat(48 * 1024)),
+  wide: m.sizeMessage('\u00e9'.repeat(25000)),
+  three: m.exitMessage(3),
+  segv: m.exitMessage(139),
+  fpe: m.exitMessage(136),
+  fsize: m.exitMessage(153),
+  curly: m.CURLY_QUOTES.test('printf(\u201cHi\u201d);'),
+  straight: m.CURLY_QUOTES.test('printf("Hi");')
+}));
+'''
+        url = (ROOT/'site/chapters/messages.mjs').as_uri()
+        result = subprocess.run([node, '--input-type=module', '-e', script, url], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        values = json.loads(result.stdout)
+        # main.c plus the newline the page adds must fit in the guest's 48 KB file limit.
+        self.assertEqual(values['fits'], '')
+        self.assertEqual(values['over'], 'main.c is 49 KB. This page builds files up to 48 KB. Make it shorter, then build again.')
+        self.assertTrue(values['wide'].startswith('main.c is 49 KB.'))
+        self.assertEqual(values['three'], 'Program exited with status 3.')
+        self.assertTrue(values['segv'].startswith('Program exited with status 139: segmentation fault'))
+        self.assertTrue(values['fpe'].startswith('Program exited with status 136: arithmetic error'))
+        self.assertTrue(values['fsize'].startswith('Program exited with status 153: output limit reached'))
+        self.assertTrue(values['curly'])
+        self.assertFalse(values['straight'])
+        # The editor must not cut long files short.
+        for chapter in ('first-program', 'values'):
+            raw, _ = parse_chapter(chapter)
+            self.assertNotIn('maxlength', raw)
 
     def test_all_examples_compile_and_match_expected_output(self):
         gcc = shutil.which('gcc')

@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     const wait = async (id, text) => {
       await page.waitForFunction(({id, text}) => {
         const article = document.getElementById(id);
-        return !article.querySelector('[data-build]').disabled && article.querySelector('[data-status]').textContent.includes(text);
+        return article.querySelector('[data-build]').getAttribute('aria-disabled') !== 'true' && article.querySelector('[data-status]').textContent.includes(text);
       }, {id, text}, {timeout:370000});
     };
     const build = async (id, expected) => {
@@ -38,8 +38,29 @@ const assert = require('node:assert/strict');
     await wait('lesson-1', 'Linux stopped');
     assert.equal(await page.locator('#stop-runtime').isDisabled(), true);
     failSource = false;
+    await page.fill('#lesson-1 [data-prediction]', 'Hello, C!');
     await build('lesson-1', 'Built and ran');
     assert.equal(await output('lesson-1'), 'Hello, C!');
+    assert.equal(await page.textContent('#lesson-1 [data-predicted]'), 'You predicted: Hello, C!');
+    assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
+    // An edit marks the output stale once; further typing does not rewrite the status.
+    await page.locator('#lesson-1 [data-status]').evaluate(node => {
+      window.statusChanges = 0;
+      new MutationObserver(() => { window.statusChanges += 1; }).observe(node, {childList:true, characterData:true, subtree:true});
+    });
+    await page.locator('#lesson-1 [data-code]').focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type('// note');
+    assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), true);
+    assert.match(await page.textContent('#lesson-1 [data-status]'), /changed since this output/);
+    assert.equal(await page.evaluate(() => window.statusChanges), 1);
+    // A build started from the keyboard keeps focus on its button throughout.
+    await page.locator('#lesson-1 [data-build]').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#lesson-1 [data-build]').evaluate(button => button === document.activeElement), true);
+    await wait('lesson-1', 'Built and ran');
+    assert.equal(await page.locator('#lesson-1 [data-build]').evaluate(button => button === document.activeElement), true);
+    assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
     const first = await page.inputValue('#lesson-1 [data-code]');
     const warningSource = first.replace('Hello, C!', 'Hello, Ada!').replace('    return 0;', '    int unused;\n    return 0;');
     await page.fill('#lesson-1 [data-code]', warningSource);
@@ -63,13 +84,41 @@ const assert = require('node:assert/strict');
     assert.match(await page.textContent('#runtime-status'), /ready/);
     await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
     await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');
-    await build('lesson-2', 'Program timed out');
+    await page.locator('#lesson-2 [data-build]').click();
+    // A lesson queued behind another says so.
+    await page.locator('#lesson-3 [data-build]').click();
+    assert.equal(await page.textContent('#lesson-3 [data-status]'), 'Waiting for another example to finish…');
+    await wait('lesson-2', 'Program timed out');
     assert.match(await output('lesson-2'), /Program timed out/);
+    await wait('lesson-3', 'Built and ran');
     assert.match(await page.textContent('#runtime-status'), /ready/);
     assert.equal(await page.locator('#lesson-2 [data-build]').isEnabled(), true);
     await page.fill('#lesson-2 [data-code]', secondOriginal);
     await build('lesson-2', 'Built and ran');
     assert.equal(await output('lesson-2'), 'First\nSecond');
+    // Exit statuses: a return value, and signals in plain words with the number kept.
+    for (const [body, expected] of [
+      ['    printf("First\\n");\n    return 3;', 'Program exited with status 3.'],
+      ['    int *p = 0;\n    *p = 1;\n    return 0;', 'Program exited with status 139: segmentation fault'],
+      ['    for (int i = 0; i < 20000; i++) printf("%d\\n", i);\n    return 0;', 'Program exited with status 153: output limit reached']
+    ]) {
+      await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n' + body + '\n}\n');
+      await build('lesson-2', expected);
+    }
+    assert.match(await output('lesson-2'), /\nFile size limit exceeded$/);
+    // A file longer than the old 16 KB limit reaches GCC whole, up to the 48 KB limit.
+    const padding = '/*' + 'x'.repeat(48800) + '*/\n';
+    await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen("main.c", "rb");\n    fseek(f, 0, SEEK_END);\n    printf("%ld\\n", ftell(f));\n    return 0;\n}\n' + padding);
+    const sent = (await page.inputValue('#lesson-2 [data-code]')).length + 1;
+    await build('lesson-2', 'Built and ran');
+    assert.equal(await output('lesson-2'), String(sent));
+    // Curly quotes pasted from a document get a plain hint beside GCC's errors.
+    await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    printf(\u201cHi\\n\u201d);\n    return 0;\n}\n');
+    await build('lesson-2', 'Build failed');
+    assert.match(await page.textContent('#lesson-2 [data-hint]'), /curly quotation marks/);
+    await page.fill('#lesson-2 [data-code]', secondOriginal);
+    await build('lesson-2', 'Built and ran');
+    assert.equal(await page.locator('#lesson-2 [data-hint]').isVisible(), false);
     await page.locator('#lesson-2').evaluate(article => { delete article.dataset.timeout; });
     const fourth = await page.inputValue('#lesson-4 [data-code]');
     await page.fill('#lesson-4 [data-code]', fourth.replace(';', ''));
@@ -91,8 +140,11 @@ const assert = require('node:assert/strict');
     await page.locator('#lesson-4 [data-run]').click();
     await wait('lesson-4', 'Ran the last');
     assert.equal(await output('lesson-4'), 'Hello');
+    // The last build is older than the editor text, so its output is marked as such.
+    assert.match(await page.textContent('#lesson-4 [data-stale]'), /edited main.c since this output/);
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
+    assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     await page.goto(root + 'chapters/values/');
     for (const [id, expected] of [
       ['lesson-1', '7 2.5 A 1'],
@@ -113,7 +165,7 @@ const assert = require('node:assert/strict');
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, timeout recovery, diagnostics and previous output');
+    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, stale output, focus, queueing, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

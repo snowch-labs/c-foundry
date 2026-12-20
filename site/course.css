@@ -65,3 +65,19 @@ nav{column-gap:1.1rem}
 .pilot-table th{background:var(--card)}
 #stop-runtime{margin:.5rem 0 1rem}
 @media(max-width:52rem){.pilot-lesson{padding:1.25rem 0}.pilot-editor{padding:.7rem}}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pilot-editor textarea[wrap=off]{white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.pilot-position{margin:0;font:.85rem ui-monospace,monospace;text-align:right}
+.pilot-primary{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button[aria-disabled=true]{opacity:.55;cursor:default}
+.pilot-output-heading{font-size:1rem;margin:1.2rem 0 0}
+.pilot-editor pre.pilot-output{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:.35rem}
+.pilot-editor pre.pilot-stale{border-style:dashed;opacity:.75}
+.pilot-predicted,.pilot-note{margin:.35rem 0;overflow-wrap:anywhere}
+.pilot-note{font-weight:650}
+.pilot-snippet{margin:.6rem 0}
+.pilot-snippet code,.pilot-snippet samp{font:inherit}
+.pilot-takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1.5rem 0 0}
+.pilot-contents ol{list-style:none;padding-left:0}
+.pilot-contents li{padding-left:0;margin-bottom:.4rem}
+pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}

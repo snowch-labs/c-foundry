@@ -1,44 +1,52 @@
 import { connect } from '../linux/guest.mjs';
 import { bootGcc, checkBaseSource } from './base-runtime.mjs';
+import { CURLY_QUOTES, exitMessage, sizeMessage } from './messages.mjs';
 
-const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => {
-  const lesson = {
-    article,
-    id: article.dataset.lesson,
-    code: article.querySelector('[data-code]'),
-    prediction: article.querySelector('[data-prediction]'),
-    build: article.querySelector('[data-build]'),
-    run: article.querySelector('[data-run]'),
-    reset: article.querySelector('[data-reset]'),
-    status: article.querySelector('[data-status]'),
-    output: article.querySelector('[data-output]'),
-    storage: article.querySelector('[data-storage]'),
-    key: 'c-foundry:pilot:' + article.dataset.lesson,
-    busy: false,
-    compiled: false,
-    source: undefined,
-    lastOutput: '',
-    warnings: ''
-  };
-  return lesson;
-});
+const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => ({
+  article,
+  id: article.dataset.lesson,
+  code: article.querySelector('[data-code]'),
+  prediction: article.querySelector('[data-prediction]'),
+  build: article.querySelector('[data-build]'),
+  run: article.querySelector('[data-run]'),
+  reset: article.querySelector('[data-reset]'),
+  status: article.querySelector('[data-status]'),
+  output: article.querySelector('[data-output]'),
+  predicted: article.querySelector('[data-predicted]'),
+  stale: article.querySelector('[data-stale]'),
+  hint: article.querySelector('[data-hint]'),
+  position: article.querySelector('[data-position]'),
+  target: article.querySelector('[data-target]'),
+  storage: article.querySelector('[data-storage]'),
+  key: 'c-foundry:pilot:' + article.dataset.lesson,
+  busy: false,
+  compiled: false,
+  source: undefined,
+  shown: undefined,
+  isStale: false,
+  lastOutput: '',
+  warnings: ''
+}));
 const runtimeStatus = document.querySelector('#runtime-status');
 const stopButton = document.querySelector('#stop-runtime');
 const source = document.querySelector('[data-source]');
 let owner;
 let generation = 0;
 let queue = Promise.resolve();
+let pending = 0;
 
 function controls(lesson) {
   lesson.code.readOnly = lesson.busy;
-  lesson.build.disabled = lesson.busy;
-  lesson.run.disabled = lesson.busy || !lesson.compiled;
+  // Busy buttons stay focusable, so a keyboard user keeps their place.
+  lesson.build.setAttribute('aria-disabled', String(lesson.busy));
+  lesson.run.disabled = !lesson.compiled;
+  lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
   lesson.reset.disabled = lesson.busy;
 }
 
 function save(lesson) {
   try {
-    localStorage.setItem(lesson.key, JSON.stringify({code:lesson.code.value, prediction:lesson.prediction.value}));
+    localStorage.setItem(lesson.key, JSON.stringify({code:lesson.code.value, prediction:lesson.prediction?.value ?? ''}));
     lesson.storage.textContent = 'Draft saved in this browser. Reset example clears it.';
   } catch {
     lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
@@ -54,15 +62,49 @@ function restore(lesson) {
     }
     const draft = JSON.parse(saved);
     if (typeof draft.code === 'string') lesson.code.value = draft.code;
-    if (typeof draft.prediction === 'string') lesson.prediction.value = draft.prediction;
+    if (typeof draft.prediction === 'string' && lesson.prediction) lesson.prediction.value = draft.prediction;
     lesson.storage.textContent = 'Draft restored in this browser.';
   } catch {
     lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
   }
 }
 
-function stopRuntime(message) {
+function position(lesson) {
+  const before = lesson.code.value.slice(0, lesson.code.selectionStart);
+  const line = before.split('\n').length;
+  const column = before.length - before.lastIndexOf('\n');
+  lesson.position.textContent = 'Line ' + line + ', column ' + column;
+}
+
+// Show the output with what the learner predicted, and mark it current.
+function show(lesson, text, shownSource) {
+  lesson.output.textContent = text;
+  lesson.shown = shownSource;
+  markStale(lesson, shownSource !== undefined && lesson.code.value !== shownSource);
+  const prediction = lesson.prediction?.value.trim();
+  if (lesson.predicted) {
+    lesson.predicted.hidden = !prediction;
+    lesson.predicted.textContent = prediction ? 'You predicted: ' + prediction : '';
+  }
+}
+
+function markStale(lesson, stale, message = 'You have edited main.c since this output. Choose Build and run to update it.') {
+  lesson.isStale = stale;
+  lesson.output.classList.toggle('pilot-stale', stale);
+  if (!lesson.stale) return;
+  lesson.stale.hidden = !stale;
+  lesson.stale.textContent = stale ? message : '';
+}
+
+function setHint(lesson, text) {
+  if (!lesson.hint) return;
+  lesson.hint.hidden = !text;
+  lesson.hint.textContent = text;
+}
+
+function stopRuntime(message, lessonMessage = 'Linux stopped. Build again to run this example.') {
   generation += 1;
+  pending = 0;
   const previous = owner;
   owner = undefined;
   previous?.controller.abort();
@@ -70,24 +112,29 @@ function stopRuntime(message) {
   stopButton.disabled = true;
   runtimeStatus.textContent = message;
   for (const lesson of lessons) {
+    // Only lessons with something to lose say so; the page status announces the rest.
+    if (lesson.busy || lesson.compiled) lesson.status.textContent = lessonMessage;
+    if (lesson.shown !== undefined) {
+      markStale(lesson, true, 'Linux has stopped since this output. Choose Build and run to update it.');
+      lesson.shown = undefined;
+    }
     lesson.busy = false;
     lesson.compiled = false;
     lesson.source = undefined;
-    lesson.status.textContent = message;
     controls(lesson);
   }
 }
 
 async function start(created) {
   const {signal} = created.controller;
-  runtimeStatus.textContent = 'Checking access to the matching runtime source…';
+  runtimeStatus.textContent = 'Checking that the Linux source download is available…';
   await checkBaseSource(source, signal);
   if (owner !== created) throw Error('Linux stopped.');
-  runtimeStatus.textContent = 'Starting shared Linux and preparing GCC…';
+  runtimeStatus.textContent = 'Starting Linux and the C compiler. The first start can take a few minutes…';
   const vm = await bootGcc(new URL('../linux/site/', import.meta.url).href,
     error => {
       if (owner === created)
-        stopRuntime('Linux error: ' + error.message + ' Drafts are retained; choose Build and run to retry.');
+        stopRuntime('Linux error: ' + error.message + ' Your code is kept. Choose Build and run to try again.');
     }, signal);
   if (owner !== created) {
     await vm.destroy();
@@ -97,7 +144,7 @@ async function start(created) {
   await Promise.all([created.guest.ready, vm.prepareCompiler()]);
   if (owner !== created) throw Error('Linux stopped.');
   stopButton.disabled = false;
-  runtimeStatus.textContent = 'Shared Linux and GCC are ready.';
+  runtimeStatus.textContent = 'Linux and the C compiler are ready.';
 }
 
 async function getOwner() {
@@ -114,10 +161,12 @@ async function getOwner() {
 
 function enqueue(task) {
   const ticket = generation;
+  pending += 1;
+  const done = () => { if (ticket === generation) pending -= 1; };
   const result = queue.then(
     () => ticket === generation ? task() : undefined,
     () => ticket === generation ? task() : undefined
-  );
+  ).finally(done);
   queue = result.catch(() => {});
   return result;
 }
@@ -133,19 +182,32 @@ function compileCommand(lesson) {
 function programOutput(lesson, result) {
   const sections = [];
   if (lesson.warnings) sections.push('Compiler warnings:\n' + lesson.warnings);
-  const output = (result.out + result.err).trimEnd();
+  // Keep a message from the system, such as a crash, on its own line.
+  const gap = result.out && result.err && !result.out.endsWith('\n') ? '\n' : '';
+  const output = (result.out + gap + result.err).trimEnd();
   if (output) sections.push(output);
   return sections.join('\n\n');
+}
+
+function compare(lesson, result) {
+  if (!lesson.target || result.status) return '';
+  const want = lesson.target.textContent.split('\n');
+  const got = result.out.replace(/\n$/, '').split('\n');
+  for (let index = 0; index < Math.max(want.length, got.length); index += 1) {
+    if (want[index] !== got[index])
+      return ' Your output differs from the target at line ' + (index + 1) + '.';
+  }
+  return ' Your output matches the target.';
 }
 
 async function run(lesson, build) {
   const ticket = generation;
   const text = lesson.code.value;
   let current;
-  lesson.status.textContent = build ? 'Waiting for shared Linux and GCC…' : 'Waiting for the last successful build…';
+  lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
   const watchdog = setTimeout(() => {
     if (ticket === generation)
-      stopRuntime('Linux stopped after 6 minutes without a response. Drafts are retained; choose Build and run to retry.');
+      stopRuntime('Linux stopped after 6 minutes without a response. Your code is kept. Choose Build and run to try again.');
   }, 360000);
   try {
     current = await getOwner();
@@ -153,47 +215,49 @@ async function run(lesson, build) {
       lesson.status.textContent = 'Compiling main.c with GCC…';
       const result = await current.guest.run(compileCommand(lesson), text + '\n');
       if (current !== owner) return;
+      const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
       if (result.expired || result.status === 124) {
-        const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
-        lesson.output.textContent = earlier + 'Build diagnostic:\nCompilation timed out. Linux is still running; fix the code and rebuild.';
-        lesson.status.textContent = lesson.compiled ? 'Compilation timed out. Last successful build is unchanged.' : 'Compilation timed out. Fix the code and rebuild.';
+        show(lesson, earlier + 'Build diagnostic:\nCompilation timed out. Linux is still running; fix the code and rebuild.', text);
+        lesson.status.textContent = lesson.compiled ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
         return;
       }
       if (result.status) {
-        const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
-        lesson.output.textContent = earlier + 'Build diagnostic:\n' + (result.err || 'Build failed.');
-        lesson.status.textContent = lesson.compiled ? 'Build failed. Last successful build is unchanged.' : 'Fix the error and rebuild.';
+        show(lesson, earlier + 'Build diagnostic:\n' + (result.err || 'Build failed.'), text);
+        setHint(lesson, CURLY_QUOTES.test(text) ?
+          'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. C needs straight quotation marks: retype them in the editor.' : '');
+        lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
         return;
       }
+      setHint(lesson, '');
       lesson.warnings = result.err.trimEnd();
       lesson.compiled = true;
       lesson.source = text;
     }
-    lesson.status.textContent = build ? 'Running the new build…' : 'Running the last successful build…';
     const timeout = Number(lesson.article.dataset.timeout || 30);
     if (!Number.isFinite(timeout) || timeout <= 0) throw Error('Invalid program timeout.');
+    lesson.status.textContent = (build ? 'Running the new build.' : 'Running the last successful build.') +
+      ' It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…');
     const result = await current.guest.run('cd /tmp/c-foundry-pilot/' + lesson.id + ' && timeout -s TERM -k 5 ' + timeout + ' ./program');
     if (current !== owner) return;
     if (result.expired || result.status === 124) {
       const output = programOutput(lesson, result);
-      const message = 'Program timed out. Linux is still running; edit the code and rebuild.';
+      const message = 'Program timed out after ' + timeout + (timeout === 1 ? ' second' : ' seconds') + '. Linux is still running; edit the code and build again.';
       lesson.lastOutput = output ? output + '\n\n' + message : message;
-      lesson.output.textContent = lesson.lastOutput;
+      show(lesson, lesson.lastOutput, lesson.source);
       lesson.status.textContent = message;
       return;
     }
-    const textOutput = programOutput(lesson, result) || '(no output)';
-    lesson.lastOutput = textOutput;
-    lesson.output.textContent = textOutput;
-    lesson.status.textContent = result.status ? 'Program exited with status ' + result.status :
-      build ? 'Built and ran the current source.' : 'Ran the last successful build.';
+    lesson.lastOutput = programOutput(lesson, result) || '(no output)';
+    show(lesson, lesson.lastOutput, lesson.source);
+    lesson.status.textContent = (result.status ? exitMessage(result.status) :
+      build ? 'Built and ran the current source.' : 'Ran the last successful build.') + compare(lesson, result);
   } catch (error) {
     if (ticket !== generation || error.message === 'Linux stopped.' || (current && current !== owner)) return;
-    const message = 'Linux stopped. Your text is still here. Choose Build and run to retry.';
+    const message = 'Linux stopped. Your code is still here. Choose Build and run to try again.';
     stopRuntime(message);
     lesson.output.textContent = error.message;
     lesson.status.textContent = message;
-    runtimeStatus.textContent = 'Runtime unavailable. Choose Build and run to retry.';
+    runtimeStatus.textContent = 'Linux could not start or stopped responding. Choose Build and run to try again.';
   } finally {
     clearTimeout(watchdog);
     if (ticket === generation) {
@@ -203,38 +267,54 @@ async function run(lesson, build) {
   }
 }
 
+function request(lesson, build) {
+  if (lesson.busy) return;
+  if (build) {
+    const refusal = sizeMessage(lesson.code.value);
+    if (refusal) {
+      lesson.status.textContent = refusal;
+      return;
+    }
+  }
+  lesson.busy = true;
+  controls(lesson);
+  if (pending) lesson.status.textContent = 'Waiting for another example to finish…';
+  enqueue(() => run(lesson, build));
+}
+
 for (const lesson of lessons) {
   restore(lesson);
   controls(lesson);
+  position(lesson);
+  for (const type of ['keyup', 'click', 'select', 'focus'])
+    lesson.code.addEventListener(type, () => position(lesson));
   lesson.code.addEventListener('input', () => {
-    if (lesson.compiled)
-      lesson.status.textContent = lesson.source === lesson.code.value ? 'Source matches the last build.' : 'Source edited. Last build is unchanged.';
+    position(lesson);
+    // Announce only a change of state, not every keystroke.
+    if (lesson.shown !== undefined) {
+      const stale = lesson.code.value !== lesson.shown;
+      if (stale !== lesson.isStale) {
+        markStale(lesson, stale);
+        lesson.status.textContent = stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.';
+      }
+    }
     save(lesson);
   });
-  lesson.prediction.addEventListener('input', () => save(lesson));
-  lesson.build.addEventListener('click', () => {
-    if (lesson.busy) return;
-    lesson.busy = true;
-    controls(lesson);
-    enqueue(() => run(lesson, true));
-  });
-  lesson.run.addEventListener('click', () => {
-    if (lesson.busy) return;
-    lesson.busy = true;
-    controls(lesson);
-    enqueue(() => run(lesson, false));
-  });
+  lesson.prediction?.addEventListener('input', () => save(lesson));
+  lesson.build.addEventListener('click', () => request(lesson, true));
+  lesson.run.addEventListener('click', () => request(lesson, false));
   lesson.reset.addEventListener('click', () => {
     if (lesson.busy) return;
-    if ((lesson.code.value !== lesson.code.defaultValue || lesson.prediction.value) &&
+    if ((lesson.code.value !== lesson.code.defaultValue || lesson.prediction?.value) &&
         !confirm('Reset this example and clear its saved draft?')) return;
     lesson.code.value = lesson.code.defaultValue;
-    lesson.prediction.value = '';
+    if (lesson.prediction) lesson.prediction.value = '';
     lesson.compiled = false;
     lesson.source = undefined;
     lesson.lastOutput = '';
     lesson.warnings = '';
-    lesson.output.textContent = 'Waiting for your first build.';
+    show(lesson, 'Waiting for your first build.', undefined);
+    setHint(lesson, '');
     lesson.status.textContent = 'Example restored. Choose Build and run.';
     try {
       localStorage.removeItem(lesson.key);
@@ -244,6 +324,7 @@ for (const lesson of lessons) {
     }
     controls(lesson);
     lesson.code.focus();
+    position(lesson);
   });
   const quiz = lesson.article.querySelector('.pilot-quiz');
   if (quiz) {
@@ -267,6 +348,6 @@ for (const lesson of lessons) {
   }
 }
 
-stopButton.addEventListener('click', () => stopRuntime('Shared Linux stopped. Drafts are retained; choose Build and run to restart.'));
-addEventListener('pagehide', () => stopRuntime('Shared Linux stopped. Choose Build and run to restart.'));
-stopRuntime('Choose Build and run to start shared Linux. The first build may take a few minutes.');
+stopButton.addEventListener('click', () => stopRuntime('Linux stopped. Your code is kept. Choose Build and run to start it again.'));
+addEventListener('pagehide', () => stopRuntime('Linux stopped. Choose Build and run to start it again.'));
+runtimeStatus.textContent = 'The first Build and run starts Linux and the C compiler on this page. It can take a few minutes.';

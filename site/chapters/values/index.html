@@ -39,8 +39,8 @@
 <div class="pilot-editor">
 <label for="prediction-values-1">Which value will each format display on the first line?</label>
 <input id="prediction-values-1" data-prediction type="text" autocomplete="off">
-<div class="bar"><label for="code-values-1">main.c</label><button type="button" data-reset>Reset example</button></div>
-<textarea id="code-values-1" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+<div class="bar"><label for="code-values-1">main.c<span class="visually-hidden"> for lesson 2.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<textarea id="code-values-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-1">#include &lt;stdio.h&gt;
 #include &lt;stdbool.h&gt;
 
 int main(void) {
@@ -52,9 +52,14 @@ int main(void) {
     return 0;
 }
 </textarea>
-<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
-<p data-status role="status">Choose Build and run to start shared Linux.</p>
-<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-1">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>7 2.5 A 1</pre></details>
@@ -85,8 +90,8 @@ Check that field in Output.</p></section>
 <div class="pilot-editor">
 <label for="prediction-values-2">What will the original program print for total and quantity?</label>
 <input id="prediction-values-2" data-prediction type="text" autocomplete="off">
-<div class="bar"><label for="code-values-2">main.c</label><button type="button" data-reset>Reset example</button></div>
-<textarea id="code-values-2" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+<div class="bar"><label for="code-values-2">main.c<span class="visually-hidden"> for lesson 2.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<textarea id="code-values-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-2">#include &lt;stdio.h&gt;
 
 int main(void) {
     int unit_price = 7;
@@ -97,9 +102,14 @@ int main(void) {
     return 0;
 }
 </textarea>
-<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
-<p data-status role="status">Choose Build and run to start shared Linux.</p>
-<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p class="pilot-position" id="position-values-2" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-2">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>21 4</pre></details>
@@ -129,17 +139,22 @@ Compare Output with your prediction. Which statement recalculated total?</p></se
 <div class="pilot-editor">
 <label for="prediction-values-3">Read the <code>printf</code> line. What two numbers will Output show?</label>
 <input id="prediction-values-3" data-prediction type="text" autocomplete="off">
-<div class="bar"><label for="code-values-3">main.c</label><button type="button" data-reset>Reset example</button></div>
-<textarea id="code-values-3" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+<div class="bar"><label for="code-values-3">main.c<span class="visually-hidden"> for lesson 2.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.3</span></button></div>
+<textarea id="code-values-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-3">#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;%d %d\n&quot;, 7 / 2, 7 % 2);
     return 0;
 }
 </textarea>
-<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
-<p data-status role="status">Choose Build and run to start shared Linux.</p>
-<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p class="pilot-position" id="position-values-3" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.3</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.3</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-values-3">Output<span class="visually-hidden"> of lesson 2.3</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-3">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>3 1</pre></details>
@@ -170,8 +185,8 @@ int main(void) {
 <div class="pilot-editor">
 <label for="prediction-values-4">Both variables are doubles. What two numbers will Output show?</label>
 <input id="prediction-values-4" data-prediction type="text" autocomplete="off">
-<div class="bar"><label for="code-values-4">main.c</label><button type="button" data-reset>Reset example</button></div>
-<textarea id="code-values-4" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+<div class="bar"><label for="code-values-4">main.c<span class="visually-hidden"> for lesson 2.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.4</span></button></div>
+<textarea id="code-values-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-4">#include &lt;stdio.h&gt;
 
 int main(void) {
     double fractional = (double)7 / 2;
@@ -180,9 +195,14 @@ int main(void) {
     return 0;
 }
 </textarea>
-<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
-<p data-status role="status">Choose Build and run to start shared Linux.</p>
-<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p class="pilot-position" id="position-values-4" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.4</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-values-4">Output<span class="visually-hidden"> of lesson 2.4</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-4">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>3.5 3.0</pre></details>
@@ -214,8 +234,8 @@ int main(void) {
 <div class="pilot-editor">
 <label for="prediction-values-5">The variable <code>value</code> starts at 0 and then has 1 subtracted. What will the first line of Output show?</label>
 <input id="prediction-values-5" data-prediction type="text" autocomplete="off">
-<div class="bar"><label for="code-values-5">main.c</label><button type="button" data-reset>Reset example</button></div>
-<textarea id="code-values-5" data-code spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="16384" rows="12">#include &lt;stdio.h&gt;
+<div class="bar"><label for="code-values-5">main.c<span class="visually-hidden"> for lesson 2.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.5</span></button></div>
+<textarea id="code-values-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-5">#include &lt;stdio.h&gt;
 #include &lt;limits.h&gt;
 
 int main(void) {
@@ -226,9 +246,14 @@ int main(void) {
     return 0;
 }
 </textarea>
-<div class="controls"><button type="button" data-build>Build and run</button><button type="button" data-run disabled>Run last build</button></div>
-<p data-status role="status">Choose Build and run to start shared Linux.</p>
-<pre data-output tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
+<p class="pilot-position" id="position-values-5" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.5</span></button></div>
+<p data-status role="status">Not built yet.</p>
+<h3 class="pilot-output-heading" id="output-values-5">Output<span class="visually-hidden"> of lesson 2.5</span></h3>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-5">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 </div>
 <details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>4294967295
