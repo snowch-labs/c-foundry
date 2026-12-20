@@ -23,17 +23,26 @@ class Local(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host')!=host or self.headers.get('Sec-Fetch-Site') not in ('same-origin','none',None):
             return self.send_error(403)
-        f=paths.get('/c-foundry/index.html' if self.path=='/c-foundry/' else self.path)
+        # Only listed paths are served. A folder serves its listed index.html.
+        f=paths.get(self.path)
+        if not f and self.path.endswith('/'):
+            f=paths.get(self.path+'index.html')
         if not f:
-            return self.send_error(404)
-        self.send_response(200)
-        self.send_header('Content-Type',{'.mjs':'text/javascript','.css':'text/css','.html':'text/html','.txt':'text/plain','.gz':'application/gzip'}.get(f.suffix,'application/octet-stream'))
-        self.send_header('Content-Length',str(f.stat().st_size))
+            if self.path+'/index.html' not in paths:
+                return self.send_error(404)
+            # Add the slash so relative links resolve inside the folder.
+            self.send_response(301)
+            self.send_header('Location',self.path+'/')
+            self.send_header('Content-Length','0')
+        else:
+            self.send_response(200)
+            self.send_header('Content-Type',{'.mjs':'text/javascript','.css':'text/css','.html':'text/html','.txt':'text/plain','.gz':'application/gzip'}.get(f.suffix,'application/octet-stream'))
+            self.send_header('Content-Length',str(f.stat().st_size))
         self.send_header('Cache-Control','no-store')
         self.send_header('Cross-Origin-Resource-Policy','same-origin')
         self.send_header('X-Frame-Options','DENY')
         self.end_headers()
-        if self.command=='GET':
+        if f and self.command=='GET':
             with f.open('rb') as src:
                 shutil.copyfileobj(src,self.wfile)
 with ThreadingHTTPServer(('127.0.0.1',0),Local) as server:
