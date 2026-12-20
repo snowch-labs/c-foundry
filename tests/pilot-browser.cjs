@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true});
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
@@ -21,14 +22,15 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     await ready('lesson-1');
     assert.equal(await page.locator('.pilot-lesson').count(), 6);
-    // Runner state and Stop Linux are in the header. Lesson content comes before any
-    // runtime administration, and nothing sits between an editor and its Output.
-    assert.equal(await page.locator('header #runtime-status').count(), 1);
-    assert.equal(await page.locator('header #stop-runtime').count(), 1);
+    // The runner's state and actions are in the header's Code runner control (HC-3).
+    // Lesson content comes before any runtime administration, and nothing sits
+    // between an editor and its Output.
+    assert.equal(await page.locator('header #code-runner-open').count(), 1);
+    assert.equal(await page.locator('#stop-runtime, #runtime-status').count(), 0);
     assert.equal(await page.evaluate(() => {
       const first = document.querySelector('.pilot-lesson');
-      return [...document.querySelectorAll('.pilot-runtime, #runtime-status, #stop-runtime')]
-        .every(node => node.closest('header') || first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return [...document.querySelectorAll('main .pilot-runtime')]
+        .every(node => first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
     }), true);
     // Beside each Build and run: the runtime name and version, both warnings and the source links, after Output.
     for (const editor of await page.locator('.pilot-editor').all()) {
@@ -74,7 +76,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
     await page.locator('#lesson-1 [data-build]').click();
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
-    assert.match(await page.textContent('#runtime-status'), /^Linux starts on your first Build and run/);
+    assert.equal(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join()), 'stopped,0');
     await page.fill('#lesson-1 [data-code]', starter);
     await page.locator('#lesson-1 [data-check]').click();
     assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);

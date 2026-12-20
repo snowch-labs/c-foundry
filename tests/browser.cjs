@@ -11,6 +11,8 @@ async function verify(browser) {
   const root = hosted ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
   const sourcePath = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
   const page = await browser.newPage({viewport:{width:360,height:800},hasTouch:true});
+  // The first-start introduction has its own test (tests/document-browser.cjs).
+  await page.addInitScript(()=>{try{localStorage.setItem('c-foundry:code-runner-intro:1','1')}catch{}});
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if (m.type()==='error') console.log(m.text().slice(0,260));});
@@ -21,6 +23,19 @@ async function verify(browser) {
     return route.abort();
   });
   const click = id => page.locator('#'+id).click();
+  // The header's Code runner panel replaces the page's Stop Linux button.
+  const free = async () => {
+    if (rc4) return click('stop');
+    await page.locator('#code-runner-open').click();
+    await page.locator('[data-runner-free]').click();
+    await page.keyboard.press('Escape');
+  };
+  // A runtime that cannot start opens the recovery dialog. Stay on lesson closes it.
+  const stay = async () => {
+    if (rc4) return;
+    await page.locator('#runtime-recovery-dialog').waitFor({state:'visible'});
+    await page.locator('[data-runtime-stay]').click();
+  };
   const wait = async text => {
     await page.waitForFunction(value => {
       const status = document.querySelector('#status').textContent;
@@ -40,7 +55,7 @@ async function verify(browser) {
   const controls = page.locator('#runtime a');
   assert.equal(await controls.count(),5);
   if (!rc4)
-    assert.ok(await page.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
+    assert.ok(await page.locator('main').getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
   await page.locator('#build').focus();
   // The notices link sits beside the controls and comes next in tab order. The
   // other source links and the warnings follow Output, so nothing separates the
@@ -106,7 +121,7 @@ async function verify(browser) {
   await click('run');
   await wait('Ran the last');
   assert.equal(await page.textContent('#output'),'South');
-  await click('stop');
+  await free();
   assert.ok(await page.isDisabled('#run'));
   // The original RC.4 page keeps only the draft and resets without asking.
   if (!rc4) assert.match(await page.textContent('#earlier'),/Linux has stopped since this output/);
@@ -132,17 +147,19 @@ async function verify(browser) {
   await page.route('**/complete-corresponding-source.tar.gz',r=>r.fulfill({status:404}));
   await click('build');
   await wait('Linux stopped');
+  await stay();
   assert.match(await page.textContent('#output'),/source unavailable/);
   await page.unroute('**/complete-corresponding-source.tar.gz');
   await click('build');
   await wait('Built and ran');
   assert.equal(await page.textContent('#output'),'North');
-  await click('stop');
+  await free();
   // A failure to start does not replace the last real output.
   if (!rc4) {
     await page.route('**/complete-corresponding-source.tar.gz',r=>r.fulfill({status:404}));
     await click('build');
     await wait('Linux stopped');
+    await stay();
     assert.equal(await page.textContent('#output'),'North');
     assert.match(await page.textContent('#status'),/source unavailable\. Your text and output are still here/);
     assert.match(await page.textContent('#earlier'),/Linux has stopped since this output/);

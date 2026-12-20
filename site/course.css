@@ -1,17 +1,29 @@
 :root {
-  --bg:#faf8f2; --ink:#182f2e; --accent:#ad3b13; --line:#bcc5bb; --card:#fffefa;
+  --bg:#faf8f2; --ink:#182f2e; --accent:#ad3b13; --line:#bcc5bb; --card:#fffefa; --muted:#4b5f5e;
   font: 106%/1.55 system-ui,sans-serif; color:var(--ink); background:var(--bg);
+  /* The names the shared shell's styles read. */
+  --page:var(--bg); --paper:var(--card); --on-accent:var(--card);
 }
+/* The header's Theme button sets data-theme. Without scripts the page follows the device. */
+:root[data-theme=dark] {--bg:#122122;--ink:#edf4e7;--accent:#ffad84;--line:#57706e;--card:#1c302f;--muted:#b9cbc6}
 @media(prefers-color-scheme:dark){
-  :root{--bg:#122122;--ink:#edf4e7;--accent:#ffad84;--line:#57706e;--card:#1c302f}
+  :root:not([data-theme]) {--bg:#122122;--ink:#edf4e7;--accent:#ffad84;--line:#57706e;--card:#1c302f;--muted:#b9cbc6}
 }
 *{box-sizing:border-box}
 body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
-header,.bar,.controls,nav,header b{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
-header,.bar{justify-content:space-between}
-header{padding:1.1rem 0;border-bottom:1px solid var(--line)}
-header b{font-size:1.18rem;letter-spacing:-.04em}
-header span{font:bold 1.35rem monospace;background:var(--accent);color:var(--card);padding:.2rem .5rem;border-radius:.45rem}
+.bar,.controls,nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.bar{justify-content:space-between}
+/* The shared header: home link, subject, then Code runner, Manuals, App status and Theme. */
+.site-header{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.site-header .brand{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;color:var(--ink);text-decoration:none;font-size:1.18rem;font-weight:700;letter-spacing:-.04em}
+.site-header .brand:hover{text-decoration:underline}
+.site-header .brand>span{font:bold 1.35rem monospace;letter-spacing:0;background:var(--accent);color:var(--card);padding:.2rem .5rem;border-radius:.45rem}
+.site-header small{color:var(--muted)}
+.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto;min-width:0;max-width:100%}
+.runner-directions{border-top:1px solid var(--line);margin-top:10px}
+.runner-links,.status-links{display:flex;flex-wrap:wrap;column-gap:1rem}
+.runner-links a,.status-links a{display:inline-flex;align-items:center;min-height:44px}
+#app-status-dialog{color:var(--ink);background:var(--paper)}
 small,footer,#storage{font-size:.88rem}
 h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin:1em 0 .18em}
 .lead{margin:0 0 2rem;font-size:1.18rem}
@@ -84,10 +96,6 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 /* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. */
 .pilot-editor pre.pilot-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
-/* Course-wide runner state and Stop Linux sit in the header, away from the lessons. */
-.pilot-header{justify-content:flex-start}
-.pilot-runner{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-left:auto}
-.pilot-runner p{margin:0;font-size:.88rem;max-width:34rem;overflow-wrap:anywhere}
 /* Runtime name, warnings and source links follow each lesson's output. */
 .pilot-runtime,.workspace-notes{font-size:.85rem;margin:.6rem 0;overflow-wrap:anywhere}
 .pilot-runtime-links{display:flex;flex-wrap:wrap;column-gap:1.1rem;row-gap:.4rem}

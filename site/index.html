@@ -5,9 +5,15 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Source and executable · C Foundry</title>
+<meta name="c-foundry-base" content="./">
 <link rel="stylesheet" href="course.css">
-<script type="module" src="chapters/first-program/lesson.mjs"></script>
-<header><b><span aria-hidden="true">C</span> C Foundry</b><small>01 &nbsp; / &nbsp; First program</small></header>
+<link rel="stylesheet" href="shell/code-runner.css">
+<link rel="stylesheet" href="shell/runtime-recovery.css">
+<link rel="stylesheet" href="shell/app-status.css">
+<link rel="stylesheet" href="shell/manuals.css">
+<script src="theme.js"></script>
+<script type="module" src="app.mjs"></script>
+<header class="site-header"><a class="brand" href="./" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <nav class="pilot-nav" aria-label="Course chapters"><a href="chapters/first-program/">Chapters 1–2: first program and values</a></nav>
 <main>
   <h1>Which program runs?</h1>
@@ -44,7 +50,6 @@ int main(void)
       <div class="controls">
         <button id="build" disabled>Build and run</button>
         <button id="run" disabled>Run last build</button>
-        <button id="stop" disabled>Stop Linux</button>
         <a href="linux/site/index.html">Runtime source and notices</a>
       </div>
       <p id="status" role="status">JavaScript is required to run C.</p>
@@ -68,7 +73,7 @@ int main(void)
       <a href="review/index.html">Added licences and rebuild instructions</a></p>
       <details data-release hidden><summary>Compiler choice</summary>
       <label><input type="checkbox" id="prepared" autocomplete="off"> Restore a clean snapshot and use TinyCC for simple message edits</label>
-      <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
+      <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. To change modes, open Code runner in the header and choose Free memory.</p>
       </details>
       </div>
     </section>
@@ -80,6 +85,7 @@ int main(void)
     <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a>
     <a href="linux/LICENSE.txt">Shared interface licence</a>
     <a href="LICENSE.txt">Course MIT licence</a>
+    <a href="shell/header-controls.LICENSE.txt">Material Symbols licence</a>
     <a href="https://github.com/snowch-labs/c-foundry">Course repository</a>
   </nav>
 </footer>

@@ -9,6 +9,8 @@ const {edits} = require('./try-it-edits.json');
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true});
+    // The first-start introduction has its own test (tests/document-browser.cjs).
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
     const errors = [];
     let failSource = false;
     page.on('pageerror', error => errors.push(error.message));
@@ -33,6 +35,20 @@ const {edits} = require('./try-it-edits.json');
       await wait(id, expected);
     };
     const output = id => page.textContent(`#${id} [data-output]`);
+    const runner = () => page.evaluate(() => ({state: window.cFoundryCodeRunner.state, boots: window.cFoundryCodeRunner.boots}));
+    const badge = () => page.locator('#code-runner-open').getAttribute('data-runner-availability');
+    // Free memory in the header's Code runner panel stops Linux, as Stop Linux did.
+    const free = async () => {
+      await page.locator('#code-runner-open').click();
+      await page.locator('[data-runner-free]').click();
+      await page.keyboard.press('Escape');
+      assert.equal((await runner()).state, 'stopped');
+    };
+    // A start failure opens the recovery dialog. Stay on lesson closes it.
+    const stay = async () => {
+      await page.locator('#runtime-recovery-dialog').waitFor({state: 'visible'});
+      await page.locator('[data-runtime-stay]').click();
+    };
     // Every Try it edit in tests/try-it-edits.json, built through its lesson in the guest.
     const tryEdits = async chapter => {
       for (const edit of edits.filter(item => item.lesson.startsWith(chapter + '-'))) {
@@ -54,7 +70,9 @@ const {edits} = require('./try-it-edits.json');
     failSource = true;
     await page.locator('#lesson-1 [data-build]').click();
     await wait('lesson-1', 'Linux stopped');
-    assert.equal(await page.locator('#stop-runtime').isDisabled(), true);
+    await stay();
+    assert.equal((await runner()).state, 'stopped');
+    assert.equal(await badge(), 'unavailable');
     // The failure is reported in the status line, not as program output.
     assert.match(await page.textContent('#lesson-1 [data-status]'), /^Linux stopped\. Runtime source unavailable\. Your code and output are kept\./);
     assert.equal(await output('lesson-1'), 'Waiting for your first build.');
@@ -104,7 +122,7 @@ const {edits} = require('./try-it-edits.json');
       await build(id, 'Built and ran');
       assert.equal(await output(id), expected);
     }
-    assert.match(await page.textContent('#runtime-status'), /ready/);
+    assert.equal(await badge(), 'ready');
     // The chapter task checks the learner's output against its target.
     const battery = '#include <stdio.h>\n\nint main(void) {\n    printf("Battery: 45%%\\n");\n    printf("Charging\\n");\n    return 0;\n}\n';
     await page.fill('#chapter-task [data-code]', battery.replace('Charging', 'charging'));
@@ -120,13 +138,14 @@ const {edits} = require('./try-it-edits.json');
     await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
     await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');
     await page.locator('#lesson-2 [data-build]').click();
-    // A lesson queued behind another says so.
+    // One build at a time (SE-5): another lesson's build is refused, and says so.
+    await page.waitForFunction(() => window.cFoundryCodeRunner.busy);
     await page.locator('#lesson-3 [data-build]').click();
-    assert.equal(await page.textContent('#lesson-3 [data-status]'), 'Waiting for another example to finish…');
+    assert.equal(await page.textContent('#lesson-3 [data-status]'), 'Another build is running. Wait for it to finish, then try again.');
     await wait('lesson-2', 'Program timed out');
     assert.match(await output('lesson-2'), /Program timed out/);
-    await wait('lesson-3', 'Built and ran');
-    assert.match(await page.textContent('#runtime-status'), /ready/);
+    await build('lesson-3', 'Built and ran');
+    assert.equal(await badge(), 'ready');
     assert.equal(await page.locator('#lesson-2 [data-build]').isEnabled(), true);
     await page.fill('#lesson-2 [data-code]', secondOriginal);
     await build('lesson-2', 'Built and ran');
@@ -198,13 +217,14 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await output('lesson-4'), 'Hello');
     // The last build is older than the editor text, so its output is marked as such.
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /edited main.c since this output/);
-    await page.locator('#stop-runtime').click();
+    await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     // A failed start keeps the last real output.
     failSource = true;
     await page.locator('#lesson-4 [data-build]').click();
     await wait('lesson-4', 'Linux stopped');
+    await stay();
     assert.equal(await output('lesson-4'), 'Hello');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failSource = false;
@@ -261,7 +281,7 @@ const {edits} = require('./try-it-edits.json');
     await page.fill('#lesson-5 [data-code]', '#include <stdio.h>\n\nint main(void) {\n' + lines.split('\n').map(line => '    ' + line).join('\n') + '\n    return 0;\n}\n');
     await build('lesson-5', 'Built and ran');
     assert.equal(await output('lesson-5'), label);
-    await page.locator('#stop-runtime').click();
+    await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     // Back on Chapter 1 by its link: the answer, the last output (marked as earlier) and the done marks are kept.
     await page.locator('.pilot-nav a[href="../first-program/"]').click();

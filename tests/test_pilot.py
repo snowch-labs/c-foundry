@@ -124,7 +124,7 @@ class PilotContent(unittest.TestCase):
                 self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
                 self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
                 self.assertIn('href="../../LICENSE.txt"', raw)
-                self.assertIn('../pilot.mjs', raw)
+                self.assertIn('<script type="module" src="../../app.mjs"></script>', raw)
                 self.assertNotIn('Write your prediction before running.', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):
@@ -173,16 +173,19 @@ class PilotContent(unittest.TestCase):
                                   'Use trusted code only. Keep secrets out of the guest.</p>', after)
                     for link in links:
                         self.assertIn(f'href="{link}"', after)
-            # The header holds the runner state and Stop Linux; the lessons come straight after the contents.
+            # The shared header (HC-1): a home link with the mark and name, the subject and the
+            # place for the controls the app adds. The lessons come straight after the contents.
             header = raw[raw.index('<header'):raw.index('</header>')]
-            self.assertIn('id="runtime-status" role="status"', header)
-            self.assertIn('<button id="stop-runtime" type="button" disabled>Stop Linux</button>', header)
+            self.assertIn('<a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
+            self.assertIn('<div class="header-actions"></div>', header)
             before = raw[raw.index('<main'):raw.index('<article')]
             for admin in ('runtime-status', 'Stop Linux', 'RC.4 base source', 'pilot-runtime'):
                 self.assertNotIn(admin, before)
             self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw[raw.index('<footer'):])
             self.assertRegex(raw, r'<span data-progress data-finished="You have finished Chapter \d[^"]*">End of Chapter \d')
         home = (ROOT/'site/index.html').read_text()
+        self.assertIn('<a class="brand" href="./" data-home>', home)
+        self.assertNotIn('Stop Linux</button>', home)
         between = home[home.index('</textarea>'):home.index('<h2>Output</h2>')]
         # Only the controls, the notices link beside them and the status line.
         for admin in ('checkbox', 'id="runtime"', 'review/', 'release-source', 'Use trusted', 'id="compiler"'):
@@ -340,8 +343,11 @@ class PilotContent(unittest.TestCase):
 
     def test_text_contrast_ratios(self):
         css = (ROOT/'site/course.css').read_text()
-        blocks = re.findall(r':root\s*\{(.*?)\}', css, re.S)
+        blocks = re.findall(r':root(?:\[data-theme=dark\])?\s*\{(.*?)\}', css, re.S)
         self.assertEqual(len(blocks), 2)
+        # Without scripts, a dark device gets the same colours as the Theme button's dark theme.
+        fallback = re.findall(r':root:not\(\[data-theme\]\)\s*\{(.*?)\}', css, re.S)
+        self.assertEqual(fallback, [blocks[1]])
 
         def luminance(colour):
             channels = [int(colour[i:i+2], 16)/255 for i in (1, 3, 5)]
@@ -350,7 +356,7 @@ class PilotContent(unittest.TestCase):
 
         for theme, block in zip(('light', 'dark'), blocks):
             colours = dict(re.findall(r'--([\w-]+):(#[0-9a-fA-F]{6})', block))
-            for foreground, background in (('ink', 'bg'), ('ink', 'card'), ('accent', 'bg'), ('accent', 'card'), ('card', 'accent')):
+            for foreground, background in (('ink', 'bg'), ('ink', 'card'), ('accent', 'bg'), ('accent', 'card'), ('card', 'accent'), ('muted', 'bg'), ('muted', 'card')):
                 with self.subTest(theme=theme, foreground=foreground, background=background):
                     lighter, darker = sorted((luminance(colours[foreground]), luminance(colours[background])), reverse=True)
                     self.assertGreaterEqual((lighter+0.05)/(darker+0.05), 4.5)
@@ -358,8 +364,9 @@ class PilotContent(unittest.TestCase):
     def test_javascript_syntax(self):
         node = shutil.which('node')
         self.assertIsNotNone(node)
-        for name in ('pilot.mjs', 'messages.mjs'):
-            result = subprocess.run([node, '--check', str(ROOT/'site/chapters'/name)], capture_output=True, text=True)
+        for name in ('chapters/pilot.mjs', 'chapters/messages.mjs', 'chapters/first-program/lesson.mjs', 'app.mjs', 'machine.mjs',
+                     'router.mjs', 'status.mjs', 'theme.js'):
+            result = subprocess.run([node, '--check', str(ROOT/'site'/name)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_runner_messages(self):
@@ -409,8 +416,8 @@ console.log(JSON.stringify({
         self.assertNotIn('bug', values['limitOutput'])
         self.assertIn('1 MB', values['limitOutput'])
         self.assertEqual(values['compilerKb'], 1024)
-        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
-        self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", pilot)
+        machine = (ROOT/'site/machine.mjs').read_text()
+        self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
         # The editor must not cut long files short.
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
