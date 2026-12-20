@@ -194,7 +194,7 @@ Progress: 100%</pre></details>
 </article>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4">
 <h2>1.4 Reading compiler errors</h2>
-<p>When code breaks a rule of C, such as the semicolon at the end of a statement, GCC (the compiler on this page) cannot build a program. It prints messages instead. This lesson shows how to read the first one and fix it.</p>
+<p>When code breaks a rule of C, such as a missing semicolon, GCC (the compiler on this page) prints messages instead of building a program. This lesson shows how to read the first one and fix it.</p>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. Next comes the word error or warning, then the message. Below it, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
 <div class="pilot-editor">
@@ -219,8 +219,8 @@ int main(void) {
 <p data-storage></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
-<li>Choose Build and run with the unchanged program. Output shows Hello.</li>
-<li>Delete the semicolon at the end of line 4, after the closing parenthesis. The line and column under the editor show where the cursor is. Build and run. Find the line and column of the first error, and compare the line with your prediction.</li>
+<li>Choose Build and run. Output shows Hello.</li>
+<li>Delete the semicolon at the end of line 4. The line and column under the editor show where the cursor is. Build and run, find the line and column of the first error, and compare the line with your prediction.</li>
 <li>Put the semicolon back. Then delete the closing quotation mark, the one just after <code>\n</code> on line 4. Predict how many messages Output will list, then build and run.</li>
 <li>Fix only the problem the first message names, then build and run again. Did the other messages go away?</li>
 </ol></section>
@@ -234,9 +234,9 @@ main.c:4:22: error: expected ';' before 'return'
       |     ~~~~~~</code></pre>
 <p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
 <p>Without the closing quotation mark, GCC lists four messages. The first two, a warning and an error, both point at 4:12 and name the real problem: the string has no closing quotation mark. The two errors on line 5 follow from it, because GCC tried to carry on. Fix the first problem and build again before you read the rest.</p>
-<p>A warning alone does not stop the build: GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build, so there is no new program to run. Here the error after the warning is what stops it.</p></section>
+<p>A warning alone does not stop the build: GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build. Here it is the error after the warning that stops it.</p></section>
 <details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 1.4</span></summary><pre data-expected>Hello</pre></details>
-<section><h3>Watch for</h3><p>Change one thing at a time and build again. If you change many lines to silence a long list of errors, it is hard to tell which change fixed what.</p></section>
+<section><h3>Watch for</h3><p>Change one thing at a time, then build again, so you can tell which change fixed what.</p></section>
 <fieldset class="pilot-quiz" data-answer="3">
 <legend>A different program fails to build with the message below. Which single edit fixes it?</legend>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
@@ -256,7 +256,7 @@ main.c:4:28: error: expected ';' before 'printf'
 <template data-feedback="3">Correct.</template>
 <button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 1.4</span></button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>The location 4:28 means line 4, column 28, just after the closing parenthesis. GCC noticed the problem at the <code>printf</code> on line 5, but the semicolon belongs on line 4, and GCC shows it there.</p>
+<p data-quiz-explanation hidden>GCC noticed the problem at the <code>printf</code> on line 5, but the location 4:28 points just after the closing parenthesis on line 4. The semicolon belongs there.</p>
 </fieldset>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Read the line and column of the first error, fix that one thing, and build again.</p>
 </article>
@@ -292,7 +292,7 @@ int main(void) {
 <li>Did the format string or the printed text decide the number?</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It counts bytes, which for the letters, digits and symbols in this course is the same as characters. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
 <details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 1.6</span></summary><pre data-expected>Hi!
 count=4</pre></details>
 <section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p></section>

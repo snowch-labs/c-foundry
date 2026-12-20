@@ -37,7 +37,7 @@
 <article class="pilot-lesson" id="lesson-1" data-lesson="values-1">
 <h2>2.1 Basic types and their printf formats</h2>
 <p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
-<p>Each of the first four lines in <code>main</code> creates a variable: a named place that holds one value of a stated type. For example, the line that starts with <code>int</code> makes a variable called <code>count</code> that holds 7. Lesson 2.2 shows how a variable’s value can change.</p>
+<p>Each of the first four lines in <code>main</code> creates a variable: a named place that holds one value of a stated type. For example, the line that starts with <code>int</code> makes a variable called <code>count</code> that holds 7.</p>
 <p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
 <div class="pilot-editor">
 <label for="prediction-values-1">The variable <code>ready</code> holds true, and the last <code>%d</code> prints it. What will Output show for it?</label>
@@ -72,7 +72,7 @@ int main(void) {
 </ol></section>
 <section><h3>Walkthrough</h3><p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0.</p>
 <p>A char is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
-<p>The line from step 3 breaks the rule in the table: its conversion expects an int, but the argument is a double. GCC warns and suggests <code>%f</code> instead. The program still builds, but the C standard does not say what such a call prints, so nothing it prints can be trusted. On this page the number even changes from one run to the next.</p>
+<p>The line from step 3 does not match: its conversion expects an int, but the argument is a double. GCC warns and suggests <code>%f</code> instead. The program still builds, but the C standard does not say what such a call prints, so nothing it prints can be trusted. On this page the number even changes from one run to the next.</p>
 <table class="pilot-table"><caption>How the <code>printf</code> call displays each value</caption><thead><tr><th scope="col">Line in main</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
@@ -84,7 +84,7 @@ int main(void) {
 <pre class="pilot-snippet"><code>double price = 4.25;
 printf("%d\n", price);</code></pre>
 <label><input type="radio" name="quiz-values-1" value="0"> It prints 4</label>
-<template data-feedback="0">Not quite. The call does not convert the argument to an int, and with a mismatch nothing it prints can be trusted.</template>
+<template data-feedback="0">Not quite. The call does not convert the argument to an int. The conversion and the argument must match.</template>
 <label><input type="radio" name="quiz-values-1" value="1"> It prints 4.25</label>
 <template data-feedback="1">Not quite. The conversion, not the variable, decides how <code>printf</code> reads the argument.</template>
 <label><input type="radio" name="quiz-values-1" value="2"> GCC warns, and nothing the call prints can be trusted</label>
@@ -93,7 +93,7 @@ printf("%d\n", price);</code></pre>
 <template data-feedback="3">Not quite. A mismatched conversion gets a warning, not an error, so the program still builds and runs. That is why the warning matters.</template>
 <button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.1</span></button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>GCC warns that the conversion expects an int but the argument is a double. The program still builds and runs, but the C standard does not say what such a call prints. Use <code>%f</code> for a double.</p>
+<p data-quiz-explanation hidden>As in step 3 of the Try it list, GCC warns and the program still runs, but nothing the call prints can be trusted. Use <code>%f</code> for a double.</p>
 </fieldset>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
 </article>
@@ -310,7 +310,7 @@ int main(void) {
 <section><h3>Watch for</h3><p>Match the conversion to the type. If you print 4294967295 with the conversion <code>%d</code> in place of <code>%u</code> you see -1. That is <code>printf</code> misreading the value, not a wrap to -1, and GCC does not warn about it with this page’s settings.</p>
 <p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p></section>
 <fieldset class="pilot-quiz" data-answer="2">
-<legend>An unsigned int starts at 2, and 5 is subtracted from it. What do the lines below print?</legend>
+<legend>An unsigned int starts at 2, and 5 is subtracted from it. What does the last line print?</legend>
 <pre class="pilot-snippet"><code>unsigned int items = 2;
 items = items - 5;
 printf("%u\n", items);</code></pre>
@@ -330,7 +330,7 @@ printf("%u\n", items);</code></pre>
 </article>
 <article class="pilot-lesson" id="chapter-task" data-lesson="values-task" data-variant-pattern="\bbiscuits\s*=\s*10\b" data-variant-replacement="biscuits = 14" data-variant-find="the line that sets biscuits to 10" data-variant-change="14 biscuits">
 <h2>Chapter 2 task: share the biscuits</h2>
-<p>10 biscuits are shared equally between 4 children. Write a program that prints the three lines under Target output. Create two int variables, one called <code>biscuits</code> holding 10 and one called <code>children</code> holding 4. Work out every number from those two variables, so do not type 2 or 2.5 into a <code>printf</code> call. When your output matches, the page checks this by running a copy of your program with 14 biscuits.</p>
+<p>Ten biscuits are shared equally between four children. Write a program that prints the three lines under Target output. Create two int variables, one called <code>biscuits</code> holding 10 and one called <code>children</code> holding 4. Work out every number from those two variables, so do not type 2 or 2.5 into a <code>printf</code> call. When your output matches, the page checks this by running a copy of your program with 14 biscuits.</p>
 <h3>Target output</h3>
 <pre class="pilot-snippet pilot-target" data-target>Each child gets 2 biscuits.
 2 are left over.

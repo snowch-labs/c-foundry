@@ -18,7 +18,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - All five core topics from Chapter 1, `first-program`.
 - All five core topics from Chapter 2, `values`.
 - Explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks and example tables for every core topic. On 2026-12-20 the pages were revised against two reviews and the shared course design guide. Every lesson now has a specific prediction, a numbered Try it list, an answer check with feedback for each option and an explanation, and a takeaway. Each chapter ends with a task whose output the page compares with a target.
-- Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 now uses an unsigned int, so its example shows a defined wrap rather than signed overflow.
+- Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
@@ -30,6 +30,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - The first build starts shared Linux lazily. Each chapter page shares one guest across its lessons and serializes build/run requests.
 - Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
 - The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet.
+- The shared guest interface limits every file a command writes to 48 KB. The chapter runner writes main.c (up to 48 KB) and runs programs under that limit, but lets the compiler step alone write up to 1 MB, because GCC's assembly and object files are often twice the size of main.c. Without this, dense programs over about 21 KB failed with a GCC internal compiler error. If GCC still reaches the 1 MB limit, the page says so in plain words.
+- The Chapter 2 task re-runs a matching program with 14 biscuits, so a program that types the answers into `printf` does not pass. The task checkers ignore spaces at the ends of lines and a missing final newline, and say when they did.
 
 ## Not included
 
@@ -45,7 +47,9 @@ These omissions are review items, not claims that the two chapters are complete 
 
 - `python3 -B tests/test_pilot.py` — passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
 - `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — passed against the pinned shared revision, including the incoming RC.6 tests, licence-drift rejection and chapter-link checks.
-- Before the 2026-12-20 revision, a local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs matched exactly after HTML decoding. The revision changed several examples, including Lessons 1.4, 1.6 and 2.5, so that comparison no longer describes the pages. Their outputs are now captured from GCC 12.2 on the shared guest and checked by `tests/pilot-real-browser.cjs`.
+- Before the 2026-12-20 revision, a local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs matched exactly after HTML decoding. The revision changed several examples, including Lessons 1.4, 1.6 and 2.5, so that comparison no longer describes the pages. Their outputs are now captured from GCC 12.2 on the shared guest.
+- In the guest, through the chapter pages, `tests/pilot-real-browser.cjs` checks: every starter's output; every Try it edit listed in `tests/try-it-edits.json` (output and exit status); the 1.4 messages, including the four message locations of the missing-quote example and the quiz message; the 2.1 mismatch warning; both chapter tasks, the checker's difference messages and the Chapter 2 re-run with 14 biscuits; the 2.5 quiz answer; a dense 47 KB program; the compiler-limit message; and the missing-`main` hint.
+- With the host GCC (version of the machine running the tests, with `-Werror`), `tests/test_pilot.py` checks every starter, the same Try it edits from `tests/try-it-edits.json`, and the task reference solutions, including that a typed-in Chapter 2 answer fails the 14-biscuit re-run.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
 - After the merge with `main`, the real-guest browser checks in `tests/check-browser.sh` and the release-mode stub check `tests/release-stub.cjs` ran locally with Chromium. Results for each head are in the PR body.
@@ -73,6 +77,17 @@ On 2026-12-20 an AI coding agent revised both chapter pages and then reviewed th
 - **Not covered:** the footer, runtime and source links and their labels, runtime notices, the home lesson's own status messages in `site/chapters/first-program/lesson.mjs`, and the repository documents.
 
 This was an AI agent's self-review. No human reviewer has checked the wording, and no learner, screen-reader or physical-device testing has been done. Owner review is requested in the draft PR.
+
+### Second pass, 2026-12-20
+
+An independent AI re-review of the pages (a different agent session) found sentences that still failed the guide's questions, including seven stilted "The function `printf`…" openings, quiz feedback that repeated the explanation, run-on quiz options, the same 1.6 rule stated three times, mixed number styles and two answer hints above prediction boxes. A further AI coding agent then revised the pages and repeated the review by hand, as a second pass. The Humanizer skill was not used.
+
+- **What was checked:** every sentence added or changed in this pass on both chapter pages (Lessons 1.1–1.6, 2.1–2.5, both tasks, quiz options, feedback and explanations), and the runner messages added to `site/chapters/messages.mjs` and `site/chapters/pilot.mjs` (task checker results, the 14-biscuit re-run, the compiler-limit message, the missing-`main` hint and the scroll note).
+- **Method:** the changed text was extracted from the diff and read against the guide's three questions, and every claim about C or GCC was checked against output captured in the guest. The two reference links were opened: the GCC 12.2 manual (it says it corresponds to GCC 12.2.0) and the Linux manual page for printf (its RETURN VALUE section gives the number of bytes printed and a negative value on error).
+- **What changed:** "The function `printf`…" openings were reworded; "Correct." feedback no longer repeats the explanation; 1.6 states its rule once in the walkthrough and once in the takeaway; 1.6 now says the manual counts bytes; the 2.5 quiz with run-on options was replaced; the 2.2 and 2.3 hints were removed; "Ten biscuits … four children"; 1.4 and 2.1 were shortened, and 2.5 was cut to one idea.
+- **Not covered:** the same exclusions as the first pass, and text that this pass did not change. The runtime status "Checking that the Linux source download is available…" is part of the source check and was left as it is.
+
+This second pass was also done by AI agents. No human has reviewed the wording.
 
 ## Questions for the reviewer
 
