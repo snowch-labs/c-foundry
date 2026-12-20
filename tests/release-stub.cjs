@@ -169,7 +169,7 @@ async function main() {
     assert.equal(await page.getAttribute('#prepared', 'autocomplete'), 'off');
     assert.ok(await page.evaluate(() => {
       const output = document.querySelector('#output');
-      return [...document.querySelectorAll('#prepared, #compiler, #release-source, #runtime, [href="review/index.html"]')]
+      return [...document.querySelectorAll('#prepared, #compiler, #release-source, #source-and-licences, [href="review/index.html"]')]
         .every((node) => output.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
     }));
     for (const href of ['review/source-supplement.tar', 'review/index.html'])
@@ -178,16 +178,18 @@ async function main() {
     assert.equal(await footer(page),
       'The RC.7 guest adds a session helper and TinyCC to Browser Linux v0.1.0-rc.4');
   }
+  // One Source and licences block in the footer, with a short link to it beside the controls.
   async function notices(page) {
-    assert.ok(await page.locator('main').getByText(warning).isVisible());
-    assert.ok(await page.locator('.controls a[href="linux/site/index.html"]').isVisible());
+    const block = page.locator('footer #source-and-licences');
+    assert.ok(await block.getByText(warning).isVisible());
+    assert.ok(await page.locator('.controls a[href="#source-and-licences"]').isVisible());
+    assert.ok(await page.locator('header a[href="#source-and-licences"]').isVisible());
     assert.equal(await page.innerText('#source'), 'RC.4 base source (gzip, 790 MB)');
-    assert.ok(await page.locator('#runtime a[href="linux/site/index.html"]').isVisible());
-    // The footer points to the notices for the exact runtime, and names 216e43d5 as the RC.4 base.
-    assert.ok(await page.locator('footer a[href="linux/site/index.html"]').isVisible());
-    assert.ok(await page.getByText('RC.4 base build and interface source').isVisible());
+    // The block points to the notices for the exact runtime, and names 216e43d5 as the RC.4 base.
+    assert.ok(await block.locator('a[href="linux/site/index.html"]').isVisible());
+    assert.ok(await block.getByText('RC.4 base build and interface source').isVisible());
   }
-  const footer = async (page) => (await page.innerText('footer p')).split(' (shared v64 c-dev).')[0];
+  const footer = async (page) => (await page.innerText('#source-and-licences p:nth-of-type(2)')).split(', the shared v64 c-dev guest')[0];
   async function choose(page) {
     await page.click('details:has(#prepared) > summary');
     await page.check('#prepared');
@@ -201,7 +203,7 @@ async function main() {
       await notices(page);
       assert.equal(await page.isVisible('#prepared'), false);
       // True on the plain site and on a release, whose guest is built on RC.4.
-      assert.equal(await footer(page), 'Code runs in a guest based on Browser Linux v0.1.0-rc.4');
+      assert.equal(await footer(page), 'Code runs in Browser Linux v0.1.0-rc.4');
       await context.close();
     }
     passed.push('scripts off');

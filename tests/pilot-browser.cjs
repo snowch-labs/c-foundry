@@ -32,25 +32,30 @@ const assert = require('node:assert/strict');
       return [...document.querySelectorAll('main .pilot-runtime')]
         .every(node => first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
     }), true);
-    // Beside each Build and run: the runtime name and version, both warnings and the source links, after Output.
+    // Beside each Output: only the short backend line (CDG-36), with no row of links.
     for (const editor of await page.locator('.pilot-editor').all()) {
       const notes = await editor.evaluate(node => {
         const output = node.querySelector('[data-output]');
         const runtime = [...node.querySelectorAll('.pilot-runtime')];
         return {after: runtime.every(item => output.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING),
-          text: runtime[0]?.innerText, links: [...node.querySelectorAll('.pilot-runtime a')].map(a => a.getAttribute('href'))};
+          text: runtime.map(item => item.innerText), links: node.querySelectorAll('.pilot-runtime a').length};
       });
       assert.equal(notes.after, true);
-      assert.equal(notes.text, 'GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.');
-      assert.deepEqual(notes.links, ['/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
-        'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
-        'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4', '../../linux/site/index.html', '../../linux/site/terms.html']);
+      assert.deepEqual(notes.text, ['GCC 12.2 builds your code and runs it on Linux in this browser.']);
+      assert.equal(notes.links, 0);
     }
-    // The source links are reached by keyboard straight after the lesson's Output, without starting Linux.
-    await page.locator('#lesson-1 [data-output]').focus();
+    // One Source and licences block, in the footer, with the warnings and the source links (SD-1, RRC-2).
+    assert.equal(await page.locator('#source-and-licences').count(), 1);
+    assert.ok(await page.locator('footer #source-and-licences').isVisible());
+    assert.equal(await page.getByText('Use trusted code only').count(), 1);
+    assert.deepEqual(await page.locator('#source-and-licences ul.source-files a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+      ['https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
+        '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz']);
+    // The header link to the block follows Code runner and is reached by keyboard without starting Linux.
+    await page.locator('#code-runner-open').focus();
     await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'RC.4 base source (gzip, 790 MB)');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('.pilot-editor') === document.querySelector('#lesson-1 .pilot-editor')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source and licences');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#source-and-licences');
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
     for (const name of ['Build and run', 'Run last build', 'Reset example', 'Check answer']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
@@ -196,7 +201,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-prediction]', 'storage check');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, runner in the header, notices beside each launch control, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

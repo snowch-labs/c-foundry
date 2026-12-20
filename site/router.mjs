@@ -1,7 +1,8 @@
 // Same-document navigation between the course's pages. Each page is a whole
 // HTML document that loads on its own, with or without scripts. With scripts,
-// a link to another course page fetches that page and swaps in its navigation,
-// main content and footer. The document, its header and the Linux guest stay.
+// a link to another course page fetches that page and swaps in its navigation
+// and main content. The document, its header, the footer's Source and licences
+// block and the Linux guest stay.
 // Anything else (another site, a new tab, a download, a modified click, a page
 // that fails to load) is an ordinary page load.
 export function createRouter({root, routes, appId, leave, enter}) {
@@ -33,9 +34,27 @@ export function createRouter({root, routes, appId, leave, enter}) {
     return doc;
   }
 
+  // The footer holds the page's Source and licences block. It is the same on
+  // every page apart from relative links, so it stays in place: a lesson change
+  // never hides or replaces it. Only its link targets follow the new page.
+  function keepFooter(doc) {
+    const old = document.querySelector('body > footer'), next = doc.querySelector('body > footer');
+    if (!old?.querySelector('#source-and-licences') || !next?.querySelector('#source-and-licences')) return false;
+    const links = old.querySelectorAll('a'), targets = next.querySelectorAll('a');
+    if (links.length !== targets.length) return false;
+    links.forEach((link, i) => {
+      // A link that the page's script fills in keeps its target.
+      const href = targets[i].getAttribute('href');
+      if (href !== null) link.setAttribute('href', href);
+    });
+    return true;
+  }
+
   function swap(doc) {
     document.title = doc.title;
-    for (const selector of ['body > nav', 'body > main', 'body > footer']) {
+    const parts = ['body > nav', 'body > main'];
+    if (!keepFooter(doc)) parts.push('body > footer');
+    for (const selector of parts) {
       const old = [...document.querySelectorAll(selector)];
       const next = [...doc.querySelectorAll(selector)].map(node => document.adoptNode(node));
       // Keep the order of the page: navigation, then main, then the footer.

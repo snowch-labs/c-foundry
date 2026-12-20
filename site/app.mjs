@@ -15,7 +15,6 @@ import * as home from './chapters/first-program/lesson.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 const ROUTES = ['', 'chapters/first-program/', 'chapters/values/'];
-const SHARED = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
 const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
 const printf = {tool: 'printf (Linux man-pages)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36 on this page'};
 
@@ -80,29 +79,77 @@ const runner = mountCodeRunner({
   save: async () => page?.save(),
 });
 
-// The panel's Start is a launch control, so the runtime's name and version,
-// both warnings and the source links sit beside it, as beside each Build and run.
+// Source and licences: one block per page, in the footer, which page changes
+// keep in place. The header's link beside Code runner, the short link in the
+// runner panel and the home lesson's link all move to it without changing the
+// page or its address, before Linux starts and while a program runs.
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[data-source-link]');
+  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const block = document.getElementById('source-and-licences');
+  if (!block || block.closest('[hidden]')) return;
+  event.preventDefault();
+  // The panel covers the page on a phone, so the link closes it first.
+  link.closest('#code-runner-dialog')?.querySelector('[data-runner-close]')?.click();
+  block.scrollIntoView({block: 'start'});
+  block.focus({preventScroll: true});
+}, true);
+
+// The runner panel can start Linux and covers a phone's screen, so it carries
+// one short link to the block.
 const panel = document.getElementById('code-runner-dialog');
 if (panel) {
-  const notes = document.createElement('div');
-  notes.className = 'runner-directions';
-  notes.innerHTML = `<p class="runner-setting-note">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.</p>
-<p class="runner-setting-note runner-links"></p>`;
-  const links = notes.querySelector('.runner-links');
-  for (const [text, href, download] of [
-    ['RC.4 base source (gzip, 790 MB)', '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz', true],
-    ['Same source on GitHub (tar, 817 MB)', SHARED + 'download/v0.1.0-rc.4/complete-corresponding-source.tar'],
-    ['RC.4 release and offline bundle', SHARED + 'tag/v0.1.0-rc.4'],
-    ['Notices, build instructions and reporting', new URL('linux/site/index.html', ROOT).href],
-    ['Licence texts', new URL('linux/site/terms.html', ROOT).href],
-  ]) {
-    const link = document.createElement('a');
-    link.href = new URL(href, ROOT).href;
-    if (download) link.download = '';
-    link.textContent = text;
-    links.append(link, ' ');
-  }
-  panel.append(notes);
+  const note = document.createElement('p');
+  note.className = 'runner-setting-note runner-sources-link';
+  note.innerHTML = 'Linux and GCC: <a href="#source-and-licences" data-source-link>Source and licences</a>';
+  panel.append(note);
+}
+
+// The first-start introduction carries the block's links, so they are on
+// screen the first time the browser fetches Linux.
+const intro = document.getElementById('code-runner-intro-dialog');
+if (intro) {
+  const sources = document.createElement('section');
+  sources.className = 'runner-sources';
+  sources.setAttribute('aria-labelledby', 'runner-intro-sources');
+  sources.innerHTML = '<h3 id="runner-intro-sources">Source and licences</h3><ul></ul>';
+  intro.append(sources);
+  const list = sources.querySelector('ul');
+  const fill = () => {
+    const links = [...document.querySelectorAll('#source-and-licences a[href]')].filter(link => !link.closest('[hidden]'));
+    list.replaceChildren(...links.map(link => {
+      const item = document.createElement('li');
+      const copy = document.createElement('a');
+      copy.href = link.href;
+      if (link.hasAttribute('download')) copy.setAttribute('download', '');
+      copy.textContent = link.textContent;
+      item.append(copy);
+      return item;
+    }));
+  };
+  fill();
+  new MutationObserver(() => { if (intro.open) fill(); }).observe(intro, {attributes: true, attributeFilter: ['open']});
+  // The shell cycles Tab between its two actions. With the links after them,
+  // the cycle runs Back to lesson, Runner settings, each link, then back.
+  intro.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const back = intro.querySelector('[data-intro-back]'), settings = intro.querySelector('[data-intro-settings]');
+    const links = [...list.querySelectorAll('a')], last = links.at(-1), active = document.activeElement;
+    if (!last) return;
+    let next = null;
+    if (!event.shiftKey && active === settings) next = links[0];
+    else if (!event.shiftKey && active === last) next = back;
+    else if (event.shiftKey && (active === back || active === intro.querySelector('h2'))) next = last;
+    else if (event.shiftKey && active === links[0]) next = settings;
+    else if (links.includes(active)) {
+      event.stopPropagation();
+      return;
+    }
+    if (!next) return;
+    event.preventDefault();
+    event.stopPropagation();
+    next.focus();
+  }, true);
 }
 
 const actions = document.querySelector('header .header-actions');

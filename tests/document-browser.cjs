@@ -97,10 +97,43 @@ const BOOT = 370000;
       await page.waitForFunction(() => document.activeElement?.matches('main h1, main [id]'));
     };
 
+    // Source and licences (shared HC-35, HC-36, RRC-10): from a deep lesson link,
+    // before Linux starts, the header link beside Code runner is visible at both
+    // widths, and it moves to the page's one block without changing the address.
+    const sources = async (url) => {
+      const link = page.locator('header a[data-source-link]');
+      assert.equal(await link.innerText(), 'Source and licences');
+      const box = await link.boundingBox();
+      assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width, 'header link in view');
+      await link.click();
+      assert.equal(page.url(), url);
+      assert.equal(await focused(), 'source-and-licences');
+      assert.ok(await page.locator('#source-and-licences').isVisible());
+      const [top, height] = await page.evaluate(() => [document.getElementById('source-and-licences').getBoundingClientRect().top, innerHeight]);
+      assert(top > -2 && top < height / 2, 'block in view, top ' + top);
+    };
+    // No row of source links after any lesson's Output; one block per page.
+    const oneBlock = async () => {
+      assert.equal(await page.locator('#source-and-licences').count(), 1);
+      assert.equal(await page.locator('main a[href*="complete-corresponding-source"], .pilot-runtime a').count(), 0);
+      assert.ok(await page.locator('footer #source-and-licences').isVisible());
+    };
+    for (const [width, height] of [[390, 844], [1280, 900]]) {
+      await page.setViewportSize({width, height});
+      await page.goto(ch2 + '#lesson-3');
+      await page.locator('header #code-runner-open').waitFor();
+      await oneBlock();
+      await sources(ch2 + '#lesson-3');
+      assert.equal((await runner()).boots, 0);
+    }
+
     // First start in Chapter 1: the introduction opens once, focused on its
     // heading. Escape acknowledges it and returns focus to Build and run.
     await page.goto(ch1);
-    await page.evaluate(() => { window.documentMark = 'one document'; });
+    await page.evaluate(() => {
+      window.documentMark = 'one document';
+      window.blockMark = document.getElementById('source-and-licences');
+    });
     await page.setViewportSize({width: 390, height: 844});
     await shot(page, 'ch1-390');
     await page.setViewportSize({width: 1280, height: 900});
@@ -109,6 +142,15 @@ const BOOT = 370000;
     await page.locator('#lesson-1 [data-build]').click();
     await page.locator('#code-runner-intro-dialog').waitFor({state: 'visible'});
     assert.equal(await focused(), 'runner-intro-title');
+    // The introduction carries the block's links (HC-37, RRC-11), reachable by Tab.
+    const introLinks = await page.locator('#code-runner-intro-dialog .runner-sources a').evaluateAll(links => links.map(a => a.href));
+    assert.ok(introLinks.includes('https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar'));
+    assert.ok(introLinks.includes(new URL('linux/site/index.html', root).href));
+    await page.focus('[data-intro-settings]');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.closest('.runner-sources') !== null), true);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-intro-settings]')), true);
     await page.setViewportSize({width: 390, height: 844});
     await shot(page, 'intro-390');
     await page.setViewportSize({width: 1280, height: 900});
@@ -127,6 +169,10 @@ const BOOT = 370000;
     // needs no new boot.
     await follow('.pilot-nav a[href="../values/"]', ch2);
     assert.match(await page.title(), /Values/);
+    // The block stays in place across the page change, and visible.
+    assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
+    await oneBlock();
+    assert.equal(await page.locator('#source-and-licences a[href="../../linux/site/index.html"]').count(), 1);
     assert.equal(await page.getAttribute('.pilot-nav a[href="../values/"]', 'aria-current'), 'page');
     const secondMs = await build('lesson-1');
     const after = await runner();
@@ -184,6 +230,9 @@ const BOOT = 370000;
     await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'running', null, {timeout: 60000});
     // Reduced motion: the busy badge does not spin.
     assert.equal(await page.locator('#code-runner-open .lab-header-badge > svg').evaluate(node => getComputedStyle(node).animationName), 'none');
+    // While the program runs, the header link keeps the lesson, the address and the job.
+    await sources(ch1);
+    assert.equal((await runner()).state, 'running');
     await follow('.pilot-nav a[href="../values/"]', ch2);
     const left = await runner();
     assert.deepEqual(left, {state: 'stopped', boots: 1, guest: null, reason: 'Build stopped and Linux stopped. Your code and earlier results are kept.', document: 'one document'});
@@ -196,6 +245,15 @@ const BOOT = 370000;
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), LOOP);
     await page.goForward();
     await page.waitForURL(ch2);
+    await oneBlock();
+
+    // The runner panel covers a phone's screen, so it carries a short link that
+    // closes it and moves to the block.
+    await page.locator('#code-runner-open').click();
+    await page.locator('#code-runner-dialog .runner-sources-link a').click();
+    await page.locator('#code-runner-dialog').waitFor({state: 'hidden'});
+    assert.equal(await focused(), 'source-and-licences');
+    assert.equal(page.url(), ch2);
 
     // Keep ready 5 minutes: after 5 idle minutes Linux stops and frees its
     // memory. The header's Start then prepares it without running anything.
@@ -257,11 +315,11 @@ const BOOT = 370000;
     await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
     await page.focus('header [data-home]');
     const order = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('Tab');
       order.push(await focused());
     }
-    assert.deepEqual(order, ['code-runner-open', 'manuals-open', 'app-status-open', 'header-theme-toggle']);
+    assert.deepEqual(order, ['code-runner-open', 'A:Source and licences', 'manuals-open', 'app-status-open', 'header-theme-toggle']);
     // Forced colours: controls keep a visible focus outline.
     await page.emulateMedia({forcedColors: 'active'});
     await page.focus('#code-runner-open');

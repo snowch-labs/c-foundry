@@ -120,7 +120,6 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Console', raw)
                 self.assertNotIn('Run code', raw)
                 self.assertNotIn('Editor tools', raw)
-                self.assertIn('data-source', raw)
                 self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
                 self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
                 self.assertIn('href="../../LICENSE.txt"', raw)
@@ -149,51 +148,85 @@ class PilotContent(unittest.TestCase):
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
 
-    def test_runtime_notices_beside_each_launch_control(self):
-        """Shared rules SD-1 and RRC-2: the warnings, the runtime name and version and
-        the source links sit beside every control that starts Linux. CDG-49 and CDG-51:
-        nothing sits between an editor and its Output, and lesson content comes first."""
-        shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/'
-        links = ('/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
-                 shared + 'download/v0.1.0-rc.4/complete-corresponding-source.tar',
-                 shared + 'tag/v0.1.0-rc.4', '../../linux/site/index.html', '../../linux/site/terms.html')
+    def test_one_source_block_per_page(self):
+        """Shared rules HC-35, HC-36, SD-1, RRC-2 and RRC-10 (source link placement of
+        2026-12-20): each page has one visible Source and licences block in its footer,
+        with both warnings, the runtime name and version, each source file with size and
+        SHA-256, the release page and reporting. The header links to it beside Code
+        runner. Lessons carry only a short backend line beside Output (CDG-36). CDG-49
+        and CDG-51: nothing sits between an editor and its Output."""
+        shared = 'https://github.com/snowch-labs/course-and-lab-shared/'
+        files = {'': ROOT/'site/index.html', '../../': ROOT/'site/chapters/first-program/index.html'}
+        files['../../ '] = ROOT/'site/chapters/values/index.html'
+        footers = set()
+        for prefix, path in files.items():
+            prefix = prefix.strip()
+            raw = path.read_text()
+            with self.subTest(page=path.name if not prefix else path.parent.name):
+                footer = raw[raw.index('<footer>'):raw.index('</footer>')]
+                footers.add(footer.replace('"../../', '"'))
+                self.assertEqual(raw.count('id="source-and-licences"'), 1)
+                self.assertIn('<section id="source-and-licences" class="source-block" tabindex="-1"', footer)
+                self.assertIn('<h2 id="source-and-licences-title">Source and licences</h2>', footer)
+                block = footer[footer.index('<section'):footer.index('</section>')]
+                self.assertNotIn('<details', block)
+                # The warnings and the runtime name and version once per page, in the block.
+                self.assertEqual(raw.count('Use trusted code only'), 1)
+                self.assertEqual(raw.count('Keep secrets out of the guest'), 1)
+                self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', block)
+                self.assertEqual(raw.count('v0.1.0-rc.4,'), 1)
+                self.assertIn('Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest', block)
+                for link in (shared + 'releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
+                             '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
+                             shared + 'releases/tag/v0.1.0-rc.4', prefix + 'linux/site/index.html',
+                             prefix + 'linux/site/terms.html', prefix + 'LICENSE.txt',
+                             prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern'):
+                    self.assertIn(link + '"', block)
+                for sha in ('9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08',
+                            'ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613'):
+                    self.assertIn(f'SHA-256 <code>{sha}</code>', block)
+                self.assertIn('816,824,320 bytes', block)
+                self.assertIn('790,303,732 bytes', block)
+                # No source links or warnings in the reading path.
+                main = raw[raw.index('<main'):raw.index('</main>')]
+                for admin in ('complete-corresponding-source', 'releases/tag', 'linux/site/', 'pilot-runtime-links',
+                              'runtime-status', 'Stop Linux'):
+                    self.assertNotIn(admin, main)
+                # The header link to the block follows Code runner, which the app adds first.
+                header = raw[raw.index('<header'):raw.index('</header>')]
+                self.assertIn('<div class="header-actions"><a class="header-source-link" href="#source-and-licences" '
+                              'data-source-link>Source and licences</a></div>', header)
+        # One block, the same on every page apart from relative links, so a page change keeps it.
+        self.assertEqual(len(footers), 1)
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
             editors = raw.split('<div class="pilot-editor">')[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
             self.assertEqual(len(editors), 6)
             for index, editor in enumerate(editors):
-                editor = editor[:editor.index('<p class="pilot-runtime pilot-runtime-links">') + 2000]
                 with self.subTest(chapter=chapter, editor=index):
                     between = editor[editor.index('</textarea>'):editor.index('data-output')]
                     for admin in ('<a ', 'pilot-runtime', 'checkbox', 'Use trusted', 'Stop Linux'):
                         self.assertNotIn(admin, between)
                     after = editor[editor.index('data-output'):]
-                    self.assertIn('<p class="pilot-runtime">GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. '
-                                  'Use trusted code only. Keep secrets out of the guest.</p>', after)
-                    for link in links:
-                        self.assertIn(f'href="{link}"', after)
-            # The shared header (HC-1): a home link with the mark and name, the subject and the
-            # place for the controls the app adds. The lessons come straight after the contents.
+                    self.assertIn('<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>', after)
+                    # The backend line ends the editor: no row of links follows it.
+                    line = after[after.index('<p class="pilot-runtime">'):]
+                    self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
             header = raw[raw.index('<header'):raw.index('</header>')]
             self.assertIn('<a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
-            self.assertIn('<div class="header-actions"></div>', header)
-            before = raw[raw.index('<main'):raw.index('<article')]
-            for admin in ('runtime-status', 'Stop Linux', 'RC.4 base source', 'pilot-runtime'):
-                self.assertNotIn(admin, before)
-            self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw[raw.index('<footer'):])
             self.assertRegex(raw, r'<span data-progress data-finished="You have finished Chapter \d[^"]*">End of Chapter \d')
         home = (ROOT/'site/index.html').read_text()
         self.assertIn('<a class="brand" href="./" data-home>', home)
         self.assertNotIn('Stop Linux</button>', home)
         between = home[home.index('</textarea>'):home.index('<h2>Output</h2>')]
-        # Only the controls, the notices link beside them and the status line.
-        for admin in ('checkbox', 'id="runtime"', 'review/', 'release-source', 'Use trusted', 'id="compiler"'):
+        # Only the controls, a short link to the block and the status line.
+        for admin in ('checkbox', 'review/', 'release-source', 'Use trusted', 'id="compiler"'):
             self.assertNotIn(admin, between)
-        self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="linux/site/index.html">'])
+        self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="#source-and-licences" data-source-link>'])
         after = home[home.index('<h2>Output</h2>'):home.index('</section>')]
-        for needed in ('Use trusted code only. Keep secrets out of the guest.</p>', 'id="runtime"', 'id="prepared"',
-                       '<summary>Compiler choice</summary>', 'id="compiler"', 'Browser Linux v0.1.0-rc.4.'):
+        for needed in ('id="prepared"', '<summary>Compiler choice</summary>', 'id="compiler"',
+                       'GCC 12.2 builds your code and runs it on Linux in this browser.'):
             self.assertIn(needed, after)
 
     def test_saved_work_uses_the_draft_keys(self):
