@@ -118,6 +118,26 @@ const assert = require('node:assert/strict');
     const sent = (await page.inputValue('#lesson-2 [data-code]')).length + 1;
     await build('lesson-2', 'Built and ran');
     assert.equal(await output('lesson-2'), String(sent));
+    // Dense code makes GCC write files larger than main.c (assembly, object file, program).
+    // A 47 KB program of printf lines must still build and run.
+    let dense = '#include <stdio.h>\n\nint main(void) {\n';
+    for (let i = 0; dense.length < 47000; i += 1) dense += '    printf("Line ' + String(i).padStart(5, '0') + ' of a long program.\\n");\n';
+    dense += '    return 0;\n}\n';
+    await page.fill('#lesson-2 [data-code]', dense);
+    await build('lesson-2', 'Built and ran');
+    assert.match(await output('lesson-2'), /^Line 00000 of a long program\.\n[\s\S]*\nLine \d{5} of a long program\.$/);
+    // Past the compiler's limit the page explains the limit, not an internal compiler error.
+    const rows = ['#define R1 1,2,3,4,5,6,7,8,9,10'];
+    for (let level = 2; level <= 5; level += 1) rows.push('#define R' + level + ' ' + Array(10).fill('R' + (level - 1)).join(','));
+    await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n' + rows.join('\n') + '\nstatic const int table[] = {R5, R5, R5};\n\nint main(void) {\n    printf("%d\\n", table[7]);\n    return 0;\n}\n');
+    await build('lesson-2', 'Build stopped: this program is too large for the compiler on this page.');
+    assert.match(await output('lesson-2'), /grew past 1 MB, the limit on this page/);
+    assert.doesNotMatch(await output('lesson-2'), /internal compiler error|bug report/);
+    // An empty main.c gets a plain hint for the linker's message.
+    await page.fill('#lesson-2 [data-code]', '');
+    await build('lesson-2', 'Build failed');
+    assert.match(await output('lesson-2'), /undefined reference to `main'/);
+    assert.match(await page.textContent('#lesson-2 [data-hint]'), /no function called main/);
     // Curly quotes pasted from a document get a plain hint beside GCC's errors.
     await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    printf(\u201cHi\\n\u201d);\n    return 0;\n}\n');
     await build('lesson-2', 'Build failed');

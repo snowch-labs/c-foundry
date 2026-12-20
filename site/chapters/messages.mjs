@@ -4,6 +4,10 @@
 // every file a command writes to 48 KB (ulimit -f 96 in the shared guest
 // interface), so a larger main.c, with the newline the page adds, is refused.
 export const MAX_SOURCE_BYTES = 48 * 1024;
+// GCC writes working files (assembly, object file) and the program, which are
+// often twice the size of main.c. The page lets the compiler step alone write
+// up to 1 MB; the program itself still runs under the 48 KB limit.
+export const COMPILER_FILE_KB = 1024;
 const encoder = new TextEncoder();
 
 // Exit statuses above 128 mean the program was stopped by a signal.
@@ -27,5 +31,29 @@ export function sizeMessage(text) {
     MAX_SOURCE_BYTES / 1024 + ' KB. Make it shorter, then build again.';
 }
 
+// GCC reports the file limit as an internal compiler error and asks for a bug
+// report. Neither is true here, so the page explains the limit instead.
+const FILE_LIMIT = /File size limit exceeded/;
+export const COMPILER_LIMIT_OUTPUT = 'GCC stopped because the files it makes for this program grew past ' +
+  COMPILER_FILE_KB / 1024 + ' MB, the limit on this page. This is not a mistake in your code. ' +
+  'Make the program smaller, then build again.';
+
+export function compilerLimitReached(errors) {
+  return FILE_LIMIT.test(errors);
+}
+
 // Curly quotation marks, often pasted from a document. C needs straight ones.
 export const CURLY_QUOTES = /[\u2018\u2019\u201C\u201D]/;
+const NO_MAIN = /undefined reference to `main'/;
+
+// A plain hint for a failed build, or '' when there is none.
+export function buildHint(source, errors) {
+  if (CURLY_QUOTES.test(source))
+    return 'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. ' +
+      'C needs straight quotation marks: retype them in the editor.';
+  if (NO_MAIN.test(errors))
+    return 'GCC found no function called main. Every program needs one, because the program starts there. ' +
+      'This message comes from the linker, the last step of a build, so it has no line number. ' +
+      'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
+  return '';
+}

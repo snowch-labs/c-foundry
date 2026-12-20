@@ -306,7 +306,14 @@ console.log(JSON.stringify({
   fpe: m.exitMessage(136),
   fsize: m.exitMessage(153),
   curly: m.CURLY_QUOTES.test('printf(\u201cHi\u201d);'),
-  straight: m.CURLY_QUOTES.test('printf("Hi");')
+  straight: m.CURLY_QUOTES.test('printf("Hi");'),
+  curlyHint: m.buildHint('printf(\u201cHi\u201d);', ''),
+  noMain: m.buildHint('', "(.text+0x17): undefined reference to `main'"),
+  noHint: m.buildHint('int main(void) { return 0 }', "main.c:1:26: error: expected ';' before '}' token"),
+  limit: m.compilerLimitReached('gcc: internal compiler error: File size limit exceeded signal terminated program cc1'),
+  noLimit: m.compilerLimitReached("main.c:4:22: error: expected ';' before 'return'"),
+  limitOutput: m.COMPILER_LIMIT_OUTPUT,
+  compilerKb: m.COMPILER_FILE_KB
 }));
 '''
         url = (ROOT/'site/chapters/messages.mjs').as_uri()
@@ -323,6 +330,17 @@ console.log(JSON.stringify({
         self.assertTrue(values['fsize'].startswith('Program exited with status 153: output limit reached'))
         self.assertTrue(values['curly'])
         self.assertFalse(values['straight'])
+        self.assertIn('curly quotation marks', values['curlyHint'])
+        self.assertIn('no function called main', values['noMain'])
+        self.assertEqual(values['noHint'], '')
+        # GCC reports the file limit as an internal compiler error; the page explains the limit instead.
+        self.assertTrue(values['limit'])
+        self.assertFalse(values['noLimit'])
+        self.assertNotIn('bug', values['limitOutput'])
+        self.assertIn('1 MB', values['limitOutput'])
+        self.assertEqual(values['compilerKb'], 1024)
+        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
+        self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", pilot)
         # The editor must not cut long files short.
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)

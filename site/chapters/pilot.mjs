@@ -1,6 +1,6 @@
 import { connect } from '../linux/guest.mjs';
 import { bootGcc, checkBaseSource } from './base-runtime.mjs';
-import { CURLY_QUOTES, exitMessage, sizeMessage } from './messages.mjs';
+import { COMPILER_FILE_KB, COMPILER_LIMIT_OUTPUT, buildHint, compilerLimitReached, exitMessage, sizeMessage } from './messages.mjs';
 
 const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => ({
   article,
@@ -175,7 +175,10 @@ function compileCommand(lesson) {
   const directory = '/tmp/c-foundry-pilot/' + lesson.id;
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
-    'cat > main.c && timeout -s TERM -k 5 120 gcc -std=c17 -Wall -Wextra main.c -o next && mv -f next program'
+    // main.c is written under the guest's 48 KB file limit. Only the compiler
+    // step may write larger files; if the limit cannot be raised, GCC runs
+    // under the guest's limit and a large program gets the plain limit message.
+    'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 120 gcc -std=c17 -Wall -Wextra main.c -o next) && mv -f next program'
   ].join('\n');
 }
 
@@ -221,10 +224,16 @@ async function run(lesson, build) {
         lesson.status.textContent = lesson.compiled ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
         return;
       }
+      if (result.status && compilerLimitReached(result.err)) {
+        show(lesson, earlier + COMPILER_LIMIT_OUTPUT, text);
+        setHint(lesson, '');
+        lesson.status.textContent = 'Build stopped: this program is too large for the compiler on this page.' +
+          (lesson.compiled ? ' The last successful build is unchanged.' : '');
+        return;
+      }
       if (result.status) {
         show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
-        setHint(lesson, CURLY_QUOTES.test(text) ?
-          'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. C needs straight quotation marks: retype them in the editor.' : '');
+        setHint(lesson, buildHint(text, result.err));
         lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
         return;
       }
