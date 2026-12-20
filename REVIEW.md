@@ -278,6 +278,6 @@ Before deployment, verify public release downloads, inventory and
 replacement access. Check both same-site sources at launch, weekly and
 after a move. The owner maintains contact, retention and withdrawal for
 affected versions. Suspend affected binaries if the source fails, preserve
-lawful downloads and restore the verified RC.4 site. The owner will
-check a physical tablet after launch. Keep device support unverified
-until those results are recorded.
+lawful downloads and deploy main's plain GCC-only course on the verified
+RC.4 runtime. The owner will check a physical tablet after launch. Keep
+device support unverified until those results are recorded.

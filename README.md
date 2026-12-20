@@ -89,14 +89,18 @@ It is not an approved course release; `pages.sha256` remains unchanged.
 
 ## Deploy an approved course
 
-Use **Verify C Foundry → Run workflow** on main. Select the deployment
-checkbox only after approval. A push, pull request or weekly check cannot
-deploy. The workflow compares the tested inventory with `pages.sha256`
-before uploading only `.work/web/c-foundry/`. Review any inventory change
-and the source delivery conditions in [REVIEW.md](REVIEW.md) before
-updating that pin.
+Merging to main is the approval. When the shared project publishes an
+attested release built from a reviewed revision of main,
+[the release workflow](RELEASE.md) verifies it and deploys it. A pull
+request cannot deploy. Main must be protected and the `github-pages`
+environment must allow main only. Review the source delivery conditions
+in [REVIEW.md](REVIEW.md) before merging.
 
-After deployment and weekly, the workflow checks the public files against
-the approved inventory and exercises GCC at the course URL. Keep the pin
-and the scheduled build aligned with the approved version. Investigate
-any failed check immediately and follow the source recovery procedure.
+After each deployment and weekly, the workflow checks every public file
+against the release that should be live. A merge to main does not change
+that check. Investigate any failed check immediately and follow the
+source recovery procedure. The manual deployment in verify.yml deploys
+main's plain build, or [RC.6](RC6-RELEASE.md). It checks the built course
+against `pages.sha256` first. It refuses unless `release.pin` on main is
+`off`, whether or not a pipeline release is live. So it needs a merged
+pull request that sets the pin to `off` first. See [RELEASE.md](RELEASE.md).

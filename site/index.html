@@ -16,7 +16,7 @@
     <article>
       <h2>Try it in three steps</h2>
       <ol>
-        <li><strong>Build and run</strong> the example. GCC compiles <code>main.c</code> into a program called <code>compass</code>. Look for <code>North</code> in the output.</li>
+        <li><strong>Build and run</strong> the example. <span data-plain>GCC compiles</span><span data-release hidden>The selected compiler builds</span> <code>main.c</code> into a program called <code>compass</code>. Look for <code>North</code> in the output.</li>
         <li>Change <code>North</code> to <code>South</code> in the editor. Leave the double quotes in place.</li>
         <li>Predict what <strong>Run last build</strong> will print, then try it. Finally, choose <strong>Build and run</strong> again.</li>
       </ol>
@@ -41,13 +41,22 @@ int main(void)
     return 0;
 }
 </textarea>
+      <p><span data-release hidden><strong class="release-label"></strong> · </span>Use trusted code only. Keep secrets out of the guest.</p>
+      <label data-release hidden><input type="checkbox" id="prepared" autocomplete="off"> Restore a clean snapshot and use TinyCC for simple message edits</label>
+      <p data-release hidden>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
+      <p data-release hidden>Compiler <output id="compiler" aria-live="polite">Stopped</output></p>
       <div class="controls">
         <button id="build" disabled>Build and run</button>
         <button id="run" disabled>Run last build</button>
         <button id="stop" disabled>Stop Linux</button>
+        <a href="linux/site/index.html">Runtime source and notices</a>
       </div>
+      <p data-release hidden><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> · <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+      <p data-release hidden>For same-site source, download both the RC.4 base source and the
+      <a href="review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>.
+      <a href="review/index.html">Added licences and rebuild instructions</a></p>
       <nav id="runtime" aria-label="Runtime downloads and licences">
-        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>Complete source (gzip, 790 MB)</a>
+        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
         <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
         <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
         <a href="linux/site/index.html">Notices, build instructions and reporting</a>
@@ -61,9 +70,9 @@ int main(void)
   </div>
 </main>
 <footer>
-  <p>GCC runs in <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Browser Linux v0.1.0-rc.4</a> (shared v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its executable and files. Run only code you trust.</p>
+  <p><span data-plain>Code runs in a guest based on</span><span data-release hidden>The <span class="release-label"></span> guest adds a session helper and TinyCC to</span> <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Browser Linux v0.1.0-rc.4</a> (shared v64 c-dev). The <a href="linux/site/index.html">runtime notices</a> name the exact runtime and its sources. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its executable and files. Run only code you trust.</p>
   <nav aria-label="Source and licences">
-    <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a>
+    <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a>
     <a href="linux/LICENSE.txt">Shared interface licence</a>
     <a href="LICENSE.txt">Course MIT licence</a>
     <a href="https://github.com/snowch-labs/c-foundry">Course repository</a>

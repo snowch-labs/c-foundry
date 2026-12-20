@@ -1,8 +1,14 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+// The original RC.4 home page, deployed from 886723c and still live until a
+// later deployment. It has no warning or notices link beside the controls.
+// rc6_release.py pins the same digest.
+const ORIGINAL_RC4 = '778c2289262d7abcf7daec42eae8632837bc084baa3a7052dbb7af46a1a106f0';
 
 async function verify(browser) {
-  const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
+  const hosted = process.argv.includes('--hosted');
+  const root = hosted ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
   const sourcePath = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
   const page = await browser.newPage({viewport:{width:360,height:800},hasTouch:true});
   const errors = [];
@@ -23,7 +29,8 @@ async function verify(browser) {
     const actual = await page.textContent('#status');
     assert.ok(actual.includes(text), actual+' '+await page.textContent('#output'));
   };
-  await page.goto(root);
+  const home = await page.goto(root);
+  const rc4 = hosted && createHash('sha256').update(await home.body()).digest('hex') === ORIGINAL_RC4;
   await wait('Choose Build');
   assert.ok(await page.isDisabled('#run'));
   for (const width of [320,390,820,1280]) {
@@ -32,7 +39,17 @@ async function verify(browser) {
   }
   const controls = page.locator('#runtime a');
   assert.equal(await controls.count(),5);
+  if (!rc4)
+    assert.ok(await page.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
   await page.locator('#build').focus();
+  // The notices link sits beside the controls and comes next in tab order.
+  if (!rc4) {
+    const notices = page.locator('.controls a[href="linux/site/index.html"]');
+    await page.keyboard.press('Tab');
+    assert.ok(await notices.isVisible());
+    assert.equal(await notices.innerText(),'Runtime source and notices');
+    assert.ok(await notices.evaluate(a=>a===document.activeElement));
+  }
   for(const link of await controls.all()){
     await page.keyboard.press('Tab');
     assert.ok(await link.isVisible());
@@ -101,7 +118,8 @@ async function verify(browser) {
   await page.fill('#code',edited);
   assert.match(await page.textContent('#storage'),/unavailable/);
   assert.deepEqual(errors,[]);
-  console.log('PASS real Linux, GCC, keyboard, touch, feedback, compiler failure, source gate, retry, reset and storage');
+  console.log('PASS real Linux, GCC, keyboard, touch, feedback, compiler failure, source gate, retry, reset and storage' +
+    (rc4 ? ' on the original RC.4 page' : ''));
 }
 
 (async()=>{

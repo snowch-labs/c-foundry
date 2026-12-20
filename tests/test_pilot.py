@@ -127,7 +127,8 @@ class PilotContent(unittest.TestCase):
                         continue
                     resolved = (page.parent/target).resolve()
                     relative = resolved.relative_to(ROOT/'site').as_posix()
-                    if relative.startswith('linux/'):
+                    # The runtime assembler adds linux/. A shared release adds review/. See RELEASE.md.
+                    if relative.startswith(('linux/', 'review/')):
                         continue
                     if target.endswith('/'):
                         resolved = resolved/'index.html'
