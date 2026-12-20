@@ -9,7 +9,11 @@ export async function checkBaseSource(link, signal) {
   if (location.origin !== 'https://snowch-labs.github.io' && location.hostname !== '127.0.0.1')
     throw Error('Runtime source unavailable on this host.');
   // A gzip file is served as is, so Content-Length is the size of the file.
-  const source = await fetch(link.href, {method:'HEAD', cache:'no-store', redirect:'error', signal});
+  // A network failure reads "Failed to fetch". Say what could not be reached.
+  const source = await fetch(link.href, {method:'HEAD', cache:'no-store', redirect:'error', signal}).catch(error => {
+    if (signal.aborted) throw error;
+    throw Error('Runtime source unavailable.');
+  });
   if (source.status !== 200 || source.headers.get('content-length') !== BASE_SOURCE_BYTES ||
       source.headers.get('content-type')?.includes('text/html'))
     throw Error('Runtime source unavailable.');

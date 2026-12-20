@@ -42,13 +42,23 @@ async function verify(browser) {
   if (!rc4)
     assert.ok(await page.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
   await page.locator('#build').focus();
-  // The notices link sits beside the controls and comes next in tab order.
+  // The notices link sits beside the controls and comes next in tab order. The
+  // other source links and the warnings follow Output, so nothing separates the
+  // editor and its controls from Output.
   if (!rc4) {
     const notices = page.locator('.controls a[href="linux/site/index.html"]');
     await page.keyboard.press('Tab');
     assert.ok(await notices.isVisible());
     assert.equal(await notices.innerText(),'Runtime source and notices');
     assert.ok(await notices.evaluate(a=>a===document.activeElement));
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#output').evaluate(node=>node===document.activeElement));
+    assert.ok(await page.evaluate(()=>{
+      const output = document.querySelector('#output');
+      return [...document.querySelectorAll('#runtime, #prepared')].every(node=>
+        output.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }));
+    assert.equal(await page.innerText('.workspace-notes p'),'GCC builds your code, and it runs in Browser Linux v0.1.0-rc.4.');
   }
   for(const link of await controls.all()){
     await page.keyboard.press('Tab');
@@ -98,11 +108,27 @@ async function verify(browser) {
   assert.equal(await page.textContent('#output'),'South');
   await click('stop');
   assert.ok(await page.isDisabled('#run'));
+  // The original RC.4 page keeps only the draft and resets without asking.
+  if (!rc4) assert.match(await page.textContent('#earlier'),/Linux has stopped since this output/);
+  // Leave and come back: the draft, the prediction and the last output return, marked as earlier.
   await page.reload();
   await wait('Choose Build');
   assert.equal(await page.inputValue('#code'),'int main( {');
+  if (!rc4) {
+    assert.equal(await page.isChecked('[value=North]'),true);
+    assert.equal(await page.textContent('#output'),'South');
+    assert.equal(await page.textContent('#earlier'),'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.ok(await page.isDisabled('#run'));
+    // Reset asks first. Cancelled, nothing changes.
+    page.once('dialog',dialog=>dialog.dismiss());
+    await click('reset');
+    assert.equal(await page.inputValue('#code'),'int main( {');
+    page.once('dialog',dialog=>dialog.accept());
+  }
   await click('reset');
   assert.equal(await page.inputValue('#code'),original);
+  assert.equal(await page.textContent('#output'),'Waiting for your first build.');
+  if (!rc4) assert.equal(await page.isVisible('#earlier'),false);
   await page.route('**/complete-corresponding-source.tar.gz',r=>r.fulfill({status:404}));
   await click('build');
   await wait('Linux stopped');
@@ -112,13 +138,23 @@ async function verify(browser) {
   await wait('Built and ran');
   assert.equal(await page.textContent('#output'),'North');
   await click('stop');
+  // A failure to start does not replace the last real output.
+  if (!rc4) {
+    await page.route('**/complete-corresponding-source.tar.gz',r=>r.fulfill({status:404}));
+    await click('build');
+    await wait('Linux stopped');
+    assert.equal(await page.textContent('#output'),'North');
+    assert.match(await page.textContent('#status'),/source unavailable\. Your text and output are still here/);
+    assert.match(await page.textContent('#earlier'),/Linux has stopped since this output/);
+    await page.unroute('**/complete-corresponding-source.tar.gz');
+  }
   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}}));
   await page.reload();
   await wait('Choose Build');
   await page.fill('#code',edited);
   assert.match(await page.textContent('#storage'),/unavailable/);
   assert.deepEqual(errors,[]);
-  console.log('PASS real Linux, GCC, keyboard, touch, feedback, compiler failure, source gate, retry, reset and storage' +
+  console.log('PASS real Linux, GCC, keyboard, touch, feedback, compiler failure, source gate, retry, saved prediction and earlier output, reset confirmation, kept output after a failed start and storage' +
     (rc4 ? ' on the original RC.4 page' : ''));
 }
 

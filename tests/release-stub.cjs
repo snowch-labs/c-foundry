@@ -152,8 +152,15 @@ async function main() {
     assert.ok(await page.isVisible('#release-source'));
     assert.equal(await page.innerText('#release-source'), 'Complete RC.7 course source (tar)');
     assert.equal(await page.innerText('#release-page'), 'RC.7 release and offline bundle');
-    assert.ok(await page.isVisible('#prepared'));
+    // The compiler choice is configuration, so it follows Output under its own heading.
+    assert.ok(await page.isVisible('details:has(#prepared) > summary'));
+    assert.equal(await page.innerText('details:has(#prepared) > summary'), 'Compiler choice');
     assert.equal(await page.getAttribute('#prepared', 'autocomplete'), 'off');
+    assert.ok(await page.evaluate(() => {
+      const output = document.querySelector('#output');
+      return [...document.querySelectorAll('#prepared, #compiler, #release-source, #runtime, [href="review/index.html"]')]
+        .every((node) => output.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }));
     for (const href of ['review/source-supplement.tar', 'review/index.html'])
       assert.ok(await page.locator(`a[href="${href}"]`).isVisible(), href);
     assert.equal(await page.locator('[data-plain]').first().isVisible(), false);
@@ -170,6 +177,10 @@ async function main() {
     assert.ok(await page.getByText('RC.4 base build and interface source').isVisible());
   }
   const footer = async (page) => (await page.innerText('footer p')).split(' (shared v64 c-dev).')[0];
+  async function choose(page) {
+    await page.click('details:has(#prepared) > summary');
+    await page.check('#prepared');
+  }
 
   try {
     // Without scripts the page is the same in both modes: the warning and every notice link show.
@@ -227,11 +238,11 @@ async function main() {
       mode = { release: 200, gzip };
       encoded.length = 0;
       const { context, page, errors } = await open();
-      await page.locator('#prepared').waitFor({ state: 'visible' });
+      await page.locator('details:has(#prepared)').waitFor({ state: 'visible' });
       await notices(page);
       await releaseShown(page);
       assert.equal(await page.isChecked('#prepared'), false);
-      if (prepared) await page.check('#prepared');
+      if (prepared) await choose(page);
       assert.deepEqual(await build(page), { status: 'Built and ran the current source.', output: 'North' });
       assert.equal(await text(page, '#compiler'), prepared ? 'TinyCC' : 'GCC');
       assert.ok(await page.isDisabled('#prepared'));
@@ -256,7 +267,8 @@ async function main() {
     {
       mode = { release: 200 };
       const { context, page, errors } = await open();
-      await page.check('#prepared');
+      await page.locator('details:has(#prepared)').waitFor({ state: 'visible' });
+      await choose(page);
       for (const gzip of [false, true]) {
         // A body of the wrong decoded size.
         mode = { release: 200, gzip, supplement: Buffer.from('changed source supplement') };
@@ -273,6 +285,37 @@ async function main() {
       await context.close();
     }
     passed.push('supplement checks');
+
+    // A failed start after a real result keeps that result, marked as older, and says why in the status line.
+    // Leaving and coming back keeps the prediction and the last output, marked as from an earlier visit.
+    {
+      mode = { release: 200 };
+      const { context, page, errors } = await open();
+      await page.locator('details:has(#prepared)').waitFor({ state: 'visible' });
+      await page.check('[value=South]');
+      assert.equal((await build(page)).output, 'North');
+      await page.click('#stop');
+      await choose(page);
+      mode = { release: 200, supplement: Buffer.from('changed source supplement') };
+      assert.deepEqual(await build(page), {
+        status: 'Linux stopped. RC.7 source unavailable. Your text and output are still here. Choose Build and run to retry.',
+        output: 'North' });
+      assert.equal(await text(page, '#earlier'), 'Linux has stopped since this output. Choose Build and run to update it.');
+      mode = { release: 200 };
+      await page.reload();
+      await page.waitForSelector('#build:enabled');
+      assert.equal(await text(page, '#output'), 'North');
+      assert.equal(await text(page, '#earlier'), 'This output is from an earlier visit. Choose Build and run to update it.');
+      assert.ok(await page.isChecked('[value=South]'));
+      assert.ok(await page.isDisabled('#run'));
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.click('#reset');
+      assert.equal(await text(page, '#output'), 'Waiting for your first build.');
+      assert.equal(await page.isChecked('[value=South]'), false);
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+    passed.push('kept output and prediction');
 
     // 5xx, a hang and invalid modules are errors. The next Build tries again.
     for (const [fault, message] of [
