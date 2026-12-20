@@ -6,8 +6,8 @@ The optional snapshot contains cloned Linux state.
 Do not use it for sensitive work. Use a fresh browser profile and only
 trusted code.
 
-Check the supplied SHA-256 digests against the independent review record
-before extracting anything. Start in an empty directory on private tmpfs.
+Check the SHA-256 digests in the release notes before extracting anything.
+Start in an empty directory on private tmpfs.
 Allow at least 4 GB free. Set PIN to the reviewed web inventory SHA-256.
 Run the following with the verified offline archive in the parent directory.
 
