@@ -222,6 +222,28 @@ class PilotContent(unittest.TestCase):
         for operator in ('-=', '=='):
             self.assertNotIn(operator, unsigned)
 
+    def test_inline_code_rules(self):
+        """The shared guide's rules: inline code names one thing; code with a space,
+        equals sign, bracket or pipe goes in a block; no sentence starts with code;
+        no punctuation straight after code; at most two code spans a sentence."""
+        blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
+        for chapter in ('first-program', 'values'):
+            raw, _ = parse_chapter(chapter)
+            raw = re.sub(r'<pre\b.*?</pre>', '', raw, flags=re.S)
+            for tag, inner in blocks.findall(raw):
+                text = re.sub(r'<input[^>]*>', '', inner).strip()
+                spans = re.findall(r'<code>(.*?)</code>', text, re.S)
+                alone = len(spans) == 1 and re.fullmatch(r'<code>.*?</code>', text, re.S)
+                with self.subTest(chapter=chapter, text=text[:80]):
+                    for span in spans:
+                        if not alone:
+                            self.assertIsNone(re.search(r'[ =()\[\]{}|]', span), span)
+                    self.assertIsNone(re.search(r'</code>[.,;:]', text))
+                    if not alone:
+                        self.assertIsNone(re.search(r'(^|[.!?:]\s+)<code>', re.sub(r'^<strong>[^<]*</strong>\s*', '', text)))
+                    for sentence in re.split(r'(?<=[.!?])\s+', text):
+                        self.assertLessEqual(sentence.count('<code>'), 2, sentence)
+
     def test_local_links_and_anchors(self):
         pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
         for page in pages:

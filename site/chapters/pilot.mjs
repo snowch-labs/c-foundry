@@ -217,12 +217,12 @@ async function run(lesson, build) {
       if (current !== owner) return;
       const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
       if (result.expired || result.status === 124) {
-        show(lesson, earlier + 'Build diagnostic:\nCompilation timed out. Linux is still running; fix the code and rebuild.', text);
+        show(lesson, earlier + 'Compilation timed out. Linux is still running; fix the code and build again.', text);
         lesson.status.textContent = lesson.compiled ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
         return;
       }
       if (result.status) {
-        show(lesson, earlier + 'Build diagnostic:\n' + (result.err || 'Build failed.'), text);
+        show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
         setHint(lesson, CURLY_QUOTES.test(text) ?
           'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. C needs straight quotation marks: retype them in the editor.' : '');
         lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';

@@ -4,24 +4,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Chapter 1: Your first C program · C Foundry migration pilot</title>
+<title>Chapter 1: Your first C program · C Foundry</title>
 <link rel="stylesheet" href="../../course.css">
 <script type="module" src="../pilot.mjs"></script>
-<header><b><span aria-hidden="true">C</span> C Foundry</b><small>Migration pilot · review draft</small></header>
-<nav class="pilot-nav" aria-label="Pilot chapters"><a href="../../">Prototype</a><a href="../first-program/" aria-current="page">1. Your first C program</a><a href="../values/" >2. Values, types, and expressions</a></nav>
+<header><b><span aria-hidden="true">C</span> C Foundry</b><small>Chapter 1 of 2</small></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../">Which program runs?</a><a href="../first-program/" aria-current="page">1. Your first C program</a><a href="../values/" >2. Values, types, and expressions</a></nav>
 <main class="pilot-main">
-<p class="pilot-review"><strong>Review draft:</strong> the ten core lessons across Chapters 1–2 are being migrated. Optional extensions, curated references, bundled manual readers, native checker commands and chapter practices are not included. Lesson 1.6 is partial.</p>
+<p class="pilot-review">This version of the course has two chapters. Practice sets, optional extra lessons and reference pages are not included yet.</p>
 <h1>Chapter 1: Your first C program</h1>
-<p class="lead">Write and run your first C program. Learn how to change its output, fix a compiler error and look up a function in the documentation.</p>
+<p class="lead">Write and run your first C program. Change what it prints, fix a compiler error and use the number a function returns.</p>
 <section class="pilot-outcomes"><h2>Outcomes</h2><ul><li>Run a complete C program and change what it prints.</li>
-<li>Write a valid main and format a short output message.</li>
-<li>Use the first compiler error to repair a missing semicolon.</li>
-<li>Explain a function’s return value and check it with a small program; the full manual-reading workflow is pending.</li></ul></section>
+<li>Predict the order in which the statements in <code>main</code> print.</li>
+<li>Use <code>printf</code> to print a number and a percent sign.</li>
+<li>Read the line and column of GCC's first error and fix it.</li>
+<li>Use the number that <code>printf</code> returns.</li>
+<li>Write a short program in an empty editor (the chapter task).</li></ul></section>
+<p class="pilot-versions">The examples were checked with GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>, which describes the current GNU C Library.</p>
 <nav class="pilot-contents" aria-label="Chapter lessons"><h2>Lessons</h2><ol><li><a href="#lesson-1">1.1 Run your first C program</a></li>
 <li><a href="#lesson-2">1.2 Statements in main run in order</a></li>
 <li><a href="#lesson-3">1.3 Printing with printf</a></li>
 <li><a href="#lesson-4">1.4 Reading compiler errors</a></li>
-<li><a href="#lesson-6">1.6 Finding and reading C documentation</a></li></ol></nav>
+<li><a href="#lesson-6">1.6 What printf returns</a></li>
+<li><a href="#chapter-task">Chapter 1 task: write a program</a></li></ol>
+<p>There is no Lesson 1.5 in this version of the course.</p></nav>
 <nav class="pilot-runtime-links" aria-label="Runtime downloads and licences">
 <a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
 <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
@@ -30,10 +35,10 @@
 <a href="../../linux/site/terms.html">Licence texts</a>
 </nav>
 <p id="runtime-status" role="status">JavaScript is required to run C.</p>
-<button id="stop-runtime" type="button" disabled>Stop shared Linux</button>
+<button id="stop-runtime" type="button" disabled>Stop Linux</button>
 <article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
 <h2>1.1 Run your first C program</h2>
-<p>The editor below holds a complete C program in a file named <code>main.c</code>. Code is what you write in the editor. Output is what the program writes when it runs.</p>
+<p>The editor below holds a complete C program in a file named <code>main.c</code> that you can change. Code is what you write in the editor. Output is what the program writes when it runs.</p>
 <p>The program uses <code>printf</code> to write text. The name is short for print formatted.</p>
 <div class="pilot-editor">
 <label for="prediction-first-program-1">Look at the <code>printf</code> line. Write exactly what you expect Output to show. Will the quotation marks or the <code>\n</code> appear in it?</label>
@@ -62,13 +67,13 @@ int main(void) {
 <li>Build and run again. Which part of <code>main.c</code> decides what Output shows?</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. Together they mean newline, so they end the line. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p></section>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello, C!</pre></details>
+<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>Hello, C!</pre></details>
 <section><h3>Watch for</h3><p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="#lesson-4">Lesson 1.4 shows how to read them</a>.</p></section>
 <fieldset class="pilot-quiz" data-answer="2">
 <legend>You change the <code>printf</code> line to the line below and build again. What does Output show?</legend>
 <pre class="pilot-snippet"><code>printf("Hi\nthere\n");</code></pre>
 <label><input type="radio" name="quiz-first-program-1" value="0"> Hi\nthere\n on one line</label>
-<template data-feedback="0">Not quite. <code>printf</code> does not print the two characters of <code>\n</code> as they are written. Each one ends a line.</template>
+<template data-feedback="0">Not quite. The function <code>printf</code> does not print the two characters of <code>\n</code> as they are written. Each one ends a line.</template>
 <label><input type="radio" name="quiz-first-program-1" value="1"> Hi there on one line, with a space between them</label>
 <template data-feedback="1">Not quite. The <code>\n</code> is not a space. It ends the line, so there starts on a new line.</template>
 <label><input type="radio" name="quiz-first-program-1" value="2"> Hi on one line, and there on the next line</label>
@@ -83,7 +88,7 @@ int main(void) {
 </article>
 <article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
 <h2>1.2 Statements in main run in order</h2>
-<p>Lesson 1.1 ran a program with one <code>printf</code> call. With two calls, which line appears first? And does the return line add anything to Output?</p>
+<p>Lesson 1.1 ran a program with one <code>printf</code> call. This program has two, and a return line after them.</p>
 <p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in it is a statement, and each statement here ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people that the compiler ignores.</p>
 <div class="pilot-editor">
 <label for="prediction-first-program-2">Which two lines will Output show, in which order? Will the return line add a third line?</label>
@@ -109,15 +114,15 @@ int main(void) {
 <p data-storage></p>
 </div>
 <section class="pilot-try"><h3>Try it</h3><ol>
-<li>Choose Build and run. Compare Output with your prediction. Did the return line add a third line?</li>
+<li>Choose Build and run. Compare Output with your prediction.</li>
 <li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li>
 <li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under the buttons.<pre class="pilot-snippet"><code>return 3;</code></pre></li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines.</p>
 <p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under the buttons, for example Program exited with status 3.</p></section>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>First
+<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>First
 Second</pre></details>
-<section><h3>Watch for</h3><p>The braces group the statements of <code>main</code> and each statement here ends with a semicolon. <a href="#lesson-4">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p></section>
+<section><h3>Watch for</h3><p>A missing semicolon or brace stops the program from building. <a href="#lesson-4">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p></section>
 <fieldset class="pilot-quiz" data-answer="1">
 <legend>A program calls <code>printf</code> three times to print A, B and C on separate lines. You move the line that prints C above the line that prints A. What does Output show?</legend>
 <label><input type="radio" name="quiz-first-program-2" value="0"> A, B and C on three lines</label>
@@ -167,7 +172,7 @@ printf("Progress: 75%%\n");</code></pre></li>
 <li>How many arguments after the format string does each call use?</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>The function <code>printf</code> copies the ordinary text of the format string to Output. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument. <a href="../values/#lesson-1">Chapter 2 introduces more types and their conversions</a>.</p></section>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Count: 3
+<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>Count: 3
 Progress: 100%</pre></details>
 <section><h3>Watch for</h3><p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. GCC warns about most of these mistakes, and this page shows its warnings at the top of Output.</p></section>
 <fieldset class="pilot-quiz" data-answer="0">
@@ -227,10 +232,10 @@ main.c:4:22: error: expected ';' before 'return'
       |                      ;
     5 |     return 0;
       |     ~~~~~~</code></pre>
-<p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests. Some other compilers report line 5 instead.</p>
+<p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
 <p>A missing quotation mark gives four messages: one warning and three errors. Only the first describes the real problem. The others come from GCC trying to carry on after it, so fix the first one and build again before you read the rest.</p>
 <p>A warning does not stop the build. GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build, so there is no new program to run.</p></section>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hello</pre></details>
+<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>Hello</pre></details>
 <section><h3>Watch for</h3><p>Change one thing at a time and build again. If you change many lines to silence a long list of errors, it is hard to tell which change fixed what.</p></section>
 <fieldset class="pilot-quiz" data-answer="3">
 <legend>A different program fails to build with the message below. Which single edit fixes it?</legend>
@@ -258,7 +263,7 @@ main.c:4:28: error: expected ';' before 'printf'
 <article class="pilot-lesson" id="lesson-6" data-lesson="first-program-6">
 <h2>1.6 What printf returns</h2>
 <p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
-<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the value that <code>printf</code> returns under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
+<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
 <div class="pilot-editor">
 <label for="prediction-first-program-6">The first call prints Hi! and a newline. What number will the line starting with count= show?</label>
 <input id="prediction-first-program-6" data-prediction type="text" autocomplete="off">
@@ -287,8 +292,8 @@ int main(void) {
 <li>Did the format string or the printed text decide the number?</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>The function <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The manual page for <code>printf</code> describes this in its RETURN VALUE section. It also says what <code>printf</code> returns when writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
-<details class="pilot-expected"><summary>Compare with the original output</summary><pre data-expected>Hi!
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It also says what <code>printf</code> returns when writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>Hi!
 count=4</pre></details>
 <section><h3>Watch for</h3><p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p></section>
 <fieldset class="pilot-quiz" data-answer="1">
@@ -313,10 +318,10 @@ count=4</pre></details>
 <pre class="pilot-snippet pilot-target" data-target>Score: 90%
 Done</pre>
 <section class="pilot-try"><h3>Try it</h3><ol>
-<li>Type the program into <code>main.c</code>. Start with the include line and <code>main</code> as in every lesson.</li>
+<li>Type the program into the editor. Start with the include line and <code>main</code> as in every lesson.</li>
 <li>Choose Build and run. If the build fails, fix the first error and build again.</li>
 <li>Read the status line under the buttons. It says whether your output matches the target.</li>
-<li>When it matches, change 90 to 75. Predict both lines, then build and run.</li>
+<li>When it matches, change 90 to 75. Predict both lines, then build and run. The status line will now say the output differs from the target, which is expected.</li>
 </ol></section>
 <div class="pilot-editor">
 <div class="bar"><label for="code-first-program-task">main.c<span class="visually-hidden"> for the Chapter 1 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 1 task</span></button></div>
@@ -333,7 +338,7 @@ Done</pre>
 </div>
 <p>If you get stuck, look back at the program in <a href="#lesson-3">Lesson 1.3</a>, which prints a percent sign.</p>
 </article>
-<p class="pilot-pending"><strong>Not migrated in this pilot:</strong> optional extensions, curated reference sections, bundled manual readers, native checker commands and chapter practice. Lesson 1.6 retains only its runnable C example and core return-value explanation. Continue to <a href="../values/">Chapter 2</a> when you are ready.</p>
+<p class="pilot-next">You have finished Chapter 1. Next: <a href="../values/">Chapter 2: Values, types, and expressions</a>.</p>
 </main>
 <footer><p>GCC runs in shared Browser Linux v0.1.0-rc.4 (v64 c-dev). The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears executables and guest files but retains browser drafts. Run only code you trust.</p><p>Use trusted code only. Keep secrets out of the guest.</p><nav aria-label="Source and licences"><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">Shared build and interface source</a><a href="../../linux/LICENSE.txt">Shared interface licence</a><a href="../../LICENSE.txt">Course MIT licence</a><a href="https://github.com/snowch-labs/c-foundry">Course repository</a><a href="../values/">Chapter 2</a></nav></footer>
 </html>

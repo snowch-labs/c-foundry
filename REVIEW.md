@@ -152,7 +152,7 @@ scope, omissions and review questions. No third-party manuals, CUDA material or
 old runtime binaries are included.
 
 This is a draft migration, not a readiness claim or deployment approval.
-A manual editorial self-check is recorded in `MIGRATION-PILOT.md`; independent
+An AI agent's manual wording review of 2026-12-20 is recorded in `MIGRATION-PILOT.md`; independent
 humanisation, technical and learning review remain required. Current-head CI
 and real shared-v64 browser evidence is recorded in the PR body; every new head
 requires a fresh run. Screen-reader and physical-device checks, beginner
@@ -235,6 +235,7 @@ not a retroactive pre-release pass.
 | Lesson tests | **Partial.** The suite covers all ten examples with host GCC and real-v64 builds, editing, failures, warnings and timeout recovery; current-head results are recorded in the PR body. Independent technical-accuracy review is pending. |
 | Teaching review | **Pending independent reviewer.** Apply shared's quality guide and worksheet; record keep, simplify, remove, defer, optional or teach-differently decisions for every section. |
 | Learner validation | **Pending human participants.** Set participants and success thresholds before observation. Record uncoached first success, wrong turns, prompts, an independent changed task and recall after about a week. |
+| Humanisation | **Self-review only.** On 2026-12-20 an AI coding agent reviewed all learner-facing chapter text, quiz feedback and runner messages by hand against the guide's three questions; `MIGRATION-PILOT.md` records the method, changes and exclusions. The Humanizer skill was unavailable. Independent human review is pending. |
 | Accessibility and UX | **Partial automated evidence.** Keyboard, touch, narrow-layout and CSS text-contrast checks are automated; current-head results are recorded in the PR body. Actual screen reader, focus/status announcements, browser zoom, rendered both-theme contrast, physical tablet and recovery walkthroughs remain pending. |
 | Distribution | **Pending.** Require a fresh independent licensing subagent, full CI, clean-checkout reproducibility, actual hosted anonymous source/reporting/rollback checks, and the owner's merge decision, which is the release approval. |
 
@@ -280,7 +281,7 @@ Success criteria to validate before claiming readiness:
 | Section and objective | Evidence and learner consequence | Decision and concrete edit | What stays challenging? | How to check |
 | --- | --- | --- | --- | --- |
 | Chapter 1 Lessons 1–4: first program, statements, formats and diagnostics | Automated examples pass; independent and learner evidence is missing. | **Pending.** Keep, simplify or reteach after review. | Prediction, edit-build cycles and diagnostic reasoning. | Independent section review and an uncoached changed task. |
-| Lesson 1.6: function contracts and `printf` return value | Manual-reading workflow is omitted; only core explanation and program check are present. | **Pending.** Keep the partial scope or restore a self-contained manual route before calling it complete. | Finding and applying a contract rather than counting source characters. | Technical/learning review and learner prediction with a new function. |
+| Lesson 1.6: `printf` return value | Narrowed on 2026-12-20 to what `printf` returns, with a link to its manual page. The manual-reading workflow is deferred. | **Narrowed; review pending.** A fuller documentation lesson is deferred to a later change. | Counting written characters rather than source characters. | Technical/learning review and learner prediction with a new format string. |
 | Chapter 2 Lessons 1–5: types, assignment, division, casts and wrap | Automated examples pass; independent and learner evidence is missing. | **Pending.** Keep, simplify or reteach after review. | Identifying types at the operation and distinguishing defined wrap from undefined overflow. | Contrasting predictions and independent transfer. |
 | Omitted extensions, references and chapter practices | Not migrated; the pilot must not imply a complete course. | **Pending owner scope decision.** Restore, replace or explicitly defer them. | Independent practice and transfer without worked answers. | Owner scope review and learning assessment. |
 

@@ -129,10 +129,10 @@ const assert = require('node:assert/strict');
     const fourth = await page.inputValue('#lesson-4 [data-code]');
     await page.fill('#lesson-4 [data-code]', fourth.replace(';', ''));
     await build('lesson-4', 'Build failed');
-    assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Build diagnostic:[\s\S]*error:/);
+    assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Compiler errors:[\s\S]*error:/);
     // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
     const trim = text => text.split('\n').map(line => line.trimEnd()).join('\n').trim();
-    const diagnostic = async id => trim((await output(id)).split('Build diagnostic:\n')[1]);
+    const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
     const quoted = async (id, index) => trim(await page.locator(`#${id} .pilot-snippet`).nth(index).textContent());
     assert.equal(await diagnostic('lesson-4'), await quoted('lesson-4', 1));
     await page.fill('#lesson-4 [data-code]', fourth.replace('\\n");', '\\n);'));

@@ -17,7 +17,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 
 - All five core topics from Chapter 1, `first-program`.
 - All five core topics from Chapter 2, `values`.
-- The original explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks, answer explanations, core try-it edits and example tables.
+- Explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks and example tables for every core topic. On 2026-12-20 the pages were revised against two reviews and the shared course design guide. Every lesson now has a specific prediction, a numbered Try it list, an answer check with feedback for each option and an explanation, and a takeaway. Each chapter ends with a task whose output the page compares with a target.
+- Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 now uses an unsigned int, so its example shows a defined wrap rather than signed overflow.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
@@ -27,7 +28,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
 - Old lesson links within these two chapters point to the new static lesson anchors.
 - The first build starts shared Linux lazily. Each chapter page shares one guest across its lessons and serializes build/run requests.
-- Lesson 1.6 is explicitly partial: its C example and core return-value explanation are present, but its old manual-reading workflow is not.
+- Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
+- The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet.
 
 ## Not included
 
@@ -43,7 +45,7 @@ These omissions are review items, not claims that the two chapters are complete 
 
 - `python3 -B tests/test_pilot.py` — passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
 - `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — passed against the pinned shared revision, including the incoming RC.6 tests, licence-drift rejection and chapter-link checks.
-- A local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs match exactly after HTML decoding; this one-time check is not a test-suite dependency on the private repository.
+- Before the 2026-12-20 revision, a local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs matched exactly after HTML decoding. The revision changed several examples, including Lessons 1.4, 1.6 and 2.5, so that comparison no longer describes the pages. Their outputs are now captured from GCC 12.2 on the shared guest and checked by `tests/pilot-real-browser.cjs`.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
 - After the merge with `main`, the real-guest browser checks in `tests/check-browser.sh` and the release-mode stub check `tests/release-stub.cjs` ran locally with Chromium. Results for each head are in the PR body.
@@ -55,15 +57,26 @@ These omissions are review items, not claims that the two chapters are complete 
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.
-- The owner's decision on the review-draft banner before merging, because the merge is the release approval. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
+- The owner's review of the scope line that replaced the review-draft banner, before merging, because the merge is the release approval. The shared acceptance gates and course-specific worksheet are recorded in `REVIEW.md`.
 
 ## Editorial review record
 
-The Humanizer skill was unavailable in this session, so a manual editorial self-check covered the new migration notes, labels and adapted instructions. It removed stale Console/Run-code/export directions, checked that instructions match the actual controls, and marked omitted workflows and pending evidence explicitly. Original lesson prose is largely preserved. The owner wrote it with AI tools, as stated on 2026-12-20. The pilot pages, tests and documents were written by AI coding agents at the owner's direction. The self-check was not repeated after later commits changed the chapter pages. This is not independent human review; owner review is requested in the draft PR.
+The original lesson prose was written by the owner with AI tools, as stated on 2026-12-20. The pilot pages, tests and documents were written by AI coding agents at the owner's direction.
+
+An earlier manual self-check covered the first migration notes, labels and adapted instructions. It removed stale Console/Run-code/export directions.
+
+On 2026-12-20 an AI coding agent revised both chapter pages and then reviewed their wording by hand. The Humanizer skill was not available in that session.
+
+- **What was checked:** all learner-facing text on both chapter pages (intros, predictions, Try it steps, walkthroughs, tables, Watch for notes, quiz options, per-option feedback, explanations, takeaways and tasks), the status, hint and error messages in `site/chapters/pilot.mjs` and `site/chapters/messages.mjs`, and the home page instructions.
+- **Method:** the visible text was extracted and each sentence was read against the shared guide's three questions: would you say this to the reader, can the reader tell what happened and what to do next, and does the wording match the lesson, controls and observed behaviour. Quoted compiler messages and outputs were compared with GCC 12.2 on the guest by `tests/pilot-real-browser.cjs`.
+- **What changed:** migration and developer wording was removed (the review banner, per-lesson pending notes, “Prototype”, “Build diagnostic”). Repeated prediction questions in Lesson 1.2 were cut. A Watch for note that repeated the lesson was replaced with the pitfall. A claim about other compilers that could not be checked was removed. The Chapter 1 task now says that the status line will report a difference after the planned change. Sentences that the inline-code rules had left without commas were split.
+- **Not covered:** the footer, runtime and source links and their labels, runtime notices, the home lesson's own status messages in `site/chapters/first-program/lesson.mjs`, and the repository documents.
+
+This was an AI agent's self-review. No human reviewer has checked the wording, and no learner, screen-reader or physical-device testing has been done. Owner review is requested in the draft PR.
 
 ## Questions for the reviewer
 
 1. Is the core lesson wording and sequence suitable for the new prototype, or should any lesson be simplified further?
-2. Are the partial Lesson 1.6 and the omitted practices/extensions acceptable for this review pilot?
+2. Are the narrowed Lesson 1.6 and the omitted practices/extensions acceptable for this review pilot?
 3. Does the shared-v64 build/run and draft behaviour match the intended learner experience?
 4. Should the next pilot be Chapter 3 (`control-flow`) or a small native multi-file chapter to test a different migration risk?
