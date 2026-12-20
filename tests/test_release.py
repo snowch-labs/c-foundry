@@ -354,7 +354,10 @@ class Pipeline(unittest.TestCase):
             commit({'site/index.html': b'home B\ntopic'}, 'Topic')
             git('checkout', '-q', 'main')
             commit({'site/index.html': b'home B\nmain'}, 'Main')
-            subprocess.run(['git', 'merge', '-q', 'topic'], capture_output=True)
+            # The two sides conflict, so the merge stops and waits for the resolved page.
+            subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                            '-c', 'commit.gpgsign=false', 'merge', '-q', 'topic'], capture_output=True)
+            self.assertTrue(Path(git('rev-parse', '--git-path', 'MERGE_HEAD')).exists())
             Path('site/index.html').write_bytes(b'home B\nmerged')
             merged = commit({}, 'Merge topic')
             self.assertEqual(len(git('rev-list', '--parents', '-n1', merged).split()), 3)
