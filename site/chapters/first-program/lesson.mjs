@@ -111,9 +111,13 @@ async function startRelease(owner, info) {
   if (prepared) {
     el('status').textContent = 'Checking the ' + info.label + ' source supplement…';
     const extra = await fetch('./review/source-supplement.tar', {cache:'no-store', redirect:'error',signal});
-    if (extra.status !== 200 || extra.headers.get('content-length') !== String(info.supplement.bytes))
+    if (extra.status !== 200 || extra.headers.get('content-type')?.includes('text/html'))
       throw Error(info.label + ' source unavailable.');
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',await extra.arrayBuffer()));
+    // GitHub Pages may compress this tar. Content-Length is then the compressed
+    // size, so check the size of the body the browser decoded.
+    const body = await extra.arrayBuffer();
+    if (body.byteLength !== info.supplement.bytes) throw Error(info.label + ' source unavailable.');
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
     const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
     if (hex !== info.supplement.sha256) throw Error(info.label + ' source mismatch.');
   }

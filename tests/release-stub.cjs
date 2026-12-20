@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const { gzipSync } = require('node:zlib');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
@@ -59,6 +60,8 @@ for (const name of ['eligibility', 'runtime', 'trial', 'loader', 'profile-data',
 let mode = { release: 404 };
 let home = null;
 const requests = [];
+// Each supplement response sent gzip encoded.
+const encoded = [];
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x').pathname;
   requests.push(url);
@@ -82,8 +85,16 @@ const server = http.createServer((req, res) => {
     // GitHub Pages answers a missing file with an HTML page.
     return send(answer, 'text/html', '<!doctype html><title>Not found</title>');
   }
-  if (name === 'review/source-supplement.tar')
-    return send(200, 'application/x-tar', mode.supplement ?? supplement);
+  if (name === 'review/source-supplement.tar') {
+    if (mode.supplementType) return send(200, mode.supplementType, mode.supplement ?? supplement);
+    if (!mode.gzip) return send(200, 'application/x-tar', mode.supplement ?? supplement);
+    // As GitHub Pages serves a tar to browsers: gzip encoded, with the compressed length.
+    const body = gzipSync(mode.supplement ?? supplement);
+    encoded.push({ accept: req.headers['accept-encoding'], length: body.length });
+    res.writeHead(200, { 'Content-Type': 'application/x-tar', 'Content-Encoding': 'gzip',
+      'Cache-Control': 'no-store', 'Content-Length': String(body.length) });
+    return res.end(body);
+  }
   if (stubs[name]) return send(200, 'text/javascript', stubs[name]);
   if (name === 'index.html' && home) return send(200, 'text/html', home);
   const file = path.join(site, name);
@@ -211,8 +222,10 @@ async function main() {
     passed.push('404 then release on Build');
 
     // 200: GCC by default, TinyCC after the supplement checks out. Stop resets the controls.
-    for (const prepared of [false, true]) {
-      mode = { release: 200 };
+    // GitHub Pages sends the tar gzip encoded, so its Content-Length is not the file size.
+    for (const [prepared, gzip] of [[false, false], [true, false], [true, true]]) {
+      mode = { release: 200, gzip };
+      encoded.length = 0;
       const { context, page, errors } = await open();
       await page.locator('#prepared').waitFor({ state: 'visible' });
       await notices(page);
@@ -224,6 +237,11 @@ async function main() {
       assert.ok(await page.isDisabled('#prepared'));
       assert.deepEqual((await stub(page)).launched, [prepared]);
       assert.equal(count('review/source-supplement.tar'), prepared ? 1 : 0);
+      if (gzip) {
+        assert.equal(encoded.length, 1);
+        assert.match(encoded[0].accept ?? '', /\bgzip\b/);
+        assert.notEqual(encoded[0].length, supplement.length);
+      } else assert.equal(encoded.length, 0);
       await page.fill('#code', (await page.inputValue('#code')).replace('North', 'South'));
       assert.equal((await build(page)).output, 'South');
       await page.click('#stop');
@@ -232,16 +250,24 @@ async function main() {
       assert.deepEqual(errors, []);
       await context.close();
     }
-    passed.push('release with GCC and TinyCC');
+    passed.push('release with GCC and TinyCC, plain and gzip encoded');
 
-    // A supplement that does not match its pin stops Linux.
+    // A supplement that does not match its pin stops Linux, with or without gzip encoding.
     {
-      mode = { release: 200, supplement: Buffer.from('changed source supplement') };
+      mode = { release: 200 };
       const { context, page, errors } = await open();
       await page.check('#prepared');
+      for (const gzip of [false, true]) {
+        // A body of the wrong decoded size.
+        mode = { release: 200, gzip, supplement: Buffer.from('changed source supplement') };
+        assert.equal((await build(page)).output, 'RC.7 source unavailable.');
+        // The right decoded size with the wrong digest.
+        mode = { release: 200, gzip, supplement: Buffer.from('x'.repeat(supplement.length)) };
+        assert.equal((await build(page)).output, 'RC.7 source mismatch.');
+      }
+      // An HTML page in place of the tar, even with the pinned bytes.
+      mode = { release: 200, supplementType: 'text/html' };
       assert.equal((await build(page)).output, 'RC.7 source unavailable.');
-      mode = { release: 200, supplement: Buffer.from('x'.repeat(supplement.length)) };
-      assert.equal((await build(page)).output, 'RC.7 source mismatch.');
       assert.equal((await stub(page)).launched, undefined);
       assert.deepEqual(errors, []);
       await context.close();
