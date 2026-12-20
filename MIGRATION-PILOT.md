@@ -22,14 +22,22 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
 - Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The end of each chapter says how many parts are done. The home page keeps its prediction and last output the same way, and its Reset example asks before clearing work.
-- Linux's state and Stop Linux are in each chapter page's header. The two warnings, the runtime name and version and the source links follow each lesson's Output, so they sit beside every Build and run without coming between an editor and its Output. On the home page the compiler choice and the source links follow Output.
+- Linux's state and its controls are in the shared header's Code runner panel. The two warnings, the runtime name and version and the source links follow each lesson's Output, so they sit beside every Build and run without coming between an editor and its Output. On the home page the compiler choice and the source links follow Output.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
 
 ## Adaptations
 
 - “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
 - Old lesson links within these two chapters point to the new static lesson anchors.
-- The first build starts shared Linux lazily. Each chapter page shares one guest across its lessons and serializes build/run requests.
+- The first build starts shared Linux lazily. One guest serves the home lesson and both chapters, and it runs one build at a time.
+
+## One document and the shared header
+
+- Links between the home page, Chapter 1 and Chapter 2 swap the page in place (`site/router.mjs`), so Linux keeps running across a chapter change. Each page is still a whole HTML page at its old address. It loads directly, works without scripts as before, and keeps its deep links. Back and forward swap pages the same way. A reload, a new tab or a page that fails to load is an ordinary page load.
+- The header is the shared app shell from `course-and-lab-shared` `platform/shell/src`, copied unchanged into `site/shell/` and pinned in `shell.sha256`. It holds the home link, Code runner, Manuals, App status and Theme. There is no offline copy, so App status says so and offers no download. Manuals is shown because the pages cite the GCC manual and the printf manual page.
+- `site/machine.mjs` adapts the v86 guest to the shell's runner. Saved work stays in the course's own storage keys.
+- Leaving a page while its build runs stops that build and Linux, as the shell does. A build started while another runs is refused with a message. The home page's TinyCC snapshot is offered only on the home page; a chapter that finds it running restarts Linux with GCC.
+- `tests/document-browser.cjs` covers the journey across pages, and `tests/header-check.cjs` runs the shared header check.
 - Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
 - The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet.
 - The shared guest interface limits every file a command writes to 48 KB. The chapter runner writes main.c (up to 48 KB) and runs programs under that limit, but lets the compiler step alone write up to 1 MB, because GCC's assembly and object files are often twice the size of main.c. Without this, dense programs over about 21 KB failed with a GCC internal compiler error. If GCC still reaches the 1 MB limit, the page says so in plain words.

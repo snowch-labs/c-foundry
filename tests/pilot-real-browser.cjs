@@ -291,7 +291,7 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
     assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }
