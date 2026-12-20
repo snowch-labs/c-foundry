@@ -55,7 +55,9 @@ deploys nothing. If it would deploy, its plan reports Blocked.
 Runs do not wait for each other. Only the Pages jobs queue: the one in
 release.yml and the manual one in verify.yml share one concurrency
 group. So two deployments never run at once, and a run that only plans
-never cancels another.
+never cancels another. Only one Pages job waits at a time. If a
+third deployment starts while one waits, GitHub cancels the waiting job
+and that run ends as cancelled. Start it again if it is still needed.
 
 Between steps 1 and 2, main is ahead of the live site. That is normal.
 Pages keeps serving the last release and the checks stay green.
