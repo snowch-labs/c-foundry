@@ -85,8 +85,9 @@ the test server. Every disk block is a file.
 The checker fetches and hashes every file before and after testing.
 
 GCC is the default. The optional restore only uses TinyCC for the
-starter and plain message edits. Other changes load GCC. Stop Linux
-to switch modes. A separate copy tests damaged state, missing base source, and missing
+starter and plain message edits. Other changes load GCC. The choice is
+under "Compiler choice" below the home page lesson. Free Linux with
+"Free memory" in the Code runner panel to switch modes. A separate copy tests damaged state, missing base source, and missing
 or damaged supplemental source. The checker also runs two simultaneous
 restores to compare isolation without logging identifiers. This local test does not simulate the Pages CDN or
 verify tablets. Treat the review directory as partial evidence.

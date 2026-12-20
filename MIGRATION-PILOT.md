@@ -22,7 +22,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
 - Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The end of each chapter says how many parts are done. The home page keeps its prediction and last output the same way, and its Reset example asks before clearing work.
-- Linux's state and its controls are in the shared header's Code runner panel. The two warnings, the runtime name and version and the source links follow each lesson's Output, so they sit beside every Build and run without coming between an editor and its Output. On the home page the compiler choice and the source links follow Output.
+- Linux's state and its controls are in the shared header's Code runner panel. Each page has one "Source and licences" block in its footer. It holds the two warnings, the runtime name and version, the notices and every source file with its size and SHA-256. A "Source and licences" link beside Code runner reaches it at every width without changing the page. The first-start introduction lists the same links, and the Code runner panel links to the block. Each lesson's Output keeps only a short line naming GCC 12.2 and Linux in this browser. On the home page the compiler choice follows Output.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
 
 ## Adaptations
@@ -67,7 +67,7 @@ These omissions are review items, not claims that the two chapters are complete 
 ## Verification and review still required
 
 - Fresh full CI and real shared-v64 browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
-- No hosted check has run the pilot pages on a pipeline release site. Locally, `tests/pilot-real-browser.cjs` and `tests/release-browser.cjs` passed with this `site/` copied over the published RC.8 offline bundle and served from 127.0.0.1. The release workflow's live check runs `tests/release-browser.cjs`, which covers the home page lesson only.
+- No hosted check has run the pilot pages on a pipeline release site. Verification's release-candidate job lays this `site/` over the published RC.9 offline bundle and runs `experiments/rc6/static/check.cjs` and `tests/release-browser.cjs` on 127.0.0.1 (`tests/release-candidate.sh`). Both cover the home page lesson only. The release workflow's live check runs `tests/release-browser.cjs` too.
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.

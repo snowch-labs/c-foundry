@@ -82,6 +82,17 @@ class Release(unittest.TestCase):
         self.assertEqual(steps[stub]['run'].splitlines()[-1], 'node tests/release-stub.cjs')
         self.assertIn('node --check tests/release-stub.cjs', flow['jobs']['rc6-source']['steps'][-1]['run'])
 
+    def test_release_checks_run_on_this_revision(self):
+        # check.cjs and release-browser.cjs drive the lessons, so a lesson change must run them.
+        import yaml
+        flow = yaml.safe_load(Path('.github/workflows/verify.yml').read_text())
+        run = flow['jobs']['release-candidate']['steps'][-1]['run']
+        self.assertEqual(run.splitlines()[-1], 'bash tests/release-candidate.sh .work/c-foundry-offline.tar')
+        script = Path('tests/release-candidate.sh').read_text()
+        self.assertIn('node experiments/rc6/static/check.cjs "$dir" "$pin"', script)
+        self.assertIn('node tests/release-browser.cjs', script)
+        self.assertIn('bash -n tests/release-candidate.sh', flow['jobs']['rc6-source']['steps'][-1]['run'])
+
     def test_hosted_browser_check_knows_the_original_rc4_page(self):
         import re
         script = Path('tests/browser.cjs').read_text()

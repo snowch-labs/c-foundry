@@ -48,6 +48,7 @@ jobs:
           node --check tests/rc6-browser.cjs
           node --check tests/release-browser.cjs
           node --check tests/release-stub.cjs
+          bash -n tests/release-candidate.sh
           bash -n experiments/rc6/run.sh
           bash -n experiments/rc6/static/rebuild.sh
           bash -n experiments/rc6/static/assemble.sh
@@ -55,6 +56,42 @@ jobs:
           tail -n "$(wc -l < .work/rc6/LICENSE)" experiments/rc6/static/BUILD-LICENSE.txt | cmp - .work/rc6/LICENSE
           python3 -m py_compile experiments/rc6/static/source.py
           python3 -B experiments/rc6/verify.py
+  # Runs the release checks against this revision's lessons. The shared release
+  # build runs check.cjs on a private capture that only it makes, so this lays
+  # site/ over the published RC.9 offline bundle instead. See tests/release-candidate.sh.
+  release-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: .work/shared
+          persist-credentials: false
+      # The shared release that built the RC.9 bundle. check.cjs loads its isolation check.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 503b1435f3417f1397f0f48c010c88fb374ee909
+          path: .work/rc9
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Install the shared project's locked browser harness
+        run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+      - name: Download the published RC.9 offline bundle
+        run: curl -fsSL --retry 3 -o .work/c-foundry-offline.tar https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.9/c-foundry-offline.tar
+      - name: Run check.cjs and release-browser.cjs on these lessons with the release runtime
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          export SHARED="$PWD/.work/rc9"
+          bash tests/release-candidate.sh .work/c-foundry-offline.tar
   course:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
