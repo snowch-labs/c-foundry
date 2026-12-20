@@ -22,10 +22,12 @@ This repository tracks no runtime binaries.
 ## Licence and reporting
 
 Original course work is under the [MIT licence](LICENSE), matching the shared
-project. Third-party material, including the guest, emulator, GCC and other
-runtime components, retains its own terms. See the [release evidence and
-pending reviews](REVIEW.md) for provenance and distribution obligations; a
-licence file does not constitute publication approval.
+project. It covers all original work in this repository, including the home
+lesson, the tests and the release scripts. Third-party material, including the
+guest, emulator, GCC and other runtime components, retains its own terms. See
+the [release evidence and pending reviews](REVIEW.md) for provenance and
+distribution obligations; a licence file does not constitute publication
+approval.
 
 Report a licence concern or report missing source through the
 [shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern),
