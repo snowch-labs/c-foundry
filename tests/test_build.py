@@ -1,6 +1,8 @@
 import hashlib
 import runpy
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +35,39 @@ class Verification(unittest.TestCase):
                 index.symlink_to(Path('site/index.html').resolve())
                 with self.assertRaises(ValueError):
                     build.preflight()
+
+    def test_sealed_check_uses_pins_without_git(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch('build.subprocess.check_output', side_effect=AssertionError('git')), \
+                patch.object(build, 'inventory', return_value='reviewed\n'):
+            manifest = Path(temp)/'SHA256SUMS'
+            manifest.write_text('reviewed\n')
+            build.sealed(manifest)
+            manifest.write_text('changed\n')
+            with self.assertRaisesRegex(ValueError, 'after sealing'):
+                build.sealed(manifest)
+            manifest.write_text('reviewed\n')
+            site = Path(temp)/'site'
+            shutil.copytree(build.COURSE, site)
+            (site/'index.html').write_text('changed')
+            with patch.object(build, 'COURSE', site):
+                with self.assertRaisesRegex(ValueError, 'Unreviewed lesson'):
+                    build.sealed(manifest)
+
+    def test_sealed_command_checks_the_site(self):
+        # A copy without .work/web passes the pins and then fails on the missing site.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(build.COURSE, root/build.COURSE)
+            for name in ('build.py', 'course.sha256', 'shared.sha256', 'LICENSE'):
+                if Path(name).exists():
+                    shutil.copy(name, root)
+            (root/build.SHARED).parent.mkdir()
+            (root/build.SHARED).symlink_to(build.SHARED.resolve())
+            result = subprocess.run([sys.executable, '-B', 'build.py', 'sealed'], cwd=root,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('ValueError: No built site at .work/web/c-foundry. Run build.py first', result.stderr)
 
     def test_different_shared_revision_is_rejected(self):
         with patch.object(build, 'REV', '0'*40):

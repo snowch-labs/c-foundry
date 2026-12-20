@@ -7,7 +7,6 @@ umask 077
 export CHROMIUM="${CHROMIUM:-/usr/bin/chromium}"
 export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 python3 -B build.py verify >&2
-sha256sum --check pages.sha256 >&2
 work=$(mktemp -d "$PWD/.work/rc6.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 export HELPER="$work/tools/session" TCC="$work/tools/src"

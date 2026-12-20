@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import sys
 import time
 from urllib.parse import quote
 
@@ -23,8 +24,11 @@ def check(row):
 
 
 if __name__ == '__main__':
-    subprocess.run(['sha256sum', '--check', 'pages.sha256'], check=True)
-    rows = Path('.work/SHA256SUMS').read_text().splitlines()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import rc6_release
+    rc6_release.build.require(rc6_release.current() == 'rc4', 'The live site is not RC.4 or its plain build')
+    rows = rc6_release.rc4_inventory(Path('.work/SHA256SUMS').read_text(),
+                                     rc6_release.home()).splitlines()
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(check, rows))
     print('Verified', len(rows), 'hosted files')
