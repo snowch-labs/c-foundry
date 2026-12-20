@@ -16,14 +16,14 @@
 <section class="pilot-outcomes"><h2>Outcomes</h2><ul><li>Print int, double, char and bool values with matching <code>printf</code> conversions.</li>
 <li>Predict which variables change after an assignment.</li>
 <li>Predict integer division and remainders, and keep the fraction with a cast.</li>
-<li>Predict what an unsigned int does below 0, and explain why int overflow must be avoided.</li>
+<li>Predict what an unsigned int does below 0.</li>
 <li>Write a short calculation program from a description (the chapter task).</li></ul></section>
 <p class="pilot-versions">The examples were checked with GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>, which describes the current GNU C Library.</p>
 <nav class="pilot-contents" aria-label="Chapter lessons"><h2>Lessons</h2><ol><li><a href="#lesson-1">2.1 Basic types and their printf formats</a></li>
 <li><a href="#lesson-2">2.2 Variables and assignment</a></li>
 <li><a href="#lesson-3">2.3 Integer division and remainder</a></li>
 <li><a href="#lesson-4">2.4 Keeping the fraction with a cast</a></li>
-<li><a href="#lesson-5">2.5 Unsigned wrap and signed overflow</a></li>
+<li><a href="#lesson-5">2.5 Unsigned numbers wrap around</a></li>
 <li><a href="#chapter-task">Chapter 2 task: share the biscuits</a></li></ol></nav>
 <nav class="pilot-runtime-links" aria-label="Runtime downloads and licences">
 <a data-source href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
@@ -37,8 +37,8 @@
 <article class="pilot-lesson" id="lesson-1" data-lesson="values-1">
 <h2>2.1 Basic types and their printf formats</h2>
 <p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
-<p>Each of the first four lines in <code>main</code> creates a variable: a named place that holds one value of a stated type. For example, the line that starts with int makes a variable called <code>count</code> that holds 7. Lesson 2.2 shows how a variable’s value can change.</p>
-<p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. Those three names come from the header <code>&lt;stdbool.h&gt;</code> that the second line includes.</p>
+<p>Each of the first four lines in <code>main</code> creates a variable: a named place that holds one value of a stated type. For example, the line that starts with <code>int</code> makes a variable called <code>count</code> that holds 7. Lesson 2.2 shows how a variable’s value can change.</p>
+<p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
 <div class="pilot-editor">
 <label for="prediction-values-1">The variable <code>ready</code> holds true, and the last <code>%d</code> prints it. What will Output show for it?</label>
 <input id="prediction-values-1" data-prediction type="text" autocomplete="off">
@@ -68,31 +68,32 @@ int main(void) {
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Choose Build and run. Compare the last number with your prediction.</li>
 <li>Change <code>%c</code> to <code>%d</code> in the format string and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li>
-<li>Now change <code>%.1f</code> to <code>%d</code> and build and run. Read GCC’s warning at the top of Output. The number printed for <code>distance</code> is not guaranteed.</li>
+<li>Add the line below just before the return line. It gives the double <code>distance</code> to a <code>%d</code> conversion. Build and run, and read GCC’s warning at the top of Output. Then choose Run last build twice and compare the last line each time.<pre class="pilot-snippet"><code>printf("%d\n", distance);</code></pre></li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0.</p>
-<p>A char is stored as a number, the code of its character: 65 for A. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
+<p>A char is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
+<p>The line from step 3 breaks the rule in the table: its conversion expects an int, but the argument is a double. GCC warns and suggests <code>%f</code> instead. The program still builds, but the C standard does not say what such a call prints, so nothing it prints can be trusted. On this page the number even changes from one run to the next.</p>
 <table class="pilot-table"><caption>How the <code>printf</code> call displays each value</caption><thead><tr><th scope="col">Line in main</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
 <tr><td><code>bool ready = true;</code></td><td><code>%d</code></td><td>1</td></tr></tbody></table></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>7 2.5 A 1</pre></details>
-<section><h3>Watch for</h3><p>The function <code>printf</code> does not convert an argument to the type its conversion expects. Passing a double to <code>%d</code> is a mistake: GCC warns, and the number printed is not guaranteed.</p></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.1</span></summary><pre data-expected>7 2.5 A 1</pre></details>
+<section><h3>Watch for</h3><p>A call to <code>printf</code> does not convert an argument to the type its conversion expects. Treat GCC’s warning about a mismatch as a mistake to fix before you read any output.</p></section>
 <fieldset class="pilot-quiz" data-answer="2">
 <legend>What happens when a program with the two lines below builds and runs?</legend>
 <pre class="pilot-snippet"><code>double price = 4.25;
 printf("%d\n", price);</code></pre>
 <label><input type="radio" name="quiz-values-1" value="0"> It prints 4</label>
-<template data-feedback="0">Not quite. The function does not convert the argument. The <code>%d</code> reads it as if it were an int.</template>
+<template data-feedback="0">Not quite. The call does not convert the argument to an int, and with a mismatch nothing it prints can be trusted.</template>
 <label><input type="radio" name="quiz-values-1" value="1"> It prints 4.25</label>
 <template data-feedback="1">Not quite. The conversion, not the variable, decides how <code>printf</code> reads the argument.</template>
-<label><input type="radio" name="quiz-values-1" value="2"> GCC warns, and whatever number appears is not guaranteed</label>
-<template data-feedback="2">Correct. The type of the argument does not match the conversion, so the result means nothing.</template>
+<label><input type="radio" name="quiz-values-1" value="2"> GCC warns, and nothing the call prints can be trusted</label>
+<template data-feedback="2">Correct.</template>
 <label><input type="radio" name="quiz-values-1" value="3"> The build fails</label>
 <template data-feedback="3">Not quite. A mismatched conversion gets a warning, not an error, so the program still builds and runs. That is why the warning matters.</template>
-<button type="button" data-check>Check answer</button>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.1</span></button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>GCC warns that <code>%d</code> expects an int but the argument is a double. The program still builds and runs, and the number it prints means nothing. Use <code>%f</code> for a double.</p>
+<p data-quiz-explanation hidden>GCC warns that the conversion expects an int but the argument is a double. The program still builds and runs, but the C standard does not say what such a call prints. Use <code>%f</code> for a double.</p>
 </fieldset>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
 </article>
@@ -101,7 +102,7 @@ printf("%d\n", price);</code></pre>
 <p>Lesson 2.1 gave each variable one value. A program can also change a variable’s value later. Giving a variable its first value when you create it is called initialization. Storing a new value in it later is called assignment.</p>
 <pre class="pilot-snippet"><code>int quantity = 3;
 quantity = 4;</code></pre>
-<p>The first line creates <code>quantity</code> with the value 3. The second line assigns 4 to it. A calculation on the right of an equals sign uses the values the variables hold when that line runs.</p>
+<p>The first line creates <code>quantity</code> with the value 3. The second line assigns 4 to it.</p>
 <div class="pilot-editor">
 <label for="prediction-values-2">What two numbers will Output show for <code>total</code> and <code>quantity</code>?</label>
 <input id="prediction-values-2" data-prediction type="text" autocomplete="off">
@@ -132,13 +133,13 @@ int main(void) {
 <li>Add the line below between the line that assigns 4 and the <code>printf</code> line. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>total = unit_price * quantity;</code></pre></li>
 <li>Which line calculated the total that was printed?</li>
 </ol></section>
-<section><h3>Walkthrough</h3><p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes only <code>quantity</code> and nothing else. The <code>printf</code> line then prints the old total with the new quantity. To update the total, do the multiplication again and assign the result.</p>
+<section><h3>Walkthrough</h3><p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes <code>quantity</code> and no other variable. The <code>printf</code> line then prints the old total with the new quantity. To update the total, do the multiplication again and assign the result.</p>
 <table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>unit_price</code></th><th scope="col"><code>quantity</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int unit_price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
 <tr><td><code>int quantity = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
 <tr><td><code>int total = unit_price * quantity;</code></td><td>7</td><td>3</td><td>21</td></tr>
 <tr><td><code>quantity = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>21 4</pre></details>
-<section><h3>Watch for</h3><p>Give a variable a value before you read it. A variable created without one, as in the line below, has no defined value. If the program reads it, GCC 12.2 warns that it is used uninitialized.</p>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.2</span></summary><pre data-expected>21 4</pre></details>
+<section><h3>Watch for</h3><p>Give a variable a value before you read it. A variable created without one, as in the line below, has no defined value. If the program reads it, GCC usually warns that it is used uninitialized, but it cannot catch every case.</p>
 <pre class="pilot-snippet"><code>int quantity;</code></pre></section>
 <fieldset class="pilot-quiz" data-answer="1">
 <legend>What does <code>b</code> hold after the three lines below run?</legend>
@@ -148,12 +149,12 @@ a = 5;</code></pre>
 <label><input type="radio" name="quiz-values-2" value="0"> 15</label>
 <template data-feedback="0">Not quite. The variable <code>b</code> got its value when its line ran, while <code>a</code> was still 2. Later changes to <code>a</code> do not reach it.</template>
 <label><input type="radio" name="quiz-values-2" value="1"> 6</label>
-<template data-feedback="1">Correct. The line that creates <code>b</code> calculated 2 × 3 and stored 6. Changing <code>a</code> later does not change it.</template>
+<template data-feedback="1">Correct.</template>
 <label><input type="radio" name="quiz-values-2" value="2"> 2</label>
 <template data-feedback="2">Not quite. The variable <code>b</code> does not copy <code>a</code> but stores the result of the multiplication.</template>
 <label><input type="radio" name="quiz-values-2" value="3"> 5</label>
 <template data-feedback="3">Not quite. The third line assigns a new value to <code>a</code> only. The variable <code>b</code> is separate.</template>
-<button type="button" data-check>Check answer</button>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.2</span></button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>The variable <code>b</code> was calculated once, as 2 × 3, when its line ran. The later assignment changes <code>a</code> and nothing else.</p>
 </fieldset>
@@ -161,7 +162,7 @@ a = 5;</code></pre>
 </article>
 <article class="pilot-lesson" id="lesson-3" data-lesson="values-3">
 <h2>2.3 Integer division and remainder</h2>
-<p>Lesson 2.2 multiplied two ints. Division is different: when both numbers are ints, the result is an int too. Predict what happens to the fraction.</p>
+<p>Lesson 2.2 multiplied two ints. This lesson divides them, and 7 divided by 2 does not come out even.</p>
 <p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion. The number you divide by must not be zero. If it is, the C standard does not say what happens.</p>
 <div class="pilot-editor">
 <label for="prediction-values-3">Read the <code>printf</code> line. What two numbers will Output show?</label>
@@ -190,7 +191,7 @@ int main(void) {
 <li>Change both 9s to -9. Predict, then build and run.</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. The quotient and the remainder always rebuild the original number this way. <a href="#lesson-4">Lesson 2.4 shows how to keep the fraction</a>.</p></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>3 1</pre></details>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.3</span></summary><pre data-expected>3 1</pre></details>
 <section><h3>Watch for</h3><p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The rule still holds: -2 × 4 + (-1) is -9.</p></section>
 <fieldset class="pilot-quiz" data-answer="3">
 <legend>What does the line below print?</legend>
@@ -202,8 +203,8 @@ int main(void) {
 <label><input type="radio" name="quiz-values-3" value="2"> 4 3</label>
 <template data-feedback="2">Not quite. Int division drops the fraction rather than rounding, and the remainder is what is left after taking three 5s from 19.</template>
 <label><input type="radio" name="quiz-values-3" value="3"> 3 4</label>
-<template data-feedback="3">Correct. 19 divided by 5 is 3 with 4 left over, because 3 × 5 + 4 is 19.</template>
-<button type="button" data-check>Check answer</button>
+<template data-feedback="3">Correct.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.3</span></button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>The division keeps only the whole quotient 3. Because 3 × 5 + 4 is 19, the remainder is 4.</p>
 </fieldset>
@@ -246,30 +247,30 @@ int main(void) {
 <section><h3>Walkthrough</h3><p>The cast in the line that creates <code>fractional</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>truncated</code> divides two ints, so the division gives 3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
 <table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
 <tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>3.5 3.0</pre></details>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.4</span></summary><pre data-expected>3.5 3.0</pre></details>
 <section><h3>Watch for</h3><p>A double on the left of the equals sign does not help. In the line below, the right side is int division, so <code>half</code> stores 3.0.</p>
 <pre class="pilot-snippet"><code>double half = 7 / 2;</code></pre></section>
 <fieldset class="pilot-quiz" data-answer="0">
 <legend>With the two variables below, which expression gives 3.5?</legend>
 <pre class="pilot-snippet"><code>int total = 7, count = 2;</code></pre>
 <label><input type="radio" name="quiz-values-4" value="0"> <code>(double)total / count</code></label>
-<template data-feedback="0">Correct. The cast makes <code>total</code> a double before the division, so the fraction is kept.</template>
+<template data-feedback="0">Correct.</template>
 <label><input type="radio" name="quiz-values-4" value="1"> <code>total / count * 1.0</code></label>
 <template data-feedback="1">Not quite. The division runs first and gives the int 3. Multiplying by 1.0 then gives 3.0, but the fraction is already gone.</template>
 <label><input type="radio" name="quiz-values-4" value="2"> <code>(double)(total / count)</code></label>
 <template data-feedback="2">Not quite. The parentheses make the int division happen first. The cast then turns 3 into 3.0.</template>
 <label><input type="radio" name="quiz-values-4" value="3"> <code>total / count</code></label>
 <template data-feedback="3">Not quite. Both are ints, so the division gives 3.</template>
-<button type="button" data-check>Check answer</button>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.4</span></button>
 <p data-quiz-feedback role="status"></p>
 <p data-quiz-explanation hidden>Converting <code>total</code> before dividing makes the division use doubles, so the fraction is kept. The other three divide two ints first, which gives 3.</p>
 </fieldset>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
 </article>
 <article class="pilot-lesson" id="lesson-5" data-lesson="values-5">
-<h2>2.5 Unsigned wrap and signed overflow</h2>
+<h2>2.5 Unsigned numbers wrap around</h2>
 <p>Every int so far held a small value. A type can hold only a limited range of values. This lesson shows what happens below the bottom of the range of an unsigned int, a whole-number type that holds no negative numbers.</p>
-<p>The header <code>&lt;limits.h&gt;</code> names the limits. For int they are <code>INT_MIN</code> and <code>INT_MAX</code> at the two ends of the range. The largest unsigned int is <code>UINT_MAX</code> in the same header. The smallest is always 0, so there is no <code>UINT_MIN</code> in the header. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads it as unsigned.</p>
+<p>The header <code>&lt;limits.h&gt;</code> names the limits of each type, such as <code>UINT_MAX</code> for the largest unsigned int. The smallest is always 0, so there is no <code>UINT_MIN</code> in the header. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads it as unsigned.</p>
 <div class="pilot-editor">
 <label for="prediction-values-5">The variable <code>value</code> starts at 0 and then has 1 subtracted. What will the first line of Output show?</label>
 <input id="prediction-values-5" data-prediction type="text" autocomplete="off">
@@ -302,54 +303,45 @@ int main(void) {
 <li>Use the 4-bit table below: what would 0 minus 2 give there? How does that match what step 2 printed?</li>
 </ol></section>
 <section><h3>Walkthrough</h3><p>Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system that is 4294967295, the value of <code>UINT_MAX</code> in the second line. Both lines of Output show that number. C guarantees this for unsigned arithmetic.</p>
-<p>The wrap needs unsigned numbers. In the line from step 3, 0 and 1 are plain ints, so the subtraction gives -1 and nothing wraps.</p>
-<p>An int works differently at its limits. Going above <code>INT_MAX</code> or below <code>INT_MIN</code> is undefined behavior: the C standard places no requirements on what the program does after that. A quick test that seems to wrap proves nothing. Avoid it by checking that a calculation fits before you do it. This course does not cover those checks yet.</p>
+<p>The wrap needs unsigned numbers. In the line from step 3, 0 and 1 are plain ints, so the subtraction gives -1 and nothing wraps. An int that goes past the ends of its range does not wrap by rule. It has no defined result, and this version of the course does not cover that case.</p>
 <table class="pilot-table"><caption>Illustrative 4-bit unsigned range, 0 through 15. The real unsigned int has a much larger range.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example</summary><pre data-expected>4294967295
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.5</span></summary><pre data-expected>4294967295
 4294967295</pre></details>
 <section><h3>Watch for</h3><p>Match the conversion to the type. If you print 4294967295 with the conversion <code>%d</code> in place of <code>%u</code> you see -1. That is <code>printf</code> misreading the value, not a wrap to -1, and GCC does not warn about it with this page’s settings.</p>
 <p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p></section>
 <fieldset class="pilot-quiz" data-answer="2">
-<legend>This program, built on this page, printed the three lines shown under it. A comparison with the greater-than sign gives 1 when it is true and 0 when it is false. Which conclusion is justified?</legend>
-<pre class="pilot-snippet"><code>#include &lt;stdio.h&gt;
-#include &lt;limits.h&gt;
-
-int main(void) {
-    int x = INT_MAX;
-    int y = x + 1;
-    printf("%d\n", y);
-    printf("%d\n", y &gt; x);
-    printf("%d\n", x + 1 &gt; x);
-    return 0;
-}</code></pre>
-<pre class="pilot-snippet"><samp>-2147483648
-0
-1</samp></pre>
-<label><input type="radio" name="quiz-values-5" value="0"> An int wraps to <code>INT_MIN</code> so the last line should be 0, and GCC has a bug</label>
-<template data-feedback="0">Not quite. GCC may assume that an int addition never overflows, so it can treat the last comparison as always true.</template>
-<label><input type="radio" name="quiz-values-5" value="1"> The last <code>printf</code> uses the wrong conversion</label>
-<template data-feedback="1">Not quite. A comparison gives an int, 0 or 1, so <code>%d</code> is right.</template>
-<label><input type="radio" name="quiz-values-5" value="2"> Adding 1 to <code>INT_MAX</code> is undefined behavior, so none of the three lines is a guaranteed result</label>
-<template data-feedback="2">Correct. After an int overflow, C promises nothing about what the program prints.</template>
-<label><input type="radio" name="quiz-values-5" value="3"> An int that overflows always becomes <code>INT_MIN</code> so the first line is guaranteed</label>
-<template data-feedback="3">Not quite. It printed that value this time, but C promises nothing once an int overflows.</template>
-<button type="button" data-check>Check answer</button>
+<legend>An unsigned int starts at 2, and 5 is subtracted from it. What do the lines below print?</legend>
+<pre class="pilot-snippet"><code>unsigned int items = 2;
+items = items - 5;
+printf("%u\n", items);</code></pre>
+<label><input type="radio" name="quiz-values-5" value="0"> -3</label>
+<template data-feedback="0">Not quite. An unsigned int holds no negative numbers, so the result wraps around instead.</template>
+<label><input type="radio" name="quiz-values-5" value="1"> 0</label>
+<template data-feedback="1">Not quite. The result does not stop at 0. It continues from the top of the range.</template>
+<label><input type="radio" name="quiz-values-5" value="2"> 4294967293</label>
+<template data-feedback="2">Correct.</template>
+<label><input type="radio" name="quiz-values-5" value="3"> 4294967295</label>
+<template data-feedback="3">Not quite. That is 0 minus 1, the largest value. Here the result is three steps below 0, so it is two less than that.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.5</span></button>
 <p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>Once an int calculation overflows, C promises nothing about the rest of the program. GCC may assume that an int addition never overflows, so it can treat the last comparison as always true, while the stored result of the overflow compares as smaller. One build gave two answers to the same question.</p>
+<p data-quiz-explanation hidden>Subtracting 5 from 2 goes three steps below 0. The first step below 0 lands on 4294967295, the largest value, and each further step takes 1 away, so the result is 4294967293.</p>
 </fieldset>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> An unsigned int wraps around by rule. An int that goes past its limits has no defined result, so keep int calculations inside the range.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> An unsigned int wraps around by rule: a result below 0 continues down from the largest value.</p>
 </article>
-<article class="pilot-lesson" id="chapter-task" data-lesson="values-task">
+<article class="pilot-lesson" id="chapter-task" data-lesson="values-task" data-variant-pattern="\bbiscuits\s*=\s*10\b" data-variant-replacement="biscuits = 14" data-variant-find="the line that sets biscuits to 10" data-variant-change="14 biscuits">
 <h2>Chapter 2 task: share the biscuits</h2>
-<p>Ten biscuits are shared equally between 4 children. Write a program that prints the three lines under Target output. Create two int variables, one called <code>biscuits</code> holding 10 and one called <code>children</code> holding 4. Work out every number from those two variables, so do not type 2 or 2.5 into a <code>printf</code> call.</p>
+<p>10 biscuits are shared equally between 4 children. Write a program that prints the three lines under Target output. Create two int variables, one called <code>biscuits</code> holding 10 and one called <code>children</code> holding 4. Work out every number from those two variables, so do not type 2 or 2.5 into a <code>printf</code> call. When your output matches, the page checks this by running a copy of your program with 14 biscuits.</p>
 <h3>Target output</h3>
 <pre class="pilot-snippet pilot-target" data-target>Each child gets 2 biscuits.
 2 are left over.
 Exact share: 2.5</pre>
+<pre data-variant-target hidden>Each child gets 3 biscuits.
+2 are left over.
+Exact share: 3.5</pre>
 <section class="pilot-try"><h3>Try it</h3><ol>
 <li>Write the program in the editor. The starter has the include line and <code>main</code> already.</li>
 <li>Choose Build and run. Fix the first error if there is one, and build again until the status line says your output matches the target.</li>
-<li>Change 10 to 14. Predict all three lines, then build and run. The status line will now say the output differs from the target, so compare it with your prediction instead.</li>
+<li>Change 10 to 14. Predict all three lines, then build and run. The status line will now say the output differs from the target, so compare Output with your prediction instead.</li>
 </ol></section>
 <div class="pilot-editor">
 <div class="bar"><label for="code-values-task">main.c<span class="visually-hidden"> for the Chapter 2 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 2 task</span></button></div>

@@ -1,3 +1,4 @@
+import html
 import json
 import re
 import shutil
@@ -152,34 +153,23 @@ class PilotContent(unittest.TestCase):
         gcc = shutil.which('gcc')
         if gcc is None:
             self.skipTest('GCC is unavailable')
-        # (chapter, lesson index, replacements, expected output) for edits the lessons ask for.
-        # The same outputs were seen in the guest with GCC 12.2.
-        edits = [
-            ('first-program', 1, [('    return 0;', '    return 3;')], 'First\nSecond', 3),
-            ('first-program', 2, [('"Count: %d\\n", 3', '"Count: %d\\n", 7'), ('100%%', '75%%')], 'Count: 7\nProgress: 75%', 0),
-            ('first-program', 4, [('printf("Hi!\\n")', 'printf("C%%\\n")')], 'C%\ncount=3', 0),
-            ('values', 0, [('%c %d', '%d %d')], '7 2.5 65 1', 0),
-            ('values', 1, [('    quantity = 4;\n', '    quantity = 4;\n    total = unit_price * quantity;\n')], '28 4', 0),
-            ('values', 2, [('7 / 2, 7 % 2', '9 / 4, 9 % 4')], '2 1', 0),
-            ('values', 2, [('7 / 2, 7 % 2', '-9 / 4, -9 % 4')], '-2 -1', 0),
-            ('values', 3, [('(double)7 / 2', '(double)(7 / 2)')], '3.0 3.0', 0),
-            ('values', 3, [('(double)7 / 2', '7.0 / 2')], '3.5 3.0', 0),
-            ('values', 4, [('value - 1', 'value - 2')], '4294967294\n4294967295', 0),
-            ('values', 4, [('    return 0;', '    printf("%d\\n", 0 - 1);\n    return 0;')], '4294967295\n4294967295\n-1', 0),
-        ]
-        for chapter, index, replacements, output, status in edits:
-            _, lessons = parse_chapter(chapter)
-            code = lessons[index]['code']
-            for old, new in replacements:
-                self.assertIn(old, code)
+        # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
+        # edits in the guest with GCC 12.2; this check uses the host GCC.
+        edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values') for lesson in parse_chapter(chapter)[1]}
+        self.assertGreaterEqual(len(edits), 13)
+        for edit in edits:
+            code = lessons[edit['lesson']]['code']
+            for old, new in edit['replace']:
+                self.assertEqual(code.count(old), 1, old)
                 code = code.replace(old, new)
-            with self.subTest(lesson=lessons[index]['id'], output=output), tempfile.TemporaryDirectory() as temp:
+            with self.subTest(lesson=edit['lesson'], output=edit['output']), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root/'main.c').write_text(code)
                 compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
-                self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (status, output))
+                self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
 
     def test_chapter_tasks_are_achievable(self):
         gcc = shutil.which('gcc')
@@ -187,15 +177,27 @@ class PilotContent(unittest.TestCase):
             self.skipTest('GCC is unavailable')
         # Reference solutions; the guest test builds the same programs.
         solutions = {
-            'first-program': '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n");\n    printf("Done\\n");\n    return 0;\n}\n',
+            'first-program': '#include <stdio.h>\n\nint main(void) {\n    printf("Battery: 45%%\\n");\n    printf("Charging\\n");\n    return 0;\n}\n',
             'values': ('#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n'
                        '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n'
                        '    printf("%d are left over.\\n", biscuits % children);\n'
                        '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n'),
         }
+        def build_and_run(root, code, strict=True):
+            (root/'main.c').write_text(code)
+            # The page builds without -Werror; a typed-in answer leaves the variables unused.
+            flags = ['-Werror'] if strict else []
+            compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', *flags, str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            return subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10).stdout.rstrip('\n')
+
         for chapter, solution in solutions.items():
-            _, lessons = parse_chapter(chapter)
+            raw, lessons = parse_chapter(chapter)
             task = lessons[-1]
+            # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
+            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', raw, flags=re.S)
+            for line in task['target'].split('\n'):
+                self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root/'main.c').write_text(solution)
@@ -203,6 +205,18 @@ class PilotContent(unittest.TestCase):
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
                 self.assertEqual(executed.stdout.rstrip('\n'), task['target'])
+                variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
+                if variant:
+                    # The page re-runs a matching program with a changed value. A correct
+                    # solution passes; one that types the answers into printf does not.
+                    pattern, replacement = (html.unescape(part) for part in variant.groups())
+                    want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S).group(1)
+                    self.assertEqual(build_and_run(root, re.sub(pattern, replacement, solution)), want)
+                    typed = ('#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n'
+                             '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n'
+                             '    printf("Exact share: 2.5\\n");\n    return 0;\n}\n')
+                    self.assertEqual(build_and_run(root, typed, strict=False), task['target'])
+                    self.assertNotEqual(build_and_run(root, re.sub(pattern, replacement, typed), strict=False), want)
                 if task['code']:
                     (root/'main.c').write_text(task['code'])
                     compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)

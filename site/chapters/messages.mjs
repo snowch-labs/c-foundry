@@ -57,3 +57,38 @@ export function buildHint(source, errors) {
       'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
   return '';
 }
+
+// Compares a program's output with a chapter task's target. Spaces at the end
+// of a line and the newline at the end of the output are not checked, because
+// they are invisible in Output, but the learner is told when they differ.
+export function compareOutput(out, target) {
+  if (out === target + '\n') return 'Your output matches the target.';
+  if (out === '') return 'Your program printed nothing. The target has ' + lines(target.split('\n').length) + '.';
+  const want = target.split('\n');
+  const got = out.split('\n');
+  const finalNewline = out.endsWith('\n');
+  if (finalNewline) got.pop();
+  const trimmed = got.map(line => line.replace(/[ \t]+$/, ''));
+  for (let index = 0; index < Math.max(want.length, trimmed.length); index += 1) {
+    if (trimmed[index] === want[index]) continue;
+    if (index >= want.length)
+      return trimmed.slice(index).every(line => line === '') ?
+        'Your output has an extra empty line after line ' + index + '. Check for one \\n too many.' :
+        'Your output has more lines than the target. It should end after line ' + index + '.';
+    if (index >= trimmed.length)
+      return 'Your output stops after line ' + index + '. The target has ' + lines(want.length) + '.';
+    const line = 'Line ' + (index + 1) + ' of your output differs from the target';
+    if (trimmed[index].toLowerCase() === want[index].toLowerCase()) return line + ' in capital letters.';
+    if (trimmed[index].replace(/\s+/g, '') === want[index].replace(/\s+/g, '')) return line + ' in its spaces.';
+    return line + '.';
+  }
+  const ignored = [];
+  const spaced = got.findIndex((text, index) => text !== trimmed[index]);
+  if (spaced >= 0) ignored.push('a space at the end of line ' + (spaced + 1));
+  if (!finalNewline) ignored.push('no newline at the end of the last line');
+  return 'Your output matches the target, apart from ' + ignored.join(' and ') + ', which the check ignores.';
+}
+
+function lines(count) {
+  return count + (count === 1 ? ' line' : ' lines');
+}

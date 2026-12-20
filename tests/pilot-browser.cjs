@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
     await ready('lesson-1');
     assert.equal(await page.locator('.pilot-lesson').count(), 6);
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
-    for (const name of ['Build and run', 'Run last build', 'Reset example']) {
+    for (const name of ['Build and run', 'Run last build', 'Reset example', 'Check answer']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
       assert.equal(new Set(names).size, names.length, name);
     }
@@ -51,20 +51,40 @@ const assert = require('node:assert/strict');
     await page.locator('#lesson-1 [data-check]').click();
     assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);
     const correct = await answer('lesson-1');
-    await selectKeyboard('lesson-1', correct);
-    await page.keyboard.press('Enter');
-    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Correct/);
-    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
     const choices = await page.locator('#lesson-1 input[type=radio]').count();
+    const feedbacks = await page.locator('#lesson-1 template[data-feedback]').evaluateAll(nodes => nodes.map(node => node.content.textContent));
+    // A wrong answer gets that option's feedback and another try; the explanation, which gives the answer, waits.
     await selectKeyboard('lesson-1', (correct + 1) % choices);
     await page.keyboard.press('Enter');
-    // A wrong answer gets feedback on that option, and the explanation is shown after any answer.
-    assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /^Not quite\. /);
-    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
-    const feedbacks = await page.locator('#lesson-1 template[data-feedback]').evaluateAll(nodes => nodes.map(node => node.content.textContent));
-    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), feedbacks[(correct + 1) % choices]);
-    await page.locator(`#lesson-1 input[value="${correct}"]`).check();
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), feedbacks[(correct + 1) % choices] + ' Choose another answer and check again.');
     assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), false);
+    await selectKeyboard('lesson-1', correct);
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), '');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    // Once revealed, the explanation stays when the learner looks at other options.
+    await page.locator(`#lesson-1 input[value="${(correct + 2) % choices}"]`).check();
+    assert.equal(await page.locator('#lesson-1 [data-quiz-explanation]').isVisible(), true);
+    // After every wrong answer has been tried, the explanation is shown.
+    const second = await answer('lesson-2');
+    const wrong = [0, 1, 2, 3].filter(value => value !== second);
+    for (const [index, value] of wrong.entries()) {
+      await page.check(`#lesson-2 input[value="${value}"]`);
+      await page.locator('#lesson-2 [data-check]').click();
+      assert.match(await page.textContent('#lesson-2 [data-quiz-feedback]'), /^Not quite\. /);
+      assert.equal(await page.locator('#lesson-2 [data-quiz-explanation]').isVisible(), index === wrong.length - 1);
+    }
+    // Code and messages wider than a phone screen scroll sideways, with a note and keyboard access.
+    const quizMessage = page.locator('#lesson-4 .pilot-quiz pre.pilot-snippet');
+    assert.equal(await quizMessage.evaluate(node => node.scrollWidth > node.clientWidth), true);
+    assert.equal(await quizMessage.getAttribute('tabindex'), '0');
+    assert.match(await page.locator('#lesson-4 .pilot-quiz .pilot-scroll-note').textContent(), /Scroll it sideways/);
+    assert.equal(await page.locator('#lesson-4 .pilot-quiz .pilot-scroll-note').isVisible(), true);
+    await page.setViewportSize({width:1280, height:800});
+    await page.waitForFunction(() => document.querySelector('#lesson-4 .pilot-quiz .pilot-scroll-note').hidden);
+    assert.equal(await quizMessage.getAttribute('tabindex'), null);
+    await page.setViewportSize({width:360, height:800});
     const original = await page.inputValue('#lesson-1 [data-code]');
     await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
     await page.fill('#lesson-1 [data-prediction]', 'Hello, Ada!');

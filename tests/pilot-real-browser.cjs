@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const {edits} = require('./try-it-edits.json');
 
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
@@ -32,6 +33,23 @@ const assert = require('node:assert/strict');
       await wait(id, expected);
     };
     const output = id => page.textContent(`#${id} [data-output]`);
+    // Every Try it edit in tests/try-it-edits.json, built through its lesson in the guest.
+    const tryEdits = async chapter => {
+      for (const edit of edits.filter(item => item.lesson.startsWith(chapter + '-'))) {
+        const id = await page.locator(`[data-lesson="${edit.lesson}"]`).getAttribute('id');
+        // Start from the unchanged example, whatever draft the browser kept.
+        const original = await page.locator(`#${id} [data-code]`).evaluate(node => node.defaultValue);
+        let code = original;
+        for (const [from, to] of edit.replace) {
+          assert.equal(code.split(from).length, 2, from);
+          code = code.replace(from, to);
+        }
+        await page.fill(`#${id} [data-code]`, code);
+        await build(id, edit.status ? 'Program exited with status ' + edit.status + '.' : 'Built and ran');
+        assert.equal(await output(id), edit.output, edit.lesson);
+        await page.fill(`#${id} [data-code]`, original);
+      }
+    };
     await page.goto(root + 'chapters/first-program/');
     failSource = true;
     await page.locator('#lesson-1 [data-build]').click();
@@ -61,6 +79,8 @@ const assert = require('node:assert/strict');
     await wait('lesson-1', 'Built and ran');
     assert.equal(await page.locator('#lesson-1 [data-build]').evaluate(button => button === document.activeElement), true);
     assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
+    // The prediction was about the unchanged example, so it is not shown beside other output.
+    assert.equal(await page.locator('#lesson-1 [data-predicted]').isVisible(), false);
     const first = await page.inputValue('#lesson-1 [data-code]');
     const warningSource = first.replace('Hello, C!', 'Hello, Ada!').replace('    return 0;', '    int unused;\n    return 0;');
     await page.fill('#lesson-1 [data-code]', warningSource);
@@ -83,10 +103,16 @@ const assert = require('node:assert/strict');
     }
     assert.match(await page.textContent('#runtime-status'), /ready/);
     // The chapter task checks the learner's output against its target.
-    const scoreProgram = '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n");\n    printf("Done\\n");\n    return 0;\n}\n';
-    await page.fill('#chapter-task [data-code]', scoreProgram.replace('Done', 'done'));
-    await build('chapter-task', 'Your output differs from the target at line 2.');
-    await page.fill('#chapter-task [data-code]', scoreProgram);
+    const battery = '#include <stdio.h>\n\nint main(void) {\n    printf("Battery: 45%%\\n");\n    printf("Charging\\n");\n    return 0;\n}\n';
+    await page.fill('#chapter-task [data-code]', battery.replace('Charging', 'charging'));
+    await build('chapter-task', 'Line 2 of your output differs from the target in capital letters.');
+    await page.fill('#chapter-task [data-code]', battery.replace('Charging\\n', 'Charging\\n\\n'));
+    await build('chapter-task', 'Your output has an extra empty line after line 2.');
+    await page.fill('#chapter-task [data-code]', battery.replace('45%%', '45%% '));
+    await build('chapter-task', 'Your output matches the target, apart from a space at the end of line 1, which the check ignores.');
+    await page.fill('#chapter-task [data-code]', battery.replace('Charging\\n', 'Charging'));
+    await build('chapter-task', 'Your output matches the target, apart from no newline at the end of the last line, which the check ignores.');
+    await page.fill('#chapter-task [data-code]', battery);
     await build('chapter-task', 'Built and ran the current source. Your output matches the target.');
     await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
     await page.fill('#lesson-2 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');
@@ -158,7 +184,8 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-4 [data-code]', fourth.replace('\\n");', '\\n);'));
     await build('lesson-4', 'Build failed');
     const messages = (await diagnostic('lesson-4')).match(/^main\.c:\d+:\d+: (warning|error):/gm);
-    assert.deepEqual(messages.map(line => line.split(': ')[1].replace(':', '')), ['warning', 'error', 'error', 'error']);
+    assert.deepEqual(messages, ['main.c:4:12: warning:', 'main.c:4:12: error:', 'main.c:5:5: error:', 'main.c:5:14: error:']);
+    assert.match(await page.textContent('#lesson-4'), /The first two, a warning and an error, both point at 4:12/);
     const quiz = await quoted('lesson-4', 2);
     await page.fill('#lesson-4 [data-code]', '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n")\n    printf("Done\\n");\n    return 0;\n}\n');
     await build('lesson-4', 'Build failed');
@@ -171,7 +198,16 @@ const assert = require('node:assert/strict');
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
+    await page.reload();
+    await tryEdits('first-program');
     await page.goto(root + 'chapters/values/');
+    await tryEdits('values');
+    // Lesson 2.1 step 3: a double given to %d. GCC warns; the number is not defined by C.
+    const types = await page.inputValue('#lesson-1 [data-code]');
+    await page.fill('#lesson-1 [data-code]', types.replace('    return 0;', '    printf("%d\\n", distance);\n    return 0;'));
+    await build('lesson-1', 'Built and ran');
+    assert.match(await output('lesson-1'), /^Compiler warnings:\nmain\.c: In function 'main':\nmain\.c:10:14: warning: format '%d' expects argument of type 'int', but argument 2 has type 'double' \[-Wformat=\][\s\S]*\n7 2\.5 A 1\n-?\d+$/);
+    await page.fill('#lesson-1 [data-code]', types);
     for (const [id, expected] of [
       ['lesson-1', '7 2.5 A 1'],
       ['lesson-2', '21 4'],
@@ -186,20 +222,24 @@ const assert = require('node:assert/strict');
       '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n    printf("%d are left over.\\n", biscuits % children);\n' +
       '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n';
     await page.fill('#chapter-task [data-code]', biscuits);
-    await build('chapter-task', 'Your output matches the target.');
+    await build('chapter-task', 'Your output matches the target. The page also ran it with 14 biscuits, and it printed the right numbers for that too.');
+    await page.fill('#chapter-task [data-code]', '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
+      '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n    printf("Exact share: 2.5\\n");\n    return 0;\n}\n');
+    await build('chapter-task', 'But with 14 biscuits, your program did not print the right numbers.');
     await page.fill('#chapter-task [data-code]', biscuits.replace('= 10;', '= 14;'));
-    await build('chapter-task', 'Your output differs from the target at line 1.');
+    await build('chapter-task', 'Line 1 of your output differs from the target.');
     assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
-    // The 2.5 quiz shows a program and the output it gave on this page.
-    const program = await page.locator('#lesson-5 .pilot-quiz pre code').textContent();
-    const shown = await page.locator('#lesson-5 .pilot-quiz samp').textContent();
-    await page.fill('#lesson-5 [data-code]', program + '\n');
+    // The 2.5 quiz: its lines, built on this page, print the answer it marks correct.
+    const lines = await page.locator('#lesson-5 .pilot-quiz pre code').textContent();
+    const right = await page.locator('#lesson-5 .pilot-quiz').getAttribute('data-answer');
+    const label = (await page.locator(`#lesson-5 .pilot-quiz label:has(input[value="${right}"])`).textContent()).trim();
+    await page.fill('#lesson-5 [data-code]', '#include <stdio.h>\n\nint main(void) {\n' + lines.split('\n').map(line => '    ' + line).join('\n') + '\n    return 0;\n}\n');
     await build('lesson-5', 'Built and ran');
-    assert.equal(await output('lesson-5'), shown);
+    assert.equal(await output('lesson-5'), label);
     await page.locator('#stop-runtime').click();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, failed-start retry, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, persistent warnings, stale output, focus, queueing, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

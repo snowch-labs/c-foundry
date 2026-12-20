@@ -1,6 +1,6 @@
 import { connect } from '../linux/guest.mjs';
 import { bootGcc, checkBaseSource } from './base-runtime.mjs';
-import { COMPILER_FILE_KB, COMPILER_LIMIT_OUTPUT, buildHint, compilerLimitReached, exitMessage, sizeMessage } from './messages.mjs';
+import { COMPILER_FILE_KB, COMPILER_LIMIT_OUTPUT, buildHint, compareOutput, compilerLimitReached, exitMessage, sizeMessage } from './messages.mjs';
 
 const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => ({
   article,
@@ -17,6 +17,7 @@ const lessons = [...document.querySelectorAll('.pilot-lesson')].map(article => (
   hint: article.querySelector('[data-hint]'),
   position: article.querySelector('[data-position]'),
   target: article.querySelector('[data-target]'),
+  variant: article.querySelector('[data-variant-target]'),
   storage: article.querySelector('[data-storage]'),
   key: 'c-foundry:pilot:' + article.dataset.lesson,
   busy: false,
@@ -76,17 +77,47 @@ function position(lesson) {
   lesson.position.textContent = 'Line ' + line + ', column ' + column;
 }
 
-// Show the output with what the learner predicted, and mark it current.
+// Show the output and mark it current. The prediction is about the unchanged
+// example, so it is shown back only beside that example's output.
 function show(lesson, text, shownSource) {
   lesson.output.textContent = text;
   lesson.shown = shownSource;
   markStale(lesson, shownSource !== undefined && lesson.code.value !== shownSource);
-  const prediction = lesson.prediction?.value.trim();
-  if (lesson.predicted) {
-    lesson.predicted.hidden = !prediction;
-    lesson.predicted.textContent = prediction ? 'You predicted: ' + prediction : '';
+  echo(lesson, shownSource !== undefined && shownSource === lesson.code.defaultValue);
+  overflow(lesson.output);
+}
+
+function echo(lesson, visible) {
+  if (!lesson.predicted) return;
+  const prediction = visible ? lesson.prediction?.value.trim() : '';
+  lesson.predicted.hidden = !prediction;
+  lesson.predicted.textContent = prediction ? 'You predicted: ' + prediction : '';
+}
+
+// Long lines in code and messages scroll sideways rather than wrap, so GCC's
+// carets stay under the right column. A note says when a block is wider than
+// the screen, and the block can then be scrolled from the keyboard.
+const notes = new WeakMap();
+function overflow(block) {
+  let note = notes.get(block);
+  const wide = block.scrollWidth > block.clientWidth + 1;
+  if (!note) {
+    if (!wide) return;
+    note = document.createElement('p');
+    note.className = 'pilot-scroll-note';
+    note.textContent = 'This block is wider than the screen. Scroll it sideways to see the ends of the lines.';
+    block.after(note);
+    notes.set(block, note);
+  }
+  note.hidden = !wide;
+  if (block.classList.contains('pilot-snippet')) {
+    if (wide) block.tabIndex = 0;
+    else block.removeAttribute('tabindex');
   }
 }
+const blocks = document.querySelectorAll('pre.pilot-snippet, pre.pilot-output');
+const resized = new ResizeObserver(entries => entries.forEach(entry => overflow(entry.target)));
+blocks.forEach(block => resized.observe(block));
 
 function markStale(lesson, stale, message = 'You have edited main.c since this output. Choose Build and run to update it.') {
   lesson.isStale = stale;
@@ -171,8 +202,8 @@ function enqueue(task) {
   return result;
 }
 
-function compileCommand(lesson) {
-  const directory = '/tmp/c-foundry-pilot/' + lesson.id;
+function compileCommand(id) {
+  const directory = '/tmp/c-foundry-pilot/' + id;
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
     // main.c is written under the guest's 48 KB file limit. Only the compiler
@@ -194,13 +225,28 @@ function programOutput(lesson, result) {
 
 function compare(lesson, result) {
   if (!lesson.target || result.status) return '';
-  const want = lesson.target.textContent.split('\n');
-  const got = result.out.replace(/\n$/, '').split('\n');
-  for (let index = 0; index < Math.max(want.length, got.length); index += 1) {
-    if (want[index] !== got[index])
-      return ' Your output differs from the target at line ' + (index + 1) + '.';
-  }
-  return ' Your output matches the target.';
+  return ' ' + compareOutput(result.out, lesson.target.textContent);
+}
+
+// A task can ask for numbers worked out from variables. The page then builds a
+// copy of main.c with one value changed and checks the copy's output as well.
+async function checkVariant(lesson, current, text) {
+  const {variantPattern, variantReplacement, variantFind, variantChange} = lesson.article.dataset;
+  const pattern = new RegExp(variantPattern, 'g');
+  if (!pattern.test(text))
+    return ' The page could not find ' + variantFind + ', so it could not check that your numbers come from the variables.';
+  lesson.status.textContent = 'Your output matches the target. Checking it again with ' + variantChange + '…';
+  const id = lesson.id + '-check';
+  const built = await current.guest.run(compileCommand(id), text.replace(pattern, variantReplacement) + '\n');
+  if (current !== owner) return '';
+  if (built.status || built.expired)
+    return ' The page could not build its changed copy of main.c, so it could not check that your numbers come from the variables.';
+  const result = await current.guest.run('cd /tmp/c-foundry-pilot/' + id + ' && timeout -s TERM -k 5 30 ./program');
+  if (current !== owner) return '';
+  if (!result.status && !result.expired && compareOutput(result.out, lesson.variant.textContent).startsWith('Your output matches'))
+    return ' The page also ran it with ' + variantChange + ', and it printed the right numbers for that too.';
+  return ' But with ' + variantChange + ', your program did not print the right numbers. ' +
+    'Work out every number from the variables instead of typing it.';
 }
 
 async function run(lesson, build) {
@@ -216,7 +262,7 @@ async function run(lesson, build) {
     current = await getOwner();
     if (build) {
       lesson.status.textContent = 'Compiling main.c with GCC…';
-      const result = await current.guest.run(compileCommand(lesson), text + '\n');
+      const result = await current.guest.run(compileCommand(lesson.id), text + '\n');
       if (current !== owner) return;
       const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
       if (result.expired || result.status === 124) {
@@ -258,8 +304,12 @@ async function run(lesson, build) {
     }
     lesson.lastOutput = programOutput(lesson, result) || '(no output)';
     show(lesson, lesson.lastOutput, lesson.source);
+    let verdict = compare(lesson, result);
+    if (lesson.variant && verdict.startsWith(' Your output matches the target'))
+      verdict += await checkVariant(lesson, current, lesson.source);
+    if (current !== owner) return;
     lesson.status.textContent = (result.status ? exitMessage(result.status) :
-      build ? 'Built and ran the current source.' : 'Ran the last successful build.') + compare(lesson, result);
+      build ? 'Built and ran the current source.' : 'Ran the last successful build.') + verdict;
   } catch (error) {
     if (ticket !== generation || error.message === 'Linux stopped.' || (current && current !== owner)) return;
     const message = 'Linux stopped. Your code is still here. Choose Build and run to try again.';
@@ -304,6 +354,7 @@ for (const lesson of lessons) {
       const stale = lesson.code.value !== lesson.shown;
       if (stale !== lesson.isStale) {
         markStale(lesson, stale);
+        echo(lesson, !stale && lesson.shown === lesson.code.defaultValue);
         lesson.status.textContent = stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.';
       }
     }
@@ -339,21 +390,26 @@ for (const lesson of lessons) {
   if (quiz) {
     const feedback = quiz.querySelector('[data-quiz-feedback]');
     const explanation = quiz.querySelector('[data-quiz-explanation]');
+    const options = quiz.querySelectorAll('input[type=radio]');
+    const tried = new Set();
     quiz.querySelector('[data-check]').addEventListener('click', () => {
       const selected = quiz.querySelector('input[type=radio]:checked');
       if (!selected) {
         feedback.textContent = 'Choose an answer before checking.';
-        explanation.hidden = true;
         return;
       }
       // Each option has its own feedback, which says why a wrong answer is wrong.
+      // The explanation, which gives the answer, waits for the right answer or
+      // until every wrong answer has been tried.
       const option = quiz.querySelector(`template[data-feedback="${selected.value}"]`);
       feedback.replaceChildren(option.content.cloneNode(true));
-      explanation.hidden = false;
+      const correct = selected.value === quiz.dataset.answer;
+      if (!correct) tried.add(selected.value);
+      if (correct || tried.size === options.length - 1) explanation.hidden = false;
+      else feedback.append(' Choose another answer and check again.');
     });
     quiz.addEventListener('change', () => {
       feedback.textContent = '';
-      explanation.hidden = true;
     });
   }
 }
