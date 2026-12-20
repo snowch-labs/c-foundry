@@ -1,0 +1,161 @@
+/* App status is available on every page, with the pending badge outside its dialog. */
+#app-status-open { display:flex; flex-direction:column; align-items:start; line-height:1.4; text-align:left; max-width:230px; }
+#app-status-summary { font-size:.78em; color:var(--muted); overflow-wrap:anywhere; }
+#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:24px; width:min(600px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; }
+#app-status-dialog::backdrop { background:#0009; }
+#app-status-dialog section { border-top:1px solid var(--line); padding-top:20px; margin-top:20px; }
+#app-status-dialog h3 { font-size:20px; margin-bottom:10px; }
+#app-status-dialog p { font-size:14px; overflow-wrap:anywhere; }
+#app-status-dialog .build-info { display:inline; }
+.status-heading,.status-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.status-heading h2 { margin:0; }
+.status-actions { justify-content:start; }
+#download-progress { margin-top:20px; }
+#asset-progress { display:block; width:100%; accent-color:var(--accent); }
+#app-status-error { margin-top:16px; }
+#app-status-error:empty,#version-detail:empty,#download-behaviour:empty { display:none; }
+#version-status,#offline-status { font-weight:600; font-size:18px; margin:0 0 12px; }
+#app-status-details { border-top:1px solid var(--line); margin-top:24px; padding-top:16px; }
+#app-status-details summary { font-size:14px; }
+#restart-note { margin-top:16px; }
+/* A verified complete course has a quiet visual confirmation beside its text. */
+.course-state { display:flex; align-items:flex-start; gap:10px; }
+#course-ready-icon { width:20px; height:20px; margin-top:2px; flex:none; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+@media (forced-colors:active) { #course-ready-icon { stroke:CanvasText; } }
+
+#app-status-open { border:0; background:transparent; color:var(--ink); font:inherit; font-size:.875rem; min-height:44px; padding:8px 10px; }
+#app-status-dialog button { min-height:44px; font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
+#app-status-dialog button.primary { background:var(--accent); color:var(--on-accent); font-weight:650; }
+#app-status-dialog button:disabled { opacity:.6; cursor:default; }
+
+/* Copyright © 2026 Christopher Snow. Shared course header icon controls. */
+header button:is(.lab-header-control, .lab-header-runner) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: none !important;
+  padding: 8px 12px !important;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: max(14px, 1em) !important;
+  line-height: 1.4 !important;
+  position: relative;
+  box-sizing: border-box;
+  gap: 8px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  vertical-align: middle;
+}
+header button:is(.lab-header-control, .lab-header-runner):hover {
+  background: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+header button:is(.lab-header-control, .lab-header-runner):active {
+  background: color-mix(in srgb, currentColor 16%, transparent) !important;
+}
+header button:is(.lab-header-control, .lab-header-runner):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+header button:is(.lab-header-control, .lab-header-runner):disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+header button.lab-header-control > :not(.lab-header-visual):not(.lab-header-label) {
+  display: none !important;
+}
+.lab-header-label {
+  display: inline !important;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+header:has(.lab-header-control),
+header:has(.lab-header-control) > div {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  row-gap: 8px;
+}
+.lab-header-visual {
+  display: inline-flex;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  pointer-events: none;
+}
+.lab-header-visual > svg {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.lab-header-badge {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  right: -5px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: #52616b;
+  color: #fff;
+}
+.lab-header-badge > svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+.lab-header-badge:is([data-badge="saved"],[data-badge="ready"]) { background: #176b5b; }
+.lab-header-badge:is([data-badge="busy"],[data-badge="update"]) { background: #175cd3; }
+.lab-header-badge[data-badge="unavailable"] { background: #b42318; }
+.lab-header-badge[data-badge="paused"] { background: #925500; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-header-badge[data-badge="busy"] > svg { animation: header-activity 1s linear infinite; }
+  @keyframes header-activity { to { transform: rotate(1turn); } }
+}
+.header-theme-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+@media (forced-colors: active) {
+  .lab-header-badge {
+    background: Canvas;
+    color: ButtonText;
+  }
+}
+
+/* The status announcement is available to AT, not a second visible row. */
+header button.lab-header-runner > .lab-runner-label {
+  font: inherit;
+  white-space: nowrap;
+}
+.runner-status-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

@@ -85,7 +85,7 @@ class Verification(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             shutil.copytree(build.COURSE, root/build.COURSE)
-            for name in ('build.py', 'course.sha256', 'shared.sha256', 'LICENSE'):
+            for name in ('build.py', 'course.sha256', 'shared.sha256', 'shell.sha256', 'LICENSE'):
                 if Path(name).exists():
                     shutil.copy(name, root)
             (root/build.SHARED).parent.mkdir()
@@ -94,6 +94,30 @@ class Verification(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('ValueError: No built site at .work/web/c-foundry. Run build.py first', result.stderr)
+
+    def test_shell_copies_must_match_shared(self):
+        pinned = build.pins(Path('shell.sha256'))
+        build.check_shell(pinned)
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)/'site'
+            shutil.copytree(build.COURSE, site)
+            with patch.object(build, 'COURSE', site):
+                (site/'shell/code-runner.mjs').write_text('changed')
+                with self.assertRaisesRegex(ValueError, 'differs from the shared shell'):
+                    build.check_shell(pinned)
+                shutil.copy(build.SHARED/'platform/shell/src/code-runner.mjs', site/'shell/code-runner.mjs')
+                build.check_shell(pinned)
+                (site/'shell/extra.mjs').write_text('extra')
+                with self.assertRaisesRegex(ValueError, 'differs from the shared shell'):
+                    build.check_shell(pinned)
+                (site/'shell/extra.mjs').unlink()
+                (site/'shell/README.txt').unlink()
+                with self.assertRaisesRegex(ValueError, 'Missing site/shell/README.txt'):
+                    build.check_shell(pinned)
+        with self.assertRaisesRegex(ValueError, 'Changed shared file'):
+            build.check_shell({**pinned, 'platform/shell/src/config.mjs': '0'*64})
+        with self.assertRaisesRegex(ValueError, 'Unexpected shell pin'):
+            build.check_shell({'platform/shell/demo/app.mjs': '0'*64})
 
     def test_different_shared_revision_is_rejected(self):
         with patch.object(build, 'REV', '0'*40):

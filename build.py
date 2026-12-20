@@ -26,6 +26,8 @@ CACHE = Path('.work/cache')
 RUNTIME = 'linux/site/'
 COURSE = Path('site')
 ADAPTER = {'linux/guest.mjs': 'templates/browser-linux/site/guest.mjs', 'linux/LICENSE.txt': 'LICENSE'}
+# The shared app shell is copied unchanged into site/shell/ beside a course notice.
+SHELL_NOTICE = 'README.txt'
 
 
 def require(condition, message):
@@ -57,6 +59,19 @@ def files(root):
     return result
 
 
+def check_shell(pinned):
+    """Each copy in site/shell/ is the pinned shared file at REV, byte for byte."""
+    copies = {}
+    for path, sha in pinned.items():
+        require(Path(path).parent == Path('platform/shell/src'), 'Unexpected shell pin ' + path)
+        actual = SHARED / path
+        require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
+        copies[Path(path).name] = sha
+    present = files(COURSE/'shell')
+    require(present.pop(SHELL_NOTICE, None) is not None, 'Missing site/shell/' + SHELL_NOTICE)
+    require(present == copies, 'site/shell/ differs from the shared shell at ' + REV)
+
+
 def check_release_links(root):
     release = BASE+'/releases/download/'+VERSION+'/'
     for path in sorted(root.rglob('*.html')):
@@ -77,6 +92,7 @@ def check_inputs():
     for path, sha in pins(Path('shared.sha256')).items():
         actual = SHARED / path
         require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
+    check_shell(pins(Path('shell.sha256')))
     licence = Path('LICENSE').read_bytes()
     require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
     require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
