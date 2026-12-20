@@ -4,6 +4,7 @@ const path = require('node:path');
 const http = require('node:http');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
+const { gzipSync } = require('node:zlib');
 const { chromium } = require('playwright');
 const [dir, pin] = process.argv.slice(2);
 assert.match(dir, /^\/dev\/shm\/rc6-private-[a-zA-Z0-9]+$/);
@@ -58,6 +59,17 @@ async function serve(folder, task) {
     if (fault === 'hang') return;
     if (fault) return res.writeHead(fault).end();
     if (!entries.has(name) || !fs.existsSync(file)) return res.writeHead(404).end();
+    // GitHub Pages sends the tar gzip encoded to browsers, with the compressed length.
+    if (name === supplement && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+      const body = gzipSync(fs.readFileSync(file));
+      res.writeHead(200, {
+        'Content-Length': body.length,
+        'Content-Encoding': 'gzip',
+        'Cache-Control': 'no-store',
+        'Content-Type': 'application/x-tar',
+      });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    }
     res.writeHead(200, {
       'Content-Length': fs.statSync(file).size,
       'Cache-Control': 'no-store',
