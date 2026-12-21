@@ -306,6 +306,14 @@ const BOOT = 370000;
       await page.locator(dialog).waitFor({state: 'hidden'});
       assert.equal(await focused(), control.slice(1));
     }
+    // App status's close event comes in a later task. It must not take focus back
+    // from a control the learner has moved to (the cause of a flaky Manuals check).
+    await page.locator('#app-status-open').click();
+    assert.equal(await page.evaluate(() => new Promise(resolve => {
+      document.getElementById('app-status-dialog').close();
+      document.getElementById('manuals-open').focus();
+      setTimeout(() => resolve(document.activeElement.id), 50);
+    })), 'manuals-open');
     const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
     await page.focus('#header-theme-toggle');
     await page.keyboard.press('Enter');
