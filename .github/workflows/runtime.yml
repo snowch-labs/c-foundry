@@ -50,7 +50,8 @@ jobs:
           set -eu
           gh attestation verify .work/runtime/inventory.json --repo "$REPOSITORY" \
             --cert-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/heads/main" \
-            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners
+            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners \
+            --format json --jq '.[] | "Verified: signed by " + .verificationResult.signature.certificate.buildSignerURI + " at " + .verificationResult.signature.certificate.sourceRepositoryDigest'
       - name: "Check 4: Pages serves every row with the listed bytes"
         run: python3 -B runtime_pin.py pages .work/runtime
       - name: "Check 4: every source file downloads anonymously"
