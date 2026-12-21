@@ -419,6 +419,28 @@ const assert = require('node:assert/strict');
       await fits(`lesson 2.${number} while fixing`);
     }
     await seed('values', 'lesson-1', null);
+    // On a phone every line of the program, example and faulty, shows in full in
+    // the editor: nothing is hidden off the side or below (CDG-81).
+    const shown = async label => assert.deepEqual(await page.locator('.pilot-lesson [data-code]').evaluate(node =>
+      [node.scrollWidth <= node.clientWidth, node.scrollHeight <= node.clientHeight + 1]), [true, true], label);
+    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n])]) {
+      await seed(chapter, 'lesson-' + number, null);
+      const code = await page.inputValue(`#lesson-${number} [data-code]`);
+      const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
+      await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
+      for (const width of [320, 360, 390, 480]) {
+        await page.setViewportSize({width, height:800});
+        await shown(`${chapter} ${number} example at ${width}`);
+      }
+      await page.locator(`#lesson-${number} [data-fix-load]`).click();
+      for (const width of [320, 360, 390, 480]) {
+        await page.setViewportSize({width, height:800});
+        await shown(`${chapter} ${number} faulty program at ${width}`);
+      }
+      await page.setViewportSize({width:360, height:800});
+      await seed(chapter, 'lesson-' + number, null);
+    }
+    await seed('values', 'lesson-1', null);
     // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under 1.6's key
     // moves to 1.5's key once and shows in 1.5 and on the chapter page. Work
     // already under 1.5's key is not replaced; the other record is kept apart.

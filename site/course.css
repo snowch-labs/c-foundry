@@ -257,3 +257,7 @@ footer{margin:1.5rem 0}
 .lesson-side{display:grid;gap:1rem;grid-column:2;grid-row:1/span 4;align-self:start;position:sticky;top:1rem}
 }
 @media(max-width:52rem){.pilot-lesson .lesson-card{padding:.75rem .8rem}}
+/* On a phone a lesson's editor wraps long lines and grows with its text, so no
+   part of the program is hidden off the side or below (CDG-81). A wrapped line
+   continues at the left edge: a textarea cannot indent it. */
+@media(max-width:30rem){.pilot-lesson .lesson-code textarea[wrap=off]{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;field-sizing:content;font-size:.9rem;padding:.55rem .6rem}}
