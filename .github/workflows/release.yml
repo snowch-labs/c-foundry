@@ -158,7 +158,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          ref: 75fb0fbc4e1c8c0070d921815539b43eba5395a8
           path: .work/shared
           persist-credentials: false
       - name: Run the release's own browser check
@@ -198,7 +198,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          ref: 75fb0fbc4e1c8c0070d921815539b43eba5395a8
           path: .work/shared
           persist-credentials: false
       - name: Check the legacy live site with the code that deployed it

@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 SHARED = Path('.work/shared')
-REV = '216e43d5f68d7645f1b9d15c6faae065f0214144'
+REV = '75fb0fbc4e1c8c0070d921815539b43eba5395a8'
 # Legacy: the RC.4 guest's source, for rc6_release.py and check_pages().
 VERSION = 'v0.1.0-rc.4'
 SOURCE = 'complete-corresponding-source.tar'
