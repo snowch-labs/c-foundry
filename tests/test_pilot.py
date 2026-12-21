@@ -159,7 +159,10 @@ class FixParser(HTMLParser):
             self.spec['noWarnings'] = 'data-fix-no-warnings' in values
             if 'data-fix-variant-pattern' in values:
                 self.spec['variant'] = {'pattern': values['data-fix-variant-pattern'],
-                                        'replacement': values['data-fix-variant-replacement']}
+                                        'replacement': values['data-fix-variant-replacement'], 'also': None}
+                if 'data-fix-variant-also-pattern' in values:
+                    self.spec['variant']['also'] = {'pattern': values['data-fix-variant-also-pattern'],
+                                                    'replacement': values['data-fix-variant-also-replacement']}
         for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target'):
             if name in values:
                 self.capture, self.buffer, self.tag = name, [], tag
@@ -212,11 +215,14 @@ def gcc_result(gcc, source, spec):
     variant = spec['variant']
     if variant and run and not run['status'] and \
             run['out'].rstrip('\n').split('\n') == spec['target'].rstrip('\n').split('\n'):
+        # A second change, made by the page before the runner makes the first (pilot.mjs).
+        also = variant['also'] and re.compile(variant['also']['pattern'])
         pattern = re.compile(variant['pattern'])
-        if not pattern.search(source):
+        if not pattern.search(source) or (also and not also.search(source)):
             result['variant'] = {'missing': True}
         else:
-            changed, changed_run = outcome(pattern.sub(lambda _: variant['replacement'], source) + '\n')
+            copy = also.sub(lambda _: variant['also']['replacement'], source) if also else source
+            changed, changed_run = outcome(pattern.sub(lambda _: variant['replacement'], copy) + '\n')
             result['variant'] = {'compile': changed, 'run': changed_run}
     return result
 

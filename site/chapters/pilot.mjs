@@ -88,8 +88,11 @@ function fixSpec(section, hints, variantTarget) {
     target: section.querySelector('[data-fix-target]').textContent,
     noun: EXPECTED,
     noWarnings: 'fixNoWarnings' in data,
+    // The changed-value re-run. It may change a second line too (data-fix-variant-also-*).
     variant: data.fixVariantPattern ? {pattern: data.fixVariantPattern, replacement: data.fixVariantReplacement,
-      target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange} : null,
+      target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange,
+      also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
+        find: data.fixVariantAlsoFind} : null} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
       warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
@@ -390,8 +393,9 @@ export function mount(main, {runner, environment}) {
         find: variantFind, change: variantChange} : null};
   }
 
-  function variantVerdict(spec, variant) {
-    const {find, change} = spec.variant;
+  function variantVerdict(spec, variant, lesson) {
+    const {change} = spec.variant;
+    const find = lesson.variantFind ?? spec.variant.find;
     const what = spec.task ? 'that your numbers come from the variables' : 'your fix with another value';
     if (!variant || variant.missing)
       return ' The page could not find ' + find + ', so it could not check ' + what + '.';
@@ -402,6 +406,27 @@ export function mount(main, {runner, environment}) {
     return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
       'Work out every number from the variables instead of typing it.' :
       ' But with ' + change + ', your program did not print the right output.';
+  }
+
+  // The changed-value re-run the runner makes when the output matches. A second
+  // change (also) is made here, so the runner makes one as before. When the
+  // line for either change is missing, the runner reports the re-run as missing,
+  // and the status line names the line it could not find.
+  function variantRequest(lesson, spec, source) {
+    lesson.variantFind = undefined;
+    if (!spec?.variant) return null;
+    const {also} = spec.variant;
+    let changed = source;
+    let {pattern, replacement} = spec.variant;
+    if (also) {
+      const rule = new RegExp(also.pattern, 'g');
+      if (rule.test(source)) changed = source.replace(rule, also.replacement);
+      else {
+        lesson.variantFind = also.find;
+        [pattern, replacement] = ['(?!)', ''];
+      }
+    }
+    return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change};
   }
 
   // The runner's final reply for a build or a run of the last build.
@@ -447,7 +472,7 @@ export function mount(main, {runner, environment}) {
     const spec = check(lesson);
     let verdict = spec && !result.status ? ' ' + compareOutput(result.out, spec.target, spec.noun) : '';
     if (spec?.variant && verdict.startsWith(' Your output matches'))
-      verdict += variantVerdict(spec, reply.variant);
+      verdict += variantVerdict(spec, reply.variant, lesson);
     if (spec && !spec.task && spec.noWarnings && lesson.warnings && verdict.startsWith(' Your output matches'))
       verdict += ' GCC printed warnings, and this step needs a program with none.';
     lesson.status.textContent = (result.status ? exitMessage(result.status) :
@@ -509,9 +534,7 @@ export function mount(main, {runner, environment}) {
     lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
     const spec = check(lesson);
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, build,
-      source: text, timeout, compiler: compilerFor(lesson),
-      variant: spec?.variant ? {source: build ? text : lesson.source, target: spec.target,
-        pattern: spec.variant.pattern, replacement: spec.variant.replacement, change: spec.variant.change} : null};
+      source: text, timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, build ? text : lesson.source)};
     const mode = lesson.mode;
     let settled = false, done;
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};

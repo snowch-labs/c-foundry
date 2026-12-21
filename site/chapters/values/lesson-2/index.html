@@ -77,7 +77,7 @@ int main(void) {
 <pre class="pilot-snippet"><code>int quantity;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Assignment stores a value at that moment. Changing one variable later does not update another.</p>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-2" data-fix aria-labelledby="fix-title-values-2" data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10">
+<section class="lesson-card lesson-fix" id="fix-values-2" data-fix aria-labelledby="fix-title-values-2" data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10 and the new bonus set to 6" data-fix-variant-also-pattern="\n\s*bonus\s*=\s*4\s*;" data-fix-variant-also-replacement="&#10;    bonus = 6;" data-fix-variant-also-find="the line that changes the bonus to 4">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-2">Fix this code<span class="visually-hidden"> for lesson 2.2</span></h2>
 <p>The bonus changes to 4, so this program should print score=9. It prints score=7. It has one fault.</p>
@@ -92,12 +92,13 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-target hidden>score=9</pre>
-<pre data-fix-variant-target hidden>score=14</pre>
+<pre data-fix-variant-target hidden>score=16</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">The letters between % and d give a size, such as l for long or h for short. They make printf expect a different type. The value printed here is an int, and those other types come later in the course. Even when the number looks right, the conversion does not match the value. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: it assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work it out again by adding <code>points</code> and <code>bonus</code> once more.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed points to 10 and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
+<template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep line 7, where the bonus changes to 4. The fix belongs after it.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed points to 10 and the new bonus to 6, and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
 <template data-hint-general>Line 6 stores a number once. Which value does it use for <code>bonus</code>?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
