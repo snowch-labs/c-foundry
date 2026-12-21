@@ -165,8 +165,8 @@ class FixParser(HTMLParser):
                 self.capture, self.buffer, self.tag = name, [], tag
         if tag == 'template' and 'data-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
-                key: values['data-' + name] for key, name in (('error', 'error'), ('output', 'output'),
-                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-' + name in values}})
+                key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
+                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
         elif self.capture == 'hint':
             self.buffer.append(self.get_starttag_text())

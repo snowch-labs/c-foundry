@@ -90,8 +90,9 @@ function fixSpec(section, hints, variantTarget) {
     noWarnings: 'fixNoWarnings' in data,
     variant: data.fixVariantPattern ? {pattern: data.fixVariantPattern, replacement: data.fixVariantReplacement,
       target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange} : null,
-    hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.error, output: item.dataset.output,
-      warning: item.dataset.warning, source: item.dataset.source, sourceNot: item.dataset.sourceNot})),
+    // Each hint applies when its phase and its data-when-* patterns match.
+    hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 

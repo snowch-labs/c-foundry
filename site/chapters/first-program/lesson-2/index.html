@@ -89,9 +89,9 @@ int main(void) {
 <pre data-fix-target hidden>First
 Second</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.2</span></button></div>
-<template data-hint data-phase="output" data-output="^Second$">Still one line. What does <code>return</code> do to the statements below it?</template>
-<template data-hint data-phase="status" data-output="^First$">The number after <code>return</code> does not decide this. A return line ends <code>main</code> wherever it is.</template>
-<template data-hint data-phase="output" data-output="^$">Nothing printed: the return line now runs before both messages. It belongs after them.</template>
+<template data-hint data-phase="output" data-when-output="^Second$">Still one line. What does <code>return</code> do to the statements below it?</template>
+<template data-hint data-phase="status" data-when-output="^First$">The number after <code>return</code> does not decide this. A return line ends <code>main</code> wherever it is.</template>
+<template data-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before both messages. It belongs after them.</template>
 <template data-hint-general>Output should be First, then Second. Read <code>main</code> from the top: which statement stops the program before the second message?</template>
 <template data-fix-pass>The return line ends the program at once, so nothing below it runs. It belongs last.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

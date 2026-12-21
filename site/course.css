@@ -218,9 +218,9 @@ footer{margin:1.5rem 0}
 .lesson-choice input{margin:.3rem 0 0;width:1.15rem;height:1.15rem;flex:none}
 .lesson-choice>span{min-width:0}
 .lesson-letter{font-weight:700;margin-right:.3rem}
-pre.lesson-out{display:inline-block;width:auto;max-width:100%;margin:.3rem 0 0;padding:.3rem .55rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top;font-size:.92rem}
+.lesson-out{display:inline-block;width:auto;max-width:100%;margin:.3rem 0 0;padding:.3rem .55rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top;font-size:.92rem}
 .lesson-guess{display:block;margin:.3rem 0 0}
-.lesson-guess input{min-height:48px;width:8rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink);font:inherit}
+.pilot-lesson input[data-guess]{display:block;min-height:48px;width:8rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink);font:inherit}
 .lesson-skip{font-size:.88rem;color:var(--muted);margin:.5rem 0 0}
 .lesson-skip[hidden]{display:none}
 .lesson-feedback,.lesson-fix-feedback{border-left:5px solid var(--done);background:var(--good-bg);color:var(--ink);border-radius:.5rem;padding:.6rem .8rem;margin-top:.7rem}
