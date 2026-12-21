@@ -7,7 +7,10 @@ unchanged. The spike lives in `experiments/runtime-v0.2/` and runs only
 under its own local server. `runtime.json` at the repository root is the
 pin the migration would use. No build, check or deploy reads it yet.
 
-The target is the published prerelease `runtime-linux-v0.2.0-rc.1`:
+The spike targets the published prerelease `runtime-linux-v0.2.0-rc.1`.
+Keeping files as you go needs a later runtime version (section 6).
+runtime-linux `main` is `228c9a7`; its offline files and `runtime/` match
+the tag. Release v0.2.0-rc.1:
 
 - tag commit `ee56ff33fae72056af85d7a52d8ce80fc525749e`;
 - `inventory.json` SHA-256
@@ -28,9 +31,11 @@ design, the header design and course guide rules CDG-61 to CDG-67.
 - **A compiler choice on every lesson.** GCC by default. TinyCC on
   request: builds in about 1 s, with fewer warnings.
 - **Linux kept across lesson changes,** as today.
-- **A complete offline copy.** Save offline copy saves the lessons and
-  asks the runtime to save itself. After that, lessons open and Build
-  and run works with no connection.
+- **Keep as you go.** Linux files that a visit fetches are kept,
+  checked, so the next visit downloads no runtime file. After the first
+  successful build, the course offers the rest: "Save the whole course
+  for offline use? About 290 MB more." A yes downloads in the background
+  (section 6).
 - **Source links that never change at deploy.** Every page names the
   runtime release's own source files, with size and SHA-256, as static
   HTML.
@@ -184,7 +189,7 @@ and compares the output. A lesson that differs is marked GCC-only.
 | Code runner | Starts the RC.4 guest in the page | Opens the same panel. Start code runner, Stop run, Stop startup and Free memory call `start` and `stop` in the frame. Keep ready works as today. Memory shows Unavailable until the frame reports the emulator's memory (question 6). |
 | Source and licences | Links to the footer block | Unchanged. The block's content changes (section 5). |
 | Manuals | GCC and printf pages | Unchanged. A lesson built with TinyCC still links GCC's manual for the language. |
-| App status (info icon) | Online-only text and RC.4 links | Becomes **Offline** with the cloud-download icon, once the course offers a complete offline copy (section 6). It opens App status with Save offline copy. |
+| App status (info icon) | Online-only text and RC.4 links | Becomes **Offline** with the cloud-download icon (section 6). It shows the background download's progress, and opens App status with the offline settings rows. |
 | Theme | | Unchanged. |
 
 The first-start introduction keeps copying the block's links. The
@@ -249,59 +254,242 @@ which the course check compares. The frame's own panel cannot show them,
 because the archive holds the frame. The course page is not in the
 archive, so it can.
 
-## 6. Offline
+## 6. Offline: keep as you go
 
-Two copies, each saved by its owner, from one learner action.
+The owner decided this on 2026-12-21. It replaces a single "Save offline
+copy" button as the first step.
 
-**The runtime's copy.** Save offline copy in App status sends `save` to
-the frame from the click's handler. The frame accepts a save only while
-`navigator.userActivation` reports a fresh user action in the frame. A
-click in the course page counts, because activation reaches same-origin
-frames.
+### The four steps
 
-The spike tested both sides:
+1. **Start at once, as now.** No prompt, no download question.
+2. **Keep what the lesson fetches.** Every runtime file that a visit
+   fetches is kept in the site's own storage, checked against its
+   SHA-256. Nothing extra is downloaded, so this needs no consent. A
+   repeat visit then fetches no runtime file, and does not depend on the
+   browser's ordinary cache.
+3. **Offer the rest after the first successful build:**
 
-- a click saved all 1,214 files;
-- a save sent seven seconds after the last action was refused with
-  `needs-user-action`.
+   > Save the whole course for offline use? About 290 MB more.
+   >
+   > [Save for offline use] [Not now]
 
-Where a browser does not report user activation, App status shows a
-second frame, the frame's own panel, opened only for that purpose. The
-running frame is never moved there.
+   The size is worked out on the page from what is still missing: today
+   it is 285 MB, shown rounded to the nearest 10 MB. The offer is a
+   notice under the lesson's status line. It takes no focus and does not
+   block the page. If the learner says yes, the rest downloads in the
+   background while they keep working. Progress shows in the header's
+   Offline control.
+4. **Remember the answer in course settings,** and show there how much is
+   saved, with a button to remove it.
 
-**The course's copy.** The course adopts the shared shell's offline
-support:
+### Facts this rests on
 
-- `service-worker.js`, `offline.mjs` and `build-offline.mjs`;
-- `release.json` with every course file;
-- Save, Update, Repair and Remove;
-- Export work and Import work;
-- the clearing-site-data statement.
+Read from runtime-linux at `228c9a7` (main, after PR 9). The offline files
+and `runtime/` there are the same as at the v0.2.0-rc.1 tag; PRs 8 and 9
+changed only release tooling and the manifest.
 
-The course worker's scope is `/c-foundry/`. It never sees a runtime
-request, and its caches hold no runtime file. The offline design's
-verification step 10 checks this.
+**Where runtime files come from today on a repeat visit.**
 
-**"Downloaded and ready to use offline"** shows only when both copies
-verify:
+- The loader reads every data file with `fetch(..., {cache: 'no-store'})`
+  (`receive()` in `runtime/loader.mjs`):
+  - the snapshot;
+  - `v86.wasm`, `libv86.mjs` and the BIOS files;
+  - the profile JSON and the disk chunks.
+  
+  `no-store` bypasses the HTTP cache both ways. So today every page load
+  that starts Linux downloads them again: 26.7 MB as Pages compresses it,
+  measured. A lesson change inside one document does not, because Linux
+  is kept.
+- The six start modules (`runtime.mjs`, `loader.mjs`, `profile-data.mjs`,
+  `session.mjs`, `guest.mjs`, `ping.mjs`), `frame.html` and `frame.mjs`
+  load normally. They use the HTTP cache under Pages'
+  `cache-control: max-age=600`. They are a few hundred KB.
+- Nothing the site controls keeps a file between visits unless the
+  learner pressed Save.
 
-- the course's own release check;
-- the frame's `verify`.
+**What `offline/sw.js` does, and when.**
 
-Remove offline copy removes only the course's caches. The runtime's copy
-may serve other courses on the origin. App status offers a separate
-"Remove saved Linux".
+- `frame.mjs` registers it on every load of the frame, with the version
+  folder as its scope. So it is installed on the first start, saved or
+  not.
+- It answers a request in its scope from the version's cache when that
+  cache holds the file. Otherwise it passes the request to the network.
+- It never stores anything. A visitor who never saved has no cache: it
+  opens none.
+- Requests with `cache: 'no-store'` still go through it. A worker sees
+  every fetch from a page it controls, whatever the cache mode.
 
-**Shared change needed.** The shared shell's `offline.mjs` has no hook
-for a pinned runtime yet. It needs one: a `runtime` option whose `save`,
-`verify` and `status` calls the course provides. The course passes its
-frame adapter. This is a shared pull request, then a shell pin update
-here.
+**Can step 2 be done outside the capture paths? Yes.** Only these files
+change, all under `offline/`, which `offline/README.md` says is outside
+every capture path:
 
-**Measured.** The save fetched 271 MB, as Pages would compress it, in
-10 s on loopback. Then, with every runtime request refused, a reload
-restored Linux from the saved copy in 1.6 s. The first GCC build took
-6.8 s.
+- `offline/sw.js` keeps each verified response, and, when installed, the
+  manifest, `frame.html` and `frame.mjs`;
+- `offline/frame.mjs` gets the protocol additions below;
+- `offline/frame.html` gets the new state wording;
+- `offline/README.md`, `offline/check.cjs` and `offline/offline.test.mjs`
+  are updated to match.
+
+`runtime/`, `tools/base/`, `tools/capture/`, `tools/supplement/`,
+`release/site.json` and the capture workflow do not change. The snapshot
+bytes do not change. `frame.mjs` and `sw.js` are not start modules, so
+the start check is unchanged.
+
+**But it still needs a new runtime version, and, under today's tooling, a
+new capture and its own review.**
+
+- A hosted version folder never changes. `sw.js` and `frame.mjs` are
+  rows of the attested inventory. A tag cannot be moved. So the change
+  ships as a new version, such as `v0.2.0-rc.2`.
+- A snapshot is bound to its version:
+  - `profile-data.mjs` binds the descriptor to the exact hosted folder
+    (`stage.cjs`, `hostedDirectory(version)`). The loader refuses a
+    restore when the folder differs.
+  - `carry.cjs` refuses a capture report that names another version.
+  - The start modules carry a header that names the version, so the
+    captured tree's `SHA256SUMS` differs too.
+- So a new version means a new capture, and the capture rules say a
+  recapture "is a new binary" that "needs its own licensing review
+  before any release" (`tools/capture/README.md`).
+- The only way to avoid that is a reviewed change to `carry.cjs` and
+  `stage.cjs` that re-binds an already reviewed snapshot to a new
+  version folder. Those are capture-path files, so that change needs its
+  own review too. Question 12 asks which way to go.
+
+**Whose storage, and one origin.**
+
+- The course (`/c-foundry/`) and the runtime frame
+  (`/runtime-linux/v0.2.0-rc.1/`) are on one origin,
+  `https://snowch-labs.github.io`. Paths do not make origins. The frame
+  is same-origin, not cross-origin, so storage partitioning does not
+  apply in Chrome, Firefox or Safari: partitioning keys a third-party
+  frame's storage by the top-level site, and here the frame is
+  first-party.
+- So the kept files sit in that origin's Cache Storage, in the cache
+  `runtime <version folder URL>`. Every course on the origin that pins
+  the same version uses the same files.
+- One origin also means one quota, and one "clear site data". Clearing
+  removes every course's saved pages, the runtime's files and every
+  course's unsaved work at once (offline design, "One origin holds every
+  course"). Keeping as you go does not change that. Export work stays the
+  only protection for work.
+- Partitioning would matter only if a course moved to its own domain or
+  subdomain. The runtime frame would then be third-party. All three
+  engines would give it storage per course, so the kept files would no
+  longer be shared, and the restore and the frame would need the rework
+  the contract lists for an address move. This is reasoned, not tested.
+
+**Storage limits and eviction.** What the learner sees in each case:
+
+| Case | What happens | What the learner sees |
+| --- | --- | --- |
+| `persist()` refused or not asked | Storage is best-effort. Under storage pressure the browser may evict the whole origin. No test browser granted it on 2026-12-20. | Settings: "This browser may remove saved files when your device is short of space." Kept files are asked for persistence only when the learner says yes to step 3. |
+| Safari, site not used for 7 days | Safari removes script-written storage, Cache Storage included, for sites without user interaction in 7 days of browser use. A web app added to the Home Screen is exempt. Reasoned from Safari's published policy, not tested. | The next visit fetches again, as a first visit, and keeps again. Settings shows the smaller size. |
+| Quota reached while keeping (step 2) | `cache.put` fails. The worker drops that copy and still answers the page. | Nothing in the lesson. Settings shows what is kept. |
+| Quota reached during the full save (step 3) | The frame stops at the first quota error. Today it would try every remaining file. It returns `code: 'quota'` with what was saved. | Header: "Offline download stopped: not enough storage on this device." Settings: "Saved 120 MB of 317 MB." [Try again] [Remove saved files] |
+| Quota | Measured on 2026-12-20: about 1 GB in WebKit on Linux, far more in desktop Chrome, Firefox and Safari. Phones not tested. | |
+
+**The course's own pages.** These are 42 files and 323 KB: 16 HTML pages,
+CSS and modules. The shared shell's worker already keeps the files of a
+visited page, checked against `release.json` (`rememberPage()` in
+`service-worker.js`, "a visited-page cache, not a background download of
+the rest of the app or offline consent"). So the course side of step 2
+exists. Step 3's yes also saves the rest of the course release, with the
+shell's own transfer (Save, Repair and Update).
+
+- **CDG-61** ("every course offers offline support") is met by the offer
+  and the settings row.
+- **The offline design's promises hold:**
+  - "Downloaded and ready to use offline" shows only after every course
+    file and every runtime file verify.
+  - A copy kept from visits is never called ready.
+  - Remove keeps work.
+
+### Protocol additions to the frame
+
+| Command or change | Why |
+| --- | --- |
+| `usage` returns files and bytes kept for this version, the manifest's totals, and the other `runtime …` caches on the origin with their sizes. | The offer's "about N MB more" and the settings rows. `estimate` gives only the whole origin. |
+| `save` returns `code: 'quota'` at the first quota error and stops. | A clear message, instead of 1,200 failed files. |
+| `save({resume: true})` is allowed without a fresh user action when this version's cache holds a consent mark written by an earlier `save` that had one. | Step 3 resumes on the next visit after a closed tab, as the offline design's consented resume does. |
+| `keep({on})` stores whether the worker keeps files, as a mark in the version's cache: the worker cannot read `localStorage`. | Settings can turn keeping off (question 11). |
+| `remove({version})` removes another version's cache, only on a user action. | Files left by a version change. |
+| The frame waits for its worker to control it, up to a few seconds, before it imports the runtime. | On a first visit, so that the start's own requests are kept. The spike's worker also fetches `frame.html` and `frame.mjs` again when installed, because they loaded first. |
+| `hello` reports `kept` alongside `saved`. | `partial` today means "a save stopped". After this change it is normal. |
+
+### Settings rows
+
+These go in App status, under "Offline", for the course:
+
+- Before the offer, or after Not now:
+  - "Linux files kept from your visits: 31 MB. They let Linux start without downloading again."
+  - [Save the whole course for offline use (about 290 MB more)]
+- While saving:
+  - "Saving for offline use: 412 of 1,214 files (120 MB of 317 MB). You can keep working."
+  - [Pause]
+- When complete:
+  - "Saved for offline use: 317 MB, every file checked."
+  - [Remove saved files]
+- Always:
+  - "Saved files and your work are kept in this browser. Clearing site data for snowch-labs.github.io removes both, for every course on the site. Export your work to keep a copy."
+  - [Export work] [Import work]
+- On remove:
+  - "Remove saved files? Your code and progress are kept. Other courses on this site that use Linux v0.2.0-rc.1 will download it again."
+- After a version change:
+  - "Linux v0.2.0-rc.1, from an earlier version of this course: 290 MB."
+  - [Remove]
+
+### Failure cases
+
+- **Partial keep.** A visit that stops early keeps what verified. The
+  next visit fetches only the rest.
+- **Partial save.** The full save reuses every verified file. "Try again"
+  and an automatic resume fetch only the rest.
+- **A damaged or changed file.** It is never kept, because its digest does
+  not match. The page still gets the network response. The loader checks
+  its own copy too.
+- **Version change.** When the course pins a new version, the new
+  version's frame uses a new cache, and starts keeping again. The old
+  cache stays until the learner removes it. The contract allows removal
+  only on the learner's request, and other courses may use it. A
+  learner who said yes is offered the update once (question 10).
+- **Remove.** This removes the course's caches and this version's runtime
+  cache. It never touches work. Keeping goes on at the next visit, unless
+  it is turned off.
+
+### Contract changes this needs
+
+Section 3 of the runtime release contract says the save "starts only on
+the learner's explicit request. Nothing saves the runtime in advance",
+and that `sw.js` saves "on the learner's explicit request". Keeping as
+you go stores files the learner did not ask to save. So the contract
+needs an amendment in shared: keeping fetched, verified files is allowed
+without a request, and the full save still needs one.
+
+It also raises one licensing point. A kept copy holds binaries without
+the notices and licence texts: 256 rows, 6.7 MB. Online, the notices page
+is one link away, as today. Offline, it is not, until the full save
+(question 13).
+
+### How it is tested
+
+- **The spike's `keep` scenario,** on the release's own bytes, with
+  `keep-sw.js` in place of the release's `sw.js` (section 8):
+  - a first visit;
+  - a second visit online, where only `status.json` reached the server;
+  - a third with every runtime request refused, which still built with
+    GCC and TinyCC;
+  - every kept file checked against the manifest.
+- **In runtime-linux:**
+  - `check.cjs` adds the same visit, refuse and reload sequence, and the
+    `usage`, `resume` and `quota` cases;
+  - `offline.test.mjs` covers the worker's keep with a fake cache, a
+    wrong digest, a quota error and a redirect.
+- **In C Foundry:**
+  - a browser test: the offer appears once, after the first successful
+    build; Not now hides it; yes shows progress in the header; Remove
+    keeps work;
+  - CI's local-archive mode serves the new version's own `sw.js`.
 
 ## 7. Release flow, pins and CI
 
@@ -325,7 +513,7 @@ checks.
 | Pin or file | After the move |
 | --- | --- |
 | `runtime.json` | New. The only runtime pin. It changes only in a reviewed pull request. |
-| `release.pin`, `release.py`, the shared-release parts of `RELEASE.md`, `rc6_release.py`, `experiments/rc6/` | Retired one release after the switch (step 5 below). Until then they stay, so a rollback to the last shared release still works. |
+| `release.pin`, `release.py`, the shared-release parts of `RELEASE.md`, `rc6_release.py`, `experiments/rc6/` | Retired one release after the switch (pull request 7, section 11). Until then they stay, so a rollback to the last shared release still works. |
 | `build.py` `REV` and `shell.sha256` | Stay. They pin the shell copies and the test harness. They move only when the course adopts newer shell code, such as the offline hook. |
 | `shared.sha256` | Shrinks to `LICENSE` and the harness's `package.json` and `package-lock.json`. `pages/rc4.py` and `templates/browser-linux/site/guest.mjs` leave it with the `linux/` assembly. |
 | `course.sha256` | Stays: the reviewed lesson files. |
@@ -371,10 +559,12 @@ course on one origin, so the frame is same-origin there too.
 
 ## 8. The spike
 
-`experiments/runtime-v0.2/` has four files:
+`experiments/runtime-v0.2/` has five files:
 
 - `frame-client.mjs`;
 - `machine.mjs`, a stand-in for `site/machine.mjs`;
+- `keep-sw.js`, a candidate `sw.js` for the next runtime version, which
+  keeps each fetched file that matches `offline-manifest.json`;
 - `serve.cjs`;
 - `measure.cjs`.
 
@@ -393,6 +583,9 @@ It also does the following:
 - It gzips as Pages does.
 - It can refuse runtime requests, answer 404 for a file, and limit the
   runtime's bandwidth.
+- For the `keep` scenario, it serves `keep-sw.js` in place of the
+  version's `sw.js`. That one file is not the release's. It logs every
+  runtime request that reaches it.
 
 The spike's compiler checkbox is added by `machine.mjs` at run time. The
 migration puts it in the static HTML.
@@ -405,7 +598,7 @@ sha256sum offline.tar   # 3b02911d…3e3d
 tar xf offline.tar --exclude='*/complete-corresponding-source.tar.gz'
 export CHROMIUM=$(command -v google-chrome) NODE_PATH=<Playwright>
 node experiments/runtime-v0.2/measure.cjs runtime-linux-v0.2.0-rc.1 8156 \
-  main tinycc-first no-snapshot slow-40 slow-20 slow-10
+  main tinycc-first no-snapshot slow-40 slow-20 slow-10 keep
 ```
 
 ### Measured
@@ -455,6 +648,31 @@ What these say:
   waited 62 s without TinyCC. At 20 Mbit/s the restore held.
 - **A saved copy removes the network from the start.** The restore from
   Cache Storage took 1.6 s, the same as from loopback.
+- **Run-to-run spread.** In a later session on the same machine, the
+  first GCC compile after a restore took 8.3 s, not 6.7 s. Read the
+  first-build figures as 6.7 to 8.3 s.
+
+**Keep as you go (`keep` scenario), two runs.** `keep-sw.js` replaced the
+release's `sw.js`. Every other file was the release's own.
+
+| Visit | Click to result | Start | Runtime requests that reached the server |
+| --- | --- | --- | --- |
+| First (nothing kept) | 10.1 s, 11.2 s | 2.0 s, 2.3 s (`saved: none`) | all, 27.3 MB |
+| Kept after the first visit | 16 of 1,214 files, 31.1 MB of 316.5 MB, every one matching the manifest | | |
+| Second, online | 10.6 s, 9.8 s | 1.6 s (`saved: partial`, status hosted) | `status.json` only |
+| Third, every runtime request refused | 10.5 s, 9.8 s; then TinyCC 1.5 s, 1.7 s | 1.5 s, 1.6 s | `status.json` only, refused |
+
+- **Repeat visits download no runtime file.** Both online and with the
+  runtime host refused, the second and third visits fetched nothing but
+  `status.json`, which the frame reads from the network by design, and
+  which may fail. The start restored the warm snapshot from the kept
+  copy.
+- **"About 290 MB more" is right.** 316.5 MB minus the 31.1 MB kept is
+  285 MB.
+- **Keeping cost about 0.5 s of start on the first visit.** The start
+  took 2.0 to 2.3 s against 1.5 to 1.6 s without keeping. The worker
+  hashes 31 MB alongside the start. This is within the spread, so it is
+  not proven.
 
 ### What was tested against real bytes, and what was not
 
@@ -464,6 +682,9 @@ Pages paths:
 - the frame, its worker, the restore, GCC and TinyCC;
 - Linux kept across Next;
 - the save, and the refusal of a save without a learner action;
+- keep as you go: zero runtime downloads on later visits, with every
+  kept file checked, using the candidate worker (the one file that is
+  not the release's);
 - a reload and start from the saved copy with the runtime host refused;
 - the fallback to a normal boot;
 - the TinyCC command string.
@@ -479,6 +700,9 @@ Pages paths:
 - **Other engines and devices.** No Firefox, no Safari, no phone.
 - **The course's offline copy.** There is no course worker in the spike,
   so the course pages stayed online during the offline case.
+- **The candidate worker under a version change, a quota error, Safari's
+  7-day rule or eviction.** The protocol additions in section 6 are
+  designed, not built.
 - **The home lesson.** The spike's machine serves the home task with
   GCC, untested.
 - **Stop run, Free memory and the idle timer** with the frame.
@@ -498,6 +722,10 @@ No key is renamed:
 
 - **New:** `c-foundry:compiler`. When it is absent, the build uses GCC,
   as today.
+- **New:** `c-foundry:offline`, the answer to the offer: `yes` or
+  `not-now`. When it is absent, the offer has not been shown. Whether
+  keeping is on lives in the runtime's cache, as a mark the worker can
+  read (section 6).
 - **Retired:** the home page's "Restore a clean snapshot and use TinyCC"
   checkbox, which was never stored. The course-wide choice replaces it.
 - **No offline copy to migrate:** today's site has none, so the first
@@ -515,7 +743,7 @@ touches `runtime-linux`. A runtime problem never needs a course change,
 unless the course pins the affected version.
 
 - **Course regression after the switch.** Revert the switch pull
-  request and deploy `main`. The old path still works until step 5,
+  request and deploy `main`. The old path still works until pull request 7,
   because it is still in the tree and RC.12 is still published.
   `release.pin latest` deploys RC.12 again. Learner work is untouched.
   The runtime's saved copy stays in Cache Storage, unused, until the
@@ -525,26 +753,36 @@ unless the course pins the affected version.
   - For a rights withdrawal, the frame refuses with the notice, and the
     course shows it. The fix is a reviewed pull request that pins
     another version, or the rollback above while RC.12 is published.
-- **After step 5,** a rollback is a revert of steps 5 and 3 together.
-  So step 5 waits until the switch has run for one weekly cycle with no
-  fault.
+- **After pull request 7,** a rollback is a revert of pull requests 7
+  and 5 together. So pull request 7 waits until the switch has run for
+  one weekly cycle with no fault.
+- **Kept and saved runtime files** are never removed by a rollback or a
+  pin change. They stay in Cache Storage until the learner removes them
+  in settings. They are inert: nothing starts them unless a course pins
+  that version.
 
 ## 11. Pull requests, in order
 
-| # | Pull request | What a learner sees after it |
-| --- | --- | --- |
-| 0 | This design and spike (draft) | Nothing |
-| 1 | C Foundry: `runtime.json`, `runtime_links.py`, the `runtime` CI job with the six checks, the TinyCC string check. `frame-client.mjs` added under `site/` but not imported. | Nothing |
-| 2 | Shared: the runtime hook in the shell's `offline.mjs`, a per-build cancel if wanted, and the guidance line on the compiler choice | Nothing in C Foundry |
-| 3 | C Foundry, **the switch**: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block; the Offline control with the course worker, release.json, export and import; `build.py` without `linux/`; the new deploy; `release.pin off` | The fast start, the TinyCC choice, Offline in the header, the new source links. Lessons and saved work unchanged. |
-| 4 | C Foundry: the browser test against the hosted runtime before every deploy and weekly | Nothing |
-| 5 | C Foundry: remove the old bundle path (`release.py`'s shared-release parts, `rc6_release.py`, `experiments/rc6/`, `release-candidate`, the shared-release parts of `RELEASE.md`) and trim `shared.sha256` | Nothing |
-| 6 | Shared: drop C Foundry from the release manifest. RC.4 leaves shared Pages only when no live C Foundry release lists it. | Nothing |
+Keeping files as you go adds work in three repositories. Its contract
+change comes first, and the runtime change ships as a new runtime
+version.
+
+| # | Repository | Pull request | What a learner sees after it |
+| --- | --- | --- | --- |
+| 0 | C Foundry | This design and spike (draft) | Nothing |
+| 1 | C Foundry | `runtime.json`, `runtime_links.py`, the `runtime` CI job with the six checks, the TinyCC string check. `frame-client.mjs` added under `site/` but not imported. | Nothing |
+| 2 | shared | Contract amendment: keeping fetched, verified files without a request (section 6). The offline design and header design: the offer, the settings rows, runtime progress in the Offline control. The guidance line on the compiler choice. | Nothing |
+| 3 | runtime-linux | `offline/` only: the keeping worker and the protocol additions (section 6), plus questions 5 and 6 if approved. Then release `v0.2.0-rc.2`: a new capture and its own licensing review (question 12). | Nothing until a course pins it |
+| 4 | shared | The shell: the runtime hook in `offline.mjs` (save, verify, usage, resume and progress from the frame), the offer, the settings rows, and a per-build cancel if wanted | Nothing in C Foundry |
+| 5 | C Foundry | **The switch**: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block; Offline with the course worker, the offer, settings, export and import; `build.py` without `linux/`; the new deploy; `release.pin off`. It pins rc.2, or rc.1 first (question 14). | The fast start, the TinyCC choice, keep as you go, the offer after the first build, Offline in the header, the new source links. Lessons and saved work unchanged. |
+| 6 | C Foundry | The browser test against the hosted runtime before every deploy and weekly | Nothing |
+| 7 | C Foundry | Remove the old bundle path (`release.py`'s shared-release parts, `rc6_release.py`, `experiments/rc6/`, `release-candidate`, the shared-release parts of `RELEASE.md`) and trim `shared.sha256` | Nothing |
+| 8 | shared | Drop C Foundry from the release manifest. RC.4 leaves shared Pages only when no live C Foundry release lists it. | Nothing |
 
 **The draft pull request #16** (`fix/offline-source-links`) fills
 `#release-sources` in the old bundle's pages. It matters only for a
-shared release of C Foundry cut before step 3. It touches the same files
-as steps 3 and 5:
+shared release of C Foundry cut before step 5. It touches the same files
+as steps 5 and 7:
 
 - `site/chapters/first-program/lesson.mjs`;
 - `release.py`;
@@ -552,22 +790,41 @@ as steps 3 and 5:
 - `tests/release-candidate.sh`;
 - `course.sha256` and `pages.sha256`.
 
-If no shared release of C Foundry is cut before step 3, #16 can close
+If no shared release of C Foundry is cut before step 5, #16 can close
 as superseded: a lessons-only course has no bundle of its own. If it
-merges first, step 3 rebases over it. The pin files are regenerated
+merges first, step 5 rebases over it. The pin files are regenerated
 anyway.
 
 ## 12. Questions for the owner
 
-Each question has a recommendation.
+### Decided
+
+- **2026-12-21, offline is "keep as you go".** The owner decided:
+  1. start at once, as now, with no prompt;
+  2. keep every runtime file the lesson fetches in the site's own
+     storage, checked against its SHA-256, with no extra download and so
+     no consent needed;
+  3. after the first successful build, offer the rest: "Save the whole
+     course for offline use? About 290 MB more." On yes, download in the
+     background while the learner keeps working, with progress in the
+     header;
+  4. remember the answer in course settings, and show there how much is
+     saved, with a button to remove it.
+
+  Section 6 designs it. It replaces the single Save button.
+
+### Open
+
+Each question has a recommendation. Questions 1 to 8 are still open.
 
 1. **May the switch ship before the course's own offline copy?** CDG-61
    and the offline design require a complete offline copy from the
    first release that pins a runtime able to save itself. That needs the
-   shared shell change (step 2).
-   **Recommendation:** no. Keep the rule and ship the offline copy in
-   the switch. The alternative is one release with online-only lessons
-   and the runtime's save alone, which the rule does not allow.
+   shared shell change (step 4).
+   **Recommendation:** no. Keep the rule, and ship the course's offline
+   support (the offer, settings, the course worker) in the switch. The
+   alternative is one release with online-only lessons and the runtime's
+   save alone, which the rule does not allow.
 2. **Is a first build of about 9 s acceptable with GCC as the default?**
    The warm snapshot made the start 1.5 s, but GCC's first compile
    still takes 6.7 s on this machine. TinyCC first takes 4.8 s in all.
@@ -608,3 +865,44 @@ Each question has a recommendation.
    **Recommendation:** tag each deploy `c-foundry-<date>-<short sha>`
    from the deploy job, for rollback and for the retained releases.
    Make no GitHub release.
+
+New questions from the keep-as-you-go decision:
+
+9. **Is the offer shown again after "Not now"?**
+   **Recommendation:** no. The settings row keeps the button "Save the
+   whole course for offline use (about 290 MB more)". Asking again
+   teaches learners to dismiss it.
+10. **After a version change, does a learner who said yes get the new
+    version without asking?**
+    **Recommendation:** no silent download. Offer once: "Linux was
+    updated. Update the offline copy? About N MB." A learner who said
+    "Not now" is not asked. The old version's files stay until the
+    learner removes them in settings, because other courses may use them.
+11. **May a learner turn keeping off?**
+    **Recommendation:** yes. Add a settings checkbox "Keep Linux files
+    from my visits on this device", on by default. Remove saved files
+    does not turn it off.
+12. **For the runtime change, a new capture or a re-binding tool?** The
+    keeping change itself is outside the capture paths. But a new version
+    needs a snapshot bound to its own folder, and today's tooling makes
+    that a new capture with its own licensing review.
+    **Recommendation:** a new capture with the same warm method, and its
+    review. A re-binding tool changes capture-path files and needs a
+    review of its own anyway. Question 5's restore deadline is in
+    `runtime/loader.mjs`, a capture path, so it can join the same
+    version at no extra review cost.
+13. **Must kept files include the notices offline?** A kept copy holds
+    binaries without the 256 notice and licence rows (6.7 MB). Online,
+    the notices page is one link away, as today.
+    **Recommendation:** keep the notices page, `terms.html` and the 15
+    licence texts (17 files, 0.34 MB) with the first kept file. It is
+    small enough not to count as a download. Ask the licensing recheck of
+    the contract amendment whether that is enough.
+14. **Switch on rc.1, or wait for rc.2?** With rc.1, steps 1, 3 and 4
+    work: the offer uses rc.1's full save. Step 2 and the automatic
+    resume wait for rc.2, so until then a repeat visit downloads 27 MB
+    again, as today, and a stopped save resumes from a "Resume download"
+    button.
+    **Recommendation:** switch on rc.1, and pin rc.2 in a later reviewed
+    pull request. Learners get the fast start and the compiler choice
+    without waiting for a capture and its review.
