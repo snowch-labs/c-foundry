@@ -7,10 +7,6 @@ const asText = value => typeof value === 'string' ? value : '';
 // keeps its build when the learner leaves the page and comes back while the
 // same Linux runs.
 const builds = new Map();
-// A build whose page was left while Linux was starting. Its start-up goes on
-// for the next page, so the next build waits for it rather than for a new
-// start. Settles when that build is done with.
-let draining = null;
 
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
 // moves to the new key once. If the new key already holds other work, the
@@ -348,6 +344,12 @@ export function mount(main, {runner, environment}) {
       complete(lesson);
   }
 
+  function stopMessage(error) {
+    const reason = String(error || 'Linux did not respond.').trim();
+    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
+      ' Your code and output are kept. Choose Build and run to try again.';
+  }
+
   function request(lesson, build) {
     if (lesson.busy) return;
     const text = lesson.code.value;
@@ -364,16 +366,18 @@ export function mount(main, {runner, environment}) {
       return;
     }
     // Linux is still starting for a build from a page that was left. This build
-    // waits for that start rather than starting Linux again.
-    if (draining) {
+    // waits for that start rather than starting Linux again. If the start was
+    // stopped or failed, this build ends with the reason, as a queued build does.
+    if (environment.draining) {
       lesson.busy = true;
       controls(lesson);
       lesson.status.textContent = runner.messages.waiting;
-      draining.then(() => {
+      environment.draining.then(reply => {
         if (left) return;
         lesson.busy = false;
         controls(lesson);
-        request(lesson, build);
+        if (runner.worker) request(lesson, build);
+        else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
       });
       return;
     }
@@ -403,18 +407,15 @@ export function mount(main, {runner, environment}) {
       }
       settled = true;
       if (running === run) running = null;
-      done();
+      done(reply);
       if (left) return;
       lesson.busy = false;
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
-      else if (reply.error) {
-        // A start or load failure is not a result of the learner's code: it goes in the
-        // status line, and the last genuine output stays, marked as older.
-        const reason = String(reply.error || 'Linux did not respond.').trim();
-        lesson.status.textContent = 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
-          ' Your code and output are kept. Choose Build and run to try again.';
-      } else finish(lesson, build, text, timeout, reply);
+      // A start or load failure is not a result of the learner's code: it goes in the
+      // status line, and the last genuine output stays, marked as older.
+      else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
+      else finish(lesson, build, text, timeout, reply);
       controls(lesson);
     });
   }
@@ -528,12 +529,8 @@ export function mount(main, {runner, environment}) {
       // build proper stops that build, and with it Linux, because the runner
       // cannot yet stop one build alone. Linux stays otherwise.
       const ours = runner.job?.client === client || runner.pending?.client === client;
-      if (ours && running && runner.state === 'starting') {
-        environment.cancel(running.runId);
-        const wait = draining = running.settled.finally(() => {
-          if (draining === wait) draining = null;
-        });
-      } else runner.detach(client);
+      if (ours && running && runner.state === 'starting') environment.drop(running.runId, running.settled);
+      else runner.detach(client);
       cleanup.forEach(undo => undo());
     },
   };

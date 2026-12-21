@@ -11,6 +11,10 @@ Use **Build and run** to compile with GCC inside the browser. Try a syntax
 error, fix it and rebuild. This lesson requires an internet connection to
 load the guest. Only run code you trust. Reset clears the saved draft.
 
+Each lesson has its own page, and moving between pages keeps Linux running.
+One limit remains: leaving a page while a build compiles or runs stops that
+build and Linux, until the shared code runner can stop one build alone.
+
 ## Runtime and source
 
 The only project dependency is [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144).

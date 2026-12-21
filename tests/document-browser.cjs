@@ -154,7 +154,72 @@ const BOOT = 370000;
       assert.doesNotMatch(await status('lesson-4'), /^(Linux stopped|Another build)/);
       assert.notEqual(await page.textContent('#lesson-4 [data-output]'), 'Waiting for your first build.');
       assert.deepEqual(await state(), {state: 'ready', boots: 2});
+      // Stop in the Code runner panel while a build waits for that start: Linux
+      // stops and stays stopped, and the waiting build ends with the reason (SE-13).
+      await page.evaluate(() => window.cFoundryCodeRunner.release());
+      await page.locator('#lesson-4 [data-build]').click();
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'starting');
+      await next('lesson-5');
+      await page.locator('#lesson-5 [data-build]').click();
+      assert.equal(await status('lesson-5'), 'Waiting for Linux and the C compiler…');
+      await page.locator('#code-runner-open').click();
+      await page.locator('[data-runner-stop]').click();
+      await page.waitForFunction(() => document.querySelector('#lesson-5 [data-build]').getAttribute('aria-disabled') === 'false');
+      assert.equal(await status('lesson-5'), 'Build stopped and Linux stopped. Your code and earlier results are kept.');
+      await page.waitForTimeout(1500);
+      assert.deepEqual(await state(), {state: 'stopped', boots: 3});
       console.log(`Lesson 1.2 build after Next during start-up ${afterStartMs} ms; boots 1`);
+      await context.close();
+    }
+    // A start that fails after its page was left: the waiting build on the next
+    // page ends with the error, and Linux does not start again.
+    {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      watch(page);
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      let open, held = false;
+      const gate = new Promise(resolve => { open = resolve; });
+      await page.route('**/linux/site/**', async route => {
+        held = true;
+        await gate;
+        await route.abort();
+      });
+      await page.goto(ch1 + 'lesson-1/');
+      await page.locator('#lesson-1 [data-build]').click();
+      for (let i = 0; !held; i++) {
+        assert(i < 600, 'Linux start did not ask for its runtime');
+        await page.waitForTimeout(100);
+      }
+      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.waitForURL(ch1 + 'lesson-2/');
+      await page.locator('#lesson-2 [data-build]').click();
+      assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
+      open();
+      await page.waitForFunction(() => document.querySelector('#lesson-2 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: 60000});
+      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Choose Build and run to try again\.$/);
+      await page.waitForTimeout(1500);
+      assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
+      await context.close();
+    }
+    // Leaving the home page while Linux starts with GCC for its build keeps the
+    // start too. Lesson 1.1 builds on it.
+    {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      watch(page);
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      await page.goto(root);
+      await page.waitForFunction(() => !document.getElementById('build').disabled);
+      await page.click('#build');
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'starting');
+      await page.locator('.pilot-nav a[href="chapters/first-program/"]').click();
+      await page.waitForURL(ch1);
+      await page.locator('.pilot-start a').click();
+      await page.waitForURL(ch1 + 'lesson-1/');
+      await page.locator('#lesson-1 [data-build]').click();
+      await page.waitForFunction(() => document.querySelector('#lesson-1 [data-status]').textContent.includes('Built and ran'), null, {timeout: BOOT});
+      assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['ready', 1]);
       await context.close();
     }
 

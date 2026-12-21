@@ -21,10 +21,18 @@ export const environment = {
   // A lesson offers a start before it asks the runner for a build. The runner
   // takes it only if it has to start Linux for that build.
   offer(plan) { this.offered = plan; },
-  // Runs whose lesson page was left while Linux was starting. Start-up goes on
-  // for the next page; such a run returns at once without touching the guest.
+  // Builds whose page was left while Linux was starting for them. The start
+  // goes on for the next page, and such a build returns at once without
+  // touching the guest. While one is pending, draining is a promise of its
+  // last reply, and a build on another page waits for it, not for a new start.
   cancelled: new Set(),
-  cancel(runId) { this.cancelled.add(runId); },
+  draining: null,
+  drop(runId, settled) {
+    this.cancelled.add(runId);
+    const wait = this.draining = settled.finally(() => {
+      if (this.draining === wait) this.draining = null;
+    });
+  },
   take() {
     const plan = this.offered ?? this.page;
     this.offered = null;
