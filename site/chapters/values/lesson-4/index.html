@@ -23,19 +23,6 @@
 <p>When a calculation mixes an int and a double, C converts the int to a double first. A cast lets you ask for a conversion yourself. It is a type name in parentheses, and it converts the value written straight after it. The cast below turns the int 7 into the double 7.0:</p>
 <pre class="pilot-snippet"><code>(double)7</code></pre>
 <div class="lesson-form">
-<details class="lesson-card lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in a double. What does the last <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
-<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-4">
-<label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">3.0</code></span></label>
-</fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> Dividing the int 7 by the int 2 gives 3 before anything is stored. The double then holds 3.0.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> The int division gives 3 first. Storing it in a double makes 3.0, but the fraction is already gone.</template>
-<template data-feedback=""><strong>Answer: 3.0.</strong> The int division gives 3 before the double stores it.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
-<div class="lesson-side">
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-4">main.c<span class="visually-hidden"> for lesson 2.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.4</span></button></div>
@@ -51,6 +38,18 @@ int main(void) {
 </textarea>
 <p class="pilot-position" id="position-values-4" data-position>Line 1, column 1</p>
 </div>
+<details class="lesson-card lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in a double. What does the last <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-4">
+<label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">3.0</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> Dividing the int 7 by the int 2 gives 3 before anything is stored. The double then holds 3.0.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The int division gives 3 first. Storing it in a double makes 3.0, but the fraction is already gone.</template>
+<template data-feedback=""><strong>Answer: 3.0.</strong> The int division gives 3 before the double stores it.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.4</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
@@ -61,7 +60,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.4</span></h2></summary>
@@ -79,7 +77,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-values-4" data-fix aria-labelledby="fix-title-values-4" data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-4">Fix this code<span class="visually-hidden"> for lesson 2.4</span></h2>
-<p>This program should print the exact mean, 3.5. It prints 3.0. It has one fault.</p>
+<p data-fix-goal>This program should print the exact mean, 3.5. It prints 3.0. It has one fault.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

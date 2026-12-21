@@ -22,21 +22,6 @@
 <p>Every int so far held a small value. A type can hold only a limited range of values. This lesson shows what happens below the bottom of the range of an unsigned int, a whole-number type that holds no negative numbers.</p>
 <p>The header <code>&lt;limits.h&gt;</code> names the limits of each type, such as <code>UINT_MAX</code> for the largest unsigned int. The smallest is always 0, so there is no <code>UINT_MIN</code> in the header. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads it as unsigned.</p>
 <div class="lesson-form">
-<details class="lesson-card lesson-predict" id="predict-values-5" data-predict data-answer="C" data-answer-text="4294967295" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-5">The variable <code>value</code> starts at 0, and line 6 subtracts 1. What does the first <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
-<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-5">
-<label class="lesson-choice"><input type="radio" name="predict-values-5" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">-1</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-5" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">0</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-5" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">4294967295</code></span></label>
-</fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> An unsigned int holds no negative numbers. Below 0 it wraps around to the largest value.</template>
-<template data-feedback="B"><strong>You chose B.</strong> It does not stop at 0. It continues from the top of the range: the largest value, shown on the next line.</template>
-<template data-feedback="C"><strong>You chose C. Output matches.</strong> 0 − 1 wraps to the largest unsigned int, the same number as <code>UINT_MAX</code> on the next line.</template>
-<template data-feedback=""><strong>Answer: 4294967295.</strong> Below 0, an unsigned int wraps to its largest value.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
-<div class="lesson-side">
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-5">main.c<span class="visually-hidden"> for lesson 2.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.5</span></button></div>
@@ -53,6 +38,20 @@ int main(void) {
 </textarea>
 <p class="pilot-position" id="position-values-5" data-position>Line 1, column 1</p>
 </div>
+<details class="lesson-card lesson-predict" id="predict-values-5" data-predict data-answer="C" data-answer-text="4294967295" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-5">The variable <code>value</code> starts at 0, and line 6 subtracts 1. What does the first <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-5">
+<label class="lesson-choice"><input type="radio" name="predict-values-5" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">-1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-5" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-5" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">4294967295</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> An unsigned int holds no negative numbers. Below 0 it wraps around to the largest value.</template>
+<template data-feedback="B"><strong>You chose B.</strong> It does not stop at 0. It continues from the top of the range: the largest value, shown on the next line.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> 0 − 1 wraps to the largest unsigned int, the same number as <code>UINT_MAX</code> on the next line.</template>
+<template data-feedback=""><strong>Answer: 4294967295.</strong> Below 0, an unsigned int wraps to its largest value.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.5</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
@@ -63,7 +62,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.5</span></h2></summary>
@@ -81,7 +79,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-values-5" data-fix aria-labelledby="fix-title-values-5" data-fix-variant-pattern="\bvalue\s*=\s*0[uU]?\b" data-fix-variant-replacement="value = 5" data-fix-variant-find="the line that sets value to 0" data-fix-variant-change="value starting at 5">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-5">Fix this code<span class="visually-hidden"> for lesson 2.5</span></h2>
-<p>This program should print the wrapped value, 4294967295. It prints -1. It has one fault.</p>
+<p data-fix-goal>This program should print the wrapped value, 4294967295. It prints -1. It has one fault.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

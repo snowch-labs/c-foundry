@@ -22,19 +22,6 @@
 <p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
 <p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
 <div class="lesson-form">
-<details class="lesson-card lesson-predict" id="predict-first-program-5" data-predict data-answer="4" data-answer-text="4" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-5">The first <code>printf</code> line, line 4, prints Hi! and a newline. What number will the second <code>printf</code> line show after count=?</span><span class="lesson-result" data-predict-result></span></summary>
-<p class="lesson-choices" data-choices><label class="lesson-guess" for="guess-first-program-5">Your answer, one number</label><input id="guess-first-program-5" data-guess type="text" inputmode="numeric" autocomplete="off" size="6" aria-describedby="question-first-program-5"></p>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="4"><strong>You typed 4. Output matches.</strong> H, i, ! and one newline: four characters written.</template>
-<template data-feedback="5"><strong>You typed 5.</strong> In the source <code>\n</code> is two characters, but <code>printf</code> writes it as one newline. Four characters were written.</template>
-<template data-feedback="3"><strong>You typed 3.</strong> The newline is a character too, so Hi! and a newline make four.</template>
-<template data-feedback="0 1"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> does not return a success code. It returns how many characters it wrote: four.</template>
-<template data-feedback="*"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> returns how many characters it wrote: H, i, ! and a newline make four.</template>
-<template data-feedback=""><strong>Answer: 4.</strong> H, i, ! and a newline make four characters.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
-<div class="lesson-side">
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-first-program-5">main.c<span class="visually-hidden"> for lesson 1.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.5</span></button></div>
@@ -48,6 +35,18 @@ int main(void) {
 </textarea>
 <p class="pilot-position" id="position-first-program-5" data-position>Line 1, column 1</p>
 </div>
+<details class="lesson-card lesson-predict" id="predict-first-program-5" data-predict data-answer="4" data-answer-text="4" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-5">The first <code>printf</code> line, line 4, prints Hi! and a newline. What number will the second <code>printf</code> line show after count=?</span><span class="lesson-result" data-predict-result></span></summary>
+<p class="lesson-choices" data-choices><label class="lesson-guess" for="guess-first-program-5">Your answer, one number</label><input id="guess-first-program-5" data-guess type="text" inputmode="numeric" autocomplete="off" size="6" aria-describedby="question-first-program-5"></p>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="4"><strong>You typed 4. Output matches.</strong> H, i, ! and one newline: four characters written.</template>
+<template data-feedback="5"><strong>You typed 5.</strong> In the source <code>\n</code> is two characters, but <code>printf</code> writes it as one newline. Four characters were written.</template>
+<template data-feedback="3"><strong>You typed 3.</strong> The newline is a character too, so Hi! and a newline make four.</template>
+<template data-feedback="0 1"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> does not return a success code. It returns how many characters it wrote: four.</template>
+<template data-feedback="*"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> returns how many characters it wrote: H, i, ! and a newline make four.</template>
+<template data-feedback=""><strong>Answer: 4.</strong> H, i, ! and a newline make four characters.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.5</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
@@ -58,7 +57,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.5</span></h2></summary>
@@ -74,7 +72,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-first-program-5" data-fix aria-labelledby="fix-title-first-program-5" data-fix-variant-pattern="Hi!" data-fix-variant-replacement="Hey!" data-fix-variant-find="the text Hi!" data-fix-variant-change="Hey! in place of Hi!">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-first-program-5">Fix this code<span class="visually-hidden"> for lesson 1.5</span></h2>
-<p>This program should print Hi! on its own line, then count=4. It has one fault.</p>
+<p data-fix-goal>This program should print Hi! on its own line, then count=4. It has one fault.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

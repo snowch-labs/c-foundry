@@ -22,6 +22,20 @@
 <p>Lesson 1.1 ran a program with one <code>printf</code> call. This program has two, and a return line after them.</p>
 <p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in it is a statement, and each statement here ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people that the compiler ignores.</p>
 <div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-first-program-2">main.c<span class="visually-hidden"> for lesson 1.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.2</span></button></div>
+<textarea id="code-first-program-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-2">#include &lt;stdio.h&gt;
+
+int main(void) {
+    // Print two messages, in order.
+    printf(&quot;First\n&quot;);
+    printf(&quot;Second\n&quot;);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-first-program-2" data-position>Line 1, column 1</p>
+</div>
 <details class="lesson-card lesson-predict" id="predict-first-program-2" data-predict data-answer="No" data-answer-text="no third line" open>
 <summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-2">Will line 7, the return line, add a third line to Output?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-2">
@@ -37,21 +51,6 @@ Second</code></span></label>
 <template data-feedback=""><strong>Two lines, no third.</strong> The return line hands the number 0 back to whatever started the program. It does not print.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 </details>
-<div class="lesson-side">
-<div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
-<div class="bar"><label for="code-first-program-2">main.c<span class="visually-hidden"> for lesson 1.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.2</span></button></div>
-<textarea id="code-first-program-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-2">#include &lt;stdio.h&gt;
-
-int main(void) {
-    // Print two messages, in order.
-    printf(&quot;First\n&quot;);
-    printf(&quot;Second\n&quot;);
-    return 0;
-}
-</textarea>
-<p class="pilot-position" id="position-first-program-2" data-position>Line 1, column 1</p>
-</div>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.2</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.2</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
@@ -62,7 +61,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.2</span></h2></summary>
@@ -78,7 +76,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-first-program-2" data-fix aria-labelledby="fix-title-first-program-2">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-first-program-2">Fix this code<span class="visually-hidden"> for lesson 1.2</span></h2>
-<p>This program should print First, then Second. It builds, but it prints only one line. It has one fault.</p>
+<p data-fix-goal>This program should print First, then Second. It builds, but it prints only one line. It has one fault.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

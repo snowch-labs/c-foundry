@@ -287,12 +287,13 @@ class PilotContent(unittest.TestCase):
                         # Feedback for a learner who ran without choosing.
                         self.assertEqual(lesson['feedback'][-1], '')
                         self.assertTrue(lesson['takeaway'].startswith('Takeaway:'))
-                        # The question, then the program and its Output, then the
-                        # Walkthrough, then Fix this code, then the done bar.
+                        # The program, then the question, then Build and run with Output, then
+                        # the Walkthrough, Fix this code and the done bar: the page order is
+                        # the reading order at every width (CDG-81, WCAG 1.3.2 and 2.4.3).
                         order = [item for item in lesson['order'] if item.split()[-1] in (
                             'lesson-predict', 'lesson-code', 'lesson-run', 'lesson-explain', 'lesson-fix', 'lesson-done')]
                         self.assertEqual([item.split()[-1] for item in order], [
-                            'lesson-predict', 'lesson-code', 'lesson-run', 'lesson-explain', 'lesson-fix', 'lesson-done'])
+                            'lesson-code', 'lesson-predict', 'lesson-run', 'lesson-explain', 'lesson-fix', 'lesson-done'])
                         self.assertEqual(lesson['order'][-1], 'div lesson-done')
                 # The chapter task has a target the page checks, and no quiz.
                 self.assertTrue(task['target'])
@@ -359,7 +360,9 @@ class PilotContent(unittest.TestCase):
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
             # A lesson's editor and its Output sit together in one column (CDG-49, CDG-51).
-            editors = re.split(r'<div class="(?:pilot-editor|lesson-side)">', raw)[1:]
+            # In a lesson the question comes between them in the page, and the
+            # layout puts it in the other column on wide screens.
+            editors = re.split(r'<div class="(?:pilot-editor|lesson-card lesson-code)">', raw)[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
             self.assertEqual(len(editors), 6)
             articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)

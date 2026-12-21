@@ -23,6 +23,18 @@
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. Next comes the word error or warning, then the message. Below it, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
 <div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-first-program-4">main.c<span class="visually-hidden"> for lesson 1.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.4</span></button></div>
+<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello\n&quot;)
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-first-program-4" data-position>Line 1, column 1</p>
+</div>
 <details class="lesson-card lesson-predict" id="predict-first-program-4" data-predict data-answer="B" data-answer-text="B" open>
 <summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-4">Line 4, the <code>printf</code> line, has no semicolon at its end. What happens when you choose Build and run?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-4">
@@ -37,19 +49,6 @@
 <template data-feedback=""><strong>Answer: B.</strong> The location 4:22 means line 4, column 22, just after the closing parenthesis.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 </details>
-<div class="lesson-side">
-<div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
-<div class="bar"><label for="code-first-program-4">main.c<span class="visually-hidden"> for lesson 1.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.4</span></button></div>
-<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
-
-int main(void) {
-    printf(&quot;Hello\n&quot;)
-    return 0;
-}
-</textarea>
-<p class="pilot-position" id="position-first-program-4" data-position>Line 1, column 1</p>
-</div>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.4</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off" disabled> Build with TinyCC <small>(this lesson teaches GCC’s messages)</small></label></div>
@@ -60,7 +59,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.4</span></h2></summary>
@@ -85,7 +83,7 @@ main.c:4:22: error: expected ';' before 'return'
 <section class="lesson-card lesson-fix" id="fix-first-program-4" data-fix aria-labelledby="fix-title-first-program-4">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-first-program-4">Fix this code<span class="visually-hidden"> for lesson 1.4</span></h2>
-<p>This program should print Goodbye. It does not build. Fix the problem the first message names, then build again.</p>
+<p data-fix-goal>This program should print Goodbye. It does not build. Fix the problem the first message names, then build again.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

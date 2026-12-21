@@ -23,21 +23,6 @@
 <p>Lines 5 to 8 each create a variable: a named place that holds one value of a stated type. For example, line 5 makes a variable called <code>count</code> that holds 7. Lines 9 to 12 print the four values, one on each line.</p>
 <p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
 <div class="lesson-form">
-<details class="lesson-card lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does the last <code>printf</code> line, line 12, do when it prints it with <code>%d</code>?</span><span class="lesson-result" data-predict-result></span></summary>
-<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-1">
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output line<br><code class="lesson-out">true</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Output line<br><code class="lesson-out">1</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> GCC warns that <code>%d</code> does not match a bool</span></label>
-</fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1 and false as 0.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> A bool reaches <code>printf</code> as an int: true is 1, false is 0.</template>
-<template data-feedback="C"><strong>You chose C.</strong> No warning: a bool reaches <code>printf</code> as an int, so <code>%d</code> matches. True prints as 1.</template>
-<template data-feedback=""><strong>Answer: 1.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
-<div class="lesson-side">
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-1">main.c<span class="visually-hidden"> for lesson 2.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.1</span></button></div>
@@ -58,6 +43,20 @@ int main(void) {
 </textarea>
 <p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
 </div>
+<details class="lesson-card lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does the last <code>printf</code> line, line 12, do when it prints it with <code>%d</code>?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-values-1">
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output line<br><code class="lesson-out">true</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Output line<br><code class="lesson-out">1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> GCC warns that <code>%d</code> does not match a bool</span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1 and false as 0.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> A bool reaches <code>printf</code> as an int: true is 1, false is 0.</template>
+<template data-feedback="C"><strong>You chose C.</strong> No warning: a bool reaches <code>printf</code> as an int, so <code>%d</code> matches. True prints as 1.</template>
+<template data-feedback=""><strong>Answer: 1.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.1</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off" disabled> Build with TinyCC <small>(this lesson uses GCC for its warnings)</small></label></div>
@@ -68,7 +67,6 @@ int main(void) {
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
-</div>
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.1</span></h2></summary>
@@ -88,7 +86,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-values-1" data-fix aria-labelledby="fix-title-values-1" data-fix-no-warnings data-fix-variant-pattern="distance\s*=\s*2\.5" data-fix-variant-replacement="distance = 4.5" data-fix-variant-find="the line that sets distance to 2.5" data-fix-variant-change="distance set to 4.5">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-1">Fix this code<span class="visually-hidden"> for lesson 2.1</span></h2>
-<p>This program should print 2.5, with one digit after the decimal point. GCC warns about line 5. Fix it.</p>
+<p data-fix-goal>This program should print 2.5, with one digit after the decimal point. GCC warns about line 5. Fix it.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {

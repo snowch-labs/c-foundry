@@ -66,6 +66,8 @@ function formOf(article) {
     answer: box?.dataset.answer,
     answerText: box?.dataset.answerText,
     oldStarters: [...article.querySelectorAll('template[data-old-starter]')].map(item => item.content.textContent),
+    codeStep: article.querySelector('.lesson-code .lesson-step'),
+    goal: section.querySelector('[data-fix-goal]'),
     load: section.querySelector('[data-fix-load]'),
     back: section.querySelector('[data-fix-back]'),
     source: section.querySelector('[data-fix-source]'),
@@ -675,7 +677,27 @@ export function mount(main, {runner, environment}) {
     // While the faulty program is in the editor, the guess is about the example, not the code shown.
     if (form.step && lesson.marked) form.step.textContent = lesson.mode === 'fix' ? 'Earlier: your guess' : 'Your guess';
     lesson.reset.firstChild.textContent = lesson.mode === 'fix' ? 'Reset faulty program' : 'Reset example';
+    renderGoal(lesson);
     renderDone(lesson);
+  }
+
+  // In fix mode the editor's card names the task and repeats the fix
+  // instruction above the program, so on a phone the goal is next to the code.
+  function renderGoal(lesson) {
+    const {form} = lesson;
+    if (!form.codeStep || !form.goal) return;
+    const fixing = lesson.mode === 'fix';
+    form.codeStep.textContent = fixing ? 'Fix this program' : 'Read this program';
+    if (!form.goalCopy) {
+      form.goalCopy = document.createElement('p');
+      form.goalCopy.className = 'lesson-goal';
+      form.goalCopy.id = 'goal-' + lesson.id;
+      form.goalCopy.append(...[...form.goal.childNodes].map(node => node.cloneNode(true)));
+      form.codeStep.after(form.goalCopy);
+    }
+    form.goalCopy.hidden = !fixing;
+    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== form.goalCopy.id);
+    lesson.code.setAttribute('aria-describedby', (fixing ? [form.goalCopy.id, ...position] : position).join(' '));
   }
 
   function renderDone(lesson) {

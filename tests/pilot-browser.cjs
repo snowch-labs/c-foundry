@@ -432,11 +432,24 @@ const assert = require('node:assert/strict');
         await page.setViewportSize({width, height:800});
         await shown(`${chapter} ${number} example at ${width}`);
       }
+      // On wide screens the program is on the left and the question on the right (CDG-81).
+      await page.setViewportSize({width:1280, height:800});
+      const [card, question] = await Promise.all([`#lesson-${number} .lesson-code`, `#lesson-${number} [data-predict]`]
+        .map(selector => page.locator(selector).boundingBox()));
+      assert.ok(card.x + card.width <= question.x && Math.abs(card.y - question.y) < 2, `${chapter} ${number} wide layout`);
       await page.locator(`#lesson-${number} [data-fix-load]`).click();
+      // In fix mode the editor's card names the task and shows the fix instruction above the program.
+      assert.equal(await page.textContent(`#lesson-${number} .lesson-code .lesson-step`), 'Fix this program');
+      assert.equal(await page.textContent(`#lesson-${number} .lesson-goal`), await page.textContent(`#lesson-${number} [data-fix-goal]`));
+      assert.ok(await page.isVisible(`#lesson-${number} .lesson-goal`));
+      assert.match(await page.getAttribute(`#lesson-${number} [data-code]`, 'aria-describedby'), /^goal-\S+ position-/);
       for (const width of [320, 360, 390, 480]) {
         await page.setViewportSize({width, height:800});
         await shown(`${chapter} ${number} faulty program at ${width}`);
       }
+      await page.locator(`#lesson-${number} [data-fix-back]`).click();
+      assert.equal(await page.textContent(`#lesson-${number} .lesson-code .lesson-step`), 'Read this program');
+      assert.ok(!await page.isVisible(`#lesson-${number} .lesson-goal`));
       await page.setViewportSize({width:360, height:800});
       await seed(chapter, 'lesson-' + number, null);
     }
