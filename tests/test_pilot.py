@@ -163,7 +163,7 @@ class FixParser(HTMLParser):
         for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target'):
             if name in values:
                 self.capture, self.buffer, self.tag = name, [], tag
-        if tag == 'template' and 'data-hint' in values:
+        if tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
                     ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
@@ -259,6 +259,9 @@ class PilotContent(unittest.TestCase):
                 # CDG-76 to CDG-86: no end-of-lesson quiz, no typed prediction and no
                 # Expected output block. The fix step marks a lesson done.
                 self.assertNotIn('Check answer', raw)
+                # The page code finds a lesson's Output and build hint by these attributes, one each.
+                for name in ('data-output', 'data-hint', 'data-status', 'data-code'):
+                    self.assertEqual(len(re.findall(r'\s' + name + r'[\s>=]', raw)), 6, name)
                 self.assertNotIn('Expected output', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):

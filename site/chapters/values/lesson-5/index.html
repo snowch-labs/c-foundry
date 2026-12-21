@@ -93,9 +93,9 @@ int main(void) {
 <pre data-fix-target hidden>4294967295</pre>
 <pre data-fix-variant-target hidden>4294967294</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.5</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.5</span></button></div>
-<template data-hint data-phase="output" data-when-output="^-1$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −1 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
-<template data-hint data-phase="output" data-when-output="^ffffffff$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
-<template data-hint data-phase="variant-fail">The page subtracted 2 instead of 1 and the output did not change. Print <code>value</code> itself.</template>
+<template data-fix-hint data-phase="output" data-when-output="^-1$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −1 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
+<template data-fix-hint data-phase="output" data-when-output="^ffffffff$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
+<template data-fix-hint data-phase="variant-fail">The page subtracted 2 instead of 1 and the output did not change. Print <code>value</code> itself.</template>
 <template data-hint-general>The value has wrapped already. The conversion <code>%d</code> misreads an unsigned int. Which conversion reads it as unsigned?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

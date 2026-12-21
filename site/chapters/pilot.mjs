@@ -49,7 +49,7 @@ function formOf(article) {
   if (!section) return null;
   const box = article.querySelector('[data-predict]');
   const text = selector => section.querySelector(selector)?.textContent;
-  const hints = [...section.querySelectorAll('template[data-hint]')];
+  const hints = [...section.querySelectorAll('template[data-fix-hint]')];
   const variantTarget = text('[data-fix-variant-target]');
   return {
     box, section,

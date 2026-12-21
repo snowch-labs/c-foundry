@@ -36,6 +36,11 @@ const fixPrograms = id => {
 const ACCEPTED = {
   'first-program-task starter': 'The empty editor has no main. Each linker words it differently; the hint names the compiler.',
   'values-2 read before it is set': 'The value is not defined with either compiler. The lesson says GCC usually warns, as a fact about GCC.',
+  // Fix step programs. lesson-form-real.cjs checks that each gets the same verdict and hint with both compilers.
+  'first-program-5 fix: count typed in': 'GCC warns that written is unused; TinyCC does not. The check ignores warnings here, and both fail the re-run.',
+  'values-2 fix: sum printed': 'GCC warns that score is unused; TinyCC does not. Both pass the check.',
+  'values-2 fix: line 6 copied with int': 'Each compiler words the error its own way. The hint matches both.',
+  'values-4 fix: mean typed in': 'GCC warns that total and count are unused; TinyCC does not. Both fail the re-run.',
 };
 
 async function main() {
