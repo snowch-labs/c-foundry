@@ -76,7 +76,7 @@ int main(void) {
 <pre class="pilot-snippet"><code>double half = 7 / 2;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-4" data-fix aria-labelledby="fix-title-values-4" data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 9" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 9">
+<section class="lesson-card lesson-fix" id="fix-values-4" data-fix aria-labelledby="fix-title-values-4" data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-4">Fix this code<span class="visually-hidden"> for lesson 2.4</span></h2>
 <p>This program should print the exact mean, 3.5. It prints 3.0. It has one fault.</p>
@@ -90,11 +90,11 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-target hidden>3.5</pre>
-<pre data-fix-variant-target hidden>4.5</pre>
+<pre data-fix-variant-target hidden>4.0</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.4</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="\(\s*double\s*\)\s*\(\s*total\s*/\s*count\s*\)">The parentheses make the int division happen first, so the cast gets 3. Convert a number before dividing.</template>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="total\s*/\s*count\s*\*\s*1\.0">The division runs first and gives 3. Multiplying by 1.0 afterwards is too late.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed total to 9 and the mean did not change. Work it out from <code>total</code> and <code>count</code> in your program.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed total to 8, and your program did not print 4.0, the new mean. Work the mean out from <code>total</code> and <code>count</code> alone.</template>
 <template data-hint-general>A double on the left does not help. Make one of the two numbers a double before dividing.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

@@ -95,7 +95,9 @@
      "attempts": [
        {"name": "cast after dividing", "replace": [["total / count;", "(double)(total / count);"]], "phase": "output", "hint": "The parentheses make the int division happen first"},
        {"name": "times 1.0 after dividing", "replace": [["total / count;", "total / count * 1.0;"]], "phase": "output", "hint": "The division runs first"},
-       {"name": "mean typed in", "replace": [["total / count;", "3.5;"]], "phase": "variant-fail", "hint": "The page changed total to 9"}]},
+       {"name": "mean typed in", "replace": [["total / count;", "3.5;"]], "phase": "variant-fail", "hint": "The page changed total to 8"},
+       {"name": "0.5 added after the division", "replace": [["total / count;", "total / count + 0.5;"]], "phase": "variant-fail", "hint": "The page changed total to 8"},
+       {"name": "0.5 added when printing", "replace": [["\"%.1f\\n\", mean", "\"%.1f\\n\", mean + 0.5"]], "phase": "variant-fail", "hint": "The page changed total to 8"}]},
     {"lesson": "values-5", "starter": "4294967295\n4294967295",
      "fixes": [
        {"name": "%u", "replace": [["\"%d\\n\", value", "\"%u\\n\", value"]]},
