@@ -27,8 +27,7 @@ const BOOT = 370000;
   const watch = page => {
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => {
-      // The home lesson asks for release details; a build without a release has none.
-      const expected = /\/(favicon\.ico|linux\/release\.mjs)$/.test(response.url()) && response.status() === 404;
+      const expected = /\/favicon\.ico$/.test(response.url()) && response.status() === 404;
       if (response.status() >= 400 && !expected) errors.push(response.status() + ' ' + response.url());
     });
   };
@@ -39,7 +38,7 @@ const BOOT = 370000;
     // Each address loads on its own, with the header: the home page, the chapter
     // lists and every lesson page.
     const addresses = [
-      [root, /Which program runs/], [root + 'index.html', /Which program runs/],
+      [root, /Learn C by running it/], [root + 'index.html', /Learn C by running it/],
       [ch1, /first C program/], [ch1 + 'index.html', /first C program/],
       [ch2, /Values, types/], [ch2 + 'index.html', /Values, types/],
     ];
@@ -202,20 +201,20 @@ const BOOT = 370000;
       assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
       await context.close();
     }
-    // Leaving the home page while Linux starts with GCC for its build keeps the
-    // start too. Lesson 1.1 builds on it.
+    // The home page has no editor. The header's Code runner can still start
+    // Linux there. Leaving the home page while Linux starts keeps the start:
+    // Lesson 1.1, opened from Start, builds on it.
     {
       const context = await browser.newContext({viewport: {width: 1280, height: 900}});
       const page = await context.newPage();
       watch(page);
       await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
       await page.goto(root);
-      await page.waitForFunction(() => !document.getElementById('build').disabled);
-      await page.click('#build');
+      await page.locator('header #code-runner-open').click();
+      await page.locator('[data-runner-start]').click();
       await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'starting');
-      await page.locator('.pilot-nav a[href="chapters/first-program/"]').click();
-      await page.waitForURL(ch1);
-      await page.locator('.pilot-start a').click();
+      await page.keyboard.press('Escape');
+      await page.locator('[data-next-link]').click();
       await page.waitForURL(ch1 + 'lesson-1/');
       await page.locator('#lesson-1 [data-build]').click();
       await page.waitForFunction(() => document.querySelector('#lesson-1 [data-status]').textContent.includes('Built and ran'), null, {timeout: BOOT});
@@ -442,12 +441,12 @@ const BOOT = 370000;
     assert.equal(await page.evaluate(() => history.length), entries + 2);
     assert.deepEqual(await runner(), after);
 
-    // The home lesson shares the same guest.
+    // The home page keeps the same guest. Its contents mark the lessons whose
+    // checks passed above, and Continue leads to the first one not done.
     await follow('header [data-home]', root);
     assert.match(await page.textContent('header [data-home]'), /^C\s+C Foundry$/);
-    await page.waitForFunction(() => !document.getElementById('build').disabled);
-    await page.click('#build');
-    await page.waitForFunction(() => document.getElementById('status').textContent.includes('Built and ran'), null, {timeout: BOOT});
+    assert.equal(await page.locator('li[data-lesson].is-done').count(), await page.evaluate(() =>
+      Object.keys(localStorage).filter(key => key.startsWith('c-foundry:pilot:') && JSON.parse(localStorage.getItem(key)).done === true).length));
     assert.deepEqual(await runner(), after);
 
     // Leaving a lesson while its build runs stops that job and Linux, and

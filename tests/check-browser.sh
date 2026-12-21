@@ -17,6 +17,7 @@ for n in {1..120}; do
   sleep 1
 done
 kill -0 "$server"
+node tests/browser.cjs
 node tests/pilot-browser.cjs
 node tests/pilot-real-browser.cjs
 node tests/document-browser.cjs

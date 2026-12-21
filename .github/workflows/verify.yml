@@ -44,7 +44,7 @@ jobs:
           set -eu
           rt=.work/rc6/platform/experiments
           node --test "$rt"/rc5-profile/*.test.mjs "$rt"/rc6/*.test.* experiments/rc6/*.test.mjs
-          for f in experiments/rc6/*.{cjs,mjs} experiments/rc6/static/*.cjs site/*.mjs site/shell/*.mjs site/chapters/*.mjs site/chapters/*/*.mjs; do node --check "$f"; done
+          for f in experiments/rc6/*.{cjs,mjs} experiments/rc6/static/*.cjs site/*.mjs site/shell/*.mjs site/chapters/*.mjs; do node --check "$f"; done
           node --check tests/rc6-browser.cjs
           node --check tests/release-browser.cjs
           for f in tests/{browser,pilot-browser,pilot-real-browser,document-browser,runtime-browser,serve-runtime}.cjs; do node --check "$f"; done

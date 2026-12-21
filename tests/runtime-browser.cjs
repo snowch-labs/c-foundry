@@ -118,24 +118,20 @@ async function main() {
     page.on('pageerror', error => errors.push(String(error)));
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
 
-    // The home lesson first: GCC, through the frame.
+    // The home page is the course's contents. It starts nothing; its Start link leads to 1.1.
     await page.goto(origin + '/c-foundry/');
-    await page.locator('#build:not([disabled])').waitFor();
-    assert.equal(await frameCount(page), 0, 'no frame before the first build');
-    let started = Date.now();
-    await page.click('#build');
-    await page.waitForFunction(() => !/^Waiting|^Starting|^Compiling|^Running|^Checking/.test(document.querySelector('#status').textContent) &&
-      document.querySelector('#output').textContent !== 'Waiting for your first build.', null, {timeout: 600_000});
-    report.homeFirstBuild = {ms: Date.now() - started, status: await page.textContent('#status'),
-      output: (await page.textContent('#output')).slice(0, 200), runtimeBytes: state.runtimeBytes};
-    assert.equal(await frameCount(page), 1);
+    await page.locator('[data-next-link]').waitFor();
+    assert.equal(await frameCount(page), 0, 'the home page opens no frame');
+    assert.equal(await page.getAttribute('[data-next-link]', 'href'), 'chapters/first-program/lesson-1/');
+    let started;
 
-    // Lesson 1.1 in a new document: its first build includes a new start.
+    // Lesson 1.1 in a new document: its first build starts Linux in a new frame.
     await page.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
     await page.locator(L11 + ' [data-compiler]').waitFor();
     assert.equal(await page.locator(L11 + ' [data-compiler]').isChecked(), false, 'GCC is the default');
     report.firstGcc = await build(page, L11);
     assert.match(report.firstGcc.output, /Hello, C!/);
+    assert.equal(await frameCount(page), 1);
     report.secondGcc = await build(page, L11);
     report.thirdGcc = await build(page, L11);
     await page.locator(L11 + ' [data-compiler]').check();

@@ -91,6 +91,7 @@ class Release(unittest.TestCase):
         script = Path('tests/check-browser.sh').read_text()
         self.assertIn('node tests/serve-runtime.cjs "$RUNTIME_ROOT" .work/web/c-foundry', script)
         self.assertIn('node tests/runtime-browser.cjs "$RUNTIME_ROOT"', script)
+        self.assertIn('node tests/browser.cjs', script.splitlines())
         # The v0.1 release-mode checks are gone with the release loader.
         self.assertNotIn('release-candidate', flow['jobs'])
         self.assertFalse(Path('tests/release-stub.cjs').exists())
@@ -108,12 +109,6 @@ class Release(unittest.TestCase):
         self.assertIn('web/c-foundry/LICENSE.txt', notes)
         self.assertIn('supplement/course/site/LICENSE.txt', notes)
         self.assertIn('LICENSE.txt', Path('course.sha256').read_text().split())
-
-    def test_hosted_browser_check_knows_the_original_rc4_page(self):
-        import re
-        script = Path('tests/browser.cjs').read_text()
-        self.assertEqual(re.findall(r"^const ORIGINAL_RC4 = '([0-9a-f]{64})';$", script, re.M),
-                         [release.RC4['index.html']])
 
     def test_marker_must_be_a_pipeline_release_marker(self):
         def served(body, code=b'200'):

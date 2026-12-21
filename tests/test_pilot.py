@@ -263,18 +263,11 @@ class PilotContent(unittest.TestCase):
             self.assertIn('<a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
         home = (ROOT/'site/index.html').read_text()
         self.assertIn('<a class="brand" href="./" data-home>', home)
-        self.assertNotIn('Stop Linux</button>', home)
-        between = home[home.index('</textarea>'):home.index('<h2>Output</h2>')]
-        # Only the warnings, the controls, a short link to the block and the status line.
-        for admin in ('checkbox', 'review/', 'release-source', 'id="compiler"'):
-            self.assertNotIn(admin, between)
-        self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="#source-and-licences" data-source-link>'])
-        after = home[home.index('<h2>Output</h2>'):home.index('</section>')]
-        # The home lesson builds with GCC in the runtime's frame. The old
-        # release-only TinyCC snapshot choice is gone (migration step 5).
-        self.assertIn('<p>GCC 12.2 builds your code and runs it on Linux in this browser.</p>', after)
-        for gone in ('id="prepared"', 'Compiler choice', 'id="compiler"', 'data-plain'):
-            self.assertNotIn(gone, after)
+        # The home page lists the course. It has no editor and starts nothing itself:
+        # the header's Code runner and the block in the footer are as on every page.
+        main = home[home.index('<main'):home.index('</main>')]
+        for gone in ('<textarea', '<button', 'checkbox', 'Stop Linux', 'data-release', 'id="prepared"', 'id="compiler"'):
+            self.assertNotIn(gone, main)
 
     def test_saved_work_uses_the_draft_keys(self):
         """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the quiz answer, the last
@@ -282,11 +275,10 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('output:lesson.saved, quiz:lesson.quiz, done:lesson.done', pilot)
-        home = (ROOT/'site/chapters/first-program/lesson.mjs').read_text()
-        self.assertIn("const draft = 'c-foundry:first-program:1';", home)
-        self.assertIn("const work = draft + ':work';", home)
-        # The home reset asks first, as the chapter reset does.
-        self.assertIn("!confirm('Reset the example and clear its saved draft?')", home)
+        # The home page reads the same records for its done marks and keeps none of its own.
+        home = (ROOT/'site/home.mjs').read_text()
+        self.assertIn("const PREFIX = 'c-foundry:pilot:';", home)
+        self.assertNotIn('setItem', home)
 
     def test_try_it_edits(self):
         gcc = shutil.which('gcc')
@@ -569,7 +561,7 @@ console.log(JSON.stringify({
     def test_javascript_syntax(self):
         node = shutil.which('node')
         self.assertIsNotNone(node)
-        for name in ('chapters/pilot.mjs', 'chapters/messages.mjs', 'chapters/first-program/lesson.mjs', 'app.mjs', 'machine.mjs',
+        for name in ('chapters/pilot.mjs', 'chapters/messages.mjs', 'home.mjs', 'app.mjs', 'machine.mjs',
                      'router.mjs', 'status.mjs', 'theme.js'):
             result = subprocess.run([node, '--check', str(ROOT/'site'/name)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)

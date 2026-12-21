@@ -5,16 +5,24 @@ A course for learning C through small experiments in the browser.
 [runtime-linux](https://github.com/snowch-labs/runtime-linux) provides Linux and its compilers.
 [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared) provides the page shell. Course lessons and checks live here.
 
-## First program
+## The home page
 
-Predict what happens when you edit a C file and run its previous executable.
-Use **Build and run** to compile with GCC inside the browser. Try a syntax
-error, fix it and rebuild. This lesson requires an internet connection to
-load the guest. Only run code you trust. Reset clears the saved draft.
+The home page lists the course: each chapter with a one-line summary, its
+lessons and its task, and a mark beside each one the learner has done. A
+lesson is done when its answer check passes, and a task when its output
+matches the target. One link starts the course at Lesson 1.1, or continues
+at the first lesson not done. The marks come from the work each lesson keeps
+in this browser. Without scripts the page still lists every lesson.
+
+`contents.py` writes the page's contents from the chapter pages. After
+changing a chapter's lessons, run `python3 -B contents.py`, then update
+`course.sha256` and `pages.sha256`. `tests/test_home.py` fails if the page is
+out of date.
 
 Each lesson has its own page, and moving between pages keeps Linux running.
-One limit remains: leaving a page while a build compiles or runs stops that
-build and Linux, until the shared code runner can stop one build alone.
+Only run code you trust. One limit remains: leaving a page while a build
+compiles or runs stops that build and Linux, until the shared code runner
+can stop one build alone.
 
 ## Runtime and source
 
@@ -40,8 +48,8 @@ The app shell comes from
 ## Licence and reporting
 
 Original course work is under the [MIT licence](LICENSE), matching the shared
-project. It covers all original work in this repository, including the home
-lesson, the tests and the release scripts. Third-party material, including the
+project. It covers all original work in this repository, including the lessons,
+the tests and the release scripts. Third-party material, including the
 guest, emulator, GCC and other runtime components, retains its own terms. The
 app shell in `site/shell/` is copied unchanged from the shared project, under
 the same MIT licence. Its Material Symbols icons are under the Apache License

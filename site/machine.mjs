@@ -122,21 +122,6 @@ const tasks = {
     }
     return result;
   },
-  // The home lesson builds one program, compass, from main.c, with GCC.
-  async home(guest, {build, source}, {stage}) {
-    const result = {compiler: 'gcc'};
-    if (build) {
-      stage('Compiling main.c…', 'compiling');
-      result.compile = await guest.run([
-        'mkdir -p /tmp/compass && cd /tmp/compass || exit 1',
-        'cat > main.c && gcc -std=c17 -Wall -Wextra main.c -o next && mv -f next compass'
-      ].join('\n'), source + '\n');
-      if (result.compile.expired || result.compile.status) return {...result, compileError: true};
-    }
-    stage('Running compass…', 'running');
-    result.run = await guest.run('cd /tmp/compass && ./compass');
-    return result;
-  },
 };
 
 // The shell's machine interface (boot, exec, destroy and memoryBytes) on the

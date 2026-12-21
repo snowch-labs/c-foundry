@@ -144,13 +144,11 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
     assert.throws(() => build.assemble({ ...input, files: broken }, info, reviewed));
     const extra = new Map(base).set('/c-foundry/notes.html', Buffer.from('x'));
     assert.throws(() => build.assemble({ ...input, files: extra }, info, reviewed), /Unreviewed course file/);
-    // The course after the switch builds through the pinned runtime. Its home page
-    // has no snapshot checkbox and its lesson does not load linux/release.mjs.
-    const now = path.join(here, '../../site/');
-    const current = new Map(base).set('/c-foundry/index.html', fs.readFileSync(now + 'index.html'))
-      .set(lesson, fs.readFileSync(now + 'chapters/first-program/lesson.mjs'));
-    const pinsNow = new Map([['index.html', sha(current.get('/c-foundry/index.html'))], ['chapters/first-program/lesson.mjs', sha(current.get(lesson))]]);
-    assert.throws(() => build.assemble({ ...input, files: current }, info, pinsNow), /Lesson page lacks id="prepared"/);
+    // The course's home page is now its contents, with no lesson of its own, so
+    // this assembly refuses it.
+    const contents = fs.readFileSync(path.join(here, '../../site/index.html'));
+    assert.throws(() => build.assemble({ ...input, files: new Map(base).set('/c-foundry/index.html', contents) }, info,
+      new Map(reviewed).set('index.html', sha(contents))), /Lesson page lacks id="prepared"/);
   } finally {
     process.env = saved;
     fs.rmSync(root, { recursive: true, force: true });
