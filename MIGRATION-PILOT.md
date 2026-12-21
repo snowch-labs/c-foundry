@@ -44,7 +44,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 starts with a program that does not build, on purpose: the lesson is about reading compiler errors.
 - Without scripts every part is shown as text: the program, the question and its choices, the walkthrough, and the faulty program with its instruction.
 - Work saved before the lesson form is kept: a done lesson stays done, and a saved draft stays in the editor. An untouched copy of an old starter (lessons 1.4, 2.1 and 2.4 changed theirs) gives way to the new one. A saved typed prediction or quiz answer is dropped without a message, and the record is rewritten without it on the first visit.
-- A fix step can also hold a source rule: a hint with the phase `source` and a `data-when-source` pattern. When the learner's program matches it, the step does not pass, whatever the output, and that hint is shown. It is checked after the program builds and runs, before the output.
+- A fix step can also hold a source rule: a hint with the phase `source` and a `data-when-source` pattern. When the learner's program matches it, the step does not pass, whatever the output, that hint is shown, and the status line says why. It is checked after the program builds and runs, before the output. The rule reads only the text of the program's string literals, with comments dropped and each `%%` removed, so the `%` operator or a comment such as "100% loaded" never matches it.
+- A changed-value re-run can change a second line as well (`data-fix-variant-also-*`). Lesson 2.2 uses this. If the re-run cannot find a line it changes, the step does not pass, the status line names the line it could not find, and a hint says to keep it. It is never a silent refusal.
 - Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
 - The task pages mark their last step, which comes after the task is done, as optional.
 
@@ -59,6 +60,19 @@ Differences from the approved draft, accepted by the owner on 2026-12-21:
 - While the faulty program is in the editor, the closed question box is labelled "Earlier: your guess", so it does not read as a guess about the code shown. It keeps the question and the result.
 - Lesson 2.5's gap is closed at the owner's request on 2026-12-21. A conversion with a size letter, such as `%lu`, `%ld`, `%llu` or `%zu`, can print the right value here by luck, but it reads a different type and the course has not taught it. The fix step refuses it, with its own hint, on GCC and TinyCC alike. Lessons 1.3, 1.5, 2.2 and 2.3 refuse size letters on their int conversions in the same way.
 - `tests/fix-steps.json` adds one wrong attempt to lesson 2.1: the number typed in while the variable is still used, which builds without warnings and fails the re-run.
+
+Changes after an independent review of the lesson form on 2026-12-21:
+
+- Lesson 2.2's re-run sets points to 10 and also changes the new bonus from 4 to 6, and expects `score=16`. A bonus typed in by hand (`score = score + 2;`, `score = points + 4;`, printing `score + 2`) no longer passes. The draft's accepted fix "bonus created with 4", with the assignment removed, is now refused with a hint to keep that line: the task says the bonus changes to 4.
+- Lesson 2.4's re-run sets total to 8 and expects `4.0`, so adding 0.5 to the int division fails.
+- Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not taught those types yet, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
+- The size-letter hints in all five lessons are plainer and true for every size letter.
+- Up to 480 px wide the lesson editor wraps long lines, with a slightly smaller font, and grows with its text, so no part of a line is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
+- The program comes before the question in the page as well as on screen. On wide screens the program and Output are on the left, and the question, the walkthrough and the fix step on the right.
+- Questions that name a line also say which line it is, such as "the last printf line, line 7". The editor shows no line numbers, but its position line gives the line at the cursor.
+- In fix mode the editor's card says "Fix this program" and shows the fix instruction above the code.
+- Reviewed and accepted, not refused: `%u` on a non-negative int (lessons 1.3, 1.5, 2.2 and 2.3), which prints the right value on both compilers with no warning and which the standard allows when the value fits both types; and `%.1lf` on a double (lessons 2.1 and 2.4), which since C99 is exactly `%.1f`.
+- Left open, low risk: in lesson 1.5 a learner can print the newline with a second `printf` and then print `written + 1`. It meets the goal by both runs. Only a rule on the code itself could catch it, and source rules read string literals only.
 
 ## One lesson per page
 

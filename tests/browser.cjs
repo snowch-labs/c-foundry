@@ -138,7 +138,7 @@ async function verify(browser) {
     await page.locator('.home-next').waitFor();
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.2 Statements in main run in order',
       action: 'Continue | Continue: 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
-      progress: '1 of 12 lessons done · your progress is kept in this browser', meter: '8.33333%',
+      progress: '1 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '8.33333%',
       done: ['first-program-1'], next: [['first-program-2', 'next', 'step']], marks: 2});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
@@ -150,7 +150,7 @@ async function verify(browser) {
     const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}, 'first-program-2': {done: true}}});
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.3 Printing with printf',
       action: 'Continue | Continue: 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
-      progress: '2 of 12 lessons done · your progress is kept in this browser', meter: '16.6667%',
+      progress: '2 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '16.6667%',
       done: ['first-program-1', 'first-program-2'], next: [['first-program-3', 'next', 'step']], marks: 3});
     // The done mark is read out with its link's row.
     assert.equal(await page.locator('li[data-lesson="first-program-1"] [data-state]').textContent(), 'done');
@@ -183,7 +183,7 @@ async function verify(browser) {
     const done = await state(page);
     assert.equal(done.label, 'Every lesson done');
     assert.equal(done.href, 'chapters/values/');
-    assert.equal(done.progress, '12 of 12 lessons done · your progress is kept in this browser');
+    assert.equal(done.progress, '12 of 12 lessons and chapter tasks done · your progress is kept in this browser');
     assert.equal(done.done.length, 12);
     assert.equal(done.marks, 12);
     assert.deepEqual(errors, []);

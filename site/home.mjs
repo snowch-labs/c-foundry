@@ -70,7 +70,7 @@ export function mount(main) {
     parts.meter.hidden = state === 'start';
     parts.meter.firstElementChild.style.width = (100 * count / total) + '%';
     parts.progress.textContent = state === 'start' ? 'Your progress is kept in this browser.' :
-      count + ' of ' + total + ' lessons done · your progress is kept in this browser';
+      count + ' of ' + total + ' lessons and chapter tasks done · your progress is kept in this browser';
     if (state === 'finished') {
       // Every lesson so far is done. The card leads back to the last chapter's list.
       const chapter = items.at(-1).closest('section').querySelector('h3 a');
