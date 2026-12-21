@@ -17,6 +17,8 @@
 //   Build and run.
 // Scenario "slow-10", "slow-20", "slow-40": runtime files served at that
 //   many Mbit/s in all; a fresh browser and the first GCC Build and run.
+// Scenario "keep": keep-sw.js in place of the release's sw.js; a first
+//   visit, then a second online and a third with runtime requests refused.
 // Scenario "no-snapshot": the snapshot file answers 404, so the frame boots
 //   normally. GCC builds; TinyCC is refused with a message.
 //
@@ -193,6 +195,79 @@ async function noSnapshot(browser, origin, state) {
   }
 }
 
+// keep: the spike's candidate worker (keep-sw.js) keeps each runtime file
+// the visit fetches, checked against offline-manifest.json. Then a second
+// visit online, and a third with every runtime request refused.
+async function keptFiles(page) {
+  return page.evaluate(async () => {
+    const frame = document.querySelector('iframe.runtime-frame');
+    const scope = frame.src.replace(/frame\.html$/, '');
+    const cache = await caches.open('runtime ' + scope);
+    const manifest = await (await cache.match(scope + 'offline-manifest.json'))?.json();
+    if (!manifest) return {kept: 0};
+    const rows = new Map(manifest.files.map((f) => [scope + f.path, f]));
+    const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+    let kept = 0, bytes = 0, bad = [], unlisted = [];
+    for (const request of await cache.keys()) {
+      if (request.url === scope + 'offline-manifest.json') continue;
+      const row = rows.get(request.url);
+      if (!row) { unlisted.push(request.url); continue; }
+      const body = await (await cache.match(request)).arrayBuffer();
+      if (body.byteLength !== row.size || hex(await crypto.subtle.digest('SHA-256', body)) !== row.sha256) bad.push(row.path);
+      else { kept++; bytes += body.byteLength; }
+    }
+    const total = manifest.files.reduce((n, f) => n + f.size, 0);
+    return {kept, bytes, of: manifest.files.length, totalBytes: total, bad, unlisted};
+  });
+}
+
+async function keepAsYouGo(browser, origin, state) {
+  state.keepWorker = true;
+  try {
+    const {context, page, errors} = await open(browser, origin);
+    const steps = {firstVisit: await buildAndWait(page, A11, state)};
+    // The worker keeps files in waitUntil; give it a moment to finish.
+    let kept, last = -1;
+    for (let i = 0; i < 60; i++) {
+      kept = await keptFiles(page);
+      if (kept.kept === last) break;
+      last = kept.kept;
+      await page.waitForTimeout(500);
+    }
+    steps.keptAfterFirstVisit = kept;
+    steps.firstVisitTimings = await timings(page);
+
+    let mark = state.log.length;
+    await page.goto(origin + LESSON);
+    steps.secondVisitOnline = await buildAndWait(page, A11, state);
+    steps.secondVisitOnline.runtimeRequests = state.log.slice(mark);
+    steps.secondVisitTimings = await timings(page);
+
+    state.runtimeOnline = false;
+    mark = state.log.length;
+    await page.goto(origin + LESSON);
+    steps.thirdVisitRefused = await buildAndWait(page, A11, state);
+    await page.locator(A11 + ' [data-compiler]').check();
+    steps.thirdVisitTinycc = await buildAndWait(page, A11, state);
+    steps.thirdVisitRefused.runtimeRequests = state.log.slice(mark);
+    steps.thirdVisitTimings = await timings(page);
+    steps.hello = await page.evaluate(async () => {
+      const {runtimeFrame} = await import('/c-foundry/frame-client.mjs');
+      const frame = document.querySelector('iframe.runtime-frame');
+      return runtimeFrame(frame.src.replace(/frame\.html$/, '')).call('hello');
+    });
+    steps.keptAfterThirdVisit = await keptFiles(page);
+    assert.match(steps.thirdVisitRefused.output, /Hello, C!/);
+    assert.equal(steps.keptAfterFirstVisit.bad.length, 0);
+    steps.errors = errors;
+    await context.close();
+    return steps;
+  } finally {
+    state.keepWorker = false;
+    state.runtimeOnline = true;
+  }
+}
+
 // slow-N: runtime files at N Mbit/s in all, GCC first build.
 async function slow(browser, origin, state, mbit) {
   state.rate = mbit * 1e6 / 8;
@@ -208,7 +283,7 @@ async function slow(browser, origin, state, mbit) {
   }
 }
 
-const SCENARIOS = {main: mainScenario, 'tinycc-first': tinyccFirst, 'no-snapshot': noSnapshot};
+const SCENARIOS = {main: mainScenario, 'tinycc-first': tinyccFirst, 'no-snapshot': noSnapshot, keep: keepAsYouGo};
 for (const mbit of [10, 20, 40]) SCENARIOS['slow-' + mbit] = (b, o, s) => slow(b, o, s, mbit);
 
 async function main() {

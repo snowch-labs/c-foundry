@@ -14,6 +14,10 @@
 // .gz, as Pages does. A folder address without its slash gets a 301, as on
 // Pages.
 //
+// state.keepWorker serves keep-sw.js, the spike's candidate worker, in
+// place of the version's sw.js. state.log lists every runtime request that
+// reached the server, refused or not.
+//
 // Usage: node serve.cjs RUNTIME_ROOT [PORT]
 //   RUNTIME_ROOT holds runtime-linux/<version>/ (the archive's top folder).
 const fs = require('node:fs');
@@ -37,11 +41,12 @@ function serve(runtimeRoot, port) {
   const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8')).runtimes[0];
   const runtimePath = new URL(pin.runtime_url).pathname;
   const version = runtimePath.split('/').at(-2);
-  const state = {online: true, runtimeOnline: true, missing: new Set(), rate: 0, bytes: 0, runtimeBytes: 0, requests: 0, refused: 0};
+  const state = {online: true, runtimeOnline: true, missing: new Set(), rate: 0, keepWorker: false, log: [], bytes: 0, runtimeBytes: 0, requests: 0, refused: 0};
   const server = http.createServer((req, res) => {
     state.requests++;
     const name = decodeURIComponent(new URL(req.url, 'http://local').pathname);
     const runtimeRequest = name.startsWith('/runtime-linux/');
+    if (runtimeRequest) state.log.push(name);
     if (!state.online || (runtimeRequest && !state.runtimeOnline)) {
       state.refused++;
       return req.socket.destroy();
@@ -55,10 +60,13 @@ function serve(runtimeRoot, port) {
     } else if (name === '/runtime-linux/status.json') {
       body = Buffer.from(JSON.stringify({runtime: 'runtime-linux', versions: {[version]: {state: 'hosted'}}}));
     } else {
-      if (OVERRIDES[name]) file = OVERRIDES[name];
+      // keepWorker: the spike's candidate worker in place of the release's sw.js.
+      const keepWorker = state.keepWorker && name === runtimePath + 'sw.js';
+      if (keepWorker) file = path.join(HERE, 'keep-sw.js');
+      else if (OVERRIDES[name]) file = OVERRIDES[name];
       else if (name.startsWith('/c-foundry/')) file = path.join(SITE, name.slice('/c-foundry/'.length));
       else if (runtimeRequest) file = path.join(runtimeRoot, name);
-      const base = OVERRIDES[name] ? HERE : runtimeRequest ? runtimeRoot : SITE;
+      const base = OVERRIDES[name] || keepWorker ? HERE : runtimeRequest ? runtimeRoot : SITE;
       const rel = file && path.relative(base, file);
       if (!file || req.method !== 'GET' || rel.startsWith('..') || path.isAbsolute(rel) || !fs.existsSync(file))
         return res.writeHead(404).end();
