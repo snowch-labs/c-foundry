@@ -1,0 +1,87 @@
+name: Runtime pin
+# The course checks of the runtime release contract (shared
+# docs/design/runtime-release-contract.md, section 5) for runtime.json.
+# Pull requests check each source file by size. A push to main and the
+# weekly run download every source file in full. From the switch on, the
+# deploy calls this workflow with full: true first (decision 4).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '19 6 * * 3'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Download every source file in full
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      full:
+        description: Download every source file in full
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  attestations: read
+concurrency:
+  # A calling workflow's runs carry its own name here, so they never share a
+  # group with this workflow's own push, schedule or pull request runs.
+  group: runtime-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read the pin
+        id: pin
+        run: |
+          set -eu
+          python3 -B runtime_pin.py pin
+          python3 -B -c 'import json; p = json.load(open("runtime.json"))["runtimes"][0]; print("repository=" + p["repository"]); print("commit=" + p["commit"])' >> "$GITHUB_OUTPUT"
+      - name: "Checks 1 and 2: the release and its inventory"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B runtime_pin.py release .work/runtime
+      - name: "Check 3: the inventory's attestation"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ steps.pin.outputs.repository }}
+          COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          set -eu
+          gh attestation verify .work/runtime/inventory.json --repo "$REPOSITORY" \
+            --cert-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/heads/main" \
+            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners \
+            --format json --jq '.[] | "Verified: signed by " + .verificationResult.signature.certificate.buildSignerURI + " at " + .verificationResult.signature.certificate.sourceRepositoryDigest'
+      - name: "Check 4: Pages serves every row with the listed bytes"
+        run: python3 -B runtime_pin.py pages .work/runtime
+      - name: "Check 4: every source file downloads anonymously"
+        env:
+          FULL: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.full == true }}
+        run: |
+          set -eu
+          if [ "$FULL" = true ]; then
+            python3 -B runtime_pin.py sources .work/runtime --full
+          else
+            python3 -B runtime_pin.py sources .work/runtime
+          fi
+      # Check 5, the static HTML rules, applies from the switch, when every
+      # lesson page carries the block: runtime_pin.py html .work/runtime PAGE...
+      - name: "Check 6: site/ holds no runtime file"
+        run: python3 -B runtime_pin.py site .work/runtime
+      - name: Show the source block for this pin
+        run: |
+          set -eu
+          {
+            echo '### Source block for this pin'
+            echo
+            echo '```html'
+            python3 -B runtime_pin.py block .work/runtime
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

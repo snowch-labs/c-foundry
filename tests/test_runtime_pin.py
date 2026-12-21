@@ -1,0 +1,511 @@
+"""Unit tests for runtime_pin.py. No network: a local server stands in."""
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+import urllib.error
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import runtime_pin  # noqa: E402
+
+REPO = 'snowch-labs/runtime-linux'
+TAG = 'runtime-linux-v0.2.0-rc.1'
+COMMIT = 'e' * 40
+DOWNLOAD = f'https://github.com/{REPO}/releases/download/{TAG}/'
+FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LICENSE': b'MIT licence text\n',
+         'terms.html': b'<!doctype html>terms'}
+KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
+SOURCE = b'source bytes'
+
+
+def sha(data):
+    return sha256(data).hexdigest()
+
+
+def inventory(**change):
+    rows = [{'kind': KINDS.get(name, 'runtime'), 'path': 'runtime-linux/v0.2.0-rc.1/' + name,
+             'size': len(data), 'sha256': sha(data)} for name, data in FILES.items()]
+    rows.append({'kind': 'source', 'url': DOWNLOAD + 'source.tar.gz', 'size': len(SOURCE), 'sha256': sha(SOURCE)})
+    data = {'runtime': 'runtime-linux', 'tag': TAG, 'version': 'v0.2.0-rc.1', 'commit': COMMIT, 'files': rows,
+            'components': [], 'licences': {}}
+    data.update(change)
+    return json.dumps(data).encode()
+
+
+def sums(text=None):
+    if text is not None:
+        return text
+    lines = [f'{sha(data)}  runtime-linux/v0.2.0-rc.1/{name}' for name, data in FILES.items()]
+    lines.append(f'{sha(SOURCE)}  source.tar.gz')
+    return '\n'.join(lines) + '\n'
+
+
+def pin(body=None, url='https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/'):
+    body = inventory() if body is None else body
+    return {'repository': REPO, 'tag': TAG, 'commit': COMMIT, 'inventory_sha256': sha(body), 'runtime_url': url,
+            'name': 'runtime-linux', 'version': 'v0.2.0-rc.1'}
+
+
+def write_pin(directory, entry):
+    path = Path(directory) / 'runtime.json'
+    path.write_text(json.dumps(entry))
+    return path
+
+
+class Pin(unittest.TestCase):
+    def entry(self, **change):
+        entry = {k: v for k, v in pin().items() if k in runtime_pin.KEYS}
+        entry.update(change)
+        return {'runtimes': [entry]}
+
+    def load(self, data):
+        with tempfile.TemporaryDirectory() as temp:
+            return runtime_pin.load_pin(write_pin(temp, data))
+
+    def test_repository_pin_is_valid(self):
+        loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.1')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/')
+
+    def test_accepts_a_good_pin(self):
+        self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')
+
+    def test_refuses_bad_pins(self):
+        bad = [
+            {'runtimes': []},
+            {'runtimes': [self.entry()['runtimes'][0]] * 2},
+            {**self.entry(), 'extra': 1},
+            self.entry(extra='x'),
+            self.entry(repository='someone/else'),
+            self.entry(tag='runtime-linux-latest'),
+            self.entry(commit='abc'),
+            self.entry(inventory_sha256='A' * 64),
+            self.entry(runtime_url='http://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/'),
+            self.entry(runtime_url='https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1'),
+            self.entry(runtime_url='https://snowch-labs.github.io/runtime-linux/latest/'),
+            self.entry(runtime_url='https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/?x=1'),
+        ]
+        for data in bad:
+            with self.subTest(data=data), self.assertRaises((ValueError, KeyError, TypeError)):
+                self.load(data)
+
+
+class Inventory(unittest.TestCase):
+    def test_reads_rows(self):
+        rows = runtime_pin.read_inventory(pin(), inventory(), sums())
+        self.assertEqual(sorted(r[0] for r in rows['pages']), sorted(FILES))
+        self.assertEqual(rows['sources'][0][1], 'source.tar.gz')
+
+    def test_refuses_another_digest(self):
+        with self.assertRaisesRegex(ValueError, 'pinned SHA-256'):
+            runtime_pin.read_inventory(pin(), inventory() + b' ', sums())
+
+    def test_refuses_another_tag_or_commit(self):
+        for change in ({'tag': 'runtime-linux-v0.2.0-rc.2'}, {'commit': 'f' * 40}, {'version': 'v9'}):
+            body = inventory(**change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'names another'):
+                runtime_pin.read_inventory(pin(body), body, sums())
+
+    def test_sums_must_match(self):
+        for text in (sums().replace(sha(SOURCE), 'a' * 64), sums() + f'{"b" * 64}  extra\n',
+                     '\n'.join(sums().splitlines()[1:]) + '\n'):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, 'SHA256SUMS'):
+                runtime_pin.read_inventory(pin(), inventory(), text)
+
+    def test_source_must_be_on_the_release(self):
+        data = json.loads(inventory())
+        data['files'][-1]['url'] = 'https://example.org/source.tar.gz'
+        body = json.dumps(data).encode()
+        with self.assertRaisesRegex(ValueError, 'outside the release'):
+            runtime_pin.read_inventory(pin(body), body, sums())
+
+    def test_source_names_are_safe(self):
+        data = json.loads(inventory())
+        data['files'][-1]['url'] = DOWNLOAD + '..'
+        body = json.dumps(data).encode()
+        with self.assertRaisesRegex(ValueError, 'Unsafe source file name'):
+            runtime_pin.read_inventory(pin(body), body, sums().replace('source.tar.gz', '..'))
+
+    def test_lists_are_capped(self):
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            runtime_pin.read_inventory(pin(), inventory(), sums())
+
+    def test_rows_stay_in_the_version_folder(self):
+        data = json.loads(inventory())
+        data['files'][0]['path'] = 'runtime-linux/v0.2.0-rc.1/../escape'
+        body = json.dumps(data).encode()
+        with self.assertRaisesRegex(ValueError, 'outside the version folder'):
+            runtime_pin.read_inventory(pin(body), body, sums())
+
+
+class Server:
+    """Serves FILES under /runtime-linux/v0.2.0-rc.1/ and SOURCE at /source.tar.gz.
+
+    overrides[path] may be other bytes, ('redirect', location) or
+    ('fail', times, status, retry_after): fail that many times, then serve."""
+    def __init__(self, refuse_head=False):
+        files = {'/runtime-linux/v0.2.0-rc.1/' + k: v for k, v in FILES.items()}
+        files['/source.tar.gz'] = SOURCE
+        self.files, self.overrides, self.seen = files, {}, []
+
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_HEAD(self):
+                if refuse_head:
+                    self.send_response(403)
+                    self.end_headers()
+                    return
+                self.answer(body=False)
+
+            def do_GET(self):
+                self.answer(body=True)
+
+            def answer(self, body):
+                outer.seen.append((self.path, dict(self.headers)))
+                override = outer.overrides.get(self.path)
+                if isinstance(override, tuple) and override[0] == 'redirect':
+                    self.send_response(301)
+                    self.send_header('Location', override[1])
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                if isinstance(override, tuple) and override[0] == 'fail' and override[1] > 0:
+                    outer.overrides[self.path] = ('fail', override[1] - 1) + override[2:]
+                    self.send_response(override[2])
+                    if override[3] is not None:
+                        self.send_header('Retry-After', override[3])
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                data = override if isinstance(override, bytes) else outer.files.get(self.path)
+                if data is None:
+                    self.send_response(404)
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                if self.headers.get('Range') == 'bytes=0-0':
+                    self.send_response(206)
+                    self.send_header('Content-Range', f'bytes 0-0/{len(data)}')
+                    data = data[:1]
+                else:
+                    self.send_response(200)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                if body:
+                    self.wfile.write(data)
+
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        self.base = f'http://127.0.0.1:{self.server.server_address[1]}'
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+FRAME = '/runtime-linux/v0.2.0-rc.1/frame.html'
+
+
+class Network(unittest.TestCase):
+    def setUp(self):
+        runtime_pin.LOCAL_TEST_HOSTS.add('127.0.0.1')
+        self.addCleanup(runtime_pin.LOCAL_TEST_HOSTS.discard, '127.0.0.1')
+        self.default_tries = runtime_pin.TRIES
+        runtime_pin.TRIES = 1
+        self.addCleanup(setattr, runtime_pin, 'TRIES', self.default_tries)
+        sleep = mock.patch.object(runtime_pin.time, 'sleep')
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+
+    def serve(self, **options):
+        server = Server(**options)
+        self.addCleanup(server.close)
+        entry = pin(url=server.base + '/runtime-linux/v0.2.0-rc.1/')
+        rows = runtime_pin.read_inventory(pin(), inventory(), sums())
+        rows['sources'] = [(server.base + '/source.tar.gz', 'source.tar.gz', len(SOURCE), sha(SOURCE))]
+        return server, entry, rows
+
+    def test_pages_pass(self):
+        _, entry, rows = self.serve()
+        runtime_pin.check_pages(entry, rows, workers=2)
+
+    def test_pages_refuse_changed_bytes_redirects_and_missing_files(self):
+        same_length = bytes([FILES['frame.html'][0] ^ 1]) + FILES['frame.html'][1:]
+        cases = {
+            'other length': b'changed',
+            'same length': same_length,
+            # The address it leads to serves the listed bytes, so only the
+            # redirect itself is wrong.
+            'redirect to good bytes': ('redirect', '/elsewhere/frame.html'),
+            'missing': None,
+        }
+        for case, override in cases.items():
+            server, entry, rows = self.serve()
+            server.files['/elsewhere/frame.html'] = FILES['frame.html']
+            if override is None:
+                del server.files[FRAME]
+            else:
+                server.overrides[FRAME] = override
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, 'frame.html'):
+                runtime_pin.check_pages(entry, rows, workers=2)
+
+    def test_retries_then_succeeds(self):
+        runtime_pin.TRIES = self.default_tries
+        server, entry, rows = self.serve()
+        server.overrides[FRAME] = ('fail', 2, 503, '3')
+        self.assertEqual(runtime_pin.request(server.base + FRAME).read(), FILES['frame.html'])
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 3])
+        server.overrides['/source.tar.gz'] = ('fail', 1, 429, None)
+        runtime_pin.check_sources(rows)
+
+    def test_gives_up_and_does_not_retry_a_definite_answer(self):
+        runtime_pin.TRIES = self.default_tries
+        server, _, _ = self.serve()
+        server.overrides[FRAME] = ('fail', 100, 503, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            runtime_pin.request(server.base + FRAME)
+        self.assertEqual(len([s for s in server.seen if s[0] == FRAME]), runtime_pin.TRIES)
+        server.seen.clear()
+        with self.assertRaises(urllib.error.HTTPError):
+            runtime_pin.request(server.base + '/missing')
+        self.assertEqual(len(server.seen), 1)
+
+    def test_retry_wait(self):
+        def wait(value, attempt=1):
+            headers = {} if value is None else {'Retry-After': value}
+            return runtime_pin.retry_wait(urllib.error.HTTPError('u', 503, 'x', headers, None), attempt)
+        self.assertEqual(wait('3'), 3)
+        self.assertEqual(wait('86400'), runtime_pin.MAX_WAIT)
+        self.assertEqual(wait('Wed, 21 Oct 2026 07:28:00 GMT', 2), 10)
+        self.assertEqual(wait('-1', 3), 15)
+        self.assertEqual(wait(None, 1), 5)
+        self.assertEqual(wait('0'), 1)
+
+    def test_token_only_to_the_api_host(self):
+        server, _, _ = self.serve()
+        runtime_pin.request(server.base + FRAME, token='secret').read()
+        self.assertNotIn('Authorization', server.seen[-1][1])
+
+        calls = []
+
+        class Opener:
+            def open(self, req, timeout):
+                calls.append(req)
+                response = io.BytesIO(b'{}')
+                response.geturl = lambda: req.full_url
+                return response
+
+        with mock.patch.object(runtime_pin, 'opener', side_effect=lambda follow: calls.append(follow) or Opener()):
+            runtime_pin.request('https://api.github.com/repos/x/y', token='secret')
+            runtime_pin.request('https://github.com/x/y/releases/download/t/a', token='secret')
+        self.assertEqual(calls[0], False)
+        self.assertEqual(calls[1].get_header('Authorization'), 'Bearer secret')
+        self.assertEqual(calls[2], True)
+        self.assertIsNone(calls[3].get_header('Authorization'))
+
+    def test_sources_by_size_with_head(self):
+        _, _, rows = self.serve()
+        runtime_pin.check_sources(rows)
+
+    def test_sources_by_size_when_head_is_refused(self):
+        _, _, rows = self.serve(refuse_head=True)
+        runtime_pin.check_sources(rows)
+
+    def test_sources_wrong_size(self):
+        server, _, rows = self.serve()
+        server.overrides['/source.tar.gz'] = SOURCE + b'!'
+        with self.assertRaisesRegex(ValueError, 'source.tar.gz'):
+            runtime_pin.check_sources(rows)
+
+    def test_sources_in_full(self):
+        server, _, rows = self.serve()
+        runtime_pin.check_sources(rows, full=True)
+        server.overrides['/source.tar.gz'] = b'x' * len(SOURCE)
+        with self.assertRaisesRegex(ValueError, 'not the listed bytes'):
+            runtime_pin.check_sources(rows, full=True)
+
+
+class Response(io.BytesIO):
+    def __init__(self, url, data):
+        super().__init__(data)
+        self.url, self.headers = url, {'Content-Length': str(len(data))}
+
+    def geturl(self):
+        return self.url
+
+
+class Release(unittest.TestCase):
+    """fetch_release with request stubbed: checks 1 and 2 and the reporting route."""
+    API = f'https://api.github.com/repos/{REPO}'
+
+    def routes(self, **change):
+        tag_object = {'type': 'tag', 'sha': 't' * 40, 'url': f'{self.API}/git/tags/{"t" * 40}'}
+        routes = {
+            f'{self.API}/releases/tags/{TAG}': {'prerelease': True, 'draft': False},
+            f'{self.API}/git/ref/tags/{TAG}': {'object': {'type': 'commit', 'sha': COMMIT}},
+            f'{self.API}/git/tags/{"t" * 40}': {'object': {'type': 'commit', 'sha': COMMIT}},
+            f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/release/site.json':
+                {'report': runtime_pin.RUNTIMES[REPO]['report']},
+            DOWNLOAD + 'inventory.json': inventory(),
+            DOWNLOAD + 'SHA256SUMS': sums().encode(),
+        }
+        if change.pop('annotated', False):
+            routes[f'{self.API}/git/ref/tags/{TAG}'] = {'object': tag_object}
+        routes.update(change)
+        return routes
+
+    def fetch(self, routes):
+        def request(url, **options):
+            body = routes[url]
+            return Response(url, body if isinstance(body, bytes) else json.dumps(body).encode())
+        with mock.patch.object(runtime_pin, 'request', side_effect=request), tempfile.TemporaryDirectory() as temp:
+            rows = runtime_pin.fetch_release(pin(), temp)
+            self.assertEqual((Path(temp) / 'inventory.json').read_bytes(), inventory())
+            return rows
+
+    def test_passes(self):
+        self.assertEqual(len(self.fetch(self.routes())['pages']), len(FILES))
+
+    def test_annotated_tag_resolving_to_the_pin_passes(self):
+        self.fetch(self.routes(annotated=True))
+
+    def test_refuses(self):
+        api, other = self.API, {'object': {'type': 'commit', 'sha': 'f' * 40}}
+        cases = {
+            'draft': ({f'{api}/releases/tags/{TAG}': {'prerelease': True, 'draft': True}}, 'published prerelease'),
+            'full release': ({f'{api}/releases/tags/{TAG}': {'prerelease': False, 'draft': False}},
+                             'published prerelease'),
+            'tag at another commit': ({f'{api}/git/ref/tags/{TAG}': other}, 'pinned commit'),
+            'annotated tag at another commit': ({'annotated': True, f'{api}/git/tags/{"t" * 40}': other},
+                                                'pinned commit'),
+            'another reporting route': ({f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/release/site.json':
+                                         {'report': 'https://example.org/report'}}, 'reporting route'),
+            'another inventory': ({DOWNLOAD + 'inventory.json': inventory() + b' '}, 'pinned SHA-256'),
+        }
+        for case, (change, message) in cases.items():
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, message):
+                self.fetch(self.routes(**change))
+
+    def test_annotated_tag_must_point_into_the_api(self):
+        routes = self.routes(annotated=True)
+        routes[f'{self.API}/git/ref/tags/{TAG}']['object']['url'] = 'https://example.org/tag'
+        with self.assertRaisesRegex(ValueError, 'tag object'):
+            self.fetch(routes)
+
+    def test_read_limited(self):
+        response = Response('https://x/inventory.json', b'x' * 101)
+        response.headers = {}
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            runtime_pin.read_limited(response)
+        self.assertEqual(runtime_pin.read_limited(Response('https://x/a', b'x' * 100), 100), b'x' * 100)
+
+    def test_refuses_a_large_inventory(self):
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            self.fetch(self.routes())
+
+
+class Site(unittest.TestCase):
+    def check(self, files):
+        rows = runtime_pin.read_inventory(pin(), inventory(), sums())
+        with tempfile.TemporaryDirectory() as temp:
+            for name, data in files.items():
+                (Path(temp) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(temp) / name).write_bytes(data)
+            runtime_pin.check_site(rows, temp)
+
+    def test_lessons_pass_and_the_course_licence_is_allowed_and_printed(self):
+        with mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+            self.check({'index.html': b'<p>lesson</p>', 'app.mjs': b'export {}', 'LICENSE.txt': FILES['LICENSE']})
+        self.assertIn("Allowed: site/LICENSE.txt has the same bytes as the runtime's licence row LICENSE", out.getvalue())
+
+    def test_refuses_runtime_files(self):
+        tar = bytearray(512)
+        tar[257:262] = b'ustar'
+        bad = {'x/linux.bin': b'kernel', 'v86.mjs': b'x', 'a.txt': b'\x7fELF...', 'b.txt': b'\0asm..',
+               'c.txt': b'\x1f\x8b..', 'd.txt': bytes(tar), 'e.txt': b'070701...', 'copy.html': FILES['frame.html'],
+               # A notice row is never allowed, and a licence text only under its named course file.
+               'terms.html': FILES['terms.html'], 'LICENSE.txt': FILES['terms.html'],
+               'COPYING.txt': FILES['LICENSE'], 'docs/LICENSE.txt': FILES['LICENSE']}
+        for name, data in bad.items():
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'forbidden'):
+                self.check({name: data})
+
+    def test_licence_must_match_the_named_row(self):
+        with mock.patch.dict(runtime_pin.COURSE_LICENCES, {'LICENSE.txt': 'terms.html'}), \
+                self.assertRaisesRegex(ValueError, 'licence row'):
+            self.check({'LICENSE.txt': FILES['LICENSE']})
+
+
+class Cli(unittest.TestCase):
+    def test_plain_messages(self):
+        cases = {
+            urllib.error.URLError('connection refused'): 'no answer',
+            urllib.error.HTTPError('https://x/y', 404, 'Not Found', {}, None): 'HTTP 404',
+            ValueError('The tag is not a published prerelease'): 'Check failed: The tag',
+        }
+        for error, message in cases.items():
+            with self.subTest(error=error), mock.patch.object(runtime_pin, 'main', side_effect=error), \
+                    self.assertRaises(SystemExit) as raised:
+                runtime_pin.cli(['release', 'x'])
+            self.assertIn(message, str(raised.exception.code))
+
+
+class Block(unittest.TestCase):
+    def setUp(self):
+        self.pin = pin()
+        self.rows = runtime_pin.read_inventory(self.pin, inventory(), sums())
+        self.block = runtime_pin.block(self.pin, self.rows)
+
+    def test_block_holds_every_item(self):
+        for text in ('runtime-linux v0.2.0-rc.1', self.pin['runtime_url'] + 'index.html',
+                     'Complete corresponding source for exactly this version', DOWNLOAD + 'source.tar.gz',
+                     f'{len(SOURCE):,} bytes', sha(SOURCE), f'https://github.com/{REPO}/releases/tag/{TAG}',
+                     runtime_pin.RUNTIMES[REPO]['report']):
+            self.assertIn(text, self.block)
+        self.assertNotIn('latest', self.block)
+
+    def page(self, inside):
+        return ('<footer><section id="source-and-licences"><h2>Source and licences</h2>' + inside +
+                '</section></footer>')
+
+    def check(self, text):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'index.html'
+            path.write_text(text)
+            runtime_pin.check_html(self.pin, self.rows, [path])
+
+    def test_html_check(self):
+        self.check(self.page(self.block))
+        for text in (self.page(''), self.page(self.block * 2), self.block + self.page(''),
+                     self.page(self.block.replace('bytes', 'B'))):
+            with self.subTest(text=text[:40]), self.assertRaises(ValueError):
+                self.check(text)
+
+    def test_block_fits_a_closed_disclosure(self):
+        # The owner's decision of 2026-12-21: the section shows one line, a
+        # <summary>, and opens without scripts. The page holds the wrapper.
+        for tag in ('<details', '<summary', '<h2', ' hidden', ' open', '<script', '<section'):
+            self.assertNotIn(tag, self.block)
+        self.check('<footer><section id="source-and-licences" class="source-block"><details class="source-details">'
+                   '<summary><h2>Source and licences</h2></summary>' + self.block +
+                   '<div id="release-sources" data-release hidden></div></details></section></footer>')
+
+    def test_megabytes(self):
+        self.assertEqual(runtime_pin.megabytes(790303732), '790 MB')
+        self.assertEqual(runtime_pin.megabytes(1925120), '1.9 MB')
+        self.assertEqual(runtime_pin.megabytes(174164), '174 KB')
+        self.assertEqual(runtime_pin.megabytes(9573), '9.6 KB')
+
+
+if __name__ == '__main__':
+    unittest.main()
