@@ -137,7 +137,7 @@ const assert = require('node:assert/strict');
     // One question as a labelled radio group, nothing to mark yet, and the
     // walkthrough, the fix step and the done bar wait for the first run.
     const question = await text('#lesson-1 .lesson-question');
-    assert.equal(question, 'What will Output show when line 4 calls printf?');
+    assert.equal(question, 'What will Output show when line 4, the printf line, runs?');
     assert.equal(await page.getByRole('group', {name:question}).locator('input[type=radio]').count(), 3);
     assert.deepEqual(await page.locator('#lesson-1 input[type=radio]').evaluateAll(nodes => nodes.map(node => node.labels[0].textContent.trim().slice(0, 1))),
       ['A', 'B', 'C']);

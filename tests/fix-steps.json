@@ -67,7 +67,7 @@
        {"name": "bonus added again", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = score + bonus;\n"]], "phase": "output", "hint": "The variable score already holds 7"},
        {"name": "score typed in", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = 9;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
        {"name": "%ld for the score", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + bonus;\n"], ["score=%d", "score=%ld"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "bonus created with 4, line 7 removed", "replace": [["int bonus = 2;", "int bonus = 4;"], ["    bonus = 4;\n", ""]], "phase": "variant-missing", "hint": "Keep line 7, where the bonus changes to 4."},
+       {"name": "bonus created with 4, line 7 removed", "replace": [["int bonus = 2;", "int bonus = 4;"], ["    bonus = 4;\n", ""]], "phase": "variant-missing", "hint": "Keep the line that gives bonus the value 4."},
        {"name": "bonus added by hand", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = score + 2;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
        {"name": "new bonus typed in", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + 4;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
        {"name": "score + 2 printed", "replace": [["\"score=%d\\n\", score", "\"score=%d\\n\", score + 2"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"}]},
@@ -117,6 +117,6 @@
        {"name": "%hu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%hu\\n\", value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "%lx, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%lx\\n\", value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "a cast and %lld", "replace": [["\"%d\\n\", value", "\"%lld\\n\", (long long)value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "value starts at -1 and %u", "replace": [["unsigned int value = 0;\n    value = value - 1;", "unsigned int value = -1;"], ["\"%d\\n\", value", "\"%u\\n\", value"]], "phase": "variant-missing", "hint": "Keep line 4, where value starts at 0."}]}
+       {"name": "value starts at -1 and %u", "replace": [["unsigned int value = 0;\n    value = value - 1;", "unsigned int value = -1;"], ["\"%d\\n\", value", "\"%u\\n\", value"]], "phase": "variant-missing", "hint": "Keep the line that creates value with 0."}]}
   ]
 }

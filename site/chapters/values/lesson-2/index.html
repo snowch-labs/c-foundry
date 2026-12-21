@@ -25,7 +25,7 @@ quantity = 4;</code></pre>
 <p>The first line creates <code>quantity</code> with the value 3. The second line assigns 4 to it.</p>
 <div class="lesson-form">
 <details class="lesson-card lesson-predict" id="predict-values-2" data-predict data-answer="B" data-answer-text="21 4" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-2">Line 7 changes <code>quantity</code> to 4. What does line 8 print?</span><span class="lesson-result" data-predict-result></span></summary>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-2">Line 7 gives <code>quantity</code> the value 4. What does the <code>printf</code> line, line 8, print?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-2">
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">28 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">21 4</code></span></label>
@@ -97,7 +97,7 @@ int main(void) {
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: it assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work it out again by adding <code>points</code> and <code>bonus</code> once more.</template>
-<template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep line 7, where the bonus changes to 4. The fix belongs after it.</template>
+<template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep the line that gives <code>bonus</code> the value 4. The fix belongs after it.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed points to 10 and the new bonus to 6, and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
 <template data-hint-general>Line 6 stores a number once. Which value does it use for <code>bonus</code>?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

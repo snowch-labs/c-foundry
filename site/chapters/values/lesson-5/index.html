@@ -23,7 +23,7 @@
 <p>The header <code>&lt;limits.h&gt;</code> names the limits of each type, such as <code>UINT_MAX</code> for the largest unsigned int. The smallest is always 0, so there is no <code>UINT_MIN</code> in the header. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads it as unsigned.</p>
 <div class="lesson-form">
 <details class="lesson-card lesson-predict" id="predict-values-5" data-predict data-answer="C" data-answer-text="4294967295" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-5">The variable <code>value</code> starts at 0, and line 6 subtracts 1. What does line 7 print?</span><span class="lesson-result" data-predict-result></span></summary>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-5">The variable <code>value</code> starts at 0, and line 6 subtracts 1. What does the first <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-5">
 <label class="lesson-choice"><input type="radio" name="predict-values-5" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">-1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-5" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">0</code></span></label>
@@ -97,7 +97,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^-1$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −1 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
 <template data-fix-hint data-phase="output" data-when-output="^ffffffff$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
 <template data-fix-hint data-phase="variant-fail">The page started value at 5 in place of 0, and your program did not print 4. Print <code>value</code> itself.</template>
-<template data-fix-hint data-phase="variant-missing">Keep line 4, where value starts at 0. The fault is in how line 6 prints it.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that creates <code>value</code> with 0. The fault is in how the <code>printf</code> line prints the value.</template>
 <template data-hint-general>The value has wrapped already. The conversion <code>%d</code> misreads an unsigned int. Which conversion reads it as unsigned?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
