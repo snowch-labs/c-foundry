@@ -34,7 +34,9 @@ Extract the supplement separately. Read supplement/course/experiments/rc6/static
 for compiler replacement, licence locations and capture instructions.
 Both source components are required. Preserve the terms in each archive.
 BUILD-LICENSE.txt lists the MIT build scripts. Original course work is under the MIT
-licence in c-foundry/LICENSE.txt. Third-party terms are unchanged.
+licence. Its text is web/c-foundry/LICENSE.txt in the offline archive, and
+supplement/course/site/LICENSE.txt inside the supplement in the standalone source.
+Third-party terms are unchanged.
 
 To repeat packaging from a verified private checkout of the generated site,
 give assemble.sh the directory containing web and SHA256SUMS, its reviewed

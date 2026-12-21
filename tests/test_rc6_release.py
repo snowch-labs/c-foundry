@@ -82,6 +82,19 @@ class Release(unittest.TestCase):
         self.assertEqual(steps[stub]['run'].splitlines()[-1], 'node tests/release-stub.cjs')
         self.assertIn('node --check tests/release-stub.cjs', flow['jobs']['rc6-source']['steps'][-1]['run'])
 
+    def test_supplement_carries_every_pin_file_build_py_reads(self):
+        import re
+        pins = set(re.findall(r"Path\('([\w.-]+\.sha256)'\)", Path('build.py').read_text()))
+        self.assertTrue({'course.sha256', 'shared.sha256', 'shell.sha256'} <= pins, pins)
+        packed = re.search(r"^for name in \(('README\.md'.*?)\):$", Path('experiments/rc6/static/source.py').read_text(), re.M)
+        names = set(re.findall(r"'([^']+)'", packed.group(1)))
+        self.assertLessEqual(pins | {'build.py'}, names)
+        # The offline notes name the MIT text where each archive holds it.
+        notes = Path('experiments/rc6/static/OFFLINE.md').read_text()
+        self.assertIn('web/c-foundry/LICENSE.txt', notes)
+        self.assertIn('supplement/course/site/LICENSE.txt', notes)
+        self.assertIn('LICENSE.txt', Path('course.sha256').read_text().split())
+
     def test_release_checks_run_on_this_revision(self):
         # check.cjs and release-browser.cjs drive the lessons, so a lesson change must run them.
         import yaml
