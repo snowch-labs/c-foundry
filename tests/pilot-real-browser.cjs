@@ -1,9 +1,10 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {edits} = require('./try-it-edits.json');
+const steps = require('./fix-steps.json').lessons;
 
 (async () => {
-  const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
+  const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   // The pinned runtime's version folder, on the same origin (runtime.json).
   const runtimeRoot = new URL('/runtime-linux/', root).href;
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
@@ -110,10 +111,12 @@ const {edits} = require('./try-it-edits.json');
     // A page keeps its one runtime frame, so the learner reloads, as the status says.
     failRuntime = false;
     await page.reload();
-    await page.fill('#lesson-1 [data-prediction]', 'Hello, C!');
+    // The first run of the unchanged example marks the choice.
+    await page.check('#lesson-1 input[value="C"]');
     await build('lesson-1', 'Built and ran');
     assert.equal(await output('lesson-1'), 'Hello, C!');
-    assert.equal(await page.textContent('#lesson-1 [data-predicted]'), 'You predicted: Hello, C!');
+    const marked = await page.textContent('#lesson-1 [data-predict-result]');
+    assert.match(marked, /^You chose C\. Answer: /);
     assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
     // An edit marks the output stale once; further typing does not rewrite the status.
     await page.locator('#lesson-1 [data-status]').evaluate(node => {
@@ -133,8 +136,8 @@ const {edits} = require('./try-it-edits.json');
     await wait('lesson-1', 'Built and ran');
     assert.equal(await page.locator('#lesson-1 [data-build]').evaluate(button => button === document.activeElement), true);
     assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
-    // The prediction was about the unchanged example, so it is not shown beside other output.
-    assert.equal(await page.locator('#lesson-1 [data-predicted]').isVisible(), false);
+    // The choice was marked once, by the unchanged example. Later builds leave it.
+    assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
     const first = await code('lesson-1');
     const warningSource = first.replace('Hello, C!', 'Hello, Ada!').replace('    return 0;', '    int unused;\n    return 0;');
     await fill('lesson-1', warningSource);
@@ -151,12 +154,13 @@ const {edits} = require('./try-it-edits.json');
     for (const [id, expected] of [
       ['lesson-2', 'First\nSecond'],
       ['lesson-3', 'Count: 3\nProgress: 100%'],
-      ['lesson-5', 'Hi!\ncount=4'],
-      ['lesson-4', 'Hello']
+      ['lesson-5', 'Hi!\ncount=4']
     ]) {
       await build(id, 'Built and ran');
       assert.equal(await output(id), expected);
     }
+    // Lesson 1.4 starts with a program that does not build, on purpose.
+    await build('lesson-4', 'Build failed');
     assert.equal((await runner()).boots, booted);
     assert.equal(await badge(), 'ready');
     // The chapter task checks the learner's output against its target.
@@ -230,7 +234,11 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await page.locator('#lesson-2 [data-hint]').isVisible(), false);
     await page.locator('#lesson-2').evaluate(article => { delete article.dataset.timeout; });
     const fourth = await code('lesson-4');
-    await fill('lesson-4', fourth.replace(';', ''));
+    const fixedFourth = fourth.replace('printf("Hello\\n")\n', 'printf("Hello\\n");\n');
+    assert.notEqual(fixedFourth, fourth);
+    await fill('lesson-4', fixedFourth);
+    await build('lesson-4', 'Built and ran');
+    await fill('lesson-4', fourth);
     await build('lesson-4', 'Build failed');
     assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Compiler errors:[\s\S]*error:/);
     // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
@@ -238,15 +246,6 @@ const {edits} = require('./try-it-edits.json');
     const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
     const quoted = async (id, index) => trim(await page.locator(`#${id} .pilot-snippet`).nth(index).textContent());
     assert.equal(await diagnostic('lesson-4'), await quoted('lesson-4', 1));
-    await fill('lesson-4', fourth.replace('\\n");', '\\n);'));
-    await build('lesson-4', 'Build failed');
-    const messages = (await diagnostic('lesson-4')).match(/^main\.c:\d+:\d+: (warning|error):/gm);
-    assert.deepEqual(messages, ['main.c:4:12: warning:', 'main.c:4:12: error:', 'main.c:5:5: error:', 'main.c:5:14: error:']);
-    assert.match(await page.textContent('#lesson-4'), /The first two, a warning and an error, both point at 4:12/);
-    const quiz = await quoted('lesson-4', 2);
-    await fill('lesson-4', '#include <stdio.h>\n\nint main(void) {\n    printf("Score: 90%%\\n")\n    printf("Done\\n");\n    return 0;\n}\n');
-    await build('lesson-4', 'Build failed');
-    assert.equal(await diagnostic('lesson-4'), quiz);
     await page.locator('#lesson-4 [data-run]').click();
     await wait('lesson-4', 'Ran the last');
     assert.equal(await output('lesson-4'), 'Hello');
@@ -263,15 +262,20 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await output('lesson-4'), 'Hello');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failRuntime = false;
-    // Answer Lesson 1.1's check, then leave and come back.
+    // Fix Lesson 1.1's faulty program, then leave and come back.
+    // tests/lesson-form-real.cjs builds every fix and wrong attempt.
     await open('lesson-1');
-    const answer = await page.locator('#lesson-1 .pilot-quiz').getAttribute('data-answer');
-    await page.check(`#lesson-1 input[value="${answer}"]`);
-    await page.locator('#lesson-1 [data-check]').click();
+    await page.locator('#lesson-1 [data-fix-load]').click();
+    let fixed = await code('lesson-1');
+    for (const [from, to] of steps[0].fixes[0].replace) fixed = fixed.replace(from, to);
+    await fill('lesson-1', fixed);
+    await build('lesson-1', 'Built and ran');
+    assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
     await page.reload();
     assert.equal(page.url(), root + 'chapters/first-program/lesson-1/');
-    assert.equal(await page.isChecked(`#lesson-1 input[value="${answer}"]`), true);
-    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
+    assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
+    await page.locator('#lesson-1 [data-fix-back]').click();
     await open('lesson-4');
     await page.waitForFunction(() => document.querySelector('#lesson-4 [data-status]').textContent === 'Not built on this visit.');
     assert.equal(await output('lesson-4'), 'Hello');
@@ -287,17 +291,11 @@ const {edits} = require('./try-it-edits.json');
     const kept = await output('lesson-3');
     chapter = 'values';
     await tryEdits('values');
-    // Lesson 2.1 step 3: a double given to %d. GCC warns; the number is not defined by C.
-    const types = await code('lesson-1');
-    await fill('lesson-1', types.replace('    return 0;', '    printf("%d\\n", distance);\n    return 0;'));
-    await build('lesson-1', 'Built and ran');
-    assert.match(await output('lesson-1'), /^Compiler warnings:\nmain\.c: In function 'main':\nmain\.c:10:14: warning: format '%d' expects argument of type 'int', but argument 2 has type 'double' \[-Wformat=\][\s\S]*\n7 2\.5 A 1\n-?\d+$/);
-    await fill('lesson-1', types);
     for (const [id, expected] of [
-      ['lesson-1', '7 2.5 A 1'],
+      ['lesson-1', '7\n2.5\nA\n1'],
       ['lesson-2', '21 4'],
       ['lesson-3', '3 1'],
-      ['lesson-4', '3.5 3.0'],
+      ['lesson-4', '3.5\n3.0'],
       ['lesson-5', '4294967295\n4294967295']
     ]) {
       await build(id, 'Built and ran');
@@ -314,14 +312,6 @@ const {edits} = require('./try-it-edits.json');
     await fill('chapter-task', biscuits.replace('= 10;', '= 14;'));
     await build('chapter-task', 'Line 1 of your output differs from the target.');
     assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
-    // The 2.5 quiz: its lines, built on this page, print the answer it marks correct.
-    await open('lesson-5');
-    const lines = await page.locator('#lesson-5 .pilot-quiz pre code').textContent();
-    const right = await page.locator('#lesson-5 .pilot-quiz').getAttribute('data-answer');
-    const label = (await page.locator(`#lesson-5 .pilot-quiz label:has(input[value="${right}"])`).textContent()).trim();
-    await fill('lesson-5', '#include <stdio.h>\n\nint main(void) {\n' + lines.split('\n').map(line => '    ' + line).join('\n') + '\n    return 0;\n}\n');
-    await build('lesson-5', 'Built and ran');
-    assert.equal(await output('lesson-5'), label);
     await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
@@ -337,9 +327,9 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await output('lesson-3'), kept);
     assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     await open('lesson-1');
-    assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
+    assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     assert.deepEqual(errors, []);
-    console.log('PASS real runtime-linux: all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real runtime-linux: all ten examples, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

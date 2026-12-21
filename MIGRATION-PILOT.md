@@ -18,11 +18,11 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 
 - All five core topics from Chapter 1, `first-program`.
 - All five core topics from Chapter 2, `values`.
-- Explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks and example tables for every core topic. On 2026-12-20 the pages were revised against two reviews and the shared course design guide. Every lesson now has a specific prediction, a numbered Try it list, an answer check with feedback for each option and an explanation, and a takeaway. Each chapter ends with a task whose output the page compares with a target.
+- Explanations, complete C examples, expected outputs, walkthroughs, pitfalls, understanding checks and example tables for every core topic. On 2026-12-20 the pages were revised against two reviews and the shared course design guide. Every lesson now has a specific prediction, a numbered Try it list, an answer check with feedback for each option and an explanation, and a takeaway. On 2026-12-21 the lesson form replaced the typed prediction and the answer check (see below). Each chapter ends with a task whose output the page compares with a target.
 - Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
-- Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The chapter page and the chapter task say how many parts are done. The home page reads the same records: it lists every chapter and lesson with these done marks, and its Start or Continue link leads to the first lesson not done.
+- Each lesson's choice, example and fix drafts, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The chapter page and the chapter task say how many parts are done. The home page reads the same records: it lists every chapter and lesson with these done marks, and its Start or Continue link leads to the first lesson not done.
 - Linux's state and its controls are in the shared header's Code runner panel. Each page has one "Source and licences" block in its footer. It is one line, closed by default, and opens without scripts. It holds the runtime name and version, the notices and every source file with its size and SHA-256. A "Source and licences" link beside Code runner opens it at every width without changing the page. The first-start introduction lists the same links, and the Code runner and App status panels link to the block. The two warnings, "Use trusted code only" and "Keep secrets out of the guest", sit just before Build and run, or near the start of a page that has none. Each lesson's Output keeps only a short line naming GCC 12.2 and Linux in this browser.
 - The lessons share one module, `site/machine.mjs`. It opens the runtime that `runtime.json` pins in a frame, and every lesson builds through that frame. A lesson page uses GCC unless the learner chooses TinyCC, which only the runtime's prepared snapshot has. Lessons 1.3, 1.4 and 2.1 always use GCC and say why beside the box, because their text relies on GCC's warnings or messages. `tests/compiler-compare.cjs` builds every lesson's code and edits with both compilers to find such lessons.
 - The prototype home lesson was removed on 2026-12-21. The home page is now the course's contents.
@@ -32,6 +32,30 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
 - Old lesson links within these two chapters point to the new lesson pages.
 - The first build starts shared Linux lazily. One guest serves both chapters, and it runs one build at a time.
+
+## The lesson form
+
+- The owner approved a lesson redesign on 2026-12-21. The approved draft is in `docs/lesson-form-draft.md`. It follows the shared course design guide, "The lesson form".
+- Each lesson shows its program first, then one question answered by tapping a choice, with two to four choices. Lesson 1.5 takes one typed number instead. A guess is optional: Build and run works without one.
+- The first run of the unchanged program marks the choice, with a short reason, and shows the walkthrough. Before that run the question box cannot be closed, and output saved from an earlier visit stays hidden. After it the learner can close and reopen the box.
+- Then "Fix this code" loads a version with one fault into the editor, with a one-line instruction. The page builds the learner's program and checks the output. A wrong attempt gets a hint for that mistake, or a general hint.
+- Lessons 1.3, 1.5 and 2.1 to 2.5 also re-run the program with one value changed, as the Chapter 2 task does, so typing the expected output into printf does not pass. Lessons 1.3 and 2.1 also need a program GCC builds without warnings.
+- Passing the fix step marks the lesson done. The end-of-lesson quizzes, the typed predictions and the "Expected output" blocks are gone.
+- Lesson 1.4 starts with a program that does not build, on purpose: the lesson is about reading compiler errors.
+- Without scripts every part is shown as text: the program, the question and its choices, the walkthrough, and the faulty program with its instruction.
+- Work saved before the lesson form is kept: a done lesson stays done, and a saved draft stays in the editor. An untouched copy of an old starter (lessons 1.4, 2.1 and 2.4 changed theirs) gives way to the new one. A saved typed prediction or quiz answer is dropped without a message, and the record is rewritten without it on the first visit.
+- Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
+- The task pages mark their last step, which comes after the task is done, as optional.
+
+Differences from the approved draft:
+
+- Some questions, feedback and hints are reworded so that inline code follows the course's rules: no code with spaces inline, no sentence that starts with code, and no punctuation straight after code. For example "the return line" stands for `return 0;`.
+- Lesson 1.2, choice Yes: the last sentence says the status line shows the number when it is not 0. The status line does not show status 0.
+- Lessons other than 1.2 say "Fixed. Your program prints the expected output." on a pass. The draft gave a pass message for 1.2 only. Where the page re-runs with a changed value, the status line says that run passed too.
+- The walkthrough, the optional steps, Watch for and the takeaway sit in one box that opens after the first run and closes when the faulty program loads, so the code, Output and the fix stay close together on a phone. It reopens with a tap.
+- The choice is marked only by a run of the unchanged program. A run of edited code says to reset the example to see the answer.
+- In the fix step a "Back to the example" button returns to the example, and the learner's fix is kept.
+- `tests/fix-steps.json` adds one wrong attempt to lesson 2.1: the number typed in while the variable is still used, which builds without warnings and fails the re-run.
 
 ## One lesson per page
 
@@ -70,10 +94,11 @@ These omissions are review items, not claims that the two chapters are complete 
 
 ## Local verification
 
-- `python3 -B tests/test_pilot.py` — passed. All ten C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their expected outputs; chapter structure, local links, anchors, quizzes, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
+- `python3 -B tests/test_pilot.py` — passed. Nine C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their outputs, and Lesson 1.4's starter failed with its quoted error; chapter structure, the lesson form, local links, anchors, JavaScript syntax and both-theme CSS text-contrast ratios also passed.
+- `test_fix_steps` in `tests/test_pilot.py` builds every fix and wrong attempt in `tests/fix-steps.json` with the host GCC, re-runs it with the page's changed value, and checks the page's own verdict and hint. `tests/lesson-form-real.cjs` builds the same programs through the pages in the guest, and checks that a passed fix marks the lesson done on the home page.
 - `python3 -B build.py preflight && python3 -B -m unittest discover -s tests` — passed against the pinned shared revision, including the incoming RC.6 tests, licence-drift rejection and chapter-link checks.
 - Before the 2026-12-20 revision, a local comparison against the old lesson data confirmed that all ten migrated C sources and expected outputs matched exactly after HTML decoding. The revision changed several examples, including Lessons 1.4, 1.6 and 2.5, so that comparison no longer describes the pages. Their outputs are now captured from GCC 12.2 on the shared guest.
-- In the guest, through the chapter pages, `tests/pilot-real-browser.cjs` checks: every starter's output; every Try it edit listed in `tests/try-it-edits.json` (output and exit status); the 1.4 messages, including the four message locations of the missing-quote example and the quiz message; the 2.1 mismatch warning; both chapter tasks, the checker's difference messages and the Chapter 2 re-run with 14 biscuits; the 2.5 quiz answer; a dense 47 KB program; the compiler-limit message; and the missing-`main` hint.
+- In the guest, through the chapter pages, `tests/pilot-real-browser.cjs` checks: every starter's output; every Try it edit listed in `tests/try-it-edits.json` (output and exit status); the 1.4 message for the missing semicolon; lesson 1.1's fix step; both chapter tasks, the checker's difference messages and the Chapter 2 re-run with 14 biscuits; a dense 47 KB program; the compiler-limit message; and the missing-`main` hint.
 - With the host GCC (version of the machine running the tests, with `-Werror`), `tests/test_pilot.py` checks every starter, the same Try it edits from `tests/try-it-edits.json`, and the task reference solutions, including that a typed-in Chapter 2 answer fails the 14-biscuit re-run.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.

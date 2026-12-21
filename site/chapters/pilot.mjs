@@ -259,7 +259,7 @@ export function mount(main, {runner, environment}) {
     }
   }
 
-  // Each lesson is done when its answer check is answered correctly, and a chapter
+  // Each lesson is done when its Fix this code step passes, and a chapter
   // task when its output matches the target. The marks are kept in this browser.
   // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
