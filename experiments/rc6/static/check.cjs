@@ -357,14 +357,20 @@ async function offline(origin) {
         const bytes = fs.statSync(path.join(root, file)).size;
         const digest = entries.get(file);
         if (built) assert.deepEqual(built, { bytes, sha256: digest }, 'release.mjs differs from ' + file);
+        // Every link to the file, not only the first, is visible with the file's size and SHA-256.
         const hrefs = await page.locator('#source-and-licences a').evaluateAll((all) => all.map((a) => a.href));
-        const index = hrefs.indexOf(origin + '/' + file);
-        assert.ok(index >= 0, 'No link to ' + file + ' on ' + name);
-        const link = page.locator('#source-and-licences a').nth(index);
-        assert.equal(await link.isVisible(), true, file + ' hidden on ' + name);
-        const row = (await link.locator('xpath=ancestor::li[1]').innerText()).replace(/\s+/g, ' ');
-        assert.ok(row.includes(bytes.toLocaleString('en-US') + ' bytes'), 'No size beside ' + file + ' on ' + name);
-        assert.ok(row.includes('SHA-256 ' + digest), 'No SHA-256 beside ' + file + ' on ' + name);
+        const indexes = hrefs.flatMap((href, index) => (href === origin + '/' + file ? [index] : []));
+        assert.ok(indexes.length > 0, 'No link to ' + file + ' on ' + name);
+        for (const index of indexes) {
+          const link = page.locator('#source-and-licences a').nth(index);
+          assert.equal(await link.isVisible(), true, file + ' hidden on ' + name);
+          assert.equal(await link.locator('xpath=ancestor::li[1]').count(), 1, file + ' outside a list item on ' + name);
+          const row = (await link.locator('xpath=ancestor::li[1]').innerText()).replace(/\s+/g, ' ');
+          assert.ok(row.includes(bytes.toLocaleString('en-US') + ' bytes'), 'No size beside ' + file + ' on ' + name);
+          assert.ok(row.includes('SHA-256 ' + digest), 'No SHA-256 beside ' + file + ' on ' + name);
+          const codes = await link.locator('xpath=ancestor::li[1]//code').allInnerTexts();
+          assert.deepEqual(codes, [digest], 'Another SHA-256 beside ' + file + ' on ' + name);
+        }
       }
       const tag = 'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/' + release.tag;
       assert.equal(await block.locator(`a[href="${tag}"]`).isVisible(), true, 'No release page on ' + name);
