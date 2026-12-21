@@ -21,25 +21,34 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
-- Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The end of each chapter says how many parts are done. The home page keeps its prediction and last output the same way, and its Reset example asks before clearing work.
+- Each lesson's answer check, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The chapter page and the chapter task say how many parts are done. The home page keeps its prediction and last output the same way, and its Reset example asks before clearing work.
 - Linux's state and its controls are in the shared header's Code runner panel. Each page has one "Source and licences" block in its footer. It holds the two warnings, the runtime name and version, the notices and every source file with its size and SHA-256. A "Source and licences" link beside Code runner reaches it at every width without changing the page. The first-start introduction lists the same links, and the Code runner panel links to the block. Each lesson's Output keeps only a short line naming GCC 12.2 and Linux in this browser. On the home page the compiler choice follows Output.
 - The existing prototype page and its runtime remain separate. The prototype lesson and the pilot share one module, `site/chapters/base-runtime.mjs`, that checks the RC.4 base source and boots GCC. The pilot always uses GCC on the RC.4 base guest; it does not offer a release's snapshot or TinyCC, so it needs no release supplement.
 
 ## Adaptations
 
 - “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
-- Old lesson links within these two chapters point to the new static lesson anchors.
+- Old lesson links within these two chapters point to the new lesson pages.
 - The first build starts shared Linux lazily. One guest serves the home lesson and both chapters, and it runs one build at a time.
+
+## One lesson per page
+
+- The owner decided on 2026-12-21 that a course shows one lesson per page. A whole chapter on one page was overwhelming.
+- Each lesson and each chapter task has its own page: `chapters/<chapter>/lesson-N/` and `chapters/<chapter>/task/`. Lesson folders keep the lesson numbers, so Chapter 1 has `lesson-6/` and no `lesson-5/`.
+- The chapter page lists its lessons, each with a one-line objective and a done mark, and the chapter's progress. The objectives replace the separate outcomes list.
+- Each lesson page shows its chapter and its place, such as "Lesson 2 of 5", with previous and next links. The last lesson leads to the chapter task, and the Chapter 1 task to Chapter 2.
+- An old link such as `chapters/first-program/#lesson-3` reaches the chapter page's entry for that lesson. With scripts it opens the lesson's page and replaces the old address in history.
+- On a lesson change, focus moves to the lesson heading, and the new page title is announced.
 
 ## One document and the shared header
 
-- Links between the home page, Chapter 1 and Chapter 2 swap the page in place (`site/router.mjs`), so Linux keeps running across a chapter change. Each page is still a whole HTML page at its old address. It loads directly, works without scripts as before, and keeps its deep links. Back and forward swap pages the same way. A reload, a new tab or a page that fails to load is an ordinary page load.
+- Links between the home page, the chapter pages and the lesson pages swap the page in place (`site/router.mjs`), so Linux keeps running across a lesson or chapter change. Each page is still a whole HTML page at its old address. It loads directly, works without scripts as before, and keeps its deep links. Back and forward swap pages the same way. A reload, a new tab or a page that fails to load is an ordinary page load.
 - The header is the shared app shell from `course-and-lab-shared` `platform/shell/src`, copied unchanged into `site/shell/` and pinned in `shell.sha256`. It holds the home link, Code runner, Manuals, App status and Theme. There is no offline copy, so App status says so and offers no download. Manuals is shown because the pages cite the GCC manual and the printf manual page.
 - `site/machine.mjs` adapts the v86 guest to the shell's runner. Saved work stays in the course's own storage keys.
-- Leaving a page while its build runs stops that build and Linux, as the shell does. A build started while another runs is refused with a message. The home page's TinyCC snapshot is offered only on the home page; a chapter that finds it running restarts Linux with GCC.
+- Leaving a page while its build runs stops that build and Linux, as the shell does. While a build runs, its lesson's Build and run is busy; the runner refuses a second build with a message. The home page's TinyCC snapshot is offered only on the home page; a chapter that finds it running restarts Linux with GCC.
 - `tests/document-browser.cjs` covers the journey across pages, and `tests/header-check.cjs` runs the shared header check.
 - Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
-- The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet.
+- The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet. Lesson pages do not repeat it.
 - The shared guest interface limits every file a command writes to 48 KB. The chapter runner writes main.c (up to 48 KB) and runs programs under that limit, but lets the compiler step alone write up to 1 MB, because GCC's assembly and object files are often twice the size of main.c. Without this, dense programs over about 21 KB failed with a GCC internal compiler error. If GCC still reaches the 1 MB limit, the page says so in plain words.
 - The Chapter 2 task re-runs a matching program with 14 biscuits, so a program that types the answers into `printf` does not pass. The task checkers ignore spaces at the ends of lines and a missing final newline, and say when they did.
 

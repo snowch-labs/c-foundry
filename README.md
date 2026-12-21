@@ -90,7 +90,7 @@ local build. See [the source delivery review](REVIEW.md) for owner actions.
 The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
 `values`) alongside the original prototype. See [the pilot scope and review
 notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
-Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each chapter page has a short line saying which parts of the course are not included yet.
+Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each lesson has its own page, and each chapter page lists its lessons. Each chapter page has a short line saying which parts of the course are not included yet.
 
 ## Deploy an approved course
 
