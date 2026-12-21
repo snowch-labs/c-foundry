@@ -649,6 +649,8 @@ export function mount(main, {runner, environment}) {
     form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
       lesson.fix !== null ? 'Back to the faulty program' : 'Load the faulty program';
     if (form.back) form.back.hidden = lesson.mode !== 'fix';
+    // While the faulty program is in the editor, the guess is about the example, not the code shown.
+    if (form.step && lesson.marked) form.step.textContent = lesson.mode === 'fix' ? 'Earlier: your guess' : 'Your guess';
     lesson.reset.firstChild.textContent = lesson.mode === 'fix' ? 'Reset faulty program' : 'Reset example';
     renderDone(lesson);
   }

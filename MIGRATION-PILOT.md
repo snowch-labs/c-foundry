@@ -47,7 +47,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
 - The task pages mark their last step, which comes after the task is done, as optional.
 
-Differences from the approved draft:
+Differences from the approved draft, accepted by the owner on 2026-12-21:
 
 - Some questions, feedback and hints are reworded so that inline code follows the course's rules: no code with spaces inline, no sentence that starts with code, and no punctuation straight after code. For example "the return line" stands for `return 0;`.
 - Lesson 1.2, choice Yes: the last sentence says the status line shows the number when it is not 0. The status line does not show status 0.
@@ -55,6 +55,8 @@ Differences from the approved draft:
 - The walkthrough, the optional steps, Watch for and the takeaway sit in one box that opens after the first run and closes when the faulty program loads, so the code, Output and the fix stay close together on a phone. It reopens with a tap.
 - The choice is marked only by a run of the unchanged program. A run of edited code says to reset the example to see the answer.
 - In the fix step a "Back to the example" button returns to the example, and the learner's fix is kept.
+- While the faulty program is in the editor, the closed question box is labelled "Earlier: your guess", so it does not read as a guess about the code shown. It keeps the question and the result.
+- Known gap, accepted by the owner on 2026-12-21: in lesson 2.5, `%lu` and `%ld` are not taught yet, and on 64-bit x86 they print the right value and pass the fix step.
 - `tests/fix-steps.json` adds one wrong attempt to lesson 2.1: the number typed in while the variable is still used, which builds without warnings and fails the re-run.
 
 ## One lesson per page

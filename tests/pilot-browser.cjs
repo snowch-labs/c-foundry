@@ -216,6 +216,10 @@ const assert = require('node:assert/strict');
     assert.equal(await box.evaluate(node => node.open), false);
     assert.equal(await page.locator('#lesson-1 [data-explain]').evaluate(node => node.open), false);
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Faulty program loaded. Not built yet.');
+    // The closed box says the guess was about the example, and keeps the question and the result.
+    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Earlier: your guess');
+    assert.equal(await text('#lesson-1 .lesson-question'), question);
+    assert.equal(await text('#lesson-1 [data-predict-result]'), `You chose C. Answer: ${answerText}.`);
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
     assert.equal(await text('#lesson-1 [data-reset]'), 'Reset faulty program for lesson 1.1');
     assert.equal(await visible('#lesson-1 [data-fix-back]'), true);
@@ -225,6 +229,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', myFix);
     await page.locator('#lesson-1 [data-fix-back]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), starter);
+    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Your guess');
     assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to the faulty program for lesson 1.1');
     await page.locator('#lesson-1 [data-fix-load]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
@@ -234,6 +239,7 @@ const assert = require('node:assert/strict');
     await ready('lesson-1');
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
     assert.equal(await text('#lesson-1 [data-fix-load]'), 'Load the faulty program again for lesson 1.1');
+    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Earlier: your guess');
     assert.deepEqual([(await stored('first-program-1')).mode, (await stored('first-program-1')).fix], ['fix', myFix]);
     // Loading it again asks first, then clears the changes.
     page.removeAllListeners('dialog');
