@@ -51,17 +51,6 @@ class Verification(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Shipped course licence'):
                     build.preflight()
 
-    def test_every_html_page_requires_pinned_links(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root/'chapters/first-program').mkdir(parents=True)
-            (root/'index.html').write_bytes((build.COURSE/'index.html').read_bytes())
-            chapter = (build.COURSE/'chapters/first-program/index.html').read_text()
-            # Each lesson repeats the links beside its controls, so change every copy.
-            (root/'chapters/first-program/index.html').write_text(chapter.replace(f'href="{build.TAG}"', 'href="changed"'))
-            with self.assertRaisesRegex(ValueError, 'chapters/first-program/index.html'):
-                build.check_release_links(root)
-
     def test_sealed_check_uses_pins_without_git(self):
         with tempfile.TemporaryDirectory() as temp, \
                 patch('build.subprocess.check_output', side_effect=AssertionError('git')), \
@@ -124,11 +113,6 @@ class Verification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'shared revision'):
                 build.preflight()
 
-    def test_release_drift_is_rejected(self):
-        with patch.object(build, 'VERSION', 'latest'):
-            with self.assertRaisesRegex(ValueError, 'pinned assembler'):
-                build.preflight()
-
     def test_duplicate_and_escaping_paths_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)/'inventory'
@@ -137,40 +121,30 @@ class Verification(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build.pins(path)
 
-    def test_live_check_requires_release_page(self):
-        failure = subprocess.CalledProcessError(22, 'curl')
-        with patch('build.subprocess.run', side_effect=failure) as run:
-            with self.assertRaises(subprocess.CalledProcessError):
-                build.assemble(live=True)
-            run.assert_called_once()
-            self.assertEqual(run.call_args.args[0][-1], build.BASE+'/releases/tag/'+build.VERSION)
-
-    def test_live_assembly_cannot_use_a_warm_cache(self):
-        def offline(command, *, check):
-            self.assertTrue(check)
-            if command[0] == 'curl':
-                return
-            fresh = Path(command[-1])
-            self.assertNotEqual(fresh.resolve(), build.CACHE.resolve())
-            self.assertEqual(list(fresh.iterdir()), [])
-            raise subprocess.CalledProcessError(1, command)
-
-        with patch('build.subprocess.run', side_effect=offline):
-            with self.assertRaises(subprocess.CalledProcessError):
-                build.assemble(live=True)
-
-    def test_shared_downloader_rejects_truncation_and_same_length_corruption(self):
-        build.preflight()
-        shared = runpy.run_path(str(build.SHARED/'pages/rc4.py'))
-        self.assertEqual(shared['FILES'][build.SOURCE], (816824320, build.SOURCE_SHA))
+    def test_build_holds_the_lessons_and_the_pin_and_no_linux(self):
+        # Linux is the pinned runtime's own folder now, never part of the course site.
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            pin = (4, hashlib.sha256(b'good').hexdigest())
-            with patch.dict(shared['FILES'], {build.SOURCE: pin}):
-                for bad in (b'goo', b'evil'):
-                    (root/build.SOURCE).write_bytes(bad)
-                    with self.assertRaisesRegex(ValueError, 'Wrong rc.4 archive'):
-                        shared['fetch'](root, build.SOURCE)
+            site = Path(temp)/'web/c-foundry'
+            manifest = Path(temp)/'SHA256SUMS'
+            with patch.object(build, 'SITE', site), patch.object(build, 'preflight'), \
+                    patch('build.Path', side_effect=lambda name: manifest if name == '.work/SHA256SUMS' else Path(name)):
+                build.build()
+                expected = {**build.pins(Path('course.sha256')), build.PIN: build.digest(Path(build.PIN))}
+                self.assertEqual(build.files(site), expected)
+                self.assertFalse((site/'linux').exists())
+                self.assertEqual(manifest.read_text(), ''.join(sha+'  '+name+'\n' for name, sha in build.files(site).items()))
+                for extra in ('linux/site/index.html', 'linux/guest.mjs'):
+                    (site/extra).parent.mkdir(parents=True, exist_ok=True)
+                    (site/extra).write_text('runtime')
+                    with self.assertRaisesRegex(ValueError, 'Site differs from the reviewed inventory'):
+                        build.inventory()
+                    (site/extra).unlink()
+                (site/build.PIN).write_text('{}')
+                with self.assertRaisesRegex(ValueError, 'Site differs from the reviewed inventory'):
+                    build.inventory()
+                # A second build refuses to write over the first.
+                with self.assertRaises(FileExistsError):
+                    build.build()
 
     def test_pages_rejects_redirect_even_with_matching_body(self):
         with patch('build.subprocess.run', return_value=subprocess.CompletedProcess([], 0, '302')) as run:
@@ -191,10 +165,3 @@ class Verification(unittest.TestCase):
                         build.check_gzip(path)
                 with patch.object(build, 'SOURCE_SHA', hashlib.sha256(b'tar').hexdigest()):
                     build.check_gzip(path)
-
-    def test_runtime_index_requires_reviewed_input(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root/'SHA256SUMS').write_text('unexpected')
-            with self.assertRaisesRegex(ValueError, 'upstream inventory'):
-                build.adapt_index(root)

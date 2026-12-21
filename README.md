@@ -44,9 +44,10 @@ confirmed monitoring the reporting mailbox, as [recorded in shared](https://gith
 
 ## Verify locally
 
-Use Linux with Python 3.11+, Git, curl, gzip, GNU tar and coreutils, Node 22+,
-npm, Chromium or Chrome and at least 5 GB free. Run in a fresh checkout.
-Allow about 2 GB of downloads on the first build.
+Use Linux with Python 3.11+, Git, curl, coreutils, Node 22+, npm and
+Chromium or Chrome. Run in a fresh checkout. The build downloads nothing:
+the course site is the reviewed lessons, the shared shell copies and
+`runtime.json`. Linux is the pinned runtime's own folder, never part of it.
 
 ~~~sh
 set -eu
@@ -66,23 +67,21 @@ python3 -B build.py verify
 Adjust CHROMIUM for the installed browser. To explore the lesson, run
 `python3 -m http.server 8156 --bind 127.0.0.1 --directory .work/web`
 and open [the course](http://127.0.0.1:8156/c-foundry/).
-Use a fresh output directory for each build. You can retain .work/cache.
-The assembler checks both cached downloads every time. Only
-`.work/web/c-foundry/` is the proposed course payload. The sibling
-shared project simulates the existing same-site source for local tests.
-Never upload the parent directory.
+Use a fresh output directory for each build. Only `.work/web/c-foundry/`
+is the proposed course payload. To build lessons there, serve the
+runtime's version folder on the same origin, as `tests/runtime-browser.cjs`
+does.
 
 Read the [release checklist and evidence](REVIEW.md) before proposing a change.
 
 ## Source monitoring
 
-In a fresh checkout, use `python3 -B build.py live` in place of the regular
-build to check the RC.4 release page and both release downloads without
-reusing the cache. This also retrieves the [shared Pages source](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz)
-without redirects and checks both compressed and expanded hashes. Allow
-about 2.7 GB of downloads and 2 GB of additional space for temporary
-inputs if keeping a populated cache. The pinned assembler rejects a wrong
-size or SHA-256 and compares the complete source to the embedded copy.
+The runtime's source files are checked by `runtime_pin.py` in the
+[Runtime pin](https://github.com/snowch-labs/c-foundry/actions/workflows/runtime.yml)
+workflow: by size on pull requests, and downloaded in full on pushes to
+main and weekly. `python3 -B build.py live` is now the same as a plain
+build. `build.check_pages()` still checks the RC.4 source on shared
+Pages for the legacy RC.4 and RC.6 site checks.
 
 [Verification](https://github.com/snowch-labs/c-foundry/actions/workflows/verify.yml) runs on pull requests,
 main pushes and manual dispatch. Once on the default branch it also runs
