@@ -26,6 +26,8 @@ CACHE = Path('.work/cache')
 RUNTIME = 'linux/site/'
 COURSE = Path('site')
 ADAPTER = {'linux/guest.mjs': 'templates/browser-linux/site/guest.mjs', 'linux/LICENSE.txt': 'LICENSE'}
+# The runtime pin, copied to the site root unchanged.
+PIN = 'runtime.json'
 # The shared app shell is copied unchanged into site/shell/ beside a course notice.
 SHELL_NOTICE = 'README.txt'
 
@@ -148,6 +150,8 @@ def inventory():
     expected = pins(Path('course.sha256'))
     for target, source in ADAPTER.items():
         expected[target] = digest(SHARED/source)
+    # The runtime pin, at the site root, where machine.mjs reads runtime_url.
+    expected[PIN] = digest(Path(PIN))
     inventory = SITE/RUNTIME/'SHA256SUMS'
     require(inventory.is_file(), 'No built site at '+str(SITE)+'. Run build.py first')
     expected[RUNTIME+'SHA256SUMS'] = UPDATED
@@ -196,6 +200,7 @@ def build(live=False):
         shutil.copyfile(COURSE/name, SITE/name)
     for target, source in ADAPTER.items():
         shutil.copyfile(SHARED/source, SITE/target)
+    shutil.copyfile(PIN, SITE/PIN)
     assemble(live)
     if live:
         check_pages()

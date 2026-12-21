@@ -142,7 +142,10 @@ class MachinePort {
         await this.ensureLesson(data.preparationId);
       }
     } catch (error) {
-      this.post({error: String(error?.message ?? error), runId, runtimeLoad: !this.booted, wasmBytes: this.memory()});
+      // A start failure offers the reload dialog unless the error says a
+      // reload cannot fix it (error.reload === false).
+      this.post({error: String(error?.message ?? error), runId, runtimeLoad: !this.booted && error?.reload !== false,
+        wasmBytes: this.memory()});
       return;
     }
     if (this.controller.signal.aborted) return;

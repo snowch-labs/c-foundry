@@ -246,10 +246,14 @@ export function mountHeaderControls({
     );
     if (!statusOnly && document.getElementById("app-status-summary"))
       set(offline, "aria-describedby", "app-status-summary offline-status");
-    const state = offline?.dataset.offlineState || "none";
+    // A runtime save (runtime-offline.mjs) shows as busy too.
+    const state =
+      offline?.dataset.runtimeState === "busy"
+        ? "busy"
+        : offline?.dataset.offlineState || "none";
     const description = statusOnly
       ? ""
-      : ["app-status-summary", "offline-status"]
+      : ["app-status-summary", "offline-status", "runtime-offline-status"]
           .map((id) =>
             document
               .getElementById(id)
@@ -274,7 +278,7 @@ export function mountHeaderControls({
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["data-offline-state", "data-runner-availability", "aria-label", "title"],
+      attributeFilter: ["data-offline-state", "data-runtime-state", "data-runner-availability", "aria-label", "title"],
     });
   observer.observe(root, {
     attributes: true,

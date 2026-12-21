@@ -63,7 +63,7 @@ const assert = require('node:assert/strict');
           text: runtime.map(item => item.innerText), links: node.querySelectorAll('.pilot-runtime a').length};
       });
       assert.equal(notes.after, true);
-      assert.deepEqual(notes.text, ['GCC 12.2 builds your code and runs it on Linux in this browser.']);
+      assert.deepEqual(notes.text, ['GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.']);
       assert.equal(notes.links, 0);
     }
     // One Source and licences block, in the footer, with the warnings and the source links (SD-1, RRC-2).

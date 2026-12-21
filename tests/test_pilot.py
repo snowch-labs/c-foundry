@@ -227,10 +227,14 @@ class PilotContent(unittest.TestCase):
             for index, editor in enumerate(editors):
                 with self.subTest(chapter=chapter, editor=index):
                     between = editor[editor.index('</textarea>'):editor.index('data-output')]
-                    for admin in ('<a ', 'pilot-runtime', 'checkbox', 'Use trusted', 'Stop Linux'):
+                    # The one checkbox there is the course-wide compiler setting, beside Build and run.
+                    self.assertEqual(between.count('checkbox'), 1)
+                    self.assertIn('<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> '
+                                  'Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>', between)
+                    for admin in ('<a ', 'pilot-runtime', 'Use trusted', 'Stop Linux'):
                         self.assertNotIn(admin, between)
                     after = editor[editor.index('data-output'):]
-                    self.assertIn('<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>', after)
+                    self.assertIn('<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>', after)
                     # The backend line ends the editor: no row of links follows it.
                     line = after[after.index('<p class="pilot-runtime">'):]
                     self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
