@@ -35,31 +35,42 @@ async function main() {
   try {
     for (const prepared of [false, true]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
+      // The first-start introduction has its own test (tests/document-browser.cjs).
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
       page.setDefaultTimeout(180000);
       const errors = [];
       page.on('pageerror', (err) => errors.push(err.message));
       await page.goto(root);
       // The script sets these links once the release module loads.
       await page.locator(`#release-source[href="${source}"]`).waitFor({ state: 'visible' });
-      assert.ok(await page.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
-      const notices = page.locator('.controls a[href="linux/site/index.html"]');
-      assert.ok(await notices.isVisible());
+      // One Source and licences block, with links to it in the header and beside the controls.
+      const block = page.locator('footer #source-and-licences');
+      assert.ok(await block.getByText('Use trusted code only. Keep secrets out of the guest.').isVisible());
+      assert.ok(await block.locator('a[href="linux/site/index.html"]').isVisible());
+      for (const place of ['header', '.controls'])
+        assert.ok(await page.locator(place + ' a[href="#source-and-licences"]').isVisible(), place);
       assert.ok(!(await page.isChecked('#prepared')));
       const links = new Set();
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 60; i++) {
         await page.keyboard.press('Tab');
         links.add(await page.evaluate(() => document.activeElement.getAttribute('href')));
       }
       for (const href of ['linux/site/index.html', 'review/index.html', 'review/source-supplement.tar', base,
         source, releases + 'tag/' + info.tag, 'linux/site/terms.html'])
         assert.ok(links.has(href), href);
-      if (prepared) await page.check('#prepared');
+      if (prepared) {
+        // The compiler choice sits in a closed "Compiler choice" disclosure.
+        await page.click('details:has(#prepared) > summary');
+        await page.check('#prepared');
+      }
       await page.click('#build');
       await page.waitForSelector('#build:enabled');
       assert.equal(await page.textContent('#output'), 'North');
       assert.equal(await page.textContent('#compiler'), prepared ? 'TinyCC' : 'GCC');
       assert.deepEqual(errors, []);
-      await page.click('#stop');
+      // The header's Code runner panel frees Linux's memory (it replaced Stop Linux).
+      await page.click('#code-runner-open');
+      await page.click('[data-runner-free]');
       await page.close();
       console.log(JSON.stringify({ tag: info.tag, prepared, passed: true }));
     }

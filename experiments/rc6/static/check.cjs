@@ -33,6 +33,34 @@ const mime = {
   '.css': 'text/css',
   '.gz': 'application/gzip',
 };
+// The first-start introduction has its own test in the course
+// (tests/document-browser.cjs). Here each page starts with it acknowledged.
+async function fresh(browser) {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+  return page;
+}
+// The compiler choice sits in a closed "Compiler choice" disclosure.
+async function choose(page) {
+  if (!(await page.locator('details:has(#prepared)').evaluate((node) => node.open)))
+    await page.click('details:has(#prepared) > summary');
+  await page.check('#prepared');
+}
+// Build or Run, then the result. A start failure opens the recovery dialog;
+// Stay on lesson closes it, as a learner would.
+async function press(page, id = 'build') {
+  await page.click('#' + id);
+  await page.waitForSelector('#build:enabled');
+  if (await page.locator('#runtime-recovery-dialog').evaluate((dialog) => dialog.open))
+    await page.click('[data-runtime-stay]');
+  return page.textContent('#output');
+}
+// The header's Code runner panel frees Linux's memory (it replaced Stop Linux).
+async function free(page) {
+  await page.click('#code-runner-open');
+  await page.click('[data-runner-free]');
+  await page.keyboard.press('Escape');
+}
 function verifyTree() {
   const names = fs
     .readdirSync(root, { recursive: true, withFileTypes: true })
@@ -102,7 +130,7 @@ async function lesson(origin, mode) {
     executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   });
   try {
-    const page = await browser.newPage({ serviceWorkers: 'block' });
+    const page = await fresh(browser);
     page.setDefaultTimeout(90000);
     const requests = [],
       errors = [];
@@ -119,12 +147,8 @@ async function lesson(origin, mode) {
     await statics(page);
     const opt = page.locator('#prepared');
     assert.equal(await opt.isChecked(), false);
-    if (mode !== 'gcc') await opt.check();
-    const click = async (id = 'build') => {
-      await page.click('#' + id);
-      await page.waitForSelector('#build:enabled');
-      return page.textContent('#output');
-    };
+    if (mode !== 'gcc') await choose(page);
+    const click = (id) => press(page, id);
     if (['no-source', 'no-extra', 'bad-extra'].includes(mode)) {
       assert.match(await click(), /source (unavailable|mismatch)/i);
       assert.ok(!requests.includes(state));
@@ -154,10 +178,11 @@ async function lesson(origin, mode) {
         assert.equal(await click('run'), 'main.c');
         await page.fill('#code', starter.replace('North', 'East'));
         assert.equal(await click(), 'East');
-        await page.click('#stop');
+        await free(page);
         assert.equal(await opt.isDisabled(), false);
         await page.reload();
         assert.match(await page.inputValue('#code'), /East/);
+        page.once('dialog', (dialog) => dialog.accept());
         await page.click('#reset');
         assert.equal(await page.inputValue('#code'), starter);
       }
@@ -176,7 +201,7 @@ async function hostedTrial() {
   try {
     for (const mode of ['hosted', 'changed-pin', 'other-host']) {
       const origin = mode === 'other-host' ? 'https://other.invalid' : approved;
-      const page = await browser.newPage({ serviceWorkers: 'block' });
+      const page = await fresh(browser);
       page.setDefaultTimeout(90000);
       const requests = [];
       const errors = [];
@@ -206,10 +231,8 @@ async function hostedTrial() {
           spec.sha256 = '0'.repeat(64);
         });
       }
-      await page.check('#prepared');
-      await page.click('#build');
-      await page.waitForSelector('#build:enabled');
-      const output = await page.textContent('#output');
+      await choose(page);
+      const output = await press(page);
       assert.equal(requests.includes(state), mode === 'hosted');
       if (mode === 'other-host') {
         assert.match(output, /approved site/);
@@ -227,12 +250,18 @@ async function hostedTrial() {
   }
 }
 
-// The warning and the notices link are visible in both modes, beside the controls.
+// The page's one Source and licences block holds the warning and the notices
+// link, visible in both modes. Links to it sit in the header beside Code
+// runner and beside the lesson's controls.
 async function statics(page) {
-  assert.equal(await page.getByText(warning, {exact: false}).isVisible(), true);
-  const notices = page.locator('.controls a[href="linux/site/index.html"]');
-  assert.equal(await notices.innerText(), 'Runtime source and notices');
-  assert.equal(await notices.isVisible(), true);
+  const block = page.locator('footer #source-and-licences');
+  assert.equal(await block.getByText(warning, {exact: false}).isVisible(), true);
+  assert.equal(await block.locator('a[href="linux/site/index.html"]').isVisible(), true);
+  for (const place of ['header', '.controls']) {
+    const link = page.locator(place + ' a[href="#source-and-licences"]');
+    assert.equal(await link.innerText(), 'Source and licences');
+    assert.equal(await link.isVisible(), true);
+  }
 }
 
 // A release module that fails to load is an error, not the plain lesson. Build retries it.
@@ -241,7 +270,7 @@ async function flaky(origin) {
   try {
     for (const [fault, message] of [[503, /Release details unavailable \(HTTP 503\)/],
       ['hang', /Could not check for release details/]]) {
-      const page = await browser.newPage({ serviceWorkers: 'block' });
+      const page = await fresh(browser);
       page.setDefaultTimeout(90000);
       const requests = [];
       const errors = [];
@@ -250,14 +279,11 @@ async function flaky(origin) {
       faults.set(marker, fault);
       await page.goto(origin + '/c-foundry/');
       await statics(page);
-      await page.click('#build');
-      await page.waitForSelector('#build:enabled');
-      assert.match(await page.textContent('#output'), message);
+      assert.match(await press(page), message);
       assert.ok(!requests.some((x) => x.includes('/linux/site/') || x === supplement));
       assert.equal(await page.locator('#prepared').isVisible(), false);
       faults.delete(marker);
-      assert.equal(await (async () => { await page.click('#build');
-        await page.waitForSelector('#build:enabled'); return page.textContent('#output'); })(), 'North');
+      assert.equal(await press(page), 'North');
       assert.equal(await page.textContent('#compiler'), 'GCC');
       assert.equal(await page.locator('#release-source').isVisible(), true);
       assert.deepEqual(errors, []);
@@ -274,7 +300,7 @@ async function flaky(origin) {
 async function plain(origin) {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
   try {
-    const page = await browser.newPage({ serviceWorkers: 'block' });
+    const page = await fresh(browser);
     page.setDefaultTimeout(90000);
     const requests = [];
     const errors = [];

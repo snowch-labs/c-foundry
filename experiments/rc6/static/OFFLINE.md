@@ -18,8 +18,9 @@ Run the following with the verified offline archive in the parent directory.
     python3 preview.py "$PIN"
 
 Open the printed local address in Chromium. The server checks every listed
-file first. Leave the checkbox clear for GCC or select it to test restoration.
-Stop Linux before switching. Stop the local server with Ctrl+C and discard
+file first. GCC is the default. To test restoration, open "Compiler choice"
+below the home page lesson and select its checkbox. Before switching, free
+Linux with "Free memory" in the Code runner panel. Stop the local server with Ctrl+C and discard
 temporary files after testing. Keep the source and notices accessible
 throughout the test. See the course review link before starting Linux.
 
@@ -33,7 +34,9 @@ Extract the supplement separately. Read supplement/course/experiments/rc6/static
 for compiler replacement, licence locations and capture instructions.
 Both source components are required. Preserve the terms in each archive.
 BUILD-LICENSE.txt lists the MIT build scripts. Original course work is under the MIT
-licence in c-foundry/LICENSE.txt. Third-party terms are unchanged.
+licence. Its text is web/c-foundry/LICENSE.txt in the offline archive, and
+supplement/course/site/LICENSE.txt inside the supplement in the standalone source.
+Third-party terms are unchanged.
 
 To repeat packaging from a verified private checkout of the generated site,
 give assemble.sh the directory containing web and SHA256SUMS, its reviewed

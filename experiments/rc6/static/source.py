@@ -38,7 +38,8 @@ for name in ('LICENSE', 'platform/experiments/rc5-profile/loader.mjs', 'platform
 for name in ('fixture.cjs', 'isolation.cjs', 'ping.mjs', 'runtime.mjs', 'static.cjs'):
     rel = 'platform/experiments/rc6/' + name
     add('shared/' + rel, shared / rel)
-for name in ('README.md', 'REVIEW.md', 'build.py', 'course.sha256', 'pages.sha256', 'shared.sha256'):
+# build.py and every pin file it reads, so the course build can be repeated.
+for name in ('README.md', 'REVIEW.md', 'build.py', 'course.sha256', 'pages.sha256', 'shared.sha256', 'shell.sha256'):
     add('course/' + name, course / name)
 # Every reviewed lesson file, as pinned.
 for row in (course / 'course.sha256').read_text().splitlines():

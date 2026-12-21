@@ -5,9 +5,15 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Source and executable · C Foundry</title>
+<meta name="c-foundry-base" content="./">
 <link rel="stylesheet" href="course.css">
-<script type="module" src="chapters/first-program/lesson.mjs"></script>
-<header><b><span aria-hidden="true">C</span> C Foundry</b><small>01 &nbsp; / &nbsp; First program</small></header>
+<link rel="stylesheet" href="shell/code-runner.css">
+<link rel="stylesheet" href="shell/runtime-recovery.css">
+<link rel="stylesheet" href="shell/app-status.css">
+<link rel="stylesheet" href="shell/manuals.css">
+<script src="theme.js"></script>
+<script type="module" src="app.mjs"></script>
+<header class="site-header"><a class="brand" href="./" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <nav class="pilot-nav" aria-label="Course chapters"><a href="chapters/first-program/">Chapters 1–2: first program and values</a></nav>
 <main>
   <h1>Which program runs?</h1>
@@ -44,8 +50,7 @@ int main(void)
       <div class="controls">
         <button id="build" disabled>Build and run</button>
         <button id="run" disabled>Run last build</button>
-        <button id="stop" disabled>Stop Linux</button>
-        <a href="linux/site/index.html">Runtime source and notices</a>
+        <a href="#source-and-licences" data-source-link>Source and licences</a>
       </div>
       <p id="status" role="status">JavaScript is required to run C.</p>
       <h2>Output</h2>
@@ -53,34 +58,30 @@ int main(void)
       <pre id="output" tabindex="0" aria-label="Program output" aria-live="polite">Waiting for your first build.</pre>
       <p id="storage"></p>
       <div class="workspace-notes">
-      <p><span data-plain>GCC builds your code, and it runs in Browser Linux v0.1.0-rc.4.</span><span data-release hidden>Compiler <output id="compiler" aria-live="polite">Stopped</output></span></p>
-      <p><span data-release hidden><strong class="release-label"></strong> · </span>Use trusted code only. Keep secrets out of the guest.</p>
-      <nav id="runtime" aria-label="Runtime downloads and licences">
-        <a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>
-        <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Same source on GitHub (tar, 817 MB)</a>
-        <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a>
-        <a href="linux/site/index.html">Notices, build instructions and reporting</a>
-        <a href="linux/site/terms.html">Licence texts</a>
-      </nav>
-      <p data-release hidden><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> · <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
-      <p data-release hidden>For same-site source, download both the RC.4 base source and the
-      <a href="review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>.
-      <a href="review/index.html">Added licences and rebuild instructions</a></p>
+      <p><span data-plain>GCC 12.2 builds your code and runs it on Linux in this browser.</span><span data-release hidden>Compiler <output id="compiler" aria-live="polite">Stopped</output></span></p>
       <details data-release hidden><summary>Compiler choice</summary>
       <label><input type="checkbox" id="prepared" autocomplete="off"> Restore a clean snapshot and use TinyCC for simple message edits</label>
-      <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. Stop Linux to change modes.</p>
+      <p>Leave unchecked for GCC. Other edits switch to GCC for the rest of this session. To change modes, open Code runner in the header and choose Free memory.</p>
       </details>
       </div>
     </section>
   </div>
 </main>
 <footer>
-  <p><span data-plain>Code runs in a guest based on</span><span data-release hidden>The <span class="release-label"></span> guest adds a session helper and TinyCC to</span> <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Browser Linux v0.1.0-rc.4</a> (shared v64 c-dev). The <a href="linux/site/index.html">runtime notices</a> name the exact runtime and its sources. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its executable and files. Run only code you trust.</p>
-  <nav aria-label="Source and licences">
-    <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a>
-    <a href="linux/LICENSE.txt">Shared interface licence</a>
-    <a href="LICENSE.txt">Course MIT licence</a>
-    <a href="https://github.com/snowch-labs/c-foundry">Course repository</a>
-  </nav>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<h2 id="source-and-licences-title">Source and licences</h2>
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<p><span data-plain>Code runs in</span><span data-release hidden>The <span class="release-label"></span> guest adds a session helper and TinyCC to</span> Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><a href="linux/site/index.html">Runtime notices, build instructions and reporting</a> <a href="linux/site/terms.html">Licence texts</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">complete-corresponding-source.tar</a> on the RC.4 release, 816,824,320 bytes (817 MB). SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>, the same source from this site, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+<p class="source-links" data-release hidden><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+<p data-release hidden>For same-site source, download both the RC.4 base source and the <a href="review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>. <a href="review/index.html">Added licences and rebuild instructions</a></p>
+<p class="source-links"><span>This course:</span> <a href="LICENSE.txt">MIT licence</a> <a href="shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a> <a href="linux/LICENSE.txt">Shared interface licence</a></p>
+</section>
 </footer>
 </html>

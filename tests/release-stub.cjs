@@ -117,6 +117,8 @@ async function main() {
     const context = await browser.newContext({ javaScriptEnabled, serviceWorkers: 'block' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
+    // The first-start introduction has its own test (tests/document-browser.cjs).
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -141,7 +143,16 @@ async function main() {
   async function build(page) {
     await page.click('#build');
     await settled(page);
+    // A runtime that cannot start opens the recovery dialog. Stay on lesson closes it.
+    if (await page.locator('#runtime-recovery-dialog').evaluate((dialog) => dialog.open))
+      await page.click('[data-runtime-stay]');
     return { status: await text(page, '#status'), output: await text(page, '#output') };
+  }
+  // The header's Code runner panel: Free memory stops Linux, as Stop Linux did.
+  async function free(page, action = '[data-runner-free]') {
+    await page.click('#code-runner-open');
+    await page.click(action);
+    await page.keyboard.press('Escape');
   }
   const stub = (page) => page.evaluate(() => globalThis.stub ?? {});
   async function releaseShown(page) {
@@ -158,7 +169,7 @@ async function main() {
     assert.equal(await page.getAttribute('#prepared', 'autocomplete'), 'off');
     assert.ok(await page.evaluate(() => {
       const output = document.querySelector('#output');
-      return [...document.querySelectorAll('#prepared, #compiler, #release-source, #runtime, [href="review/index.html"]')]
+      return [...document.querySelectorAll('#prepared, #compiler, #release-source, #source-and-licences, [href="review/index.html"]')]
         .every((node) => output.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
     }));
     for (const href of ['review/source-supplement.tar', 'review/index.html'])
@@ -167,16 +178,18 @@ async function main() {
     assert.equal(await footer(page),
       'The RC.7 guest adds a session helper and TinyCC to Browser Linux v0.1.0-rc.4');
   }
+  // One Source and licences block in the footer, with a short link to it beside the controls.
   async function notices(page) {
-    assert.ok(await page.getByText(warning).isVisible());
-    assert.ok(await page.locator('.controls a[href="linux/site/index.html"]').isVisible());
+    const block = page.locator('footer #source-and-licences');
+    assert.ok(await block.getByText(warning).isVisible());
+    assert.ok(await page.locator('.controls a[href="#source-and-licences"]').isVisible());
+    assert.ok(await page.locator('header a[href="#source-and-licences"]').isVisible());
     assert.equal(await page.innerText('#source'), 'RC.4 base source (gzip, 790 MB)');
-    assert.ok(await page.locator('#runtime a[href="linux/site/index.html"]').isVisible());
-    // The footer points to the notices for the exact runtime, and names 216e43d5 as the RC.4 base.
-    assert.ok(await page.locator('footer a[href="linux/site/index.html"]').isVisible());
-    assert.ok(await page.getByText('RC.4 base build and interface source').isVisible());
+    // The block points to the notices for the exact runtime, and names 216e43d5 as the RC.4 base.
+    assert.ok(await block.locator('a[href="linux/site/index.html"]').isVisible());
+    assert.ok(await block.getByText('RC.4 base build and interface source').isVisible());
   }
-  const footer = async (page) => (await page.innerText('footer p')).split(' (shared v64 c-dev).')[0];
+  const footer = async (page) => (await page.innerText('#source-and-licences p:nth-of-type(2)')).split(', the shared v64 c-dev guest')[0];
   async function choose(page) {
     await page.click('details:has(#prepared) > summary');
     await page.check('#prepared');
@@ -190,7 +203,7 @@ async function main() {
       await notices(page);
       assert.equal(await page.isVisible('#prepared'), false);
       // True on the plain site and on a release, whose guest is built on RC.4.
-      assert.equal(await footer(page), 'Code runs in a guest based on Browser Linux v0.1.0-rc.4');
+      assert.equal(await footer(page), 'Code runs in Browser Linux v0.1.0-rc.4');
       await context.close();
     }
     passed.push('scripts off');
@@ -208,7 +221,7 @@ async function main() {
       assert.equal((await stub(page)).booted, 1);
       assert.equal((await stub(page)).launched, undefined);
       assert.equal(count('linux/release.mjs'), 2);
-      await page.click('#stop');
+      await free(page);
       await build(page);
       assert.equal(count('linux/release.mjs'), 2);
       assert.equal(count('review/source-supplement.tar'), 0);
@@ -226,7 +239,10 @@ async function main() {
       assert.equal((await build(page)).output, 'North');
       await releaseShown(page);
       assert.equal(await text(page, '#compiler'), 'GCC');
-      assert.deepEqual((await stub(page)).launched, [false]);
+      // GCC on a release is the same Linux the chapters use, so it boots the shared
+      // c-dev profile, as launch() did without the snapshot, and the chapters reuse it.
+      assert.equal((await stub(page)).booted, 1);
+      assert.equal((await stub(page)).launched, undefined);
       assert.deepEqual(errors, []);
       await context.close();
     }
@@ -246,7 +262,8 @@ async function main() {
       assert.deepEqual(await build(page), { status: 'Built and ran the current source.', output: 'North' });
       assert.equal(await text(page, '#compiler'), prepared ? 'TinyCC' : 'GCC');
       assert.ok(await page.isDisabled('#prepared'));
-      assert.deepEqual((await stub(page)).launched, [prepared]);
+      assert.deepEqual((await stub(page)).launched, prepared ? [true] : undefined);
+      assert.equal((await stub(page)).booted, prepared ? undefined : 1);
       assert.equal(count('review/source-supplement.tar'), prepared ? 1 : 0);
       if (gzip) {
         assert.equal(encoded.length, 1);
@@ -255,7 +272,7 @@ async function main() {
       } else assert.equal(encoded.length, 0);
       await page.fill('#code', (await page.inputValue('#code')).replace('North', 'South'));
       assert.equal((await build(page)).output, 'South');
-      await page.click('#stop');
+      await free(page);
       assert.equal(await text(page, '#compiler'), 'Stopped');
       assert.ok(await page.isEnabled('#prepared'));
       assert.deepEqual(errors, []);
@@ -294,7 +311,7 @@ async function main() {
       await page.locator('details:has(#prepared)').waitFor({ state: 'visible' });
       await page.check('[value=South]');
       assert.equal((await build(page)).output, 'North');
-      await page.click('#stop');
+      await free(page);
       await choose(page);
       mode = { release: 200, supplement: Buffer.from('changed source supplement') };
       assert.deepEqual(await build(page), {
@@ -350,15 +367,16 @@ async function main() {
       const { context, page, errors } = await open();
       await page.waitForSelector('#build:enabled');
       await page.click('#build');
-      assert.equal(await text(page, '#status'), 'Checking for release details…');
-      assert.ok(await page.isEnabled('#stop'));
-      await page.click('#stop');
-      assert.equal(await text(page, '#status'), 'Linux stopped. Build again to create a new executable.');
+      await page.waitForFunction(() => document.querySelector('#status').textContent === 'Checking for release details…');
+      // Stop run in the header's Code runner panel cancels the start.
+      await free(page, '[data-runner-stop]');
+      assert.equal(await text(page, '#status'), 'Build stopped and Linux stopped. Your code and earlier results are kept.');
       assert.ok(await page.isEnabled('#build'));
       assert.equal((await build(page)).output, 'North');
       await releaseShown(page);
       assert.equal(await text(page, '#compiler'), 'GCC');
-      assert.deepEqual((await stub(page)).launched, [false]);
+      assert.equal((await stub(page)).launched, undefined);
+      assert.equal((await stub(page)).booted, 1);
       assert.equal((await stub(page)).closed, undefined);
       assert.deepEqual(errors, []);
       await context.close();

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true});
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
@@ -21,34 +22,40 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     await ready('lesson-1');
     assert.equal(await page.locator('.pilot-lesson').count(), 6);
-    // Runner state and Stop Linux are in the header. Lesson content comes before any
-    // runtime administration, and nothing sits between an editor and its Output.
-    assert.equal(await page.locator('header #runtime-status').count(), 1);
-    assert.equal(await page.locator('header #stop-runtime').count(), 1);
+    // The runner's state and actions are in the header's Code runner control (HC-3).
+    // Lesson content comes before any runtime administration, and nothing sits
+    // between an editor and its Output.
+    assert.equal(await page.locator('header #code-runner-open').count(), 1);
+    assert.equal(await page.locator('#stop-runtime, #runtime-status').count(), 0);
     assert.equal(await page.evaluate(() => {
       const first = document.querySelector('.pilot-lesson');
-      return [...document.querySelectorAll('.pilot-runtime, #runtime-status, #stop-runtime')]
-        .every(node => node.closest('header') || first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return [...document.querySelectorAll('main .pilot-runtime')]
+        .every(node => first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
     }), true);
-    // Beside each Build and run: the runtime name and version, both warnings and the source links, after Output.
+    // Beside each Output: only the short backend line (CDG-36), with no row of links.
     for (const editor of await page.locator('.pilot-editor').all()) {
       const notes = await editor.evaluate(node => {
         const output = node.querySelector('[data-output]');
         const runtime = [...node.querySelectorAll('.pilot-runtime')];
         return {after: runtime.every(item => output.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING),
-          text: runtime[0]?.innerText, links: [...node.querySelectorAll('.pilot-runtime a')].map(a => a.getAttribute('href'))};
+          text: runtime.map(item => item.innerText), links: node.querySelectorAll('.pilot-runtime a').length};
       });
       assert.equal(notes.after, true);
-      assert.equal(notes.text, 'GCC 12.2 builds your code, and it runs in Browser Linux v0.1.0-rc.4. Use trusted code only. Keep secrets out of the guest.');
-      assert.deepEqual(notes.links, ['/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
-        'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
-        'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4', '../../linux/site/index.html', '../../linux/site/terms.html']);
+      assert.deepEqual(notes.text, ['GCC 12.2 builds your code and runs it on Linux in this browser.']);
+      assert.equal(notes.links, 0);
     }
-    // The source links are reached by keyboard straight after the lesson's Output, without starting Linux.
-    await page.locator('#lesson-1 [data-output]').focus();
+    // One Source and licences block, in the footer, with the warnings and the source links (SD-1, RRC-2).
+    assert.equal(await page.locator('#source-and-licences').count(), 1);
+    assert.ok(await page.locator('footer #source-and-licences').isVisible());
+    assert.equal(await page.getByText('Use trusted code only').count(), 1);
+    assert.deepEqual(await page.locator('#source-and-licences ul.source-files a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+      ['https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
+        '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz']);
+    // The header link to the block follows Code runner and is reached by keyboard without starting Linux.
+    await page.locator('#code-runner-open').focus();
     await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'RC.4 base source (gzip, 790 MB)');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('.pilot-editor') === document.querySelector('#lesson-1 .pilot-editor')), true);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source and licences');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#source-and-licences');
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
     for (const name of ['Build and run', 'Run last build', 'Reset example', 'Check answer']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
@@ -74,7 +81,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
     await page.locator('#lesson-1 [data-build]').click();
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
-    assert.match(await page.textContent('#runtime-status'), /^Linux starts on your first Build and run/);
+    assert.equal(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join()), 'stopped,0');
     await page.fill('#lesson-1 [data-code]', starter);
     await page.locator('#lesson-1 [data-check]').click();
     assert.match(await page.textContent('#lesson-1 [data-quiz-feedback]'), /Choose an answer/);
@@ -194,7 +201,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-prediction]', 'storage check');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, runner in the header, notices beside each launch control, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }
