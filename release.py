@@ -7,7 +7,8 @@ release on its own. A release counts only if both of its files carry a GitHub
 artifact attestation from the shared release workflow on shared main, at the
 commit the tag names. It is trusted for runtime and guest bytes only. Every
 lesson file it ships must match this repository's own site/ at the revision
-the release names.
+the release names. The deployment then writes the release's source links,
+sizes and SHA-256 into each lesson page's Source and licences block.
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha1, sha256
@@ -33,6 +34,7 @@ SHARED = 'snowch-labs/course-and-lab-shared'
 PAGES = 'https://snowch-labs.github.io/'
 ROOT = PAGES + COURSE + '/'
 DOWNLOAD = 'https://github.com/' + SHARED + '/releases/download/'
+RELEASE_PAGE = 'https://github.com/' + SHARED + '/releases/tag/'
 # Read at the commit the tag names, never through the movable tag.
 MANIFEST = 'https://raw.githubusercontent.com/' + SHARED + '/{}/platform/release/manifest.json'
 # The only workflow whose attestations count, and the ref it must run from.
@@ -51,6 +53,13 @@ MODULE = 'linux/release.mjs'
 # Shared's plan requires the same list.
 LISTED = (LAUNCH, MODULE, 'review/index.html', 'review/GPL-2.txt', 'review/LGPL-2.txt', 'review/LGPL-2.1.txt',
           'review/source-supplement.tar')
+# Each lesson page holds this element, hidden, in its Source and licences block.
+# A deployment replaces it with the release's source files, with their sizes
+# and SHA-256, and the release page, as static HTML. A plain build keeps it hidden.
+SOURCES = '<div id="release-sources" data-release hidden>'
+SUPPLEMENT = 'review/source-supplement.tar'
+# The builder's label rule (experiments/rc6/static/build.cjs): v0.1.0-rc.N is RC.N.
+LABEL = re.compile(r'v0\.1\.0-rc\.([1-9][0-9]{0,3})')
 PIN = Path('release.pin')
 STAGE = Path('.work/release-site')
 VERDICT = Path('.work/verdict')
@@ -546,8 +555,23 @@ class Visible(HTMLParser):
             self.text.append(' '.join(data.split()))
 
 
-def reviewed(release):
+def placeholder(html, name):
+    """Where the release source element starts and ends in a lesson page. None if the page has none."""
+    start = html.find(SOURCES)
+    if start < 0:
+        return None
+    end = html.find('</div>', start)
+    require(html.count(SOURCES) == 1 and end > 0 and '<div' not in html[start+len(SOURCES):end],
+            'Unexpected release source element in '+name)
+    return start, end + len('</div>')
+
+
+def reviewed(release, new=True):
     """site/ at the release revision. Its home page must show the warning and link to the notices.
+
+    For a new deployment every lesson page must also have the release source
+    element, so that each page shows this release's source. The live check of
+    a release deployed before this rule (new=False) checks what was deployed.
 
     This is a floor that a machine can check. It cannot see CSS, a closed
     <details> or similar. People review the home page.
@@ -561,6 +585,11 @@ def reviewed(release):
         require(any(sentence in text for text in page.text),
                 f'site/index.html must say "{sentence}" in visible static HTML')
     require(LAUNCH in page.links, f'site/index.html must link to {LAUNCH} in visible static HTML')
+    if new:
+        for name in files:
+            if name.endswith('.html'):
+                html = git('show', release['revision']+':site/'+name)
+                require(placeholder(html, name), f'site/{name} has no {SOURCES} for the release source links')
     return files
 
 
@@ -573,6 +602,64 @@ def offers_source(release, site):
     page = site/LAUNCH
     require(page.is_file(), 'The bundle has no '+LAUNCH)
     require(url.encode() in page.read_bytes(), f'{LAUNCH} must contain {url}')
+
+
+def size(count):
+    """Bytes in full, then rounded, as the page shows the RC.4 files."""
+    if count >= 10**7:
+        return f'{count:,} bytes ({count/10**6:.0f} MB)'
+    if count >= 10**6:
+        return f'{count:,} bytes ({count/10**6:.1f} MB)'
+    return f'{count:,} bytes'
+
+
+def sources(release, supplement, up):
+    """The static HTML that replaces the release source element. up leads from the page to the site root.
+
+    The tag and file name match TAG and ASSET, so they need no escaping.
+    """
+    tag, source = release['tag'], release['assets']['source']
+    found = LABEL.fullmatch(tag)
+    require(found, 'No label for release tag '+tag)
+    label = 'RC.' + found[1]
+    span = f'<span class="release-label">{label}</span>'
+    return (
+        '<div id="release-sources">\n'
+        f'<p>The {span} guest adds a session helper and TinyCC to this guest. '
+        'Complete corresponding source for exactly this version:</p>\n'
+        '<ul class="source-files">\n'
+        f'<li><a id="release-source" href="{DOWNLOAD}{tag}/{source["name"]}">Complete {span} course source (tar)</a>, '
+        f'{source["name"]} on the {label} release, with the RC.4 base source inside, {size(source["size"])}. '
+        f'SHA-256 <code>{source["sha256"]}</code></li>\n'
+        f'<li><a href="{up}{SUPPLEMENT}" download>{span} source supplement (tar)</a>, from this site, '
+        f'for use with the RC.4 base source, {size(supplement["size"])}. '
+        f'SHA-256 <code>{supplement["sha256"]}</code></li>\n'
+        '</ul>\n'
+        f'<p class="source-links"><a id="release-page" href="{RELEASE_PAGE}{tag}">{span} release and offline bundle</a> '
+        f'<a href="{up}review/index.html">Added licences and rebuild instructions</a></p>\n'
+        '</div>')
+
+
+def publish_sources(release, site, expected, lesson_pins):
+    """Write this release's source links, sizes and SHA-256 into each lesson page that has the element.
+
+    The values come from the verified release: the source file's size and
+    digest from the release API, checked against the download, and the
+    supplement's from the verified inventory. Update expected to match.
+    """
+    supplement = dict(size=(site/SUPPLEMENT).stat().st_size, sha256=expected[SUPPLEMENT])
+    for name in sorted(lesson_pins):
+        if not name.endswith('.html'):
+            continue
+        page = site/name
+        html = page.read_bytes().decode()
+        found = placeholder(html, name)
+        if not found:
+            continue
+        up = '../' * (len(PurePosixPath(name).parts) - 1)
+        data = (html[:found[0]] + sources(release, supplement, up) + html[found[1]:]).encode()
+        page.write_bytes(data)
+        expected[name] = sha256(data).hexdigest()
 
 
 def member(archive, name):
@@ -651,9 +738,9 @@ def check_mirror(path, size, pin_):
         require(out.stat().st_size == size and build.digest(out) == pin_, 'Shared Pages source changed')
 
 
-def verify(release, directory, target_dir):
-    """Every check before deployment. The live check repeats them."""
-    lesson_pins = reviewed(release)
+def verify(release, directory, target_dir, new=True):
+    """Every check before deployment. The live check repeats them with new=False."""
+    lesson_pins = reviewed(release, new)
     for asset in release['assets'].values():
         path = directory/asset['name']
         download(DOWNLOAD+release['tag']+'/'+asset['name'], path, asset['size'])
@@ -665,6 +752,7 @@ def verify(release, directory, target_dir):
     compare(expected, lesson_pins)
     offers_source(release, target_dir)
     check_mirror(*mirror)
+    publish_sources(release, target_dir, expected, lesson_pins)
     (target_dir/MARKER).write_bytes(marker(release))
     expected[MARKER] = sha256(marker(release)).hexdigest()
     total = sum(p.stat().st_size for p in target_dir.rglob('*') if p.is_file())
@@ -824,7 +912,7 @@ def hosted(env):
             break
     require(found == release, 'Live site is not the release that should be live'+error)
     with tempfile.TemporaryDirectory() as temp:
-        expected = verify(release, Path(temp), Path(temp)/'site')
+        expected = verify(release, Path(temp), Path(temp)/'site', new=False)
     check_live(expected)
     print('Verified live', release['tag'], len(expected), 'files', file=sys.stderr)
     print(release['revision'])

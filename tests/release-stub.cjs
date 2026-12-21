@@ -175,8 +175,10 @@ async function main() {
     for (const href of ['review/source-supplement.tar', 'review/index.html'])
       assert.ok(await page.locator(`a[href="${href}"]`).isVisible(), href);
     assert.equal(await page.locator('[data-plain]').first().isVisible(), false);
-    assert.equal(await footer(page),
-      'The RC.7 guest adds a session helper and TinyCC to Browser Linux v0.1.0-rc.4');
+    // The block names the RC.4 guest in every mode, and the release's additions with its links.
+    assert.equal(await footer(page), 'Code runs in Browser Linux v0.1.0-rc.4');
+    assert.equal(await page.innerText('#release-sources p:first-of-type'),
+      'The RC.7 guest adds a session helper and TinyCC to this guest.');
   }
   // One Source and licences block in the footer, with a short link to it beside the controls.
   async function notices(page) {
