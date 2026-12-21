@@ -102,7 +102,7 @@ function lines(count) {
 // reached ('pass' when it is fixed) and the index of the hint to show, or -1
 // for the lesson's general hint. A hint names its phase and may also need a
 // pattern in the errors, the output, the warnings or the source. The patterns
-// only choose a hint; they never pass an attempt.
+// only choose a hint; they never pass an attempt. A source rule can stop one.
 export function fixVerdict(result, spec) {
   const {compile = null, run = null, variant, warnings = '', source = ''} = result;
   const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
@@ -110,6 +110,10 @@ export function fixVerdict(result, spec) {
   if (compile && (compile.expired || compile.status)) phase = 'build';
   else if (!run || run.expired || run.status === 124) phase = 'timeout';
   else if (run.status) phase = 'status';
+  // A source rule: a hint with phase "source" names a construct the fix must not
+  // use, such as a conversion for another type that prints the right value only
+  // by luck. It blocks the pass whatever the output, and gives its own hint.
+  else if (sourceRule(spec, source) >= 0) phase = 'source';
   else if (!matches(run.out, spec.target)) phase = 'output';
   else if (spec.noWarnings && warnings.trim()) phase = 'warning';
   else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
@@ -127,3 +131,5 @@ export function fixVerdict(result, spec) {
 }
 
 const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+const sourceRule = (spec, source) => (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
+  new RegExp(item.source, 'm').test(source) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));

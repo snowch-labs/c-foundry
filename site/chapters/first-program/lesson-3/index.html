@@ -89,6 +89,7 @@ Progress: 100%</pre>
 <pre data-fix-variant-target hidden>Count: 7
 Progress: 100%</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.3</span></button></div>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">The letters between % and d give a size, such as l for long or h for short. They make printf expect a different type. The value printed here is an int, and those other types come later in the course. Even when the number looks right, the conversion does not match the value. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Count: %d$" data-when-source-not=",\s*3\s*\)">In a format string, <code>%%</code> always prints a percent sign. To print the number 3, the format needs a conversion that takes the argument.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 3 after the format string is not used. Print it with a conversion.</template>
 <template data-fix-hint data-phase="variant-missing">The page could not find the argument 3. Keep it after the format string and print it with a conversion.</template>

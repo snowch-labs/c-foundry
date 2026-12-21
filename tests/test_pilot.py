@@ -130,11 +130,11 @@ def parse_chapter(name):
 
 
 def host_build(gcc, source, werror=False):
-    """Builds and runs a program with the host GCC and the guest's flags."""
+    """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         (root/'main.c').write_text(source)
-        flags = ['-std=c17', '-Wall', '-Wextra'] + (['-Werror'] if werror else [])
+        flags = ['-Wall'] if Path(gcc).name == 'tcc' else ['-std=c17', '-Wall', '-Wextra'] + (['-Werror'] if werror else [])
         # Plain quotes and a bare file name, as GCC prints them in the guest.
         compiled = subprocess.run([gcc, *flags, 'main.c', '-o', 'program'], cwd=root, env={**os.environ, 'LC_ALL': 'C'},
                                   capture_output=True, text=True, timeout=30)
@@ -776,6 +776,7 @@ console.log(JSON.stringify({
         the guest's flags; tests/lesson-form-real.cjs makes the same builds in the guest."""
         gcc = shutil.which('gcc')
         node = shutil.which('node')
+        tcc = shutil.which('tcc')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         steps = json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']
@@ -794,13 +795,15 @@ console.log(JSON.stringify({
                                 step['lesson'])
             # The faulty program as loaded fails, and gets no hint yet.
             cases.append(({'name': 'faulty program as loaded', 'replace': []}, None, ''))
-            for case, phase, hint in cases:
+            # Lessons not marked for GCC also build with TinyCC, as the guest's TinyCC does.
+            compilers = [gcc] + ([tcc] if tcc and step['lesson'] not in GCC_ONLY else [])
+            for (case, phase, hint), compiler in [(item, compiler) for item in cases for compiler in compilers]:
                 source = spec['faulty']
                 for old, new in case['replace']:
                     self.assertEqual(source.count(old), 1, (step['lesson'], case['name'], old))
                     source = source.replace(old, new)
-                with self.subTest(lesson=step['lesson'], case=case['name']):
-                    verdict = fix_verdict(node, gcc_result(gcc, source, spec), spec)
+                with self.subTest(lesson=step['lesson'], case=case['name'], compiler=Path(compiler).name):
+                    verdict = fix_verdict(node, gcc_result(compiler, source, spec), spec)
                     if phase == 'pass':
                         self.assertEqual(verdict['phase'], 'pass', verdict)
                         continue

@@ -25,7 +25,9 @@
        {"name": "argument removed", "replace": [["\"Count: %%d\\n\", 3", "\"Count: %%d\\n\""]], "phase": "output", "hint": "In a format string, %% always prints"},
        {"name": "number typed in, argument kept", "replace": [["Count: %%d", "Count: 3"]], "phase": "warning", "hint": "GCC warns that the 3"},
        {"name": "number typed in, argument removed", "replace": [["\"Count: %%d\\n\", 3", "\"Count: 3\\n\""]], "phase": "variant-missing", "hint": "The page could not find the argument 3"},
-       {"name": "both percent pairs halved", "replace": [["Count: %%d", "Count: %d"], ["100%%", "100%"]], "phase": "warning", "hint": "GCC warns about line 5"}]},
+       {"name": "both percent pairs halved", "replace": [["Count: %%d", "Count: %d"], ["100%%", "100%"]], "phase": "warning", "hint": "GCC warns about line 5"},
+       {"name": "%hd for the count", "replace": [["Count: %%d", "Count: %hd"]], "phase": "source", "hint": "The letters between % and d give a size"},
+       {"name": "%ld for the count", "replace": [["Count: %%d", "Count: %ld"]], "phase": "source", "hint": "The letters between % and d give a size"}]},
     {"lesson": "first-program-4", "starterBuildFails": "main.c:4:22: error: expected ';' before 'return'",
      "fixes": [
        {"name": "closing quotation mark after the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n\");"]]}],
@@ -38,7 +40,9 @@
        {"name": "newline after Hi!", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"]]}],
      "attempts": [
        {"name": "newline moved to the count line", "replace": [["\"count=%d\\n\"", "\"\\ncount=%d\\n\""]], "phase": "output", "hint": "The lines are apart now"},
-       {"name": "count typed in", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["printf(\"count=%d\\n\", written);", "printf(\"count=4\\n\");"]], "phase": "variant-fail", "hint": "The page changed Hi! to Hey!"}]},
+       {"name": "count typed in", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["printf(\"count=%d\\n\", written);", "printf(\"count=4\\n\");"]], "phase": "variant-fail", "hint": "The page changed Hi! to Hey!"},
+       {"name": "%ld for the count", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["count=%d", "count=%ld"]], "phase": "source", "hint": "The letters between % and d give a size"},
+       {"name": "%hd for the count", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["count=%d", "count=%hd"]], "phase": "source", "hint": "The letters between % and d give a size"}]},
     {"lesson": "values-1", "starter": "7\n2.5\nA\n1",
      "fixes": [
        {"name": "%.1f", "replace": [["\"%d\\n\", distance", "\"%.1f\\n\", distance"]]},
@@ -58,7 +62,8 @@
      "attempts": [
        {"name": "line 6 copied with int", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    int score = points + bonus;\n"]], "phase": "build", "hint": "The variable score already exists."},
        {"name": "bonus added again", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = score + bonus;\n"]], "phase": "output", "hint": "The variable score already holds 7"},
-       {"name": "score typed in", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = 9;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10"}]},
+       {"name": "score typed in", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = 9;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10"},
+       {"name": "%ld for the score", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + bonus;\n"], ["score=%d", "score=%ld"]], "phase": "source", "hint": "The letters between % and d give a size"}]},
     {"lesson": "values-3", "starter": "3 1",
      "fixes": [
        {"name": "remainder", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % 60"]]},
@@ -67,7 +72,8 @@
        {"name": "one hour taken away", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - 60"]], "phase": "output", "hint": "That takes away one hour"},
        {"name": "two hours taken away", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - 120"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
        {"name": "minutes typed in", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", 15"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
-       {"name": "both lines changed", "replace": [["\"%d hours\\n\", total / 60", "\"%d hours\\n\", total % 60"], ["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % 60"]], "phase": "output", "hint": "The hours line was right."}]},
+       {"name": "both lines changed", "replace": [["\"%d hours\\n\", total / 60", "\"%d hours\\n\", total % 60"], ["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % 60"]], "phase": "output", "hint": "The hours line was right."},
+       {"name": "%zd and %lld", "replace": [["\"%d minutes\\n\", total / 60", "\"%lld minutes\\n\", total % 60"], ["\"%d hours", "\"%zd hours"]], "phase": "source", "hint": "The letters between % and d give a size"}]},
     {"lesson": "values-4", "starter": "3.5\n3.0",
      "fixes": [
        {"name": "cast total", "replace": [["total / count;", "(double)total / count;"]]},
@@ -85,6 +91,12 @@
      "attempts": [
        {"name": "unsigned removed", "replace": [["unsigned int value", "int value"]], "phase": "output", "hint": "With a plain int nothing wraps"},
        {"name": "hexadecimal", "replace": [["\"%d\\n\", value", "\"%x\\n\", value"]], "phase": "output", "hint": "That is the same value written in hexadecimal."},
-       {"name": "number typed in", "replace": [["printf(\"%d\\n\", value);", "printf(\"4294967295\\n\");"]], "phase": "variant-fail", "hint": "The page subtracted 2"}]}
+       {"name": "number typed in", "replace": [["printf(\"%d\\n\", value);", "printf(\"4294967295\\n\");"]], "phase": "variant-fail", "hint": "The page subtracted 2"},
+       {"name": "%lu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%lu\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"},
+       {"name": "%ld, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%ld\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"},
+       {"name": "%llu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%llu\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"},
+       {"name": "%zu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%zu\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"},
+       {"name": "%hu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%hu\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"},
+       {"name": "%lx, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%lx\\n\", value"]], "phase": "source", "hint": "The letters between % and the conversion letter give a size"}]}
   ]
 }

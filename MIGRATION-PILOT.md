@@ -44,6 +44,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 starts with a program that does not build, on purpose: the lesson is about reading compiler errors.
 - Without scripts every part is shown as text: the program, the question and its choices, the walkthrough, and the faulty program with its instruction.
 - Work saved before the lesson form is kept: a done lesson stays done, and a saved draft stays in the editor. An untouched copy of an old starter (lessons 1.4, 2.1 and 2.4 changed theirs) gives way to the new one. A saved typed prediction or quiz answer is dropped without a message, and the record is rewritten without it on the first visit.
+- A fix step can also hold a source rule: a hint with the phase `source` and a `data-when-source` pattern. When the learner's program matches it, the step does not pass, whatever the output, and that hint is shown. It is checked after the program builds and runs, before the output.
 - Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
 - The task pages mark their last step, which comes after the task is done, as optional.
 
@@ -56,7 +57,7 @@ Differences from the approved draft, accepted by the owner on 2026-12-21:
 - The choice is marked only by a run of the unchanged program. A run of edited code says to reset the example to see the answer.
 - In the fix step a "Back to the example" button returns to the example, and the learner's fix is kept.
 - While the faulty program is in the editor, the closed question box is labelled "Earlier: your guess", so it does not read as a guess about the code shown. It keeps the question and the result.
-- Known gap, accepted by the owner on 2026-12-21: in lesson 2.5, `%lu` and `%ld` are not taught yet, and on 64-bit x86 they print the right value and pass the fix step.
+- Lesson 2.5's gap is closed at the owner's request on 2026-12-21. A conversion with a size letter, such as `%lu`, `%ld`, `%llu` or `%zu`, can print the right value here by luck, but it reads a different type and the course has not taught it. The fix step refuses it, with its own hint, on GCC and TinyCC alike. Lessons 1.3, 1.5, 2.2 and 2.3 refuse size letters on their int conversions in the same way.
 - `tests/fix-steps.json` adds one wrong attempt to lesson 2.1: the number typed in while the variable is still used, which builds without warnings and fails the re-run.
 
 ## One lesson per page
