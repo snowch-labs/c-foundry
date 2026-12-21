@@ -1,10 +1,13 @@
 #!/bin/bash
 # Runs the release checks on this course's pages without building a release.
 # It lays site/ over a published release's offline bundle, which holds the
-# release runtime, its snapshot and its source files, then runs
-# experiments/rc6/static/check.cjs as the shared release build does
-# (platform/release/build.sh). Then it makes the changes a deployment makes
-# (release.py): the source links, sizes and SHA-256 in every lesson page, and
+# release runtime, its snapshot and its source files. As the shared build does
+# (build.cjs), it fills each lesson page's release source element with the
+# bundle's own source links, then runs experiments/rc6/static/check.cjs as the
+# shared release build does (platform/release/build.sh). check.cjs opens every
+# lesson page without scripts and checks those links, sizes and SHA-256. Then
+# it makes the changes a deployment makes (release.py): the reviewed pages back,
+# the online source links, sizes and SHA-256 in every lesson page, and
 # release.json. It runs tests/release-browser.cjs on that site on a local server.
 # A pipeline release builds its own capture; this checks that the lesson code
 # still drives a release runtime.
@@ -49,6 +52,27 @@ for path in sorted(site.rglob('*')):
     if path.is_file() and '__pycache__' not in path.parts:
         (target/path.relative_to(site)).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target/path.relative_to(site))
+PY
+node - "$dir/web/c-foundry" "$PWD" <<'JS'
+// As build.cjs fills them, with the bundle's own release module and supplement.
+const fs = require('node:fs');
+const path = require('node:path');
+const [site, course] = process.argv.slice(2);
+const build = require(path.join(course, 'experiments/rc6/static/build.cjs'));
+const { parse } = require(path.join(course, 'tests/release-browser.cjs'));
+const info = parse(fs.readFileSync(path.join(site, 'linux/release.mjs'), 'utf8'));
+const reviewed = new Map(fs.readFileSync(path.join(course, 'course.sha256'), 'utf8').trimEnd().split('\n')
+  .map((row) => row.split('  ').reverse()));
+const files = new Map([...reviewed.keys()].filter((name) => name.endsWith('.html'))
+  .map((name) => ['/c-foundry/' + name, fs.readFileSync(path.join(site, name))]));
+build.fillOffline(files, info, info.supplement, reviewed);
+for (const [key, data] of files) fs.writeFileSync(path.join(site, key.slice('/c-foundry/'.length)), data);
+JS
+python3 -B -I - "$dir" <<'PY'
+import hashlib, sys
+from pathlib import Path
+dir = Path(sys.argv[1])
+web = dir/'web'
 rows = []
 for path in sorted(p for p in web.rglob('*') if p.is_file()):
     with path.open('rb') as stream:
@@ -72,7 +96,9 @@ assets = dict(source=dict(name=info[2], size=int(sys.argv[3]), sha256=sys.argv[4
               offline=dict(name='c-foundry-offline.tar', size=int(sys.argv[5]), sha256=sys.argv[6]))
 found = dict(tag=info[1], commit='0'*40, revision='0'*40, assets=assets)
 lessons = build.pins(course/'course.sha256')
-release.publish_sources(found, site, build.files(site), lessons)
+expected = build.files(site)
+release.restore(site, expected, lessons, lambda name: (course/'site'/name).read_bytes())
+release.publish_sources(found, site, expected, lessons)
 for name in lessons:
     if name.endswith('.html'):
         build.require(release.SOURCES not in (site/name).read_text(), 'Not filled: '+name)

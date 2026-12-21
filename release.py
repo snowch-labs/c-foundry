@@ -57,6 +57,9 @@ LISTED = (LAUNCH, MODULE, 'review/index.html', 'review/GPL-2.txt', 'review/LGPL-
 # A deployment replaces it with the release's source files, with their sizes
 # and SHA-256, and the release page, as static HTML. A plain build keeps it hidden.
 SOURCES = '<div id="release-sources" data-release hidden>'
+# The same element as the offline bundle's pages carry it, filled with the
+# bundle's own source links (experiments/rc6/static/build.cjs).
+OFFLINE = '<div id="release-sources">'
 SUPPLEMENT = 'review/source-supplement.tar'
 # The builder's label rule (experiments/rc6/static/build.cjs): v0.1.0-rc.N is RC.N.
 LABEL = re.compile(r'v0\.1\.0-rc\.([1-9][0-9]{0,3})')
@@ -714,6 +717,33 @@ def unpack(directory, release, target_dir):
     return expected, (mirror[0], size, rows[mirror[0]])
 
 
+def restore(site, expected, lesson_pins, pinned):
+    """Put back each reviewed lesson page whose release source element the bundle filled for offline use.
+
+    The shared build fills that element with the bundle's own source links.
+    It is the only change a bundle may make to a lesson file. The deployment
+    starts from the reviewed page and writes the online links in its place,
+    so the deployed pages do not depend on the offline ones. pinned(name)
+    gives the reviewed bytes of a page.
+    """
+    for name, pin_ in sorted(lesson_pins.items()):
+        if not name.endswith('.html') or expected.get(name) in (None, pin_):
+            continue
+        changed = f'Lesson differs from site/ at the release revision: {name}'
+        original = pinned(name)
+        require(sha256(original).hexdigest() == pin_, 'Unexpected reviewed page '+name)
+        html, page = original.decode(), (site/name).read_bytes().decode()
+        found = placeholder(html, name)
+        require(found, changed)
+        start, end = found
+        middle = page[start:len(page)-(len(html)-end)]
+        require(page[:start] == html[:start] and page[start+len(middle):] == html[end:]
+                and middle.startswith(OFFLINE) and middle.endswith('</div>')
+                and '<div' not in middle[len(OFFLINE):-len('</div>')], changed)
+        (site/name).write_bytes(original)
+        expected[name] = pin_
+
+
 def compare(expected, reviewed):
     """Lesson files come from this repository. Only runtime paths may be added.
 
@@ -749,6 +779,8 @@ def verify(release, directory, target_dir, new=True):
     for asset in release['assets'].values():
         attest(directory/asset['name'], release['commit'])
     expected, mirror = unpack(directory, release, target_dir)
+    restore(target_dir, expected, lesson_pins,
+            lambda name: git('show', release['revision']+':site/'+name, binary=True))
     compare(expected, lesson_pins)
     offers_source(release, target_dir)
     check_mirror(*mirror)
