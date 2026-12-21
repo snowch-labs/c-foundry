@@ -20,7 +20,8 @@
        {"name": "return moved to the top", "replace": [["    printf(\"First\\n\");\n    return 0;\n", "    return 0;\n    printf(\"First\\n\");\n"]], "phase": "output", "hint": "Nothing printed"}]},
     {"lesson": "first-program-3", "starter": "Count: 3\nProgress: 100%",
      "fixes": [
-       {"name": "conversion for the argument", "replace": [["Count: %%d", "Count: %d"]]}],
+       {"name": "conversion for the argument", "replace": [["Count: %%d", "Count: %d"]]},
+       {"name": "a comment that says 100% loaded", "replace": [["Count: %%d", "Count: %d"], ["    return 0;", "    // Line 5 shows 100% loaded\n    return 0;"]]}],
      "attempts": [
        {"name": "argument removed", "replace": [["\"Count: %%d\\n\", 3", "\"Count: %%d\\n\""]], "phase": "output", "hint": "In a format string, %% always prints"},
        {"name": "number typed in, argument kept", "replace": [["Count: %%d", "Count: 3"]], "phase": "warning", "hint": "GCC warns that the 3"},
@@ -37,7 +38,8 @@
        {"name": "quotation mark before the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\"\\n);"]], "phase": "build", "hint": "The \\n is part of the text"}]},
     {"lesson": "first-program-5", "starter": "Hi!\ncount=4",
      "fixes": [
-       {"name": "newline after Hi!", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"]]}],
+       {"name": "newline after Hi!", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"]]},
+       {"name": "newline after Hi!, a comment with a percent sign", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["    return 0;", "    // 100% loaded\n    return 0;"]]}],
      "attempts": [
        {"name": "newline moved to the count line", "replace": [["\"count=%d\\n\"", "\"\\ncount=%d\\n\""]], "phase": "output", "hint": "The lines are apart now"},
        {"name": "count typed in", "replace": [["printf(\"Hi!\");", "printf(\"Hi!\\n\");"], ["printf(\"count=%d\\n\", written);", "printf(\"count=4\\n\");"]], "phase": "variant-fail", "hint": "The page changed Hi! to Hey!"},
@@ -58,7 +60,8 @@
        {"name": "score worked out again", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + bonus;\n"]]},
        {"name": "bonus changed first", "replace": [["    int score = points + bonus;\n    bonus = 4;\n", "    bonus = 4;\n    int score = points + bonus;\n"]]},
        {"name": "sum printed", "replace": [["\"score=%d\\n\", score", "\"score=%d\\n\", points + bonus"]]},
-       {"name": "bonus created with 4", "replace": [["int bonus = 2;", "int bonus = 4;"], ["    bonus = 4;\n", ""]]}],
+       {"name": "bonus created with 4", "replace": [["int bonus = 2;", "int bonus = 4;"], ["    bonus = 4;\n", ""]]},
+       {"name": "score worked out again, a comment with a percent sign", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + bonus;\n"], ["    return 0;", "    // 100% loaded\n    return 0;"]]}],
      "attempts": [
        {"name": "line 6 copied with int", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    int score = points + bonus;\n"]], "phase": "build", "hint": "The variable score already exists."},
        {"name": "bonus added again", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = score + bonus;\n"]], "phase": "output", "hint": "The variable score already holds 7"},
@@ -67,7 +70,11 @@
     {"lesson": "values-3", "starter": "3 1",
      "fixes": [
        {"name": "remainder", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % 60"]]},
-       {"name": "total less the whole hours", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - total / 60 * 60"]]}],
+       {"name": "total less the whole hours", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - total / 60 * 60"]]},
+       {"name": "% with a variable named hour", "replace": [["    int total = 135;\n", "    int total = 135;\n    int hour = 60;\n"], ["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % hour"]]},
+       {"name": "% with a variable named length", "replace": [["    int total = 135;\n", "    int total = 135;\n    int length = 60;\n"], ["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % length"]]},
+       {"name": "% with a macro named LEN", "replace": [["#include <stdio.h>\n", "#include <stdio.h>\n#define LEN 60\n"], ["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % LEN"]]},
+       {"name": "a comment that starts with %", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total % 60"], ["    return 0;", "    // % takes the leftover\n    return 0;"]]}],
      "attempts": [
        {"name": "one hour taken away", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - 60"]], "phase": "output", "hint": "That takes away one hour"},
        {"name": "two hours taken away", "replace": [["\"%d minutes\\n\", total / 60", "\"%d minutes\\n\", total - 120"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
@@ -87,7 +94,8 @@
        {"name": "mean typed in", "replace": [["total / count;", "3.5;"]], "phase": "variant-fail", "hint": "The page changed total to 9"}]},
     {"lesson": "values-5", "starter": "4294967295\n4294967295",
      "fixes": [
-       {"name": "%u", "replace": [["\"%d\\n\", value", "\"%u\\n\", value"]]}],
+       {"name": "%u", "replace": [["\"%d\\n\", value", "\"%u\\n\", value"]]},
+       {"name": "%u, a comment with a percent sign", "replace": [["\"%d\\n\", value", "\"%u\\n\", value"], ["    return 0;", "    // 100% loaded\n    return 0;"]]}],
      "attempts": [
        {"name": "unsigned removed", "replace": [["unsigned int value", "int value"]], "phase": "output", "hint": "With a plain int nothing wraps"},
        {"name": "hexadecimal", "replace": [["\"%d\\n\", value", "\"%x\\n\", value"]], "phase": "output", "hint": "That is the same value written in hexadecimal."},

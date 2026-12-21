@@ -131,5 +131,32 @@ export function fixVerdict(result, spec) {
 }
 
 const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
-const sourceRule = (spec, source) => (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
-  new RegExp(item.source, 'm').test(source) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
+// A source rule reads only the text of the program's string literals, one per
+// line, with comments dropped and each %% (a literal percent sign) removed. So a
+// rule about printf conversions never fires on the % operator or a comment.
+const sourceRule = (spec, source) => {
+  const strings = stringText(source);
+  return (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
+    new RegExp(item.source, 'm').test(strings) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+};
+
+export function stringText(source) {
+  const strings = [];
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (char === '/' && source[index + 1] === '/') {
+      while (index < source.length && source[index] !== '\n') index += 1;
+    } else if (char === '/' && source[index + 1] === '*') {
+      const end = source.indexOf('*/', index + 2);
+      index = end < 0 ? source.length : end + 1;
+    } else if (char === '"' || char === "'") {
+      let text = '';
+      for (index += 1; index < source.length && source[index] !== char && source[index] !== '\n'; index += 1) {
+        if (source[index] === '\\') text += source[index++];
+        text += source[index] ?? '';
+      }
+      if (char === '"') strings.push(text.replace(/%%/g, ''));
+    }
+  }
+  return strings.join('\n');
+}
