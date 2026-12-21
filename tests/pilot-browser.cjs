@@ -448,6 +448,19 @@ const assert = require('node:assert/strict');
       assert.deepEqual(await keys(), [null, '/* saved in 1.5 */\n', '/* older */\n']);
       await context.close();
     }
+    // Without scripts a lesson is still readable: the program, the question and
+    // its choices, the walkthrough, and the faulty program with its instruction.
+    {
+      const context = await browser.newContext({viewport:{width:390, height:844}, javaScriptEnabled:false});
+      const plain = await context.newPage();
+      await plain.goto(lesson('first-program', 'lesson-2'));
+      for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-explain]', '[data-fix] p', '[data-fix-source]'])
+        assert.equal(await plain.locator('#lesson-2 ' + part).first().isVisible(), true, 'without scripts ' + part);
+      assert.match(await plain.textContent('#lesson-2 [data-fix-source]'), /return 0;\s+printf\("Second\\n"\);/);
+      assert.equal(await plain.locator('#lesson-2 [data-fix-load]').isVisible(), false);
+      assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await context.close();
+    }
     const valuesOriginal = await page.inputValue('#lesson-1 [data-code]');
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
     await page.reload();
@@ -457,7 +470,7 @@ const assert = require('node:assert/strict');
     await page.check('#lesson-1 input[value="A"]');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, collapse and reopen, earlier output hidden until marked, Fix this code load and back, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, collapse and reopen, earlier output hidden until marked, Fix this code load and back, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }
