@@ -331,7 +331,7 @@ export function mount(main, {runner, environment}) {
       }
       if (result.status) {
         show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
-        setHint(lesson, buildHint(text, result.err));
+        setHint(lesson, buildHint(text, result.err, reply.compiler));
         lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
         return;
       }

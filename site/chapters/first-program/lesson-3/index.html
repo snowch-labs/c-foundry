@@ -17,7 +17,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Which program runs?</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 3 of 5</span></p>
-<article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3">
+<article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.3 Printing with printf</h1>
 <p>So far <code>printf</code> has printed fixed text. How can a call print a number? And how do you print a percent sign, which <code>printf</code> treats specially?</p>
 <p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside it, the compiler turns <code>\n</code> into a newline before the program runs. A sequence that starts with a percent sign is different. The compiler leaves it alone, and <code>printf</code> reads it as a conversion when the program runs.</p>
@@ -34,7 +34,7 @@ int main(void) {
 }
 </textarea>
 <p class="pilot-position" id="position-first-program-3" data-position>Line 1, column 1</p>
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.3</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.3</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off" disabled> Build with TinyCC <small>(this lesson uses GCC for its warnings)</small></label></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h2 class="pilot-output-heading" id="output-first-program-3">Output<span class="visually-hidden"> of lesson 1.3</span></h2>
 <p class="pilot-predicted" data-predicted hidden></p>
@@ -42,7 +42,7 @@ int main(void) {
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-3">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
-<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
 </div>
 <section class="pilot-try"><h2>Try it</h2><ol>
 <li>Choose Build and run. Compare both lines with your prediction.</li>

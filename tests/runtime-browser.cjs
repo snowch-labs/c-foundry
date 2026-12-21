@@ -245,4 +245,6 @@ async function main() {
   process.stdout.write(text);
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+// tests/compiler-compare.cjs reuses the release check, the server and build().
+module.exports = {checkRelease, serve, build};
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

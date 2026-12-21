@@ -9,6 +9,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
+# builds every lesson's code and Try it edits with both compilers in the guest.
+GCC_ONLY = {
+    'first-program-3': 'this lesson uses GCC for its warnings',
+    'first-program-4': 'this lesson teaches GCC’s messages',
+    'values-1': 'this lesson uses GCC for its warnings',
+}
 
 
 class PilotParser(HTMLParser):
@@ -224,17 +231,26 @@ class PilotContent(unittest.TestCase):
             editors = raw.split('<div class="pilot-editor">')[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
             self.assertEqual(len(editors), 6)
+            articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)
+            self.assertEqual(len(articles), len(editors))
             for index, editor in enumerate(editors):
+                lesson, fixed = articles[index]
                 with self.subTest(chapter=chapter, editor=index):
                     between = editor[editor.index('</textarea>'):editor.index('data-output')]
                     # The one checkbox there is the course-wide compiler setting, beside Build and run.
+                    # A lesson whose text depends on GCC's own messages builds with GCC, and says why.
                     self.assertEqual(between.count('checkbox'), 1)
-                    self.assertIn('<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> '
-                                  'Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>', between)
+                    self.assertEqual(bool(fixed), lesson in GCC_ONLY)
+                    box = ('<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off" disabled> '
+                           'Build with TinyCC <small>(' + GCC_ONLY[lesson] + ')</small></label></div>' if fixed else
+                           '<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> '
+                           'Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>')
+                    self.assertIn(box, between)
                     for admin in ('<a ', 'pilot-runtime', 'Use trusted', 'Stop Linux'):
                         self.assertNotIn(admin, between)
                     after = editor[editor.index('data-output'):]
-                    self.assertIn('<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>', after)
+                    builds = 'GCC 12.2 builds' if fixed else 'GCC 12.2, or TinyCC when chosen, builds'
+                    self.assertIn('<p class="pilot-runtime">' + builds + ' your code and runs it on Linux in this browser.</p>', after)
                     # The backend line ends the editor: no row of links follows it.
                     line = after[after.index('<p class="pilot-runtime">'):]
                     self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
@@ -570,6 +586,7 @@ console.log(JSON.stringify({
   straight: m.CURLY_QUOTES.test('printf("Hi");'),
   curlyHint: m.buildHint('printf(\u201cHi\u201d);', ''),
   noMain: m.buildHint('', "(.text+0x17): undefined reference to `main'"),
+  noMainTinycc: m.buildHint('', "tcc: error: undefined symbol 'main'", 'tinycc'),
   noHint: m.buildHint('int main(void) { return 0 }', "main.c:1:26: error: expected ';' before '}' token"),
   limit: m.compilerLimitReached('gcc: internal compiler error: File size limit exceeded signal terminated program cc1'),
   noLimit: m.compilerLimitReached("main.c:4:22: error: expected ';' before 'return'"),
@@ -592,7 +609,8 @@ console.log(JSON.stringify({
         self.assertTrue(values['curly'])
         self.assertFalse(values['straight'])
         self.assertIn('curly quotation marks', values['curlyHint'])
-        self.assertIn('no function called main', values['noMain'])
+        self.assertTrue(values['noMain'].startswith('GCC found no function called main.'))
+        self.assertTrue(values['noMainTinycc'].startswith('TinyCC found no function called main.'))
         self.assertEqual(values['noHint'], '')
         # GCC reports the file limit as an internal compiler error; the page explains the limit instead.
         self.assertTrue(values['limit'])
