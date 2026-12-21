@@ -94,6 +94,7 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter}) 
   // page if there is one, otherwise the page's heading.
   function arrive(url, scroll) {
     const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (target) reveal(target);
     const focus = target || document.querySelector('main h1');
     if (focus) {
       if (!focus.matches('a[href], button, input, select, textarea, [tabindex]')) focus.tabIndex = -1;
@@ -192,4 +193,9 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter}) 
     get current() { return current; },
     navigate,
   };
+}
+
+// Opens every closed <details> around a node, so that a link can lead to it.
+export function reveal(node) {
+  for (let box = node.closest('details'); box; box = box.parentElement.closest('details')) box.open = true;
 }

@@ -11,7 +11,7 @@ import { mountManuals } from './shell/manuals.mjs';
 import { createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
 import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
-import { createRouter } from './router.mjs';
+import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
 import * as home from './chapters/first-program/lesson.mjs';
@@ -88,20 +88,43 @@ const runner = mountCodeRunner({
 });
 
 // Source and licences: one block per page, in the footer, which page changes
-// keep in place. The header's link beside Code runner, the short link in the
-// runner panel and the home lesson's link all move to it without changing the
-// page or its address, before Linux starts and while a program runs.
+// keep in place. It is one line, closed by default, in a <details> that opens
+// without scripts. The header's link beside Code runner, the short link in the
+// runner panel and the home lesson's link all open it and move to it without
+// changing the page or its address, before Linux starts and while a program
+// runs.
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-source-link]');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const block = document.getElementById('source-and-licences');
   if (!block || block.closest('[hidden]')) return;
   event.preventDefault();
-  // The panel covers the page on a phone, so the link closes it first.
+  // The runner panel covers the page on a phone, and App status makes the page
+  // inert, so the link closes them first.
   link.closest('#code-runner-dialog')?.querySelector('[data-runner-close]')?.click();
+  link.closest('#app-status-dialog')?.close();
+  reveal(block);
   block.scrollIntoView({block: 'start'});
   block.focus({preventScroll: true});
 }, true);
+// An address that ends in the block's name opens it, where the browser does
+// not. Printing opens it, then closes it again if it was closed.
+const named = () => {
+  const block = location.hash === '#source-and-licences' && document.getElementById('source-and-licences');
+  if (!block || block.closest('details[open]')) return;
+  reveal(block);
+  block.scrollIntoView({block: 'start'});
+};
+named();
+addEventListener('hashchange', named);
+let printing = [];
+addEventListener('beforeprint', () => {
+  printing = [...document.querySelectorAll('details.source-details:not([open])')];
+  for (const box of printing) box.open = true;
+});
+addEventListener('afterprint', () => {
+  for (const box of printing.splice(0)) box.open = false;
+});
 
 // The runner panel can start Linux and covers a phone's screen, so it carries
 // one short link to the block.

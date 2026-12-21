@@ -9,8 +9,8 @@
 // version (OU-12 to OU-14).
 //
 // Keep as you go, add-on sets and the offer after the first build need a
-// later runtime version. The frame's hello reports them as capabilities;
-// this version reads them and shows nothing for them yet.
+// later runtime version. capabilities() reads them from the frame's hello;
+// this version shows nothing for them yet.
 
 import {capabilities, plainError} from './runtime-frame.mjs';
 
@@ -52,6 +52,7 @@ export const defaultRuntimeText = {
     warn: (state, notice) => `This version of Linux is ${state}${notice ? ': ' + sentence(notice) : ''}. It still runs.`,
     report: 'Report a concern',
     update: 'A newer version of Linux is pinned by this course.',
+    noSave: 'It cannot be saved for offline use.',
   },
 };
 
@@ -73,6 +74,22 @@ export function describeStatus(entry, text = defaultRuntimeText.status) {
   if (entry.state === 'retired' && entry.superseded) return {level: 'update', text: text.update, update: true};
   return {level: 'warn', text: text.warn(String(entry.state), entry.reason ?? ''), update: true,
     correction: entry.correction ?? null, source: entry.source ?? null};
+}
+
+// When to announce save progress in the panel's role="status" line: the
+// first report, each tenth of the files, at least every `every` ms, and the
+// last. The progress bar still shows every file; a screen reader hears a
+// dozen or so lines instead of one per file.
+export function progressAnnouncer({now = Date.now, every = 5000, steps = 10} = {}) {
+  let step = -1, at = -Infinity;
+  return (done, total) => {
+    const current = total > 0 ? Math.floor(done * steps / total) : 0;
+    const time = now();
+    if (step >= 0 && current === step && time - at < every && done !== total) return false;
+    step = current;
+    at = time;
+    return true;
+  };
 }
 
 // The panel text for a save result.
@@ -113,6 +130,10 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
     status: {...defaultRuntimeText.status, ...custom.status}};
   const panel = doc.querySelector(dialog);
   if (!panel) throw new Error('App status is missing: mount it before the runtime section.');
+  // The source items must sit beside Save (RRC-8): no links, no section.
+  const links = [...doc.querySelectorAll(sources + ' a[href]')];
+  if (!links.length) throw new Error(`The runtime source links (${sources}) are missing: put the source block on the page ` +
+    'before the runtime section.');
   const header = doc.querySelector(control);
   const section = doc.createElement('section');
   section.id = 'runtime-status';
@@ -141,7 +162,7 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
   // The source items beside Save: the page's runtime block links, then the
   // offline archive with its size and SHA-256 (RRC-8).
   const list = $('runtime-sources');
-  const copied = [...doc.querySelectorAll(sources + ' a[href]')].map(link => {
+  const copied = links.map(link => {
     const item = doc.createElement('li');
     const copy = doc.createElement('a');
     copy.href = link.href;
@@ -160,19 +181,21 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
   list.replaceChildren(...copied);
   list.hidden = !copied.length;
 
-  const state = {saved: 'none', busy: false, capabilities: capabilities(null), warning: null};
+  const state = {saved: 'none', busy: false, capabilities: capabilities(null), warning: null, damaged: false};
   const status = $('runtime-offline-status');
   const setHeader = value => { if (header) header.dataset.runtimeState = value; };
   function render(message) {
     status.textContent = message ?? text.saved[state.saved] ?? text.saved.none;
     $('runtime-save').textContent = state.saved === 'partial' ? text.repair : text.save;
-    $('runtime-save').disabled = state.busy || state.warning?.level === 'withdrawn';
+    // The frame refuses a save of a version the site does not host (save
+    // rule 7), so Save is off whenever the status warns.
+    $('runtime-save').disabled = state.busy || Boolean(state.warning);
     $('runtime-verify').hidden = $('runtime-remove').hidden = state.saved === 'none';
     $('runtime-verify').disabled = $('runtime-remove').disabled = state.busy;
     const warning = $('runtime-warning');
     warning.hidden = !state.warning;
     if (state.warning) {
-      warning.textContent = state.warning.text + ' ';
+      warning.textContent = state.warning.text + (state.warning.level === 'withdrawn' ? ' ' : ' ' + text.status.noSave + ' ');
       if (report && state.warning.level !== 'update') {
         const link = doc.createElement('a');
         link.href = report;
@@ -182,9 +205,23 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
     }
     setHeader(state.busy ? 'busy' : state.saved === 'complete' ? 'saved' : 'none');
   }
+  // A start refused as damaged marks the saved copy incomplete until a save
+  // completes (openRuntimeFrame's damaged and its damaged event).
+  const known = new WeakSet();
+  const shown = saved => saved === 'complete' && state.damaged ? 'partial' : saved;
   async function frame() {
     const opened = await (typeof runtime === 'function' ? runtime() : runtime);
     await opened.ready;
+    if (!known.has(opened)) {
+      known.add(opened);
+      opened.onEvent?.(event => {
+        if (event?.event !== 'damaged') return;
+        state.damaged = true;
+        if (state.saved === 'complete') state.saved = 'partial';
+        if (!state.busy) render();
+      });
+    }
+    state.damaged = opened.damaged === true;
     return opened;
   }
   async function storage(opened) {
@@ -195,7 +232,7 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
     try {
       const opened = await frame();
       const hello = await opened.call('hello');
-      state.saved = ['none', 'partial', 'complete'].includes(hello?.saved) ? hello.saved : 'none';
+      state.saved = shown(['none', 'partial', 'complete'].includes(hello?.saved) ? hello.saved : 'none');
       state.capabilities = capabilities(hello);
       const site = await opened.call('status').catch(() => null);
       state.warning = describeStatus(site?.entry ?? null, text.status);
@@ -214,15 +251,17 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
     note.textContent = '';
     render();
     let result = null, message;
+    const announce = progressAnnouncer();
     try {
       const opened = await frame();
       result = await opened.call('save', {}, (done, total) => {
         bar.max = total;
         bar.value = done;
         note.textContent = text.saving(done, total);
-        status.textContent = note.textContent;
+        if (announce(done, total)) status.textContent = note.textContent;
       });
       message = saveSummary(result, text);
+      if (result.complete) state.damaged = false;
       state.saved = result.complete ? 'complete' : 'partial';
       await storage(opened);
     } catch (error) {

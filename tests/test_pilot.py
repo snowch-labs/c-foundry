@@ -8,6 +8,8 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
+import build
+
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
 # builds every lesson's code and Try it edits with both compilers in the guest.
@@ -148,8 +150,6 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Console', raw)
                 self.assertNotIn('Run code', raw)
                 self.assertNotIn('Editor tools', raw)
-                self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
-                self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
                 self.assertIn('href="../../../LICENSE.txt"', raw)
                 self.assertIn('<script type="module" src="../../../app.mjs"></script>', raw)
                 self.assertNotIn('Write your prediction before running.', raw)
@@ -178,12 +178,17 @@ class PilotContent(unittest.TestCase):
 
     def test_one_source_block_per_page(self):
         """Shared rules HC-35, HC-36, SD-1, RRC-2 and RRC-10 (source link placement of
-        2026-12-20): each page has one visible Source and licences block in its footer,
-        with both warnings, the runtime name and version, each source file with size and
-        SHA-256, the release page and reporting. The header links to it beside Code
-        runner. Lessons carry only a short backend line beside Output (CDG-36). CDG-49
-        and CDG-51: nothing sits between an editor and its Output."""
-        shared = 'https://github.com/snowch-labs/course-and-lab-shared/'
+        2026-12-20, collapsed on 2026-12-21, contract decision 47): each page has one
+        Source and licences block in its footer, one line and closed by default, with the
+        runtime name and version, each source file with size and SHA-256, the release page
+        and reporting. The header links to it beside Code runner. The two warnings sit just
+        before Build and run, or near the start of main on a page without one (RRC-17).
+        Lessons carry only a short backend line beside Output (CDG-36). CDG-49 and CDG-51:
+        nothing else sits between an editor and its Output. runtime_pin.py html checks the
+        runtime's part byte for byte, and the disclosure."""
+        runtime = json.loads((ROOT/'runtime.json').read_text())['runtimes'][0]
+        release = 'https://github.com/' + runtime['repository'] + '/releases/'
+        warnings = '<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>\n'
         footers = set()
         for path in all_pages():
             prefix = '../' * (len(path.relative_to(ROOT/'site').parts) - 1)
@@ -191,33 +196,33 @@ class PilotContent(unittest.TestCase):
             with self.subTest(page=path.relative_to(ROOT/'site').as_posix()):
                 footer = raw[raw.index('<footer>'):raw.index('</footer>')]
                 footers.add(footer.replace('"' + prefix, '"') if prefix else footer)
-                # The release fills this element with its source files (release.py).
-                self.assertEqual(raw.count('<div id="release-sources" data-release hidden>'), 1)
+                self.assertNotIn('release-sources', raw)
                 self.assertEqual(raw.count('id="source-and-licences"'), 1)
                 self.assertIn('<section id="source-and-licences" class="source-block" tabindex="-1"', footer)
-                self.assertIn('<h2 id="source-and-licences-title">Source and licences</h2>', footer)
+                self.assertTrue(footer.startswith(
+                    '<footer>\n<details class="source-details">\n'
+                    '<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>\n<section '))
                 block = footer[footer.index('<section'):footer.index('</section>')]
                 self.assertNotIn('<details', block)
-                # The warnings and the runtime name and version once per page, in the block.
+                # The warnings once per page, in main; the runtime's version, in the block.
                 self.assertEqual(raw.count('Use trusted code only'), 1)
                 self.assertEqual(raw.count('Keep secrets out of the guest'), 1)
-                self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', block)
-                self.assertEqual(raw.count('v0.1.0-rc.4,'), 1)
-                self.assertIn('Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest', block)
-                for link in (shared + 'releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
-                             '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz',
-                             shared + 'releases/tag/v0.1.0-rc.4', prefix + 'linux/site/index.html',
-                             prefix + 'linux/site/terms.html', prefix + 'LICENSE.txt',
-                             prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern'):
-                    self.assertIn(link + '"', block)
-                for sha in ('9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08',
-                            'ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613'):
-                    self.assertIn(f'SHA-256 <code>{sha}</code>', block)
-                self.assertIn('816,824,320 bytes', block)
-                self.assertIn('790,303,732 bytes', block)
-                # No source links or warnings in the reading path.
                 main = raw[raw.index('<main'):raw.index('</main>')]
-                for admin in ('complete-corresponding-source', 'releases/tag', 'linux/site/', 'pilot-runtime-links',
+                self.assertIn(warnings, main)
+                if '<div class="controls">' in main:
+                    self.assertRegex(main, re.escape(warnings) + ' *<div class="controls">')
+                else:
+                    self.assertRegex(main, r'</h1>\n(<p class="lead">.*</p>\n)?' + re.escape(warnings))
+                self.assertIn(f'<div class="runtime-sources" data-runtime="{runtime["tag"]}">', block)
+                for link in (release + 'download/' + runtime['tag'] + '/complete-corresponding-source.tar.gz',
+                             release + 'tag/' + runtime['tag'], runtime['runtime_url'] + 'index.html',
+                             prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern',
+                             'https://github.com/snowch-labs/course-and-lab-shared/tree/' + build.REV):
+                    self.assertIn(link + '"', block)
+                # The v0.1 runtime's folder is not part of the course any more.
+                self.assertNotRegex(raw, r'href="[^"]*linux/site/|href="(\.\./)*linux/|v0\.1\.0-rc')
+                # No source links in the reading path.
+                for admin in ('complete-corresponding-source', 'releases/tag', 'pilot-runtime-links',
                               'runtime-status', 'Stop Linux'):
                     self.assertNotIn(admin, main)
                 # The header link to the block follows Code runner, which the app adds first.
@@ -246,7 +251,7 @@ class PilotContent(unittest.TestCase):
                            '<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> '
                            'Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>')
                     self.assertIn(box, between)
-                    for admin in ('<a ', 'pilot-runtime', 'Use trusted', 'Stop Linux'):
+                    for admin in ('<a ', 'pilot-runtime', 'Stop Linux'):
                         self.assertNotIn(admin, between)
                     after = editor[editor.index('data-output'):]
                     builds = 'GCC 12.2 builds' if fixed else 'GCC 12.2, or TinyCC when chosen, builds'
@@ -260,8 +265,8 @@ class PilotContent(unittest.TestCase):
         self.assertIn('<a class="brand" href="./" data-home>', home)
         self.assertNotIn('Stop Linux</button>', home)
         between = home[home.index('</textarea>'):home.index('<h2>Output</h2>')]
-        # Only the controls, a short link to the block and the status line.
-        for admin in ('checkbox', 'review/', 'release-source', 'Use trusted', 'id="compiler"'):
+        # Only the warnings, the controls, a short link to the block and the status line.
+        for admin in ('checkbox', 'review/', 'release-source', 'id="compiler"'):
             self.assertNotIn(admin, between)
         self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="#source-and-licences" data-source-link>'])
         after = home[home.index('<h2>Output</h2>'):home.index('</section>')]

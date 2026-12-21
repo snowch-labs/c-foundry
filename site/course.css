@@ -28,9 +28,9 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 .runner-sources ul{margin:0;padding-left:1.2rem}
 .status-links{display:flex;flex-wrap:wrap;column-gap:1rem}
 .status-links a{display:inline-flex;align-items:center;min-height:44px}
-.source-block{margin-top:1.2rem;overflow-wrap:anywhere;scroll-margin-top:1rem}
+/* The margin keeps the summary line in view when a link leads here. */
+.source-block{overflow-wrap:anywhere;scroll-margin-top:4.5rem}
 .source-block:focus{outline:3px solid var(--accent);outline-offset:4px}
-.source-block h2{font-size:1.1rem;margin:1.2rem 0 .4rem}
 .source-block a{display:inline-block;padding:12px 0}
 .source-block ul{padding-left:1.2rem}
 .source-block code{overflow-wrap:anywhere;word-break:break-all}
@@ -137,17 +137,19 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 body:has(>main.pilot-lesson-page)>.pilot-nav{display:none}
 .lesson-place{margin-top:.5rem}
 }
-/* The Source and licences block stays one visible static block with every
-   link, size and SHA-256. It is set compactly, in two columns where they fit. */
+/* Source and licences is one line, closed by default. It opens to every link,
+   size and SHA-256, set compactly, in two columns where they fit. */
 footer{margin:1.5rem 0}
+.source-details>summary{display:list-item;padding:.7rem 0;min-height:44px}
+.source-details>summary h2{display:inline;font-size:1rem;margin:0}
+.safety-note{font-size:.85rem;margin:.6rem 0}
 .source-block{font-size:.85rem;line-height:1.45}
-.source-block h2{font-size:1rem;margin:.3rem 0 .3rem}
 .source-block p,.source-block ul{margin:.35rem 0}
 .source-block li{margin:.2rem 0}
 .source-block li a{display:inline;padding:0}
 .source-block code{font:.78rem/1.35 ui-monospace,monospace}
 .source-block .source-links{column-gap:1rem}
 .source-block .source-links a{display:inline-block;padding:.5rem 0}
-@media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>h2{column-span:all}.source-block>*,.source-block li{break-inside:avoid}}
+@media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>p,.source-block li{break-inside:avoid}}
 .compiler-choice{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
 .compiler-choice small{color:var(--muted)}

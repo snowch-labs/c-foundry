@@ -30,7 +30,10 @@ Usage:
   runtime_pin.py sources DIR [--full] check 4, source files
   runtime_pin.py site DIR             check 6 on site/
   runtime_pin.py block DIR            print the block's runtime part
-  runtime_pin.py html DIR PAGE...     check 5: the static HTML rules
+  runtime_pin.py fill DIR             write that part into every page of site/,
+                                      in place of the one there
+  runtime_pin.py html DIR [PAGE...]   check 5: the static HTML rules, on every
+                                      page of site/ unless pages are named
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -341,8 +344,8 @@ def block(pin, rows):
     """The runtime part of the page's Source and licences block, as static
     HTML. The page adds its own course links around it. The fragment holds
     no heading, disclosure or hidden attribute, so the page decides how the
-    block shows: from the switch, inside the section's closed
-    <details>, after its <summary> (owner decision, 2026-12-21)."""
+    block shows: inside the Source and licences section, which one closed
+    <details> wraps from outside (contract decision 47)."""
     e = lambda text: html.escape(text, quote=True)
     label = e(pin['name'] + ' ' + pin['version'])
     release = 'https://github.com/' + pin['repository'] + '/releases/tag/' + pin['tag']
@@ -359,19 +362,44 @@ def block(pin, rows):
             f'</div>\n')
 
 
+BLOCK = re.compile(r'<div class="runtime-sources" data-runtime="[^"]*">\n.*?</div>\n', re.DOTALL)
+
+
+def site_pages():
+    pages = sorted(SITE.rglob('*.html'))
+    require(pages, 'site/ holds no page')
+    return pages
+
+
+def fill(pin, rows, pages):
+    """Write the block into each page, in place of the one there. The block
+    holds no nested div, so its first </div> line ends it."""
+    text = block(pin, rows)
+    for page in pages:
+        old = page.read_text()
+        require(len(BLOCK.findall(old)) == 1, f'{page}: expected one runtime block to replace')
+        page.write_text(BLOCK.sub(lambda match: text, old))
+    print('Wrote the', pin['tag'], 'block into', len(pages), 'pages')
+
+
 class Visible(html.parser.HTMLParser):
     """What a reader sees without scripts, as shared's
     platform/release/pipeline.py Visible class reads it: text and link
     targets outside script, style, template and hidden elements. It also
     notes, for each visible text run and link, whether it is inside the
     Source and licences section or the header, and where each runtime
-    block starts. Every link target, hidden or not, is kept in all_links."""
+    block starts. For the collapsed block it also notes each details
+    element: its summary's text, and the disclosures and panels around it.
+    Every link target, hidden or not, is kept in all_links."""
     VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
     CONCEALED = {'script', 'style', 'template'}
+    PANELS = {'dialog', 'menu'}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
+        # Text runs inside a disclosure or panel, and the details elements.
+        self.enclosed, self.details = [], []
         self.link = None
 
     def hidden(self):
@@ -380,11 +408,23 @@ class Visible(html.parser.HTMLParser):
     def inside(self, name):
         return any(entry[2] == name for entry in self.stack)
 
+    def panels(self):
+        """What the reader must open to see this point: each details (but not
+        for its own summary, which always shows), dialog, menu or popover."""
+        return [entry[3] for i, entry in enumerate(self.stack) if entry[3] is not None and
+                not (isinstance(entry[3], dict) and len(self.stack) > i + 1 and self.stack[i + 1][0] == 'summary')]
+
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         concealed = tag in self.CONCEALED or 'hidden' in values
         place = 'sources' if values.get('id') == 'source-and-licences' else 'header' if tag == 'header' else None
         visible = not (concealed or self.hidden())
+        panel = None
+        if tag == 'details':
+            panel = {'open': 'open' in values, 'visible': visible, 'inside': self.panels(), 'summary': []}
+            self.details.append(panel)
+        elif tag in self.PANELS or 'popover' in values:
+            panel = tag
         if tag == 'a' and 'href' in values:
             self.all_links.append(values['href'])
             if visible:
@@ -393,9 +433,9 @@ class Visible(html.parser.HTMLParser):
                 self.links.append(self.link)
         if 'data-runtime' in values:
             self.blocks.append({'runtime': values['data-runtime'], 'visible': visible,
-                                'sources': self.inside('sources') and visible})
+                                'sources': self.inside('sources') and visible, 'panels': self.panels()})
         if tag not in self.VOID:
-            self.stack.append((tag, concealed, place))
+            self.stack.append((tag, concealed, place, panel))
 
     def handle_startendtag(self, tag, attrs):
         # HTML ignores the slash, so <div hidden/> stays open.
@@ -413,8 +453,13 @@ class Visible(html.parser.HTMLParser):
         if not self.hidden():
             run = ' '.join(data.split())
             self.text.append(run)
+            if any(entry[3] is not None for entry in self.stack):
+                self.enclosed.append(run)
             if self.link is not None:
                 self.link['text'].append(run)
+            for i, entry in enumerate(self.stack[1:]):
+                if entry[0] == 'summary' and isinstance(self.stack[i][3], dict):
+                    self.stack[i][3]['summary'].append(run)
 
 
 WARNINGS = ('Use trusted code only', 'Keep secrets out of the guest')
@@ -446,8 +491,13 @@ def check_html(pin, rows, pages):
       visible element inside the Source and licences section.
     - The header carries a visible "Source and licences" link to that
       section.
+    - One details element, closed by default, wraps the section from
+      outside. Its summary reads "Source and licences" and shows without
+      opening anything: the details is in no other details, dialog, menu
+      or popover (contract decision 47).
     - "Use trusted code only" and "Keep secrets out of the guest" each
-      appear once, in one run of visible text.
+      appear once, in one run of visible text, outside every details,
+      dialog, menu and popover.
     - Every link on the page that names the runtime, hidden or not, names
       exactly the pinned version: the release page, a release download of
       the pinned tag, or a file under runtime_url. "latest" never passes.
@@ -463,6 +513,12 @@ def check_html(pin, rows, pages):
         blocks = [entry for entry in reader.blocks if entry['runtime'] == pin['tag']]
         require(len(reader.blocks) == len(blocks) == 1, f'{page}: expected one runtime block, for {pin["tag"]}')
         require(blocks[0]['sources'], f'{page}: the runtime block is hidden or outside the Source and licences section')
+        panels = blocks[0]['panels']
+        require(len(panels) == 1 and isinstance(panels[0], dict) and not panels[0]['inside'],
+                f'{page}: the runtime block must be in one details, and in no other closed panel')
+        require(not panels[0]['open'], f'{page}: the details around the runtime block must be closed by default')
+        require(panels[0]['visible'] and ' '.join(filter(None, panels[0]['summary'])) == 'Source and licences',
+                f'{page}: the details around the runtime block needs a visible summary, "Source and licences"')
         sources = [link for link in reader.links if link['sources']]
         for url, *_ in rows['sources']:
             require(any(link['href'] == url for link in sources), f'{page}: no visible link to {url} in the block')
@@ -472,6 +528,8 @@ def check_html(pin, rows, pages):
         for warning in WARNINGS:
             require(sum(run.count(warning) for run in reader.text) == 1,
                     f'{page}: "{warning}" must appear once, in one run of visible text')
+            require(not any(warning in run for run in reader.enclosed),
+                    f'{page}: "{warning}" must not be inside a details, dialog, menu or popover')
         wrong = [href for href, ok in runtime_links(pin, reader.all_links) if not ok]
         require(not wrong, f'{page}: links that do not name the pinned runtime: ' + ', '.join(wrong))
     print('All', len(pages), 'pages pass the static HTML rules')
@@ -492,8 +550,10 @@ def main(argv):
         check_site(rows_from(pin, args[0]))
     elif command == 'block' and len(args) == 1:
         sys.stdout.write(block(pin, rows_from(pin, args[0])))
-    elif command == 'html' and len(args) >= 2:
-        check_html(pin, rows_from(pin, args[0]), args[1:])
+    elif command == 'fill' and len(args) == 1:
+        fill(pin, rows_from(pin, args[0]), site_pages())
+    elif command == 'html' and args:
+        check_html(pin, rows_from(pin, args[0]), args[1:] or site_pages())
     else:
         raise SystemExit(__doc__)
 

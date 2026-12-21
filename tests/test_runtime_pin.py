@@ -477,12 +477,12 @@ class Block(unittest.TestCase):
     HEADER = ('<header><a href="./">C Foundry</a><div class="header-actions">'
               '<a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>')
     WARN = '<p>Use trusted code only. Keep secrets out of the guest.</p>'
+    OPEN = ('<details class="source-details"><summary><h2>Source and licences</h2></summary>'
+            '<section id="source-and-licences" class="source-block">')
 
     def page(self, inside, header=None, warnings=None, extra=''):
-        return ((self.HEADER if header is None else header) + '<main>' + extra + '</main>'
-                '<footer><section id="source-and-licences" class="source-block"><details class="source-details">'
-                '<summary><h2>Source and licences</h2></summary>' + (self.WARN if warnings is None else warnings) + inside +
-                '</details></section></footer>')
+        return ((self.HEADER if header is None else header) + '<main>' + (self.WARN if warnings is None else warnings) +
+                extra + '</main><footer>' + self.OPEN + inside + '</section></details></footer>')
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as temp:
@@ -546,6 +546,40 @@ class Block(unittest.TestCase):
         for tag in ('<details', '<summary', '<h2', ' hidden', ' open', '<script', '<section'):
             self.assertNotIn(tag, self.block)
         self.check(self.page(self.block + '<div id="release-sources" data-release hidden></div>'))
+
+    def test_the_block_is_in_one_closed_details(self):
+        page, SECTION = self.page(self.block), '<section id="source-and-licences" class="source-block">'
+        one = 'must be in one details, and in no other closed panel'
+        self.refused(page.replace(self.OPEN, SECTION).replace('</details>', ''), one)
+        for before, after in (('<details open><summary>More</summary>', '</details>'), ('<dialog>', '</dialog>'),
+                              ('<menu>', '</menu>'), ('<div popover>', '</div>')):
+            self.refused(page.replace('<footer>', '<footer>' + before).replace('</footer>', after + '</footer>'), one)
+            self.refused(page.replace(SECTION, SECTION + before).replace('</section>', after + '</section>'), one)
+        self.refused(page.replace('<details class', '<details open class'), 'closed by default')
+        for bad in ('', '<summary>Details</summary>', '<summary hidden>Source and licences</summary>'):
+            self.refused(page.replace('<summary><h2>Source and licences</h2></summary>', bad), 'needs a visible summary')
+        for hidden in ('hidden', 'hidden="until-found"'):
+            self.refused(page.replace('<details class', f'<details {hidden} class'), 'one runtime block|hidden or outside')
+
+    def test_the_warnings_are_outside_every_disclosure(self):
+        for before, after in (('<details>', '</details>'), ('<details open><summary>Safety</summary>', '</details>'),
+                              ('<details><summary>', '</summary></details>'), ('<dialog>', '</dialog>'),
+                              ('<menu>', '</menu>'), ('<div popover="manual">', '</div>')):
+            self.refused(self.page(self.block, warnings=before + self.WARN + after), 'must not be inside')
+        self.refused(self.page(self.WARN + self.block, warnings=''), 'must not be inside')
+        # Text after a closed disclosure is outside it.
+        self.check(self.page(self.block, warnings='<details><summary>Walkthrough</summary><p>x</p></details>' + self.WARN))
+
+    def test_fill_replaces_only_the_block(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'index.html'
+            old = self.block.replace('v0.2.0-rc.1', 'v0.1.0').replace(sha(SOURCE), 'f' * 64)
+            path.write_text(self.page(old + '<p>This course</p>'))
+            runtime_pin.fill(self.pin, self.rows, [path])
+            self.assertEqual(path.read_text(), self.page(self.block + '<p>This course</p>'))
+            path.write_text(self.page(''))
+            with self.assertRaisesRegex(ValueError, 'expected one runtime block'):
+                runtime_pin.fill(self.pin, self.rows, [path])
 
     def test_megabytes(self):
         self.assertEqual(runtime_pin.megabytes(790303732), '790 MB')

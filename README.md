@@ -17,11 +17,24 @@ build and Linux, until the shared code runner can stop one build alone.
 
 ## Runtime and source
 
-The only project dependency is [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144).
-Its Pages assembler installs [Browser Linux v0.1.0-rc.4](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
-and the matching [complete corresponding source](https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar).
-The course calls the shared v64 C development profile and guest protocol.
-This repository tracks no runtime binaries.
+The course pins one release of
+[runtime-linux](https://github.com/snowch-labs/runtime-linux) in
+`runtime.json`: Linux, GCC 12.2 and TinyCC, served from its own Pages site.
+This repository holds no runtime binaries. `runtime_pin.py` checks the pin,
+the release, its attestation, its source files and the block below.
+
+Every page has one closed "Source and licences" line in its footer. It opens
+to the runtime's version, notices and source files, with sizes and SHA-256.
+After a pin change, write the new block into every page and check it:
+
+~~~sh
+python3 -B runtime_pin.py release .work/runtime
+python3 -B runtime_pin.py fill .work/runtime
+python3 -B runtime_pin.py html .work/runtime
+~~~
+
+The app shell comes from
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144).
 
 ## Licence and reporting
 
