@@ -1009,11 +1009,12 @@ the course's move to it.
 
 **Pull request #16** (`fix/offline-source-links`, head `1f5d5f2`) fills
 `#release-sources` in the old bundle's pages. The owner decided it is
-finished and merged, not closed (question 7). It merges after shared
-#56, which lets shared's stage accept that one element. Step 1 touches
-none of its files, so it needs no rebase.
+finished and merged, not closed (question 7). It has merged, after
+shared #56, which lets shared's stage accept that one element. C
+Foundry `main` was then `6d1404f`. Step 1 (#18) touches none of its
+files; `main` was merged into #18 with no conflict.
 
-#16 touches the same files as steps 5 and 7:
+#16 changed the same files as steps 5 and 7:
 
 - `site/chapters/first-program/lesson.mjs`;
 - `release.py`;
@@ -1023,8 +1024,8 @@ none of its files, so it needs no rebase.
 
 How the switch handles that:
 
-- Step 5 starts from `main` after #16 has merged, so there is no
-  conflict to resolve in the branch itself.
+- Step 5 starts from `main` after #16 and #18 have merged, so there is
+  no conflict to resolve in the branch itself.
 - In `lesson.mjs`, the switch keeps #16's rule that the script does not
   rewrite links already in the page, and replaces the start code.
 - In step 5, `release.py`, #16's bundle filling and its tests stay as
