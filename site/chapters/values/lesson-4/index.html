@@ -29,9 +29,9 @@
 <textarea id="code-values-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-values-4">#include &lt;stdio.h&gt;
 
 int main(void) {
-    double fractional = (double)7 / 2;
+    double exact = (double)7 / 2;
     double truncated = 7 / 2;
-    printf(&quot;%.1f\n&quot;, fractional);
+    printf(&quot;%.1f\n&quot;, exact);
     printf(&quot;%.1f\n&quot;, truncated);
     return 0;
 }
@@ -63,12 +63,12 @@ int main(void) {
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.4</span></h2></summary>
-<p>The cast in the line that creates <code>fractional</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>truncated</code> divides two ints, so the division gives 3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
+<p>The cast in the line that creates <code>exact</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>truncated</code> divides two ints, so the division gives 3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
 <table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
 <tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table>
 <h3>Try it (optional)</h3>
 <p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change the line that creates <code>fractional</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double fractional = (double)(7 / 2);</code></pre></li><li>Change that line again, to the line below. Predict, then build and run.<pre class="pilot-snippet"><code>double fractional = 7.0 / 2;</code></pre></li></ol>
+<ol><li>Change the line that creates <code>exact</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double exact = (double)(7 / 2);</code></pre></li><li>Change that line again, to the line below. Predict, then build and run.<pre class="pilot-snippet"><code>double exact = 7.0 / 2;</code></pre></li></ol>
 <h3>Watch for</h3>
 <p>A double on the left of the equals sign does not help. In the line below, the right side is int division, so <code>half</code> stores 3.0.</p>
 <pre class="pilot-snippet"><code>double half = 7 / 2;</code></pre>
@@ -105,6 +105,16 @@ int main(void) {
     double fractional = (double)7 / 2;
     double truncated = 7 / 2;
     printf(&quot;%.1f %.1f\n&quot;, fractional, truncated);
+    return 0;
+}
+</template>
+<template data-old-starter>#include &lt;stdio.h&gt;
+
+int main(void) {
+    double fractional = (double)7 / 2;
+    double truncated = 7 / 2;
+    printf(&quot;%.1f\n&quot;, fractional);
+    printf(&quot;%.1f\n&quot;, truncated);
     return 0;
 }
 </template>

@@ -20,9 +20,9 @@
 <article class="pilot-lesson" id="lesson-2" data-lesson="values-2">
 <h1 aria-describedby="lesson-place">2.2 Variables and assignment</h1>
 <p>Lesson 2.1 gave each variable one value. A program can also change a variable’s value later. Giving a variable its first value when you create it is called initialization. Storing a new value in it later is called assignment.</p>
-<pre class="pilot-snippet"><code>int quantity = 3;
-quantity = 4;</code></pre>
-<p>The first line creates <code>quantity</code> with the value 3. The second line assigns 4 to it.</p>
+<pre class="pilot-snippet"><code>int count = 3;
+count = 4;</code></pre>
+<p>The first line creates <code>count</code> with the value 3. The second line assigns 4 to it.</p>
 <div class="lesson-form">
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
@@ -30,26 +30,26 @@ quantity = 4;</code></pre>
 <textarea id="code-values-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="11" aria-describedby="position-values-2">#include &lt;stdio.h&gt;
 
 int main(void) {
-    int unit_price = 7;
-    int quantity = 3;
-    int total = unit_price * quantity;
-    quantity = 4;
-    printf(&quot;%d %d\n&quot;, total, quantity);
+    int price = 7;
+    int count = 3;
+    int total = price * count;
+    count = 4;
+    printf(&quot;%d %d\n&quot;, total, count);
     return 0;
 }
 </textarea>
 <p class="pilot-position" id="position-values-2" data-position>Line 1, column 1</p>
 </div>
 <details class="lesson-card lesson-predict" id="predict-values-2" data-predict data-answer="B" data-answer-text="21 4" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-2">Line 7 gives <code>quantity</code> the value 4. What does the <code>printf</code> line, line 8, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-2">Line 7 gives <code>count</code> the value 4. What does the <code>printf</code> line, line 8, print?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-2">
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">28 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">21 4</code></span></label>
 </fieldset>
 <p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> Line 6 stored the number 21, not the calculation. Changing <code>quantity</code> later does not change <code>total</code> as well.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 6 stored 21 once. Line 7 changes <code>quantity</code> and nothing else.</template>
-<template data-feedback=""><strong>Answer: 21 4.</strong> Line 6 stored 21 once, and line 7 changes <code>quantity</code> and nothing else.</template>
+<template data-feedback="A"><strong>You chose A.</strong> Line 6 stored the number 21, not the calculation. Changing <code>count</code> later does not change <code>total</code> as well.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 6 stored 21 once. Line 7 changes <code>count</code> and nothing else.</template>
+<template data-feedback=""><strong>Answer: 21 4.</strong> Line 6 stored 21 once, and line 7 changes <code>count</code> and nothing else.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 </details>
 <div class="lesson-card lesson-run">
@@ -65,14 +65,14 @@ int main(void) {
 </div>
 <details class="lesson-card lesson-explain" data-explain open>
 <summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.2</span></h2></summary>
-<p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes <code>quantity</code> and no other variable. The <code>printf</code> line then prints the old total with the new quantity. To update the total, do the multiplication again and assign the result.</p>
-<table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>unit_price</code></th><th scope="col"><code>quantity</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int unit_price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
-<tr><td><code>int quantity = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
-<tr><td><code>int total = unit_price * quantity;</code></td><td>7</td><td>3</td><td>21</td></tr>
-<tr><td><code>quantity = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table>
+<p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes <code>count</code> and no other variable. The <code>printf</code> line then prints the old total with the new count. To update the total, do the multiplication again and assign the result.</p>
+<table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>price</code></th><th scope="col"><code>count</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
+<tr><td><code>int count = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
+<tr><td><code>int total = price * count;</code></td><td>7</td><td>3</td><td>21</td></tr>
+<tr><td><code>count = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table>
 <h3>Watch for</h3>
 <p>Give a variable a value before you read it. A variable created without one, as in the line below, has no defined value. If the program reads it, GCC usually warns that it is used uninitialized, but it cannot catch every case.</p>
-<pre class="pilot-snippet"><code>int quantity;</code></pre>
+<pre class="pilot-snippet"><code>int count;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Assignment stores a value at that moment. Changing one variable later does not update another.</p>
 </details>
 <section class="lesson-card lesson-fix" id="fix-values-2" data-fix aria-labelledby="fix-title-values-2" data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10 and the new bonus set to 6" data-fix-variant-also-pattern="\n\s*bonus\s*=\s*4\s*;" data-fix-variant-also-replacement="&#10;    bonus = 6;" data-fix-variant-also-find="the line that changes the bonus to 4">
@@ -103,6 +103,17 @@ int main(void) {
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
+<template data-old-starter>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int unit_price = 7;
+    int quantity = 3;
+    int total = unit_price * quantity;
+    quantity = 4;
+    printf(&quot;%d %d\n&quot;, total, quantity);
+    return 0;
+}
+</template>
 </article>
 <nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 2.1 Basic types and their printf formats</a><a rel="next" href="../lesson-3/"><span>Next</span> 2.3 Integer division and remainder</a></nav>
 </main>

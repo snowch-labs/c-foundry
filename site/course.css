@@ -259,7 +259,18 @@ footer{margin:1.5rem 0}
 .lesson-done{grid-column:1/-1;grid-row:5}
 }
 @media(max-width:52rem){.pilot-lesson .lesson-card{padding:.75rem .8rem}}
-/* On a phone a lesson's editor wraps long lines and grows with its text, so no
-   part of the program is hidden off the side or below (CDG-81). A wrapped line
-   continues at the left edge: a textarea cannot indent it. */
-@media(max-width:30rem){.pilot-lesson .lesson-code textarea[wrap=off]{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;field-sizing:content;font-size:.9rem;padding:.55rem .6rem}}
+/* On a phone the editor uses a smaller code font and less side padding, so every
+   line of every example and faulty program fits without wrapping from 360 px
+   (pilot-browser.cjs measures it). Programs keep their lines to 36 characters.
+   Below 360 px the font is 12 px; a longer line, or one the learner makes
+   longer, wraps rather than hides, and the editor grows with its text (CDG-81).
+   A textarea cannot indent a wrapped line, so it continues at the left edge.
+   A code font under 16 px can make iOS Safari zoom in on focus. */
+@media(max-width:30rem){
+.pilot-lesson .lesson-card.lesson-code,.pilot-lesson .pilot-editor{padding-left:.45rem;padding-right:.45rem}
+.pilot-lesson .lesson-code textarea[wrap=off],.pilot-lesson .pilot-editor textarea[wrap=off]{white-space:pre-wrap;overflow-wrap:break-word;overflow-x:hidden;field-sizing:content;font-size:13px;padding:.55rem .45rem}
+}
+@media(max-width:359.98px){
+.pilot-lesson .lesson-card.lesson-code,.pilot-lesson .pilot-editor{padding-left:.3rem;padding-right:.3rem}
+.pilot-lesson .lesson-code textarea[wrap=off],.pilot-lesson .pilot-editor textarea[wrap=off]{font-size:12px;padding:.5rem .3rem}
+}

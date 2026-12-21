@@ -523,6 +523,21 @@ class PilotContent(unittest.TestCase):
                     for sentence in re.split(r'(?<=[.!?])\s+', text):
                         self.assertLessEqual(sentence.count('<code>'), 2, sentence)
 
+    def test_program_lines_fit_a_phone(self):
+        """CDG-81: from 360 px the editor fits 36 characters a line with no wrapping
+        (course.css; pilot-browser.cjs measures it). Every line of every example,
+        faulty program and task starter keeps to that."""
+        site = ROOT / 'site'
+        for path in sorted(site.glob('chapters/*/*/index.html')):
+            raw = path.read_text()
+            programs = re.findall(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)
+            programs += re.findall(r'<pre[^>]*data-fix-source[^>]*><code>(.*?)</code></pre>', raw, re.S)
+            for program in programs:
+                for line in html.unescape(program).split('\n'):
+                    with self.subTest(page=str(path.relative_to(site)), line=line):
+                        self.assertLessEqual(len(line), 36)
+                        self.assertNotIn('\t', line)
+
     def test_one_lesson_per_page(self):
         """The owner's rule of 2026-12-21: one lesson on screen at a time, each at its own
         address. The chapter page lists its lessons with objectives and done marks. Each

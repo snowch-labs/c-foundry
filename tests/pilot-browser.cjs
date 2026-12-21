@@ -423,15 +423,39 @@ const assert = require('node:assert/strict');
     // the editor: nothing is hidden off the side or below (CDG-81).
     const shown = async label => assert.deepEqual(await page.locator('.pilot-lesson [data-code]').evaluate(node =>
       [node.scrollWidth <= node.clientWidth, node.scrollHeight <= node.clientHeight + 1]), [true, true], label);
+    // From 360 px no line of the program wraps. Each line is measured in a copy of
+    // the editor's text box, with the editor's font, width and wrapping, and must
+    // take one line's height.
+    const unwrapped = async label => assert.deepEqual(await page.locator('.pilot-lesson [data-code]').evaluate(node => {
+      const style = getComputedStyle(node);
+      const box = document.createElement('div');
+      Object.assign(box.style, {position:'absolute', visibility:'hidden', left:'0', top:'0', boxSizing:'content-box',
+        width: (node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) + 'px',
+        font: style.font, letterSpacing: style.letterSpacing, tabSize: style.tabSize, whiteSpace:'pre-wrap', overflowWrap:'break-word'});
+      document.body.append(box);
+      const one = Object.assign(document.createElement('div'), {textContent: 'x'});
+      box.append(one);
+      const height = one.getBoundingClientRect().height;
+      const wrapped = node.value.split('\n').filter(line => {
+        one.textContent = line || ' ';
+        return one.getBoundingClientRect().height > height * 1.5;
+      });
+      box.remove();
+      return wrapped;
+    }), [], label);
+    const widths = async label => {
+      for (const width of [320, 360, 390, 480]) {
+        await page.setViewportSize({width, height:800});
+        await shown(`${label} at ${width}`);
+        if (width >= 360) await unwrapped(`${label} at ${width}`);
+      }
+    };
     for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n])]) {
       await seed(chapter, 'lesson-' + number, null);
       const code = await page.inputValue(`#lesson-${number} [data-code]`);
       const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
       await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
-      for (const width of [320, 360, 390, 480]) {
-        await page.setViewportSize({width, height:800});
-        await shown(`${chapter} ${number} example at ${width}`);
-      }
+      await widths(`${chapter} ${number} example`);
       // On wide screens the program is on the left and the question on the right (CDG-81).
       await page.setViewportSize({width:1280, height:800});
       const [card, question] = await Promise.all([`#lesson-${number} .lesson-code`, `#lesson-${number} [data-predict]`]
@@ -443,15 +467,21 @@ const assert = require('node:assert/strict');
       assert.equal(await page.textContent(`#lesson-${number} .lesson-goal`), await page.textContent(`#lesson-${number} [data-fix-goal]`));
       assert.ok(await page.isVisible(`#lesson-${number} .lesson-goal`));
       assert.match(await page.getAttribute(`#lesson-${number} [data-code]`, 'aria-describedby'), /^goal-\S+ position-/);
-      for (const width of [320, 360, 390, 480]) {
-        await page.setViewportSize({width, height:800});
-        await shown(`${chapter} ${number} faulty program at ${width}`);
-      }
+      await widths(`${chapter} ${number} faulty program`);
       await page.locator(`#lesson-${number} [data-fix-back]`).click();
       assert.equal(await page.textContent(`#lesson-${number} .lesson-code .lesson-step`), 'Read this program');
       assert.ok(!await page.isVisible(`#lesson-${number} .lesson-goal`));
       await page.setViewportSize({width:360, height:800});
       await seed(chapter, 'lesson-' + number, null);
+    }
+    // The chapter tasks' starters too.
+    for (const chapter of ['first-program', 'values']) {
+      await page.goto(lesson(chapter, 'task'));
+      await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
+      await page.reload();
+      await ready('chapter-task');
+      await widths(`${chapter} task`);
+      await page.setViewportSize({width:360, height:800});
     }
     await seed('values', 'lesson-1', null);
     // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under 1.6's key

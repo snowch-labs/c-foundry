@@ -25,7 +25,7 @@ const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task')
 // because it reads a value that is not defined. The fix steps' programs
 // (tests/fix-steps.json) cover the warnings and build errors the lessons describe.
 const DESCRIBED = {
-  'values-2': [['read before it is set', [['    int quantity = 3;', '    int quantity;']]]],
+  'values-2': [['read before it is set', [['    int count = 3;', '    int count;']]]],
 };
 // The faulty program, then each fix and wrong attempt, as whole programs.
 const fixPrograms = id => {
