@@ -172,8 +172,9 @@ const assert = require('node:assert/strict');
     // On a phone a lesson page starts with the lesson: the course links are on
     // the chapter lists, which the place line links to.
     assert.equal(await page.locator('.pilot-nav').isVisible(), false);
-    const title = await page.evaluate(() => document.querySelector('main h1').getBoundingClientRect().bottom);
-    assert.ok(title < 450, `title ends at ${title}`);
+    // The lesson's title is on the first screen.
+    const [title, screen] = await page.evaluate(() => [document.querySelector('main h1').getBoundingClientRect().bottom, innerHeight]);
+    assert.ok(title < screen * 0.75, `title ends at ${title} of ${screen}`);
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/values/');
     assert.equal(await page.locator('.pilot-nav').isVisible(), true);
