@@ -108,6 +108,8 @@ async function main() {
           assert.ok(verdict.startsWith('Not fixed yet. ' + item.hint), `${id} ${item.name}: ${verdict}`);
           if (item.phase === 'variant-fail') assert.match(result.status, /But with .*, your program did not print the right output\./, `${id} ${item.name}`);
           if (item.phase === 'variant-missing') assert.match(result.status, /The page could not find /, `${id} ${item.name}`);
+          // A source rule's refusal says so in the status line too, not only in the box.
+          if (item.phase === 'source') assert.match(result.status, /But the program uses something this step does not accept yet\./, `${id} ${item.name}`);
         }
       }
       record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);
