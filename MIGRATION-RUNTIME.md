@@ -5,7 +5,8 @@
 Design and spike. Nothing here changes what a learner sees. `site/` is
 unchanged. The spike lives in `experiments/runtime-v0.2/` and runs only
 under its own local server. `runtime.json` at the repository root is the
-pin the migration would use. No build, check or deploy reads it yet.
+pin the migration would use. No build, check or deploy reads it here.
+Step 1 (#18) brings the same pin to `main` with its checks.
 
 The spike targets the published prerelease `runtime-linux-v0.2.0-rc.1`.
 Keeping files as you go needs a later runtime version (section 6).
@@ -31,13 +32,16 @@ design, the header design and course guide rules CDG-61 to CDG-67.
 - **A compiler choice on every lesson.** GCC by default. TinyCC on
   request: builds in about 1 s, with fewer warnings.
 - **Linux kept across lesson changes,** as today.
-- **Offline.** At the switch, on rc.1, one offer to save the whole
-  course, about 320 MB. With the next runtime version, keep as you go:
-  Linux files that a visit fetches are kept, checked, so the next visit
+- **Offline.** At the switch, on rc.1, one offer to save the course,
+  about 320 MB. With the next runtime version, keep as you go: Linux
+  files that a visit fetches are kept, checked, so the next visit
   downloads no runtime file. After the first successful build, the
-  course offers the core set: "Save the whole course for offline use?
-  About 100 MB more." Add-ons such as GDB are offered when a lesson
-  needs them (section 6).
+  course offers the core set: "Save this course for offline use? About
+  90 MB more." Add-ons such as GDB are offered when a lesson needs them
+  (section 6).
+- **A shorter footer.** "Source and licences" is one closed line on each
+  lesson page. It opens without scripts. The safety line moves beside
+  Build and run (section 5).
 - **Source links that never change at deploy.** Every page names the
   runtime release's own source files, with size and SHA-256, as static
   HTML.
@@ -189,20 +193,23 @@ and compares the output. A lesson that differs is marked GCC-only.
 | Control | Today | After the move |
 | --- | --- | --- |
 | Code runner | Starts the RC.4 guest in the page | Opens the same panel. Start code runner, Stop run, Stop startup and Free memory call `start` and `stop` in the frame. Keep ready works as today. Memory shows Unavailable until the frame reports the emulator's memory (question 6). |
-| Source and licences | Links to the footer block | Unchanged. The block's content changes (section 5). |
+| Source and licences | Links to the footer block | Still links to the block. The link now also opens it, because the block is closed by default (section 5). |
 | Manuals | GCC and printf pages | Unchanged. A lesson built with TinyCC still links GCC's manual for the language. |
 | App status (info icon) | Online-only text and RC.4 links | Becomes **Offline** with the cloud-download icon (section 6). It shows the background download's progress, and opens App status with the offline settings rows. |
 | Theme | | Unchanged. |
 
 The first-start introduction keeps copying the block's links. The
-existing code in `app.mjs` reads them from the block, so it needs no
-change.
+existing code in `app.mjs` reads them from the block and skips only
+links under a `hidden` attribute. A closed `<details>` is not
+`hidden`, so this code needs no change. The click handler for
+`data-source-link` links gains one line: it opens the block's
+`<details>` before it scrolls and moves focus.
 
 ## 5. The source block
 
 **Content.** Every page that can start Linux carries one block, headed
-"Source and licences", in the footer. It is visible static HTML. It is
-written from `runtime.json` and the pinned `inventory.json`:
+"Source and licences", in the footer. It is static HTML. Its runtime
+part is written from `runtime.json` and the pinned `inventory.json`:
 
 - "runtime-linux v0.2.0-rc.1";
 - the notices page: `runtime_url` followed by `index.html`;
@@ -221,23 +228,82 @@ written from `runtime.json` and the pinned `inventory.json`:
   `https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1`;
 - the reporting route, the `report` address in the runtime's
   `release/site.json`;
-- "Use trusted code only" and "Keep secrets out of the guest";
 - the course's own MIT licence and the Material Symbols licence, as
   today.
 
 The base source has the same bytes as the RC.4 base source on shared
 Pages today, so the learner's download does not change.
 
+**One closed line (owner decision, 2026-12-21).** The block is
+collapsed to one line, closed by default:
+
+- The line "Source and licences" stays visible on every lesson page. It
+  opens without scripts, because it is a standard `<details>` and
+  `<summary>`.
+- The content inside stays complete, and stays in the offline copy.
+- The safety line "Use trusted code only. Keep secrets out of the
+  guest." leaves the block. It sits beside Build and run, once per
+  page, as visible static text.
+
+This needs a shared rule change with a licensing recheck first. The
+shared docs author is drafting it. The course change ships with the
+switch (step 5), not before, and not until that rule change has merged.
+
+*Where the wrapper goes.* The `<section id="source-and-licences">`
+keeps its id, `tabindex` and `aria-labelledby`, so every link to it
+still works. Inside it:
+
+```html
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<!-- runtime_pin.py block output, unchanged -->
+<!-- until step 7: <div id="release-sources" data-release hidden>…</div>, unchanged -->
+<p class="source-links"><span>This course:</span> …</p>
+</details>
+</section>
+```
+
+- The wrapper sits outside `#release-sources`. Shared #56 lets shared's
+  stage accept a bundle page that differs from the reviewed page only
+  inside that element. The wrapper is part of the reviewed page, so
+  that allow-list is untouched. Nothing adds `open` to a page in the
+  bundle or at deploy.
+- `runtime_pin.py block` writes no heading, disclosure or `hidden`
+  attribute, so the page decides how the block shows. A unit test
+  places it in a closed `<details>` and runs check 5.
+- The header link, the runner panel's short link and the home lesson's
+  link open the `<details>` before moving to it. Without scripts, the
+  link lands on the summary line, one click from the content.
+
+*Phone layout.* The summary is one line with a tap target at least
+44 px high, as the block's links are today. Open, the content is one
+column below 56rem, with SHA-256 values wrapping (the existing
+`word-break: break-all`). From 56rem it keeps today's two columns. The
+runner panel covers a phone's screen, so its link still closes the
+panel first, then opens the block.
+
+*Checks that test visibility, and how they change.*
+
+| Check | Today | At the switch |
+| --- | --- | --- |
+| `experiments/rc6/static/check.cjs` | The block, the warning and the notices link are visible; `#release-sources` is visible in the bundle | The summary is visible and the `<details>` is closed on load. The warning is visible beside Build and run. After a click on the summary, the notices link and every source link are visible. Removed at step 7 with the old path. |
+| `release.py` (`reviewed`) | The home page says both warning sentences and links to `linux/site/index.html` in static HTML. Its parser cannot see a closed `<details>` | The warning check still passes: the sentences move, but stay visible static text. The link check passes, because the link is still in the static HTML. Removed at step 7. |
+| `tests/test_pilot.py` | The warning is inside the block, once | The warning is beside Build and run, once, and not in the block. The block's `<details>` has no `open`, and its `<summary>` holds the heading. |
+| `tests/browser.cjs`, `tests/release-browser.cjs` | The block and the warning are visible | The summary is visible and closed. The warning is visible beside Build and run. The links are visible once opened by the summary, and by the header link. One extra run with scripts off checks that the summary opens. |
+| `runtime_pin.py html` (check 5) | Not run | Each page carries the block once, inside the section. |
+
 **What is static and what is filled at deploy.** All of it is static,
 and nothing is filled at deploy:
 
 - A pin changes only in a reviewed pull request (contract section 5,
   "Pins").
-- A script, `runtime_links.py`, writes the block into every page from
-  `runtime.json` and the pinned inventory. The pull request that
-  changes the pin commits the new block with it.
+- `runtime_pin.py block` writes the runtime part of the block from
+  `runtime.json` and the pinned inventory (step 1, #18). The switch
+  writes it into every page. A pull request that changes the pin
+  commits the new block with it.
 - CI fails if any page's block differs from what the script would write
-  (contract step 5).
+  (contract step 5, `runtime_pin.py html`).
 
 Today `release.py` fills `#release-sources` at deploy, because the
 shared release that carries the runtime is chosen at deploy time. With
@@ -265,7 +331,7 @@ add-on sets offered when a lesson needs them (see "Sets" below).
 
 Both need the next runtime version (question 14). C Foundry switches on
 v0.2.0-rc.1 first. With rc.1 there is no keeping, and the offer is
-rc.1's full save: "Save the whole course for offline use? About 320 MB."
+rc.1's full save: "Save this course for offline use? About 320 MB."
 The design below is what the course does once it pins that next
 version.
 
@@ -274,21 +340,31 @@ version.
 1. **Start at once, as now.** No prompt, no download question.
 2. **Keep what the lesson fetches.** Every runtime file that a visit
    fetches is kept in the site's own storage, checked against its
-   SHA-256. Nothing extra is downloaded, so this needs no consent. A
-   repeat visit then fetches no runtime file, and does not depend on the
-   browser's ordinary cache.
+   SHA-256. A repeat visit then fetches no runtime file, and does not
+   depend on the browser's ordinary cache. There is one extra download,
+   so that no kept binary is in the browser without its notices: before
+   it keeps any other file of a version, keeping fetches and checks the
+   version's offline manifest and every notice and licence file. For
+   v0.2.0-rc.1 that is 256 files, 6.73 MB (241 `notice` rows and 15
+   `licence` rows in `inventory.json`). The owner chose every notice
+   and licence file on 2026-12-21. It replaces the earlier answer to
+   question 13. The licensing recheck corrected the count from 244
+   files, 6.4 MB. This download is small and needs no consent, but the
+   offline design no longer says "nothing extra is downloaded".
 3. **Offer the core set after the first successful build:**
 
-   > Save the whole course for offline use? About 100 MB more.
+   > Save this course for offline use? About 90 MB more.
    >
    > [Save for offline use] [Not now]
 
    The core set is everything Chapters 1 and 2 need, about 126 MB in
    all. The size is worked out on the page from the core set's files
    still missing, with shared blocks counted once, and rounded to the
-   nearest 10 MB. After a first visit keeps about 31 MB, about 95 MB is
-   left, which shows as "About 100 MB more". It was 290 MB for the full
-   save before the sets. The offer is a
+   nearest 10 MB. After a first visit keeps about 31 MB of runtime
+   files and 6.7 MB of notices, about 88 MB is left, which shows as
+   "About 90 MB more". It was 290 MB for the full save before the sets.
+   The offer says "this course", not "the whole course", because add-on
+   sets come later. The offer is a
    notice under the lesson's status line. It takes no focus and does not
    block the page. If the learner says yes, the rest downloads in the
    background while they keep working. Progress shows in the header's
@@ -505,8 +581,8 @@ shell's own transfer (Save, Repair and Update).
 These go in App status, under "Offline", for the course:
 
 - Before the offer, or after Not now:
-  - "Linux files kept from your visits: 31 MB. They let Linux start without downloading again."
-  - [Save the whole course for offline use (about 100 MB more)]
+  - "Linux files kept from your visits: 38 MB. They let Linux start without downloading again."
+  - [Save this course for offline use (about 90 MB more)]
 - While saving:
   - "Saving for offline use: 212 of 599 files (60 MB of 126 MB). You can keep working."
   - [Pause]
@@ -556,13 +632,32 @@ you go stores files the learner did not ask to save. So the contract
 needs an amendment in shared: keeping fetched, verified files is allowed
 without a request, and the full save still needs one.
 
-It also raises one licensing point, decided by the owner (question 13).
-Kept files carry the notices page, `terms.html` and the 15 licence texts
-(0.34 MB), kept with the first kept file. A licensing recheck is to
-confirm this. Core holds every notice, licence and common-licence file
-(6.35 MB), so every saved set travels with all of them.
+It also raises one licensing point, decided by the owner (question 13,
+changed on 2026-12-21). Kept files carry every notice and licence file
+of the version, with its offline manifest, kept first and checked: 256
+files, 6.73 MB for v0.2.0-rc.1. This replaces the earlier answer (the
+notices page, `terms.html` and the 15 licence texts, 0.34 MB). Core
+holds every notice, licence and common-licence file, so every saved set
+travels with all of them.
 
-The contract amendment text needs the owner's approval when drafted.
+The licensing recheck of shared #58 asks for two more things:
+
+- The next runtime version's offline manifest carries each row's
+  `kind`, so the worker can pick out the notice and licence rows. In
+  rc.1 the manifest has no `kind`.
+- The offline design's step 2 no longer says "nothing extra is
+  downloaded". Section 6 above is already worded that way.
+
+The contract amendment is drafted in shared #58. Its final wording
+needs the owner's approval.
+
+**A gap in the course check.** The course's `site/LICENSE.txt` (MIT)
+has the same bytes as the runtime's `LICENSE` row, of kind `licence`.
+The contract says a course never ships "any file whose SHA-256 matches
+a row of a runtime inventory". Read literally, that refuses the
+course's own licence. `runtime_pin.py site` allows a match on a
+`licence` or `notice` row and prints it. Every other match fails. The
+amendment should say the same.
 
 ### How it is tested
 
@@ -619,9 +714,11 @@ previous course releases under the course's release folders, as the
 offline design requires, so an open tab and a saved copy keep their
 files.
 
-**CI.** A `runtime` job replaces `release-candidate`. It runs on every
-pull request, before every deploy, and weekly. It runs the contract's
-six checks:
+**CI.** A `runtime` workflow (`runtime.yml`, step 1, #18) runs the
+contract's six checks with `runtime_pin.py`. It runs on every pull
+request, on each push to `main` and weekly, and the deploy calls it
+first from the switch on. It replaces `release-candidate` at step 7.
+The checks:
 
 1. The tag is a published prerelease at `commit`. This is a REST
    lookup.
@@ -632,15 +729,20 @@ six checks:
    redirect and the listed bytes. Every source file downloads
    anonymously with the listed bytes.
 5. The static HTML rules hold, with each page's block equal to
-   `runtime_links.py`'s output. The TinyCC string equals the pinned
-   `runtime.mjs`.
+   `runtime_pin.py block`'s output, inside the Source and licences
+   section. The TinyCC string equals the pinned `runtime.mjs`. This
+   starts at the switch.
 6. `site/` holds no forbidden file: none by name, by content signature
    (ELF, WebAssembly, gzip, tar or cpio) or by digest against the
    inventory.
 
-For check 4, a pull request checks each source file's status and
-`Content-Length` and does not download the bytes. The weekly run and
-the pre-deploy run download them in full (question 4).
+For check 4, a pull request checks each source file's size by HEAD,
+or by a one-byte range request when the signed release address refuses
+HEAD, and does not download the bytes. A push to `main`, the weekly run
+and, from the switch on, the pre-deploy run download them in full
+(question 4). In step 1 the deploy still ships RC.12 and does not use
+this runtime, so step 1 does not change the deploy path. Step 5 adds
+the call.
 
 **Browser test.** The browser test runs the lessons against the
 release's own bytes. It downloads the offline archive asset, checks it
@@ -763,7 +865,9 @@ release's `sw.js`. Every other file was the release's own.
 - **The offer's size can be worked out on the page.** Before the sets,
   316.5 MB minus the 31.1 MB kept left 285 MB, or "about 290 MB more".
   With the sets, the core set's 126.1 MB minus what is kept leaves about
-  95 MB, so "about 100 MB more".
+  95 MB, so "about 100 MB more". Keeping every notice and licence file
+  first (6.73 MB, all in the core set) lowers this to about 88 MB, so
+  "about 90 MB more". That figure is worked out, not measured.
 - **Keeping cost about 0.5 s of start on the first visit.** The start
   took 2.0 to 2.3 s against 1.5 to 1.6 s without keeping. The worker
   hashes 31 MB alongside the start. This is within the spread, so it is
@@ -866,15 +970,15 @@ the course's move to it.
 | # | Repository | Pull request | What a learner sees after it |
 | --- | --- | --- | --- |
 | 0 | C Foundry | This design and spike (draft) | Nothing |
-| 1 | C Foundry | `runtime.json`, the source-block script, the `runtime` CI job with the contract's checks (question 4: HEAD and size on pull requests, a full download before a deploy and weekly) | Nothing |
-| 2 | shared | Contract amendment: keeping fetched, verified files without a request, and the offline save in sets (section 6), for the owner's approval. The offline design and header design: the offer, the settings rows, runtime progress in the Offline control. The guidance line on the compiler choice. | Nothing |
+| 1 | C Foundry | #18 (draft): `runtime.json`, `runtime_pin.py` (the checks and the source-block writer), the `runtime` workflow (question 4: size by HEAD on pull requests, a full download on push to `main` and weekly, callable by the deploy) | Nothing |
+| 2 | shared | Contract amendment (#58): keeping fetched, verified files without a request, every notice and licence file kept first, and the offline save in sets (section 6), for the owner's approval. Separately, the rule change for the one-line Source and licences block, with a licensing recheck (section 5). The offline design and header design: the offer, the settings rows, runtime progress in the Offline control. The guidance line on the compiler choice. | Nothing |
 | 3 | runtime-linux | The next version, `v0.2.0-rc.2`: the keeping worker, the protocol additions and the sets (section 6); the restore deadline (question 5); `tinycc` in `hello`, memory in `status`, a crash event (question 6); the hidden LLVM plugin; the Python fix. A fresh capture with its review (question 12). | Nothing until a course pins it |
 | 4 | shared | The shell: the runtime hook in `offline.mjs` (save, verify, usage, resume and progress from the frame), the offer, the settings rows, and a per-build cancel if wanted | Nothing in C Foundry |
-| 5 | C Foundry | **The switch**, on rc.1: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block; Offline with the course worker, the offer of rc.1's full save, settings, export and import; `build.py` without `linux/`; the new deploy with a tag per deploy (question 8); `release.pin off` | The fast start, the TinyCC choice, Offline in the header with one offer of about 320 MB, the new source links. Lessons and saved work unchanged. |
+| 5 | C Foundry | **The switch**, on rc.1: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block in its one-line `<details>`, with the safety line beside Build and run, once the shared rule change has merged; check 5 on; the deploy calls the `runtime` workflow with a full download first; Offline with the course worker, the offer of rc.1's full save, settings, export and import; `build.py` without `linux/`; the new deploy with a tag per deploy (question 8); `release.pin off` | The fast start, the TinyCC choice, Offline in the header with one offer of about 320 MB, the new source links behind one closed "Source and licences" line. Lessons and saved work unchanged. |
 | 6 | C Foundry | The browser test against the hosted runtime before every deploy and weekly | Nothing |
 | 7 | C Foundry | Remove the old bundle path (`release.py`'s shared-release parts, `rc6_release.py`, `experiments/rc6/`, `release-candidate`, the shared-release parts of `RELEASE.md`) and trim `shared.sha256` | Nothing |
 | 8 | shared | Drop C Foundry from the release manifest. RC.4 leaves shared Pages only when no live C Foundry release lists it. | Nothing |
-| 9 | C Foundry | Pin rc.2: keep as you go, the core offer (about 100 MB more), add-on offers and the guard rule, settings rows per set | Repeat visits download no Linux file; a smaller offer |
+| 9 | C Foundry | Pin rc.2: keep as you go, the core offer (about 90 MB more), add-on offers and the guard rule, settings rows per set | Repeat visits download no Linux file; a smaller offer |
 
 **Pull request #16** (`fix/offline-source-links`, head `1f5d5f2`) fills
 `#release-sources` in the old bundle's pages. The owner decided it is
@@ -952,11 +1056,29 @@ How the switch handles that:
   12. The next runtime version gets a fresh capture with its review,
       not a re-binding tool.
   13. Kept files carry the notices page, terms and the 15 licence texts.
-      A licensing recheck is to confirm this.
+      Changed later the same day, below.
   14. C Foundry switches on v0.2.0-rc.1 now. Keep as you go follows with
       the next runtime version.
 
+- **2026-12-21, kept files carry every notice and licence file.** This
+  replaces the answer to question 13. Before keeping any other file of
+  a version, keeping keeps and checks its offline manifest and every
+  notice and licence file: 256 files, 6.73 MB for v0.2.0-rc.1. It is the
+  one extra download that keeping makes (section 6).
+- **2026-12-21, the offer and Remove.** The offer reads "Save this
+  course for offline use? About N MB more.", with N worked out from
+  what is missing. Remove also removes the runtime version's kept and
+  saved files, after a warning that other courses will download them
+  again, because all courses share one runtime copy.
+- **2026-12-21, "Source and licences" is one closed line.** The block
+  on lesson pages is collapsed to one line, closed by default, and opens
+  without scripts. The content stays complete, and stays in the offline
+  copy. The safety line moves beside Build and run. It needs a shared
+  rule change with a licensing recheck, then ships with the switch
+  (section 5).
+
 ### Still needed from the owner
 
-- Approval of the contract amendment text (save rule 1, against keep as
-  you go and the sets), when it is drafted in step 2.
+- Approval of the contract amendment's final wording (shared #58).
+- The shared rule change for the one-line block, after its licensing
+  recheck.
