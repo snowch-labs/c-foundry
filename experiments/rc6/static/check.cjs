@@ -336,10 +336,17 @@ async function offline(origin) {
     const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
     // Nothing leaves this copy: any other origin fails the check.
     const outside = [];
-    await context.route('**/*', (route) => {
-      if (route.request().url().startsWith(origin + '/')) return route.continue();
-      outside.push(route.request().url());
-      return route.abort();
+    await context.route('**/*', async (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(origin + '/')) {
+        outside.push(url);
+        return route.abort();
+      }
+      if (!url.endsWith('.html')) return route.continue();
+      // A moved lesson's page forwards to its new address at once. Check its own block.
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/<meta http-equiv="refresh"[^>]*>/, '');
+      return route.fulfill({ response, body });
     });
     for (const name of pages) {
       const page = await context.newPage();
