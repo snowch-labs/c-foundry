@@ -415,14 +415,17 @@ class PilotContent(unittest.TestCase):
                     self.assertIn(f'<h1 aria-describedby="lesson-place">{heading}</h1>', main)
                     self.assertIn(f'<title>{heading} · Chapter', raw)
                     place = 'Chapter task' if folder == 'task' else f'Lesson {numbered.index(folder) + 1} of {len(numbered)}'
-                    self.assertIn(f'<p class="lesson-place" id="lesson-place"><a href="../">{CHAPTER_TITLES[chapter]}</a> · {place}</p>', main)
+                    # The dot stays with the chapter link, so a wrapped line never starts with it.
+                    self.assertIn(f'<p class="lesson-place" id="lesson-place"><span><a href="../">{CHAPTER_TITLES[chapter]}</a> ·</span> <span>{place}</span></p>', main)
                     pager = re.search(r'<nav class="lesson-pager" aria-label="Previous and next">(.*?)</nav>', main).group(1)
                     previous = f'../{folders[index - 1]}/' if index else '../'
                     self.assertIn(f'<a rel="prev" href="{previous}">', pager)
                     if index + 1 < len(folders):
                         self.assertIn(f'<a rel="next" href="../{folders[index + 1]}/">', pager)
                     elif chapter == 'first-program':
-                        self.assertIn('<a rel="next" href="../../values/"><span>Next chapter</span>', pager)
+                        # The Chapter 1 task leads on to Lesson 2.1, with Chapter 2's list beside it.
+                        self.assertIn('<a href="../../values/"><span>Next chapter</span> Chapter 2: Values, types, and expressions</a>'
+                                      '<a rel="next" href="../../values/lesson-1/"><span>Next lesson</span> 2.1 Basic types and their printf formats</a>', pager)
                     self.assertEqual('data-progress' in main, folder == 'task')
                     self.assertIn('aria-current="true">', raw[raw.index('<nav class="pilot-nav"'):raw.index('<main')])
                     # Links to other lessons go to their pages, not to parts of a chapter page.
@@ -449,8 +452,10 @@ class PilotContent(unittest.TestCase):
         self.assertEqual(pages, {path.relative_to(ROOT/'site') for path in all_pages()} | {Path('chapters/first-program/lesson-6/index.html')})
 
     def test_renamed_lesson_work_moves_once(self):
-        """Work saved for Lesson 1.6 moves to Lesson 1.5's key once, without
-        replacing later work and without loss when storage fails."""
+        """Work saved for Lesson 1.6 moves to Lesson 1.5's key once. If 1.5 already
+        has other work, it stays in use (records carry no time), keeps a done mark
+        from either, and 1.6's record is kept under a backup key. Nothing is lost
+        when storage fails."""
         node = shutil.which('node')
         self.assertIsNotNone(node)
         script = '''
@@ -467,6 +472,8 @@ const run = (entries, options) => { const s = store(entries, options); moveRenam
 console.log(JSON.stringify({
   moved: run({[OLD]: 'old', other: 'x'}),
   kept: run({[OLD]: 'old', [NEW]: 'new'}),
+  same: run({[OLD]: 'same', [NEW]: 'same'}),
+  done: run({[OLD]: '{"code":"a","done":true}', [NEW]: '{"code":"b","done":false}'}),
   none: run({[NEW]: 'new'}),
   full: run({[OLD]: 'old'}, {failSet: true}),
   denied: run({[OLD]: 'old'}, {failGet: true}),
@@ -479,7 +486,9 @@ console.log(JSON.stringify({
         old, new = 'c-foundry:pilot:first-program-6', 'c-foundry:pilot:first-program-5'
         self.assertEqual(json.loads(result.stdout), {
             'moved': {new: 'old', 'other': 'x'},
-            'kept': {new: 'new'},
+            'kept': {new: 'new', old + ':kept': 'old'},
+            'same': {new: 'same'},
+            'done': {new: '{"code":"b","done":true}', old + ':kept': '{"code":"a","done":true}'},
             'none': {new: 'new'},
             'full': {old: 'old'},
             'denied': {old: 'old'},

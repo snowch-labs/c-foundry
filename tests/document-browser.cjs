@@ -2,7 +2,8 @@
 // Linux and GCC over HTTP. Each lesson has its own page. Links between pages
 // swap the page in place, so the guest started in Lesson 1.1 builds the next
 // lesson and Chapter 2 without a new boot. Also covers one lesson per page,
-// focus and announcements on a lesson change, old chapter links, Lesson 1.5's
+// focus and announcements on a lesson change, Next during start-up, old
+// chapter links, Lesson 1.5's
 // old address, pages
 // without scripts, leaving during a build, back and forward, direct loads of
 // each page's address, saved work, idle release, the header's Start,
@@ -110,6 +111,53 @@ const BOOT = 370000;
       await context.close();
     }
 
+    // Next while Linux starts for a build drops only that build. Linux finishes
+    // starting, and the next lesson builds on it without a new start. A build
+    // asked for during the start waits for it.
+    {
+      const context = await browser.newContext({viewport: {width: 1280, height: 900}});
+      const page = await context.newPage();
+      watch(page);
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      const state = () => page.evaluate(() => ({state: window.cFoundryCodeRunner.state, boots: window.cFoundryCodeRunner.boots}));
+      const status = id => page.textContent(`#${id} [data-status]`);
+      const built = id => page.waitForFunction(id => document.querySelector(`#${id} [data-status]`).textContent.includes('Built and ran'), id, {timeout: BOOT});
+      const next = async folder => {
+        await page.locator('.lesson-pager a[rel=next]').click();
+        await page.waitForURL(ch1 + folder + '/');
+        await page.locator(`#${folder} [data-build]`).waitFor();
+      };
+      await page.goto(ch1 + 'lesson-1/');
+      await page.locator('#lesson-1 [data-build]').click();
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'starting');
+      await next('lesson-2');
+      assert.deepEqual(await state(), {state: 'starting', boots: 1});
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'ready', null, {timeout: BOOT});
+      assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.reason), 'Ready for another build.');
+      const start = Date.now();
+      await page.locator('#lesson-2 [data-build]').click();
+      await built('lesson-2');
+      const afterStartMs = Date.now() - start;
+      assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
+      assert.deepEqual(await state(), {state: 'ready', boots: 1});
+      assert(afterStartMs < 15000, 'Lesson 1.2 build after a start begun in 1.1 took ' + afterStartMs + ' ms');
+      // Stop Linux, then Next during the next start and Build at once.
+      await page.evaluate(() => window.cFoundryCodeRunner.release());
+      await next('lesson-3');
+      await page.locator('#lesson-3 [data-build]').click();
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'starting');
+      await next('lesson-4');
+      await page.locator('#lesson-4 [data-build]').click();
+      assert.equal(await status('lesson-4'), 'Waiting for Linux and the C compiler…');
+      assert.equal(await page.getAttribute('#lesson-4 [data-build]', 'aria-disabled'), 'true');
+      await page.waitForFunction(() => document.querySelector('#lesson-4 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: BOOT});
+      assert.doesNotMatch(await status('lesson-4'), /^(Linux stopped|Another build)/);
+      assert.notEqual(await page.textContent('#lesson-4 [data-output]'), 'Waiting for your first build.');
+      assert.deepEqual(await state(), {state: 'ready', boots: 2});
+      console.log(`Lesson 1.2 build after Next during start-up ${afterStartMs} ms; boots 1`);
+      await context.close();
+    }
+
     const context = await browser.newContext({viewport: {width: 1280, height: 900}, reducedMotion: 'reduce'});
     const page = await context.newPage();
     watch(page);
@@ -161,8 +209,12 @@ const BOOT = 370000;
       assert.equal(page.url(), url);
       assert.equal(await focused(), 'source-and-licences');
       assert.ok(await page.locator('#source-and-licences').isVisible());
-      const [top, height] = await page.evaluate(() => [document.getElementById('source-and-licences').getBoundingClientRect().top, innerHeight]);
-      assert(top > -2 && top < height / 2, 'block in view, top ' + top);
+      // The block's top is in the upper half of the view, or the whole block is in view.
+      const [top, bottom, height] = await page.evaluate(() => {
+        const box = document.getElementById('source-and-licences').getBoundingClientRect();
+        return [box.top, box.bottom, innerHeight];
+      });
+      assert(top > -2 && (top < height / 2 || bottom <= height + 1), 'block in view, top ' + top + ', bottom ' + bottom);
     };
     // No row of source links after any lesson's Output; one block per page.
     const oneBlock = async () => {

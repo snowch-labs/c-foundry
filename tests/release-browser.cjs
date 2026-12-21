@@ -38,7 +38,7 @@ function deployed(text, info) {
   return { bytes: file.size, sha256: file.sha256 };
 }
 
-// Every lesson page shows the release's source files in static HTML, each with
+// Every lesson page, and the page at Lesson 1.5's old address, shows the release's source files in static HTML, each with
 // its size in bytes and its SHA-256, and the release page. With scripts off the
 // page is exactly what the deployment wrote; with scripts on nothing hides it.
 async function sources(browser, info, source) {
@@ -49,9 +49,28 @@ async function sources(browser, info, source) {
     pages.push(['chapters/' + chapter + '/', '../../']);
     for (const lesson of lessons) pages.push(['chapters/' + chapter + '/' + lesson + '/', '../../../']);
   }
+  // Lesson 1.5's old address (lesson-6/) is a short page that moves on to
+  // lesson-5/. Its static HTML has the same filled-in source block.
+  const moved = 'chapters/first-program/lesson-6/';
+  const html = await text(moved);
+  assert.ok(!html.includes('data-release hidden'), 'Release source element not filled on ' + moved);
+  for (const [href, file] of [[releases + 'download/' + info.tag + '/' + info.source, source],
+    ['../../../review/source-supplement.tar', info.supplement]]) {
+    const at = html.indexOf(`href="${href}"`);
+    assert.ok(at > 0, href + ' missing on ' + moved);
+    const row = html.slice(at, html.indexOf('</li>', at));
+    assert.ok(row.includes(file.bytes.toLocaleString('en-US') + ' bytes'), 'No size beside ' + href + ' on ' + moved);
+    assert.ok(row.includes(file.sha256), 'No SHA-256 beside ' + href + ' on ' + moved);
+  }
+  assert.ok(html.includes(`href="${releases}tag/${info.tag}"`), 'No release page on ' + moved);
   for (const javaScriptEnabled of [false, true]) {
     const context = await browser.newContext({ javaScriptEnabled, serviceWorkers: 'block' });
     try {
+      const page = await context.newPage();
+      await page.route('**/linux/site/**', (route) => route.abort());
+      await page.goto(root + moved);
+      await page.waitForURL(root + 'chapters/first-program/lesson-5/');
+      await page.close();
       for (const [path, up] of pages) {
         const page = await context.newPage();
         // Linux never starts here: the block must not depend on it.

@@ -127,3 +127,25 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .workspace-notes details{margin-top:.6rem}
 .source-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.1rem}
 .source-links[hidden]{display:none}
+/* The place line: the dot stays with the chapter link, so a wrapped line never starts with it. */
+.lesson-place>span{display:inline-flex;align-items:center;column-gap:.35rem}
+/* Phones: the lesson comes first. On a lesson page the place line links to the
+   chapter's list, which keeps the course links; the brand links home. */
+@media(max-width:40rem){
+.site-header small{display:none}
+.site-header .header-actions{display:contents}
+body:has(>main.pilot-lesson-page)>.pilot-nav{display:none}
+.lesson-place{margin-top:.5rem}
+}
+/* The Source and licences block stays one visible static block with every
+   link, size and SHA-256. It is set compactly, in two columns where they fit. */
+footer{margin:1.5rem 0}
+.source-block{font-size:.85rem;line-height:1.45}
+.source-block h2{font-size:1rem;margin:.3rem 0 .3rem}
+.source-block p,.source-block ul{margin:.35rem 0}
+.source-block li{margin:.2rem 0}
+.source-block li a{display:inline;padding:0}
+.source-block code{font:.78rem/1.35 ui-monospace,monospace}
+.source-block .source-links{column-gap:1rem}
+.source-block .source-links a{display:inline-block;padding:.5rem 0}
+@media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>h2{column-span:all}.source-block>*,.source-block li{break-inside:avoid}}

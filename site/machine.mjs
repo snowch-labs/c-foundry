@@ -21,6 +21,10 @@ export const environment = {
   // A lesson offers a start before it asks the runner for a build. The runner
   // takes it only if it has to start Linux for that build.
   offer(plan) { this.offered = plan; },
+  // Runs whose lesson page was left while Linux was starting. Start-up goes on
+  // for the next page; such a run returns at once without touching the guest.
+  cancelled: new Set(),
+  cancel(runId) { this.cancelled.add(runId); },
   take() {
     const plan = this.offered ?? this.page;
     this.offered = null;
@@ -118,6 +122,8 @@ export function createMachine(plan) {
       environment.current = machine;
     },
     async exec(request, context) {
+      // A program error keeps Linux running and is not counted as a build.
+      if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled. Its lesson page was left.', programError: true};
       const task = Object.hasOwn(tasks, request.task) ? tasks[request.task] : null;
       if (!task) throw Error('Unknown course task.');
       return task(started.guest, request, context.stage);

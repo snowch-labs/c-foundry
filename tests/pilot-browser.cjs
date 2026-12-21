@@ -169,7 +169,15 @@ const assert = require('node:assert/strict');
     // Leave the chapter and come back.
     await page.goto(lesson('values', 'lesson-1'));
     await ready('lesson-1');
-    await page.locator('.pilot-nav a[href="../../first-program/"]').click();
+    // On a phone a lesson page starts with the lesson: the course links are on
+    // the chapter lists, which the place line links to.
+    assert.equal(await page.locator('.pilot-nav').isVisible(), false);
+    const title = await page.evaluate(() => document.querySelector('main h1').getBoundingClientRect().bottom);
+    assert.ok(title < 450, `title ends at ${title}`);
+    await page.locator('.lesson-place a').click();
+    await page.waitForURL(root + 'chapters/values/');
+    assert.equal(await page.locator('.pilot-nav').isVisible(), true);
+    await page.locator('.pilot-nav a[href="../first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
     assert.match(await progress(), /^You have done 1 of the 6 parts/);
@@ -240,21 +248,22 @@ const assert = require('node:assert/strict');
     }
     // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under 1.6's key
     // moves to 1.5's key once and shows in 1.5 and on the chapter page. Work
-    // saved later under 1.5's key is not replaced.
+    // already under 1.5's key is not replaced; the other record is kept apart.
     {
       const context = await browser.newContext({viewport:{width:1280, height:800}});
       const moved = await context.newPage();
       moved.on('pageerror', error => errors.push(error.message));
       await moved.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
       const OLD = 'c-foundry:pilot:first-program-6', NEW = 'c-foundry:pilot:first-program-5';
-      const keys = () => moved.evaluate(([a, b]) => [localStorage.getItem(a), JSON.parse(localStorage.getItem(b))?.code ?? null], [OLD, NEW]);
+      const keys = () => moved.evaluate(([a, b]) => [localStorage.getItem(a), JSON.parse(localStorage.getItem(b))?.code ?? null,
+        JSON.parse(localStorage.getItem(a + ':kept'))?.code ?? null], [OLD, NEW]);
       const saved = {code:'/* saved in 1.6 */\n', prediction:'4', quiz:{selected:'1', tried:['0', '1'], checked:true, revealed:true}, done:true};
       await moved.goto(root + 'chapters/values/');
       await moved.evaluate(([key, value]) => localStorage.setItem(key, value), [OLD, JSON.stringify(saved)]);
       await moved.goto(root + 'chapters/first-program/');
       assert.equal(await moved.locator('.pilot-contents [data-done="first-program-5"]').isVisible(), true);
       assert.match(await moved.textContent('[data-progress]'), /^You have done 1 of the 6 parts/);
-      assert.deepEqual(await keys(), [null, saved.code]);
+      assert.deepEqual(await keys(), [null, saved.code, null]);
       await moved.locator('.pilot-contents a[href="lesson-5/"]').click();
       await moved.waitForURL(lesson('first-program', 'lesson-5'));
       await moved.waitForFunction(() => document.querySelector('#lesson-5 [data-build]')?.getAttribute('aria-disabled') === 'false');
@@ -266,7 +275,8 @@ const assert = require('node:assert/strict');
       await moved.reload();
       await moved.waitForFunction(() => document.querySelector('#lesson-5 [data-build]')?.getAttribute('aria-disabled') === 'false');
       assert.equal(await moved.inputValue('#lesson-5 [data-code]'), '/* saved in 1.5 */\n');
-      assert.deepEqual(await keys(), [null, '/* saved in 1.5 */\n']);
+      // Nothing tells which is newer, so 1.5's work stays and 1.6's is kept apart.
+      assert.deepEqual(await keys(), [null, '/* saved in 1.5 */\n', '/* older */\n']);
       await context.close();
     }
     const valuesOriginal = await page.inputValue('#lesson-1 [data-code]');

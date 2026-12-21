@@ -7,21 +7,36 @@ const asText = value => typeof value === 'string' ? value : '';
 // keeps its build when the learner leaves the page and comes back while the
 // same Linux runs.
 const builds = new Map();
+// A build whose page was left while Linux was starting. Its start-up goes on
+// for the next page, so the next build waits for it rather than for a new
+// start. Settles when that build is done with.
+let draining = null;
 
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
-// moves to the new key once, then the old key is removed. Work already under
-// the new key was saved later, so it is kept. If storage fails, the old key
-// stays for the next visit.
+// moves to the new key once. If the new key already holds other work, the
+// records carry no time, so nothing tells which is newer: the new key's work
+// stays in use and keeps a done mark from either, and the old record is kept
+// apart under a backup key, not deleted. If storage fails, the old key stays
+// for the next visit.
 const RENAMED = [['first-program-6', 'first-program-5']];
 export function moveRenamedWork(store) {
+  const prefix = 'c-foundry:pilot:';
   for (const [from, to] of RENAMED) {
     try {
       // Reading localStorage itself can throw when storage is blocked.
       const storage = store ?? globalThis.localStorage;
-      const saved = storage.getItem('c-foundry:pilot:' + from);
+      const saved = storage.getItem(prefix + from);
       if (saved === null) continue;
-      if (storage.getItem('c-foundry:pilot:' + to) === null) storage.setItem('c-foundry:pilot:' + to, saved);
-      storage.removeItem('c-foundry:pilot:' + from);
+      const current = storage.getItem(prefix + to);
+      if (current === null) storage.setItem(prefix + to, saved);
+      else if (current !== saved) {
+        storage.setItem(prefix + from + ':kept', saved);
+        let older, newer;
+        try { [older, newer] = [JSON.parse(saved), JSON.parse(current)]; } catch { /* Not a record. */ }
+        if (older?.done === true && newer && typeof newer === 'object' && newer.done !== true)
+          storage.setItem(prefix + to, JSON.stringify({...newer, done: true}));
+      }
+      storage.removeItem(prefix + from);
     } catch {
       // Storage is unavailable or full.
     }
@@ -38,6 +53,9 @@ export function mount(main, {runner, environment}) {
   moveRenamedWork();
   const client = {};
   const cleanup = [];
+  // The build this page asked for and that has not finished, and whether the page was left.
+  let running = null;
+  let left = false;
   const listen = (target, type, handler, options) => {
     target.addEventListener(type, handler, options);
     cleanup.push(() => target.removeEventListener(type, handler, options));
@@ -345,6 +363,20 @@ export function mount(main, {runner, environment}) {
       lesson.status.textContent = 'Invalid program timeout.';
       return;
     }
+    // Linux is still starting for a build from a page that was left. This build
+    // waits for that start rather than starting Linux again.
+    if (draining) {
+      lesson.busy = true;
+      controls(lesson);
+      lesson.status.textContent = runner.messages.waiting;
+      draining.then(() => {
+        if (left) return;
+        lesson.busy = false;
+        controls(lesson);
+        request(lesson, build);
+      });
+      return;
+    }
     if (runner.busy && !(runner.job?.preparing && !runner.pending)) {
       lesson.status.textContent = runner.messages.busy;
       return;
@@ -361,14 +393,18 @@ export function mount(main, {runner, environment}) {
       source: text, timeout,
       variant: lesson.variant ? {source: build ? text : lesson.source, target: lesson.target.textContent,
         pattern: variantPattern, replacement: variantReplacement, change: variantChange} : null};
-    let settled = false;
+    let settled = false, done;
+    const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
       if (settled) return;
       if (reply.stage && !reply.cancelled) {
-        lesson.status.textContent = reply.stage;
+        if (!left) lesson.status.textContent = reply.stage;
         return;
       }
       settled = true;
+      if (running === run) running = null;
+      done();
+      if (left) return;
       lesson.busy = false;
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
@@ -486,8 +522,18 @@ export function mount(main, {runner, environment}) {
           localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     },
     unmount() {
-      // Leaving the page during a build stops that build. Linux stays otherwise.
-      runner.detach(client);
+      left = true;
+      // Leaving while Linux starts for this page's build drops only the build:
+      // the start goes on, and the next page's builds use it. Leaving during a
+      // build proper stops that build, and with it Linux, because the runner
+      // cannot yet stop one build alone. Linux stays otherwise.
+      const ours = runner.job?.client === client || runner.pending?.client === client;
+      if (ours && running && runner.state === 'starting') {
+        environment.cancel(running.runId);
+        const wait = draining = running.settled.finally(() => {
+          if (draining === wait) draining = null;
+        });
+      } else runner.detach(client);
       cleanup.forEach(undo => undo());
     },
   };

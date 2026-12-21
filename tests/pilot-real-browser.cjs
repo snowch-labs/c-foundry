@@ -319,8 +319,12 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await output('lesson-5'), label);
     await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
-    // Back on Chapter 1 by its link: the done marks, the answer and the last output (marked as earlier) are kept.
-    await page.locator('.pilot-nav a[href="../../first-program/"]').click();
+    // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
+    // page leads to its chapter's list): the done marks, the answer and the
+    // last output (marked as earlier) are kept.
+    await page.locator('.lesson-place a').click();
+    await page.waitForURL(root + 'chapters/values/');
+    await page.locator('.pilot-nav a[href="../first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
     assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
     await open('lesson-3', 'first-program');
