@@ -135,6 +135,9 @@ Plan downloads nothing. It checks that:
 - the release revision is on main here, its `site/` matches its own
   `course.sha256`, and its home page meets the rules above and is not
   over 1 MiB;
+- every lesson page at that revision has one hidden
+  `<div id="release-sources" data-release hidden>` element in its
+  Source and licences block, for the release source links;
 - the run is on protected main of snowch-labs/c-foundry, at its head.
 
 Stage then downloads both files and checks, before it opens either, that:
@@ -164,6 +167,25 @@ must match what was reviewed here.
 The deployed site gets one extra file, `release.json`. It names the tag,
 the shared commit, the course revision and both file pins. The pipeline
 reads it to see what is live.
+
+Stage also writes the release's source links into each lesson page, in
+place of the hidden `#release-sources` element. It is the only change to
+a lesson file. The new HTML is static and visible, with no script, before
+Linux starts and offline. It holds:
+
+- the course source file on the release, with its size in bytes and its
+  SHA-256, from the release API and checked against the download;
+- the source supplement on this site, `review/source-supplement.tar`,
+  with its size and SHA-256 from the verified inventory;
+- the release page, and the added licences and rebuild instructions.
+
+A plain build keeps the element hidden, because there is no release to
+point at. The live check expects the pages as the deployment wrote them.
+For a release deployed before this step, it expects them unchanged. The
+offline bundle's own pages still show these links only on the home page,
+after its release check, and without sizes: the shared build may not
+change a lesson file, and the source file's digest exists only after the
+bundle's web files are sealed.
 
 ## Which release is chosen
 
