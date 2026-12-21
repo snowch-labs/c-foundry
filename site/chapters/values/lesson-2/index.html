@@ -94,7 +94,7 @@ int main(void) {
 <pre data-fix-target hidden>score=9</pre>
 <pre data-fix-variant-target hidden>score=14</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.2</span></button></div>
-<template data-hint data-phase="build" data-when-error="redefinition of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: it assigns to <code>bonus</code> with no <code>int</code> in front.</template>
+<template data-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: it assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work it out again by adding <code>points</code> and <code>bonus</code> once more.</template>
 <template data-hint data-phase="variant-fail">The page changed points to 10 and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
 <template data-hint-general>Line 6 stores a number once. Which value does it use for <code>bonus</code>?</template>
