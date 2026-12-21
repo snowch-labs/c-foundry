@@ -21,11 +21,24 @@
 <h1 aria-describedby="lesson-place">1.5 What printf returns</h1>
 <p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
 <p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
-<div class="pilot-editor">
-<label for="prediction-first-program-5">The first call prints Hi! and a newline. What number will the line starting with count= show?</label>
-<input id="prediction-first-program-5" data-prediction type="text" autocomplete="off">
+<div class="lesson-form">
+<details class="lesson-card lesson-predict" id="predict-first-program-5" data-predict data-answer="4" data-answer-text="4" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-5">Line 4 prints Hi! and a newline. What number will line 5 show after count=?</span><span class="lesson-result" data-predict-result></span></summary>
+<p class="lesson-choices" data-choices><label class="lesson-guess" for="guess-first-program-5">Your answer, one number</label><input id="guess-first-program-5" data-guess type="text" inputmode="numeric" autocomplete="off" size="6" aria-describedby="question-first-program-5"></p>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="4"><strong>You typed 4. Output matches.</strong> H, i, ! and one newline: four characters written.</template>
+<template data-feedback="5"><strong>You typed 5.</strong> In the source <code>\n</code> is two characters, but <code>printf</code> writes it as one newline. Four characters were written.</template>
+<template data-feedback="3"><strong>You typed 3.</strong> The newline is a character too, so Hi! and a newline make four.</template>
+<template data-feedback="0 1"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> does not return a success code. It returns how many characters it wrote: four.</template>
+<template data-feedback="*"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> returns how many characters it wrote: H, i, ! and a newline make four.</template>
+<template data-feedback=""><strong>Answer: 4.</strong> H, i, ! and a newline make four characters.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-side">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-first-program-5">main.c<span class="visually-hidden"> for lesson 1.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.5</span></button></div>
-<textarea id="code-first-program-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-5">#include &lt;stdio.h&gt;
+<textarea id="code-first-program-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-5">#include &lt;stdio.h&gt;
 
 int main(void) {
     int written = printf(&quot;Hi!\n&quot;);
@@ -34,41 +47,54 @@ int main(void) {
 }
 </textarea>
 <p class="pilot-position" id="position-first-program-5" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.5</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h2 class="pilot-output-heading" id="output-first-program-5">Output<span class="visually-hidden"> of lesson 1.5</span></h2>
-<p class="pilot-predicted" data-predicted hidden></p>
 <p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-5">Waiting for your first build.</pre>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-5">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
 </div>
-<section class="pilot-try"><h2>Try it</h2><ol>
-<li>Choose Build and run. Compare the number after count= with your prediction.</li>
-<li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run.<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li>
-<li>Did the format string or the printed text decide the number?</li>
-</ol></section>
-<section><h2>Walkthrough</h2><p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It counts bytes, which for the letters, digits and symbols in this course is the same as characters. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 1.5</span></summary><pre data-expected>Hi!
-count=4</pre></details>
-<section><h2>Watch for</h2><p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p></section>
-<fieldset class="pilot-quiz" data-answer="1">
-<legend>What number does the call below return?</legend>
-<pre class="pilot-snippet"><code>printf("%d\n", 42);</code></pre>
-<label><input type="radio" name="quiz-first-program-5" value="0"> 4, because the format string has four characters</label>
-<template data-feedback="0">Not quite. The count is of the characters written to Output, not the characters in the format string.</template>
-<label><input type="radio" name="quiz-first-program-5" value="1"> 3: the characters 4 and 2, and a newline</label>
-<template data-feedback="1">Correct.</template>
-<label><input type="radio" name="quiz-first-program-5" value="2"> 42, the value of its argument</label>
-<template data-feedback="2">Not quite. The argument is what gets printed. The return value counts the characters written.</template>
-<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 1.5</span></button>
-<p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>The conversion <code>%d</code> writes the two digits of 42, and <code>\n</code> writes one newline: three characters in all.</p>
-</fieldset>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.5</span></h2></summary>
+<p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It counts bytes, which for the letters, digits and symbols in this course is the same as characters. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
+<h3>Try it (optional)</h3>
+<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run. Did the format string or the printed text decide the number?<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li></ol>
+<h3>Watch for</h3>
+<p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what it returns.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-first-program-5" data-fix aria-labelledby="fix-title-first-program-5" data-fix-variant-pattern="Hi!" data-fix-variant-replacement="Hey!" data-fix-variant-find="the text Hi!" data-fix-variant-change="Hey! in place of Hi!">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-first-program-5">Fix this code<span class="visually-hidden"> for lesson 1.5</span></h2>
+<p>This program should print Hi! on its own line, then count=4. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int written = printf(&quot;Hi!&quot;);
+    printf(&quot;count=%d\n&quot;, written);
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>Hi!
+count=4</pre>
+<pre data-fix-variant-target hidden>Hey!
+count=5</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.5</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.5</span></button></div>
+<template data-hint data-phase="output" data-output="^Hi!\ncount=3$">The lines are apart now, but the count is still 3. It counts what line 4 writes. Which call should end the Hi! line?</template>
+<template data-hint data-phase="variant-fail">The page changed Hi! to Hey! and count= did not change. Print the number that <code>written</code> holds.</template>
+<template data-hint-general>Hi! should end with a newline. Watch what that does to the count.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.5 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 1 task: write a program</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
 </article>
 <nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 1.4 Reading compiler errors</a><a rel="next" href="../task/"><span>Next</span> Chapter 1 task: write a program</a></nav>
 </main>
