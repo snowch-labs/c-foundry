@@ -3,7 +3,9 @@
 # It lays site/ over a published release's offline bundle, which holds the
 # release runtime, its snapshot and its source files, then runs
 # experiments/rc6/static/check.cjs as the shared release build does
-# (platform/release/build.sh) and tests/release-browser.cjs on a local server.
+# (platform/release/build.sh). Then it makes the changes a deployment makes
+# (release.py): the source links, sizes and SHA-256 in every lesson page, and
+# release.json. It runs tests/release-browser.cjs on that site on a local server.
 # A pipeline release builds its own capture; this checks that the lesson code
 # still drives a release runtime.
 # Usage: bash tests/release-candidate.sh BUNDLE.tar
@@ -25,6 +27,9 @@ tar -xf "$bundle" -C "$dir" SHA256SUMS web source.tar
 tar -xf "$dir/source.tar" -C "$dir/web" \
   course-and-lab-shared/linux/complete-corresponding-source.tar.gz \
   c-foundry/review/source-supplement.tar
+# The release's source file is this source.tar. The deployment shows its size and SHA-256.
+source_size=$(stat -c %s "$dir/source.tar")
+source_sha=$(sha256sum "$dir/source.tar" | cut -d' ' -f1)
 rm "$dir/source.tar"
 python3 -B -I - "$dir" "$PWD" <<'PY'
 # Replace the release's course files with this revision's site/, keep the
@@ -54,6 +59,25 @@ rows.sort(key=lambda row: row[66:])
 PY
 pin=$(sha256sum "$dir/SHA256SUMS" | cut -d' ' -f1)
 node experiments/rc6/static/check.cjs "$dir" "$pin"
+python3 -B -I - "$dir/web/c-foundry" "$PWD" "$source_size" "$source_sha" "$(stat -c %s "$bundle")" "$expect" <<'PY'
+# As release.py's verify() does after its checks, with the bundle's own values.
+import re, sys
+from pathlib import Path
+site, course = Path(sys.argv[1]), Path(sys.argv[2])
+sys.path.insert(0, str(course))
+import build, release
+info = re.fullmatch(r'export const tag="([^"]+)",label="[^"]+",source="([^"]+)",.*;\n',
+                    (site/release.MODULE).read_text(), re.S)
+assets = dict(source=dict(name=info[2], size=int(sys.argv[3]), sha256=sys.argv[4]),
+              offline=dict(name='c-foundry-offline.tar', size=int(sys.argv[5]), sha256=sys.argv[6]))
+found = dict(tag=info[1], commit='0'*40, revision='0'*40, assets=assets)
+lessons = build.pins(course/'course.sha256')
+release.publish_sources(found, site, build.files(site), lessons)
+for name in lessons:
+    if name.endswith('.html'):
+        build.require(release.SOURCES not in (site/name).read_text(), 'Not filled: '+name)
+(site/release.MARKER).write_bytes(release.marker(found))
+PY
 port=${PORT:-8157}
 python3 -m http.server "$port" --bind 127.0.0.1 --directory "$dir/web" >/dev/null 2>&1 &
 server=$!

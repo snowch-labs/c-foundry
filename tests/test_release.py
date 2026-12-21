@@ -32,9 +32,19 @@ def shared(tag):
     return sha1(tag.encode()).hexdigest()
 
 
+def placeholder(up=b''):
+    """The hidden element that a deployment replaces with the release source links."""
+    return (b'<div id="release-sources" data-release hidden><p><a id="release-source">Complete source</a> '
+            b'<a href="' + up + b'review/source-supplement.tar" download>Supplement</a></p></div>')
+
+
 def home(body=b'<main>home A</main>'):
-    """A course home page that names no release: the warning and the notices link only."""
-    return body + LAUNCH + WARNING
+    """A course home page that names no release: the warning, the notices link and the hidden release element."""
+    return body + LAUNCH + WARNING + placeholder()
+
+
+def chapter(body=b'<main>chapter one</main>'):
+    return body + b'<footer>' + placeholder(b'../../') + b'</footer>'
 
 
 def notices(tag, name='c-foundry-source.tar'):
@@ -77,7 +87,8 @@ def tar(members):
     return buffer.getvalue()
 
 
-LESSONS = {'index.html': home(), 'course.css': b'css', 'chapters/one/lesson.mjs': b'lesson'}
+LESSONS = {'index.html': home(), 'course.css': b'css', 'chapters/one/lesson.mjs': b'lesson',
+           'chapters/one/index.html': chapter()}
 BASE = 'course-and-lab-shared/linux/base.tar.gz'
 
 
@@ -386,7 +397,10 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(marker, self.expected_release())
         self.assertEqual(marker['commit'], shared('v0.1.0-rc.7'))
         for name, data in LESSONS.items():
-            self.assertEqual(staged[name], sha(data))
+            if name.endswith('.html'):
+                self.assertSources(name)
+            else:
+                self.assertEqual(staged[name], sha(data))
         self.assertEqual(staged['review/source-supplement.tar'], sha(b'supplement'))
         # Both files were verified against the commit the tag names.
         self.assertEqual(sorted(self.fake.verified), [('c-foundry-offline.tar', shared('v0.1.0-rc.7')),
@@ -401,7 +415,7 @@ class Pipeline(unittest.TestCase):
         self.assertNotEqual(Path('site/index.html').read_bytes(), LESSONS['index.html'])
         self.fake.publish('v0.1.0-rc.7', self.released)
         self.stage()
-        self.assertEqual((release.STAGE/'index.html').read_bytes(), LESSONS['index.html'])
+        self.assertSources('index.html')
 
     def test_already_live_release_is_a_cheap_no_op(self):
         self.fake.publish('v0.1.0-rc.7', self.released)
@@ -1086,8 +1100,8 @@ class Pipeline(unittest.TestCase):
         sentences = b'Use trusted code only. Keep secrets out of the guest.'
         good = (home(),
                 b'<p hidden>Old <b>text</b></p><img src="x"><input type="checkbox" hidden><br/><section><div class="controls"><button>Start'
-                b'</button> ' + LAUNCH + b'</div><p>' + sentences + b'</p></section>',
-                b'<p>Use   trusted\n code only. Keep secrets out of the&#32;guest.</p>' + LAUNCH)
+                b'</button> ' + LAUNCH + b'</div><p>' + sentences + b'</p></section>' + placeholder(),
+                b'<p>Use   trusted\n code only. Keep secrets out of the&#32;guest.</p>' + LAUNCH + placeholder())
         bad = {'must say "Use trusted code only"': (
                    home().replace(b'Use trusted', b'Use any'),
                    LAUNCH + b'<p hidden>' + sentences + b'</p>',
@@ -1312,6 +1326,81 @@ class Pipeline(unittest.TestCase):
                 release.stage({**self.env, 'TAG': tag, 'PAIR': planned})
         self.assertEqual(self.fake.downloads, [])
 
+    def assertSources(self, name, tag='v0.1.0-rc.7', lesson=None):
+        """The staged page is the lesson page with its release element replaced by visible source links."""
+        page = (release.STAGE/name).read_bytes()
+        lesson = LESSONS[name] if lesson is None else lesson
+        up = b'../' * name.count('/')
+        before, after = lesson.split(placeholder(up))
+        self.assertTrue(page.startswith(before) and page.endswith(after), page)
+        self.assertNotIn(b'hidden', page[len(before):len(page)-len(after)])
+        source = self.expected_release(tag)['assets']['source']
+        seen = release.Visible(page.decode())
+        text = ' '.join(seen.text)
+        for link in (release.DOWNLOAD+tag+'/'+source['name'], release.RELEASE_PAGE+tag,
+                     up.decode()+'review/source-supplement.tar', up.decode()+'review/index.html'):
+            self.assertIn(link, seen.links, name)
+        for value in (f"{source['size']:,} bytes", source['sha256'],
+                      f"{len(b'supplement'):,} bytes", sha(b'supplement'), 'RC.' + tag.rsplit('.', 1)[1]):
+            self.assertIn(value, text, name)
+        return page
+
+    def test_deployment_writes_size_and_sha256_beside_each_source_link_on_every_page(self):
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.stage()
+        home_page = self.assertSources('index.html')
+        chapter_page = self.assertSources('chapters/one/index.html')
+        # Each source file's row holds its link, its size and its SHA-256, in that order.
+        source = self.expected_release()['assets']['source']
+        for page in (home_page, chapter_page):
+            row = re.search(rb'<li><a id="release-source" href="([^"]+)">.*?</li>', page)[0].decode()
+            self.assertRegex(row, re.escape(source['name']) + '.*' + f"{source['size']:,} bytes" +
+                             r'.*SHA-256 <code>' + source['sha256'] + '</code></li>$')
+            row = re.search(rb'<li><a href="[./]*review/source-supplement.tar" download>.*?</li>', page)[0].decode()
+            self.assertRegex(row, f"{len(b'supplement'):,} bytes" + r'.*SHA-256 <code>' + sha(b'supplement') + '</code></li>$')
+            # The release page link carries no digest.
+            self.assertEqual(len(re.findall(rb'SHA-256', page)), 2)
+        self.assertEqual(release.size(816824320), '816,824,320 bytes (817 MB)')
+        self.assertEqual(release.size(2181120), '2,181,120 bytes (2.2 MB)')
+        self.assertEqual(release.size(10), '10 bytes')
+
+    def test_a_new_release_needs_the_source_element_on_every_lesson_page(self):
+        try:
+            for name, page, message in (
+                    ('site/index.html', home().replace(placeholder(), b''), 'site/index.html has no'),
+                    ('site/chapters/one/index.html', b'<main>chapter</main>', 'site/chapters/one/index.html has no'),
+                    ('site/index.html', home() + placeholder(), 'Unexpected release source element in index.html'),
+                    ('site/index.html', home().replace(b'<p><a', b'<div><p><a'), 'Unexpected release source element')):
+                git('reset', '-q', '--hard', self.main)
+                revision = commit({**{'site/'+n: d for n, d in LESSONS.items()}, name: page}, 'No element')
+                self.env['GITHUB_SHA'] = revision
+                self.fake = Fake()
+                self.fake.head = revision
+                web = {**LESSONS, **runtime(), name.removeprefix('site/'): page}
+                self.fake.publish('v0.1.0-rc.7', revision, bundle(web=web))
+                self.assertBlocked(self.plan(), 'Not deploying v0.1.0-rc.7: ' + message)
+                with self.assertRaisesRegex(ValueError, message):
+                    self.stage()
+                self.assertRegex(self.verdict('refused'), message)
+                subprocess.run(['rm', '-rf', '.work'], check=True)
+        finally:
+            git('reset', '-q', '--hard', self.main)
+
+    def test_live_check_of_a_release_from_before_the_source_element_expects_its_pages_unchanged(self):
+        try:
+            old = {**LESSONS, 'index.html': home().replace(placeholder(), b''),
+                   'chapters/one/index.html': b'<main>chapter</main>'}
+            revision = commit({'site/'+n: d for n, d in old.items()}, 'Before the element')
+            self.fake.publish('v0.1.0-rc.7', revision, bundle(web={**old, **runtime()}))
+            self.fake.marker = release.marker(self.expected_release())
+            with patch.object(release, 'check_live') as check, patch('builtins.print'):
+                self.hosted()
+            expected = check.call_args.args[0]
+            for name, data in old.items():
+                self.assertEqual(expected[name], sha(data))
+        finally:
+            git('reset', '-q', '--hard', self.main)
+
     # Live check
 
     def hosted(self, tag='v0.1.0-rc.7'):
@@ -1326,7 +1415,11 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(sum(call.args[0] for call in release.time.sleep.call_args_list), 0)
         expected = check.call_args.args[0]
         self.assertEqual(expected['release.json'], sha(self.fake.marker))
-        self.assertEqual(expected['index.html'], sha(LESSONS['index.html']))
+        self.assertEqual(expected['course.css'], sha(LESSONS['course.css']))
+        # The live pages carry the source links that the deployment wrote.
+        self.stage()
+        for name in ('index.html', 'chapters/one/index.html'):
+            self.assertEqual(expected[name], sha((release.STAGE/name).read_bytes()))
         self.assertEqual(out.call_args.args, (self.released,))
 
     def test_hosted_fails_when_the_wrong_site_is_live(self):

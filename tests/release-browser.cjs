@@ -1,7 +1,9 @@
 // Run against the live site after a pipeline release is deployed. The
 // release workflow (release.yml) runs it from the release revision after each
 // deployment and in its weekly check. ROOT names another copy of the site,
-// such as a local server, for testing. It reads the tag from linux/release.mjs.
+// such as a local server, for testing. It reads the tag from linux/release.mjs
+// and the source file's size and SHA-256 from release.json, which the
+// deployment writes (release.py).
 const assert = require('node:assert/strict');
 const root = process.env.ROOT || 'https://snowch-labs.github.io/c-foundry/';
 const releases = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
@@ -25,14 +27,61 @@ async function text(name) {
   return response.text();
 }
 
+// The deployment's marker names the release and its source file's size and SHA-256.
+function deployed(text, info) {
+  const marker = JSON.parse(text);
+  const file = marker?.assets?.source;
+  assert.equal(marker?.tag, info.tag, 'release.json names another release');
+  assert.equal(file?.name, info.source, 'release.json names another source file');
+  assert.ok(Number.isSafeInteger(file.size) && file.size > 0, 'Unexpected source size');
+  assert.match(file.sha256, /^[0-9a-f]{64}$/, 'Unexpected source SHA-256');
+  return { bytes: file.size, sha256: file.sha256 };
+}
+
+// Every lesson page shows the release's source files in static HTML, each with
+// its size in bytes and its SHA-256, and the release page. With scripts off the
+// page is exactly what the deployment wrote; with scripts on nothing hides it.
+async function sources(browser, info, source) {
+  const pages = [['', ''], ['chapters/first-program/', '../../'], ['chapters/values/', '../../']];
+  for (const javaScriptEnabled of [false, true]) {
+    const context = await browser.newContext({ javaScriptEnabled, serviceWorkers: 'block' });
+    try {
+      for (const [path, up] of pages) {
+        const page = await context.newPage();
+        // Linux never starts here: the block must not depend on it.
+        await page.route('**/linux/site/**', (route) => route.abort());
+        await page.goto(root + path);
+        const where = (path || 'home') + (javaScriptEnabled ? '' : ' without scripts');
+        const block = page.locator('footer #source-and-licences #release-sources');
+        assert.ok(await block.isVisible(), 'Release source links hidden on ' + where);
+        for (const [href, file] of [[releases + 'download/' + info.tag + '/' + info.source, source],
+          [up + 'review/source-supplement.tar', info.supplement]]) {
+          const link = block.locator(`a[href="${href}"]`);
+          assert.ok(await link.isVisible(), href + ' hidden on ' + where);
+          const row = (await link.locator('xpath=ancestor::li[1]').innerText()).replace(/\s+/g, ' ');
+          assert.ok(row.includes(file.bytes.toLocaleString('en-US') + ' bytes'), 'No size beside ' + href + ' on ' + where);
+          assert.ok(row.includes('SHA-256 ' + file.sha256), 'No SHA-256 beside ' + href + ' on ' + where);
+        }
+        assert.ok(await block.locator(`a[href="${releases}tag/${info.tag}"]`).isVisible(), 'No release page on ' + where);
+        await page.close();
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function main() {
   const { chromium } = require('playwright');
   // The tag comes from the release module, as the lesson reads it.
   const info = parse(await text('linux/release.mjs'));
   const source = releases + 'download/' + info.tag + '/' + info.source;
   assert.ok((await text('linux/site/index.html')).includes(source), 'Notices page lacks ' + source);
+  const file = deployed(await text('release.json'), info);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   try {
+    await sources(browser, info, file);
+    console.log(JSON.stringify({ tag: info.tag, sources: 'every page', passed: true }));
     for (const prepared of [false, true]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       // The first-start introduction has its own test (tests/document-browser.cjs).
@@ -79,7 +128,7 @@ async function main() {
   }
 }
 
-module.exports = { parse, RELEASE };
+module.exports = { parse, deployed, RELEASE };
 
 if (require.main === module) {
   main().catch((err) => {
