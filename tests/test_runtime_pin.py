@@ -1,12 +1,15 @@
 """Unit tests for runtime_pin.py. No network: a local server stands in."""
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
+import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import runtime_pin  # noqa: E402
@@ -15,7 +18,9 @@ REPO = 'snowch-labs/runtime-linux'
 TAG = 'runtime-linux-v0.2.0-rc.1'
 COMMIT = 'e' * 40
 DOWNLOAD = f'https://github.com/{REPO}/releases/download/{TAG}/'
-FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LICENSE': b'MIT licence text\n'}
+FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LICENSE': b'MIT licence text\n',
+         'terms.html': b'<!doctype html>terms'}
+KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
 SOURCE = b'source bytes'
 
 
@@ -24,7 +29,7 @@ def sha(data):
 
 
 def inventory(**change):
-    rows = [{'kind': 'licence' if name == 'LICENSE' else 'runtime', 'path': 'runtime-linux/v0.2.0-rc.1/' + name,
+    rows = [{'kind': KINDS.get(name, 'runtime'), 'path': 'runtime-linux/v0.2.0-rc.1/' + name,
              'size': len(data), 'sha256': sha(data)} for name, data in FILES.items()]
     rows.append({'kind': 'source', 'url': DOWNLOAD + 'source.tar.gz', 'size': len(SOURCE), 'sha256': sha(SOURCE)})
     data = {'runtime': 'runtime-linux', 'tag': TAG, 'version': 'v0.2.0-rc.1', 'commit': COMMIT, 'files': rows,
@@ -120,6 +125,17 @@ class Inventory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside the release'):
             runtime_pin.read_inventory(pin(body), body, sums())
 
+    def test_source_names_are_safe(self):
+        data = json.loads(inventory())
+        data['files'][-1]['url'] = DOWNLOAD + '..'
+        body = json.dumps(data).encode()
+        with self.assertRaisesRegex(ValueError, 'Unsafe source file name'):
+            runtime_pin.read_inventory(pin(body), body, sums().replace('source.tar.gz', '..'))
+
+    def test_lists_are_capped(self):
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            runtime_pin.read_inventory(pin(), inventory(), sums())
+
     def test_rows_stay_in_the_version_folder(self):
         data = json.loads(inventory())
         data['files'][0]['path'] = 'runtime-linux/v0.2.0-rc.1/../escape'
@@ -129,11 +145,14 @@ class Inventory(unittest.TestCase):
 
 
 class Server:
-    """Serves FILES under /runtime-linux/v0.2.0-rc.1/ and SOURCE at /source.tar.gz."""
+    """Serves FILES under /runtime-linux/v0.2.0-rc.1/ and SOURCE at /source.tar.gz.
+
+    overrides[path] may be other bytes, ('redirect', location) or
+    ('fail', times, status, retry_after): fail that many times, then serve."""
     def __init__(self, refuse_head=False):
         files = {'/runtime-linux/v0.2.0-rc.1/' + k: v for k, v in FILES.items()}
         files['/source.tar.gz'] = SOURCE
-        self.files, self.overrides = files, {}
+        self.files, self.overrides, self.seen = files, {}, []
 
         outer = self
 
@@ -152,15 +171,26 @@ class Server:
                 self.answer(body=True)
 
             def answer(self, body):
+                outer.seen.append((self.path, dict(self.headers)))
                 override = outer.overrides.get(self.path)
-                if override == 'redirect':
+                if isinstance(override, tuple) and override[0] == 'redirect':
                     self.send_response(301)
-                    self.send_header('Location', self.path + '/')
+                    self.send_header('Location', override[1])
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+                if isinstance(override, tuple) and override[0] == 'fail' and override[1] > 0:
+                    outer.overrides[self.path] = ('fail', override[1] - 1) + override[2:]
+                    self.send_response(override[2])
+                    if override[3] is not None:
+                        self.send_header('Retry-After', override[3])
+                    self.send_header('Content-Length', '0')
                     self.end_headers()
                     return
                 data = override if isinstance(override, bytes) else outer.files.get(self.path)
                 if data is None:
                     self.send_response(404)
+                    self.send_header('Content-Length', '0')
                     self.end_headers()
                     return
                 if self.headers.get('Range') == 'bytes=0-0':
@@ -183,13 +213,19 @@ class Server:
         self.server.server_close()
 
 
+FRAME = '/runtime-linux/v0.2.0-rc.1/frame.html'
+
+
 class Network(unittest.TestCase):
     def setUp(self):
         runtime_pin.LOCAL_TEST_HOSTS.add('127.0.0.1')
         self.addCleanup(runtime_pin.LOCAL_TEST_HOSTS.discard, '127.0.0.1')
-        self.old_tries = runtime_pin.TRIES
+        self.default_tries = runtime_pin.TRIES
         runtime_pin.TRIES = 1
-        self.addCleanup(setattr, runtime_pin, 'TRIES', self.old_tries)
+        self.addCleanup(setattr, runtime_pin, 'TRIES', self.default_tries)
+        sleep = mock.patch.object(runtime_pin.time, 'sleep')
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
 
     def serve(self, **options):
         server = Server(**options)
@@ -204,15 +240,78 @@ class Network(unittest.TestCase):
         runtime_pin.check_pages(entry, rows, workers=2)
 
     def test_pages_refuse_changed_bytes_redirects_and_missing_files(self):
-        for override in (b'changed', 'redirect', None):
+        same_length = bytes([FILES['frame.html'][0] ^ 1]) + FILES['frame.html'][1:]
+        cases = {
+            'other length': b'changed',
+            'same length': same_length,
+            # The address it leads to serves the listed bytes, so only the
+            # redirect itself is wrong.
+            'redirect to good bytes': ('redirect', '/elsewhere/frame.html'),
+            'missing': None,
+        }
+        for case, override in cases.items():
             server, entry, rows = self.serve()
-            path = '/runtime-linux/v0.2.0-rc.1/frame.html'
+            server.files['/elsewhere/frame.html'] = FILES['frame.html']
             if override is None:
-                del server.files[path]
+                del server.files[FRAME]
             else:
-                server.overrides[path] = override
-            with self.subTest(override=override), self.assertRaisesRegex(ValueError, 'frame.html'):
+                server.overrides[FRAME] = override
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, 'frame.html'):
                 runtime_pin.check_pages(entry, rows, workers=2)
+
+    def test_retries_then_succeeds(self):
+        runtime_pin.TRIES = self.default_tries
+        server, entry, rows = self.serve()
+        server.overrides[FRAME] = ('fail', 2, 503, '3')
+        self.assertEqual(runtime_pin.request(server.base + FRAME).read(), FILES['frame.html'])
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 3])
+        server.overrides['/source.tar.gz'] = ('fail', 1, 429, None)
+        runtime_pin.check_sources(rows)
+
+    def test_gives_up_and_does_not_retry_a_definite_answer(self):
+        runtime_pin.TRIES = self.default_tries
+        server, _, _ = self.serve()
+        server.overrides[FRAME] = ('fail', 100, 503, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            runtime_pin.request(server.base + FRAME)
+        self.assertEqual(len([s for s in server.seen if s[0] == FRAME]), runtime_pin.TRIES)
+        server.seen.clear()
+        with self.assertRaises(urllib.error.HTTPError):
+            runtime_pin.request(server.base + '/missing')
+        self.assertEqual(len(server.seen), 1)
+
+    def test_retry_wait(self):
+        def wait(value, attempt=1):
+            headers = {} if value is None else {'Retry-After': value}
+            return runtime_pin.retry_wait(urllib.error.HTTPError('u', 503, 'x', headers, None), attempt)
+        self.assertEqual(wait('3'), 3)
+        self.assertEqual(wait('86400'), runtime_pin.MAX_WAIT)
+        self.assertEqual(wait('Wed, 21 Oct 2026 07:28:00 GMT', 2), 10)
+        self.assertEqual(wait('-1', 3), 15)
+        self.assertEqual(wait(None, 1), 5)
+        self.assertEqual(wait('0'), 1)
+
+    def test_token_only_to_the_api_host(self):
+        server, _, _ = self.serve()
+        runtime_pin.request(server.base + FRAME, token='secret').read()
+        self.assertNotIn('Authorization', server.seen[-1][1])
+
+        calls = []
+
+        class Opener:
+            def open(self, req, timeout):
+                calls.append(req)
+                response = io.BytesIO(b'{}')
+                response.geturl = lambda: req.full_url
+                return response
+
+        with mock.patch.object(runtime_pin, 'opener', side_effect=lambda follow: calls.append(follow) or Opener()):
+            runtime_pin.request('https://api.github.com/repos/x/y', token='secret')
+            runtime_pin.request('https://github.com/x/y/releases/download/t/a', token='secret')
+        self.assertEqual(calls[0], False)
+        self.assertEqual(calls[1].get_header('Authorization'), 'Bearer secret')
+        self.assertEqual(calls[2], True)
+        self.assertIsNone(calls[3].get_header('Authorization'))
 
     def test_sources_by_size_with_head(self):
         _, _, rows = self.serve()
@@ -236,6 +335,85 @@ class Network(unittest.TestCase):
             runtime_pin.check_sources(rows, full=True)
 
 
+class Response(io.BytesIO):
+    def __init__(self, url, data):
+        super().__init__(data)
+        self.url, self.headers = url, {'Content-Length': str(len(data))}
+
+    def geturl(self):
+        return self.url
+
+
+class Release(unittest.TestCase):
+    """fetch_release with request stubbed: checks 1 and 2 and the reporting route."""
+    API = f'https://api.github.com/repos/{REPO}'
+
+    def routes(self, **change):
+        tag_object = {'type': 'tag', 'sha': 't' * 40, 'url': f'{self.API}/git/tags/{"t" * 40}'}
+        routes = {
+            f'{self.API}/releases/tags/{TAG}': {'prerelease': True, 'draft': False},
+            f'{self.API}/git/ref/tags/{TAG}': {'object': {'type': 'commit', 'sha': COMMIT}},
+            f'{self.API}/git/tags/{"t" * 40}': {'object': {'type': 'commit', 'sha': COMMIT}},
+            f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/release/site.json':
+                {'report': runtime_pin.RUNTIMES[REPO]['report']},
+            DOWNLOAD + 'inventory.json': inventory(),
+            DOWNLOAD + 'SHA256SUMS': sums().encode(),
+        }
+        if change.pop('annotated', False):
+            routes[f'{self.API}/git/ref/tags/{TAG}'] = {'object': tag_object}
+        routes.update(change)
+        return routes
+
+    def fetch(self, routes):
+        def request(url, **options):
+            body = routes[url]
+            return Response(url, body if isinstance(body, bytes) else json.dumps(body).encode())
+        with mock.patch.object(runtime_pin, 'request', side_effect=request), tempfile.TemporaryDirectory() as temp:
+            rows = runtime_pin.fetch_release(pin(), temp)
+            self.assertEqual((Path(temp) / 'inventory.json').read_bytes(), inventory())
+            return rows
+
+    def test_passes(self):
+        self.assertEqual(len(self.fetch(self.routes())['pages']), len(FILES))
+
+    def test_annotated_tag_resolving_to_the_pin_passes(self):
+        self.fetch(self.routes(annotated=True))
+
+    def test_refuses(self):
+        api, other = self.API, {'object': {'type': 'commit', 'sha': 'f' * 40}}
+        cases = {
+            'draft': ({f'{api}/releases/tags/{TAG}': {'prerelease': True, 'draft': True}}, 'published prerelease'),
+            'full release': ({f'{api}/releases/tags/{TAG}': {'prerelease': False, 'draft': False}},
+                             'published prerelease'),
+            'tag at another commit': ({f'{api}/git/ref/tags/{TAG}': other}, 'pinned commit'),
+            'annotated tag at another commit': ({'annotated': True, f'{api}/git/tags/{"t" * 40}': other},
+                                                'pinned commit'),
+            'another reporting route': ({f'https://raw.githubusercontent.com/{REPO}/{COMMIT}/release/site.json':
+                                         {'report': 'https://example.org/report'}}, 'reporting route'),
+            'another inventory': ({DOWNLOAD + 'inventory.json': inventory() + b' '}, 'pinned SHA-256'),
+        }
+        for case, (change, message) in cases.items():
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, message):
+                self.fetch(self.routes(**change))
+
+    def test_annotated_tag_must_point_into_the_api(self):
+        routes = self.routes(annotated=True)
+        routes[f'{self.API}/git/ref/tags/{TAG}']['object']['url'] = 'https://example.org/tag'
+        with self.assertRaisesRegex(ValueError, 'tag object'):
+            self.fetch(routes)
+
+    def test_read_limited(self):
+        response = Response('https://x/inventory.json', b'x' * 101)
+        response.headers = {}
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            runtime_pin.read_limited(response)
+        self.assertEqual(runtime_pin.read_limited(Response('https://x/a', b'x' * 100), 100), b'x' * 100)
+
+    def test_refuses_a_large_inventory(self):
+        with mock.patch.object(runtime_pin, 'MAX_LIST', 100), self.assertRaisesRegex(ValueError, 'too large'):
+            self.fetch(self.routes())
+
+
 class Site(unittest.TestCase):
     def check(self, files):
         rows = runtime_pin.read_inventory(pin(), inventory(), sums())
@@ -245,17 +423,41 @@ class Site(unittest.TestCase):
                 (Path(temp) / name).write_bytes(data)
             runtime_pin.check_site(rows, temp)
 
-    def test_lessons_pass_and_a_shared_licence_text_is_allowed(self):
-        self.check({'index.html': b'<p>lesson</p>', 'app.mjs': b'export {}', 'LICENSE.txt': FILES['LICENSE']})
+    def test_lessons_pass_and_the_course_licence_is_allowed_and_printed(self):
+        with mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+            self.check({'index.html': b'<p>lesson</p>', 'app.mjs': b'export {}', 'LICENSE.txt': FILES['LICENSE']})
+        self.assertIn("Allowed: site/LICENSE.txt has the same bytes as the runtime's licence row LICENSE", out.getvalue())
 
     def test_refuses_runtime_files(self):
         tar = bytearray(512)
         tar[257:262] = b'ustar'
         bad = {'x/linux.bin': b'kernel', 'v86.mjs': b'x', 'a.txt': b'\x7fELF...', 'b.txt': b'\0asm..',
-               'c.txt': b'\x1f\x8b..', 'd.txt': bytes(tar), 'e.txt': b'070701...', 'copy.html': FILES['frame.html']}
+               'c.txt': b'\x1f\x8b..', 'd.txt': bytes(tar), 'e.txt': b'070701...', 'copy.html': FILES['frame.html'],
+               # A notice row is never allowed, and a licence text only under its named course file.
+               'terms.html': FILES['terms.html'], 'LICENSE.txt': FILES['terms.html'],
+               'COPYING.txt': FILES['LICENSE'], 'docs/LICENSE.txt': FILES['LICENSE']}
         for name, data in bad.items():
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'forbidden'):
                 self.check({name: data})
+
+    def test_licence_must_match_the_named_row(self):
+        with mock.patch.dict(runtime_pin.COURSE_LICENCES, {'LICENSE.txt': 'terms.html'}), \
+                self.assertRaisesRegex(ValueError, 'licence row'):
+            self.check({'LICENSE.txt': FILES['LICENSE']})
+
+
+class Cli(unittest.TestCase):
+    def test_plain_messages(self):
+        cases = {
+            urllib.error.URLError('connection refused'): 'no answer',
+            urllib.error.HTTPError('https://x/y', 404, 'Not Found', {}, None): 'HTTP 404',
+            ValueError('The tag is not a published prerelease'): 'Check failed: The tag',
+        }
+        for error, message in cases.items():
+            with self.subTest(error=error), mock.patch.object(runtime_pin, 'main', side_effect=error), \
+                    self.assertRaises(SystemExit) as raised:
+                runtime_pin.cli(['release', 'x'])
+            self.assertIn(message, str(raised.exception.code))
 
 
 class Block(unittest.TestCase):

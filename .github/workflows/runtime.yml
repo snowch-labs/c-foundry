@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: '19 6 * * 3'
   workflow_dispatch:
+    inputs:
+      full:
+        description: Download every source file in full
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       full:
@@ -21,7 +26,9 @@ permissions:
   contents: read
   attestations: read
 concurrency:
-  group: runtime-${{ github.event_name }}-${{ github.ref }}
+  # A calling workflow's runs carry its own name here, so they never share a
+  # group with this workflow's own push, schedule or pull request runs.
+  group: runtime-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   runtime:

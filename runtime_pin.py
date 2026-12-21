@@ -12,8 +12,12 @@ The course pins one runtime release (runtime release contract, section 5,
    anonymously: by size on pull requests, in full before a deploy and
    weekly;
 5. the static HTML rules (from the switch on: every page carries the
-   block this script writes);
-6. the course's site/ holds no forbidden file.
+   block this script writes; see check_html for what it does not check
+   yet);
+6. the course's site/ holds no forbidden file. One exception: a course
+   licence file named in COURSE_LICENCES may have the same bytes as a
+   runtime `licence` row (both are MIT). Each match is printed, and a
+   person confirms that the course serves it as a licence text.
 
 It also writes the runtime part of the "Source and licences" block from
 runtime.json and the pinned inventory, so the block is static HTML that
@@ -65,10 +69,19 @@ SIGNATURES = {b'\x7fELF': 'ELF', b'\0asm': 'WebAssembly', b'\x1f\x8b': 'gzip',
               b'070701': 'cpio', b'070707': 'cpio'}
 FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2)$)|(^|/)(prepared|v86|libv86)[^/]*$',
                              re.IGNORECASE)
+# Course files allowed to have the same bytes as a runtime `licence` row,
+# with the row's path inside the version folder. Check 6 allows no other
+# match, and none on a `notice` row.
+COURSE_LICENCES = {'LICENSE.txt': 'LICENSE'}
 USER_AGENT = 'c-foundry-runtime-check'
+# The token goes to this host only, never to Pages or a download.
+API_HOST = 'api.github.com'
 # Hosts reached over plain HTTP in the unit tests only.
 LOCAL_TEST_HOSTS = set()
 TRIES = 5
+MAX_WAIT = 60
+# inventory.json is 0.34 MB and SHA256SUMS 0.13 MB for v0.2.0-rc.1.
+MAX_LIST = 8_000_000
 
 
 def require(condition, message):
@@ -110,6 +123,7 @@ def read_sums(text):
 def read_inventory(pin, inventory, sums):
     """Check the inventory bytes against the pin and SHA256SUMS. Returns
     {'pages': [(path, size, sha)], 'sources': [(url, name, size, sha)]}."""
+    require(len(inventory) <= MAX_LIST and len(sums) <= MAX_LIST, 'inventory.json or SHA256SUMS is too large')
     require(sha256(inventory).hexdigest() == pin['inventory_sha256'], 'inventory.json does not have the pinned SHA-256')
     data = json.loads(inventory)
     require(data.get('runtime') == pin['name'] and data.get('tag') == pin['tag'] and
@@ -125,6 +139,7 @@ def read_inventory(pin, inventory, sums):
             url = row['url']
             require(url.startswith(download) and '/' not in url[len(download):], 'Source outside the release: ' + url)
             name = url[len(download):]
+            require(SAFE.match(name), 'Unsafe source file name: ' + name)
             sources.append((url, name, row['size'], row['sha256']))
             key = name
         else:
@@ -149,11 +164,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise urllib.error.HTTPError(req.full_url, code, 'redirected to ' + newurl, headers, fp)
 
 
+def retry_wait(error, attempt):
+    """Seconds to wait before the next try: Retry-After when it is a whole
+    number of seconds, capped at MAX_WAIT, else a growing default."""
+    value = (error.headers.get('Retry-After') or '').strip() if error.headers else ''
+    seconds = int(value) if value.isdigit() else 5 * attempt
+    return min(max(seconds, 1), MAX_WAIT)
+
+
 def request(url, *, method='GET', headers=None, follow=True, token=None):
-    """Open url with retries on 429, 5xx and network errors. Anonymous unless token."""
+    """Open url with retries on 429, 5xx and network errors. Anonymous unless
+    token and url is on API_HOST. A request with the token follows no
+    redirect, so the token never leaves API_HOST."""
     headers = {'User-Agent': USER_AGENT, **(headers or {})}
-    if token:
+    if token and urllib.parse.urlsplit(url).hostname == API_HOST:
         headers['Authorization'] = 'Bearer ' + token
+        follow = False
     for attempt in range(1, TRIES + 1):
         try:
             response = opener(follow).open(urllib.request.Request(url, method=method, headers=headers), timeout=120)
@@ -163,7 +189,7 @@ def request(url, *, method='GET', headers=None, follow=True, token=None):
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt == TRIES:
                 raise
-            wait = int(error.headers.get('Retry-After') or 0) or 5 * attempt
+            wait = retry_wait(error, attempt)
         except (urllib.error.URLError, TimeoutError):
             if attempt == TRIES:
                 raise
@@ -171,28 +197,43 @@ def request(url, *, method='GET', headers=None, follow=True, token=None):
         time.sleep(wait)
 
 
+def read_limited(response, limit=None):
+    """A small file's bytes, refused when over limit (MAX_LIST by default)."""
+    limit = MAX_LIST if limit is None else limit
+    length = response.headers.get('Content-Length')
+    require(not (length and length.isdigit() and int(length) > limit), response.geturl() + ' is too large')
+    data = response.read(limit + 1)
+    require(len(data) <= limit, response.geturl() + ' is too large')
+    return data
+
+
 def fetch_release(pin, directory):
     """Checks 1 and 2. Writes inventory.json and SHA256SUMS into directory."""
-    api = 'https://api.github.com/repos/' + pin['repository']
+    api = 'https://' + API_HOST + '/repos/' + pin['repository']
     token = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
     api_headers = {'Accept': 'application/vnd.github+json'}
-    release = json.load(request(api + '/releases/tags/' + urllib.parse.quote(pin['tag']), headers=api_headers, token=token))
+
+    def api_json(url):
+        return json.loads(read_limited(request(url, headers=api_headers, token=token)))
+
+    release = api_json(api + '/releases/tags/' + urllib.parse.quote(pin['tag']))
     require(release.get('prerelease') is True and release.get('draft') is False,
             'The tag is not a published prerelease')
-    ref = json.load(request(api + '/git/ref/tags/' + urllib.parse.quote(pin['tag']), headers=api_headers, token=token))
-    target = ref['object']
+    target = api_json(api + '/git/ref/tags/' + urllib.parse.quote(pin['tag']))['object']
     if target['type'] == 'tag':
-        target = json.load(request(target['url'], headers=api_headers, token=token))['object']
+        # An annotated tag: its object names the commit.
+        require(str(target.get('url', '')).startswith(api + '/git/tags/'), 'Unexpected tag object address')
+        target = api_json(target['url'])['object']
     require(target['type'] == 'commit' and target['sha'] == pin['commit'], 'The tag does not point at the pinned commit')
     # The reporting route on the page must be the runtime's own.
-    site = json.load(request('https://raw.githubusercontent.com/' + pin['repository'] + '/' + pin['commit'] +
-                             '/release/site.json'))
+    site = json.loads(read_limited(request('https://raw.githubusercontent.com/' + pin['repository'] + '/' +
+                                           pin['commit'] + '/release/site.json')))
     require(site.get('report') == RUNTIMES[pin['repository']]['report'], 'The reporting route differs from the runtime\'s')
     download = 'https://github.com/' + pin['repository'] + '/releases/download/' + pin['tag'] + '/'
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     for name in ('inventory.json', 'SHA256SUMS'):
-        (directory / name).write_bytes(request(download + name).read())
+        (directory / name).write_bytes(read_limited(request(download + name)))
     rows = read_inventory(pin, (directory / 'inventory.json').read_bytes(), (directory / 'SHA256SUMS').read_text())
     print(f"Release {pin['tag']} at {pin['commit']}: prerelease, inventory SHA-256 {pin['inventory_sha256']},",
           len(rows['pages']), 'Pages rows,', len(rows['sources']), 'source files')
@@ -201,6 +242,8 @@ def fetch_release(pin, directory):
 
 def rows_from(pin, directory):
     directory = Path(directory)
+    for name in ('inventory.json', 'SHA256SUMS'):
+        require((directory / name).stat().st_size <= MAX_LIST, name + ' is too large')
     return read_inventory(pin, (directory / 'inventory.json').read_bytes(), (directory / 'SHA256SUMS').read_text())
 
 
@@ -254,13 +297,15 @@ def check_sources(rows, full=False):
 
 def check_site(rows, root=SITE):
     """Check 6: site/ holds no runtime file, by name, by content signature or by
-    digest. A licence or notice text that is also the course's own licence is
-    reported, not refused: the course is MIT, as the runtime's own code is."""
+    digest. One exception: a file named in COURSE_LICENCES may have the same
+    bytes as the runtime `licence` row named there, because the course and the
+    runtime are both MIT. Each such match is printed for a person to confirm.
+    Any other match fails, including every match on a `notice` row."""
     digests = {}
     for path, size, digest, kind in rows['pages']:
-        digests.setdefault(digest, (path, kind))
+        digests.setdefault(digest, []).append((path, kind))
     for _, name, size, digest in rows['sources']:
-        digests.setdefault(digest, (name, 'source'))
+        digests.setdefault(digest, []).append((name, 'source'))
     failures, notes = [], []
     for path in sorted(Path(root).rglob('*')):
         if not path.is_file():
@@ -274,11 +319,12 @@ def check_site(rows, root=SITE):
             kind = 'tar'
         if kind:
             failures.append(relative + ': ' + kind + ' content')
-        match = digests.get(sha256(data).hexdigest())
-        if match and match[1] in ('licence', 'notice'):
-            notes.append(f'{relative} has the same bytes as the runtime\'s {match[0]} ({match[1]} text)')
-        elif match:
-            failures.append(f'{relative}: same bytes as the runtime\'s {match[0]}')
+        matches = digests.get(sha256(data).hexdigest(), [])
+        if matches and matches == [(COURSE_LICENCES.get(relative), 'licence')]:
+            notes.append(f'site/{relative} has the same bytes as the runtime\'s licence row {matches[0][0]}')
+        elif matches:
+            failures.append(f'{relative}: same bytes as the runtime\'s ' +
+                            ', '.join(f'{name} ({kind} row)' for name, kind in matches))
     require(not failures, 'site/ holds forbidden files:\n' + '\n'.join(failures))
     for note in notes:
         print('Allowed:', note)
@@ -315,7 +361,14 @@ def block(pin, rows):
 
 def check_html(pin, rows, pages):
     """Check 5: each page carries the block exactly once, inside its
-    Source and licences section."""
+    Source and licences section.
+
+    Its limits today. It is a plain text match, so it accepts the block
+    inside a hidden element, a <template> or an HTML comment, and it does
+    not check that every runtime link elsewhere on the page matches
+    runtime.json. Before the switch (step 5) turns it on, it must parse the
+    page as shared's platform/release/pipeline.py Visible class does, and
+    check every runtime link (contract section 5)."""
     expected = block(pin, rows)
     for page in pages:
         text = Path(page).read_text()
@@ -346,5 +399,18 @@ def main(argv):
         raise SystemExit(__doc__)
 
 
+def cli(argv):
+    """main, with a plain message instead of a traceback when a check fails
+    or a host does not answer."""
+    try:
+        main(argv)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f'Check failed: HTTP {error.code} {error.reason} from {error.url}')
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        raise SystemExit(f'Check failed: no answer ({getattr(error, "reason", error)}). This is transient; try again later.')
+    except (ValueError, KeyError, TypeError) as error:
+        raise SystemExit('Check failed: ' + str(error))
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    cli(sys.argv[1:])
