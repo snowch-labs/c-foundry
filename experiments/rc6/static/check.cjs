@@ -368,6 +368,21 @@ async function offline(origin) {
       }
       const tag = 'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/' + release.tag;
       assert.equal(await block.locator(`a[href="${tag}"]`).isVisible(), true, 'No release page on ' + name);
+      // The element holds only the course's markup and links, and the block goes on after it.
+      const allowed = [origin + '/' + supplement, origin + '/c-foundry/review/index.html', tag];
+      const inside = await block.evaluate((element) => [...element.querySelectorAll('*')].map((node) => [node.tagName, node.href || '']));
+      for (const [tagName, href] of inside) {
+        assert.ok(['P', 'UL', 'LI', 'SPAN', 'CODE', 'A'].includes(tagName), tagName + ' in the release source element on ' + name);
+        assert.ok(tagName !== 'A' || allowed.includes(href), 'Unexpected link ' + href + ' on ' + name);
+      }
+      const licences = page.locator('#source-and-licences > #release-sources + p.source-links a[href$="LICENSE.txt"]');
+      assert.equal(await licences.first().isVisible(), true, 'Course licence links hidden on ' + name);
+      // No page scrolls sideways on a narrow screen. A long code line scrolls in its own box.
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        const wider = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert.ok(wider <= 0, name + ' scrolls sideways by ' + wider + ' px at ' + width + ' px');
+      }
       await page.close();
     }
     assert.deepEqual(outside, []);

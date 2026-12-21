@@ -107,9 +107,14 @@ to the source the bundle carries:
 A page cannot carry the offline archive's digest, because that archive
 holds the page. `source.tar` is made after the pages are sealed and the
 offline preview does not serve it, so the release page gives its digest.
-Shared's stage accepts this change and nothing else in a lesson page.
-`check.cjs` opens every lesson page of the bundle without scripts and
-checks these links, sizes and SHA-256.
+Shared's stage accepts this change and nothing else in a lesson page. It
+parses the element: only text, paragraphs, lists, spans, code and links to
+the page's supplement, its added licences and the release page, with the
+supplement's SHA-256 from the bundle's inventory. `check.cjs` opens every
+lesson page of the bundle without scripts and checks these links, sizes
+and SHA-256, that the element holds nothing else, that the course licence
+links after it are visible, and that no page scrolls sideways at 320 or
+390 px.
 
 ## What C Foundry requires of a shared release
 
@@ -205,8 +210,9 @@ point at. The live check expects the pages as the deployment wrote them.
 For a release deployed before this step, it expects them unchanged. The
 offline bundle's own pages carry their own static links, described above.
 Bundles from C Foundry revisions before that change (up to RC.12) show the
-release links only on the home page after its release check, without
-sizes.
+release links only once the home lesson has run its release check: on that
+page and on pages opened from it in the same window, without sizes or
+SHA-256.
 
 ## Which release is chosen
 

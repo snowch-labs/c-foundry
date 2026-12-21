@@ -1400,6 +1400,33 @@ class Pipeline(unittest.TestCase):
             self.refuse(bundle(web={**LESSONS, **runtime(), 'index.html': page}),
                         'Lesson differs from site/ at the release revision: index.html')
 
+    def test_restore_deploys_the_reviewed_page_whatever_the_filled_element_holds(self):
+        """Shared's stage refuses these. If one got past it, the site would still get the reviewed page."""
+        reviewed = chapter() + b'<p><a href="../../LICENSE.txt">MIT</a></p>'
+        name, pin_ = 'chapters/one/index.html', sha(reviewed)
+        hidden = placeholder(b'../../')
+        bodies = (b'', b'<script type="module" src="../../review/x.mjs"></script>',
+                  b'<meta http-equiv="refresh" content="0;url=https://example.invalid/">',
+                  b'<a href="https://example.invalid/s.tar">s</a> 1 bytes. SHA-256 <code>' + b'a'*64 + b'</code>',
+                  b'<DIV>x</DIV>', b'</footer><main><h1>Injected</h1></main><footer>', b'<!-- ',
+                  b'<iframe src="https://example.invalid/"></iframe>', b'<template><p>x</p></template>',
+                  b'<link rel="stylesheet" href="https://example.invalid/x.css">', b'<p onclick="x()">x</p>',
+                  b'<p hidden>x</p>', b'<p>x')
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site/name).parent.mkdir(parents=True)
+            for body in bodies:
+                page = reviewed.replace(hidden, b'<div id="release-sources">' + body + b'</div>')
+                (site/name).write_bytes(page)
+                expected = {name: sha(page)}
+                with self.subTest(body=body):
+                    try:
+                        release.restore(site, expected, {name: pin_}, lambda _: reviewed)
+                    except ValueError:
+                        continue
+                    self.assertEqual((site/name).read_bytes(), reviewed)
+                    self.assertEqual(expected, {name: pin_})
+
     def test_a_new_release_needs_the_source_element_on_every_lesson_page(self):
         try:
             for name, page, message in (

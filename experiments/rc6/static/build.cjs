@@ -75,7 +75,7 @@ function offlineSources(info, supplement, up) {
     '</ul>\n' +
     '<p>Both files are also inside source.tar, beside the web folder of the offline copy. ' +
     'OFFLINE.md says how to extract them. source.tar is the same file as ' + info.source +
-    ' on the ' + info.label + ' release.</p>\n' +
+    ' on the ' + info.label + ' release. The release page lists its SHA-256.</p>\n' +
     '<p class="source-links"><a id="release-page" href="' + releases + 'tag/' + info.tag + '">' + span +
     ' release and offline bundle</a> <a href="' + up + 'review/index.html">Added licences and rebuild instructions</a></p>\n' +
     '</div>';
