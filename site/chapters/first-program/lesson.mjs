@@ -33,13 +33,19 @@ export function mount(main, {runner, environment}) {
   function show(info) {
     // A browser may keep an older copy of this page without the release
     // controls and notices. Only the GCC lesson can run on it.
-    if (['prepared', 'compiler', 'release-source', 'release-page'].some(id => !el(id)))
+    if (['prepared', 'compiler', 'release-sources', 'release-page'].some(id => !el(id)))
       throw Error('This page is out of date. Reload the page.');
-    const shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
-    for (const node of document.querySelectorAll('.release-label')) node.textContent = info.label;
-    el('release-source').href = shared + 'download/' + encodeURIComponent(info.tag) + '/' +
-      encodeURIComponent(info.source);
-    el('release-page').href = shared + 'tag/' + encodeURIComponent(info.tag);
+    // A deployment or the offline bundle has already written the source links
+    // into the page as static HTML. Only a page that still holds the hidden
+    // element gets them from here.
+    if (el('release-sources').hasAttribute('data-release')) {
+      if (!el('release-source')) throw Error('This page is out of date. Reload the page.');
+      const shared = 'https://github.com/snowch-labs/course-and-lab-shared/releases/';
+      for (const node of document.querySelectorAll('.release-label')) node.textContent = info.label;
+      el('release-source').href = shared + 'download/' + encodeURIComponent(info.tag) + '/' +
+        encodeURIComponent(info.source);
+      el('release-page').href = shared + 'tag/' + encodeURIComponent(info.tag);
+    }
     for (const node of document.querySelectorAll('[data-plain]')) node.hidden = true;
     for (const node of document.querySelectorAll('[data-release]')) node.hidden = false;
     return info;

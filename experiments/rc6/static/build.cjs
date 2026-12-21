@@ -9,6 +9,9 @@ const supplementPath = course + 'review/source-supplement.tar';
 // The home page shows these in its own HTML in both modes. C Foundry and shared check them.
 const WARNING = ['Use trusted code only', 'Keep secrets out of the guest'];
 const LAUNCH = 'linux/site/index.html';
+// Each lesson page holds this hidden element in its Source and licences block.
+// The offline bundle's pages get it filled with the source carried in the bundle.
+const SOURCES = '<div id="release-sources" data-release hidden>';
 
 // The shared manifest at the runtime revision names the release being built.
 // Label rule: a tag v0.1.0-rc.N with N of 7 or more is labelled RC.N. Each label
@@ -41,6 +44,55 @@ function checkHooks(files, prefix, lesson, info) {
   const url = releases + 'download/' + info.tag + '/' + info.source;
   assert.ok(files.get(prefix + 'index.html').toString().includes('href="' + url + '"'),
     'Notices page lacks ' + url);
+}
+
+// Bytes in full, then rounded, as the pages show the RC.4 files.
+function size(count) {
+  const full = count.toLocaleString('en-US') + ' bytes';
+  if (count >= 1e7) return full + ' (' + Math.round(count / 1e6) + ' MB)';
+  if (count >= 1e6) return full + ' (' + (count / 1e6).toFixed(1) + ' MB)';
+  return full;
+}
+
+// Static HTML for the offline bundle's pages. It links the source files the
+// bundle itself carries, served beside the pages once OFFLINE.md's steps have
+// extracted them: the RC.4 base row above it already shows that file's size
+// and SHA-256, and this adds the supplement's. Both values are known before
+// the pages are sealed. The page cannot name the offline archive's digest,
+// because that archive holds the page. source.tar is made after the pages
+// are sealed and is not served by the preview, so the release page gives its
+// digest. info and supplement come from this build; the tag and label match
+// release()'s rule, so they need no escaping.
+function offlineSources(info, supplement, up) {
+  const span = '<span class="release-label">' + info.label + '</span>';
+  return '<div id="release-sources">\n' +
+    '<p>The ' + span + ' guest adds a session helper and TinyCC to this guest. ' +
+    'Complete corresponding source for exactly this version, in this offline copy: ' +
+    'the RC.4 base source above and this supplement.</p>\n' +
+    '<ul class="source-files">\n' +
+    '<li><a href="' + up + 'review/source-supplement.tar" download>' + span + ' source supplement (tar)</a>, ' +
+    'in this offline copy, ' + size(supplement.bytes) + '. SHA-256 <code>' + supplement.sha256 + '</code></li>\n' +
+    '</ul>\n' +
+    '<p>Both files are also inside source.tar, beside the web folder of the offline copy. ' +
+    'OFFLINE.md says how to extract them. source.tar is the same file as ' + info.source +
+    ' on the ' + info.label + ' release.</p>\n' +
+    '<p class="source-links"><a id="release-page" href="' + releases + 'tag/' + info.tag + '">' + span +
+    ' release and offline bundle</a> <a href="' + up + 'review/index.html">Added licences and rebuild instructions</a></p>\n' +
+    '</div>';
+}
+
+// Replace the hidden element in each reviewed lesson page. Nothing else in the page changes.
+function fillOffline(files, info, supplement, reviewed) {
+  for (const name of [...reviewed.keys()].filter((key) => key.endsWith('.html')).sort()) {
+    const html = files.get(course + name).toString();
+    const start = html.indexOf(SOURCES);
+    const end = html.indexOf('</div>', start);
+    assert.ok(start >= 0 && html.indexOf(SOURCES, start + 1) < 0 && end > 0 &&
+      !html.slice(start + SOURCES.length, end).includes('<div'), 'No single release source element in ' + name);
+    const up = '../'.repeat(name.split('/').length - 1);
+    files.set(course + name, Buffer.from(html.slice(0, start) + offlineSources(info, supplement, up) +
+      html.slice(end + '</div>'.length)));
+  }
 }
 
 function pins(text) {
@@ -133,6 +185,8 @@ function assemble({ files: base, prefix, lesson, image }, info, reviewed) {
   );
   checkHooks(files, prefix, lesson, info);
   checkCourse(files, reviewed);
+  // Last, so every check above saw the reviewed bytes.
+  fillOffline(files, info, supplement, reviewed);
   return { files, disks, descriptor };
 }
 
@@ -191,3 +245,5 @@ module.exports = build;
 module.exports.release = release;
 module.exports.checkCourse = checkCourse;
 module.exports.assemble = assemble;
+module.exports.fillOffline = fillOffline;
+module.exports.SOURCES = SOURCES;

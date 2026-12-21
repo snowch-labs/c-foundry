@@ -1366,6 +1366,40 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(release.size(2181120), '2,181,120 bytes (2.2 MB)')
         self.assertEqual(release.size(10), '10 bytes')
 
+    def test_bundle_pages_with_offline_source_links_deploy_as_the_reviewed_pages_would(self):
+        """The shared build fills the element with the bundle's own links. The deployment does not keep them."""
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.stage()
+        plain = {name: (release.STAGE/name).read_bytes() for name in ('index.html', 'chapters/one/index.html')}
+        offline = b'<div id="release-sources"><p><a href="review/source-supplement.tar">Supplement</a> 10 bytes</p></div>'
+        web = {**LESSONS, **runtime(), 'index.html': home().replace(placeholder(), offline),
+               'chapters/one/index.html': chapter().replace(placeholder(b'../../'), offline)}
+        self.fake = Fake()
+        subprocess.run(['rm', '-rf', '.work'], check=True)
+        self.fake.publish('v0.1.0-rc.7', self.released, bundle(web=web))
+        self.stage()
+        for name, data in plain.items():
+            self.assertEqual((release.STAGE/name).read_bytes(), data, name)
+        # The live check expects the same deployed pages.
+        self.fake.marker = release.marker(self.expected_release())
+        with patch.object(release, 'check_live') as check, patch('builtins.print'):
+            release.hosted({**self.env, 'TAG': 'v0.1.0-rc.7'})
+        for name, data in plain.items():
+            self.assertEqual(check.call_args.args[0][name], sha(data))
+
+    def test_a_bundle_may_change_a_lesson_page_only_inside_the_source_element(self):
+        offline = b'<div id="release-sources"><p>Offline links</p></div>'
+        for page in (home().replace(placeholder(), offline).replace(b'home A', b'home X'),
+                     home().replace(placeholder(), offline + b'<script>x</script>'),
+                     home().replace(placeholder(), b'<div id="release-sources"><div>x</div></div>'),
+                     home().replace(placeholder(), b'<div id="release-sources" hidden>x</div>'),
+                     home().replace(placeholder(), b'<div class="release-sources">x</div>'),
+                     b'other'):
+            subprocess.run(['rm', '-rf', '.work'], check=True)
+            self.fake = Fake()
+            self.refuse(bundle(web={**LESSONS, **runtime(), 'index.html': page}),
+                        'Lesson differs from site/ at the release revision: index.html')
+
     def test_a_new_release_needs_the_source_element_on_every_lesson_page(self):
         try:
             for name, page, message in (
