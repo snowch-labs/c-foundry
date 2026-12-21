@@ -1798,11 +1798,12 @@ class Workflow(unittest.TestCase):
                 self.assertEqual('concurrency' in job, name == 'pages', name)
         self.assertNotIn('cancel-in-progress: true', (WORKFLOWS/'release.yml').read_text())
         # A manual deployment needs the same run and branch rules as before.
-        self.assertIn("inputs.deploy && github.ref == 'refs/heads/main'", verify['jobs']['pages']['if'])
+        self.assertIn("inputs.deploy && inputs.rc6 && github.ref == 'refs/heads/main'", verify['jobs']['pages']['if'])
 
     def test_legacy_checks_run_until_a_release_is_deployed(self):
-        self.assertIn("needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true'",
-                      self.jobs['legacy']['if'])
+        condition = ' '.join(self.jobs['legacy']['if'].split())
+        self.assertIn("needs.plan.outputs.legacy != '' && needs.plan.outputs.legacy != 'plain' && "
+                      "needs.plan.outputs.deploy != 'true'", condition)
 
     def test_token_reaches_release_py_only(self):
         self.assertNotIn('env', self.flow)

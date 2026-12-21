@@ -3,9 +3,7 @@
 Legacy. This manual path is for RC.6 only. Later releases follow
 [RELEASE.md](RELEASE.md). Remove this file once a pipeline release is live.
 The manual deployment refuses to run unless `release.pin` on main is
-`off`, whether or not a pipeline release is live. It is `latest` today.
-So any deployment below first needs a merged pull request that sets it
-to `off`. RELEASE.md says how to roll back and how to set it back.
+`off`, whether or not a pipeline release is live. RELEASE.md says how to roll back and how to set it back.
 
 Keep both release assets and the physical device check pending until
 the owner has approved the corresponding actions. No PR or green build
@@ -37,12 +35,8 @@ publishes a guest. Keep trial captures out of Git and CI artifacts.
 
 If access fails, suspend affected binary service and keep lawful source
 available. With rollback authority, first merge a pull request that sets
-release.pin to off, as RELEASE.md describes. Every manual deployment
-needs that. Then run the same manual workflow on main with deploy
-selected and rc6 clear. This deploys main's plain GCC-only course on the
-RC.4 runtime. Its lessons are main's lessons, not the original RC.4
-lessons, and its build must match pages.sha256. If pages.sha256 does not
-match main, the deployment stops. Verify the live readback. Report
+release.pin to off, as RELEASE.md describes. deploy.yml then deploys
+main's course, which carries no runtime. Verify the live readback. Report
 discrepancies through the
 [shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md).
 Do not replace or delete superseded source. Escalate any affected earlier

@@ -180,12 +180,13 @@ jobs:
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node .work/course/tests/release-browser.cjs
   legacy:
-    # The original RC.4 site, the RC.6 site or a plain build of main, when no
-    # pipeline release is live. RC.4 is checked with the code that deployed it,
-    # the others with main.
+    # The original RC.4 site or the RC.6 site, when no pipeline release is live.
+    # RC.4 is checked with the code that deployed it. deploy.yml checks the
+    # course that main deploys.
     needs: plan
     if: >-
-      needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true' &&
+      needs.plan.outputs.legacy != '' && needs.plan.outputs.legacy != 'plain' &&
+      needs.plan.outputs.deploy != 'true' &&
       (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30

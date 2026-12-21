@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval: the next shared release built from a main that contains it ships these pages. On 2026-12-20 the owner decided to remove the “not approved for deployment” sentence from the pilot pages and to reword the home page link for learners. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
+Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull request is the approval, and deploys these pages. On 2026-12-20 the owner decided to remove the “not approved for deployment” sentence from the pilot pages and to reword the home page link for learners. `course.sha256` and `pages.sha256` record this pilot's `site/` and its plain build, as `main` requires of every content change.
 
 ## Source and authorization
 
@@ -75,7 +75,7 @@ These omissions are review items, not claims that the two chapters are complete 
 - With the host GCC (version of the machine running the tests, with `-Werror`), `tests/test_pilot.py` checks every starter, the same Try it edits from `tests/try-it-edits.json`, and the task reference solutions, including that a typed-in Chapter 2 answer fails the 14-biscuit re-run.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
-- `tests/check-browser.sh` runs the browser checks on the pinned runtime: `tests/serve-runtime.cjs` serves the built course and the runtime's version folder on one origin, and the course job downloads the runtime's offline archive and checks its SHA-256. Results for each head are in the PR body. The v0.1 release-mode checks (`tests/release-stub.cjs`, `tests/release-candidate.sh` and its job) are removed: they drove the release loader that the switch retired. `tests/browser.cjs` no longer runs locally. It checks the home exercise and the RC.4 source gate, and runs only as the legacy check of the live site.
+- `tests/check-browser.sh` runs the browser checks on the pinned runtime: `tests/serve-runtime.cjs` serves the built course and the runtime's version folder on one origin, and the course job downloads the runtime's offline archive and checks its SHA-256. Results for each head are in the PR body. The v0.1 release-mode checks (`tests/release-stub.cjs`, `tests/release-candidate.sh` and its job) are removed: they drove the release loader that the switch retired. `tests/browser.cjs` no longer runs locally. It checks the home exercise and the RC.4 source gate, and no workflow runs it from main any more.
 
 ## Verification and review still required
 

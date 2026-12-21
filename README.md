@@ -112,18 +112,16 @@ Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each l
 
 ## Deploy an approved course
 
-Merging to main is the approval. When the shared project publishes an
-attested release built from a reviewed revision of main,
-[the release workflow](RELEASE.md) verifies it and deploys it. A pull
-request cannot deploy. Main must be protected and the `github-pages`
-environment must allow main only. Review the source delivery conditions
-in [REVIEW.md](REVIEW.md) before merging.
+Merging to main is the approval. When Verify C Foundry passes on main,
+the [deploy workflow](RELEASE.md) checks the runtime pin, deploys main's
+lessons and compares every public file with them. It checks the live site
+again every week. A pull request cannot deploy. Main must be protected and
+the `github-pages` environment must allow main only. Review the source
+delivery conditions in [REVIEW.md](REVIEW.md) before merging.
 
-After each deployment and weekly, the workflow checks every public file
-against the release that should be live. A merge to main does not change
-that check. Investigate any failed check immediately and follow the
-source recovery procedure. The manual deployment in verify.yml deploys
-main's plain build, or [RC.6](RC6-RELEASE.md). It checks the built course
-against `pages.sha256` first. It refuses unless `release.pin` on main is
-`off`, whether or not a pipeline release is live. So it needs a merged
-pull request that sets the pin to `off` first. See [RELEASE.md](RELEASE.md).
+This holds while `release.pin` is `off`. `latest` goes back to the last
+shared release. Investigate any failed check immediately. See
+[RELEASE.md](RELEASE.md).
+
+After changing `site/` or `runtime.json`, update `course.sha256` and
+`pages.sha256`. CI refuses a stale one.
