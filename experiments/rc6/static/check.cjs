@@ -142,7 +142,8 @@ async function lesson(origin, mode) {
     assert.equal(await added.evaluate(a => a.href), origin + '/' + supplement);
     assert.equal(await page.locator('#source').evaluate(a => a.href), origin + '/' + source);
     assert.ok(!requests.some(x => x.includes('/linux/site/')));
-    assert.equal(await page.textContent('#release-source'), 'Complete ' + release.label + ' course source (tar)');
+    // The bundle's pages carry their source links as static HTML (see offline()).
+    assert.equal(await page.locator('#release-sources').isVisible(), true);
     assert.equal(await page.locator('#source').innerText(), 'RC.4 base source (gzip, 790 MB)');
     await statics(page);
     const opt = page.locator('#prepared');
@@ -221,10 +222,8 @@ async function hostedTrial() {
         return route.fulfill({headers, ...(req.method() === 'HEAD' ? {body:''} : {path:file})});
       });
       await page.goto(origin + '/c-foundry/');
-      // The script sets this link after the page loads. Wait for it.
-      const url = 'https://github.com/snowch-labs/course-and-lab-shared/releases/download/' +
-        release.tag + '/' + release.source;
-      await page.locator(`#release-source[href="${url}"]`).waitFor({state: 'visible'});
+      // The script shows the compiler choice once the release module loads. Wait for it.
+      await page.locator('details:has(#prepared)').waitFor({state: 'visible'});
       if (mode === 'changed-pin') {
         await page.evaluate(async () => {
           const {spec} = await import('./linux/site/trial.mjs');
@@ -285,7 +284,7 @@ async function flaky(origin) {
       faults.delete(marker);
       assert.equal(await press(page), 'North');
       assert.equal(await page.textContent('#compiler'), 'GCC');
-      assert.equal(await page.locator('#release-source').isVisible(), true);
+      assert.equal(await page.locator('#release-sources').isVisible(), true);
       assert.deepEqual(errors, []);
       await page.close();
       console.log(JSON.stringify({ mode: 'release-module-' + fault, passed: true }));
@@ -312,7 +311,9 @@ async function plain(origin) {
     await page.waitForFunction(() => /Built and ran|Linux stopped/.test(document.querySelector('#status').textContent));
     assert.equal(await page.textContent('#output'), 'North');
     assert.ok(requests.includes(marker));
-    for (const id of ['prepared', 'release-source']) assert.equal(await page.locator('#' + id).isVisible(), false);
+    assert.equal(await page.locator('#prepared').isVisible(), false);
+    // The bundle's source links are static HTML, so they show without the module too.
+    assert.equal(await page.locator('#release-sources').isVisible(), true);
     assert.equal(await page.locator('#source').innerText(), 'RC.4 base source (gzip, 790 MB)');
     await statics(page);
     assert.ok(!requests.some((x) => x === state || x.endsWith('/trial.mjs') || x.startsWith('c-foundry/review/')));
@@ -323,11 +324,87 @@ async function plain(origin) {
   }
 }
 
+// Every lesson page of the bundle shows, without scripts or network, links to
+// the source files the bundle carries, each with its size and SHA-256 as they
+// are served here, and the release page for when online.
+async function offline(origin) {
+  const pages = [...entries.keys()].filter((name) => /^c-foundry\/(?!linux\/|review\/).*\.html$/.test(name));
+  assert.ok(pages.length > 1 && pages.includes('c-foundry/index.html'));
+  const files = [[supplement, release.supplement], [source, null]];
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+  try {
+    const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
+    // Nothing leaves this copy: any other origin fails the check.
+    const outside = [];
+    await context.route('**/*', async (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(origin + '/')) {
+        outside.push(url);
+        return route.abort();
+      }
+      if (!url.endsWith('.html')) return route.continue();
+      // A moved lesson's page forwards to its new address at once. Check its own block.
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/<meta http-equiv="refresh"[^>]*>/, '');
+      return route.fulfill({ response, body });
+    });
+    for (const name of pages) {
+      const page = await context.newPage();
+      await page.goto(origin + '/' + name);
+      const block = page.locator('footer #source-and-licences #release-sources');
+      assert.equal(await block.isVisible(), true, 'Release source links hidden on ' + name);
+      for (const [file, built] of files) {
+        const bytes = fs.statSync(path.join(root, file)).size;
+        const digest = entries.get(file);
+        if (built) assert.deepEqual(built, { bytes, sha256: digest }, 'release.mjs differs from ' + file);
+        // Every link to the file, not only the first, is visible with the file's size and SHA-256.
+        const hrefs = await page.locator('#source-and-licences a').evaluateAll((all) => all.map((a) => a.href));
+        const indexes = hrefs.flatMap((href, index) => (href === origin + '/' + file ? [index] : []));
+        assert.ok(indexes.length > 0, 'No link to ' + file + ' on ' + name);
+        for (const index of indexes) {
+          const link = page.locator('#source-and-licences a').nth(index);
+          assert.equal(await link.isVisible(), true, file + ' hidden on ' + name);
+          assert.equal(await link.locator('xpath=ancestor::li[1]').count(), 1, file + ' outside a list item on ' + name);
+          const row = (await link.locator('xpath=ancestor::li[1]').innerText()).replace(/\s+/g, ' ');
+          assert.ok(row.includes(bytes.toLocaleString('en-US') + ' bytes'), 'No size beside ' + file + ' on ' + name);
+          assert.ok(row.includes('SHA-256 ' + digest), 'No SHA-256 beside ' + file + ' on ' + name);
+          const codes = await link.locator('xpath=ancestor::li[1]//code').allInnerTexts();
+          assert.deepEqual(codes, [digest], 'Another SHA-256 beside ' + file + ' on ' + name);
+        }
+      }
+      const tag = 'https://github.com/snowch-labs/course-and-lab-shared/releases/tag/' + release.tag;
+      assert.equal(await block.locator(`a[href="${tag}"]`).isVisible(), true, 'No release page on ' + name);
+      // The element holds only the course's markup and links, and the block goes on after it.
+      const allowed = [origin + '/' + supplement, origin + '/c-foundry/review/index.html', tag];
+      const inside = await block.evaluate((element) => [...element.querySelectorAll('*')].map((node) => [node.tagName, node.href || '']));
+      for (const [tagName, href] of inside) {
+        assert.ok(['P', 'UL', 'LI', 'SPAN', 'CODE', 'A'].includes(tagName), tagName + ' in the release source element on ' + name);
+        assert.ok(tagName !== 'A' || allowed.includes(href), 'Unexpected link ' + href + ' on ' + name);
+      }
+      const licences = page.locator('#source-and-licences > #release-sources + p.source-links a[href$="LICENSE.txt"]');
+      assert.equal(await licences.first().isVisible(), true, 'Course licence links hidden on ' + name);
+      // No page scrolls sideways on a narrow screen. A long code line scrolls in its own box.
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        const wider = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert.ok(wider <= 0, name + ' scrolls sideways by ' + wider + ' px at ' + width + ' px');
+      }
+      await page.close();
+    }
+    assert.deepEqual(outside, []);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+  console.log(JSON.stringify({ offline: pages.length, passed: true }));
+}
+
 async function main() {
   verifyTree();
   release = await import(require('node:url').pathToFileURL(path.join(root, marker)));
   await serve(root, async (origin) => {
     await readback(origin);
+    await offline(origin);
     await lesson(origin, 'restore');
     await lesson(origin, 'gcc');
     const { isolation } = require(

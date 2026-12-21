@@ -1366,6 +1366,67 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(release.size(2181120), '2,181,120 bytes (2.2 MB)')
         self.assertEqual(release.size(10), '10 bytes')
 
+    def test_bundle_pages_with_offline_source_links_deploy_as_the_reviewed_pages_would(self):
+        """The shared build fills the element with the bundle's own links. The deployment does not keep them."""
+        self.fake.publish('v0.1.0-rc.7', self.released)
+        self.stage()
+        plain = {name: (release.STAGE/name).read_bytes() for name in ('index.html', 'chapters/one/index.html')}
+        offline = b'<div id="release-sources"><p><a href="review/source-supplement.tar">Supplement</a> 10 bytes</p></div>'
+        web = {**LESSONS, **runtime(), 'index.html': home().replace(placeholder(), offline),
+               'chapters/one/index.html': chapter().replace(placeholder(b'../../'), offline)}
+        self.fake = Fake()
+        subprocess.run(['rm', '-rf', '.work'], check=True)
+        self.fake.publish('v0.1.0-rc.7', self.released, bundle(web=web))
+        self.stage()
+        for name, data in plain.items():
+            self.assertEqual((release.STAGE/name).read_bytes(), data, name)
+        # The live check expects the same deployed pages.
+        self.fake.marker = release.marker(self.expected_release())
+        with patch.object(release, 'check_live') as check, patch('builtins.print'):
+            release.hosted({**self.env, 'TAG': 'v0.1.0-rc.7'})
+        for name, data in plain.items():
+            self.assertEqual(check.call_args.args[0][name], sha(data))
+
+    def test_a_bundle_may_change_a_lesson_page_only_inside_the_source_element(self):
+        offline = b'<div id="release-sources"><p>Offline links</p></div>'
+        for page in (home().replace(placeholder(), offline).replace(b'home A', b'home X'),
+                     home().replace(placeholder(), offline + b'<script>x</script>'),
+                     home().replace(placeholder(), b'<div id="release-sources"><div>x</div></div>'),
+                     home().replace(placeholder(), b'<div id="release-sources" hidden>x</div>'),
+                     home().replace(placeholder(), b'<div class="release-sources">x</div>'),
+                     b'other'):
+            subprocess.run(['rm', '-rf', '.work'], check=True)
+            self.fake = Fake()
+            self.refuse(bundle(web={**LESSONS, **runtime(), 'index.html': page}),
+                        'Lesson differs from site/ at the release revision: index.html')
+
+    def test_restore_deploys_the_reviewed_page_whatever_the_filled_element_holds(self):
+        """Shared's stage refuses these. If one got past it, the site would still get the reviewed page."""
+        reviewed = chapter() + b'<p><a href="../../LICENSE.txt">MIT</a></p>'
+        name, pin_ = 'chapters/one/index.html', sha(reviewed)
+        hidden = placeholder(b'../../')
+        bodies = (b'', b'<script type="module" src="../../review/x.mjs"></script>',
+                  b'<meta http-equiv="refresh" content="0;url=https://example.invalid/">',
+                  b'<a href="https://example.invalid/s.tar">s</a> 1 bytes. SHA-256 <code>' + b'a'*64 + b'</code>',
+                  b'<DIV>x</DIV>', b'</footer><main><h1>Injected</h1></main><footer>', b'<!-- ',
+                  b'<iframe src="https://example.invalid/"></iframe>', b'<template><p>x</p></template>',
+                  b'<link rel="stylesheet" href="https://example.invalid/x.css">', b'<p onclick="x()">x</p>',
+                  b'<p hidden>x</p>', b'<p>x')
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site/name).parent.mkdir(parents=True)
+            for body in bodies:
+                page = reviewed.replace(hidden, b'<div id="release-sources">' + body + b'</div>')
+                (site/name).write_bytes(page)
+                expected = {name: sha(page)}
+                with self.subTest(body=body):
+                    try:
+                        release.restore(site, expected, {name: pin_}, lambda _: reviewed)
+                    except ValueError:
+                        continue
+                    self.assertEqual((site/name).read_bytes(), reviewed)
+                    self.assertEqual(expected, {name: pin_})
+
     def test_a_new_release_needs_the_source_element_on_every_lesson_page(self):
         try:
             for name, page, message in (

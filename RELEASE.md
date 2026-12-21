@@ -88,9 +88,33 @@ hides the warning in those ways. People review the home page in the pull
 request. That review decides whether a reader sees the warning and the
 link.
 
-The shared build must ship `site/` byte for byte. It must not rewrite the
-home page or any lesson. It may add files only under `linux/` and
-`review/`, and never `release.json`.
+The shared build must ship `site/` byte for byte, with one exception
+below. It must not otherwise rewrite the home page or any lesson. It may
+add files only under `linux/` and `review/`, and never `release.json`.
+
+The exception: the course build (`experiments/rc6/static/build.cjs`)
+fills the hidden `#release-sources` element of every lesson page in the
+offline bundle. It becomes `<div id="release-sources">` with static links
+to the source the bundle carries:
+
+- the supplement, `review/source-supplement.tar`, with its size and
+  SHA-256, known before the pages are sealed;
+- the RC.4 base row above it, which every page already shows with size
+  and SHA-256;
+- a note that both are inside `source.tar`, which OFFLINE.md extracts
+  beside the pages, and the release page for when online.
+
+A page cannot carry the offline archive's digest, because that archive
+holds the page. `source.tar` is made after the pages are sealed and the
+offline preview does not serve it, so the release page gives its digest.
+Shared's stage accepts this change and nothing else in a lesson page. It
+parses the element: only text, paragraphs, lists, spans, code and links to
+the page's supplement, its added licences and the release page, with the
+supplement's SHA-256 from the bundle's inventory. `check.cjs` opens every
+lesson page of the bundle without scripts and checks these links, sizes
+and SHA-256, that the element holds nothing else, that the course licence
+links after it are visible, and that no page scrolls sideways at 320 or
+390 px.
 
 ## What C Foundry requires of a shared release
 
@@ -153,8 +177,10 @@ Then stage checks that:
 - the inventory parses strictly, with no unsafe paths, links or
   special files;
 - every course file matches the inventory;
-- every file in `site/` at that commit ships byte for byte, and any
-  other file lives under `linux/` or `review/`;
+- every file in `site/` at that commit ships byte for byte, apart from
+  the filled release source element of a lesson page, and any other file
+  lives under `linux/` or `review/`. Stage puts the reviewed page back
+  before it deploys, so the offline links never reach the site;
 - the inventory lists the files named above;
 - the bundle's `linux/site/index.html` contains this release's source URL;
 - the shared source mirror matches the paired source, and shared Pages
@@ -182,10 +208,11 @@ Linux starts and offline. It holds:
 A plain build keeps the element hidden, because there is no release to
 point at. The live check expects the pages as the deployment wrote them.
 For a release deployed before this step, it expects them unchanged. The
-offline bundle's own pages still show these links only on the home page,
-after its release check, and without sizes: the shared build may not
-change a lesson file, and the source file's digest exists only after the
-bundle's web files are sealed.
+offline bundle's own pages carry their own static links, described above.
+Bundles from C Foundry revisions before that change (up to RC.12) show the
+release links only once the home lesson has run its release check: on that
+page and on pages opened from it in the same window, without sizes or
+SHA-256.
 
 ## Which release is chosen
 

@@ -110,7 +110,16 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
       'https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.7/c-foundry-source.tar'));
     assert.ok(shipped(files, prefix + 'index.html').includes('download/v0.1.0-rc.7/c-foundry-source.tar">Complete RC.7'));
     assert.ok(!files.has('/blank') && !files.has(prefix + 'install.mjs'));
-    assert.equal(shipped(files, '/c-foundry/index.html'), html);
+    // The home page ships as reviewed, apart from its release source element, which now
+    // links the bundle's own source with size and SHA-256.
+    const home = shipped(files, '/c-foundry/index.html');
+    const start = html.indexOf(build.SOURCES), end = html.indexOf('</div>', start) + '</div>'.length;
+    assert.ok(start > 0 && home.startsWith(html.slice(0, start)) && home.endsWith(html.slice(end)));
+    const filled = home.slice(start, home.length - (html.length - end));
+    assert.ok(filled.startsWith('<div id="release-sources">\n') && !filled.includes('hidden'));
+    assert.ok(filled.includes('<a href="review/source-supplement.tar" download><span class="release-label">RC.7</span>' +
+      ' source supplement (tar)</a>, in this offline copy, 10 bytes. SHA-256 <code>' + sha('supplement') + '</code>'));
+    assert.ok(filled.includes('href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.7"'));
     // Hooks are checked on the bytes that ship, with the reviewed pins changed to match.
     const page = (text) => {
       const changed = new Map(base).set('/c-foundry/index.html', Buffer.from(text));
@@ -136,6 +145,31 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
   } finally {
     process.env = saved;
     fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the offline fill changes only the release source element of every lesson page', () => {
+  const info = { tag: 'v0.1.0-rc.12', label: 'RC.12', source: 'c-foundry-source.tar' };
+  const supplement = { bytes: 2181120, sha256: 'a'.repeat(64) };
+  const page = (up) => Buffer.from('<main>x</main><footer>' + build.SOURCES +
+    '<p><a href="' + up + 'review/source-supplement.tar">s</a></p></div><p>after</p></footer>');
+  const files = new Map([['/c-foundry/index.html', page('')],
+    ['/c-foundry/chapters/one/lesson-2/index.html', page('../../../')],
+    ['/c-foundry/course.css', Buffer.from('css')]]);
+  const reviewed = new Map([...files].map(([key, data]) => [key.slice('/c-foundry/'.length), sha(data)]));
+  build.fillOffline(files, info, supplement, reviewed);
+  const deep = files.get('/c-foundry/chapters/one/lesson-2/index.html').toString();
+  assert.ok(deep.startsWith('<main>x</main><footer><div id="release-sources">\n') && deep.endsWith('</div><p>after</p></footer>'));
+  assert.ok(deep.includes('href="../../../review/source-supplement.tar" download'));
+  assert.ok(deep.includes('2,181,120 bytes (2.2 MB). SHA-256 <code>' + 'a'.repeat(64) + '</code>'));
+  assert.ok(deep.includes('href="../../../review/index.html"'));
+  assert.ok(files.get('/c-foundry/index.html').toString().includes('href="review/source-supplement.tar" download'));
+  assert.equal(files.get('/c-foundry/course.css').toString(), 'css');
+  for (const bad of ['<main>no element</main>', build.SOURCES + '</div>' + build.SOURCES + '</div>',
+    build.SOURCES + '<div>nested</div></div>']) {
+    const one = new Map([['/c-foundry/index.html', Buffer.from(bad)]]);
+    assert.throws(() => build.fillOffline(one, info, supplement, new Map([['index.html', sha(bad)]])),
+      /No single release source element in index.html/);
   }
 });
 
