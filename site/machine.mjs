@@ -59,12 +59,6 @@ export const environment = {
       if (this.draining === wait) this.draining = null;
     });
   },
-  // Every start is the frame's. A page no longer offers its own start; these
-  // stay so the home lesson's calls are harmless.
-  offered: null,
-  page: null,
-  offer() {},
-  take() { return null; },
 };
 
 // The one runtime frame for this reading window, opened at the first start.
@@ -75,9 +69,6 @@ export function runtime() {
     .catch(error => { opened = null; throw error; });
   return opened;
 }
-
-// The home lesson names this for its start. Every start is the frame's now.
-export const startGcc = null;
 
 export function compileCommand(id, compiler = 'gcc') {
   const directory = '/tmp/c-foundry-pilot/' + id;

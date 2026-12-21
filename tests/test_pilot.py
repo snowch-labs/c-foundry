@@ -249,9 +249,11 @@ class PilotContent(unittest.TestCase):
             self.assertNotIn(admin, between)
         self.assertEqual(re.findall(r'<a [^>]*>', between), ['<a href="#source-and-licences" data-source-link>'])
         after = home[home.index('<h2>Output</h2>'):home.index('</section>')]
-        for needed in ('id="prepared"', '<summary>Compiler choice</summary>', 'id="compiler"',
-                       'GCC 12.2 builds your code and runs it on Linux in this browser.'):
-            self.assertIn(needed, after)
+        # The home lesson builds with GCC in the runtime's frame. The old
+        # release-only TinyCC snapshot choice is gone (migration step 5).
+        self.assertIn('<p>GCC 12.2 builds your code and runs it on Linux in this browser.</p>', after)
+        for gone in ('id="prepared"', 'Compiler choice', 'id="compiler"', 'data-plain'):
+            self.assertNotIn(gone, after)
 
     def test_saved_work_uses_the_draft_keys(self):
         """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the quiz answer, the last

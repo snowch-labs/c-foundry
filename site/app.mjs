@@ -82,10 +82,7 @@ export const shell = defineShell({
 let page = null;
 const runner = mountCodeRunner({
   ...shell.runner,
-  createBackend: () => {
-    const plan = environment.take();
-    return machineBackend(() => createMachine(plan), {stages: {booting: 'Starting Linux…', running: 'Working…'}})();
-  },
+  createBackend: machineBackend(createMachine, {stages: {booting: 'Starting Linux…', running: 'Working…'}}),
   // The recovery dialog saves before it reloads. A failure cancels the reload.
   save: async () => page?.save(),
 });
