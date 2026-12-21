@@ -289,6 +289,15 @@ class Block(unittest.TestCase):
             with self.subTest(text=text[:40]), self.assertRaises(ValueError):
                 self.check(text)
 
+    def test_block_fits_a_closed_disclosure(self):
+        # The owner's decision of 2026-12-21: the section shows one line, a
+        # <summary>, and opens without scripts. The page holds the wrapper.
+        for tag in ('<details', '<summary', '<h2', ' hidden', ' open', '<script', '<section'):
+            self.assertNotIn(tag, self.block)
+        self.check('<footer><section id="source-and-licences" class="source-block"><details class="source-details">'
+                   '<summary><h2>Source and licences</h2></summary>' + self.block +
+                   '<div id="release-sources" data-release hidden></div></details></section></footer>')
+
     def test_megabytes(self):
         self.assertEqual(runtime_pin.megabytes(790303732), '790 MB')
         self.assertEqual(runtime_pin.megabytes(1925120), '1.9 MB')

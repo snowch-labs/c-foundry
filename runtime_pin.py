@@ -293,7 +293,10 @@ def megabytes(size):
 
 def block(pin, rows):
     """The runtime part of the page's Source and licences block, as static
-    HTML. The page adds its own course links around it."""
+    HTML. The page adds its own course links around it. The fragment holds
+    no heading, disclosure or hidden attribute, so the page decides how the
+    block shows: from the switch, inside the section's closed
+    <details>, after its <summary> (owner decision, 2026-12-21)."""
     e = lambda text: html.escape(text, quote=True)
     label = e(pin['name'] + ' ' + pin['version'])
     release = 'https://github.com/' + pin['repository'] + '/releases/tag/' + pin['tag']
