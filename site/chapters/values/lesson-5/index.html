@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>2.5 Unsigned numbers wrap around · Chapter 2 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Which program runs?</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> · Lesson 5 of 5</p>
+<article class="pilot-lesson" id="lesson-5" data-lesson="values-5">
+<h1 aria-describedby="lesson-place">2.5 Unsigned numbers wrap around</h1>
+<p>Every int so far held a small value. A type can hold only a limited range of values. This lesson shows what happens below the bottom of the range of an unsigned int, a whole-number type that holds no negative numbers.</p>
+<p>The header <code>&lt;limits.h&gt;</code> names the limits of each type, such as <code>UINT_MAX</code> for the largest unsigned int. The smallest is always 0, so there is no <code>UINT_MIN</code> in the header. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads it as unsigned.</p>
+<div class="pilot-editor">
+<label for="prediction-values-5">The variable <code>value</code> starts at 0 and then has 1 subtracted. What will the first line of Output show?</label>
+<input id="prediction-values-5" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-5">main.c<span class="visually-hidden"> for lesson 2.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.5</span></button></div>
+<textarea id="code-values-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-5">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void) {
+    unsigned int value = 0;
+    value = value - 1;
+    printf(&quot;%u\n&quot;, value);
+    printf(&quot;%u\n&quot;, UINT_MAX);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-values-5" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.5</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-values-5">Output<span class="visually-hidden"> of lesson 2.5</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-5">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
+</div>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Choose Build and run. Compare the first line with your prediction and with the second line.</li>
+<li>Change 1 to 2 in the subtraction. Predict the first line, then build and run.</li>
+<li>Add the line below just before the return line. It subtracts plain int numbers. Predict what it prints, then build and run.<pre class="pilot-snippet"><code>printf("%d\n", 0 - 1);</code></pre></li>
+<li>Use the 4-bit table below: what would 0 minus 2 give there? How does that match what step 2 printed?</li>
+</ol></section>
+<section><h2>Walkthrough</h2><p>Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system that is 4294967295, the value of <code>UINT_MAX</code> in the second line. Both lines of Output show that number. C guarantees this for unsigned arithmetic.</p>
+<p>The wrap needs unsigned numbers. In the line from step 3, 0 and 1 are plain ints, so the subtraction gives -1 and nothing wraps. An int that goes past the ends of its range does not wrap by rule. It has no defined result, and this version of the course does not cover that case.</p>
+<table class="pilot-table"><caption>Illustrative 4-bit unsigned range, 0 through 15. The real unsigned int has a much larger range.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.5</span></summary><pre data-expected>4294967295
+4294967295</pre></details>
+<section><h2>Watch for</h2><p>Match the conversion to the type. If you print 4294967295 with the conversion <code>%d</code> in place of <code>%u</code> you see -1. That is <code>printf</code> misreading the value, not a wrap to -1, and GCC does not warn about it with this page’s settings.</p>
+<p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>An unsigned int starts at 2, and 5 is subtracted from it. What does the last line print?</legend>
+<pre class="pilot-snippet"><code>unsigned int items = 2;
+items = items - 5;
+printf("%u\n", items);</code></pre>
+<label><input type="radio" name="quiz-values-5" value="0"> -3</label>
+<template data-feedback="0">Not quite. An unsigned int holds no negative numbers, so the result wraps around instead.</template>
+<label><input type="radio" name="quiz-values-5" value="1"> 0</label>
+<template data-feedback="1">Not quite. The result does not stop at 0. It continues from the top of the range.</template>
+<label><input type="radio" name="quiz-values-5" value="2"> 4294967293</label>
+<template data-feedback="2">Correct.</template>
+<label><input type="radio" name="quiz-values-5" value="3"> 4294967295</label>
+<template data-feedback="3">Not quite. That is 0 minus 1, the largest value. Here the result is three steps below 0, so it is two less than that.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.5</span></button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>Subtracting 5 from 2 goes three steps below 0. The first step below 0 lands on 4294967295, the largest value, and each further step takes 1 away, so the result is 4294967293.</p>
+</fieldset>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> An unsigned int wraps around by rule: a result below 0 continues down from the largest value.</p>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 2.4 Keeping the fraction with a cast</a><a rel="next" href="../task/"><span>Next</span> Chapter 2 task: share the biscuits</a></nav>
+</main>
+<footer>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<h2 id="source-and-licences-title">Source and licences</h2>
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<p>Code runs in Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><a href="../../../linux/site/index.html">Runtime notices, build instructions and reporting</a> <a href="../../../linux/site/terms.html">Licence texts</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">complete-corresponding-source.tar</a> on the RC.4 release, 816,824,320 bytes (817 MB). SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>, the same source from this site, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+<!-- A release deployment replaces this element with the release's source files, sizes and SHA-256 (release.py). -->
+<div id="release-sources" data-release hidden>
+<p>The <span class="release-label"></span> guest adds a session helper and TinyCC to this guest.</p>
+<p class="source-links"><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+<p>For same-site source, download both the RC.4 base source and the <a href="../../../review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>. <a href="../../../review/index.html">Added licences and rebuild instructions</a></p>
+</div>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a> <a href="../../../linux/LICENSE.txt">Shared interface licence</a></p>
+</section>
+</footer>
+</html>

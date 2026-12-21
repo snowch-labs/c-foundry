@@ -93,9 +93,28 @@ def parse_links(path):
     return parser
 
 
+# Each lesson and each chapter task has its own page, in this order.
+LESSON_PAGES = {
+    'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-6', 'task'],
+    'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+}
+CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions'}
+
+
+def lesson_paths(name):
+    return [ROOT/'site/chapters'/name/folder/'index.html' for folder in LESSON_PAGES[name]]
+
+
+def all_pages():
+    pages = [ROOT/'site/index.html']
+    for name in LESSON_PAGES:
+        pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
+    return pages
+
+
 def parse_chapter(name):
-    path = ROOT/'site/chapters'/name/'index.html'
-    raw = path.read_text()
+    """A chapter's lesson pages, in order, as one text, and their lessons."""
+    raw = ''.join(path.read_text() for path in lesson_paths(name))
     parser = PilotParser()
     parser.feed(raw)
     return raw, parser.lessons
@@ -122,8 +141,8 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Editor tools', raw)
                 self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
                 self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
-                self.assertIn('href="../../LICENSE.txt"', raw)
-                self.assertIn('<script type="module" src="../../app.mjs"></script>', raw)
+                self.assertIn('href="../../../LICENSE.txt"', raw)
+                self.assertIn('<script type="module" src="../../../app.mjs"></script>', raw)
                 self.assertNotIn('Write your prediction before running.', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):
@@ -156,15 +175,15 @@ class PilotContent(unittest.TestCase):
         runner. Lessons carry only a short backend line beside Output (CDG-36). CDG-49
         and CDG-51: nothing sits between an editor and its Output."""
         shared = 'https://github.com/snowch-labs/course-and-lab-shared/'
-        files = {'': ROOT/'site/index.html', '../../': ROOT/'site/chapters/first-program/index.html'}
-        files['../../ '] = ROOT/'site/chapters/values/index.html'
         footers = set()
-        for prefix, path in files.items():
-            prefix = prefix.strip()
+        for path in all_pages():
+            prefix = '../' * (len(path.relative_to(ROOT/'site').parts) - 1)
             raw = path.read_text()
-            with self.subTest(page=path.name if not prefix else path.parent.name):
+            with self.subTest(page=path.relative_to(ROOT/'site').as_posix()):
                 footer = raw[raw.index('<footer>'):raw.index('</footer>')]
-                footers.add(footer.replace('"../../', '"'))
+                footers.add(footer.replace('"' + prefix, '"') if prefix else footer)
+                # The release fills this element with its source files (release.py).
+                self.assertEqual(raw.count('<div id="release-sources" data-release hidden>'), 1)
                 self.assertEqual(raw.count('id="source-and-licences"'), 1)
                 self.assertIn('<section id="source-and-licences" class="source-block" tabindex="-1"', footer)
                 self.assertIn('<h2 id="source-and-licences-title">Source and licences</h2>', footer)
@@ -214,8 +233,7 @@ class PilotContent(unittest.TestCase):
                     line = after[after.index('<p class="pilot-runtime">'):]
                     self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
             header = raw[raw.index('<header'):raw.index('</header>')]
-            self.assertIn('<a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
-            self.assertRegex(raw, r'<span data-progress data-finished="You have finished Chapter \d[^"]*">End of Chapter \d')
+            self.assertIn('<a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
         home = (ROOT/'site/index.html').read_text()
         self.assertIn('<a class="brand" href="./" data-home>', home)
         self.assertNotIn('Stop Linux</button>', home)
@@ -350,9 +368,58 @@ class PilotContent(unittest.TestCase):
                     for sentence in re.split(r'(?<=[.!?])\s+', text):
                         self.assertLessEqual(sentence.count('<code>'), 2, sentence)
 
+    def test_one_lesson_per_page(self):
+        """The owner's rule of 2026-12-21: one lesson on screen at a time, each at its own
+        address. The chapter page lists its lessons with objectives and done marks. Each
+        lesson shows its place and leads to the previous and next. Old #lesson-N links
+        name a list item that leads to the lesson."""
+        for chapter, folders in LESSON_PAGES.items():
+            listing = (ROOT/'site/chapters'/chapter/'index.html').read_text()
+            main = listing[listing.index('<main'):listing.index('</main>')]
+            with self.subTest(chapter=chapter):
+                self.assertNotIn('<article', main)
+                self.assertNotIn('data-code', main)
+                self.assertIn(f'<h1>{CHAPTER_TITLES[chapter]}</h1>', main)
+                items = re.findall(r'<li id="([^"]+)" data-moved><a href="([^"]+)">([^<]+)</a>'
+                                   r'<span class="pilot-done" data-done="([^"]+)" hidden> · done</span><p>(.+?)</p></li>', main)
+                self.assertEqual([href for _, href, *_ in items], [folder + '/' for folder in folders])
+                self.assertEqual([anchor for anchor, *_ in items],
+                                 [('chapter-task' if folder == 'task' else folder) for folder in folders])
+                ids = [lesson['id'] for lesson in parse_chapter(chapter)[1]]
+                self.assertEqual([done for *_, done, _ in items], ids)
+                for *_, objective in items:
+                    self.assertTrue(objective.endswith('.'), objective)
+                self.assertIn(f'data-progress data-lessons="{" ".join(ids)}"', main)
+                self.assertIn(f'<p class="pilot-start"><a href="{folders[0]}/">', main)
+            numbered = [folder for folder in folders if folder != 'task']
+            for index, (path, folder, (_, _, heading, _, _)) in enumerate(zip(lesson_paths(chapter), folders, items)):
+                raw = path.read_text()
+                main = raw[raw.index('<main'):raw.index('</main>')]
+                with self.subTest(page=f'{chapter}/{folder}'):
+                    # One lesson on the page, with its own heading and address.
+                    self.assertEqual(main.count('<article class="pilot-lesson"'), 1)
+                    self.assertEqual(main.count('<h1'), 1)
+                    self.assertIn(f'<h1 aria-describedby="lesson-place">{heading}</h1>', main)
+                    self.assertIn(f'<title>{heading} · Chapter', raw)
+                    place = 'Chapter task' if folder == 'task' else f'Lesson {numbered.index(folder) + 1} of {len(numbered)}'
+                    self.assertIn(f'<p class="lesson-place" id="lesson-place"><a href="../">{CHAPTER_TITLES[chapter]}</a> · {place}</p>', main)
+                    pager = re.search(r'<nav class="lesson-pager" aria-label="Previous and next">(.*?)</nav>', main).group(1)
+                    previous = f'../{folders[index - 1]}/' if index else '../'
+                    self.assertIn(f'<a rel="prev" href="{previous}">', pager)
+                    if index + 1 < len(folders):
+                        self.assertIn(f'<a rel="next" href="../{folders[index + 1]}/">', pager)
+                    elif chapter == 'first-program':
+                        self.assertIn('<a rel="next" href="../../values/"><span>Next chapter</span>', pager)
+                    self.assertEqual('data-progress' in main, folder == 'task')
+                    self.assertIn('aria-current="true">', raw[raw.index('<nav class="pilot-nav"'):raw.index('<main')])
+                    # Links to other lessons go to their pages, not to parts of a chapter page.
+                    self.assertIsNone(re.search(r'href="[^"]*#(lesson-\d|chapter-task)"', raw))
+        routes = (ROOT/'site/app.mjs').read_text()
+        for chapter, folders in LESSON_PAGES.items():
+            self.assertIn(f"'chapters/{chapter}/': [{', '.join(repr(f + '/') for f in folders)}]", routes)
+
     def test_local_links_and_anchors(self):
-        pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
-        for page in pages:
+        for page in all_pages():
             with self.subTest(page=page.relative_to(ROOT).as_posix()):
                 parser = parse_links(page)
                 for link in parser.links:

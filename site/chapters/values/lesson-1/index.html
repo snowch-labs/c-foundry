@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>2.1 Basic types and their printf formats · Chapter 2 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Which program runs?</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> · Lesson 1 of 5</p>
+<article class="pilot-lesson" id="lesson-1" data-lesson="values-1">
+<h1 aria-describedby="lesson-place">2.1 Basic types and their printf formats</h1>
+<p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
+<p>Each of the first four lines in <code>main</code> creates a variable: a named place that holds one value of a stated type. For example, the line that starts with <code>int</code> makes a variable called <code>count</code> that holds 7.</p>
+<p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
+<div class="pilot-editor">
+<label for="prediction-values-1">The variable <code>ready</code> holds true, and the last <code>%d</code> prints it. What will Output show for it?</label>
+<input id="prediction-values-1" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-1">main.c<span class="visually-hidden"> for lesson 2.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<textarea id="code-values-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-1">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    int count = 7;
+    double distance = 2.5;
+    char letter = &#x27;A&#x27;;
+    bool ready = true;
+    printf(&quot;%d %.1f %c %d\n&quot;, count, distance, letter, ready);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-1">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
+</div>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Choose Build and run. Compare the last number with your prediction.</li>
+<li>Change <code>%c</code> to <code>%d</code> in the format string and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li>
+<li>Add the line below just before the return line. It gives the double <code>distance</code> to a <code>%d</code> conversion. Build and run, and read GCC’s warning at the top of Output. Then choose Run last build twice and compare the last line each time.<pre class="pilot-snippet"><code>printf("%d\n", distance);</code></pre></li>
+</ol></section>
+<section><h2>Walkthrough</h2><p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0.</p>
+<p>A char is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
+<p>The line from step 3 does not match: its conversion expects an int, but the argument is a double. GCC warns and suggests <code>%f</code> instead. The program still builds, but the C standard does not say what such a call prints, so nothing it prints can be trusted. On this page the number even changes from one run to the next.</p>
+<table class="pilot-table"><caption>How the <code>printf</code> call displays each value</caption><thead><tr><th scope="col">Line in main</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
+<tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
+<tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
+<tr><td><code>bool ready = true;</code></td><td><code>%d</code></td><td>1</td></tr></tbody></table></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.1</span></summary><pre data-expected>7 2.5 A 1</pre></details>
+<section><h2>Watch for</h2><p>A call to <code>printf</code> does not convert an argument to the type its conversion expects. Treat GCC’s warning about a mismatch as a mistake to fix before you read any output.</p></section>
+<fieldset class="pilot-quiz" data-answer="2">
+<legend>What happens when a program with the two lines below builds and runs?</legend>
+<pre class="pilot-snippet"><code>double price = 4.25;
+printf("%d\n", price);</code></pre>
+<label><input type="radio" name="quiz-values-1" value="0"> It prints 4</label>
+<template data-feedback="0">Not quite. The call does not convert the argument to an int. The conversion and the argument must match.</template>
+<label><input type="radio" name="quiz-values-1" value="1"> It prints 4.25</label>
+<template data-feedback="1">Not quite. The conversion, not the variable, decides how <code>printf</code> reads the argument.</template>
+<label><input type="radio" name="quiz-values-1" value="2"> GCC warns, and nothing the call prints can be trusted</label>
+<template data-feedback="2">Correct.</template>
+<label><input type="radio" name="quiz-values-1" value="3"> The build fails</label>
+<template data-feedback="3">Not quite. A mismatched conversion gets a warning, not an error, so the program still builds and runs. That is why the warning matters.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.1</span></button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>As in step 3 of the Try it list, GCC warns and the program still runs, but nothing the call prints can be trusted. Use <code>%f</code> for a double.</p>
+</fieldset>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../"><span>Previous</span> Chapter 2 lessons</a><a rel="next" href="../lesson-2/"><span>Next</span> 2.2 Variables and assignment</a></nav>
+</main>
+<footer>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<h2 id="source-and-licences-title">Source and licences</h2>
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<p>Code runs in Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><a href="../../../linux/site/index.html">Runtime notices, build instructions and reporting</a> <a href="../../../linux/site/terms.html">Licence texts</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">complete-corresponding-source.tar</a> on the RC.4 release, 816,824,320 bytes (817 MB). SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>, the same source from this site, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+<!-- A release deployment replaces this element with the release's source files, sizes and SHA-256 (release.py). -->
+<div id="release-sources" data-release hidden>
+<p>The <span class="release-label"></span> guest adds a session helper and TinyCC to this guest.</p>
+<p class="source-links"><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+<p>For same-site source, download both the RC.4 base source and the <a href="../../../review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>. <a href="../../../review/index.html">Added licences and rebuild instructions</a></p>
+</div>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a> <a href="../../../linux/LICENSE.txt">Shared interface licence</a></p>
+</section>
+</footer>
+</html>

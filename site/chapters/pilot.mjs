@@ -8,10 +8,12 @@ const asText = value => typeof value === 'string' ? value : '';
 // same Linux runs.
 const builds = new Map();
 
-// Mounts a chapter page's lessons on the course's code runner. The runner owns
-// the one Linux guest; this page keeps each lesson's draft, prediction, answer
-// check, last output and done mark in this browser. unmount() detaches the page:
-// a build still running for it stops, and Linux stays for the next page.
+// Mounts a lesson page, or a chapter's list of lessons, on the course's code
+// runner. The runner owns the one Linux guest; each lesson keeps its draft,
+// prediction, answer check, last output and done mark in this browser under its
+// own key, so the chapter list and the other lessons can read them. unmount()
+// detaches the page: a build still running for it stops, and Linux stays for
+// the next page.
 export function mount(main, {runner, environment}) {
   const client = {};
   const cleanup = [];
@@ -49,7 +51,6 @@ export function mount(main, {runner, environment}) {
     saved: undefined,
     quiz: {selected: '', tried: [], checked: false, revealed: false},
     done: false,
-    mark: undefined
   }));
 
   function controls(lesson) {
@@ -121,14 +122,26 @@ export function mount(main, {runner, environment}) {
 
   // Each lesson is done when its answer check is answered correctly, and a chapter
   // task when its output matches the target. The marks are kept in this browser.
+  // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
+  const chapterIds = progressText?.dataset.lessons?.split(' ').filter(Boolean) ?? lessons.map(lesson => lesson.id);
+  function isDone(id) {
+    const lesson = lessons.find(item => item.id === id);
+    if (lesson) return lesson.done;
+    try {
+      return JSON.parse(localStorage.getItem('c-foundry:pilot:' + id))?.done === true;
+    } catch {
+      return false;
+    }
+  }
   function progress() {
-    const count = lessons.filter(lesson => lesson.done).length;
-    for (const lesson of lessons) if (lesson.mark) lesson.mark.hidden = !lesson.done;
+    for (const mark of main.querySelectorAll('[data-done]')) mark.hidden = !isDone(mark.dataset.done);
     if (!progressText) return;
-    progressText.textContent = count === lessons.length ? progressText.dataset.finished :
-      'You have done ' + count + ' of the ' + lessons.length + ' parts of this chapter. ' +
+    const count = chapterIds.filter(isDone).length;
+    progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
+      'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
       'A lesson is done when you answer its check correctly, and the task when your output matches the target.';
+    progressText.hidden = false;
   }
 
   function complete(lesson) {
@@ -440,13 +453,6 @@ export function mount(main, {runner, environment}) {
         render();
         save(lesson);
       });
-    }
-    const link = main.querySelector(`.pilot-contents a[href="#${lesson.article.id}"]`);
-    if (link) {
-      lesson.mark = document.createElement('span');
-      lesson.mark.className = 'pilot-done';
-      lesson.mark.textContent = ' · done';
-      link.after(lesson.mark);
     }
   }
   progress();

@@ -5,8 +5,16 @@
 // block and the Linux guest stay.
 // Anything else (another site, a new tab, a download, a modified click, a page
 // that fails to load) is an ordinary page load.
+// Each lesson has its own page. A chapter page lists its lessons, and an old
+// link to a lesson's part of the chapter page (#lesson-3) leads to the lesson.
 export function createRouter({root, routes, appId, leave, enter}) {
   const pages = new Map();
+  // A page change is announced once the new page is in place.
+  const announcer = document.createElement('p');
+  announcer.className = 'visually-hidden';
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.dataset.routeAnnouncer = '';
+  document.body.append(announcer);
   // The router restores scroll itself, after the page is swapped in.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let current = route(location.href);
@@ -83,13 +91,31 @@ export function createRouter({root, routes, appId, leave, enter}) {
     else scrollTo(0, scroll ?? 0);
   }
 
-  async function navigate(href, {push = true, scroll} = {}) {
-    const url = new URL(href, location.href);
-    const path = route(url.href);
+  // The lesson that an old chapter link (#lesson-3) names, or null.
+  function moved(doc, url) {
+    if (!url.hash) return null;
+    let id;
+    try { id = decodeURIComponent(url.hash.slice(1)); } catch { return null; }
+    const link = doc.getElementById(id)?.closest('[data-moved]')?.querySelector('a[href]');
+    if (!link) return null;
+    const next = new URL(link.getAttribute('href'), url);
+    return route(next.href) === null ? null : next;
+  }
+
+  async function navigate(href, {push = true, replace = false, scroll} = {}) {
+    let url = new URL(href, location.href);
+    let path = route(url.href);
     const token = ++sequence;
     let doc;
     try {
       doc = await load(path);
+      const lesson = moved(doc, url);
+      if (lesson) {
+        url = lesson;
+        path = route(url.href);
+        doc = await load(path);
+        if (!push) replace = true;
+      }
     } catch {
       if (token === sequence) location.assign(url.href);
       return;
@@ -99,13 +125,18 @@ export function createRouter({root, routes, appId, leave, enter}) {
     if (push) {
       history.replaceState({...history.state, scroll: scrollY}, '');
       history.pushState({route: path}, '', url.href);
-    }
+    } else if (replace) history.replaceState({route: path}, '', url.href);
     swap(doc);
     current = path;
     dispatchEvent(new Event(appId + ':lesson-changed'));
     enter();
     arrive(url, scroll);
+    announcer.textContent = document.title;
   }
+
+  // A page opened at an old chapter link moves to the lesson in place.
+  const start = moved(document, new URL(location.href));
+  if (start) queueMicrotask(() => navigate(start.href, {push: false, replace: true}));
 
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

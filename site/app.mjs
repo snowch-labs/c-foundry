@@ -1,7 +1,8 @@
 // The course application: one reading document with the shared header. The
 // header's Code runner owns one Linux guest for the whole course. Links between
 // the course's pages swap the page content in place (router.mjs), so the guest
-// keeps running from the home lesson to Chapter 1 and Chapter 2.
+// keeps running from the home lesson to every lesson of Chapter 1 and Chapter 2.
+// Each lesson and each chapter task has its own page.
 import { defineShell } from './shell/config.mjs';
 import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
@@ -14,7 +15,12 @@ import * as chapter from './chapters/pilot.mjs';
 import * as home from './chapters/first-program/lesson.mjs';
 
 const ROOT = new URL('./', import.meta.url);
-const ROUTES = ['', 'chapters/first-program/', 'chapters/values/'];
+const LESSONS = {
+  'chapters/first-program/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-6/', 'task/'],
+  'chapters/values/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+};
+const CHAPTERS = Object.keys(LESSONS);
+const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
 const printf = {tool: 'printf (Linux man-pages)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36 on this page'};
 
@@ -64,7 +70,7 @@ export const shell = defineShell({
     headerTargets: ['header .header-actions'],
     // The printf page is from the Linux man-pages project, not the GNU C Library.
     text: {docs: 'Read the manual'},
-    references: {'': [gcc], 'chapters/first-program/': [gcc, printf], 'chapters/values/': [gcc, printf]},
+    references: Object.fromEntries(ROUTES.map(route => [route, route ? [gcc, printf] : [gcc]])),
   },
 });
 
@@ -181,7 +187,7 @@ mountHeaderControls({statusOnly: true, baseMeta: 'c-foundry-base'});
 
 function mountPage() {
   const main = document.querySelector('body > main');
-  if (main?.querySelector('.pilot-lesson')) return chapter.mount(main, {runner, environment});
+  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment});
   if (main?.querySelector('#code')) return home.mount(main, {runner, environment});
   return null;
 }
