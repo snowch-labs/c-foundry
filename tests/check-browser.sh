@@ -13,4 +13,4 @@ node tests/browser.cjs
 node tests/pilot-browser.cjs
 node tests/pilot-real-browser.cjs
 node tests/document-browser.cjs
-node tests/header-check.cjs http://127.0.0.1:8156/c-foundry/ http://127.0.0.1:8156/c-foundry/chapters/first-program/ http://127.0.0.1:8156/c-foundry/chapters/values/
+node tests/header-check.cjs http://127.0.0.1:8156/c-foundry/ http://127.0.0.1:8156/c-foundry/chapters/first-program/ http://127.0.0.1:8156/c-foundry/chapters/first-program/lesson-1/ http://127.0.0.1:8156/c-foundry/chapters/values/ http://127.0.0.1:8156/c-foundry/chapters/values/task/

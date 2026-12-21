@@ -43,8 +43,8 @@ def home(body=b'<main>home A</main>'):
     return body + LAUNCH + WARNING + placeholder()
 
 
-def chapter(body=b'<main>chapter one</main>'):
-    return body + b'<footer>' + placeholder(b'../../') + b'</footer>'
+def chapter(body=b'<main>chapter one</main>', up=b'../../'):
+    return body + b'<footer>' + placeholder(up) + b'</footer>'
 
 
 def notices(tag, name='c-foundry-source.tar'):
@@ -87,8 +87,9 @@ def tar(members):
     return buffer.getvalue()
 
 
+# A chapter page lists its lessons. Each lesson has its own page, one folder down.
 LESSONS = {'index.html': home(), 'course.css': b'css', 'chapters/one/lesson.mjs': b'lesson',
-           'chapters/one/index.html': chapter()}
+           'chapters/one/index.html': chapter(), 'chapters/one/lesson-1/index.html': chapter(b'<main>lesson</main>', b'../../../')}
 BASE = 'course-and-lab-shared/linux/base.tar.gz'
 
 
@@ -1350,9 +1351,10 @@ class Pipeline(unittest.TestCase):
         self.stage()
         home_page = self.assertSources('index.html')
         chapter_page = self.assertSources('chapters/one/index.html')
+        lesson_page = self.assertSources('chapters/one/lesson-1/index.html')
         # Each source file's row holds its link, its size and its SHA-256, in that order.
         source = self.expected_release()['assets']['source']
-        for page in (home_page, chapter_page):
+        for page in (home_page, chapter_page, lesson_page):
             row = re.search(rb'<li><a id="release-source" href="([^"]+)">.*?</li>', page)[0].decode()
             self.assertRegex(row, re.escape(source['name']) + '.*' + f"{source['size']:,} bytes" +
                              r'.*SHA-256 <code>' + source['sha256'] + '</code></li>$')
@@ -1369,6 +1371,7 @@ class Pipeline(unittest.TestCase):
             for name, page, message in (
                     ('site/index.html', home().replace(placeholder(), b''), 'site/index.html has no'),
                     ('site/chapters/one/index.html', b'<main>chapter</main>', 'site/chapters/one/index.html has no'),
+                    ('site/chapters/one/lesson-1/index.html', b'<main>lesson</main>', 'site/chapters/one/lesson-1/index.html has no'),
                     ('site/index.html', home() + placeholder(), 'Unexpected release source element in index.html'),
                     ('site/index.html', home().replace(b'<p><a', b'<div><p><a'), 'Unexpected release source element')):
                 git('reset', '-q', '--hard', self.main)
@@ -1389,7 +1392,7 @@ class Pipeline(unittest.TestCase):
     def test_live_check_of_a_release_from_before_the_source_element_expects_its_pages_unchanged(self):
         try:
             old = {**LESSONS, 'index.html': home().replace(placeholder(), b''),
-                   'chapters/one/index.html': b'<main>chapter</main>'}
+                   'chapters/one/index.html': b'<main>chapter</main>', 'chapters/one/lesson-1/index.html': b'<main>lesson</main>'}
             revision = commit({'site/'+n: d for n, d in old.items()}, 'Before the element')
             self.fake.publish('v0.1.0-rc.7', revision, bundle(web={**old, **runtime()}))
             self.fake.marker = release.marker(self.expected_release())
@@ -1418,7 +1421,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(expected['course.css'], sha(LESSONS['course.css']))
         # The live pages carry the source links that the deployment wrote.
         self.stage()
-        for name in ('index.html', 'chapters/one/index.html'):
+        for name in ('index.html', 'chapters/one/index.html', 'chapters/one/lesson-1/index.html'):
             self.assertEqual(expected[name], sha((release.STAGE/name).read_bytes()))
         self.assertEqual(out.call_args.args, (self.released,))
 

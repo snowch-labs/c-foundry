@@ -42,7 +42,13 @@ function deployed(text, info) {
 // its size in bytes and its SHA-256, and the release page. With scripts off the
 // page is exactly what the deployment wrote; with scripts on nothing hides it.
 async function sources(browser, info, source) {
-  const pages = [['', ''], ['chapters/first-program/', '../../'], ['chapters/values/', '../../']];
+  // The home page, each chapter's list of lessons and each lesson's own page.
+  const pages = [['', '']];
+  for (const [chapter, lessons] of [['first-program', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-6', 'task']],
+    ['values', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task']]]) {
+    pages.push(['chapters/' + chapter + '/', '../../']);
+    for (const lesson of lessons) pages.push(['chapters/' + chapter + '/' + lesson + '/', '../../../']);
+  }
   for (const javaScriptEnabled of [false, true]) {
     const context = await browser.newContext({ javaScriptEnabled, serviceWorkers: 'block' });
     try {
