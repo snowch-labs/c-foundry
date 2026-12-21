@@ -18,7 +18,8 @@ Run the following with the verified offline archive in the parent directory.
     python3 preview.py "$PIN"
 
 Open the printed local address in Chromium. The server checks every listed
-file first. GCC is the default. To test restoration, open "Compiler choice"
+file first. Each lesson has its own folder address, such as
+/c-foundry/chapters/first-program/lesson-2/. GCC is the default. To test restoration, open "Compiler choice"
 below the home page lesson and select its checkbox. Before switching, free
 Linux with "Free memory" in the Code runner panel. Stop the local server with Ctrl+C and discard
 temporary files after testing. Keep the source and notices accessible

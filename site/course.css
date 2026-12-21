@@ -69,9 +69,22 @@ nav{column-gap:1.1rem}
 .pilot-review,.pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
 .pilot-outcomes,.pilot-contents{margin:1rem 0}
 .pilot-lesson{border-top:1px solid var(--line);padding:2rem 0;scroll-margin-top:1rem}
-.pilot-lesson>h2{font-size:1.35rem}
+/* One lesson per page: its place in the chapter, the lesson, then previous and next. */
+.pilot-lesson-page .pilot-lesson{border-top:0;padding-top:0}
+.pilot-lesson>h1{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.03em;margin:.25em 0 .6em}
+.pilot-lesson>h2{font-size:1rem;margin-bottom:.35rem}
 .pilot-lesson section{border:0;background:transparent;padding:0;border-radius:0}
-.pilot-lesson section>h3{font-size:1rem;margin-bottom:.35rem}
+.pilot-lesson section>h2{font-size:1rem;margin-bottom:.35rem}
+.lesson-place{display:flex;flex-wrap:wrap;align-items:center;column-gap:.35rem;margin:1.5rem 0 0;font-size:.95rem}
+.lesson-place a,.lesson-pager a,.pilot-contents li>a,.pilot-start a{display:inline-flex;align-items:center;min-height:44px}
+.lesson-pager{justify-content:space-between;align-items:stretch;border-top:1px solid var(--line);padding:1rem 0;margin-top:1rem}
+.lesson-pager a{flex-direction:column;align-items:flex-start;justify-content:center;max-width:48%;padding:.3rem 0}
+.lesson-pager a[rel=next],.lesson-pager a:last-child:not([rel=prev]){margin-left:auto;align-items:flex-end;text-align:right}
+.lesson-pager span{font-size:.85rem;font-weight:650}
+@media(max-width:36rem){.lesson-pager a{max-width:100%}.lesson-pager a[rel=next],.lesson-pager a:last-child:not([rel=prev]){margin-left:0;align-items:flex-start;text-align:left}}
+.pilot-contents li>a{font-weight:650}
+.pilot-contents li>p{margin:0 0 .2rem}
+.pilot-start a{font-weight:650}
 .pilot-editor{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem;margin:1rem 0}
 .pilot-editor>label{display:block;font-weight:650;margin-bottom:.35rem}
 .pilot-editor>input[data-prediction]{display:block;width:100%;min-height:44px;padding:.65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}
@@ -114,3 +127,25 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .workspace-notes details{margin-top:.6rem}
 .source-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.1rem}
 .source-links[hidden]{display:none}
+/* The place line: the dot stays with the chapter link, so a wrapped line never starts with it. */
+.lesson-place>span{display:inline-flex;align-items:center;column-gap:.35rem}
+/* Phones: the lesson comes first. On a lesson page the place line links to the
+   chapter's list, which keeps the course links; the brand links home. */
+@media(max-width:40rem){
+.site-header small{display:none}
+.site-header .header-actions{display:contents}
+body:has(>main.pilot-lesson-page)>.pilot-nav{display:none}
+.lesson-place{margin-top:.5rem}
+}
+/* The Source and licences block stays one visible static block with every
+   link, size and SHA-256. It is set compactly, in two columns where they fit. */
+footer{margin:1.5rem 0}
+.source-block{font-size:.85rem;line-height:1.45}
+.source-block h2{font-size:1rem;margin:.3rem 0 .3rem}
+.source-block p,.source-block ul{margin:.35rem 0}
+.source-block li{margin:.2rem 0}
+.source-block li a{display:inline;padding:0}
+.source-block code{font:.78rem/1.35 ui-monospace,monospace}
+.source-block .source-links{column-gap:1rem}
+.source-block .source-links a{display:inline-block;padding:.5rem 0}
+@media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>h2{column-span:all}.source-block>*,.source-block li{break-inside:avoid}}

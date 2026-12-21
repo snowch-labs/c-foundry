@@ -8,13 +8,50 @@ const asText = value => typeof value === 'string' ? value : '';
 // same Linux runs.
 const builds = new Map();
 
-// Mounts a chapter page's lessons on the course's code runner. The runner owns
-// the one Linux guest; this page keeps each lesson's draft, prediction, answer
-// check, last output and done mark in this browser. unmount() detaches the page:
-// a build still running for it stops, and Linux stays for the next page.
+// Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
+// moves to the new key once. If the new key already holds other work, the
+// records carry no time, so nothing tells which is newer: the new key's work
+// stays in use and keeps a done mark from either, and the old record is kept
+// apart under a backup key, not deleted. If storage fails, the old key stays
+// for the next visit.
+const RENAMED = [['first-program-6', 'first-program-5']];
+export function moveRenamedWork(store) {
+  const prefix = 'c-foundry:pilot:';
+  for (const [from, to] of RENAMED) {
+    try {
+      // Reading localStorage itself can throw when storage is blocked.
+      const storage = store ?? globalThis.localStorage;
+      const saved = storage.getItem(prefix + from);
+      if (saved === null) continue;
+      const current = storage.getItem(prefix + to);
+      if (current === null) storage.setItem(prefix + to, saved);
+      else if (current !== saved) {
+        storage.setItem(prefix + from + ':kept', saved);
+        let older, newer;
+        try { [older, newer] = [JSON.parse(saved), JSON.parse(current)]; } catch { /* Not a record. */ }
+        if (older?.done === true && newer && typeof newer === 'object' && newer.done !== true)
+          storage.setItem(prefix + to, JSON.stringify({...newer, done: true}));
+      }
+      storage.removeItem(prefix + from);
+    } catch {
+      // Storage is unavailable or full.
+    }
+  }
+}
+
+// Mounts a lesson page, or a chapter's list of lessons, on the course's code
+// runner. The runner owns the one Linux guest; each lesson keeps its draft,
+// prediction, answer check, last output and done mark in this browser under its
+// own key, so the chapter list and the other lessons can read them. unmount()
+// detaches the page: a build still running for it stops, and Linux stays for
+// the next page.
 export function mount(main, {runner, environment}) {
+  moveRenamedWork();
   const client = {};
   const cleanup = [];
+  // The build this page asked for and that has not finished, and whether the page was left.
+  let running = null;
+  let left = false;
   const listen = (target, type, handler, options) => {
     target.addEventListener(type, handler, options);
     cleanup.push(() => target.removeEventListener(type, handler, options));
@@ -49,7 +86,6 @@ export function mount(main, {runner, environment}) {
     saved: undefined,
     quiz: {selected: '', tried: [], checked: false, revealed: false},
     done: false,
-    mark: undefined
   }));
 
   function controls(lesson) {
@@ -121,14 +157,26 @@ export function mount(main, {runner, environment}) {
 
   // Each lesson is done when its answer check is answered correctly, and a chapter
   // task when its output matches the target. The marks are kept in this browser.
+  // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
+  const chapterIds = progressText?.dataset.lessons?.split(' ').filter(Boolean) ?? lessons.map(lesson => lesson.id);
+  function isDone(id) {
+    const lesson = lessons.find(item => item.id === id);
+    if (lesson) return lesson.done;
+    try {
+      return JSON.parse(localStorage.getItem('c-foundry:pilot:' + id))?.done === true;
+    } catch {
+      return false;
+    }
+  }
   function progress() {
-    const count = lessons.filter(lesson => lesson.done).length;
-    for (const lesson of lessons) if (lesson.mark) lesson.mark.hidden = !lesson.done;
+    for (const mark of main.querySelectorAll('[data-done]')) mark.hidden = !isDone(mark.dataset.done);
     if (!progressText) return;
-    progressText.textContent = count === lessons.length ? progressText.dataset.finished :
-      'You have done ' + count + ' of the ' + lessons.length + ' parts of this chapter. ' +
+    const count = chapterIds.filter(isDone).length;
+    progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
+      'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
       'A lesson is done when you answer its check correctly, and the task when your output matches the target.';
+    progressText.hidden = false;
   }
 
   function complete(lesson) {
@@ -296,6 +344,12 @@ export function mount(main, {runner, environment}) {
       complete(lesson);
   }
 
+  function stopMessage(error) {
+    const reason = String(error || 'Linux did not respond.').trim();
+    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
+      ' Your code and output are kept. Choose Build and run to try again.';
+  }
+
   function request(lesson, build) {
     if (lesson.busy) return;
     const text = lesson.code.value;
@@ -309,6 +363,22 @@ export function mount(main, {runner, environment}) {
     const timeout = Number(lesson.article.dataset.timeout || 30);
     if (!Number.isInteger(timeout) || timeout <= 0) {
       lesson.status.textContent = 'Invalid program timeout.';
+      return;
+    }
+    // Linux is still starting for a build from a page that was left. This build
+    // waits for that start rather than starting Linux again. If the start was
+    // stopped or failed, this build ends with the reason, as a queued build does.
+    if (environment.draining) {
+      lesson.busy = true;
+      controls(lesson);
+      lesson.status.textContent = runner.messages.waiting;
+      environment.draining.then(reply => {
+        if (left) return;
+        lesson.busy = false;
+        controls(lesson);
+        if (runner.worker) request(lesson, build);
+        else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
+      });
       return;
     }
     if (runner.busy && !(runner.job?.preparing && !runner.pending)) {
@@ -327,24 +397,25 @@ export function mount(main, {runner, environment}) {
       source: text, timeout,
       variant: lesson.variant ? {source: build ? text : lesson.source, target: lesson.target.textContent,
         pattern: variantPattern, replacement: variantReplacement, change: variantChange} : null};
-    let settled = false;
+    let settled = false, done;
+    const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
       if (settled) return;
       if (reply.stage && !reply.cancelled) {
-        lesson.status.textContent = reply.stage;
+        if (!left) lesson.status.textContent = reply.stage;
         return;
       }
       settled = true;
+      if (running === run) running = null;
+      done(reply);
+      if (left) return;
       lesson.busy = false;
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
-      else if (reply.error) {
-        // A start or load failure is not a result of the learner's code: it goes in the
-        // status line, and the last genuine output stays, marked as older.
-        const reason = String(reply.error || 'Linux did not respond.').trim();
-        lesson.status.textContent = 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
-          ' Your code and output are kept. Choose Build and run to try again.';
-      } else finish(lesson, build, text, timeout, reply);
+      // A start or load failure is not a result of the learner's code: it goes in the
+      // status line, and the last genuine output stays, marked as older.
+      else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
+      else finish(lesson, build, text, timeout, reply);
       controls(lesson);
     });
   }
@@ -441,13 +512,6 @@ export function mount(main, {runner, environment}) {
         save(lesson);
       });
     }
-    const link = main.querySelector(`.pilot-contents a[href="#${lesson.article.id}"]`);
-    if (link) {
-      lesson.mark = document.createElement('span');
-      lesson.mark.className = 'pilot-done';
-      lesson.mark.textContent = ' · done';
-      link.after(lesson.mark);
-    }
   }
   progress();
 
@@ -459,8 +523,14 @@ export function mount(main, {runner, environment}) {
           localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     },
     unmount() {
-      // Leaving the page during a build stops that build. Linux stays otherwise.
-      runner.detach(client);
+      left = true;
+      // Leaving while Linux starts for this page's build drops only the build:
+      // the start goes on, and the next page's builds use it. Leaving during a
+      // build proper stops that build, and with it Linux, because the runner
+      // cannot yet stop one build alone. Linux stays otherwise.
+      const ours = runner.job?.client === client || runner.pending?.client === client;
+      if (ours && running && runner.state === 'starting') environment.drop(running.runId, running.settled);
+      else runner.detach(client);
       cleanup.forEach(undo => undo());
     },
   };

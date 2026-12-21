@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>2.2 Variables and assignment · Chapter 2 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Which program runs?</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 2 of 5</span></p>
+<article class="pilot-lesson" id="lesson-2" data-lesson="values-2">
+<h1 aria-describedby="lesson-place">2.2 Variables and assignment</h1>
+<p>Lesson 2.1 gave each variable one value. A program can also change a variable’s value later. Giving a variable its first value when you create it is called initialization. Storing a new value in it later is called assignment.</p>
+<pre class="pilot-snippet"><code>int quantity = 3;
+quantity = 4;</code></pre>
+<p>The first line creates <code>quantity</code> with the value 3. The second line assigns 4 to it.</p>
+<div class="pilot-editor">
+<label for="prediction-values-2">What two numbers will Output show for <code>total</code> and <code>quantity</code>?</label>
+<input id="prediction-values-2" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-values-2">main.c<span class="visually-hidden"> for lesson 2.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<textarea id="code-values-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-2">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int unit_price = 7;
+    int quantity = 3;
+    int total = unit_price * quantity;
+    quantity = 4;
+    printf(&quot;%d %d\n&quot;, total, quantity);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-values-2" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-2">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
+</div>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Choose Build and run. Compare Output with your prediction.</li>
+<li>Add the line below between the line that assigns 4 and the <code>printf</code> line. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>total = unit_price * quantity;</code></pre></li>
+<li>Which line calculated the total that was printed?</li>
+</ol></section>
+<section><h2>Walkthrough</h2><p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes <code>quantity</code> and no other variable. The <code>printf</code> line then prints the old total with the new quantity. To update the total, do the multiplication again and assign the result.</p>
+<table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>unit_price</code></th><th scope="col"><code>quantity</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int unit_price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
+<tr><td><code>int quantity = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
+<tr><td><code>int total = unit_price * quantity;</code></td><td>7</td><td>3</td><td>21</td></tr>
+<tr><td><code>quantity = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 2.2</span></summary><pre data-expected>21 4</pre></details>
+<section><h2>Watch for</h2><p>Give a variable a value before you read it. A variable created without one, as in the line below, has no defined value. If the program reads it, GCC usually warns that it is used uninitialized, but it cannot catch every case.</p>
+<pre class="pilot-snippet"><code>int quantity;</code></pre></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>What does <code>b</code> hold after the three lines below run?</legend>
+<pre class="pilot-snippet"><code>int a = 2;
+int b = a * 3;
+a = 5;</code></pre>
+<label><input type="radio" name="quiz-values-2" value="0"> 15</label>
+<template data-feedback="0">Not quite. The variable <code>b</code> got its value when its line ran, while <code>a</code> was still 2. Later changes to <code>a</code> do not reach it.</template>
+<label><input type="radio" name="quiz-values-2" value="1"> 6</label>
+<template data-feedback="1">Correct.</template>
+<label><input type="radio" name="quiz-values-2" value="2"> 2</label>
+<template data-feedback="2">Not quite. The variable <code>b</code> does not copy <code>a</code> but stores the result of the multiplication.</template>
+<label><input type="radio" name="quiz-values-2" value="3"> 5</label>
+<template data-feedback="3">Not quite. The third line assigns a new value to <code>a</code> only. The variable <code>b</code> is separate.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 2.2</span></button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>The variable <code>b</code> was calculated once, as 2 × 3, when its line ran. The later assignment changes <code>a</code> and nothing else.</p>
+</fieldset>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Assignment stores a value at that moment. Changing one variable later does not update another.</p>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 2.1 Basic types and their printf formats</a><a rel="next" href="../lesson-3/"><span>Next</span> 2.3 Integer division and remainder</a></nav>
+</main>
+<footer>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<h2 id="source-and-licences-title">Source and licences</h2>
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<p>Code runs in Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><a href="../../../linux/site/index.html">Runtime notices, build instructions and reporting</a> <a href="../../../linux/site/terms.html">Licence texts</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">complete-corresponding-source.tar</a> on the RC.4 release, 816,824,320 bytes (817 MB). SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>, the same source from this site, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+<!-- A release deployment replaces this element with the release's source files, sizes and SHA-256 (release.py). -->
+<div id="release-sources" data-release hidden>
+<p>The <span class="release-label"></span> guest adds a session helper and TinyCC to this guest.</p>
+<p class="source-links"><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+<p>For same-site source, download both the RC.4 base source and the <a href="../../../review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>. <a href="../../../review/index.html">Added licences and rebuild instructions</a></p>
+</div>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a> <a href="../../../linux/LICENSE.txt">Shared interface licence</a></p>
+</section>
+</footer>
+</html>

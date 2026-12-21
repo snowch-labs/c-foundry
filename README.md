@@ -11,6 +11,10 @@ Use **Build and run** to compile with GCC inside the browser. Try a syntax
 error, fix it and rebuild. This lesson requires an internet connection to
 load the guest. Only run code you trust. Reset clears the saved draft.
 
+Each lesson has its own page, and moving between pages keeps Linux running.
+One limit remains: leaving a page while a build compiles or runs stops that
+build and Linux, until the shared code runner can stop one build alone.
+
 ## Runtime and source
 
 The only project dependency is [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144).
@@ -90,7 +94,7 @@ local build. See [the source delivery review](REVIEW.md) for owner actions.
 The current pilot adds draft migrations of old Chapters 1–2 (`first-program` and
 `values`) alongside the original prototype. See [the pilot scope and review
 notes](MIGRATION-PILOT.md) for included material, omissions and pending checks.
-Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each chapter page has a short line saying which parts of the course are not included yet.
+Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each lesson has its own page, and each chapter page lists its lessons. Each chapter page has a short line saying which parts of the course are not included yet.
 
 ## Deploy an approved course
 

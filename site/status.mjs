@@ -35,6 +35,11 @@ export function mountAppStatus(actions, {runtime, links}) {
     close.focus();
   });
   close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => button.focus({preventScroll: true}));
+  // The browser returns focus to the button when the dialog closes. The close
+  // event comes later, in its own task, so it only puts focus back if nothing
+  // has it yet. Otherwise a slow page would take focus from the next control.
+  dialog.addEventListener('close', () => {
+    if (!document.activeElement || document.activeElement === document.body) button.focus({preventScroll: true});
+  });
   return dialog;
 }

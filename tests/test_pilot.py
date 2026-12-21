@@ -93,9 +93,30 @@ def parse_links(path):
     return parser
 
 
+# Each lesson and each chapter task has its own page, in this order.
+LESSON_PAGES = {
+    'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+}
+# Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
+RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
+CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions'}
+
+
+def lesson_paths(name):
+    return [ROOT/'site/chapters'/name/folder/'index.html' for folder in LESSON_PAGES[name]]
+
+
+def all_pages():
+    pages = [ROOT/'site/index.html']
+    for name in LESSON_PAGES:
+        pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
+    return pages
+
+
 def parse_chapter(name):
-    path = ROOT/'site/chapters'/name/'index.html'
-    raw = path.read_text()
+    """A chapter's lesson pages, in order, as one text, and their lessons."""
+    raw = ''.join(path.read_text() for path in lesson_paths(name))
     parser = PilotParser()
     parser.feed(raw)
     return raw, parser.lessons
@@ -104,7 +125,7 @@ def parse_chapter(name):
 class PilotContent(unittest.TestCase):
     def test_structure_links_and_quizzes(self):
         expected = {
-            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-6', 'first-program-task'],
+            'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task'],
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
         }
         # Spread the correct answers across positions.
@@ -122,8 +143,8 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Editor tools', raw)
                 self.assertIn('download>RC.4 base source (gzip, 790 MB)</a>', raw)
                 self.assertIn('<p>Use trusted code only. Keep secrets out of the guest.</p>', raw)
-                self.assertIn('href="../../LICENSE.txt"', raw)
-                self.assertIn('<script type="module" src="../../app.mjs"></script>', raw)
+                self.assertIn('href="../../../LICENSE.txt"', raw)
+                self.assertIn('<script type="module" src="../../../app.mjs"></script>', raw)
                 self.assertNotIn('Write your prediction before running.', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):
@@ -156,15 +177,15 @@ class PilotContent(unittest.TestCase):
         runner. Lessons carry only a short backend line beside Output (CDG-36). CDG-49
         and CDG-51: nothing sits between an editor and its Output."""
         shared = 'https://github.com/snowch-labs/course-and-lab-shared/'
-        files = {'': ROOT/'site/index.html', '../../': ROOT/'site/chapters/first-program/index.html'}
-        files['../../ '] = ROOT/'site/chapters/values/index.html'
         footers = set()
-        for prefix, path in files.items():
-            prefix = prefix.strip()
+        for path in all_pages():
+            prefix = '../' * (len(path.relative_to(ROOT/'site').parts) - 1)
             raw = path.read_text()
-            with self.subTest(page=path.name if not prefix else path.parent.name):
+            with self.subTest(page=path.relative_to(ROOT/'site').as_posix()):
                 footer = raw[raw.index('<footer>'):raw.index('</footer>')]
-                footers.add(footer.replace('"../../', '"'))
+                footers.add(footer.replace('"' + prefix, '"') if prefix else footer)
+                # The release fills this element with its source files (release.py).
+                self.assertEqual(raw.count('<div id="release-sources" data-release hidden>'), 1)
                 self.assertEqual(raw.count('id="source-and-licences"'), 1)
                 self.assertIn('<section id="source-and-licences" class="source-block" tabindex="-1"', footer)
                 self.assertIn('<h2 id="source-and-licences-title">Source and licences</h2>', footer)
@@ -214,8 +235,7 @@ class PilotContent(unittest.TestCase):
                     line = after[after.index('<p class="pilot-runtime">'):]
                     self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
             header = raw[raw.index('<header'):raw.index('</header>')]
-            self.assertIn('<a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
-            self.assertRegex(raw, r'<span data-progress data-finished="You have finished Chapter \d[^"]*">End of Chapter \d')
+            self.assertIn('<a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
         home = (ROOT/'site/index.html').read_text()
         self.assertIn('<a class="brand" href="./" data-home>', home)
         self.assertNotIn('Stop Linux</button>', home)
@@ -350,9 +370,134 @@ class PilotContent(unittest.TestCase):
                     for sentence in re.split(r'(?<=[.!?])\s+', text):
                         self.assertLessEqual(sentence.count('<code>'), 2, sentence)
 
+    def test_one_lesson_per_page(self):
+        """The owner's rule of 2026-12-21: one lesson on screen at a time, each at its own
+        address. The chapter page lists its lessons with objectives and done marks. Each
+        lesson shows its place and leads to the previous and next. Old #lesson-N links
+        name a list item that leads to the lesson."""
+        for chapter, folders in LESSON_PAGES.items():
+            listing = (ROOT/'site/chapters'/chapter/'index.html').read_text()
+            main = listing[listing.index('<main'):listing.index('</main>')]
+            # Lesson 1.5 was Lesson 1.6. Its old anchor is kept inside its entry.
+            for old, new in RENAMED_ANCHORS.get(chapter, {}).items():
+                self.assertEqual(main.count(f'id="{old}"'), 1)
+                self.assertIn(f'<li id="{new}" data-moved><span id="{old}"></span><a href="{new}/">', main)
+                main = main.replace(f'<span id="{old}"></span>', '')
+            with self.subTest(chapter=chapter):
+                self.assertNotIn('<article', main)
+                self.assertNotIn('data-code', main)
+                self.assertIn(f'<h1>{CHAPTER_TITLES[chapter]}</h1>', main)
+                items = re.findall(r'<li id="([^"]+)" data-moved><a href="([^"]+)">([^<]+)</a>'
+                                   r'<span class="pilot-done" data-done="([^"]+)" hidden> · done</span><p>(.+?)</p></li>', main)
+                self.assertEqual([href for _, href, *_ in items], [folder + '/' for folder in folders])
+                self.assertEqual([anchor for anchor, *_ in items],
+                                 [('chapter-task' if folder == 'task' else folder) for folder in folders])
+                ids = [lesson['id'] for lesson in parse_chapter(chapter)[1]]
+                self.assertEqual([done for *_, done, _ in items], ids)
+                for *_, objective in items:
+                    self.assertTrue(objective.endswith('.'), objective)
+                self.assertIn(f'data-progress data-lessons="{" ".join(ids)}"', main)
+                self.assertIn(f'<p class="pilot-start"><a href="{folders[0]}/">', main)
+            numbered = [folder for folder in folders if folder != 'task']
+            # Lessons are numbered without gaps, and each folder carries its number.
+            number = list(LESSON_PAGES).index(chapter) + 1
+            self.assertEqual([heading.split(' ')[0] for _, _, heading, _, _ in items[:len(numbered)]],
+                             [f'{number}.{i}' for i in range(1, len(numbered) + 1)])
+            self.assertEqual(numbered, [f'lesson-{i}' for i in range(1, len(numbered) + 1)])
+            self.assertNotIn('There is no Lesson', listing)
+            for index, (path, folder, (_, _, heading, _, _)) in enumerate(zip(lesson_paths(chapter), folders, items)):
+                raw = path.read_text()
+                main = raw[raw.index('<main'):raw.index('</main>')]
+                with self.subTest(page=f'{chapter}/{folder}'):
+                    # One lesson on the page, with its own heading and address.
+                    self.assertEqual(main.count('<article class="pilot-lesson"'), 1)
+                    self.assertEqual(main.count('<h1'), 1)
+                    self.assertIn(f'<h1 aria-describedby="lesson-place">{heading}</h1>', main)
+                    self.assertIn(f'<title>{heading} · Chapter', raw)
+                    place = 'Chapter task' if folder == 'task' else f'Lesson {numbered.index(folder) + 1} of {len(numbered)}'
+                    # The dot stays with the chapter link, so a wrapped line never starts with it.
+                    self.assertIn(f'<p class="lesson-place" id="lesson-place"><span><a href="../">{CHAPTER_TITLES[chapter]}</a> ·</span> <span>{place}</span></p>', main)
+                    pager = re.search(r'<nav class="lesson-pager" aria-label="Previous and next">(.*?)</nav>', main).group(1)
+                    previous = f'../{folders[index - 1]}/' if index else '../'
+                    self.assertIn(f'<a rel="prev" href="{previous}">', pager)
+                    if index + 1 < len(folders):
+                        self.assertIn(f'<a rel="next" href="../{folders[index + 1]}/">', pager)
+                    elif chapter == 'first-program':
+                        # The Chapter 1 task leads on to Lesson 2.1, with Chapter 2's list beside it.
+                        self.assertIn('<a href="../../values/"><span>Next chapter</span> Chapter 2: Values, types, and expressions</a>'
+                                      '<a rel="next" href="../../values/lesson-1/"><span>Next lesson</span> 2.1 Basic types and their printf formats</a>', pager)
+                    self.assertEqual('data-progress' in main, folder == 'task')
+                    self.assertIn('aria-current="true">', raw[raw.index('<nav class="pilot-nav"'):raw.index('<main')])
+                    # Links to other lessons go to their pages, not to parts of a chapter page.
+                    self.assertIsNone(re.search(r'href="[^"]*#(lesson-\d|chapter-task)"', raw))
+        routes = (ROOT/'site/app.mjs').read_text()
+        for chapter, folders in LESSON_PAGES.items():
+            self.assertIn(f"'chapters/{chapter}/': [{', '.join(repr(f + '/') for f in folders)}]", routes)
+
+    def test_old_lesson_address_leads_to_the_new_one(self):
+        """Lesson 1.5's old folder holds a short page that sends the reader on,
+        with and without scripts. It keeps the footer, so it shows the source too."""
+        old = (ROOT/'site/chapters/first-program/lesson-6/index.html').read_text()
+        new = (ROOT/'site/chapters/first-program/lesson-5/index.html').read_text()
+        self.assertIn('<meta http-equiv="refresh" content="0; url=../lesson-5/">', old)
+        self.assertIn('<link rel="canonical" href="../lesson-5/">', old)
+        self.assertIn('<a href="../lesson-5/">1.5 What printf returns</a>', old)
+        self.assertNotIn('<script type="module"', old)
+        self.assertEqual(old[old.index('<footer>'):], new[new.index('<footer>'):])
+        app = (ROOT/'site/app.mjs').read_text()
+        self.assertIn("const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};", app)
+        self.assertIn('renamed: RENAMED,', app)
+        # Every page in site/ is a course page or this one.
+        pages = {path.relative_to(ROOT/'site') for path in (ROOT/'site').rglob('*.html')}
+        self.assertEqual(pages, {path.relative_to(ROOT/'site') for path in all_pages()} | {Path('chapters/first-program/lesson-6/index.html')})
+
+    def test_renamed_lesson_work_moves_once(self):
+        """Work saved for Lesson 1.6 moves to Lesson 1.5's key once. If 1.5 already
+        has other work, it stays in use (records carry no time), keeps a done mark
+        from either, and 1.6's record is kept under a backup key. Nothing is lost
+        when storage fails."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const {moveRenamedWork} = await import(process.argv[1]);
+const OLD = 'c-foundry:pilot:first-program-6', NEW = 'c-foundry:pilot:first-program-5';
+const store = (entries, {failSet = false, failGet = false} = {}) => {
+  const map = new Map(Object.entries(entries));
+  return {map,
+    getItem(key) { if (failGet) throw Error('denied'); return map.has(key) ? map.get(key) : null; },
+    setItem(key, value) { if (failSet) throw Error('full'); map.set(key, String(value)); },
+    removeItem(key) { map.delete(key); }};
+};
+const run = (entries, options) => { const s = store(entries, options); moveRenamedWork(s); moveRenamedWork(s); return Object.fromEntries(s.map); };
+console.log(JSON.stringify({
+  moved: run({[OLD]: 'old', other: 'x'}),
+  kept: run({[OLD]: 'old', [NEW]: 'new'}),
+  same: run({[OLD]: 'same', [NEW]: 'same'}),
+  done: run({[OLD]: '{"code":"a","done":true}', [NEW]: '{"code":"b","done":false}'}),
+  none: run({[NEW]: 'new'}),
+  full: run({[OLD]: 'old'}, {failSet: true}),
+  denied: run({[OLD]: 'old'}, {failGet: true}),
+  blocked: (() => { Object.defineProperty(globalThis, 'localStorage', {get() { throw Error('blocked'); }}); moveRenamedWork(); return 'no error'; })(),
+}));
+'''
+        url = (ROOT/'site/chapters/pilot.mjs').as_uri()
+        result = subprocess.run([node, '--input-type=module', '-e', script, url], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        old, new = 'c-foundry:pilot:first-program-6', 'c-foundry:pilot:first-program-5'
+        self.assertEqual(json.loads(result.stdout), {
+            'moved': {new: 'old', 'other': 'x'},
+            'kept': {new: 'new', old + ':kept': 'old'},
+            'same': {new: 'same'},
+            'done': {new: '{"code":"b","done":true}', old + ':kept': '{"code":"a","done":true}'},
+            'none': {new: 'new'},
+            'full': {old: 'old'},
+            'denied': {old: 'old'},
+            'blocked': 'no error',
+        })
+        self.assertIn('  moveRenamedWork();\n', (ROOT/'site/chapters/pilot.mjs').read_text())
+
     def test_local_links_and_anchors(self):
-        pages = [ROOT/'site/index.html', ROOT/'site/chapters/first-program/index.html', ROOT/'site/chapters/values/index.html']
-        for page in pages:
+        for page in all_pages():
             with self.subTest(page=page.relative_to(ROOT).as_posix()):
                 parser = parse_links(page)
                 for link in parser.links:

@@ -23,6 +23,8 @@ export function mount(main, {runner, environment}) {
   const code = el('code');
   const client = {};
   let compiled = false, source, busy = false, mounted = true;
+  // The build this page asked for and that has not finished.
+  let running = null;
   // The last output that came from the learner's code, not from a failure to start Linux.
   let genuine;
 
@@ -120,20 +122,23 @@ export function mount(main, {runner, environment}) {
   // GCC, or on a release the TinyCC snapshot if the learner chose it.
   async function start(context) {
     const {signal, stage} = context;
+    // The start can go on after the learner leaves this page, so it reads the
+    // page and its address now.
+    const prepared = Boolean(el('prepared')?.checked), path = location.pathname;
     stage('Checking for release details…', 'starting');
     const info = await release({recheck: true});
-    if (info) show(info);
+    if (info && mounted) show(info);
     signal.throwIfAborted();
     if (!info) return startGcc(context);
     const local = location.hostname === '127.0.0.1';
     if ((!local && location.origin !== 'https://snowch-labs.github.io') ||
-        !['/c-foundry/', '/c-foundry/index.html'].includes(location.pathname))
+        !['/c-foundry/', '/c-foundry/index.html'].includes(path))
       throw Error('Open C Foundry on its approved site or use the offline preview.');
     if (typeof WebAssembly === 'undefined')
       throw Error('Linux needs WebAssembly. Enable it or open this lesson in a supported browser.');
     if (!globalThis.crypto?.subtle)
       throw Error('This browser cannot verify the runtime. Open the lesson in a secure browser context.');
-    if (!el('prepared').checked) return startGcc(context);
+    if (!prepared) return startGcc(context);
     stage('Checking access to the RC.4 base source…', 'starting');
     await checkBaseSource(el('source'), signal);
     stage('Checking the ' + info.label + ' source supplement…', 'starting');
@@ -207,6 +212,23 @@ export function mount(main, {runner, environment}) {
 
   function run(build) {
     if (el(build ? 'build' : 'run').disabled) return;
+    // Linux is still starting for a build from a page that was left. This build
+    // waits for that start rather than starting Linux again. If the start was
+    // stopped or failed, this build ends with the reason, as a queued build does.
+    if (environment.draining) {
+      busy = true;
+      controls();
+      el('status').textContent = runner.messages.waiting;
+      environment.draining.then(reply => {
+        if (!mounted) return;
+        busy = false;
+        controls();
+        if (runner.worker) run(build);
+        else if (reply?.error && !reply.programError) fail(reply.error);
+        else el('status').textContent = reply?.stage || runner.reason;
+      });
+      return;
+    }
     if (runner.busy && !(runner.job?.preparing && !runner.pending)) {
       el('status').textContent = runner.messages.busy;
       return;
@@ -216,15 +238,22 @@ export function mount(main, {runner, environment}) {
     el('feedback').textContent = '';
     busy = true;
     controls();
-    let settled = false;
+    let settled = false, done;
+    const runId = crypto.randomUUID?.() ?? String(Math.random());
+    const current = running = {runId, settled: new Promise(resolve => { done = resolve; })};
     environment.offer(start);
-    runner.execute(client, '', {type: 'run', task: 'home', runId: crypto.randomUUID?.() ?? String(Math.random()), build, source: text}, reply => {
+    runner.execute(client, '', {type: 'run', task: 'home', runId, build, source: text}, reply => {
       if (settled) return;
       if (reply.stage && !reply.cancelled) {
+        if (!mounted) return;
         el('status').textContent = reply.stage;
         return;
       }
       settled = true;
+      if (running === current) running = null;
+      done(reply);
+      // A build dropped when the page was left ends here.
+      if (!mounted) return;
       busy = false;
       if (reply.cancelled) el('status').textContent = reply.stage;
       else if (reply.error === runner.messages.busy) el('status').textContent = reply.error;
@@ -289,8 +318,14 @@ export function mount(main, {runner, environment}) {
     unmount() {
       mounted = false;
       if (environment.page === start) environment.page = null;
-      // Leaving the page during a build stops that build. Linux stays otherwise.
-      runner.detach(client);
+      // Leaving while Linux starts with GCC for this page's build drops only the
+      // build: the start goes on, and the chapters' builds use it. A start of
+      // the TinyCC snapshot is stopped, because the chapters need GCC. Leaving
+      // during a build proper stops that build, and with it Linux, because the
+      // runner cannot yet stop one build alone. Linux stays otherwise.
+      const ours = runner.job?.client === client || runner.pending?.client === client;
+      if (ours && running && runner.state === 'starting' && !el('prepared')?.checked) environment.drop(running.runId, running.settled);
+      else runner.detach(client);
       runner.removeEventListener('change', changed);
     },
   };
