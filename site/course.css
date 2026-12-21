@@ -14,12 +14,12 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 .bar,.controls,nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
 .bar{justify-content:space-between}
 /* The shared header: home link, subject, then Code runner, Manuals, App status and Theme. */
-.site-header{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.site-header{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
 .site-header .brand{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;color:var(--ink);text-decoration:none;font-size:1.18rem;font-weight:700;letter-spacing:-.04em}
 .site-header .brand:hover{text-decoration:underline}
 .site-header .brand>span{font:bold 1.35rem monospace;letter-spacing:0;background:var(--accent);color:var(--card);padding:.2rem .5rem;border-radius:.45rem}
 .site-header small{color:var(--muted)}
-.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:auto;min-width:0;max-width:100%}
+.header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-left:auto;min-width:0;max-width:100%}
 .header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
 .header-source-link:hover{background:var(--paper)}
 .runner-sources-link{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}

@@ -29,7 +29,7 @@
 #app-status-dialog button:disabled { opacity:.6; cursor:default; }
 
 /* Copyright © 2026 Christopher Snow. Shared course header icon controls. */
-header button:is(.lab-header-control, .lab-header-runner) {
+header :is(button, a):is(.lab-header-control, .lab-header-runner) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -55,19 +55,23 @@ header button:is(.lab-header-control, .lab-header-runner) {
   box-shadow: none !important;
   vertical-align: middle;
 }
-header button:is(.lab-header-control, .lab-header-runner):hover {
+header :is(button, a):is(.lab-header-control, .lab-header-runner):hover {
   background: color-mix(in srgb, currentColor 9%, transparent) !important;
 }
-header button:is(.lab-header-control, .lab-header-runner):active {
+header :is(button, a):is(.lab-header-control, .lab-header-runner):active {
   background: color-mix(in srgb, currentColor 16%, transparent) !important;
 }
-header button:is(.lab-header-control, .lab-header-runner):focus-visible {
+header :is(button, a):is(.lab-header-control, .lab-header-runner):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
-header button:is(.lab-header-control, .lab-header-runner):disabled {
+header :is(button, a):is(.lab-header-control, .lab-header-runner):disabled {
   opacity: 0.55;
   cursor: wait;
+}
+/* The Source and licences link looks like the controls beside it and stays a link. */
+header a.lab-header-link {
+  text-decoration: none !important;
 }
 header button.lab-header-control > :not(.lab-header-visual):not(.lab-header-label) {
   display: none !important;
