@@ -75,7 +75,7 @@ nav{column-gap:1.1rem}
 .pilot-lesson>h2{font-size:1rem;margin-bottom:.35rem}
 .pilot-lesson section{border:0;background:transparent;padding:0;border-radius:0}
 .pilot-lesson section>h2{font-size:1rem;margin-bottom:.35rem}
-.lesson-place{margin:1.5rem 0 0;font-size:.95rem}
+.lesson-place{display:flex;flex-wrap:wrap;align-items:center;column-gap:.35rem;margin:1.5rem 0 0;font-size:.95rem}
 .lesson-place a,.lesson-pager a,.pilot-contents li>a,.pilot-start a{display:inline-flex;align-items:center;min-height:44px}
 .lesson-pager{justify-content:space-between;align-items:stretch;border-top:1px solid var(--line);padding:1rem 0;margin-top:1rem}
 .lesson-pager a{flex-direction:column;align-items:flex-start;justify-content:center;max-width:48%;padding:.3rem 0}
