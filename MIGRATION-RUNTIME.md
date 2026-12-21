@@ -651,13 +651,17 @@ The licensing recheck of shared #58 asks for two more things:
 The contract amendment is drafted in shared #58. Its final wording
 needs the owner's approval.
 
-**A gap in the course check.** The course's `site/LICENSE.txt` (MIT)
+**A gap in course check 6.** The course's `site/LICENSE.txt` (MIT)
 has the same bytes as the runtime's `LICENSE` row, of kind `licence`.
 The contract says a course never ships "any file whose SHA-256 matches
 a row of a runtime inventory". Read literally, that refuses the
-course's own licence. `runtime_pin.py site` allows a match on a
-`licence` or `notice` row and prints it. Every other match fails. The
-amendment should say the same.
+course's own licence. `runtime_pin.py site` allows a match only for a
+course file it names (`LICENSE.txt`) against the `licence` row it names
+(`LICENSE`), and prints each match. Any other match fails, including
+every match on a `notice` row. Shared #59 proposes the same as decision
+48: "The check allows the match only on a `licence` row, and prints the
+course path and the row. A person confirms that the course serves the
+file as a licence text."
 
 ### How it is tested
 
@@ -743,6 +747,29 @@ and, from the switch on, the pre-deploy run download them in full
 (question 4). In step 1 the deploy still ships RC.12 and does not use
 this runtime, so step 1 does not change the deploy path. Step 5 adds
 the call.
+
+**Check 5 today.** `runtime_pin.py html` is a plain text match. It
+accepts the block inside a `hidden` element, a `<template>` or an HTML
+comment, and it does not check that every runtime link elsewhere on the
+page matches `runtime.json`. Before step 5 turns it on, it must parse
+the page as shared's `platform/release/pipeline.py` `Visible` class
+does, and check every runtime link (contract section 5).
+
+**Follow-ups for step 5** (from the review of #18):
+
+- Download the sources in full only before a deploy that will go
+  ahead, not on each 30-minute planning run of `release.yml`.
+- Whether `runtime` becomes a required check is for the owner. The
+  "Protect main" ruleset lists only `course`, so a red `runtime` run
+  does not block a merge today.
+- Check 6 also covers what the build places on the site, not only
+  `site/`. That matters once `linux/` leaves at step 7.
+- Check 5 parses the page and checks every runtime link (above).
+- The contract's check 4 still says every source file "downloads
+  anonymously with the listed bytes" on every pull request. The owner's
+  decision 4 is a size check on pull requests and a full download
+  before each deploy and weekly. The contract and RRC-4 need that
+  written in, by the shared docs author.
 
 **Browser test.** The browser test runs the lessons against the
 release's own bytes. It downloads the offline archive asset, checks it
