@@ -744,6 +744,8 @@ export function mount(main, {runner, environment}) {
       form.donebar?.scrollIntoView?.({block: 'nearest'});
     } else {
       heading.textContent = 'Not fixed yet.';
+      // The status line may already say the output matches: say why it is not fixed.
+      if (verdict.phase === 'source') lesson.status.textContent += ' But the program uses something this step does not accept yet. See Fix this code.';
       const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
       box.replaceChildren(heading, ' ', hint.content.cloneNode(true));
     }

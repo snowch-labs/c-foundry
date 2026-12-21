@@ -88,7 +88,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>3 hours
 20 minutes</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.3</span></button></div>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">The letters between % and d give a size, such as l for long or h for short. They make printf expect a different type. The value printed here is an int, and those other types come later in the course. Even when the number looks right, the conversion does not match the value. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 minutes$">That takes away one hour, but there are two. What is left over after taking all the whole hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 hours$">The hours line was right. Only the minutes line needs what is left over.</template>

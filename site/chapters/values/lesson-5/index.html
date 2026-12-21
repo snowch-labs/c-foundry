@@ -78,7 +78,7 @@ int main(void) {
 <p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> An unsigned int wraps around by rule: a result below 0 continues down from the largest value.</p>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-5" data-fix aria-labelledby="fix-title-values-5" data-fix-variant-pattern="value\s*-\s*1\b" data-fix-variant-replacement="value - 2" data-fix-variant-find="the subtraction of 1" data-fix-variant-change="2 subtracted in place of 1">
+<section class="lesson-card lesson-fix" id="fix-values-5" data-fix aria-labelledby="fix-title-values-5" data-fix-variant-pattern="\bvalue\s*=\s*0[uU]?\b" data-fix-variant-replacement="value = 5" data-fix-variant-find="the line that sets value to 0" data-fix-variant-change="value starting at 5">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-values-5">Fix this code<span class="visually-hidden"> for lesson 2.5</span></h2>
 <p>This program should print the wrapped value, 4294967295. It prints -1. It has one fault.</p>
@@ -91,12 +91,13 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-target hidden>4294967295</pre>
-<pre data-fix-variant-target hidden>4294967294</pre>
+<pre data-fix-variant-target hidden>4</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.5</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.5</span></button></div>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">The letters between % and the conversion letter give a size, such as l for long or h for short. They make printf read a different type. The variable <code>value</code> is an unsigned int, and those other types come later in the course. Even when the number looks right, it is right only by luck. Use the conversion for an unsigned int, with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>value</code> is an unsigned int, and the course has not taught those other types yet. Use the conversion for an unsigned int, with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^-1$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −1 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
 <template data-fix-hint data-phase="output" data-when-output="^ffffffff$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
-<template data-fix-hint data-phase="variant-fail">The page subtracted 2 instead of 1 and the output did not change. Print <code>value</code> itself.</template>
+<template data-fix-hint data-phase="variant-fail">The page started value at 5 in place of 0, and your program did not print 4. Print <code>value</code> itself.</template>
+<template data-fix-hint data-phase="variant-missing">Keep line 4, where value starts at 0. The fault is in how line 6 prints it.</template>
 <template data-hint-general>The value has wrapped already. The conversion <code>%d</code> misreads an unsigned int. Which conversion reads it as unsigned?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
