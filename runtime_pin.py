@@ -11,9 +11,8 @@ The course pins one runtime release (runtime release contract, section 5,
    redirect and the listed bytes, and every source file downloads
    anonymously: by size on pull requests, in full before a deploy and
    weekly;
-5. the static HTML rules (from the switch on: every page carries the
-   block this script writes; see check_html for what it does not check
-   yet);
+5. the static HTML rules, read as shared's pipeline.py reads a page
+   (see check_html);
 6. the course's site/ holds no forbidden file. One exception: a course
    licence file named in COURSE_LICENCES may have the same bytes as a
    runtime `licence` row (both are MIT). Each match is printed, and a
@@ -31,11 +30,12 @@ Usage:
   runtime_pin.py sources DIR [--full] check 4, source files
   runtime_pin.py site DIR             check 6 on site/
   runtime_pin.py block DIR            print the block's runtime part
-  runtime_pin.py html DIR PAGE...     check 5: each page has the block once
+  runtime_pin.py html DIR PAGE...     check 5: the static HTML rules
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import html
+import html.parser
 import json
 import os
 from pathlib import Path
@@ -359,23 +359,122 @@ def block(pin, rows):
             f'</div>\n')
 
 
-def check_html(pin, rows, pages):
-    """Check 5: each page carries the block exactly once, inside its
-    Source and licences section.
+class Visible(html.parser.HTMLParser):
+    """What a reader sees without scripts, as shared's
+    platform/release/pipeline.py Visible class reads it: text and link
+    targets outside script, style, template and hidden elements. It also
+    notes, for each visible text run and link, whether it is inside the
+    Source and licences section or the header, and where each runtime
+    block starts. Every link target, hidden or not, is kept in all_links."""
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    CONCEALED = {'script', 'style', 'template'}
 
-    Its limits today. It is a plain text match, so it accepts the block
-    inside a hidden element, a <template> or an HTML comment, and it does
-    not check that every runtime link elsewhere on the page matches
-    runtime.json. Before the switch (step 5) turns it on, it must parse the
-    page as shared's platform/release/pipeline.py Visible class does, and
-    check every runtime link (contract section 5)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
+        self.link = None
+
+    def hidden(self):
+        return any(entry[1] for entry in self.stack)
+
+    def inside(self, name):
+        return any(entry[2] == name for entry in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        concealed = tag in self.CONCEALED or 'hidden' in values
+        place = 'sources' if values.get('id') == 'source-and-licences' else 'header' if tag == 'header' else None
+        visible = not (concealed or self.hidden())
+        if tag == 'a' and 'href' in values:
+            self.all_links.append(values['href'])
+            if visible:
+                self.link = {'href': values['href'], 'text': [], 'sources': self.inside('sources') or place == 'sources',
+                             'header': self.inside('header') or place == 'header'}
+                self.links.append(self.link)
+        if 'data-runtime' in values:
+            self.blocks.append({'runtime': values['data-runtime'], 'visible': visible,
+                                'sources': self.inside('sources') and visible})
+        if tag not in self.VOID:
+            self.stack.append((tag, concealed, place))
+
+    def handle_startendtag(self, tag, attrs):
+        # HTML ignores the slash, so <div hidden/> stays open.
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == 'a':
+            self.link = None
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if not self.hidden():
+            run = ' '.join(data.split())
+            self.text.append(run)
+            if self.link is not None:
+                self.link['text'].append(run)
+
+
+WARNINGS = ('Use trusted code only', 'Keep secrets out of the guest')
+
+
+def runtime_links(pin, hrefs):
+    """Links that name the runtime or its repository, and whether each
+    names exactly the pinned version."""
+    name = RUNTIMES[pin['repository']]['name']
+    release = 'https://github.com/' + pin['repository'] + '/releases/'
+    allowed = (release + 'tag/' + pin['tag'], release + 'download/' + pin['tag'] + '/')
+    host = urllib.parse.urlsplit(pin['runtime_url'])
+    for href in hrefs:
+        url = urllib.parse.urlsplit(href)
+        path = url.path
+        if href.startswith('https://github.com/' + pin['repository']):
+            yield href, href == allowed[0] or href.startswith(allowed[1])
+        elif (url.netloc in ('', host.netloc)) and re.search(r'(^|/)' + re.escape(name) + r'(/|$)', path):
+            yield href, href.startswith(pin['runtime_url']) or (not url.netloc and path.startswith(host.path))
+
+
+def check_html(pin, rows, pages):
+    """Check 5, the static HTML rules (contract section 5, "Its own HTML"),
+    on each page that can start the runtime. The page is read as shared's
+    pipeline.py Visible class reads it, so text in script, style, template
+    or a hidden element does not count.
+
+    - The block this script writes appears once, byte for byte, as a
+      visible element inside the Source and licences section.
+    - The header carries a visible "Source and licences" link to that
+      section.
+    - "Use trusted code only" and "Keep secrets out of the guest" each
+      appear once, in one run of visible text.
+    - Every link on the page that names the runtime, hidden or not, names
+      exactly the pinned version: the release page, a release download of
+      the pinned tag, or a file under runtime_url. "latest" never passes.
+
+    People still review what CSS can hide."""
     expected = block(pin, rows)
     for page in pages:
         text = Path(page).read_text()
+        reader = Visible()
+        reader.feed(text)
+        reader.close()
         require(text.count(expected) == 1, f'{page}: the runtime block is missing, changed or repeated')
-        section = text.index('id="source-and-licences"')
-        require(section < text.index(expected) < text.index('</section>', section), f'{page}: block outside the section')
-    print('All', len(pages), 'pages carry the runtime block')
+        blocks = [entry for entry in reader.blocks if entry['runtime'] == pin['tag']]
+        require(len(reader.blocks) == len(blocks) == 1, f'{page}: expected one runtime block, for {pin["tag"]}')
+        require(blocks[0]['sources'], f'{page}: the runtime block is hidden or outside the Source and licences section')
+        sources = [link for link in reader.links if link['sources']]
+        for url, *_ in rows['sources']:
+            require(any(link['href'] == url for link in sources), f'{page}: no visible link to {url} in the block')
+        require(any(link['header'] and link['href'] == '#source-and-licences' and
+                    ' '.join(filter(None, link['text'])) == 'Source and licences' for link in reader.links),
+                f'{page}: the header has no visible "Source and licences" link to the block')
+        for warning in WARNINGS:
+            require(sum(run.count(warning) for run in reader.text) == 1,
+                    f'{page}: "{warning}" must appear once, in one run of visible text')
+        wrong = [href for href, ok in runtime_links(pin, reader.all_links) if not ok]
+        require(not wrong, f'{page}: links that do not name the pinned runtime: ' + ', '.join(wrong))
+    print('All', len(pages), 'pages pass the static HTML rules')
 
 
 def main(argv):

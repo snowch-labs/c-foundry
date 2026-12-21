@@ -474,9 +474,15 @@ class Block(unittest.TestCase):
             self.assertIn(text, self.block)
         self.assertNotIn('latest', self.block)
 
-    def page(self, inside):
-        return ('<footer><section id="source-and-licences"><h2>Source and licences</h2>' + inside +
-                '</section></footer>')
+    HEADER = ('<header><a href="./">C Foundry</a><div class="header-actions">'
+              '<a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>')
+    WARN = '<p>Use trusted code only. Keep secrets out of the guest.</p>'
+
+    def page(self, inside, header=None, warnings=None, extra=''):
+        return ((self.HEADER if header is None else header) + '<main>' + extra + '</main>'
+                '<footer><section id="source-and-licences" class="source-block"><details class="source-details">'
+                '<summary><h2>Source and licences</h2></summary>' + (self.WARN if warnings is None else warnings) + inside +
+                '</details></section></footer>')
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as temp:
@@ -484,21 +490,62 @@ class Block(unittest.TestCase):
             path.write_text(text)
             runtime_pin.check_html(self.pin, self.rows, [path])
 
+    def refused(self, text, message):
+        with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+            self.check(text)
+
     def test_html_check(self):
         self.check(self.page(self.block))
-        for text in (self.page(''), self.page(self.block * 2), self.block + self.page(''),
-                     self.page(self.block.replace('bytes', 'B'))):
-            with self.subTest(text=text[:40]), self.assertRaises(ValueError):
-                self.check(text)
+        self.refused(self.page(''), 'block is missing')
+        self.refused(self.page(self.block * 2), 'block is missing, changed or repeated')
+        self.refused(self.block + self.page(''), 'outside the Source and licences section')
+        self.refused(self.page(self.block.replace('bytes', 'B')), 'block is missing')
+
+    def test_the_block_must_be_visible(self):
+        # As pipeline.py's Visible class reads a page: script, style, template,
+        # hidden elements and comments do not count. A closed <details> does
+        # (the owner's decision of 2026-12-21).
+        for before, after in (('<div hidden>', '</div>'), ('<template>', '</template>'), ('<!--', '-->'),
+                              ('<script type="text/plain">', '</script>'), ('<div hidden/>', '')):
+            self.refused(self.page(before + self.block + after), 'one runtime block|hidden or outside')
+
+    def test_the_header_link(self):
+        self.refused(self.page(self.block, header='<header></header>'), 'header has no visible')
+        self.refused(self.page(self.block, header=self.HEADER.replace('<a class', '<a hidden class')), 'header has no visible')
+        self.refused(self.page(self.block, header=self.HEADER.replace('#source-and-licences', '#top')), 'header has no visible')
+        self.refused(self.page(self.block, header=self.HEADER.replace('>Source and licences<', '>Sources<')), 'header has no visible')
+        # A link elsewhere is not the header link.
+        self.refused(self.page(self.block, header='<header></header>',
+                               extra='<a href="#source-and-licences">Source and licences</a>'), 'header has no visible')
+
+    def test_the_warnings(self):
+        self.refused(self.page(self.block, warnings=''), 'Use trusted code only')
+        self.refused(self.page(self.block, warnings=self.WARN * 2), 'must appear once')
+        self.refused(self.page(self.block, warnings='<p>Use trusted <b>code</b> only. Keep secrets out of the guest.</p>'),
+                     'Use trusted code only')
+        self.refused(self.page(self.block, warnings='<p hidden>Use trusted code only.</p><p>Keep secrets out of the guest.</p>'),
+                     'Use trusted code only')
+
+    def test_every_runtime_link_names_the_pin(self):
+        url = self.pin['runtime_url']
+        for good in (url + 'terms.html', '/runtime-linux/v0.2.0-rc.1/index.html', DOWNLOAD + 'offline.tar',
+                     f'https://github.com/{REPO}/releases/tag/{TAG}', 'https://github.com/snowch-labs/c-foundry'):
+            with self.subTest(good=good):
+                self.check(self.page(self.block, extra=f'<a href="{good}">x</a>'))
+        for bad in (url.replace('rc.1', 'rc.2') + 'index.html', '/runtime-linux/v0.1.0/index.html',
+                    'https://snowch-labs.github.io/runtime-linux/', f'https://github.com/{REPO}/releases/latest',
+                    f'https://github.com/{REPO}/releases/download/runtime-linux-v0.2.0-rc.2/source.tar.gz',
+                    f'https://github.com/{REPO}'):
+            # A hidden link counts too: a script could show it.
+            for wrap in ('{}', '<div hidden>{}</div>'):
+                self.refused(self.page(self.block, extra=wrap.format(f'<a href="{bad}">x</a>')), 'do not name the pinned runtime')
 
     def test_block_fits_a_closed_disclosure(self):
         # The owner's decision of 2026-12-21: the section shows one line, a
         # <summary>, and opens without scripts. The page holds the wrapper.
         for tag in ('<details', '<summary', '<h2', ' hidden', ' open', '<script', '<section'):
             self.assertNotIn(tag, self.block)
-        self.check('<footer><section id="source-and-licences" class="source-block"><details class="source-details">'
-                   '<summary><h2>Source and licences</h2></summary>' + self.block +
-                   '<div id="release-sources" data-release hidden></div></details></section></footer>')
+        self.check(self.page(self.block + '<div id="release-sources" data-release hidden></div>'))
 
     def test_megabytes(self):
         self.assertEqual(runtime_pin.megabytes(790303732), '790 MB')
