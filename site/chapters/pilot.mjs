@@ -8,6 +8,26 @@ const asText = value => typeof value === 'string' ? value : '';
 // same Linux runs.
 const builds = new Map();
 
+// Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
+// moves to the new key once, then the old key is removed. Work already under
+// the new key was saved later, so it is kept. If storage fails, the old key
+// stays for the next visit.
+const RENAMED = [['first-program-6', 'first-program-5']];
+export function moveRenamedWork(store) {
+  for (const [from, to] of RENAMED) {
+    try {
+      // Reading localStorage itself can throw when storage is blocked.
+      const storage = store ?? globalThis.localStorage;
+      const saved = storage.getItem('c-foundry:pilot:' + from);
+      if (saved === null) continue;
+      if (storage.getItem('c-foundry:pilot:' + to) === null) storage.setItem('c-foundry:pilot:' + to, saved);
+      storage.removeItem('c-foundry:pilot:' + from);
+    } catch {
+      // Storage is unavailable or full.
+    }
+  }
+}
+
 // Mounts a lesson page, or a chapter's list of lessons, on the course's code
 // runner. The runner owns the one Linux guest; each lesson keeps its draft,
 // prediction, answer check, last output and done mark in this browser under its
@@ -15,6 +35,7 @@ const builds = new Map();
 // detaches the page: a build still running for it stops, and Linux stays for
 // the next page.
 export function mount(main, {runner, environment}) {
+  moveRenamedWork();
   const client = {};
   const cleanup = [];
   const listen = (target, type, handler, options) => {

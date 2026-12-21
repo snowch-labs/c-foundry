@@ -146,7 +146,7 @@ const {edits} = require('./try-it-edits.json');
     for (const [id, expected] of [
       ['lesson-2', 'First\nSecond'],
       ['lesson-3', 'Count: 3\nProgress: 100%'],
-      ['lesson-6', 'Hi!\ncount=4'],
+      ['lesson-5', 'Hi!\ncount=4'],
       ['lesson-4', 'Hello']
     ]) {
       await build(id, 'Built and ran');

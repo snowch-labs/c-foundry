@@ -2,7 +2,8 @@
 // Linux and GCC over HTTP. Each lesson has its own page. Links between pages
 // swap the page in place, so the guest started in Lesson 1.1 builds the next
 // lesson and Chapter 2 without a new boot. Also covers one lesson per page,
-// focus and announcements on a lesson change, old chapter links, pages
+// focus and announcements on a lesson change, old chapter links, Lesson 1.5's
+// old address, pages
 // without scripts, leaving during a build, back and forward, direct loads of
 // each page's address, saved work, idle release, the header's Start,
 // the first-start introduction, the recovery dialog, and keyboard focus.
@@ -14,7 +15,7 @@ const path = require('node:path');
 const root = 'http://127.0.0.1:8156/c-foundry/';
 const ch1 = root + 'chapters/first-program/';
 const ch2 = root + 'chapters/values/';
-const LESSONS1 = ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-6', 'task'];
+const LESSONS1 = ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'];
 const LESSONS2 = ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'];
 const LOOP = '#include <stdio.h>\n\nint main(void)\n{\n    for (;;) {\n    }\n}\n';
 const BOOT = 370000;
@@ -59,7 +60,9 @@ const BOOT = 370000;
     // An old link to a lesson's part of a chapter page opens the lesson's own
     // page, in place of the old address in history, with focus on its heading.
     for (const [old, url, heading] of [[ch2 + '#lesson-3', ch2 + 'lesson-3/', '2.3 Integer division and remainder'],
-      [ch1 + '#lesson-6', ch1 + 'lesson-6/', '1.6 What printf returns'], [ch1 + '#chapter-task', ch1 + 'task/', 'Chapter 1 task: write a program']]) {
+      [ch1 + '#lesson-5', ch1 + 'lesson-5/', '1.5 What printf returns'],
+      // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old anchor still leads to it.
+      [ch1 + '#lesson-6', ch1 + 'lesson-5/', '1.5 What printf returns'], [ch1 + '#chapter-task', ch1 + 'task/', 'Chapter 1 task: write a program']]) {
       const page = await browser.newPage({viewport: {width: 390, height: 844}});
       watch(page);
       await page.goto(old);
@@ -71,12 +74,26 @@ const BOOT = 370000;
       assert.equal(page.url(), 'about:blank');
       await page.close();
     }
+    // Lesson 1.5's old folder holds a short page that moves on to 1.5, with
+    // and without scripts.
+    for (const javaScriptEnabled of [true, false]) {
+      const context = await browser.newContext({javaScriptEnabled});
+      const page = await context.newPage();
+      watch(page);
+      await page.goto(ch1 + 'lesson-6/');
+      await page.waitForURL(ch1 + 'lesson-5/');
+      await page.waitForFunction(() => document.querySelector('main h1')?.textContent === '1.5 What printf returns');
+      assert.equal(await page.locator('.pilot-lesson').count(), 1);
+      await context.close();
+    }
     // Without scripts each page still reads. The chapter page lists the lessons,
     // an old link lands on the lesson's entry, and each lesson opens from a
     // plain link with the next one after it.
     {
       const context = await browser.newContext({javaScriptEnabled: false});
       const page = await context.newPage();
+      await page.goto(ch1 + '#lesson-6');
+      assert.equal(await page.evaluate(() => document.querySelector(':target')?.closest('li')?.id), 'lesson-5');
       await page.goto(ch1 + '#lesson-3');
       assert.equal(await page.locator('.pilot-lesson').count(), 0);
       assert.equal(await page.locator('.pilot-contents li > a').count(), 6);
@@ -282,6 +299,19 @@ const BOOT = 370000;
     await arrived('2.4 Keeping the fraction with a cast');
     assert.equal(await page.evaluate(() => history.length), entries + 1);
     assert.equal((await runner()).document, 'one document');
+    // A link to Lesson 1.5's old folder, followed in the page, opens 1.5 in
+    // place, at its new address, with the same Linux.
+    await page.evaluate(href => {
+      const link = Object.assign(document.createElement('a'), {href});
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }, ch1 + 'lesson-6/');
+    await page.waitForURL(ch1 + 'lesson-5/');
+    await page.waitForFunction(() => document.activeElement?.matches('main h1'));
+    await arrived('1.5 What printf returns');
+    assert.equal(await page.evaluate(() => history.length), entries + 2);
+    assert.deepEqual(await runner(), after);
 
     // The home lesson shares the same guest.
     await follow('header [data-home]', root);

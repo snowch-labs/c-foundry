@@ -44,7 +44,7 @@ function deployed(text, info) {
 async function sources(browser, info, source) {
   // The home page, each chapter's list of lessons and each lesson's own page.
   const pages = [['', '']];
-  for (const [chapter, lessons] of [['first-program', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-6', 'task']],
+  for (const [chapter, lessons] of [['first-program', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task']],
     ['values', ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task']]]) {
     pages.push(['chapters/' + chapter + '/', '../../']);
     for (const lesson of lessons) pages.push(['chapters/' + chapter + '/' + lesson + '/', '../../../']);

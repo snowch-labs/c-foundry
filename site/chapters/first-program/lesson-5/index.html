@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>1.5 What printf returns · Chapter 1 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Which program runs?</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> · Lesson 5 of 5</p>
+<article class="pilot-lesson" id="lesson-5" data-lesson="first-program-5">
+<h1 aria-describedby="lesson-place">1.5 What printf returns</h1>
+<p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
+<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
+<div class="pilot-editor">
+<label for="prediction-first-program-5">The first call prints Hi! and a newline. What number will the line starting with count= show?</label>
+<input id="prediction-first-program-5" data-prediction type="text" autocomplete="off">
+<div class="bar"><label for="code-first-program-5">main.c<span class="visually-hidden"> for lesson 1.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.5</span></button></div>
+<textarea id="code-first-program-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-5">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int written = printf(&quot;Hi!\n&quot;);
+    printf(&quot;count=%d\n&quot;, written);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-first-program-5" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.5</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.5</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-first-program-5">Output<span class="visually-hidden"> of lesson 1.5</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-5">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2 builds your code and runs it on Linux in this browser.</p>
+</div>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Choose Build and run. Compare the number after count= with your prediction.</li>
+<li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run.<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li>
+<li>Did the format string or the printed text decide the number?</li>
+</ol></section>
+<section><h2>Walkthrough</h2><p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It counts bytes, which for the letters, digits and symbols in this course is the same as characters. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p></section>
+<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 1.5</span></summary><pre data-expected>Hi!
+count=4</pre></details>
+<section><h2>Watch for</h2><p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p></section>
+<fieldset class="pilot-quiz" data-answer="1">
+<legend>What number does the call below return?</legend>
+<pre class="pilot-snippet"><code>printf("%d\n", 42);</code></pre>
+<label><input type="radio" name="quiz-first-program-5" value="0"> 4, because the format string has four characters</label>
+<template data-feedback="0">Not quite. The count is of the characters written to Output, not the characters in the format string.</template>
+<label><input type="radio" name="quiz-first-program-5" value="1"> 3: the characters 4 and 2, and a newline</label>
+<template data-feedback="1">Correct.</template>
+<label><input type="radio" name="quiz-first-program-5" value="2"> 42, the value of its argument</label>
+<template data-feedback="2">Not quite. The argument is what gets printed. The return value counts the characters written.</template>
+<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 1.5</span></button>
+<p data-quiz-feedback role="status"></p>
+<p data-quiz-explanation hidden>The conversion <code>%d</code> writes the two digits of 42, and <code>\n</code> writes one newline: three characters in all.</p>
+</fieldset>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what it returns.</p>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 1.4 Reading compiler errors</a><a rel="next" href="../task/"><span>Next</span> Chapter 1 task: write a program</a></nav>
+</main>
+<footer>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<h2 id="source-and-licences-title">Source and licences</h2>
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<p>Code runs in Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36. The first build downloads runtime files and may take a few minutes. Stay online. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><a href="../../../linux/site/index.html">Runtime notices, build instructions and reporting</a> <a href="../../../linux/site/terms.html">Licence texts</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">complete-corresponding-source.tar</a> on the RC.4 release, 816,824,320 bytes (817 MB). SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a id="source" href="/course-and-lab-shared/linux/complete-corresponding-source.tar.gz" download>RC.4 base source (gzip, 790 MB)</a>, the same source from this site, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">RC.4 release and offline bundle</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+<!-- A release deployment replaces this element with the release's source files, sizes and SHA-256 (release.py). -->
+<div id="release-sources" data-release hidden>
+<p>The <span class="release-label"></span> guest adds a session helper and TinyCC to this guest.</p>
+<p class="source-links"><a id="release-source">Complete <span class="release-label"></span> course source (tar)</a> <a id="release-page"><span class="release-label"></span> release and offline bundle</a></p>
+<p>For same-site source, download both the RC.4 base source and the <a href="../../../review/source-supplement.tar" download><span class="release-label"></span> source supplement (tar)</a>. <a href="../../../review/index.html">Added licences and rebuild instructions</a></p>
+</div>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144">RC.4 base build and interface source</a> <a href="../../../linux/LICENSE.txt">Shared interface licence</a></p>
+</section>
+</footer>
+</html>

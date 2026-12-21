@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     assert.equal(await page.locator('.pilot-lesson').count(), 0);
     assert.deepEqual(await page.locator('.pilot-contents li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-      ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-6/', 'task/']);
+      ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/']);
     assert.equal(await page.locator('.pilot-contents li > p').count(), 6);
     await page.locator('.pilot-start a').click();
     await page.waitForURL(lesson('first-program', 'lesson-1'));
@@ -238,6 +238,37 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width, height:800});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
+    // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under 1.6's key
+    // moves to 1.5's key once and shows in 1.5 and on the chapter page. Work
+    // saved later under 1.5's key is not replaced.
+    {
+      const context = await browser.newContext({viewport:{width:1280, height:800}});
+      const moved = await context.newPage();
+      moved.on('pageerror', error => errors.push(error.message));
+      await moved.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      const OLD = 'c-foundry:pilot:first-program-6', NEW = 'c-foundry:pilot:first-program-5';
+      const keys = () => moved.evaluate(([a, b]) => [localStorage.getItem(a), JSON.parse(localStorage.getItem(b))?.code ?? null], [OLD, NEW]);
+      const saved = {code:'/* saved in 1.6 */\n', prediction:'4', quiz:{selected:'1', tried:['0', '1'], checked:true, revealed:true}, done:true};
+      await moved.goto(root + 'chapters/values/');
+      await moved.evaluate(([key, value]) => localStorage.setItem(key, value), [OLD, JSON.stringify(saved)]);
+      await moved.goto(root + 'chapters/first-program/');
+      assert.equal(await moved.locator('.pilot-contents [data-done="first-program-5"]').isVisible(), true);
+      assert.match(await moved.textContent('[data-progress]'), /^You have done 1 of the 6 parts/);
+      assert.deepEqual(await keys(), [null, saved.code]);
+      await moved.locator('.pilot-contents a[href="lesson-5/"]').click();
+      await moved.waitForURL(lesson('first-program', 'lesson-5'));
+      await moved.waitForFunction(() => document.querySelector('#lesson-5 [data-build]')?.getAttribute('aria-disabled') === 'false');
+      assert.equal(await moved.inputValue('#lesson-5 [data-code]'), saved.code);
+      assert.equal(await moved.inputValue('#lesson-5 [data-prediction]'), '4');
+      assert.equal(await moved.isChecked('#lesson-5 input[value="1"]'), true);
+      await moved.fill('#lesson-5 [data-code]', '/* saved in 1.5 */\n');
+      await moved.evaluate(([key, value]) => localStorage.setItem(key, value), [OLD, JSON.stringify({...saved, code:'/* older */\n'})]);
+      await moved.reload();
+      await moved.waitForFunction(() => document.querySelector('#lesson-5 [data-build]')?.getAttribute('aria-disabled') === 'false');
+      assert.equal(await moved.inputValue('#lesson-5 [data-code]'), '/* saved in 1.5 */\n');
+      assert.deepEqual(await keys(), [null, '/* saved in 1.5 */\n']);
+      await context.close();
+    }
     const valuesOriginal = await page.inputValue('#lesson-1 [data-code]');
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
     await page.reload();
@@ -247,7 +278,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-prediction]', 'storage check');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, keyboard/touch quizzes, drafts, answers, earlier output and done marks kept across pages, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

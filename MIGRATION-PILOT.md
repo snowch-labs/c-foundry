@@ -34,7 +34,8 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 ## One lesson per page
 
 - The owner decided on 2026-12-21 that a course shows one lesson per page. A whole chapter on one page was overwhelming.
-- Each lesson and each chapter task has its own page: `chapters/<chapter>/lesson-N/` and `chapters/<chapter>/task/`. Lesson folders keep the lesson numbers, so Chapter 1 has `lesson-6/` and no `lesson-5/`.
+- Each lesson and each chapter task has its own page: `chapters/<chapter>/lesson-N/` and `chapters/<chapter>/task/`.
+- The owner decided on 2026-12-21 to number Chapter 1's lessons without a gap. Lesson 1.6 became Lesson 1.5, in `lesson-5/`. Its old folder `lesson-6/` holds a short page that leads to `lesson-5/`, with or without scripts. The old `#lesson-6` link leads there too. Work saved in this browser under the old key moves to the new key once; work already under the new key is kept. Older notes below use the old number.
 - The chapter page lists its lessons, each with a one-line objective and a done mark, and the chapter's progress. The objectives replace the separate outcomes list.
 - Each lesson page shows its chapter and its place, such as "Lesson 2 of 5", with previous and next links. The last lesson leads to the chapter task, and the Chapter 1 task to Chapter 2.
 - An old link such as `chapters/first-program/#lesson-3` reaches the chapter page's entry for that lesson. With scripts it opens the lesson's page and replaces the old address in history.
@@ -47,7 +48,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - `site/machine.mjs` adapts the v86 guest to the shell's runner. Saved work stays in the course's own storage keys.
 - Leaving a page while its build runs stops that build and Linux, as the shell does. While a build runs, its lesson's Build and run is busy; the runner refuses a second build with a message. The home page's TinyCC snapshot is offered only on the home page; a chapter that finds it running restarts Linux with GCC.
 - `tests/document-browser.cjs` covers the journey across pages, and `tests/header-check.cjs` runs the shared header check.
-- Lesson 1.6 was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
+- Lesson 1.5 (then 1.6) was narrowed to “What printf returns”. It links the Linux manual page for printf, but it does not teach a manual-reading workflow. A fuller documentation lesson is deferred.
 - The 2026-12-20 revision removed migration and review wording from the pages. A short line on each chapter page says which parts of the course are not included yet. Lesson pages do not repeat it.
 - The shared guest interface limits every file a command writes to 48 KB. The chapter runner writes main.c (up to 48 KB) and runs programs under that limit, but lets the compiler step alone write up to 1 MB, because GCC's assembly and object files are often twice the size of main.c. Without this, dense programs over about 21 KB failed with a GCC internal compiler error. If GCC still reaches the 1 MB limit, the page says so in plain words.
 - The Chapter 2 task re-runs a matching program with 14 biscuits, so a program that types the answers into `printf` does not pass. The task checkers ignore spaces at the ends of lines and a missing final newline, and say when they did.
@@ -111,6 +112,6 @@ This second pass was also done by AI agents. No human has reviewed the wording.
 ## Questions for the reviewer
 
 1. Is the core lesson wording and sequence suitable for the new prototype, or should any lesson be simplified further?
-2. Are the narrowed Lesson 1.6 and the omitted practices/extensions acceptable for this review pilot?
+2. Are the narrowed Lesson 1.5 and the omitted practices/extensions acceptable for this review pilot?
 3. Does the shared-v64 build/run and draft behaviour match the intended learner experience?
 4. Should the next pilot be Chapter 3 (`control-flow`) or a small native multi-file chapter to test a different migration risk?

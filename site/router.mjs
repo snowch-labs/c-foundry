@@ -7,7 +7,8 @@
 // that fails to load) is an ordinary page load.
 // Each lesson has its own page. A chapter page lists its lessons, and an old
 // link to a lesson's part of the chapter page (#lesson-3) leads to the lesson.
-export function createRouter({root, routes, appId, leave, enter}) {
+// A page's old address (renamed: {old: new}) leads to its new one.
+export function createRouter({root, routes, renamed = {}, appId, leave, enter}) {
   const pages = new Map();
   // A page change is announced once the new page is in place.
   const announcer = document.createElement('p');
@@ -20,12 +21,23 @@ export function createRouter({root, routes, appId, leave, enter}) {
   let current = route(location.href);
   let sequence = 0;
 
-  function route(href) {
+  // The address of a page within the course, or null for any other address.
+  function address(href) {
     let url;
     try { url = new URL(href, location.href); } catch { return null; }
     if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname) || url.search) return null;
-    const path = url.pathname.slice(root.pathname.length).replace(/(^|\/)index\.html$/, '$1');
-    return routes.includes(path) ? path : null;
+    return url.pathname.slice(root.pathname.length).replace(/(^|\/)index\.html$/, '$1');
+  }
+
+  function route(href) {
+    const path = address(href);
+    return path !== null && routes.includes(path) ? path : null;
+  }
+
+  // The new address of a page that moved, or null.
+  function rename(url) {
+    const path = address(url.href);
+    return path !== null && Object.hasOwn(renamed, path) ? new URL(renamed[path] + url.hash, root) : null;
   }
 
   async function load(path) {
@@ -104,6 +116,11 @@ export function createRouter({root, routes, appId, leave, enter}) {
 
   async function navigate(href, {push = true, replace = false, scroll} = {}) {
     let url = new URL(href, location.href);
+    const next = rename(url);
+    if (next) {
+      url = next;
+      if (!push) replace = true;
+    }
     let path = route(url.href);
     const token = ++sequence;
     let doc;
@@ -142,11 +159,12 @@ export function createRouter({root, routes, appId, leave, enter}) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    const path = route(link.href);
+    const target = new URL(link.href);
+    const url = rename(target) ?? target;
+    const path = route(url.href);
     if (path === null) return;
-    const url = new URL(link.href);
     // A link to a part of this page is the browser's own jump.
-    if (path === current && url.hash) return;
+    if (path === current && url.hash && url === target) return;
     event.preventDefault();
     if (path === current) {
       if (url.href !== location.href) history.pushState({route: path}, '', url.href);
@@ -157,6 +175,10 @@ export function createRouter({root, routes, appId, leave, enter}) {
   });
 
   addEventListener('popstate', event => {
+    if (rename(new URL(location.href))) {
+      navigate(location.href, {push: false});
+      return;
+    }
     const path = route(location.href);
     if (path === current) return;
     if (path === null) {

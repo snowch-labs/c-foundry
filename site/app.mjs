@@ -16,9 +16,12 @@ import * as home from './chapters/first-program/lesson.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 const LESSONS = {
-  'chapters/first-program/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-6/', 'task/'],
+  'chapters/first-program/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/values/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
 };
+// Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
+// leads here without scripts; links to it move in place.
+const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
 const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
@@ -175,6 +178,7 @@ if (actions) {
 const router = createRouter({
   root: ROOT,
   routes: ROUTES,
+  renamed: RENAMED,
   appId: shell.appId,
   leave() {
     page?.unmount();
