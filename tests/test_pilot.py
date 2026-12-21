@@ -1,5 +1,6 @@
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -32,29 +33,31 @@ class PilotParser(HTMLParser):
         values = dict(attrs)
         classes = values.get('class', '').split()
         if tag == 'article' and 'pilot-lesson' in classes:
-            self.current = {'id': values['data-lesson'], 'code': '', 'expected': '', 'target': '', 'prediction': '',
-                            'choices': 0, 'answer': None, 'feedback': [], 'takeaway': '', 'order': []}
+            self.current = {'id': values['data-lesson'], 'code': '', 'target': '', 'question': '', 'choices': [],
+                            'guess': False, 'answer': None, 'feedback': [], 'takeaway': '', 'order': [], 'quiz': False}
             self.lessons.append(self.current)
         elif self.current is not None:
             if (tag in ('div', 'section', 'fieldset', 'details') and not {'bar', 'controls'} & set(classes)) or \
                     (tag == 'p' and 'pilot-takeaway' in classes):
                 self.current['order'].append(' '.join([tag, *classes]))
+            if 'data-expected' in values or 'data-prediction' in values or 'pilot-quiz' in classes:
+                self.current['quiz'] = True
             if tag == 'textarea' and 'data-code' in values:
                 self.start('code')
-            elif tag == 'pre' and 'data-expected' in values:
-                self.start('expected')
             elif tag == 'pre' and 'data-target' in values:
                 self.start('target')
-            elif tag == 'label' and values.get('for', '').startswith('prediction-'):
-                self.start('prediction')
+            elif tag == 'span' and 'lesson-question' in classes:
+                self.start('question')
             elif tag == 'template' and 'data-feedback' in values:
-                self.start('feedback')
+                self.current['feedback'].append(values['data-feedback'])
             elif tag == 'p' and 'pilot-takeaway' in classes:
                 self.start('takeaway')
-            elif tag == 'fieldset' and 'pilot-quiz' in classes:
-                self.current['answer'] = int(values['data-answer'])
+            elif tag == 'details' and 'data-predict' in values:
+                self.current['answer'] = values['data-answer']
             elif tag == 'input' and values.get('type') == 'radio':
-                self.current['choices'] += 1
+                self.current['choices'].append(values['value'])
+            elif tag == 'input' and 'data-guess' in values:
+                self.current['guess'] = True
 
     def start(self, name):
         self.capture = name
@@ -67,14 +70,9 @@ class PilotParser(HTMLParser):
     def handle_endtag(self, tag):
         if self.current is None:
             return
-        ends = {'code': 'textarea', 'expected': 'pre', 'target': 'pre', 'prediction': 'label',
-                'feedback': 'template', 'takeaway': 'p'}
+        ends = {'code': 'textarea', 'target': 'pre', 'question': 'span', 'takeaway': 'p'}
         if self.capture and ends[self.capture] == tag:
-            text = ''.join(self.buffer)
-            if self.capture == 'feedback':
-                self.current['feedback'].append(text)
-            else:
-                self.current[self.capture] = text
+            self.current[self.capture] = ''.join(self.buffer)
             self.capture = None
         elif tag == 'article':
             self.current = None
@@ -131,14 +129,119 @@ def parse_chapter(name):
     return raw, parser.lessons
 
 
+def host_build(gcc, source, werror=False):
+    """Builds and runs a program with the host GCC and the guest's flags."""
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        (root/'main.c').write_text(source)
+        flags = ['-std=c17', '-Wall', '-Wextra'] + (['-Werror'] if werror else [])
+        # Plain quotes and a bare file name, as GCC prints them in the guest.
+        compiled = subprocess.run([gcc, *flags, 'main.c', '-o', 'program'], cwd=root, env={**os.environ, 'LC_ALL': 'C'},
+                                  capture_output=True, text=True, timeout=30)
+        if compiled.returncode:
+            return compiled, None
+        executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+        return compiled, executed
+
+
+class FixParser(HTMLParser):
+    """Reads a lesson page's Fix this code section as pilot.mjs's fixSpec does."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.spec = {'hints': [], 'hintText': [], 'variant': None, 'noWarnings': False}
+        self.capture = None
+        self.buffer = []
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if 'data-fix' in values:
+            self.spec['noWarnings'] = 'data-fix-no-warnings' in values
+            if 'data-fix-variant-pattern' in values:
+                self.spec['variant'] = {'pattern': values['data-fix-variant-pattern'],
+                                        'replacement': values['data-fix-variant-replacement']}
+        for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target'):
+            if name in values:
+                self.capture, self.buffer, self.tag = name, [], tag
+        if tag == 'template' and 'data-hint' in values:
+            self.spec['hints'].append({'phase': values['data-phase'], **{
+                key: values['data-' + name] for key, name in (('error', 'error'), ('output', 'output'),
+                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-' + name in values}})
+            self.capture, self.buffer, self.tag = 'hint', [], 'template'
+        elif self.capture == 'hint':
+            self.buffer.append(self.get_starttag_text())
+
+    def handle_data(self, data):
+        if self.capture:
+            self.buffer.append(data if self.capture != 'hint' else html.escape(data, quote=False))
+
+    def handle_endtag(self, tag):
+        if self.capture and tag == self.tag:
+            text = ''.join(self.buffer)
+            if self.capture == 'hint':
+                self.spec['hintText'].append(text)
+            elif self.capture == 'data-fix-source':
+                self.spec['faulty'] = text + '\n'
+            elif self.capture == 'data-fix-target':
+                self.spec['target'] = text
+            else:
+                self.spec['variant']['target'] = text
+            self.capture = None
+        elif self.capture == 'hint':
+            self.buffer.append('</%s>' % tag)
+
+
+def fix_spec(lesson):
+    chapter, number = lesson.rsplit('-', 1)
+    parser = FixParser()
+    parser.feed((ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text())
+    return parser.spec
+
+
+def gcc_result(gcc, source, spec):
+    """What the runner reports for a build of the source: the build, the run and,
+    when the output matches, the re-run with one value changed (site/machine.mjs)."""
+    def outcome(text):
+        compiled, executed = host_build(gcc, text)
+        compile = {'status': compiled.returncode, 'err': compiled.stderr}
+        run = executed and {'status': executed.returncode, 'out': executed.stdout}
+        return compile, run
+    compile, run = outcome(source)
+    result = {'compile': compile, 'run': run, 'warnings': compile['err'].rstrip() if not compile['status'] else '',
+              'source': source}
+    variant = spec['variant']
+    if variant and run and not run['status'] and \
+            run['out'].rstrip('\n').split('\n') == spec['target'].rstrip('\n').split('\n'):
+        pattern = re.compile(variant['pattern'])
+        if not pattern.search(source):
+            result['variant'] = {'missing': True}
+        else:
+            changed, changed_run = outcome(pattern.sub(lambda _: variant['replacement'], source) + '\n')
+            result['variant'] = {'compile': changed, 'run': changed_run}
+    return result
+
+
+def fix_verdict(node, result, spec):
+    """The page's own verdict, from site/chapters/messages.mjs."""
+    script = ("import {fixVerdict} from './site/chapters/messages.mjs';"
+              "const input = JSON.parse(require_input());"
+              "console.log(JSON.stringify(fixVerdict(input.result, input.spec)));")
+    script = script.replace('require_input()', "(await import('node:fs')).readFileSync(0, 'utf8')")
+    reply = subprocess.run([node, '--input-type=module', '-e', script], cwd=ROOT, capture_output=True, text=True,
+                           input=json.dumps({'result': result, 'spec': spec}), timeout=30)
+    if reply.returncode:
+        raise AssertionError(reply.stderr)
+    return json.loads(reply.stdout)
+
+
 class PilotContent(unittest.TestCase):
-    def test_structure_links_and_quizzes(self):
+    def test_structure_links_and_lesson_form(self):
         expected = {
             'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task'],
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
         }
-        # Spread the correct answers across positions.
-        expected_answers = {'first-program': [2, 1, 0, 3, 1], 'values': [2, 1, 3, 0, 2]}
+        # The answers the approved draft gives (docs/lesson-form-draft.md).
+        expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -153,22 +256,35 @@ class PilotContent(unittest.TestCase):
                 self.assertIn('href="../../../LICENSE.txt"', raw)
                 self.assertIn('<script type="module" src="../../../app.mjs"></script>', raw)
                 self.assertNotIn('Write your prediction before running.', raw)
+                # CDG-76 to CDG-86: no end-of-lesson quiz, no typed prediction and no
+                # Expected output block. The fix step marks a lesson done.
+                self.assertNotIn('Check answer', raw)
+                self.assertNotIn('Expected output', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):
                         self.assertIn('int main', lesson['code'])
-                        self.assertTrue(lesson['expected'])
-                        # A specific question, answered by running the example.
-                        self.assertTrue(lesson['prediction'].strip().endswith('?'), lesson['prediction'])
-                        # Three or four options, each with its own feedback.
-                        self.assertIn(lesson['choices'], (3, 4))
-                        self.assertEqual(len(lesson['feedback']), lesson['choices'])
-                        for index, text in enumerate(lesson['feedback']):
-                            self.assertTrue(text.startswith('Correct.' if index == lesson['answer'] else 'Not quite.'), text)
+                        self.assertFalse(lesson['quiz'])
+                        # One specific question, answered by running the example.
+                        self.assertTrue(lesson['question'].strip().endswith('?'), lesson['question'])
+                        if lesson['guess']:
+                            # A typed answer only for one number the lesson can check (CDG-80).
+                            self.assertEqual(lesson['choices'], [])
+                            self.assertIn('*', lesson['feedback'])
+                        else:
+                            # Two to four choices, each with its own feedback, and the answer among them.
+                            self.assertIn(len(lesson['choices']), (2, 3, 4))
+                            self.assertEqual(lesson['feedback'][:-1], lesson['choices'])
+                            self.assertIn(lesson['answer'], lesson['choices'])
+                        # Feedback for a learner who ran without choosing.
+                        self.assertEqual(lesson['feedback'][-1], '')
                         self.assertTrue(lesson['takeaway'].startswith('Takeaway:'))
-                        # Try it comes straight after the editor and its output.
-                        order = lesson['order']
-                        self.assertEqual(order[order.index('div pilot-editor') + 1], 'section pilot-try')
-                        self.assertEqual(order[-1], 'p pilot-takeaway')
+                        # The question, then the program and its Output, then the
+                        # Walkthrough, then Fix this code, then the done bar.
+                        order = [item for item in lesson['order'] if item.split()[-1] in (
+                            'lesson-predict', 'lesson-code', 'lesson-run', 'lesson-explain', 'lesson-fix', 'lesson-done')]
+                        self.assertEqual([item.split()[-1] for item in order], [
+                            'lesson-predict', 'lesson-code', 'lesson-run', 'lesson-explain', 'lesson-fix', 'lesson-done'])
+                        self.assertEqual(lesson['order'][-1], 'div lesson-done')
                 # The chapter task has a target the page checks, and no quiz.
                 self.assertTrue(task['target'])
                 self.assertIsNone(task['answer'])
@@ -233,7 +349,8 @@ class PilotContent(unittest.TestCase):
         self.assertEqual(len(footers), 1)
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
-            editors = raw.split('<div class="pilot-editor">')[1:]
+            # A lesson's editor and its Output sit together in one column (CDG-49, CDG-51).
+            editors = re.split(r'<div class="(?:pilot-editor|lesson-side)">', raw)[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
             self.assertEqual(len(editors), 6)
             articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)
@@ -270,11 +387,16 @@ class PilotContent(unittest.TestCase):
             self.assertNotIn(gone, main)
 
     def test_saved_work_uses_the_draft_keys(self):
-        """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the quiz answer, the last
-        output and completion, under the keys the drafts already use."""
+        """SE-7, SE-25 and CDG-33: the course, not Linux, keeps the learner's choice, the
+        example and fix drafts, the last output and completion, under the keys the drafts
+        already use. A saved typed prediction or quiz answer is not written back."""
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
-        self.assertIn('output:lesson.saved, quiz:lesson.quiz, done:lesson.done', pilot)
+        self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
+                      'marked:lesson.marked,\n      output:lesson.saved, done:lesson.done};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done};', pilot)
+        self.assertNotIn('quiz:lesson', pilot)
+        self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
         home = (ROOT/'site/home.mjs').read_text()
         self.assertIn("const PREFIX = 'c-foundry:pilot:';", home)
@@ -623,22 +745,76 @@ console.log(JSON.stringify({
             self.assertNotIn('maxlength', raw)
 
     def test_all_examples_compile_and_match_expected_output(self):
+        """Each lesson's program gives the output its walkthrough and question rely on.
+        Lesson 1.4 starts with a program that does not build, on purpose."""
         gcc = shutil.which('gcc')
         if gcc is None:
             self.skipTest('GCC is unavailable')
+        steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
         for chapter in ('first-program', 'values'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
-                with self.subTest(lesson=lesson['id']), tempfile.TemporaryDirectory() as temp:
-                    root = Path(temp)
-                    source = root/'main.c'
-                    executable = root/'program'
-                    source.write_text(lesson['code'])
-                    compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(executable)], capture_output=True, text=True, timeout=30)
+                step = steps[lesson['id']]
+                with self.subTest(lesson=lesson['id']):
+                    compiled, executed = host_build(gcc, lesson['code'], werror=True)
+                    if 'starterBuildFails' in step:
+                        self.assertNotEqual(compiled.returncode, 0)
+                        self.assertIn(step['starterBuildFails'], compiled.stderr)
+                        continue
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                    executed = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
                     self.assertEqual(executed.returncode, 0, executed.stderr)
-                    self.assertEqual(executed.stdout.rstrip('\n'), lesson['expected'].rstrip('\n'))
+                    self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
+
+    def test_fix_steps(self):
+        """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
+        page's own check, every wrong attempt fails at its phase with its hint, and a
+        typed-in answer fails the re-run with one value changed. Lessons 1.3 and 2.1 also
+        need a program GCC builds without warnings. The builds here use the host GCC with
+        the guest's flags; tests/lesson-form-real.cjs makes the same builds in the guest."""
+        gcc = shutil.which('gcc')
+        node = shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        steps = json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']
+        self.assertEqual([step['lesson'] for step in steps], [
+            *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6))])
+        typed = 0
+        for step in steps:
+            spec = fix_spec(step['lesson'])
+            cases = [(fix, 'pass', None) for fix in step['fixes']] + \
+                    [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]
+            self.assertTrue(step['fixes'])
+            if spec['variant']:
+                typed += 1
+                # A typed-in answer is among the attempts wherever the page re-runs with a changed value.
+                self.assertTrue({'variant-fail', 'variant-missing'} & {attempt['phase'] for attempt in step['attempts']},
+                                step['lesson'])
+            # The faulty program as loaded fails, and gets no hint yet.
+            cases.append(({'name': 'faulty program as loaded', 'replace': []}, None, ''))
+            for case, phase, hint in cases:
+                source = spec['faulty']
+                for old, new in case['replace']:
+                    self.assertEqual(source.count(old), 1, (step['lesson'], case['name'], old))
+                    source = source.replace(old, new)
+                with self.subTest(lesson=step['lesson'], case=case['name']):
+                    verdict = fix_verdict(node, gcc_result(gcc, source, spec), spec)
+                    if phase == 'pass':
+                        self.assertEqual(verdict['phase'], 'pass', verdict)
+                        continue
+                    self.assertFalse(verdict['pass'])
+                    if phase is None:
+                        self.assertEqual(verdict['hint'], -1)
+                        continue
+                    self.assertEqual(verdict['phase'], phase, verdict)
+                    if not hint:
+                        # An empty hint in the list means the page's general hint.
+                        self.assertEqual(verdict['hint'], -1, verdict)
+                        continue
+                    self.assertGreaterEqual(verdict['hint'], 0, verdict)
+                    text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
+                    self.assertTrue(html.unescape(text).startswith(hint), text)
+        # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
+        self.assertEqual(typed, 7)
 
 
 if __name__ == '__main__':
