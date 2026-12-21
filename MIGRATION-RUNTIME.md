@@ -31,11 +31,13 @@ design, the header design and course guide rules CDG-61 to CDG-67.
 - **A compiler choice on every lesson.** GCC by default. TinyCC on
   request: builds in about 1 s, with fewer warnings.
 - **Linux kept across lesson changes,** as today.
-- **Keep as you go.** Linux files that a visit fetches are kept,
-  checked, so the next visit downloads no runtime file. After the first
-  successful build, the course offers the rest: "Save the whole course
-  for offline use? About 290 MB more." A yes downloads in the background
-  (section 6).
+- **Offline.** At the switch, on rc.1, one offer to save the whole
+  course, about 320 MB. With the next runtime version, keep as you go:
+  Linux files that a visit fetches are kept, checked, so the next visit
+  downloads no runtime file. After the first successful build, the
+  course offers the core set: "Save the whole course for offline use?
+  About 100 MB more." Add-ons such as GDB are offered when a lesson
+  needs them (section 6).
 - **Source links that never change at deploy.** Every page names the
   runtime release's own source files, with size and SHA-256, as static
   HTML.
@@ -257,7 +259,15 @@ archive, so it can.
 ## 6. Offline: keep as you go
 
 The owner decided this on 2026-12-21. It replaces a single "Save offline
-copy" button as the first step.
+copy" button as the first step. Later the same day the owner also
+decided the offline save is split into sets: a core set first, and
+add-on sets offered when a lesson needs them (see "Sets" below).
+
+Both need the next runtime version (question 14). C Foundry switches on
+v0.2.0-rc.1 first. With rc.1 there is no keeping, and the offer is
+rc.1's full save: "Save the whole course for offline use? About 320 MB."
+The design below is what the course does once it pins that next
+version.
 
 ### The four steps
 
@@ -267,20 +277,91 @@ copy" button as the first step.
    SHA-256. Nothing extra is downloaded, so this needs no consent. A
    repeat visit then fetches no runtime file, and does not depend on the
    browser's ordinary cache.
-3. **Offer the rest after the first successful build:**
+3. **Offer the core set after the first successful build:**
 
-   > Save the whole course for offline use? About 290 MB more.
+   > Save the whole course for offline use? About 100 MB more.
    >
    > [Save for offline use] [Not now]
 
-   The size is worked out on the page from what is still missing: today
-   it is 285 MB, shown rounded to the nearest 10 MB. The offer is a
+   The core set is everything Chapters 1 and 2 need, about 126 MB in
+   all. The size is worked out on the page from the core set's files
+   still missing, with shared blocks counted once, and rounded to the
+   nearest 10 MB. After a first visit keeps about 31 MB, about 95 MB is
+   left, which shows as "About 100 MB more". It was 290 MB for the full
+   save before the sets. The offer is a
    notice under the lesson's status line. It takes no focus and does not
    block the page. If the learner says yes, the rest downloads in the
    background while they keep working. Progress shows in the header's
    Offline control.
 4. **Remember the answer in course settings,** and show there how much is
    saved, with a button to remove it.
+
+### Sets
+
+Decided 2026-12-21, by the simple route: one disk, as today, with only the
+offline save split into sets. The disk is not slimmed. The sizes were
+measured on the v0.2.0-rc.1 archive by restoring the machine and mapping
+every file of the c-dev disk image to its 256 KiB blocks.
+
+| Set | What it holds | Size |
+| --- | --- | --- |
+| Core | Machine, modules, pages, the warm snapshot, the base disk, all licences, common licences and notices, and 213 c-dev blocks: GCC, TinyCC, make, binutils, nano | 126.1 MB (156.6 MB with the boot packs) |
+| GDB | GDB with its Python library | 40.9 MB |
+| Clang and LLVM | Clang, LLVM and libLLVM | 106.7 MB |
+| GCC extras | Static libraries, sanitizers and similar | 30.4 MB |
+| Other | Blocks no set above uses | 3.4 MB |
+
+Some blocks belong to more than one set: 18.9 MB are shared by GDB and
+Clang, for example. So a set is a block list, and a size is the bytes of
+the set's blocks not saved yet, each block counted once.
+
+**Why the simple route.** A disk cannot be attached after the snapshot
+restores, so a separate add-on disk would lose the fast start or need a
+new machine. Splitting only the save keeps the same machine and the
+same 1.3 to 1.9 s restore.
+
+**The rule that guards add-on commands.** When the guest reads a block
+that is neither saved nor reachable, the loader gets an error, stops
+the whole machine, and the command never returns. There is no error
+inside the guest. So:
+
+- a lesson declares the sets it needs, for example `data-needs="gdb"`;
+- online, the lesson works as now, and its blocks are kept as you go;
+- when the runtime host cannot be reached and the set is not saved, the
+  lesson does not offer the command. Its button is disabled and says:
+
+  > GDB is not saved on this device. Connect to the internet to use it,
+  > or save it for offline use in Offline settings.
+
+- "Cannot be reached" is the frame's `status` answer, `reachable:
+  false`, read when the lesson opens and again before each run.
+
+**Add-on offers at first need.** After the first successful run of a
+lesson that needs an add-on, and only if the learner said yes to the
+core offer:
+
+> Save GDB for offline use too? About 40 MB more.
+>
+> [Save for offline use] [Not now]
+
+The same rules as the core offer apply: it is shown once, Not now is
+remembered, and the settings row keeps the button.
+
+**Two runtime fixes in the same version.**
+
+- `ar`, `nm` and `ranlib` load the LLVM linker plugin and so read
+  libLLVM, about 36 MB, which is outside Core. The session hides that
+  plugin at start with a bind mount that holds only GCC's plugin.
+  Tested: `ar`, `ranlib`, `nm`, `gcc -flto` and `gcc-ar` all work with
+  the Clang blocks absent. This needs review.
+- Python writes `.pyc` files, and the guest's 48 KB file limit cuts one
+  short, so a second Python run fails. Guest runs set
+  `PYTHONDONTWRITEBYTECODE=1`.
+
+Chapters 1 and 2 need no add-on today. The set lists were tested with
+TinyCC, a GCC build with `-O2 -g -pthread -lm`, `c99`, `c11`, `cpp`,
+make, the binutils and nano, with every other c-dev block refused. Later
+chapters must be checked against Core when they are migrated.
 
 ### Facts this rests on
 
@@ -416,6 +497,8 @@ shell's own transfer (Save, Repair and Update).
 | `remove({version})` removes another version's cache, only on a user action. | Files left by a version change. |
 | The frame waits for its worker to control it, up to a few seconds, before it imports the runtime. | On a first visit, so that the start's own requests are kept. The spike's worker also fetches `frame.html` and `frame.mjs` again when installed, because they loaded first. |
 | `hello` reports `kept` alongside `saved`. | `partial` today means "a save stopped". After this change it is normal. |
+| `offline-manifest.json` gains `sets`: each set's name and its file list. `save({set})` saves one set; `usage` reports each set's saved and missing bytes, shared blocks counted once. | The core offer, add-on offers and the settings rows per set. |
+| `status` reports `reachable`, as today, and the course reads it before an add-on command. | The guard rule above. |
 
 ### Settings rows
 
@@ -423,20 +506,27 @@ These go in App status, under "Offline", for the course:
 
 - Before the offer, or after Not now:
   - "Linux files kept from your visits: 31 MB. They let Linux start without downloading again."
-  - [Save the whole course for offline use (about 290 MB more)]
+  - [Save the whole course for offline use (about 100 MB more)]
 - While saving:
-  - "Saving for offline use: 412 of 1,214 files (120 MB of 317 MB). You can keep working."
+  - "Saving for offline use: 212 of 599 files (60 MB of 126 MB). You can keep working."
   - [Pause]
 - When complete:
-  - "Saved for offline use: 317 MB, every file checked."
+  - "Saved for offline use: 126 MB, every file checked."
   - [Remove saved files]
+- One row per add-on set that a lesson of this course needs. Sets no
+  lesson needs are not listed. Chapters 1 and 2 list none.
+  - "GDB debugger: not saved, about 40 MB more. Needed by Lesson N."
+    [Save for offline use]
+  - "GDB debugger: saved, 41 MB." [Remove]
+- "Keep Linux files from my visits on this device" (a checkbox, on by
+  default).
 - Always:
   - "Saved files and your work are kept in this browser. Clearing site data for snowch-labs.github.io removes both, for every course on the site. Export your work to keep a copy."
   - [Export work] [Import work]
 - On remove:
   - "Remove saved files? Your code and progress are kept. Other courses on this site that use Linux v0.2.0-rc.1 will download it again."
 - After a version change:
-  - "Linux v0.2.0-rc.1, from an earlier version of this course: 290 MB."
+  - "Linux v0.2.0-rc.1, from an earlier version of this course: 126 MB."
   - [Remove]
 
 ### Failure cases
@@ -466,10 +556,13 @@ you go stores files the learner did not ask to save. So the contract
 needs an amendment in shared: keeping fetched, verified files is allowed
 without a request, and the full save still needs one.
 
-It also raises one licensing point. A kept copy holds binaries without
-the notices and licence texts: 256 rows, 6.7 MB. Online, the notices page
-is one link away, as today. Offline, it is not, until the full save
-(question 13).
+It also raises one licensing point, decided by the owner (question 13).
+Kept files carry the notices page, `terms.html` and the 15 licence texts
+(0.34 MB), kept with the first kept file. A licensing recheck is to
+confirm this. Core holds every notice, licence and common-licence file
+(6.35 MB), so every saved set travels with all of them.
+
+The contract amendment text needs the owner's approval when drafted.
 
 ### How it is tested
 
@@ -667,8 +760,10 @@ release's `sw.js`. Every other file was the release's own.
   `status.json`, which the frame reads from the network by design, and
   which may fail. The start restored the warm snapshot from the kept
   copy.
-- **"About 290 MB more" is right.** 316.5 MB minus the 31.1 MB kept is
-  285 MB.
+- **The offer's size can be worked out on the page.** Before the sets,
+  316.5 MB minus the 31.1 MB kept left 285 MB, or "about 290 MB more".
+  With the sets, the core set's 126.1 MB minus what is kept leaves about
+  95 MB, so "about 100 MB more".
 - **Keeping cost about 0.5 s of start on the first visit.** The start
   took 2.0 to 2.3 s against 1.5 to 1.6 s without keeping. The worker
   hashes 31 MB alongside the start. This is within the spread, so it is
@@ -763,26 +858,31 @@ unless the course pins the affected version.
 
 ## 11. Pull requests, in order
 
-Keeping files as you go adds work in three repositories. Its contract
-change comes first, and the runtime change ships as a new runtime
-version.
+The switch goes on v0.2.0-rc.1 (question 14). Keep as you go, the sets
+and the runtime fixes come with the next runtime version, which does
+not block the switch. Step 3 runs in parallel, and step 9 is added for
+the course's move to it.
 
 | # | Repository | Pull request | What a learner sees after it |
 | --- | --- | --- | --- |
 | 0 | C Foundry | This design and spike (draft) | Nothing |
-| 1 | C Foundry | `runtime.json`, `runtime_links.py`, the `runtime` CI job with the six checks, the TinyCC string check. `frame-client.mjs` added under `site/` but not imported. | Nothing |
-| 2 | shared | Contract amendment: keeping fetched, verified files without a request (section 6). The offline design and header design: the offer, the settings rows, runtime progress in the Offline control. The guidance line on the compiler choice. | Nothing |
-| 3 | runtime-linux | `offline/` only: the keeping worker and the protocol additions (section 6), plus questions 5 and 6 if approved. Then release `v0.2.0-rc.2`: a new capture and its own licensing review (question 12). | Nothing until a course pins it |
+| 1 | C Foundry | `runtime.json`, the source-block script, the `runtime` CI job with the contract's checks (question 4: HEAD and size on pull requests, a full download before a deploy and weekly) | Nothing |
+| 2 | shared | Contract amendment: keeping fetched, verified files without a request, and the offline save in sets (section 6), for the owner's approval. The offline design and header design: the offer, the settings rows, runtime progress in the Offline control. The guidance line on the compiler choice. | Nothing |
+| 3 | runtime-linux | The next version, `v0.2.0-rc.2`: the keeping worker, the protocol additions and the sets (section 6); the restore deadline (question 5); `tinycc` in `hello`, memory in `status`, a crash event (question 6); the hidden LLVM plugin; the Python fix. A fresh capture with its review (question 12). | Nothing until a course pins it |
 | 4 | shared | The shell: the runtime hook in `offline.mjs` (save, verify, usage, resume and progress from the frame), the offer, the settings rows, and a per-build cancel if wanted | Nothing in C Foundry |
-| 5 | C Foundry | **The switch**: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block; Offline with the course worker, the offer, settings, export and import; `build.py` without `linux/`; the new deploy; `release.pin off`. It pins rc.2, or rc.1 first (question 14). | The fast start, the TinyCC choice, keep as you go, the offer after the first build, Offline in the header, the new source links. Lessons and saved work unchanged. |
+| 5 | C Foundry | **The switch**, on rc.1: `machine.mjs` on the frame; the compiler choice on every lesson; the static source block; Offline with the course worker, the offer of rc.1's full save, settings, export and import; `build.py` without `linux/`; the new deploy with a tag per deploy (question 8); `release.pin off` | The fast start, the TinyCC choice, Offline in the header with one offer of about 320 MB, the new source links. Lessons and saved work unchanged. |
 | 6 | C Foundry | The browser test against the hosted runtime before every deploy and weekly | Nothing |
 | 7 | C Foundry | Remove the old bundle path (`release.py`'s shared-release parts, `rc6_release.py`, `experiments/rc6/`, `release-candidate`, the shared-release parts of `RELEASE.md`) and trim `shared.sha256` | Nothing |
 | 8 | shared | Drop C Foundry from the release manifest. RC.4 leaves shared Pages only when no live C Foundry release lists it. | Nothing |
+| 9 | C Foundry | Pin rc.2: keep as you go, the core offer (about 100 MB more), add-on offers and the guard rule, settings rows per set | Repeat visits download no Linux file; a smaller offer |
 
-**The draft pull request #16** (`fix/offline-source-links`) fills
-`#release-sources` in the old bundle's pages. It matters only for a
-shared release of C Foundry cut before step 5. It touches the same files
-as steps 5 and 7:
+**Pull request #16** (`fix/offline-source-links`, head `1f5d5f2`) fills
+`#release-sources` in the old bundle's pages. The owner decided it is
+finished and merged, not closed (question 7). It merges after shared
+#56, which lets shared's stage accept that one element. Step 1 touches
+none of its files, so it needs no rebase.
+
+#16 touches the same files as steps 5 and 7:
 
 - `site/chapters/first-program/lesson.mjs`;
 - `release.py`;
@@ -790,10 +890,18 @@ as steps 5 and 7:
 - `tests/release-candidate.sh`;
 - `course.sha256` and `pages.sha256`.
 
-If no shared release of C Foundry is cut before step 5, #16 can close
-as superseded: a lessons-only course has no bundle of its own. If it
-merges first, step 5 rebases over it. The pin files are regenerated
-anyway.
+How the switch handles that:
+
+- Step 5 starts from `main` after #16 has merged, so there is no
+  conflict to resolve in the branch itself.
+- In `lesson.mjs`, the switch keeps #16's rule that the script does not
+  rewrite links already in the page, and replaces the start code.
+- In step 5, `release.py`, #16's bundle filling and its tests stay as
+  they are. They are the rollback path to the last shared release
+  (section 10).
+- Step 7 removes them with the rest of the old path.
+- The pin files are regenerated in each step, with the reason in the
+  pull request.
 
 ## 12. Questions for the owner
 
@@ -804,105 +912,51 @@ anyway.
   2. keep every runtime file the lesson fetches in the site's own
      storage, checked against its SHA-256, with no extra download and so
      no consent needed;
-  3. after the first successful build, offer the rest: "Save the whole
-     course for offline use? About 290 MB more." On yes, download in the
-     background while the learner keeps working, with progress in the
-     header;
+  3. after the first successful build, offer the rest. On yes, download
+     in the background while the learner keeps working, with progress
+     in the header;
   4. remember the answer in course settings, and show there how much is
      saved, with a button to remove it.
 
   Section 6 designs it. It replaces the single Save button.
+- **2026-12-21, add-ons by the simple route.** One disk, with the
+  offline save split into sets as block lists. The first offer is the
+  core set, about 126 MB in all. GDB, Clang and LLVM, and GCC extras are
+  offered when a lesson needs them. A lesson never offers an add-on's
+  commands offline until its set is saved. The disk is not slimmed.
+  This ships in the next runtime version, with the Python `.pyc` fix.
+- **2026-12-21, questions 1 to 14.** The owner agreed with every
+  recommendation, except question 7:
+  1. The switch and the course's own offline copy ship together.
+  2. About 9 s for the first GCC build is accepted for now, and GCC
+     stays the default. Measure on the hosted site, a mid-range laptop
+     and a phone, and revisit if it is over 10 s there.
+  3. One course-wide compiler setting, shown on every lesson, with
+     GCC-only lessons marked.
+  4. Pull requests check that each source file exists with the right
+     size. A full download runs before each deploy and weekly.
+  5. The fixed 15 s restore cap is fixed in the next runtime version.
+     Until then the course says why TinyCC is unavailable.
+  6. That version adds `tinycc` in `hello`, emulator memory in
+     `status`, and a crash event.
+  7. #16 is finished and merged, not closed. The design had recommended
+     closing it.
+  8. Each course deploy is tagged `c-foundry-<date>-<short sha>`. There
+     is no GitHub release.
+  9. The offline offer is not shown again after "Not now". The settings
+     button stays.
+  10. On a runtime version change, the update is offered once. There is
+      no silent download.
+  11. A learner may turn keeping off, with a settings checkbox that is
+      on by default.
+  12. The next runtime version gets a fresh capture with its review,
+      not a re-binding tool.
+  13. Kept files carry the notices page, terms and the 15 licence texts.
+      A licensing recheck is to confirm this.
+  14. C Foundry switches on v0.2.0-rc.1 now. Keep as you go follows with
+      the next runtime version.
 
-### Open
+### Still needed from the owner
 
-Each question has a recommendation. Questions 1 to 8 are still open.
-
-1. **May the switch ship before the course's own offline copy?** CDG-61
-   and the offline design require a complete offline copy from the
-   first release that pins a runtime able to save itself. That needs the
-   shared shell change (step 4).
-   **Recommendation:** no. Keep the rule, and ship the course's offline
-   support (the offer, settings, the course worker) in the switch. The
-   alternative is one release with online-only lessons and the runtime's
-   save alone, which the rule does not allow.
-2. **Is a first build of about 9 s acceptable with GCC as the default?**
-   The warm snapshot made the start 1.5 s, but GCC's first compile
-   still takes 6.7 s on this machine. TinyCC first takes 4.8 s in all.
-   **Recommendation:** keep GCC as the default, as decided. Measure on
-   the hosted site and on a mid-range laptop and phone before deciding
-   anything else. Revisit if the hosted first result is over 10 s.
-3. **Should the compiler choice be one course-wide setting, shown on
-   every lesson?**
-   **Recommendation:** yes. One setting, a checkbox beside Build and run
-   on every lesson and in the runner panel, with GCC-only lessons
-   marked.
-4. **How much of the source check runs on every pull request?** The
-   contract asks for "downloads anonymously with the listed bytes". The
-   base source is 790 MB.
-   **Recommendation:** on pull requests, check status and size by HEAD.
-   Download every byte before every deploy and weekly.
-5. **Ask runtime-linux to make the restore deadline depend on progress?**
-   With a 15 s cap that covers the download, any connection under about
-   15 Mbit/s pays for part of the snapshot, boots normally and loses
-   TinyCC.
-   **Recommendation:** yes, in the next runtime version. Cancel only
-   after some seconds with no bytes received, or start the deadline
-   after the download. Until then, the course says why TinyCC is not
-   available and offers the saved copy.
-6. **Ask runtime-linux for three small frame additions?** They are:
-   - `tinycc` in `hello`, so the course stops copying the string;
-   - the emulator's memory in `status`, for the runner panel;
-   - a crash event, because today a crashed emulator is seen only when a
-     run times out.
-
-   **Recommendation:** yes, together, in the next runtime version. The
-   course works without them.
-7. **Close #16 as superseded?**
-   **Recommendation:** yes, unless a shared release of C Foundry is
-   wanted before the switch.
-8. **Keep tags for course deploys?** With no shared release, the course
-   has no tag of its own.
-   **Recommendation:** tag each deploy `c-foundry-<date>-<short sha>`
-   from the deploy job, for rollback and for the retained releases.
-   Make no GitHub release.
-
-New questions from the keep-as-you-go decision:
-
-9. **Is the offer shown again after "Not now"?**
-   **Recommendation:** no. The settings row keeps the button "Save the
-   whole course for offline use (about 290 MB more)". Asking again
-   teaches learners to dismiss it.
-10. **After a version change, does a learner who said yes get the new
-    version without asking?**
-    **Recommendation:** no silent download. Offer once: "Linux was
-    updated. Update the offline copy? About N MB." A learner who said
-    "Not now" is not asked. The old version's files stay until the
-    learner removes them in settings, because other courses may use them.
-11. **May a learner turn keeping off?**
-    **Recommendation:** yes. Add a settings checkbox "Keep Linux files
-    from my visits on this device", on by default. Remove saved files
-    does not turn it off.
-12. **For the runtime change, a new capture or a re-binding tool?** The
-    keeping change itself is outside the capture paths. But a new version
-    needs a snapshot bound to its own folder, and today's tooling makes
-    that a new capture with its own licensing review.
-    **Recommendation:** a new capture with the same warm method, and its
-    review. A re-binding tool changes capture-path files and needs a
-    review of its own anyway. Question 5's restore deadline is in
-    `runtime/loader.mjs`, a capture path, so it can join the same
-    version at no extra review cost.
-13. **Must kept files include the notices offline?** A kept copy holds
-    binaries without the 256 notice and licence rows (6.7 MB). Online,
-    the notices page is one link away, as today.
-    **Recommendation:** keep the notices page, `terms.html` and the 15
-    licence texts (17 files, 0.34 MB) with the first kept file. It is
-    small enough not to count as a download. Ask the licensing recheck of
-    the contract amendment whether that is enough.
-14. **Switch on rc.1, or wait for rc.2?** With rc.1, steps 1, 3 and 4
-    work: the offer uses rc.1's full save. Step 2 and the automatic
-    resume wait for rc.2, so until then a repeat visit downloads 27 MB
-    again, as today, and a stopped save resumes from a "Resume download"
-    button.
-    **Recommendation:** switch on rc.1, and pin rc.2 in a later reviewed
-    pull request. Learners get the fast start and the compiler choice
-    without waiting for a capture and its review.
+- Approval of the contract amendment text (save rule 1, against keep as
+  you go and the sets), when it is drafted in step 2.
