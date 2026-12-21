@@ -6,6 +6,8 @@
 #app-status-dialog section { border-top:1px solid var(--line); padding-top:20px; margin-top:20px; }
 #app-status-dialog h3 { font-size:20px; margin-bottom:10px; }
 #app-status-dialog p { font-size:14px; overflow-wrap:anywhere; }
+#runtime-sources li,#runtime-sources code { overflow-wrap:anywhere; }
+#runtime-sources-link { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; }
 #app-status-dialog .build-info { display:inline; }
 .status-heading,.status-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .status-heading h2 { margin:0; }

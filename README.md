@@ -60,17 +60,19 @@ npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-a
 python3 -B build.py
 export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
+# The pinned runtime release's offline archive, as verify.yml fetches it:
+# SHA256SUMS and runtime-linux/<version>/ from its tar.
+export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.1
 bash tests/check-browser.sh
 python3 -B build.py verify
 ~~~
 
-Adjust CHROMIUM for the installed browser. To explore the lesson, run
-`python3 -m http.server 8156 --bind 127.0.0.1 --directory .work/web`
-and open [the course](http://127.0.0.1:8156/c-foundry/).
+Adjust CHROMIUM for the installed browser. To explore the lessons, run
+`node tests/serve-runtime.cjs "$RUNTIME_ROOT"` and open
+[the course](http://127.0.0.1:8156/c-foundry/). It serves the built course
+and the runtime's version folder on one origin, as GitHub Pages does.
 Use a fresh output directory for each build. Only `.work/web/c-foundry/`
-is the proposed course payload. To build lessons there, serve the
-runtime's version folder on the same origin, as `tests/runtime-browser.cjs`
-does.
+is the proposed course payload.
 
 Read the [release checklist and evidence](REVIEW.md) before proposing a change.
 

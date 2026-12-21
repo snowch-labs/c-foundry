@@ -48,7 +48,8 @@ const assert = require('node:assert/strict');
     // Lesson content comes before any runtime administration, and nothing sits
     // between an editor and its Output.
     assert.equal(await page.locator('header #code-runner-open').count(), 1);
-    assert.equal(await page.locator('#stop-runtime, #runtime-status').count(), 0);
+    // App status's Linux section (runtime-offline.mjs) is #runtime-status; none in the page itself.
+    assert.equal(await page.locator('main #stop-runtime, main #runtime-status').count(), 0);
     assert.equal(await page.evaluate(() => {
       const first = document.querySelector('.pilot-lesson');
       return [...document.querySelectorAll('main .pilot-runtime')]

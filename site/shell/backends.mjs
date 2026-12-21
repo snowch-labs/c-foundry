@@ -23,8 +23,9 @@ const defaultStages = {
 //   exec(request, context) -> Promise<result>
 //   destroy()                        release the machine; called at most once
 //   memoryBytes() -> number|null     optional; current allocation in bytes
-// context = {signal, stage(text, phase), crash(error)}. signal aborts when the
-// environment is stopped. stage reports progress text. crash reports a failure
+// context = {signal, stage(text, phase), telemetry(), crash(error)}. signal
+// aborts when the environment is stopped. stage reports progress text.
+// telemetry reports a new memoryBytes() outside a reply. crash reports a failure
 // that happens outside a request (the machine died while idle).
 // exec resolves with the final reply fields (stdout, error, programError, ...).
 // A rejection is an infrastructure failure, not a program error: CodeRunner
@@ -50,6 +51,7 @@ class MachinePort {
     return {
       signal: this.controller.signal,
       stage: (stage, phase) => this.post({stage, phase: phase ?? 'running', wasmBytes: this.memory()}),
+      telemetry: () => this.post({telemetry: {wasmBytes: this.memory()}}),
       crash: error => { if (!this.controller.signal.aborted) this.onerror?.({message: String(error?.message ?? error)}); },
     };
   }

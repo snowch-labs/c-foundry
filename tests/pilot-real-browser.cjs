@@ -4,20 +4,21 @@ const {edits} = require('./try-it-edits.json');
 
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : 'http://127.0.0.1:8156/c-foundry/';
-  const sourcePath = '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz';
-  const sourceUrl = new URL(sourcePath, root).href;
+  // The pinned runtime's version folder, on the same origin (runtime.json).
+  const runtimeRoot = new URL('/runtime-linux/', root).href;
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true});
     // The first-start introduction has its own test (tests/document-browser.cjs).
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
     const errors = [];
-    let failSource = false;
+    let failRuntime = false;
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('**/*', route => {
+    // On the context, so the runtime's service worker requests are routed too.
+    await page.context().route('**/*', route => {
       const url = route.request().url();
-      if (url === sourceUrl) {
-        if (failSource) return route.abort();
+      if (url.startsWith(runtimeRoot)) {
+        if (failRuntime) return route.abort();
         return route.continue();
       }
       if (url.startsWith(root) || url.startsWith('blob:')) return route.continue();
@@ -94,17 +95,21 @@ const {edits} = require('./try-it-edits.json');
         await fill(id, original);
       }
     };
+    // The runtime cannot be reached: the frame never loads.
     await page.goto(root + 'chapters/first-program/lesson-1/');
-    failSource = true;
+    failRuntime = true;
     await page.locator('#lesson-1 [data-build]').click();
     await wait('lesson-1', 'Linux stopped');
     await stay();
     assert.equal((await runner()).state, 'stopped');
     assert.equal(await badge(), 'unavailable');
     // The failure is reported in the status line, not as program output.
-    assert.match(await page.textContent('#lesson-1 [data-status]'), /^Linux stopped\. Runtime source unavailable\. Your code and output are kept\./);
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Linux stopped. Linux could not be loaded. ' +
+      'Check your connection, then reload the page to try again. Your code and output are kept.');
     assert.equal(await output('lesson-1'), 'Waiting for your first build.');
-    failSource = false;
+    // A page keeps its one runtime frame, so the learner reloads, as the status says.
+    failRuntime = false;
+    await page.reload();
     await page.fill('#lesson-1 [data-prediction]', 'Hello, C!');
     await build('lesson-1', 'Built and ran');
     assert.equal(await output('lesson-1'), 'Hello, C!');
@@ -251,13 +256,13 @@ const {edits} = require('./try-it-edits.json');
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     // A failed start keeps the last real output.
-    failSource = true;
+    failRuntime = true;
     await page.locator('#lesson-4 [data-build]').click();
     await wait('lesson-4', 'Linux stopped');
     await stay();
     assert.equal(await output('lesson-4'), 'Hello');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
-    failSource = false;
+    failRuntime = false;
     // Answer Lesson 1.1's check, then leave and come back.
     await open('lesson-1');
     const answer = await page.locator('#lesson-1 .pilot-quiz').getAttribute('data-answer');
@@ -334,7 +339,7 @@ const {edits} = require('./try-it-edits.json');
     await open('lesson-1');
     assert.equal(await page.textContent('#lesson-1 [data-quiz-feedback]'), 'Correct.');
     assert.deepEqual(errors, []);
-    console.log('PASS real shared-v64 all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real runtime-linux: all ten examples, every Try it edit, 2.1 mismatch warning, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, answers, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

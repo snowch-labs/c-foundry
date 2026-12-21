@@ -180,7 +180,7 @@ const BOOT = 370000;
       await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
       let open, held = false;
       const gate = new Promise(resolve => { open = resolve; });
-      await page.route('**/linux/site/**', async route => {
+      await context.route(new URL('/runtime-linux/', ch1).href + '**', async route => {
         held = true;
         await gate;
         await route.abort();
@@ -197,7 +197,7 @@ const BOOT = 370000;
       assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
       open();
       await page.waitForFunction(() => document.querySelector('#lesson-2 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: 60000});
-      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Choose Build and run to try again\.$/);
+      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Your code and output are kept\.$/);
       await page.waitForTimeout(1500);
       assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
       await context.close();

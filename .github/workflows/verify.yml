@@ -47,8 +47,8 @@ jobs:
           for f in experiments/rc6/*.{cjs,mjs} experiments/rc6/static/*.cjs site/*.mjs site/shell/*.mjs site/chapters/*.mjs site/chapters/*/*.mjs; do node --check "$f"; done
           node --check tests/rc6-browser.cjs
           node --check tests/release-browser.cjs
-          node --check tests/release-stub.cjs
-          bash -n tests/release-candidate.sh
+          for f in tests/{browser,pilot-browser,pilot-real-browser,document-browser,runtime-browser,serve-runtime}.cjs; do node --check "$f"; done
+          bash -n tests/check-browser.sh
           bash -n experiments/rc6/run.sh
           bash -n experiments/rc6/static/rebuild.sh
           bash -n experiments/rc6/static/assemble.sh
@@ -56,45 +56,9 @@ jobs:
           tail -n "$(wc -l < .work/rc6/LICENSE)" experiments/rc6/static/BUILD-LICENSE.txt | cmp - .work/rc6/LICENSE
           python3 -m py_compile experiments/rc6/static/source.py
           python3 -B experiments/rc6/verify.py
-  # Runs the release checks against this revision's lessons. The shared release
-  # build runs check.cjs on a private capture that only it makes, so this lays
-  # site/ over the published RC.9 offline bundle instead. See tests/release-candidate.sh.
-  release-candidate:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: snowch-labs/course-and-lab-shared
-          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
-          path: .work/shared
-          persist-credentials: false
-      # The shared release that built the RC.9 bundle. check.cjs loads its isolation check.
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: snowch-labs/course-and-lab-shared
-          ref: 503b1435f3417f1397f0f48c010c88fb374ee909
-          path: .work/rc9
-          persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: '24'
-      - name: Install the shared project's locked browser harness
-        run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
-      - name: Download the published RC.9 offline bundle
-        run: curl -fsSL --retry 3 -o .work/c-foundry-offline.tar https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.9/c-foundry-offline.tar
-      - name: Run check.cjs and release-browser.cjs on these lessons with the release runtime
-        run: |
-          export CHROMIUM="$(command -v google-chrome)"
-          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
-          export SHARED="$PWD/.work/rc9"
-          bash tests/release-candidate.sh .work/c-foundry-offline.tar
   course:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -111,17 +75,29 @@ jobs:
           python3 -B -m unittest discover -s tests
       - name: Install the shared project's locked browser harness
         run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
-      - name: Exercise the release-mode lesson code with stub runtime files
-        run: |
-          export CHROMIUM="$(command -v google-chrome)"
-          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
-          node tests/release-stub.cjs
       - name: Build the course site (lessons, shell copies and runtime.json)
         run: python3 -B build.py
+      # The pinned runtime release's offline archive (runtime.json). The
+      # browser checks serve its version folder beside the course; they check
+      # every file against its SHA256SUMS, and that file against its digest.
+      - name: Download the pinned runtime's offline archive
+        env:
+          ARCHIVE: https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-v0.2.0-rc.1-offline.tar
+          SHA256: 3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d
+        run: |
+          set -euo pipefail
+          test "$(python3 -c 'import json; print(json.load(open("runtime.json"))["runtimes"][0]["tag"])')" = runtime-linux-v0.2.0-rc.1
+          mkdir -p .work/runtime
+          curl -fsSL --retry 3 -o .work/runtime/offline.tar "$ARCHIVE"
+          echo "$SHA256  .work/runtime/offline.tar" | sha256sum --strict -c -
+          tar -xf .work/runtime/offline.tar -C .work/runtime --wildcards \
+            'runtime-linux-v0.2.0-rc.1/SHA256SUMS' 'runtime-linux-v0.2.0-rc.1/runtime-linux/*'
+          rm .work/runtime/offline.tar
       - name: Exercise the course over HTTP with real Linux and GCC
         run: |
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          export RUNTIME_ROOT="$PWD/.work/runtime/runtime-linux-v0.2.0-rc.1"
           bash tests/check-browser.sh
       - name: Verify tested bytes and record evidence
         run: |

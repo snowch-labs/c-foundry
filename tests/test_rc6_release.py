@@ -72,15 +72,29 @@ class Release(unittest.TestCase):
         self.assertLess(skip, lines.index('npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts '
                                           '--no-audit --no-fund'))
 
-    def test_course_job_runs_the_release_stub_check(self):
+    def test_course_job_runs_the_browser_checks_on_the_pinned_runtime(self):
+        import json
         import yaml
         flow = yaml.safe_load(Path('.github/workflows/verify.yml').read_text())
         steps = flow['jobs']['course']['steps']
         names = [step.get('name') for step in steps]
-        stub = names.index('Exercise the release-mode lesson code with stub runtime files')
-        self.assertLess(names.index("Install the shared project's locked browser harness"), stub)
-        self.assertEqual(steps[stub]['run'].splitlines()[-1], 'node tests/release-stub.cjs')
-        self.assertIn('node --check tests/release-stub.cjs', flow['jobs']['rc6-source']['steps'][-1]['run'])
+        download = steps[names.index("Download the pinned runtime's offline archive")]
+        browser = steps[names.index('Exercise the course over HTTP with real Linux and GCC')]
+        self.assertLess(names.index('Build the course site (lessons, shell copies and runtime.json)'), names.index(browser['name']))
+        self.assertLess(names.index(download['name']), names.index(browser['name']))
+        tag = json.loads(Path('runtime.json').read_text())['runtimes'][0]['tag']
+        self.assertTrue(download['env']['ARCHIVE'].endswith('/releases/download/' + tag + '/' + tag + '-offline.tar'))
+        self.assertRegex(download['env']['SHA256'], r'^[0-9a-f]{64}$')
+        self.assertIn('sha256sum --strict -c -', download['run'])
+        self.assertIn('RUNTIME_ROOT="$PWD/.work/runtime/' + tag + '"', browser['run'])
+        self.assertEqual(browser['run'].splitlines()[-1], 'bash tests/check-browser.sh')
+        script = Path('tests/check-browser.sh').read_text()
+        self.assertIn('node tests/serve-runtime.cjs "$RUNTIME_ROOT" .work/web/c-foundry', script)
+        self.assertIn('node tests/runtime-browser.cjs "$RUNTIME_ROOT"', script)
+        # The v0.1 release-mode checks are gone with the release loader.
+        self.assertNotIn('release-candidate', flow['jobs'])
+        self.assertFalse(Path('tests/release-stub.cjs').exists())
+        self.assertFalse(Path('tests/release-candidate.sh').exists())
 
     def test_supplement_carries_every_pin_file_build_py_reads(self):
         import re
@@ -94,17 +108,6 @@ class Release(unittest.TestCase):
         self.assertIn('web/c-foundry/LICENSE.txt', notes)
         self.assertIn('supplement/course/site/LICENSE.txt', notes)
         self.assertIn('LICENSE.txt', Path('course.sha256').read_text().split())
-
-    def test_release_checks_run_on_this_revision(self):
-        # check.cjs and release-browser.cjs drive the lessons, so a lesson change must run them.
-        import yaml
-        flow = yaml.safe_load(Path('.github/workflows/verify.yml').read_text())
-        run = flow['jobs']['release-candidate']['steps'][-1]['run']
-        self.assertEqual(run.splitlines()[-1], 'bash tests/release-candidate.sh .work/c-foundry-offline.tar')
-        script = Path('tests/release-candidate.sh').read_text()
-        self.assertIn('node experiments/rc6/static/check.cjs "$dir" "$pin"', script)
-        self.assertIn('node tests/release-browser.cjs', script)
-        self.assertIn('bash -n tests/release-candidate.sh', flow['jobs']['rc6-source']['steps'][-1]['run'])
 
     def test_hosted_browser_check_knows_the_original_rc4_page(self):
         import re

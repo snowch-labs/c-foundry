@@ -361,10 +361,13 @@ export function mount(main, {runner, environment}) {
       complete(lesson);
   }
 
+  // The runtime's sentences already say what to do next (reload, start
+  // again, App status, connect), so the usual next step is added only to
+  // a reason that names none.
   function stopMessage(error) {
     const reason = String(error || 'Linux did not respond.').trim();
-    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
-      ' Your code and output are kept. Choose Build and run to try again.';
+    const next = /reload|again|App status|internet/i.test(reason) ? '' : ' Choose Build and run to try again.';
+    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') + ' Your code and output are kept.' + next;
   }
 
   function request(lesson, build) {

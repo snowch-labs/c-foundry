@@ -75,12 +75,12 @@ These omissions are review items, not claims that the two chapters are complete 
 - With the host GCC (version of the machine running the tests, with `-Werror`), `tests/test_pilot.py` checks every starter, the same Try it edits from `tests/try-it-edits.json`, and the task reference solutions, including that a typed-in Chapter 2 answer fails the 14-biscuit re-run.
 - `node --check site/chapters/pilot.mjs`, both pilot browser scripts, `bash -n tests/check-browser.sh` and `git diff --check` passed.
 - `course.sha256` was regenerated from the reviewed `site/` inputs. `pages.sha256` records the plain build of this revision, as `main` does for each content change.
-- After the merge with `main`, the real-guest browser checks in `tests/check-browser.sh` and the release-mode stub check `tests/release-stub.cjs` ran locally with Chromium. Results for each head are in the PR body.
+- `tests/check-browser.sh` runs the browser checks on the pinned runtime: `tests/serve-runtime.cjs` serves the built course and the runtime's version folder on one origin, and the course job downloads the runtime's offline archive and checks its SHA-256. Results for each head are in the PR body. The v0.1 release-mode checks (`tests/release-stub.cjs`, `tests/release-candidate.sh` and its job) are removed: they drove the release loader that the switch retired. `tests/browser.cjs` no longer runs locally. It checks the home exercise and the RC.4 source gate, and runs only as the legacy check of the live site.
 
 ## Verification and review still required
 
-- Fresh full CI and real shared-v64 browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
-- No hosted check has run the pilot pages on a pipeline release site. Verification's release-candidate job lays this `site/` over the published RC.9 offline bundle and runs `experiments/rc6/static/check.cjs` and `tests/release-browser.cjs` on 127.0.0.1 (`tests/release-candidate.sh`). Both cover the home page lesson only. The release workflow's live check runs `tests/release-browser.cjs` too.
+- Fresh full CI and real runtime-linux browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
+- No hosted check has run the pilot pages on the runtime frame. The release workflow's live check for a pipeline release still runs that release revision's own `tests/release-browser.cjs`.
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.

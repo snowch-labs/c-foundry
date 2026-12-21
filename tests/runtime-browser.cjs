@@ -2,9 +2,9 @@
 // Chrome. It serves site/ at /c-foundry/ and the release's version folder at
 // /runtime-linux/<version>/ on one 127.0.0.1 origin, as GitHub Pages serves
 // them on one origin. runtime.json is served with runtime_url moved to this
-// origin, path unchanged. It runs only on a machine that has the release's
-// unpacked offline archive (the version folder is 303 MB): it is not a CI
-// check yet (pull request 6 of the migration adds that).
+// origin, path unchanged. It needs the release's unpacked offline archive
+// (the version folder is 303 MB). CI downloads it and runs this from
+// tests/check-browser.sh.
 //
 // Before it starts, it checks every file of the version folder against the
 // archive's SHA256SUMS, and that file against the release's published digest.
@@ -47,7 +47,9 @@ function checkRelease(root) {
   return count;
 }
 
-function serve(root) {
+// site: the course folder served at /c-foundry/ (site/, or a built
+// .work/web/c-foundry). port 0 picks a free port.
+function serve(root, {site = SITE, port = 0} = {}) {
   const versionRoot = path.join(root, 'runtime-linux', VERSION);
   const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set()};
   const server = http.createServer((req, res) => {
@@ -65,7 +67,7 @@ function serve(root) {
       body = Buffer.from(JSON.stringify({runtime: 'runtime-linux', versions: {[VERSION]: state.status}}));
       file = name;
     } else {
-      const base = runtime ? versionRoot : SITE;
+      const base = runtime ? versionRoot : site;
       const rel = runtime ? name.slice(RUNTIME_PATH.length) : name.slice('/c-foundry/'.length);
       if (runtime ? !name.startsWith(RUNTIME_PATH) : !name.startsWith('/c-foundry/')) return res.writeHead(404).end();
       file = path.join(base, rel);
@@ -82,7 +84,7 @@ function serve(root) {
       'Content-Length': body.length, 'Cache-Control': runtime ? 'max-age=600' : 'no-cache'});
     res.end(body);
   });
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () =>
+  return new Promise(resolve => server.listen(port, '127.0.0.1', () =>
     resolve({server, state, origin: `http://127.0.0.1:${server.address().port}`})));
 }
 
