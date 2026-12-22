@@ -135,7 +135,9 @@ async function main() {
   const report = {pin: PIN.tag, checkedFiles: checkRelease(path.resolve(root))};
   const {server, state, origin} = await serve(path.resolve(root));
   const browser = await playwright[ENGINE].launch(
-    ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'} : {});
+    ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'}
+      // Firefox asks the learner whether the site may keep data, and a save waits for the answer. Nobody can press it here.
+      : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   report.browser = browser.version();
   try {
     const context = await browser.newContext();
@@ -238,7 +240,9 @@ async function main() {
     await page.click('#runtime-save');
     await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
     await page.waitForFunction(() => /^Linux is saved on this device|could not be saved|no room|Saving stopped/.test(
-      document.querySelector('#runtime-offline-status').textContent), null, {timeout: 1_800_000});
+      document.querySelector('#runtime-offline-status').textContent), null, {timeout: 900_000}).catch(async error => {
+      throw Error(`${error.message} Settings says: ${await page.textContent('#runtime-offline-status')}`);
+    });
     report.save = {ms: Date.now() - started, status: await page.textContent('#runtime-offline-status'),
       storage: await page.textContent('#runtime-storage')};
     assert.match(report.save.status, /^Linux is saved on this device/);
