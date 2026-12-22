@@ -275,6 +275,7 @@ const steps = require('./fix-steps.json').lessons;
     // stays done. tests/repeat-browser.cjs checks every part of this.
     const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
     const linux = await boots();
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('#lesson-1 [data-fix-feedback] [data-again]').click();
     await build('lesson-1', 'Built and ran');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Not fixed yet\. /);
@@ -283,6 +284,8 @@ const steps = require('./fix-steps.json').lessons;
     await build('lesson-1', 'Built and ran');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
     await page.locator('#lesson-1 [data-predict] > summary').click();
+    // The example was edited above, so this asks first.
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('#lesson-1 [data-predict] [data-again]').click();
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), '');
     await page.check(`#lesson-1 input[value="${/^You chose (\w)/.exec(marked)[1]}"]`);
@@ -335,6 +338,7 @@ const steps = require('./fix-steps.json').lessons;
     // Starting the task again clears it and leaves Linux running: the next build needs no start.
     const running = await boots();
     assert.match(running, /^ready,/);
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('.lesson-restart button').click();
     assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:pilot:values-task')), null);
     assert.equal(await boots(), running);
