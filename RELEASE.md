@@ -24,15 +24,49 @@ passes for a push to main:
 6. The deployed commit gets the tag `c-foundry-<date>-<short sha>`.
 
 Every Thursday the workflow checks the live site again. A difference
-fails that run and deploys nothing. If a step fails, the live site stays
-as it was, unless Pages had already deployed. A manual run on main tries
-again.
+fails that run and deploys nothing.
+
+If a step fails before Pages deploys, the live site stays as it was. Use
+"Re-run failed jobs", or start a manual run on main. If Pages deployed but
+the live check or the tag failed, the new site stays up with no tag. Then
+use "Re-run failed jobs". A new manual run does nothing in that case,
+because the live files already match main. A re-run deploys only while its
+commit is main's head.
 
 To roll back the course, revert the pull request. Merging the revert
 deploys it. To go back to the last shared release, which carries its own
 runtime, set `release.pin` to `latest` in a pull request. That works
 while that release is published. To withdraw a runtime version, use
 runtime-linux's own process. The course's pages hold no runtime file.
+
+## Going live and rolling back
+
+Merging the switch itself deploys nothing, because `release.pin` is still
+`latest`. Going live is a separate pull request with one changed line:
+`release.pin` becomes `off`. Merge it last.
+
+The first run then does this:
+
+1. Verify C Foundry runs on main. If it fails, nothing deploys.
+2. deploy.yml finds that the live files differ from main, and checks its
+   gates.
+3. It checks the runtime release and its files on Pages, and downloads
+   every source file in full.
+4. It builds the course, checks it against `pages.sha256` and deploys it.
+5. It compares every live file with main and runs the lessons on the live
+   site. Then it tags the commit.
+
+A failure before the Pages deploy leaves the old site up. A failure after
+it leaves the new site up with no tag. Nothing rolls back by itself.
+
+To go back, merge a pull request that sets `release.pin` to `latest`.
+release.yml then deploys the newest shared release again, which is
+v0.1.0-rc.12. That release needs its base source on shared Pages, so keep
+that source while this way back exists.
+
+Do not use the manual RC.6 deploy in Verify C Foundry. It also works
+while `release.pin` is `off`, and it would replace the course with the
+RC.6 site.
 
 The rest of this file describes shared releases. It applies while
 `release.pin` is not `off`.
@@ -43,7 +77,9 @@ Deployment is safe only with these settings. Check them before the first
 pipeline release and after any change to the repository settings.
 
 - main here needs a pull request and a passing `course` check before a
-  merge. No one may push to main directly, force push or delete it.
+  merge. The pull request's branch must be up to date with main and its
+  review threads resolved. Only squash merges are allowed, so history
+  stays linear. No one may push to main directly, force push or delete it.
 - The `github-pages` environment allows deployments from main only. Give
   it no required reviewers and no wait timer.
 - GitHub pauses schedules after 60 days without repository activity.
@@ -64,9 +100,9 @@ write access can open a pull request and merge it once `course` passes.
 The pipeline then deploys what it merged. Keep write access to that
 group.
 
-Strict status checks are off. So a pull request's `course` check may
-have run against an older main. After another pull request merges,
-re-run CI on an open pull request before merging it.
+Strict status checks are on. After another pull request merges, update an
+open pull request's branch from main. Its `course` check must pass on the
+updated branch before it can merge.
 
 ## How a release reaches Pages
 

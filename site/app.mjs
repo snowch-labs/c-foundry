@@ -186,6 +186,7 @@ if (intro) {
 // The pinned runtime's full save for offline use (rc.1). Its size is the sum
 // of the version's offline-manifest.json; the archive's size and SHA-256 are
 // the release asset's. The runtime's address comes only from runtime_url.
+// tests/test_runtime_pin.py ties these values to the tag in runtime.json.
 const RUNTIME_OFFLINE = {
   bytes: 316_485_922,
   archive: {
@@ -195,6 +196,24 @@ const RUNTIME_OFFLINE = {
   },
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
+// In the save panel, put the source files under the line the runtime release
+// contract asks for (section 5), as the page's source block does. The panel's
+// own code is a pinned shell copy, so this can go once shared adds the line.
+function nameSourceFiles() {
+  const files = new Set([...document.querySelectorAll('.runtime-sources .source-files a')].map(link => link.href));
+  const rows = [...document.querySelectorAll('#runtime-sources > li')].filter(row => files.has(row.querySelector('a').href));
+  if (!rows.length) return;
+  const group = document.createElement('li');
+  const line = document.createElement('p');
+  line.id = 'runtime-source-files-title';
+  line.textContent = 'Complete corresponding source for exactly this version:';
+  const list = document.createElement('ul');
+  list.id = 'runtime-source-files';
+  list.setAttribute('aria-labelledby', line.id);
+  rows[0].before(group);
+  list.append(...rows);
+  group.append(line, list);
+}
 const actions = document.querySelector('header .header-actions');
 if (actions) {
   const dialog = mountAppStatus(actions, {
@@ -219,6 +238,7 @@ if (actions) {
       list.prepend(link, ' ');
     }
     mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, after: '#offline-status'});
+    nameSourceFiles();
   }, () => {});
 }
 

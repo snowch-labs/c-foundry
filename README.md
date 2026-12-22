@@ -2,7 +2,8 @@
 
 A course for learning C through small experiments in the browser.
 
-The [shared runtime](https://github.com/snowch-labs/course-and-lab-shared) provides Browser Linux. Course lessons and checks live here.
+[runtime-linux](https://github.com/snowch-labs/runtime-linux) provides Linux and its compilers.
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared) provides the page shell. Course lessons and checks live here.
 
 ## First program
 

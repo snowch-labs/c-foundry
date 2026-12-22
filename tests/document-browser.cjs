@@ -487,6 +487,26 @@ const BOOT = 370000;
     await page.locator('.source-details > summary').click();
     assert.equal(await page.locator('#source-and-licences').isVisible(), false);
     await page.locator('#app-status-open').click();
+    // Beside Save, the source files sit under the contract's line, with the
+    // same links, sizes and SHA-256 as the block. The other links stay outside.
+    const saved = await page.evaluate(() => {
+      const rows = selector => [...document.querySelectorAll(selector)].map(row => [row.querySelector('a').href, row.textContent]);
+      return {block: rows('.runtime-sources .source-files > li'), panel: rows('#runtime-source-files > li'),
+        line: document.querySelector('#runtime-source-files').previousElementSibling.textContent,
+        all: [...document.querySelectorAll('#runtime-sources a')].map(link => link.href),
+        links: [...document.querySelectorAll('.runtime-sources a')].map(link => link.href)};
+    });
+    assert.equal(saved.line, 'Complete corresponding source for exactly this version:');
+    assert.equal(await page.locator('#runtime-source-files-title').isVisible(), true);
+    assert.equal(saved.block.length, 4);
+    assert.deepEqual(saved.panel, saved.block);
+    assert.deepEqual(saved.all.slice(0, -1), saved.links);
+    assert.match(saved.all.at(-1), /-offline\.tar$/);
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'app-status-390');
+    assert.equal(await page.evaluate(() => { const panel = document.querySelector('#app-status-dialog');
+      return panel.scrollWidth <= panel.clientWidth; }), true);
+    await page.setViewportSize({width: 1280, height: 900});
     await page.locator('#runtime-sources-link').click();
     await page.locator('#app-status-dialog').waitFor({state: 'hidden'});
     assert.equal(await focused(), 'source-and-licences');

@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import threading
@@ -20,6 +21,13 @@ COMMIT = 'e' * 40
 DOWNLOAD = f'https://github.com/{REPO}/releases/download/{TAG}/'
 FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LICENSE': b'MIT licence text\n',
          'terms.html': b'<!doctype html>terms'}
+# Each reviewed runtime's offline archive (size and SHA-256 of the release
+# asset) and the size of its full save (the sum of offline-manifest.json).
+# The save panel shows them, so a pin move needs a new row and new values there.
+ARCHIVES = {
+    'runtime-linux-v0.2.0-rc.1': (1_110_272_000, '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d',
+                                  316_485_922),
+}
 KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
 SOURCE = b'source bytes'
 
@@ -94,6 +102,31 @@ class Pin(unittest.TestCase):
         for data in bad:
             with self.subTest(data=data), self.assertRaises((ValueError, KeyError, TypeError)):
                 self.load(data)
+
+    def test_the_save_panel_offers_the_pinned_versions_archive(self):
+        root = Path(__file__).resolve().parent.parent
+        runtime = json.loads((root / 'runtime.json').read_text())['runtimes'][0]
+        repo, tag = runtime['repository'], runtime['tag']
+        self.assertIn(tag, ARCHIVES, 'Review this runtime\'s offline archive and save size, then add its row')
+        size, digest, save = ARCHIVES[tag]
+        app = (root / 'site/app.mjs').read_text()
+        panel = app[app.index('const RUNTIME_OFFLINE = {'):]
+        panel = panel[:panel.index('\n};')]
+
+        def value(pattern):
+            found = re.findall(pattern, panel, re.M)
+            self.assertEqual(len(found), 1, pattern)
+            return found[0]
+
+        self.assertEqual(value(r"^    url: '([^']+)',$"),
+                         f'https://github.com/{repo}/releases/download/{tag}/{tag}-offline.tar')
+        self.assertEqual(int(value(r'^    size: ([\d_]+),$')), size)
+        self.assertEqual(value(r"^    sha256: '([0-9a-f]{64})',$"), digest)
+        self.assertEqual(int(value(r'^  bytes: ([\d_]+),$')), save)
+        # CI runs the browser checks on the same archive.
+        self.assertIn('SHA256: ' + digest + '\n', (root / '.github/workflows/verify.yml').read_text())
+        # No other runtime version is named in the app.
+        self.assertEqual(set(re.findall(r'runtime-linux-v\d[\w.-]*?(?=/|-offline)', app)), {tag})
 
 
 class Inventory(unittest.TestCase):

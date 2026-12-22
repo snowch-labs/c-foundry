@@ -1,5 +1,9 @@
 # C Foundry offline verification
 
+These steps are for the offline archives of shared's v0.1 releases, RC.6
+to RC.12. The current course loads Linux from runtime-linux and has no
+restore option.
+
 Use a trusted single-user Linux machine, Python 3.11 or newer, Bash, GNU
 tar and coreutils. Keep all guest files in private temporary memory.
 The optional snapshot contains cloned Linux state.

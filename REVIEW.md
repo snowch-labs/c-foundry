@@ -28,10 +28,17 @@ course used before that, at the revisions reviewed then.
 and [source access policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md).
 The shared assembler verifies the release inputs, embedded and standalone
 source, licence inventory, packed blocks and local compressed source.
-The site offers the source before Linux starts. Preserve both direct
-and same-site access and the runtime reporting contact. Review the release
-terms, build recipes, relinking instructions and retention obligations
-with an independent reviewer before any distribution.
+This describes shared's v0.1 releases, up to v0.1.0-rc.12, which
+`release.pin` can still bring back. Those sites offer the source before
+Linux starts, directly and on the same site. Keep both while one of them
+is live or can come back. Review the release terms, build recipes,
+relinking instructions and retention obligations with an independent
+reviewer before distributing any new version.
+
+The course as built from main ships no runtime. Its pages link to the
+complete source of the exact version on runtime-linux's release, and to
+the runtime reporting contact. No copy of the source is on the course
+site. See [the switch to runtime-linux](#2026-12-22--switch-to-runtime-linux).
 
 The shared test lock installs Playwright Core 1.66.0 under Apache 2.0.
 The checkout action uses a commit pin and the MIT licence. Both are CI
@@ -296,6 +303,11 @@ Success criteria to validate before claiming readiness:
 
 ## RC.6 candidate scope
 
+**History.** This records the RC.6 candidate of December 2026. Its instructions
+to keep the course on RC.4 and to check both same-site sources are not
+current rules. For the current course, see
+[the switch to runtime-linux](#2026-12-22--switch-to-runtime-linux).
+
 The owner selected the RC.4 delivery model and authorised MIT terms for
 the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
 That RC.6 candidate left lesson rights unchanged; the separate pilot licence
@@ -318,3 +330,36 @@ affected versions. Suspend affected binaries if the source fails and preserve
 lawful downloads. The course holds no runtime file; runtime-linux suspends a
 runtime version. The owner will check a physical tablet after launch. Keep
 device support unverified until those results are recorded.
+
+## 2026-12-22 · Switch to runtime-linux
+
+[Pull request 19](https://github.com/snowch-labs/c-foundry/pull/19) stops
+shipping a runtime with the course. The pages load Linux from
+[runtime-linux-v0.2.0-rc.1](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1),
+pinned in `runtime.json` by tag, commit and inventory SHA-256.
+
+This is the new source arrangement that the 2026-12-19 entries ask to have
+recorded before the same-site copy goes. The rule is shared's decision,
+[Runtime releases](https://github.com/snowch-labs/course-and-lab-shared/blob/75fb0fbc4e1c8c0070d921815539b43eba5395a8/docs/licensing/decisions.md#runtime-releases),
+and its [runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/75fb0fbc4e1c8c0070d921815539b43eba5395a8/docs/design/runtime-release-contract.md):
+
+- runtime-linux publishes each version's binaries on its Pages site and
+  their complete source on the release of the same tag;
+- every page here names that version and links to its notices, its source
+  files with size and SHA-256, its release and the reporting contact;
+- `runtime_pin.py` checks the pin and the pages. A deployment first
+  downloads every source file in full and stops if one fails.
+
+Two automated reviews by independent agents read commit
+`014ade1e83a9d9f9001098ec8386a0849e6898d6`:
+
+- [licensing](https://github.com/snowch-labs/c-foundry/pull/19#issuecomment-7931418552):
+  safe to distribute, with four fixes and no hold;
+- [release and learner path](https://github.com/snowch-labs/c-foundry/pull/19#issuecomment-7931631067):
+  fix two items first.
+
+Both are careful readings by a machine, not a legal opinion. The fixes they
+asked for before going live came after that commit, so neither review
+covers them. The sites of the v0.1 releases keep their own source offer.
+The switch goes live when `release.pin` becomes `off`. See
+[RELEASE.md](RELEASE.md#going-live-and-rolling-back).
