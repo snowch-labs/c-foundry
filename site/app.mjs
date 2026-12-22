@@ -25,7 +25,9 @@ const LESSONS = {
 // leads here without scripts; links to it move in place.
 const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
-const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
+const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)]),
+  // A prototype page for typed input. Nothing links to it.
+  'chapters/typed-input/lesson-1/'];
 const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
 const printf = {tool: 'printf (Linux man-pages)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36 on this page'};
 

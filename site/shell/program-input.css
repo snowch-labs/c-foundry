@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: MIT */
+/* The field under a program's output while the program runs. It joins the
+   output block, so the program's question sits directly above it. */
+.program-input { display:grid; grid-template-columns:minmax(0,1fr); gap:.45rem; margin:-.6rem 0 .8rem; padding:.6rem .65rem; border:1px solid var(--line);
+  border-top:0; border-radius:0 0 .55rem .55rem; background:var(--card) }
+.program-input[hidden] { display:none }
+pre:has(+ .program-input:not([hidden])) { border-bottom-left-radius:0; border-bottom-right-radius:0 }
+.program-input.is-waiting { box-shadow:inset 5px 0 0 var(--accent) }
+.program-input label { font-weight:650 }
+.program-row { display:flex; gap:.5rem }
+/* 16px or more: a phone's browser zooms in on a smaller field. */
+.program-row input { flex:1 1 0; min-width:0; min-height:48px; padding:.5rem .7rem; font:max(1rem,16px)/1.4 ui-monospace,monospace;
+  color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:.5rem; cursor:text }
+.is-waiting .program-row input { border-color:var(--accent) }
+.program-row button, .program-more button { min-height:48px; touch-action:manipulation }
+.program-enter { min-width:5rem; color:var(--card); background:var(--accent); border-color:var(--accent) }
+.program-more { display:flex; flex-wrap:wrap; gap:.5rem }
+.program-more [data-stop] { margin-left:auto }
+.program-more button[hidden] { display:none }
+/* What the learner typed: weight and an underline, not colour alone. */
+.program-typed { font-weight:750; color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em }

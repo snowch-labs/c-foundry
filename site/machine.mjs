@@ -85,6 +85,16 @@ export function compileCommand(id, compiler = 'gcc') {
 }
 
 const runCommand = (id, timeout) => 'cd /tmp/c-foundry-pilot/' + id + ' && timeout -s TERM -k 5 ' + timeout + ' ./program';
+// Follow a program on its terminal until it waits for input or ends. The page
+// hears each part of the output as it comes, and may ask to stop.
+async function follow(guest, request, turn) {
+  for (;;) {
+    request.heard?.(turn.out, turn.state === 'run');
+    if (turn.state !== 'run') return turn;
+    turn = request.stopping?.() ? await guest.console.close() : await guest.console.more();
+  }
+}
+export const NO_CONSOLE = 'This version of Linux cannot take typed input. Reload the page to get the newer one.';
 const LESSON = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const NAMES = {gcc: 'GCC', tinycc: 'TinyCC'};
 
@@ -102,6 +112,15 @@ const tasks = {
       stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
       result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
       if (result.compile.expired || result.compile.status) return {...result, compileError: true};
+    }
+    // A lesson whose program asks for input: it runs on a terminal, and this
+    // reply comes when it first waits, or ends. Then each line is its own task.
+    if (request.typed) {
+      if (!guest.console) return {...result, unavailable: NO_CONSOLE};
+      request.built?.(result.compile);
+      stage('Starting the program…', 'running');
+      result.turn = await follow(guest, request, await guest.console.open({directory: '/tmp/c-foundry-pilot/' + lesson, seconds: timeout}));
+      return result;
     }
     stage((build ? 'Running the new build.' : 'Running the last successful build.') +
       ' It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
@@ -121,6 +140,28 @@ const tasks = {
         result.variant.run = await guest.run(runCommand(id, 30));
     }
     return result;
+  },
+  // One turn of a program that waits: type a line, end the input, or stop it.
+  async turn(guest, request) {
+    const {action, line} = request;
+    if (!['type', 'end', 'close'].includes(action)) throw Error('Invalid turn.');
+    return {turn: await follow(guest, request, await guest.console[action]({line}))};
+  },
+  // The fix step of a lesson whose program asks for input: build main.c in a
+  // folder of its own, then run it once for each input set. The page's own
+  // inputs decide the result, never what the learner typed.
+  async inputs(guest, request, {stage}, machine) {
+    const {lesson, source, timeout, sets} = request;
+    if (!LESSON.test(lesson) || !Number.isInteger(timeout) || timeout <= 0 || timeout > 60) throw Error('Invalid check request.');
+    if (!guest.console) return {unavailable: NO_CONSOLE};
+    const compiler = request.compiler === 'tinycc' ? 'tinycc' : 'gcc';
+    if (compiler === 'tinycc' && !machine.restored) return {unavailable: NO_TINYCC};
+    const id = lesson + '-check';
+    stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
+    const compile = await guest.run(compileCommand(id, compiler), source + '\n');
+    if (compile.expired || compile.status) return {compiler, compile, compileError: true};
+    stage('Checking your program with ' + sets.length + ' sets of input…', 'running');
+    return {compiler, compile, results: await guest.console.check({directory: '/tmp/c-foundry-pilot/' + id, seconds: timeout, sets})};
   },
 };
 

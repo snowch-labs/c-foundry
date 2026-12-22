@@ -130,6 +130,73 @@ export function fixVerdict(result, spec) {
   return {phase, pass: false, hint};
 }
 
+// What the status line says when a program on a terminal has ended. turn: the
+// runtime's last answer. timeout: the seconds it may run between inputs.
+export function endMessage(turn, timeout) {
+  if (turn.state === 'time') return 'The program was stopped. It ran for ' + timeout + ' seconds without ending or waiting for you. Look for a loop that never ends.';
+  if (turn.state === 'output') return 'The program was stopped. It kept printing and never waited for you. Look for a loop that never ends.';
+  if (turn.state === 'stop') return 'You stopped the program.';
+  if (turn.state === 'gone') return 'The program is no longer running. Choose Run last build to run it again.';
+  return turn.status ? exitMessage(turn.status) : 'The program ended.';
+}
+
+// The check of a fix step whose program asks for input. sets: what the page
+// typed, and what the program should show, {lines, turns, end}. turns[0] is
+// what it prints before its first input, and turns[n] what it prints after
+// line n. results: the runtime's result for each set.
+// Every set must match in every turn. The page typed each line only when the
+// program waited, so the turns do not depend on speed. As in compareOutput,
+// spaces at the ends of lines and one last newline are not compared.
+// Returns {pass, passed: [true, false, or null when not run], first, phase, turn}: the first set that
+// failed, how, and in which turn.
+//   time, flood  it never ended or asked: it ran on, or kept printing
+//   status       it crashed, or ended with an exit status other than 0
+//   early        it ended while the set had more to type
+//   more         it asked for more after the last line
+//   output       it printed something else
+export function judgeInputs(sets, results) {
+  const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
+  const judge = (set, result) => {
+    const last = result.turns.length - 1;
+    for (let turn = 0; turn < last; turn += 1)
+      if (shown(result.turns[turn]) !== shown(set.turns[turn] ?? '')) return {phase: 'output', turn};
+    const phase = result.state === 'time' ? 'time' : result.state === 'output' ? 'flood' : result.state === 'wait' ? 'more' :
+      result.state !== 'exit' || result.status ? 'status' : last < set.turns.length - 1 ? 'early' :
+      shown(result.turns[last]) !== shown(set.turns[last] ?? '') || result.err ? 'output' : null;
+    return phase && {phase, turn: last};
+  };
+  if (!sets.length || results.length !== sets.length) return {pass: false, passed: sets.map(() => false), first: 0, phase: 'status', turn: 0};
+  // A set after one that ran out of time was not run: it is not passed either.
+  const verdicts = sets.map((set, index) => judge(set, results[index]));
+  const first = verdicts.findIndex(Boolean);
+  return {pass: first < 0, passed: verdicts.map((item, index) => results[index].state === 'skip' ? null : !item), first, ...(first < 0 ? {} : verdicts[first])};
+}
+
+// One sentence for the set that failed: what the page typed last, and what the
+// program did.
+export function inputFailure(set, result, {phase, turn}) {
+  const after = turn ? 'After the check typed ' + (set.lines[turn - 1] === undefined ? 'the end of input' :
+    set.lines[turn - 1] ? '“' + set.lines[turn - 1] + '”' : 'an empty line') + ', your program ' : 'Before the check typed anything, your program ';
+  return after + {
+    time: 'ran on without ending or asking for more.',
+    flood: 'kept printing and never stopped.',
+    status: 'stopped with an error: ' + exitMessage(result.status).replace(/^Program exited with /, ''),
+    early: 'ended. It should have asked again.',
+    more: 'asked for more. It should have ended.',
+    output: 'did not print what it should.'
+  }[phase];
+}
+
+// The hint for a failed check, or -1 for the lesson's general hint. A hint
+// names its phase and may also need a pattern in what the program printed in
+// that turn, or in the source.
+export function inputHint(hints, phase, printed, source) {
+  return hints.findIndex(item => item.phase === phase &&
+    (item.output === undefined || new RegExp(item.output, 'm').test(printed)) &&
+    (item.source === undefined || new RegExp(item.source, 'm').test(source)) &&
+    (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
+}
+
 const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
 // A source rule reads only the text of the program's string literals, one per
 // line, with comments dropped and each %% (a literal percent sign) removed. So a

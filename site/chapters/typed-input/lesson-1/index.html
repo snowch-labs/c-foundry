@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ask until the answer is right · Prototype · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/">2. Values, types, and expressions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../../../">Contents</a> ·</span> <span>Prototype, not part of the course</span></p>
+<article class="pilot-lesson" id="lesson-1" data-lesson="typed-input-1" data-number="P.1" data-typed="number" data-timeout="10">
+<h1 aria-describedby="lesson-place">Ask until the answer is right</h1>
+<p>A program can wait for you to type. <code>scanf</code> reads a whole number into a variable. Its result says how many values it read, so a result other than 1 means that you typed something else.</p>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-typed-1">main.c<span class="visually-hidden"> for this lesson</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for this lesson</span></button></div>
+<textarea id="code-typed-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-typed-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n = 0;
+    printf(&quot;Number from 1 to 10: &quot;);
+    while (scanf(&quot;%d&quot;, &amp;n) != 1
+           || n &lt; 1 || n &gt; 10) {
+        while (getchar() != &#x27;\n&#x27;) {
+        }
+        printf(&quot;1 to 10, please: &quot;);
+    }
+    printf(&quot;You chose %d.\n&quot;, n);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-typed-1" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-typed-1" data-predict data-answer="B" data-answer-text="1 to 10, please" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-typed-1">You type <code>11</code> and choose Enter. What does the program print next?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-typed-1">
+<label class="lesson-choice"><input type="radio" name="predict-typed-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">You chose 11.</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-typed-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">1 to 10, please: </code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-typed-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Number from 1 to 10: </code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> 11 is above 10, so the condition on lines 6 and 7 is true and the loop runs. Line 10 asks again.</template>
+<template data-feedback="B"><strong>You chose B. That is right.</strong> 11 is above 10, so the loop runs and line 10 asks again.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Line 5 comes before the loop, so it runs once. The question inside the loop is on line 10.</template>
+<template data-feedback=""><strong>Answer: 1 to 10, please:</strong> 11 is above 10, so the loop runs and line 10 asks again.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-check hidden>Check my fix<span class="visually-hidden"> for this lesson</span></button><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for this lesson</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for this lesson</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<div class="lesson-fix-feedback" data-fix-feedback role="group" aria-label="Result of the check" hidden></div>
+<h2 class="pilot-output-heading" id="output-typed-1">Output<span class="visually-hidden"> of this lesson</span></h2>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-typed-1">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for this lesson</span></h2></summary>
+<p>Type <code>abc</code> and <code>scanf</code> reads nothing: its result is 0, and <code>abc</code> is still waiting to be read. Line 8 reads the rest of that line, one character at a time, up to the <code>\n</code> that Enter adds. Then line 10 asks again, and <code>scanf</code> waits for a new line.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A program that asks must also throw away an answer that it cannot use.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-typed-1" data-fix data-fix-no-warnings aria-labelledby="fix-title-typed-1">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-typed-1">Fix this code<span class="visually-hidden"> for this lesson</span></h2>
+<p data-fix-goal>This program should ask again after a word, as it does after a number that is too big. Type a word, and it never stops printing. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n = 0;
+    printf(&quot;Tickets, 1 to 4: &quot;);
+    while (scanf(&quot;%d&quot;, &amp;n) != 1
+           || n &lt; 1 || n &gt; 4) {
+        printf(&quot;1 to 4, please: &quot;);
+    }
+    printf(&quot;Tickets: %d\n&quot;, n);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines":["4"],"turns":["Tickets, 1 to 4: ","Tickets: 4\n"]},{"lines":["1"],"turns":["Tickets, 1 to 4: ","Tickets: 1\n"]},{"lines":["two","2"],"turns":["Tickets, 1 to 4: ","1 to 4, please: ","Tickets: 2\n"]},{"lines":["0","5","3"],"turns":["Tickets, 1 to 4: ","1 to 4, please: ","1 to 4, please: ","Tickets: 3\n"]},{"lines":["a b c","1"],"turns":["Tickets, 1 to 4: ","1 to 4, please: ","Tickets: 1\n"]},{"lines":["-1","x","9","4"],"turns":["Tickets, 1 to 4: ","1 to 4, please: ","1 to 4, please: ","1 to 4, please: ","Tickets: 4\n"]}]</script>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for this lesson</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for this lesson</span></button></div>
+<template data-fix-hint data-phase="flood" data-when-source="getchar"><p>Your program reads part of the line that it could not use. It needs to read all of it, up to the <code>\n</code>.</p></template>
+<template data-fix-hint data-phase="output" data-when-output="(1 to 4, please: ){2}"><p>It asked more than once for one line. Read all of the line that it could not use, up to the <code>\n</code>, before asking again.</p></template>
+<template data-fix-hint data-phase="early"><p>Keep the three tests in the condition of <code>while</code>. The fault is inside the loop.</p></template>
+<template data-fix-hint data-phase="more"><p>Keep the three tests in the condition of <code>while</code>. The fault is inside the loop.</p></template>
+<template data-hint-general><p>The word is still waiting to be read, so <code>scanf</code> meets it again every time. What did line 8 of the example do?</p></template>
+<template data-fix-pass><p>Your program throws away a line that it cannot use, then waits for a new one.</p></template>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Prototype done.</strong></p><a href="../../../">Contents</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -202,6 +202,8 @@ export function capabilities(hello) {
     tinycc,
     // The versions that report keep also report memory in status.
     memory: keep,
+    // Typing into a running program (open, type, more, end, close and check).
+    console: hello?.console === true,
   };
 }
 
@@ -217,7 +219,9 @@ export function statusMemory(status) {
 //   the frame only when the learner first builds).
 // tasks: {name: async (guest, request, context, machine) => reply fields}.
 //   A request names its task with request.task. guest.run(script, input)
-//   resolves with {status, out, err, expired}.
+//   resolves with {status, out, err, expired}. When capabilities.console is
+//   true, guest.console has open, type, more, end, close and check, the
+//   frame's commands for a program that asks for input (program-input.mjs).
 // onStart(result, machine): optional; sees what start returned (restored,
 //   saved, status), for example to show a status warning.
 // Stop run, Stop startup, Free memory and the idle limit all terminate the
@@ -278,14 +282,17 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
       async exec(request, context) {
         const task = Object.hasOwn(tasks, request?.task) ? tasks[request.task] : null;
         if (!task) throw new Error('Unknown course task.');
+        const send = async (cmd, args) => {
+          try {
+            return await frame.call(cmd, args);
+          } catch (error) {
+            throw error?.code ? error : plainError('failed');
+          }
+        };
         const guest = {
-          run: async (script, input = '') => {
-            try {
-              return await frame.call('run', {script: String(script), input: String(input)});
-            } catch (error) {
-              throw error?.code ? error : plainError('failed');
-            }
-          },
+          run: (script, input = '') => send('run', {script: String(script), input: String(input)}),
+          console: machine.capabilities.console ? Object.fromEntries(['open', 'type', 'more', 'end', 'close', 'check']
+            .map(cmd => [cmd, (args = {}) => send(cmd, args)])) : null,
         };
         const result = await task(guest, request, context, machine);
         if (machine.capabilities.memory) measure(context);
