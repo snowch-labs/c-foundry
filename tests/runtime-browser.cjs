@@ -278,7 +278,8 @@ async function main() {
     // Linux boots normally, with GCC only. TinyCC says why, not compiler output.
     const slow = await browser.newContext();
     const other = await slow.newPage();
-    await other.addInitScript(() => { try {
+    // Only in the page: Linux's frames share its storage, and one that loads later would undo the choice of GCC.
+    await other.addInitScript(() => { if (window !== top) return; try {
       localStorage.setItem('c-foundry:code-runner-intro:2', '1');
       localStorage.setItem('c-foundry:compiler', 'tinycc');
     } catch {} });
