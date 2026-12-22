@@ -39,7 +39,7 @@ async function main() {
     page.on('pageerror', error => errors.push(String(error)));
     page.on('dialog', dialog => dialog.accept());
     await page.addInitScript(value => {
-      try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); localStorage.setItem('c-foundry:compiler', value); } catch {}
+      try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); localStorage.setItem('c-foundry:compiler', value); } catch {}
     }, compiler);
     for (const step of steps) {
       const id = step.lesson;

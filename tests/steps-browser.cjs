@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
     const me = {context, asked, errors, accept: true};
     await context.addInitScript(entries => {
       try {
-        localStorage.setItem('c-foundry:code-runner-intro:1', '1');
+        localStorage.setItem('c-foundry:code-runner-intro:2', '1');
         if (sessionStorage.getItem('c-foundry:test')) return;
         sessionStorage.setItem('c-foundry:test', '1');
         for (const [key, value] of entries) localStorage.setItem(key, value);
@@ -137,13 +137,11 @@ const assert = require('node:assert/strict');
           .map(node => node.closest('.steps-bench') ? 'left' : node.closest('[data-step]').dataset.step));
         assert.deepEqual(await place(), wide ? ['left', 'left'] : ['read', 'run'], where);
         assert.equal(await shown(page, '[data-build]'), wide);
-        // The warnings are beside Build and run wherever it shows.
-        assert.equal(await shown(page, '.safety-note'), wide);
         assert.equal(await text(page, '[data-next=run]'), 'Skip the guess, and run it');
         const fits = async label => {
           const bad = await page.evaluate(() => {
             const seen = node => node.getClientRects().length > 0 && !node.closest('[hidden]');
-            const small = [...document.querySelectorAll('.lesson-form button, .lesson-form .lesson-choice, .lesson-form summary, .lesson-done a, .compiler-choice, [data-again]')]
+            const small = [...document.querySelectorAll('.lesson-form button, .lesson-form .lesson-choice, .lesson-form summary, .lesson-done a, [data-again]')]
               .filter(seen).filter(node => getComputedStyle(node).visibility !== 'hidden')
               .map(node => [node.textContent.trim().slice(0, 40), node.getBoundingClientRect()]).filter(([, box]) => box.width < 44 || box.height < 44)
               .map(([name, box]) => `${name} ${box.width}x${box.height}`);
@@ -176,7 +174,6 @@ const assert = require('node:assert/strict');
         assert.deepEqual([now.results[0], now.hash], ['Your guess: Yes', '#step-2']);
         assert.equal(await inView(page, '[data-build]'), true, where);
         assert.equal(await inView(page, '[data-output]'), true, where);
-        assert.equal(await shown(page, '.safety-note'), true);
         await fits('step 2');
         const still = await page.evaluate(() => scrollY);
         await build(page, good);
@@ -338,6 +335,15 @@ const assert = require('node:assert/strict');
       await ready(page);
       await at(page, 'fix', null);
       assert.equal(await code(page), mine);
+      // A returning learner's page opens at its top, however many steps have a result.
+      await page.goto(LESSON);
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      await page.reload();
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
       // To the next lesson and back: the document is the same, and so is the step.
       await page.evaluate(() => { window.mark = 'one document'; });
       await step(page, 'run');
@@ -951,7 +957,7 @@ const assert = require('node:assert/strict');
     async whole() {
       for (const width of [320, 820]) {
         const me = await learner({width, scripts: false}), {page} = me;
-        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.pilot-takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-source]', '.safety-note'])
+        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.pilot-takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-source]'])
           assert.equal(await shown(page, part), true, 'without scripts ' + part);
         assert.equal(await page.locator('[data-next], [data-again], .steps-bench').count(), 0);
         await me.context.close();

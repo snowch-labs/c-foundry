@@ -97,10 +97,12 @@ async function verify(browser) {
     assert.equal(await page.textContent('.home-soon h3'), 'Coming next');
     await noOverflow(page);
 
-    // The warnings show near the start of the page, once. The page's one Source
-    // and licences block is a closed line in the footer, as on every page.
-    assert.ok(await page.locator('.home-intro .safety-note').getByText(WARNINGS, {exact: true}).isVisible());
-    assert.equal(await page.getByText('Use trusted code only').count(), 1);
+    // The page's one Source and licences block is a closed line in the footer, as
+    // on every page. The warnings are the first line in it, and the first-start
+    // introduction has them, but nothing in the reading path does.
+    assert.equal(await page.locator('main').getByText('Use trusted code only').count(), 0);
+    assert.equal(await page.locator('#source-and-licences > :first-child').textContent(), WARNINGS);
+    assert.equal(await page.locator('#code-runner-intro-dialog #runner-intro-warnings').textContent(), WARNINGS);
     const block = page.locator('footer #source-and-licences');
     const summary = page.locator('footer .source-details > summary');
     assert.equal(await block.count(), 1);
@@ -193,11 +195,13 @@ async function verify(browser) {
   // Without scripts the contents and Start still work, with no marks. Blocked storage reads as a new visitor.
   for (const options of [{javaScriptEnabled: false, records: {'first-program-1': {done: true}}}, {blocked: true}]) {
     const {context, page, errors} = await open(browser, options);
+    // Settings still has the whole Linux part when the browser blocks storage.
+    if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
     assert.equal(await page.locator('li[data-lesson] a').count(), 12);
-    assert.ok(await page.getByText(WARNINGS).isVisible());
-    // The Source and licences line opens without scripts too.
+    // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
+    assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());
     assert.ok(await page.locator('#source-and-licences ul.source-files a').first().isVisible());
     if (options.javaScriptEnabled === false) await noOverflow(page);
     await page.locator('[data-next-link]').click();

@@ -35,7 +35,7 @@ RUN = {
 HOW = '<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>\n'
 
 # Words that can point at a place that has moved, or at the wrong kind of step.
-LOOK = r'(?i)\bwalkthrough\b|\bstep [0-9]|\bTry it, |\bthe buttons\b|\bon the (?:left|right)\b|\bFix this code\b|\bRun last build\b|\bbuild again\b'
+LOOK = r'(?i)\bwalkthrough\b|\bstep [0-9]|\bTry it, |\bthe buttons\b|\bon the (?:left|right)\b|\bFix this code\b|\bbuild again\b'
 
 
 class Page(str):
@@ -80,7 +80,7 @@ def convert(text, run):
     guess = Page(guess.replace(feedback, '<p class="lesson-result" data-predict-result></p>\n'))
 
     at, end = form.index('<div class="lesson-card lesson-run">'), form.index('<details class="lesson-card lesson-explain"')
-    card = Page(form[at:end]).swap(r'<button type="button" data-run disabled>.*?</button>', '')
+    card = Page(form[at:end])
     card = card.swap(r'<h2 (class="pilot-output-heading".*?)</h2>', r'<h3 \1</h3>').swap(r'<p data-storage></p>\n', '')
 
     why = form.part('<details class="lesson-card lesson-explain"', '</details>\n<section')

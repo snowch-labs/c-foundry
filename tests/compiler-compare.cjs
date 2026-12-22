@@ -55,14 +55,14 @@ async function main() {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
-    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     for (const address of PAGES) {
       const id = lessonId(address);
       const lesson = `.pilot-lesson[data-lesson="${id}"]`;
       await page.goto(origin + '/c-foundry/chapters/' + address + '/');
-      await page.locator(lesson + ' [data-compiler]').waitFor();
+      await page.locator('#app-status-open:enabled').waitFor();
       const fixed = await page.locator(lesson).getAttribute('data-compiler') === 'gcc';
-      assert.equal(await page.locator(lesson + ' [data-compiler]').isDisabled(), fixed, id + ' box');
+      assert.equal(/^This lesson always uses GCC/.test(await page.textContent('#settings-compiler .settings-note')), fixed, id + ' note');
       const starter = await page.locator(lesson + ' [data-code]').evaluate(node => node.defaultValue);
       const faulty = await page.locator(lesson + ' [data-fix-source]').textContent().catch(() => null);
       const variants = [['starter', []], ...edits.filter(edit => edit.lesson === id).map((edit, index) => ['edit ' + (index + 1), edit.replace]),
@@ -75,7 +75,7 @@ async function main() {
         }
         const row = {lesson: id, variant: name, fixed};
         for (const compiler of ['gcc', 'tinycc']) {
-          // The course-wide setting, as the box in an unmarked lesson sets it.
+          // The course-wide setting, as Settings keeps it.
           await page.evaluate(value => localStorage.setItem('c-foundry:compiler', value), compiler);
           await page.locator(lesson + ' [data-code]').fill(code);
           row[compiler] = await build(page, lesson);

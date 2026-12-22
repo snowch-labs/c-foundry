@@ -22,7 +22,8 @@ export function defineShell({appId, appName, runner = {}, appStatus = {}, restar
     runner: {appId, ...runner},
     appStatus: {appId, appName, header, ...appStatus},
     restart: {appId, ...restart},
-    offline: {appId, appName, ...offline},
+    // The recovery page reads the theme under the same key as Settings.
+    offline: {appId, appName, ...offline, ...(header.themeKey ? {recoveryPage: {themeKey: header.themeKey, ...offline.recoveryPage}} : {})},
   };
 }
 

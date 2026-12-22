@@ -142,7 +142,7 @@ export function mountSteps(lesson, {bring, moved}) {
 
   const wide = matchMedia(WIDE), path = location.pathname;
   let current = 'read', ran = '', told = false, wasBusy = false, left = false;
-  let quiet = -Infinity, gliding = false, rest = 0;
+  let quiet = -Infinity, gliding = false, rest = 0, drawn = false;
   const tooSoon = () => gliding || performance.now() - quiet < REST_MS;
   const height = () => visualViewport?.height ?? innerHeight;
 
@@ -177,11 +177,16 @@ export function mountSteps(lesson, {bring, moved}) {
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
       fix: running('fix') ? 'Still running' : missed('fix') ? 'It did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
+    const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
       word.textContent = seen[id] ? ', done' : '';
       line.textContent = result[id];
     }
+    // A result line that comes in a step above moves the open step down. Not
+    // every browser keeps the page still by itself. The first draw moves nothing.
+    const slid = title.getBoundingClientRect().top - stood;
+    if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
     row('read').body.querySelector('[data-next]').textContent = choice || marked ? ONWARD.run : 'Skip the guess, and run it';
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
@@ -285,7 +290,7 @@ export function mountSteps(lesson, {bring, moved}) {
     const part = {read: form.choices, run: run.querySelector('.controls'), why: code, fix: run.querySelector('.controls')}[current];
     const box = item.contains(part) && part.getClientRects().length ? part.getBoundingClientRect() : all;
     // Room for a short Output and for the button that comes after it.
-    if (current === 'run') return Math.max(box.bottom + 356, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
+    if (current === 'run') return Math.max(box.bottom + 296, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
     return Math.min(all.bottom, box.bottom + 8);
   }
   // Keeps the title where the learner tapped. Then the page glides only as far
@@ -458,6 +463,7 @@ export function mountSteps(lesson, {bring, moved}) {
       if (named() && document.documentElement.scrollTop) row(id).button.scrollIntoView({block: 'nearest', behavior: 'instant'});
       // Nothing has gone from under a finger yet.
       quiet = -Infinity;
+      drawn = true;
     },
     // The question again, from the start.
     ask() {

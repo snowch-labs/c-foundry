@@ -27,6 +27,8 @@ FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LIC
 ARCHIVES = {
     'runtime-linux-v0.2.0-rc.1': (1_110_272_000, '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d',
                                   316_485_922),
+    'runtime-linux-v0.2.0-rc.2': (1_110_814_720, '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d',
+                                  316_943_937),
 }
 KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
 SOURCE = b'source bytes'
@@ -78,8 +80,8 @@ class Pin(unittest.TestCase):
 
     def test_repository_pin_is_valid(self):
         loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
-        self.assertEqual(loaded['version'], 'v0.2.0-rc.1')
-        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.2')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/')
 
     def test_accepts_a_good_pin(self):
         self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')
@@ -514,8 +516,8 @@ class Block(unittest.TestCase):
             '<section id="source-and-licences" class="source-block">')
 
     def page(self, inside, header=None, warnings=None, extra=''):
-        return ((self.HEADER if header is None else header) + '<main>' + (self.WARN if warnings is None else warnings) +
-                extra + '</main><footer>' + self.OPEN + inside + '</section></details></footer>')
+        return ((self.HEADER if header is None else header) + '<main>' + extra + '</main><footer>' + self.OPEN +
+                (self.WARN if warnings is None else warnings) + inside + '</section></details></footer>')
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as temp:
@@ -552,12 +554,15 @@ class Block(unittest.TestCase):
                                extra='<a href="#source-and-licences">Source and licences</a>'), 'header has no visible')
 
     def test_the_warnings(self):
-        self.refused(self.page(self.block, warnings=''), 'Use trusted code only')
-        self.refused(self.page(self.block, warnings=self.WARN * 2), 'must appear once')
-        self.refused(self.page(self.block, warnings='<p>Use trusted <b>code</b> only. Keep secrets out of the guest.</p>'),
-                     'Use trusted code only')
-        self.refused(self.page(self.block, warnings='<p hidden>Use trusted code only.</p><p>Keep secrets out of the guest.</p>'),
-                     'Use trusted code only')
+        start = 'must start with'
+        self.refused(self.page(self.block, warnings=''), start)
+        self.refused(self.page('<p>Linux.</p>' + self.WARN + self.block, warnings=''), start)
+        self.refused(self.page(self.block + self.WARN, warnings=''), start)
+        self.refused(self.page(self.block, warnings='<p>Use trusted <b>code</b> only. Keep secrets out of the guest.</p>'), start)
+        self.refused(self.page(self.block, warnings='<p hidden>Use trusted code only. Keep secrets out of the guest.</p>'), start)
+        self.refused(self.page(self.block, extra=self.WARN), 'must appear once')
+        self.refused(self.page(self.WARN + self.block), 'must appear once')
+        self.refused(self.page(self.block, extra='<p>Keep secrets out of the guest.</p>'), 'must appear once')
 
     def test_every_runtime_link_names_the_pin(self):
         url = self.pin['runtime_url']
@@ -594,14 +599,12 @@ class Block(unittest.TestCase):
         for hidden in ('hidden', 'hidden="until-found"'):
             self.refused(page.replace('<details class', f'<details {hidden} class'), 'one runtime block|hidden or outside')
 
-    def test_the_warnings_are_outside_every_disclosure(self):
+    def test_the_warnings_are_in_no_other_closed_panel(self):
         for before, after in (('<details>', '</details>'), ('<details open><summary>Safety</summary>', '</details>'),
-                              ('<details><summary>', '</summary></details>'), ('<dialog>', '</dialog>'),
-                              ('<menu>', '</menu>'), ('<div popover="manual">', '</div>')):
-            self.refused(self.page(self.block, warnings=before + self.WARN + after), 'must not be inside')
-        self.refused(self.page(self.WARN + self.block, warnings=''), 'must not be inside')
-        # Text after a closed disclosure is outside it.
-        self.check(self.page(self.block, warnings='<details><summary>Walkthrough</summary><p>x</p></details>' + self.WARN))
+                              ('<dialog>', '</dialog>'), ('<menu>', '</menu>'), ('<div popover="manual">', '</div>')):
+            self.refused(self.page(self.block, warnings=before + self.WARN + after), 'must start with')
+        # In plain sight beside Build and run, they are not in the section.
+        self.refused(self.page(self.block, warnings='', extra=self.WARN), 'must start with')
 
     def test_fill_replaces_only_the_block(self):
         with tempfile.TemporaryDirectory() as temp:

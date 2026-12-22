@@ -9,7 +9,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
 - Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Runtime: the runtime-linux release pinned in `runtime.json`. The pilot was written on `snowch-labs/course-and-lab-shared`'s Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- App shell and test harness: `snowch-labs/course-and-lab-shared` at `75fb0fbc4e1c8c0070d921815539b43eba5395a8`.
+- App shell and test harness: `snowch-labs/course-and-lab-shared` at `682856fd5362c3d8d09e753295efc7065baa5f60`.
 - The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
 - On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
@@ -22,9 +22,9 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 teaches the location shape of a GCC message and quotes the message that GCC 12.2 prints on this page. Lesson 2.5 teaches one idea, unsigned wrap; it says in one sentence that int overflow has no defined result and is not covered.
 - Static chapter navigation, prediction fields, editable source, local draft persistence, reset confirmation, quiz feedback and shared-v64 GCC build/run controls.
 - Previous successful output remains visible and labelled when a later build fails.
-- Each lesson's choice, example and fix drafts, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, Run last build stays off until the next build, and a failure to start Linux does not replace the last output. The chapter page and the chapter task say how many parts are done. The home page reads the same records: it lists every chapter and lesson with these done marks, and its Start or Continue link leads to the first lesson not done.
-- Linux's state and its controls are in the shared header's Code runner panel. Each page has one "Source and licences" block in its footer. It is one line, closed by default, and opens without scripts. It holds the runtime name and version, the notices and every source file with its size and SHA-256. A "Source and licences" link beside Code runner opens it at every width without changing the page. The first-start introduction lists the same links, and the Code runner and App status panels link to the block. The two warnings, "Use trusted code only" and "Keep secrets out of the guest", sit just before Build and run, or near the start of a page that has none. Each lesson's Output keeps only a short line naming GCC 12.2 and Linux in this browser.
-- The lessons share one module, `site/machine.mjs`. It opens the runtime that `runtime.json` pins in a frame, and every lesson builds through that frame. A lesson page uses GCC unless the learner chooses TinyCC, which only the runtime's prepared snapshot has. Lessons 1.3, 1.4 and 2.1 always use GCC and say why beside the box, because their text relies on GCC's warnings or messages. `tests/compiler-compare.cjs` builds every lesson's code and edits with both compilers to find such lessons.
+- Each lesson's choice, example and fix drafts, last output and done mark are kept in this browser under the lesson's draft key. Output from an earlier visit is marked as such, and a failure to start Linux does not replace the last output. The chapter page and the chapter task say how many parts are done. The home page reads the same records: it lists every chapter and lesson with these done marks, and its Start or Continue link leads to the first lesson not done.
+- Linux's state and its controls are in the shared header's Code runner panel. Each page has one "Source and licences" block in its footer. It is one line, closed by default, and opens without scripts. It holds the runtime name and version, the notices and every source file with its size and SHA-256. A "Source and licences" link beside Code runner opens it at every width without changing the page. The first-start introduction and Settings hold the same links in one closed line, and the Code runner panel links to the block. The two warnings, "Use trusted code only" and "Keep secrets out of the guest", are the block's first line and are in plain sight in the introduction. A lesson has no line about the runtime.
+- The lessons share one module, `site/machine.mjs`. It opens the runtime that `runtime.json` pins in a frame, and every lesson builds through that frame. A lesson page uses GCC unless the learner chooses TinyCC, which only the runtime's prepared snapshot has. The choice is in Settings. After three slow builds with GCC in a row, one notice offers TinyCC. Lessons 1.3, 1.4 and 2.1 always use GCC, and Settings says so there, because their text relies on GCC's warnings or messages. `tests/compiler-compare.cjs` builds every lesson's code and edits with both compilers to find such lessons.
 - The prototype home lesson was removed on 2026-12-21. The home page is now the course's contents.
 
 ## Adaptations
@@ -148,28 +148,21 @@ The first owner test on a phone found a dead end: What happened, opened before a
 
 `lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
 
-### Removing the warnings line, the TinyCC box and the GCC line
+### The warnings line, the TinyCC box and the GCC line are gone
 
-They stay beside Build and run until the shared shell has Settings and its first-start dialog holds the warnings. Until then a learner has no other way to choose the compiler. The scripts do not need any of the three. One command then takes them out of every page:
+They left every page on 2026-12-22, with Run last build. The compiler is chosen in Settings. The warnings are the first line of the Source and licences block and are in the first-start introduction. Lessons 1.3, 1.4 and 2.1 keep `data-compiler="gcc"` on the article, and Settings gives the reason there. A lesson page from before that date needs the same change:
 
 ```sh
 sed -i -E \
   -e '/^<p class="safety-note">Use trusted code only\. Keep secrets out of the guest\.<\/p>$/d' \
   -e 's|<label class="compiler-choice">.*</label>||' \
+  -e 's|<button type="button" data-run disabled>.*</button>||' \
   -e '/^<p class="pilot-runtime">.*<\/p>$/d' \
-  site/chapters/*/index.html site/chapters/*/*/index.html
+  -e 's|^(<section [^>]*id="source-and-licences"[^>]*>)$|\1\n<p>Use trusted code only. Keep secrets out of the guest.</p>|' \
+  PAGE...
 ```
 
-In the same change:
-
-1. Move to the new shared shell, and give its Settings the compiler choice. `site/machine.mjs` keeps the choice.
-2. `contents.py`: remove `WARNINGS` and its line in the home page, then write the home page again.
-3. `runtime_pin.py`, the `html` check: the two warnings have a new place. `tests/test_runtime_pin.py` tests that rule.
-4. `tests/test_pilot.py`: `test_one_source_block_per_page` and the parts named `safety-note` elsewhere.
-5. `tests/browser.cjs` and `tests/pilot-browser.cjs`: the checks of `.safety-note` and `.pilot-runtime`. `tests/steps-browser.cjs`: the three lines with `.safety-note`.
-6. `tests/runtime-browser.cjs` and `tests/compiler-compare.cjs`: choose the compiler in Settings, not with `[data-compiler]`.
-7. `site/course.css`: `.safety-note`, `.compiler-choice` and `.pilot-runtime`.
-8. Lessons 1.3, 1.4 and 2.1 build with GCC whatever the learner chose, and only the box says why. `data-compiler="gcc"` on the article stays. Decide where the reason goes.
+`python3 -B runtime_pin.py html .work/runtime` refuses a page whose block lacks the line, or that has it twice.
 
 ## One lesson per page
 
@@ -186,7 +179,7 @@ In the same change:
 ## One document and the shared header
 
 - Links between the home page, the chapter pages and the lesson pages swap the page in place (`site/router.mjs`), so Linux keeps running across a lesson or chapter change. Each page is still a whole HTML page at its old address. It loads directly, works without scripts as before, and keeps its deep links. Back and forward swap pages the same way. A reload, a new tab or a page that fails to load is an ordinary page load.
-- The header is the shared app shell from `course-and-lab-shared` `platform/shell/src`, copied unchanged into `site/shell/` and pinned in `shell.sha256`. It holds the home link, Code runner, Manuals, App status and Theme. App status saves the pinned runtime for offline use. Lesson pages still need a connection. Manuals is shown because the pages cite the GCC manual and the printf manual page.
+- The header is the shared app shell from `course-and-lab-shared` `platform/shell/src`, copied unchanged into `site/shell/` and pinned in `shell.sha256`. It holds the home link, Code runner, Manuals and Settings. Settings holds the theme, the compiler and the pinned runtime's saved and kept files. Only a learner with an older version of Linux on the device is offered the new one in a lesson, after a program that runs to its end. Lesson pages still need a connection. Manuals is shown because the pages cite the GCC manual and the printf manual page.
 - `site/machine.mjs` runs Linux in the pinned runtime's own frame, through the shell's `runtime-frame.mjs`. Saved work stays in the course's own storage keys.
 - Leaving a page, a lesson or the home page, while Linux is still starting for its build drops only that build: the start goes on, and a build on the next page waits for it rather than starting Linux again. If that start is stopped or fails, the waiting build ends with the reason, and Linux does not start again.
 - Known limit: leaving a page during a build proper (compiling or running) stops that build and Linux, so the next build starts Linux again. This lasts at most one compile and one 30 second run. It needs a per-build cancel in the shared shell's code runner. While a build runs, its lesson's Build and run is busy; the runner refuses a second build with a message.

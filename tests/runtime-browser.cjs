@@ -17,15 +17,17 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const {chromium} = require('playwright');
+const playwright = require('playwright');
+// CI runs Chrome. BROWSER=firefox or webkit runs Playwright's own build of that engine.
+const ENGINE = process.env.BROWSER || 'chromium';
 
 const REPO = path.resolve(__dirname, '..');
 const SITE = path.join(REPO, 'site');
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8')).runtimes[0];
 const RUNTIME_PATH = new URL(PIN.runtime_url).pathname;
 const VERSION = RUNTIME_PATH.split('/').at(-2);
-// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.1).
-const SUMS_SHA256 = '12873290dd0247b23503826975e2b0ff72e34b5f19874ea53a013d7d9fcd3f60';
+// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.2).
+const SUMS_SHA256 = 'a5094a956354e3b22fe6dc8ca1e9379020094350e1eafb61735e5a4edaf4141f';
 const TYPES = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'};
@@ -35,7 +37,7 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function checkRelease(root) {
   const sums = fs.readFileSync(path.join(root, 'SHA256SUMS'));
-  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.1', 'update SUMS_SHA256 with the pin');
+  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.2', 'update SUMS_SHA256 with the pin');
   assert.equal(sha256(sums), SUMS_SHA256, 'SHA256SUMS is the release asset');
   let count = 0;
   for (const line of sums.toString().trim().split('\n')) {
@@ -51,12 +53,14 @@ function checkRelease(root) {
 // .work/web/c-foundry). port 0 picks a free port.
 function serve(root, {site = SITE, port = 0} = {}) {
   const versionRoot = path.join(root, 'runtime-linux', VERSION);
-  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set()};
-  const server = http.createServer((req, res) => {
+  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  const server = http.createServer(async (req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://local').pathname);
     const runtime = name.startsWith('/runtime-linux/');
     if (runtime && !state.runtimeOnline) { state.refused++; return req.socket.destroy(); }
     if (state.missing.has(name)) return res.writeHead(404).end();
+    if (runtime) state.asked.push(name);
+    if (runtime && state.slow && name.endsWith(state.slow)) await new Promise(resolve => setTimeout(resolve, 5000));
     let body, file;
     if (name === '/c-foundry/runtime.json') {
       const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
@@ -94,7 +98,7 @@ async function build(page, lesson) {
   const before = Date.now();
   await page.locator(lesson + ' [data-build]').click();
   // In steps, a checked fix has its result in its step, and the status line is empty.
-  await page.waitForFunction(selector => /^(Built and ran|Ran the last|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
+  await page.waitForFunction(selector => /^(Built and ran|Built with TinyCC|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
     .test(document.querySelector(selector)?.textContent ?? '') || (document.querySelector('.steps') && document.querySelector(selector)?.textContent === '' &&
       document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false'), status, {timeout: 600_000});
   return {ms: Date.now() - before, status: await page.textContent(status),
@@ -113,6 +117,14 @@ async function openStep(page, lesson, name) {
   await page.waitForTimeout(400);
   return true;
 }
+// The course-wide compiler, as the learner chooses it: in Settings.
+async function choose(page, compiler) {
+  await page.click('#app-status-open');
+  await page.check(`#settings-compiler input[value="${compiler}"]`);
+  await page.click('[data-status-close]');
+}
+const chosen = page => page.locator('#settings-compiler input:checked').getAttribute('value');
+const outcome = page => page.evaluate(() => window.cFoundryCodeRunner.outcome);
 async function runner(page, selector) {
   if (!await page.locator('#code-runner-dialog').evaluate(node => node.matches(':popover-open'))) await page.click('#code-runner-open');
   await page.locator(selector).click();
@@ -124,14 +136,17 @@ async function main() {
   if (!root) throw Error('Usage: node tests/runtime-browser.cjs RUNTIME_ROOT [REPORT.json]');
   const report = {pin: PIN.tag, checkedFiles: checkRelease(path.resolve(root))};
   const {server, state, origin} = await serve(path.resolve(root));
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'});
+  const browser = await playwright[ENGINE].launch(
+    ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'}
+      // Firefox asks the learner whether the site may keep data, and a save waits for the answer. Nobody can press it here.
+      : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   report.browser = browser.version();
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
-    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
 
     // The home page is the course's contents. It starts nothing; its Start link leads to 1.1.
     await page.goto(origin + '/c-foundry/');
@@ -142,18 +157,35 @@ async function main() {
 
     // Lesson 1.1 in a new document: its first build starts Linux in a new frame.
     await page.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
-    await page.locator(L11 + ' [data-compiler]').waitFor();
-    assert.equal(await page.locator(L11 + ' [data-compiler]').isChecked(), false, 'GCC is the default');
+    await page.locator('#app-status-open:enabled').waitFor();
+    assert.equal(await chosen(page), 'gcc', 'GCC is the default');
+    // Every build seems to take 9 seconds longer, so that three are slow in a row.
+    await page.evaluate(() => {
+      const now = performance.now.bind(performance);
+      let extra = 0;
+      performance.now = () => now() + (extra += 9000);
+    });
     report.firstGcc = await build(page, L11);
     assert.match(report.firstGcc.output, /Hello, C!/);
     assert.equal(await frameCount(page), 1);
     report.secondGcc = await build(page, L11);
+    assert.equal(await outcome(page), 'done');
+    assert.equal(await page.locator('.slow-build-offer').count(), 0);
     report.thirdGcc = await build(page, L11);
-    await page.locator(L11 + ' [data-compiler]').check();
+    // The offer comes after the hint under Output. Switch makes the choice.
+    await page.locator('.slow-build-offer').waitFor();
+    assert.match(await page.textContent(L11 + ' [data-hint] + .slow-build-offer'), /^Builds are slow on this device\./);
+    await page.locator('.slow-build-offer button.primary').click();
+    assert.equal(await chosen(page), 'tinycc');
     assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:compiler')), 'tinycc');
     report.tinycc = await build(page, L11);
     assert.match(report.tinycc.output, /Hello, C!/);
+    assert.match(report.tinycc.status, /^Built with TinyCC and ran/);
     report.secondTinycc = await build(page, L11);
+    // A new learner gets no offer to save Linux in a lesson.
+    await page.waitForTimeout(3000);
+    const offer = page.locator(L11 + ' .runtime-offer:not(.slow-build-offer)');
+    assert.equal(await offer.count(), 0);
 
     // Next: the same frame window, no new start, the setting kept.
     await page.evaluate(() => { document.querySelector('iframe.lab-runtime-frame').contentWindow.kept = true; });
@@ -163,10 +195,11 @@ async function main() {
     report.next = await page.evaluate(() => ({address: location.pathname,
       frames: document.querySelectorAll('iframe.lab-runtime-frame').length,
       sameFrame: document.querySelector('iframe.lab-runtime-frame')?.contentWindow.kept === true,
-      tinycc: document.querySelector('[data-compiler]')?.checked}));
+      tinycc: document.querySelector('#settings-compiler input:checked')?.value}));
     assert.equal(report.next.sameFrame, true, 'the frame survives Next');
+    assert.equal(report.next.tinycc, 'tinycc', 'the choice is for every lesson');
     report.nextTinycc = await build(page, L12);
-    await page.locator(L12 + ' [data-compiler]').uncheck();
+    await choose(page, 'gcc');
     report.nextGcc = await build(page, L12);
     report.nextRuntimeBytes = state.runtimeBytes - runtimeBytes;
 
@@ -174,7 +207,11 @@ async function main() {
     await runner(page, '[data-runner-free]');
     await page.waitForFunction(() => /memory is free/.test(document.querySelector('[data-runner-status]').textContent));
     await page.keyboard.press('Escape');
+    // The runtime kept the files it fetched, so this start needs no network.
+    state.runtimeOnline = false;
     report.afterFree = await build(page, L12);
+    assert.match(report.afterFree.output, /First\nSecond/);
+    state.runtimeOnline = true;
     assert.equal(await frameCount(page), 1);
     // Stop during a run stops Linux; the next build starts it again.
     await page.locator(L12 + ' [data-code]').fill('#include <unistd.h>\nint main(void) { sleep(25); return 0; }');
@@ -184,6 +221,7 @@ async function main() {
     await runner(page, '[data-runner-stop]');
     await page.waitForFunction(s => /stopped/i.test(document.querySelector(s).textContent), L12 + ' [data-status]');
     report.stopRun = {ms: Date.now() - started, status: await page.textContent(L12 + ' [data-status]')};
+    assert.equal(await outcome(page), 'stopped');
     await page.keyboard.press('Escape');
     await page.locator(L12 + ' [data-code]').evaluate(code => {
       code.value = code.defaultValue;
@@ -192,30 +230,36 @@ async function main() {
     report.afterStop = await build(page, L12);
     assert.match(report.afterStop.output, /First\nSecond/);
 
-    // Save for offline use from App status, with the header busy.
+    // Save for offline use from Settings, with the header busy.
     await page.click('#app-status-open');
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     started = Date.now();
     await page.click('#runtime-save');
     await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
-    await page.waitForFunction(() => /every file was checked|could not be saved|no room/.test(
-      document.querySelector('#runtime-offline-status').textContent), null, {timeout: 1_800_000});
+    await page.waitForFunction(() => /^Linux is saved on this device|could not be saved|no room|Saving stopped/.test(
+      document.querySelector('#runtime-offline-status').textContent), null, {timeout: 900_000}).catch(async error => {
+      throw Error(`${error.message} Settings says: ${await page.textContent('#runtime-offline-status')}`);
+    });
     report.save = {ms: Date.now() - started, status: await page.textContent('#runtime-offline-status'),
       storage: await page.textContent('#runtime-storage')};
-    assert.match(report.save.status, /every file was checked/);
+    assert.match(report.save.status, /^Linux is saved on this device/);
+    assert.equal(await page.locator('#runtime-save').isVisible(), false);
+    assert.equal(await frameCount(page), 1, 'the save had its own frame');
     await page.click('[data-status-close]');
 
     // Every runtime request refused: start from the saved copy.
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Network.clearBrowserCache');
+    if (ENGINE === 'chromium') {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.clearBrowserCache');
+    }
     state.runtimeOnline = false;
     const refused = state.refused;
     await page.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
-    await page.locator(L11 + ' [data-compiler]').uncheck();
+    await choose(page, 'gcc');
     report.savedGcc = await build(page, L11);
     report.savedGcc.refused = state.refused - refused;
     assert.match(report.savedGcc.output, /Hello, C!/);
-    await page.locator(L11 + ' [data-compiler]').check();
+    await choose(page, 'tinycc');
     report.savedTinycc = await build(page, L11);
     state.runtimeOnline = true;
 
@@ -227,7 +271,7 @@ async function main() {
     await page.click('#runtime-confirm-remove');
     await page.waitForFunction(() => /was removed/.test(document.querySelector('#runtime-offline-status').textContent));
     await page.click('[data-status-close]');
-    await page.locator(L11 + ' [data-compiler]').uncheck();
+    await choose(page, 'gcc');
     report.pageErrors = errors;
     assert.deepEqual(errors, []);
 
@@ -235,20 +279,66 @@ async function main() {
     // Linux boots normally, with GCC only. TinyCC says why, not compiler output.
     const slow = await browser.newContext();
     const other = await slow.newPage();
-    await other.addInitScript(() => { try {
-      localStorage.setItem('c-foundry:code-runner-intro:1', '1');
+    // Only in the page: Linux's frames share its storage, and one that loads later would undo the choice of GCC.
+    await other.addInitScript(() => { if (window !== top) return; try {
+      localStorage.setItem('c-foundry:code-runner-intro:2', '1');
       localStorage.setItem('c-foundry:compiler', 'tinycc');
     } catch {} });
     state.missing.add(RUNTIME_PATH + 'prepared.gz');
     await other.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
-    await other.locator(L11 + ' [data-compiler]').waitFor();
+    await other.locator('#app-status-open:enabled').waitFor();
     report.noSnapshotTinycc = await build(other, L11);
     assert.match(report.noSnapshotTinycc.status, /^TinyCC is not available: Linux started without its fast start/);
-    await other.locator(L11 + ' [data-compiler]').uncheck();
+    assert.match(report.noSnapshotTinycc.status, /Choose GCC in Settings/);
+    assert.equal(await outcome(other), 'no-compiler');
+    await choose(other, 'gcc');
     report.noSnapshotGcc = await build(other, L11);
-    assert.match(report.noSnapshotGcc.output, /Hello, C!/);
+    assert.match(report.noSnapshotGcc.output, /Hello, C!/, report.noSnapshotGcc.status);
     state.missing.clear();
     await slow.close();
+
+    // An older version on this device: the first finished program brings one offer
+    // of the new one, with its size and source link. It makes way for the offer of
+    // TinyCC after three slow builds, and comes back. Not now ends it for good.
+    const later = await browser.newContext();
+    const third = await later.newPage();
+    await third.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
+    await third.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+    await third.evaluate(async () => {
+      const base = location.origin + '/runtime-linux/v0.2.0-rc.1/';
+      await (await caches.open('runtime ' + base)).put(base + 'index.html', new Response('old'));
+      const now = performance.now.bind(performance);
+      let extra = 0;
+      window.slower = 9000;
+      performance.now = () => now() + (extra += window.slower);
+    });
+    // Stop while Linux starts, then build at once. The late stop of the first
+    // start must not take the Linux of this build, and the start is not made twice.
+    state.slow = '/prepared.gz';
+    state.asked.length = 0;
+    await third.locator(L11 + ' [data-build]').click();
+    while (!state.asked.some(name => name.endsWith(state.slow))) await third.waitForTimeout(50);
+    await third.evaluate(() => window.cFoundryCodeRunner.release());
+    report.stopInStart = await build(third, L11);
+    assert.match(report.stopInStart.output, /Hello, C!/, report.stopInStart.status);
+    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one start');
+    state.slow = null;
+    const update = third.locator(L11 + ' [data-hint] + .runtime-offer:not(.slow-build-offer)');
+    await update.waitFor();
+    await build(third, L11);
+    assert.equal(await update.count(), 1);
+    await build(third, L11);
+    await third.locator('.slow-build-offer[data-state=open]').waitFor();
+    assert.equal(await update.count(), 0, 'one offer at a time');
+    await third.locator('.slow-build-offer button:not(.primary)').click();
+    await build(third, L11);
+    await update.waitFor();
+    report.offer = await update.textContent();
+    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new one\? About \d+ MB more\. Then you can remove the old one in Settings\./);
+    assert.equal(await update.locator('[data-source-link]').count(), 1);
+    await update.locator('[data-offer-later]').click();
+    assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
+    await later.close();
   } finally {
     await browser.close();
     server.close();
@@ -259,5 +349,5 @@ async function main() {
 }
 
 // tests/compiler-compare.cjs reuses the release check, the server and build().
-module.exports = {checkRelease, serve, build, openStep};
+module.exports = {checkRelease, serve, build, choose, openStep};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

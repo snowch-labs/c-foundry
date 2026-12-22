@@ -9,7 +9,7 @@ A correct click alone cannot establish understanding.
 
 ## Dependency record
 
-Shared revision `75fb0fbc4e1c8c0070d921815539b43eba5395a8` supplies the
+Shared revision `682856fd5362c3d8d09e753295efc7065baa5f60` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -212,7 +212,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `75fb0fbc4e1c8c0070d921815539b43eba5395a8` | Fifteen files copied unchanged into `site/shell/` and pinned in `shell.sha256`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `682856fd5362c3d8d09e753295efc7065baa5f60` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
@@ -380,3 +380,51 @@ also inside those releases' source files.
 
 No lesson, runtime pin or public file changed, so the deployed site is
 the same.
+
+## 2026-12-22 · Move to runtime-linux v0.2.0-rc.2
+
+[Pull request 28](https://github.com/snowch-labs/c-foundry/pull/28) changes
+the pin from runtime-linux-v0.2.0-rc.1 to
+[runtime-linux-v0.2.0-rc.2](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2).
+The owner decided this so that a failed disk file is reported within
+seconds, not after six minutes.
+
+Two source files, `complete-corresponding-source.tar.gz` and
+`supplement-source.tar`, and `supplement-README.md` have the same SHA-256
+as before. `runtime-linux-source.tar.gz` is new. The snapshot is new.
+Every page's block names the new version and its files.
+
+The new version keeps the runtime files a start fetches in the browser,
+notices and licence texts first, about 38.5 MB after a first build. So the
+same pull request brings in the shared shell at
+`682856fd5362c3d8d09e753295efc7065baa5f60`. Its Settings panel shows the
+kept files, stops keeping them, removes them, and removes a saved
+runtime-linux-v0.2.0-rc.1 on its own. The shell and the new version are one
+release and one revert: this shell can pause a save, and
+runtime-linux-v0.2.0-rc.1 would then hold runtime files without their
+notices. The shell refuses that version, and `tests/test_shell_import.py`
+refuses the pair.
+
+The owner also decided that the two warnings, the TinyCC box and the line
+that names GCC leave the reading path:
+
+- "Use trusted code only. Keep secrets out of the guest." is now the first
+  line of every page's Source and licences block, and is in plain sight in
+  the first-start introduction. `introVersion` went from 1 to 2, so every
+  learner sees it there once more. `runtime_pin.py html` refuses a page
+  without it;
+- the compiler is chosen in Settings.
+
+An automated licensing review read the shared shell at
+commit 139d9ea, an earlier state of that pull request. It found
+[no licence reason against the design](https://github.com/snowch-labs/course-and-lab-shared/pull/68#issuecomment-7960738399)
+and listed 13 points for this release. A second automated review then read
+this pull request at commit 1396dbc and
+[found it safe to go live](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7966099736),
+once the final shared shell is in and the reviewer has looked at the result.
+It confirmed that the unchanged source files still cover the new snapshot.
+Its one other point about the site was that a saved
+runtime-linux-v0.2.0-rc.1 had no link to its own source. The shell now links
+that version's release page and notices. The last look at the final shell is
+not recorded here yet. Both are careful readings by a machine, not legal
+opinions.
