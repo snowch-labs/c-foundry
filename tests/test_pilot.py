@@ -105,10 +105,13 @@ def parse_links(path):
 LESSON_PAGES = {
     'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    # Its other lessons and its task follow. tests/test_typed_input.py has more for lessons that ask for input.
+    'decisions-loops': ['lesson-1'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
-CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions'}
+CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
+                  'decisions-loops': 'Chapter 3: Decisions and loops'}
 
 
 def lesson_paths(name):
@@ -448,7 +451,7 @@ class PilotContent(unittest.TestCase):
             found.append(name)
             with self.subTest(page=name):
                 self.check_steps(raw)
-        self.assertEqual(found, [f'{chapter}/lesson-{number}' for chapter in ('first-program', 'values') for number in range(1, 6)])
+        self.assertEqual(found, [f'{chapter}/{folder}' for chapter, folders in LESSON_PAGES.items() for folder in folders if folder != 'task'])
 
     def test_a_lesson_in_the_long_form_converts_to_steps(self):
         """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
@@ -578,7 +581,7 @@ class PilotContent(unittest.TestCase):
         equals sign, bracket or pipe goes in a block; no sentence starts with code;
         no punctuation straight after code; at most two code spans a sentence."""
         blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
-        for chapter in ('first-program', 'values'):
+        for chapter in LESSON_PAGES:
             raw, _ = parse_chapter(chapter)
             # A step is a list item too, but it holds a whole part of the page.
             raw = re.sub(r'<pre\b.*?</pre>|<li class="step"[^>]*>', '', raw, flags=re.S)

@@ -1,0 +1,227 @@
+"""Lessons whose program asks for input: the judging of a check (messages.mjs), and
+each lesson's program, fixes and wrong attempts (typed-steps.json).
+
+A result is what the runtime's check reports for a program: the text of every
+turn, how it ended and its exit status. The page typed the lines. Here the host
+GCC builds the programs, and typed() stands in for the runtime.
+"""
+import html
+import json
+import os
+import pty
+import re
+import select
+import shutil
+import subprocess
+import tempfile
+import termios
+import time
+import unittest
+from pathlib import Path
+
+from test_pilot import fix_verdict
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def javascript(body, value):
+    script = ("import * as m from './site/chapters/messages.mjs';"
+              "const input = JSON.parse((await import('node:fs')).readFileSync(0, 'utf8'));"
+              f"console.log(JSON.stringify({body}));")
+    reply = subprocess.run([shutil.which('node'), '--input-type=module', '-e', script], cwd=ROOT, capture_output=True,
+                           text=True, input=json.dumps(value), timeout=30)
+    if reply.returncode:
+        raise AssertionError(reply.stderr)
+    return json.loads(reply.stdout)
+
+
+SETS = [{'lines': ['4'], 'turns': ['Tickets: ', 'You have 4.\n']},
+        {'lines': ['two', '2'], 'turns': ['Tickets: ', 'Again: ', 'You have 2.\n']}]
+
+
+def result(*turns, state='exit', status=0, err=''):
+    return {'turns': list(turns), 'state': state, 'status': status, 'err': err}
+
+
+GOOD = [result('Tickets: ', 'You have 4.\n'), result('Tickets: ', 'Again: ', 'You have 2.\n')]
+
+
+class InputVerdict(unittest.TestCase):
+    def judge(self, results, sets=SETS):
+        return javascript('m.judgeInputs(input.sets, input.results)', {'sets': sets, 'results': results})
+
+    def test_every_set_must_match(self):
+        self.assertEqual(self.judge(GOOD), {'pass': True, 'passed': [True, True], 'first': -1})
+        # Spaces at the ends of lines and one last newline are not compared.
+        self.assertTrue(self.judge([result('Tickets:', 'You have 4.'), GOOD[1]])['pass'])
+
+    def test_each_way_to_fail(self):
+        cases = {
+            'output': (result('Tickets: ', 'Again: ', 'You have 3.\n'), 2),
+            'early': (result('Tickets: ', 'You have 0.\n'), 1),
+            'more': (result('Tickets: ', 'Again: ', 'Again: ', state='wait', status=None), 2),
+            'time': (result('Tickets: ', '', state='time', status=None), 1),
+            'flood': (result('Tickets: ', 'Again: ' * 900, state='output', status=None), 1),
+            'status': (result('Tickets: ', '', status=139), 1),
+        }
+        for phase, (bad, turn) in cases.items():
+            with self.subTest(phase=phase):
+                verdict = self.judge([GOOD[0], bad])
+                self.assertEqual(verdict, {'pass': False, 'passed': [True, False], 'first': 1, 'phase': phase, 'turn': turn})
+
+    def test_a_wrong_question_or_an_extra_one_is_refused(self):
+        self.assertEqual(self.judge([result('Tickets? ', 'You have 4.\n'), GOOD[1]])['turn'], 0)
+        # The right words, one turn late: together the text would look the same.
+        late = result('Tickets: ', '', 'Again: You have 2.\n')
+        self.assertEqual(self.judge([GOOD[0], late])['phase'], 'output')
+        self.assertFalse(self.judge([GOOD[0], result('Tickets: ', 'Again: Again: ', 'You have 2.\n')])['pass'])
+
+    def test_error_output_is_refused(self):
+        self.assertFalse(self.judge([GOOD[0], {**GOOD[1], 'err': 'oops\n'}])['pass'])
+
+    def test_a_set_that_was_not_run_never_passes(self):
+        loop = result('Tickets: ', '', state='time', status=None)
+        verdict = self.judge([loop, {'turns': [''], 'state': 'skip', 'status': 0, 'err': ''}])
+        self.assertEqual((verdict['pass'], verdict['passed'], verdict['first']), (False, [False, None], 0))
+
+    def test_missing_results_never_pass(self):
+        self.assertFalse(self.judge(GOOD[:1])['pass'])
+        self.assertFalse(self.judge([], [])['pass'])
+
+
+def page(lesson):
+    chapter, number = lesson.rsplit('-', 1)
+    return (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+
+
+def fix_spec(text):
+    """What pilot.mjs's fixSpec reads from the page, for a program that asks."""
+    section = re.search(r'<section class="lesson-fix".*?</section>', text, re.S).group(0)
+    names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'sourceNot': 'source-not'}
+    hints, words = [], []
+    for attrs, inner in re.findall(r'<template data-fix-hint ([^>]*)>(.*?)</template>', section, re.S):
+        attrs = {name: html.unescape(value) for name, value in re.findall(r'([a-z-]+)="([^"]*)"', attrs)}
+        hints.append({'phase': attrs['data-phase'], **{key: attrs['data-when-' + name] for key, name in names.items() if 'data-when-' + name in attrs}})
+        words.append(html.unescape(re.sub(r'<[^>]+>', '', inner)))
+    return {'faulty': html.unescape(re.search(r'data-fix-source><code>(.*?)</code>', section, re.S).group(1)) + '\n',
+            'inputs': json.loads(re.search(r'data-fix-inputs>(.*?)</script>', section, re.S).group(1)),
+            'noWarnings': 'data-fix-no-warnings' in section, 'hints': hints}, words
+
+
+def typed(program, lines):
+    """Types each line when the program waits, as the runtime's check does: it
+    waits when it sleeps and prints nothing for a moment. The terminal has no echo."""
+    ours, theirs = pty.openpty()
+    settings = termios.tcgetattr(theirs)
+    settings[1] &= ~termios.ONLCR
+    settings[3] &= ~termios.ECHO
+    termios.tcsetattr(theirs, termios.TCSANOW, settings)
+    child = subprocess.Popen([program], stdin=theirs, stdout=theirs, stderr=theirs)
+    os.close(theirs)
+    turns, left, quiet, end = [''], list(lines), 0, time.time() + 10
+    try:
+        while time.time() < end:
+            if select.select([ours], [], [], .05)[0]:
+                try:
+                    turns[-1] += os.read(ours, 4096).decode()
+                except OSError:
+                    status = child.wait(5)
+                    return {'turns': turns, 'state': 'exit', 'status': 128 - status if status < 0 else status, 'err': ''}
+                quiet = 0
+                continue
+            sleeps = Path(f'/proc/{child.pid}/stat').read_text().rsplit(')', 1)[1].split()[0] == 'S'
+            quiet = quiet + 1 if sleeps else 0
+            if quiet < 4:
+                continue
+            if not left:
+                return {'turns': turns, 'state': 'wait', 'status': 0, 'err': ''}
+            os.write(ours, (left.pop(0) + '\n').encode())
+            turns.append('')
+            quiet = 0
+        return {'turns': turns, 'state': 'time', 'status': 0, 'err': ''}
+    finally:
+        child.kill()
+        child.wait()
+        os.close(ours)
+
+
+def checked(source, sets):
+    """A build with the guest's flags, and the check's result for each set of lines."""
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder)/'main.c').write_text(source)
+        built = subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', 'main.c', '-o', 'program'], cwd=folder,
+                               env={**os.environ, 'LC_ALL': 'C'}, capture_output=True, text=True, timeout=30)
+        return {'compile': {'status': built.returncode, 'err': built.stderr}, 'source': source,
+                'warnings': '' if built.returncode else built.stderr.rstrip(),
+                'results': [] if built.returncode else [typed(folder + '/program', item['lines']) for item in sets]}
+
+
+LESSONS = json.loads((ROOT/'tests/typed-steps.json').read_text())['lessons']
+
+
+@unittest.skipUnless(shutil.which('gcc') and shutil.which('node'), 'GCC or Node.js is unavailable')
+class TypedLessons(unittest.TestCase):
+    def verdict(self, source, spec):
+        return fix_verdict(shutil.which('node'), checked(source, spec['inputs']), spec)
+
+    def test_every_typed_lesson_is_listed(self):
+        found = [path.read_text() for path in sorted((ROOT/'site/chapters').glob('*/*/index.html'))]
+        self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-fix-inputs' in text],
+                         [item['lesson'] for item in LESSONS])
+        for text in found:
+            # The page types into the fix, so its lesson has the terminal, Stop program and the letters.
+            self.assertEqual('data-fix-inputs' in text, bool(re.search(r'<article [^>]*data-typed="', text)))
+            self.assertEqual('data-fix-inputs' in text, 'data-stop hidden' in text)
+
+    def test_the_page_states_a_turn_for_every_line(self):
+        for lesson in LESSONS:
+            spec, _ = fix_spec(page(lesson['lesson']))
+            self.assertGreaterEqual(len(spec['inputs']), 3)
+            for item in spec['inputs']:
+                # One turn before the first line, and one after each line or the end of input.
+                self.assertEqual(len(item['turns']), len(item['lines']) + 1 + bool(item.get('end')))
+
+    def test_examples(self):
+        for lesson in LESSONS:
+            source = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page(lesson['lesson']), re.S).group(1))
+            result = checked(source, lesson['example'])
+            self.assertEqual(result['warnings'], '')
+            for item, shown in zip(lesson['example'], result['results'], strict=True):
+                with self.subTest(lesson=lesson['lesson'], lines=item['lines']):
+                    self.assertEqual((shown['state'], shown['status'], ''.join(shown['turns'])), ('exit', 0, item['out']))
+
+    def test_fixes_and_attempts(self):
+        for lesson in LESSONS:
+            spec, words = fix_spec(page(lesson['lesson']))
+            verdict = self.verdict(spec['faulty'], spec)
+            self.assertEqual((verdict['pass'], verdict['hint']), (False, -1))
+            for case in [*lesson['fixes'], *lesson['attempts']]:
+                source = spec['faulty']
+                for old, new in case['replace']:
+                    self.assertEqual(source.count(old), 1, case['name'])
+                    source = source.replace(old, new)
+                with self.subTest(lesson=lesson['lesson'], case=case['name']):
+                    verdict = self.verdict(source, spec)
+                    self.assertEqual(verdict['phase'], case.get('phase', 'pass'))
+                    if case.get('hint'):
+                        self.assertTrue(verdict['hint'] >= 0 and words[verdict['hint']].startswith(case['hint']), verdict)
+                    else:
+                        self.assertEqual(verdict['hint'], -1)
+
+    def test_copying_the_example_does_not_pass(self):
+        """As in test_pilot.py: the whole example, and each of its lines over each line of the program."""
+        for lesson in LESSONS:
+            text = page(lesson['lesson'])
+            example = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', text, re.S).group(1))
+            spec, _ = fix_spec(text)
+            lines, tries = spec['faulty'].split('\n'), {example}
+            for line in example.split('\n'):
+                if line.startswith('    '):
+                    tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
+            for source in sorted(tries - {spec['faulty']}):
+                with self.subTest(lesson=lesson['lesson'], source=source):
+                    self.assertFalse(self.verdict(source, spec)['pass'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -79,7 +79,9 @@ const assert = require('node:assert/strict');
       // The order of attributes, and an empty class, say nothing.
       const list = node => [node.nodeName, ...[...node.attributes].filter(item => item.name !== 'class' || item.value)
         .map(item => `${item.name}=${item.value}`).sort()].join(' ');
-      return {html: [...main.querySelectorAll('*')].map(node => list(node) + (node.children.length ? '' : ': ' + node.textContent)), code: live.querySelector('[data-code]').value,
+      // The typing area makes up an id on each visit.
+      const same = text => text.replace(/program-input-[a-z0-9]+/g, 'program-input-id');
+      return {html: [...main.querySelectorAll('*')].map(node => same(list(node)) + (node.children.length ? '' : ': ' + node.textContent)), code: live.querySelector('[data-code]').value,
         checked: [...live.querySelectorAll('input')].map(input => [input.type, input.checked, input.type === 'text' ? input.value : '']),
         shown: [...live.querySelectorAll('*')].map(node => node.getClientRects().length > 0).join()};
     });

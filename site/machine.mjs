@@ -5,6 +5,7 @@
 // header, and every lesson on every page reuses it until it is stopped. The
 // lessons keep their own saved work; this file keeps none.
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
+import { followProgram } from './chapters/program-input.mjs';
 import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
 
 const ROOT = new URL('./', import.meta.url);
@@ -85,6 +86,17 @@ export function compileCommand(id, compiler = 'gcc') {
 }
 
 const runCommand = (id, timeout) => 'cd /tmp/c-foundry-pilot/' + id + ' && timeout -s TERM -k 5 ' + timeout + ' ./program';
+// A program that asks for input runs on a terminal in Linux, with the runtime's
+// commands for that (runtime-linux v0.2.0-rc.3 and later). The next shell has
+// them as guest.console, and says so itself with an older runtime. Until it is
+// here, this stands in for it.
+export const NO_CONSOLE = 'This lesson asks you to type, and this course uses a version of Linux that cannot do that yet. ' +
+  'Nothing is wrong with your code.';
+async function terminal() {
+  const frame = await runtime(), hello = await frame.call('hello');
+  if (!hello?.features?.includes('console')) return null;
+  return Object.fromEntries(['open', 'type', 'more', 'end', 'close', 'check'].map(command => [command, (args = {}) => frame.call(command, args)]));
+}
 const LESSON = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const NAMES = {gcc: 'GCC', tinycc: 'TinyCC'};
 
@@ -108,6 +120,13 @@ const tasks = {
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
     if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
+    if (request.typed) {
+      const console = await terminal();
+      if (!console) return {...result, unavailable: NO_CONSOLE, outcome: 'program-failed'};
+      request.built?.(result.compile);
+      result.turn = await followProgram({console}, console.open({directory: '/tmp/c-foundry-pilot/' + lesson, program: './program', seconds: timeout}), request);
+      return {...result, outcome: 'done'};
+    }
     stage('Running the new build. It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
     result.run = await guest.run(runCommand(lesson, timeout));
     result.outcome = outcomeOf(result.run);
@@ -126,6 +145,21 @@ const tasks = {
         result.variant.run = await guest.run(runCommand(id, 30));
     }
     return result;
+  },
+  // One turn of the program that waits: type a line, end the input, or stop it.
+  async turn(guest, request) {
+    if (!['type', 'end', 'close'].includes(request.action)) throw Error('Invalid turn.');
+    const console = await terminal();
+    return {turn: await followProgram({console}, console[request.action](request.action === 'type' ? {line: request.line} : {}), request)};
+  },
+  // The check of a fix whose program asks for input. The page types its own lines
+  // into the program that was just built, once for each set. What the learner
+  // typed never decides the result.
+  async inputs(guest, request) {
+    const {lesson, timeout, sets} = request;
+    if (!LESSON.test(lesson)) throw Error('Invalid check request.');
+    const console = await terminal();
+    return {results: await console.check({directory: '/tmp/c-foundry-pilot/' + lesson, program: './program', seconds: timeout, sets})};
   },
 };
 

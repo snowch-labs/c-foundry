@@ -124,6 +124,16 @@ Changed for every lesson at the same time:
 - Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
 - "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
+### Programs that ask for input
+
+Lesson 3.1 is the pattern. It needs runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this course's Linux cannot take what you type yet.
+
+- The page says so with `data-typed` on its article: the phone keyboard (`auto` reads the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
+- `site/chapters/program-input.mjs` and `.css` are the shared shell's typing area, unchanged. When the shell has them, `shell_import.py` brings them and these copies go. `machine.mjs` has a stand-in for the shell's `guest.console` until then.
+- In step 2 the program stands above Build and run, not folded below it, so the learner sees the line that waits.
+- The learner's own run comes first. When it ends, the page types the lines of `[data-fix-inputs]` into the same build, one run for each set, and compares every turn. What the learner typed never decides the result.
+- `tests/typed-steps.json` lists the fixes and the wrong attempts. `tests/test_typed_input.py` checks them with the host GCC, and `tests/typed-input-real.cjs` runs the lesson on real Linux.
+
 ### Early and out of order
 
 The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
@@ -155,6 +165,20 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
 | 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
 | 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |
+
+A program that asks for input adds these. While it runs, Stop program stands in the place of Build and run:
+
+| Step | State | Text | Main button |
+| --- | --- | --- | --- |
+| 2 and 4 | The program waits | The program is waiting for you. | Enter, beside the field |
+| 2 and 4 | The program works on a line, or never ends | The program is running. What you enter now waits until it asks. | Enter, with Stop program as a second button |
+| 2 and 4 | Changed code, while the program from before runs | You have edited main.c. This is still the program from before. To run the new one, stop this one first. | Enter, with Stop program as a second button |
+| 2 | Stopped with Stop program | You stopped the program. | Build and run |
+| 4 | Stopped with Stop program | You stopped the program. To check your fix, let it end. | Build and run |
+| 2 or 4 | The learner opened the step of the other program | The program in step 2 (or 4) was still waiting for you, so the page stopped it. | As without that program |
+| 3 | The example waits | The program is waiting for you to type. The answer comes here when it ends. | Go to step 2: Type your answer (Enter, on a wide screen: the field is beside it) |
+| 4 | The program ended, and the page types its own lines | Checking your program with other input… | Build and run, dimmed |
+| 4 | Not fixed yet | The hint, what the page typed, and how the program went wrong. One tap away: its output beside the expected output. | Build and run |
 
 - "As given" is the program that Reset example brings back.
 - Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.

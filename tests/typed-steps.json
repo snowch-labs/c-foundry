@@ -1,0 +1,18 @@
+{
+  "about": "Lessons whose program asks for input. example: lines typed into the example, and all that it prints. fixes and attempts are edits to the faulty program: correct fixes, which must pass, and wrong attempts, which must fail at the stated phase with the stated hint (empty for the general one). tests/test_typed_input.py checks them with the host GCC and the page's own check; tests/typed-input-real.cjs makes them through the page on real Linux.",
+  "lessons": [
+    {"lesson": "decisions-loops-1",
+     "example": [{"lines": ["3"], "out": "How many tickets? Cost: 15\n"}, {"lines": ["two"], "out": "How many tickets? Cost: 0\n"}],
+     "fixes": [
+       {"name": "the sign added", "replace": [["\"%d\", minutes", "\"%d\", &minutes"]]},
+       {"name": "another conversion for a whole number", "replace": [["\"%d\", minutes", "\"%i\", &minutes"]]},
+       {"name": "the sign with a space, and one variable less", "replace": [["\"%d\", minutes", "\"%d\", & minutes"], ["    int seconds = minutes * 60;\n", ""], [", seconds);", ", minutes * 60);"]]}],
+     "attempts": [
+       {"name": "a changed line elsewhere", "replace": [["minutes * 60", "60 * minutes"]], "phase": "status", "hint": "The program stopped at the scanf line."},
+       {"name": "the sign inside the quotes", "replace": [["\"%d\", minutes", "\"&%d\", minutes"]], "phase": "output", "hint": ""},
+       {"name": "the answer of scanf", "replace": [["scanf(\"%d\", minutes)", "minutes = scanf(\"%d\", &minutes)"]], "phase": "output", "hint": "The answer of scanf itself"},
+       {"name": "the first value in the program", "replace": [["int minutes = 0", "int minutes = 3"], ["    scanf(\"%d\", minutes);\n", ""]], "phase": "early", "hint": ""},
+       {"name": "read twice", "replace": [["scanf(\"%d\", minutes)", "scanf(\"%d%d\", &minutes, &minutes)"]], "phase": "more", "hint": ""},
+       {"name": "the variable of the example", "replace": [["\"%d\", minutes", "\"%d\", &tickets"]], "phase": "build", "hint": ""}]}
+  ]
+}
