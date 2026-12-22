@@ -150,15 +150,26 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
 
   // Keep the typing area, and the last lines of the output above it, on the
   // part of the screen that a phone's keyboard leaves free. If that is too
-  // small for both, the field and the output matter more than the switch.
+  // small for both, the field and the output matter more than the switch. A
+  // course may put them in a block that scrolls: then that block moves first.
   function reveal() {
     if (form.hidden) return;
     const seen = view.visualViewport;
     const top = seen?.offsetTop ?? 0, bottom = top + (seen?.height ?? view.innerHeight);
-    const text = output.getBoundingClientRect(), tail = Math.min(text.height, 72);
-    const need = row.getBoundingClientRect().bottom, want = form.getBoundingClientRect().bottom;
-    let by = Math.max(0, want - bottom + 8);
-    if (text.bottom - tail - by < top + 8) by = Math.max(text.bottom - tail - top - 8, need - bottom + 8);
+    const missing = (top, bottom) => {
+      const text = output.getBoundingClientRect(), tail = Math.min(text.height, 72);
+      const need = row.getBoundingClientRect().bottom, want = form.getBoundingClientRect().bottom;
+      const by = Math.max(0, want - bottom + 8);
+      return text.bottom - tail - by < top + 8 ? Math.max(text.bottom - tail - top - 8, need - bottom + 8) : by;
+    };
+    let block = form.parentElement;
+    while (block && block !== doc.body && !(block.scrollHeight > block.clientHeight + 1 && /auto|scroll/.test(view.getComputedStyle(block).overflowY)))
+      block = block.parentElement;
+    if (block && block !== doc.body && block !== doc.documentElement) {
+      const edge = block.getBoundingClientRect();
+      block.scrollTop += missing(Math.max(top, edge.top), Math.min(bottom, edge.bottom));
+    }
+    const by = missing(top, bottom);
     if (Math.abs(by) > 1) view.scrollBy({top: by, behavior: 'instant'});
   }
   // A smaller screen also makes the output's box smaller: show its end again.
