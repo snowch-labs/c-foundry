@@ -1,7 +1,6 @@
 name: Deploy the course
 # Deploys main's lessons and runtime pin to Pages after Verify C Foundry passed
-# on main. The approval is the merge. It acts only while release.pin is off;
-# otherwise release.yml deploys a shared release. See RELEASE.md.
+# on main. The approval is the merge. See RELEASE.md.
 on:
   workflow_run:
     workflows: [Verify C Foundry]
@@ -94,7 +93,7 @@ jobs:
         with:
           persist-credentials: false
       # "Re-run failed jobs" on an old run would start here.
-      - name: Deploy only main's head, with its check passed and release.pin off
+      - name: Deploy only main's head, and only with its check passed
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B deploy.py gate

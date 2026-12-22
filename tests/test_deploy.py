@@ -1,5 +1,7 @@
 """deploy.py and deploy.yml: the course's own deployment."""
+import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from hashlib import sha256
@@ -9,7 +11,6 @@ import yaml
 
 import build
 import deploy
-import release
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = 'a' * 40
@@ -22,13 +23,12 @@ class Deploy(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.output = Path(temp.name) / 'output'
         self.served = dict(FILES)
-        self.pin, self.head, self.conclusion, self.app = 'off', MAIN, 'success', 'github-actions'
-        self.env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': release.REPO, 'GITHUB_REF': 'refs/heads/main',
+        self.head, self.conclusion, self.app = MAIN, 'success', 'github-actions'
+        self.env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': deploy.REPO, 'GITHUB_REF': 'refs/heads/main',
                     'GITHUB_REF_PROTECTED': 'true', 'GITHUB_EVENT_NAME': 'workflow_run', 'GITHUB_SHA': MAIN,
                     'GITHUB_OUTPUT': str(self.output)}
         for target, name, value in (
-                (release, 'get', self.get), (release, 'api', self.api), (release, 'git', lambda *a, **k: MAIN + '\n'),
-                (release, 'pin', lambda: self.pin),
+                (deploy, 'get', self.get), (deploy, 'api', self.api), (deploy, 'git', lambda *a, **k: MAIN + '\n'),
                 (deploy, 'expected', lambda: {name: sha256(data).hexdigest() for name, data in FILES.items()}),
                 (deploy.time, 'sleep', lambda seconds: None)):
             patcher = mock.patch.object(target, name, value)
@@ -39,8 +39,8 @@ class Deploy(unittest.TestCase):
         self.addCleanup(printed.stop)
 
     def get(self, url, limit):
-        self.assertTrue(url.startswith(release.ROOT))
-        name = url.removeprefix(release.ROOT).split('?')[0].replace('%20', ' ')
+        self.assertTrue(url.startswith(deploy.ROOT))
+        name = url.removeprefix(deploy.ROOT).split('?')[0].replace('%20', ' ')
         found = self.served.get(name)
         if isinstance(found, int):
             return found, b''
@@ -63,13 +63,6 @@ class Deploy(unittest.TestCase):
                 self.assertEqual(self.plan(), {'deploy': 'true', 'live': 'true'})
         self.assertIn('deploy=true\nlive=true\n', self.output.read_text())
 
-    def test_nothing_happens_while_a_shared_release_is_pinned(self):
-        self.served = {}
-        for self.pin in ('latest', 'v0.1.0-rc.12'):
-            self.assertEqual(self.plan(), {'deploy': 'false', 'live': 'false'})
-            with self.assertRaisesRegex(ValueError, 'release.pin is not off'):
-                deploy.gate(self.env)
-
     def test_no_answer_is_no_verdict(self):
         self.served['index.html'] = 503
         with self.assertRaisesRegex(ValueError, 'HTTP 503'):
@@ -86,6 +79,13 @@ class Deploy(unittest.TestCase):
                 deploy.gate({**self.env, key: value})
         self.head = 'b' * 40
         with self.assertRaisesRegex(ValueError, 'main is now at bbbbbbbbbbbb'):
+            deploy.gate(self.env)
+        self.head = None
+        with self.assertRaisesRegex(ValueError, 'Cannot read the head of main'):
+            deploy.gate(self.env)
+        self.head = MAIN
+        with mock.patch.object(deploy, 'git', lambda *args: 'c' * 40 + '\n'), \
+                self.assertRaisesRegex(ValueError, 'Checkout is not the run commit'):
             deploy.gate(self.env)
 
     def test_the_course_check_must_have_passed_from_actions(self):
@@ -113,6 +113,34 @@ class Deploy(unittest.TestCase):
     def test_tag(self):
         deploy.tag(self.env)
         self.assertRegex(self.output.read_text(), r'^tag=c-foundry-\d{4}-\d\d-\d\d-aaaaaaa\n$')
+
+
+class Helpers(unittest.TestCase):
+    def test_the_api_answers_none_for_404_only(self):
+        with mock.patch.object(deploy.subprocess, 'run') as run:
+            run.return_value = subprocess.CompletedProcess([], 1, '', 'gh: Not Found (HTTP 404)')
+            self.assertIsNone(deploy.api('repos/x'))
+            run.return_value = subprocess.CompletedProcess([], 1, '', 'gh: Server Error (HTTP 502)')
+            with self.assertRaises(subprocess.CalledProcessError):
+                deploy.api('repos/x')
+            run.return_value = subprocess.CompletedProcess([], 0, '{"a": 1}', '')
+            self.assertEqual(deploy.api('repos/x'), {'a': 1})
+
+    def test_fetches_retry_and_never_follow_a_redirect(self):
+        with mock.patch.object(deploy.subprocess, 'run',
+                               return_value=subprocess.CompletedProcess([], 0, b'body200')) as run:
+            self.assertEqual(deploy.get(deploy.ROOT, 1000), (200, b'body'))
+        command = run.call_args.args[0]
+        self.assertIn('--retry-connrefused', command)
+        self.assertNotIn('-L', command)
+
+    def test_an_output_with_a_line_break_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / 'output'
+            for value in ('a\nb=c', 'a\rb'):
+                with self.assertRaisesRegex(ValueError, 'Unexpected line break'):
+                    deploy.emit({'GITHUB_OUTPUT': str(output)}, {'tag': value})
+            self.assertFalse(output.exists())
 
 
 class Expected(unittest.TestCase):
@@ -171,6 +199,30 @@ class Workflow(unittest.TestCase):
                     if step['uses'].startswith('actions/checkout@'):
                         self.assertIs(step['with']['persist-credentials'], False)
                 self.assertNotIn('${{', step.get('run', ''))
+
+    def test_no_other_workflow_can_deploy(self):
+        writers = [path.name for path in sorted((ROOT / '.github/workflows').glob('*.yml'))
+                   if 'deploy-pages@' in path.read_text() or 'pages: write' in path.read_text()]
+        self.assertEqual(writers, ['deploy.yml'])
+
+    def test_course_job_runs_the_browser_checks_on_the_pinned_runtime(self):
+        flow = yaml.safe_load((ROOT / '.github/workflows/verify.yml').read_text())
+        steps = flow['jobs']['course']['steps']
+        names = [step.get('name') for step in steps]
+        download = steps[names.index("Download the pinned runtime's offline archive")]
+        browser = steps[names.index('Exercise the course over HTTP with real Linux and GCC')]
+        self.assertLess(names.index('Build the course site (lessons, shell copies and runtime.json)'), names.index(browser['name']))
+        self.assertLess(names.index(download['name']), names.index(browser['name']))
+        tag = json.loads((ROOT / 'runtime.json').read_text())['runtimes'][0]['tag']
+        self.assertTrue(download['env']['ARCHIVE'].endswith('/releases/download/' + tag + '/' + tag + '-offline.tar'))
+        self.assertRegex(download['env']['SHA256'], r'^[0-9a-f]{64}$')
+        self.assertIn('sha256sum --strict -c -', download['run'])
+        self.assertIn('RUNTIME_ROOT="$PWD/.work/runtime/' + tag + '"', browser['run'])
+        self.assertEqual(browser['run'].splitlines()[-1], 'bash tests/check-browser.sh')
+        script = (ROOT / 'tests/check-browser.sh').read_text()
+        self.assertIn('node tests/serve-runtime.cjs "$RUNTIME_ROOT" .work/web/c-foundry', script)
+        self.assertIn('node tests/runtime-browser.cjs "$RUNTIME_ROOT"', script)
+        self.assertIn('node tests/browser.cjs', script.splitlines())
 
 
 if __name__ == '__main__':

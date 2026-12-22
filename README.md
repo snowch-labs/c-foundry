@@ -103,14 +103,12 @@ Read the [release checklist and evidence](REVIEW.md) before proposing a change.
 The runtime's source files are checked by `runtime_pin.py` in the
 [Runtime pin](https://github.com/snowch-labs/c-foundry/actions/workflows/runtime.yml)
 workflow: by size on pull requests, and downloaded in full on pushes to
-main and weekly. `python3 -B build.py live` is now the same as a plain
-build. `build.check_pages()` still checks the RC.4 source on shared
-Pages for the legacy RC.4 and RC.6 site checks.
+main and weekly.
 
 [Verification](https://github.com/snowch-labs/c-foundry/actions/workflows/verify.yml) runs on pull requests,
 main pushes and manual dispatch. Once on the default branch it also runs
-weekly on Tuesdays at 05:37 UTC. It checks the upstream release and a
-local build. See [the source delivery review](REVIEW.md) for owner actions.
+weekly on Tuesdays at 05:37 UTC. It checks a local build on the pinned
+runtime. See [the source delivery review](REVIEW.md) for owner actions.
 
 ## Migration pilot
 
@@ -128,9 +126,8 @@ again every week. A pull request cannot deploy. Main must be protected and
 the `github-pages` environment must allow main only. Review the source
 delivery conditions in [REVIEW.md](REVIEW.md) before merging.
 
-This holds while `release.pin` is `off`. `latest` goes back to the last
-shared release. Investigate any failed check immediately. See
-[RELEASE.md](RELEASE.md).
+To roll back, revert the pull request at fault. Investigate any failed
+check immediately. See [RELEASE.md](RELEASE.md#going-live-and-rolling-back).
 
 After changing `site/` or `runtime.json`, update `course.sha256` and
 `pages.sha256`. CI refuses a stale one.

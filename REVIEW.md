@@ -28,10 +28,10 @@ course used before that, at the revisions reviewed then.
 and [source access policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md).
 The shared assembler verifies the release inputs, embedded and standalone
 source, licence inventory, packed blocks and local compressed source.
-This describes shared's v0.1 releases, up to v0.1.0-rc.12, which
-`release.pin` can still bring back. Those sites offer the source before
-Linux starts, directly and on the same site. Keep both while one of them
-is live or can come back. Review the release terms, build recipes,
+This describes shared's v0.1 releases, up to v0.1.0-rc.12. No C Foundry
+site uses one any more, and nothing here can deploy one. Those sites
+offered the source before Linux started, directly and on the same site.
+Review the release terms, build recipes,
 relinking instructions and retention obligations with an independent
 reviewer before distributing any new version.
 
@@ -309,11 +309,11 @@ current rules. For the current course, see
 [the switch to runtime-linux](#2026-12-22--switch-to-runtime-linux).
 
 The owner selected the RC.4 delivery model and authorised MIT terms for
-the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
+the [listed build and relinking scripts](https://github.com/snowch-labs/c-foundry/blob/87df0da8e5d5c625aa9917d8425c4bd71fff4e2b/experiments/rc6/static/BUILD-LICENSE.txt).
 That RC.6 candidate left lesson rights unchanged; the separate pilot licence
 request above is recorded independently. Preserve the shared MIT notice and the
 component notices, replacement rights and source in the
-[rebuild instructions](experiments/rc6/static/README.md).
+[rebuild instructions](https://github.com/snowch-labs/c-foundry/blob/87df0da8e5d5c625aa9917d8425c4bd71fff4e2b/experiments/rc6/static/README.md).
 
 Keep the course on RC.4 until approved. The proposed shared v0.1.0-rc.6
 release pairs c-foundry-offline.tar with c-foundry-source.tar. The latter
@@ -361,5 +361,22 @@ Two automated reviews by independent agents read commit
 Both are careful readings by a machine, not a legal opinion. The fixes they
 asked for before going live came after that commit, so neither review
 covers them. The sites of the v0.1 releases keep their own source offer.
-The switch goes live when `release.pin` becomes `off`. See
+The switch went live on 2026-12-22. See
 [RELEASE.md](RELEASE.md#going-live-and-rolling-back).
+
+## 2026-12-22 · The way back to shared releases removed
+
+The owner confirmed that the switched course works on a tablet and a
+phone, and asked to prepare the retirement of shared's old releases
+without a waiting period. This replaces the earlier plan to keep the
+shared release path for one weekly cycle.
+
+This repository can no longer deploy a shared release. `release.pin`,
+release.yml, release.py, rc6_release.py, the RC.6 checks and
+`experiments/rc6` are gone from main. They stay in the history, at
+[87df0da](https://github.com/snowch-labs/c-foundry/tree/87df0da8e5d5c625aa9917d8425c4bd71fff4e2b).
+The MIT build and relinking scripts of the RC.6 to RC.12 supplements are
+also inside those releases' source files.
+
+No lesson, runtime pin or public file changed, so the deployed site is
+the same.
