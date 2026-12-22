@@ -1,8 +1,8 @@
 // The course application: one reading document with the shared header. The
 // header's Code runner owns one Linux guest for the whole course. Links between
 // the course's pages swap the page content in place (router.mjs), so the guest
-// keeps running from the home lesson to every lesson of Chapter 1 and Chapter 2.
-// Each lesson and each chapter task has its own page.
+// keeps running across every lesson of Chapter 1 and Chapter 2 and the home
+// page's contents. Each lesson and each chapter task has its own page.
 import { defineShell } from './shell/config.mjs';
 import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
@@ -14,7 +14,7 @@ import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
-import * as home from './chapters/first-program/lesson.mjs';
+import * as contents from './home.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 const LESSONS = {
@@ -89,10 +89,9 @@ const runner = mountCodeRunner({
 
 // Source and licences: one block per page, in the footer, which page changes
 // keep in place. It is one line, closed by default, in a <details> that opens
-// without scripts. The header's link beside Code runner, the short link in the
-// runner panel and the home lesson's link all open it and move to it without
-// changing the page or its address, before Linux starts and while a program
-// runs.
+// without scripts. The header's link beside Code runner and the short links in
+// the runner and App status panels open it and move to it without changing the
+// page or its address, before Linux starts and while a program runs.
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-source-link]');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -259,7 +258,7 @@ mountHeaderControls({baseMeta: 'c-foundry-base'});
 function mountPage() {
   const main = document.querySelector('body > main');
   if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment});
-  if (main?.querySelector('#code')) return home.mount(main, {runner, environment});
+  if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
 }
 page = mountPage();
