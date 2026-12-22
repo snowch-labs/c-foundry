@@ -4,6 +4,7 @@ import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const EMPTY = 'Output appears here after you build and run.';
 const EMPTY_TASK = 'Waiting for your first build.';
+const FOLLOWED = 'Started again in another tab. Not built yet.';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
@@ -144,8 +145,9 @@ export function mount(main, {runner, environment}) {
     storage: article.querySelector('[data-storage]'),
     compiler: article.querySelector('[data-compiler]'),
     key: 'c-foundry:pilot:' + article.dataset.lesson,
-    // The saved record as this tab last read or wrote it, or null for none.
-    seen: null,
+    // The last "Start this lesson again" this work comes after: a made-up id,
+    // kept in the record, or undefined before the first one.
+    started: undefined,
     busy: false,
     // Started again in another tab during a build: the reply is dropped.
     dropped: false,
@@ -169,6 +171,8 @@ export function mount(main, {runner, environment}) {
     choice: '',
     marked: false,
     opened: false,
+    // When Try again last asked the question again, on the page's clock.
+    asked: -Infinity,
   }));
 
   // The course-wide compiler setting. A lesson marked data-compiler="gcc"
@@ -201,10 +205,10 @@ export function mount(main, {runner, environment}) {
   }
 
   function record(lesson) {
-    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done};
+    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
-      opened:lesson.opened, output:lesson.saved, done:lesson.done};
+      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started};
   }
 
   // Whether the lesson holds anything worth keeping.
@@ -214,25 +218,42 @@ export function mount(main, {runner, environment}) {
       (lesson.form && (lesson.opened || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
   }
 
-  // Another tab started this lesson again: the record this tab knew is gone.
-  function gone(lesson) {
+  // Whether another tab started this lesson again since this tab read it. Then
+  // the record holds an id this tab does not know. A record that is only gone,
+  // because the learner cleared browser data, is not a restart.
+  function restarted(lesson) {
     try {
-      return lesson.seen !== null && localStorage.getItem(lesson.key) === null;
+      const {started} = JSON.parse(localStorage.getItem(lesson.key)) ?? {};
+      return started !== undefined && started !== lesson.started;
     } catch {
       return false;
     }
   }
 
+  // Whether this browser holds work for the lesson, from this tab or another.
+  function workSaved(lesson) {
+    try {
+      const saved = localStorage.getItem(lesson.key);
+      return saved !== null && !isMark(JSON.parse(saved));
+    } catch (error) {
+      // A record that cannot be read may still be work. Blocked storage holds none.
+      return error instanceof SyntaxError;
+    }
+  }
+
+  // What a restart leaves: the id alone, with no work.
+  function isMark(saved) {
+    return Boolean(saved) && Object.keys(saved).join() === 'started';
+  }
+
   // Every write of a record goes through here, so work from before a restart
   // in another tab is never written over it. Returns false when it was not written.
   function write(lesson) {
-    if (gone(lesson)) {
+    if (restarted(lesson)) {
       follow(lesson);
       return false;
     }
-    const text = JSON.stringify(record(lesson));
-    localStorage.setItem(lesson.key, text);
-    lesson.seen = text;
+    localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     return true;
   }
 
@@ -247,13 +268,14 @@ export function mount(main, {runner, environment}) {
 
   function restore(lesson) {
     try {
-      const saved = lesson.seen = localStorage.getItem(lesson.key);
-      if (saved === null) {
+      const saved = localStorage.getItem(lesson.key);
+      const draft = JSON.parse(saved);
+      lesson.started = draft?.started;
+      if (saved === null || isMark(draft)) {
         lesson.status.textContent = 'Not built yet.';
         lesson.storage.textContent = 'Edits are saved in this browser.';
         return;
       }
-      const draft = JSON.parse(saved);
       if (lesson.form) restoreForm(lesson, draft);
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
@@ -777,6 +799,7 @@ export function mount(main, {runner, environment}) {
   function clearFixResult(lesson) {
     lesson.form.fixFeedback.hidden = true;
     lesson.form.fixFeedback.replaceChildren();
+    lesson.form.redo.parentNode.hidden = true;
   }
 
   // Loads the faulty program, or goes back to the learner's work on it. afresh
@@ -819,11 +842,11 @@ export function mount(main, {runner, environment}) {
     const box = form.fixFeedback;
     box.hidden = false;
     box.classList.toggle('is-wrong', !verdict.pass);
+    form.redo.parentNode.hidden = !verdict.pass;
     const heading = document.createElement('strong');
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
-      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.',
-        againLine(quietButton('Try again', ' with Fix this code', () => loadFix(lesson, true))));
+      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
       complete(lesson);
       renderDone(lesson);
       form.donebar?.scrollIntoView?.({block: 'nearest'});
@@ -878,12 +901,13 @@ export function mount(main, {runner, environment}) {
     renderPredict(lesson);
     if (form.explain) form.explain.open = false;
     if (form.announce) form.announce.textContent = '';
+    lesson.asked = performance.now();
     (form.guess ?? form.radios[0])?.focus();
   }
 
   // Puts the page as on a first visit: this lesson's answer, code, output, fix
   // and done mark. Linux, the compiler choice and every other lesson stay as they are.
-  function toStart(lesson, status) {
+  function toStart(lesson) {
     forget(lesson);
     lesson.done = false;
     lesson.mode = 'example';
@@ -894,45 +918,62 @@ export function mount(main, {runner, environment}) {
     lesson.code.setSelectionRange(0, 0);
     lesson.code.scrollTop = 0;
     show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
-    lesson.status.textContent = status;
     if (lesson.form) {
       clearFixResult(lesson);
       if (lesson.form.announce) lesson.form.announce.textContent = '';
       if (lesson.form.explain) lesson.form.explain.open = true;
-      renderPredict(lesson);
-      renderFix(lesson);
+      renderForm(lesson);
     }
-    lesson.seen = null;
     lesson.storage.textContent = 'Edits are saved in this browser.';
     progress();
     controls(lesson);
     position(lesson);
   }
 
-  // Follows a restart made in another tab. The learner confirmed it there. A
-  // build still running here ends as usual in Linux, and its result is dropped.
+  // Follows a restart made in another tab: the start, or the work saved there
+  // since. The learner confirmed it there. A build still running here ends as
+  // usual in Linux, and its result is dropped.
   function follow(lesson) {
     lesson.dropped = lesson.busy;
-    toStart(lesson, 'Started again in another tab. Not built yet.');
+    toStart(lesson);
+    restore(lesson);
+    if (lesson.form) renderForm(lesson);
+    progress();
+    controls(lesson);
+    lesson.status.textContent = FOLLOWED;
   }
   // Whether a reply belongs to work from before such a restart.
   function dropped(lesson) {
-    if (!lesson.dropped && !gone(lesson)) return false;
-    follow(lesson);
+    if (restarted(lesson)) follow(lesson);
+    else if (!lesson.dropped) return false;
+    lesson.dropped = false;
+    lesson.status.textContent = FOLLOWED;
     return true;
   }
 
   // Back to the page's first visit, on demand: "Start this lesson again".
   function startAgain(lesson) {
-    if (lesson.busy) return;
-    if (worthKeeping(lesson) && !confirm(!lesson.form ?
+    if (lesson.busy) {
+      lesson.status.textContent = 'Wait for the build to finish, then start again.';
+      return;
+    }
+    // Work saved from another tab counts too, though this tab does not show it.
+    if ((worthKeeping(lesson) || workSaved(lesson)) && !confirm(!lesson.form ?
       'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
       'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
-    toStart(lesson, (lesson.form ? 'This lesson' : 'This task') + ' is back at the start. Not built yet.');
+    toStart(lesson);
+    lesson.status.textContent = (lesson.form ? 'This lesson' : 'This task') + ' is back at the start. Not built yet.';
     try {
-      localStorage.removeItem(lesson.key);
+      // A mark takes the place of the work, so other tabs can tell a restart
+      // from cleared browser data. If it does not fit, the work still goes.
+      if (workSaved(lesson)) {
+        const started = crypto.randomUUID?.() ?? String(Math.random());
+        localStorage.removeItem(lesson.key);
+        localStorage.setItem(lesson.key, JSON.stringify({started}));
+        lesson.started = started;
+      }
     } catch {
-      lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+      if (workSaved(lesson)) lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
     }
     // To the top, as on arrival at the page (router.mjs).
     const title = lesson.article.querySelector('h1');
@@ -941,27 +982,39 @@ export function mount(main, {runner, environment}) {
     scrollTo(0, 0);
   }
 
+  function renderForm(lesson) {
+    const {form} = lesson;
+    renderPredict(lesson);
+    renderFix(lesson);
+    if (lesson.mode === 'fix' && form.box) form.box.open = false;
+    // The walkthrough gives the answer, so it stays closed while the question is asked again.
+    if (form.explain && (lesson.mode === 'fix' || (lesson.opened && !lesson.marked))) form.explain.open = false;
+  }
+
   function mountForm(lesson) {
     const {form} = lesson;
     if (form.box) {
       form.again = quietButton('Try again', ' with this question', () => askAgain(lesson));
       form.feedback.after(againLine(form.again));
     }
+    // After the feedback, not in it: a screen reader reads the feedback out when it changes.
+    form.redo = quietButton('Try again', ' with Fix this code', () => loadFix(lesson, true));
+    form.fixFeedback.after(againLine(form.redo));
+    form.redo.parentNode.hidden = true;
     form.reload = quietButton('Load the faulty program again', '', () => loadFix(lesson, true));
     form.load.parentNode.append(form.reload);
     if (lesson.example === undefined) lesson.example = lesson.code.value;
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
-    renderPredict(lesson);
-    renderFix(lesson);
-    if (lesson.mode === 'fix') {
-      if (form.box) form.box.open = false;
-      if (form.explain) form.explain.open = false;
-    }
+    renderForm(lesson);
     if (form.box) {
       // Before the first run the box stays open: there is nothing to hide yet.
       form.summary.addEventListener('click', event => { if (!lesson.opened) event.preventDefault(); });
       form.box.addEventListener('toggle', () => { if (!lesson.opened && !form.box.open) form.box.open = true; });
+      // The second tap of a double tap on Try again would land on a choice. A key press has no detail.
+      form.choices.addEventListener('click', event => {
+        if (event.detail && event.timeStamp - lesson.asked < 500) event.preventDefault();
+      });
       form.choices.addEventListener('change', () => {
         lesson.choice = form.guess ? form.guess.value.trim() : form.radios.find(input => input.checked)?.value ?? '';
         save(lesson);
@@ -1022,9 +1075,9 @@ export function mount(main, {runner, environment}) {
       lesson.status.textContent = lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.';
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
-        // The record is written, not removed: a removed record tells other tabs that
-        // the lesson was started again.
-        if (!write(lesson)) return;
+        if (worthKeeping(lesson) || lesson.started || restarted(lesson)) {
+          if (!write(lesson)) return;
+        } else localStorage.removeItem(lesson.key);
         lesson.storage.textContent = 'Draft cleared.';
       } catch {
         lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
@@ -1041,18 +1094,14 @@ export function mount(main, {runner, environment}) {
   progress();
   // A lesson finished or started again in another tab shows here too.
   listen(window, 'storage', event => {
-    for (const lesson of lessons)
-      if (lesson.seen !== null && (event.key === null || (event.key === lesson.key && event.newValue === null))) follow(lesson);
+    lessons.filter(lesson => event.key === lesson.key && restarted(lesson)).forEach(follow);
     if (event.key === null || event.key.startsWith('c-foundry:pilot:')) progress();
   });
-  // A page the browser kept while it was away heard no storage events. If its
-  // record changed since, the page loads again rather than work from the old one.
+  // A page the browser kept while it was away heard no storage events.
   listen(window, 'pageshow', event => {
-    try {
-      if (event.persisted && lessons.some(lesson => localStorage.getItem(lesson.key) !== lesson.seen)) location.reload();
-    } catch {
-      // Storage is unavailable, so no tab shares it.
-    }
+    if (!event.persisted) return;
+    lessons.filter(restarted).forEach(follow);
+    progress();
   });
 
   return {

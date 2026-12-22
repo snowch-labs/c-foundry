@@ -8,6 +8,8 @@ const assert = require('node:assert/strict');
   const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   const KEY = 'c-foundry:pilot:';
+  // What a restart leaves in place of the work: an id, so other tabs can tell.
+  const MARK = /^\{"started":"[^"]+"\}$/;
   try {
     const context = await browser.newContext({viewport:{width:390, height:844}, hasTouch:true});
     const page = await context.newPage();
@@ -25,6 +27,8 @@ const assert = require('node:assert/strict');
     const storage = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).sort()));
     const stored = async id => JSON.parse((await storage())[KEY + id] ?? 'null');
     const code = () => page.inputValue('[data-code]');
+    // Just after Try again a tap on a choice is ignored, as part of a double tap.
+    const settle = () => page.waitForTimeout(600);
 
     // The replies: the runner answers a build with what reply holds. Stopping
     // or releasing Linux is counted, and no repeat may do it.
@@ -163,7 +167,9 @@ const assert = require('node:assert/strict');
       assert.equal(questions().length, 1, path);
       const {[KEY + id]: gone, ...rest} = full;
       assert.ok(gone);
-      assert.deepEqual(await storage(), rest, path);
+      const left = await storage();
+      assert.match(left[KEY + id], MARK, path);
+      assert.deepEqual(left, {...rest, [KEY + id]: left[KEY + id]}, path);
       assert.equal(await page.evaluate(() => sessionStorage.getItem('c-foundry:test')), 'z');
       assert.deepEqual(await page.evaluate(() => window.calls), {builds:0, stops:0}, path);
       assert.equal(await focused('main h1'), true, path);
@@ -176,7 +182,7 @@ const assert = require('node:assert/strict');
       await page.locator('.lesson-place a').click();
       await page.locator('.pilot-contents').waitFor();
       assert.equal(await page.locator(`.pilot-contents [data-done="${id}"]`).isVisible(), false, path);
-      assert.deepEqual(await storage(), rest, path);
+      assert.deepEqual(await storage(), left, path);
       const [doneHere, total] = await page.evaluate(() => [[...document.querySelectorAll('.pilot-contents [data-done]')].filter(node => !node.hidden).length,
         document.querySelectorAll('.pilot-contents [data-done]').length]);
       assert.equal(doneHere, total - 1, path);
@@ -189,6 +195,13 @@ const assert = require('node:assert/strict');
       await restart.click();
       questions();
       assert.deepEqual(await state(), first, path);
+      // So is a later visit, and there is nothing to ask about.
+      await visit(path);
+      assert.deepEqual(await state(), first, path);
+      const mark = await storage();
+      await restart.click();
+      assert.deepEqual(questions(), [], path);
+      assert.deepEqual(await storage(), mark, path);
     }
 
     // The question, answered again in place. Other lessons and the done mark stay.
@@ -225,6 +238,14 @@ const assert = require('node:assert/strict');
     await visit(path);
     assert.equal(await visible('[data-choices]'), true);
     assert.equal(await visible('[data-fix]'), true);
+    // The walkthrough gives the answer, so it is still closed, also on coming back by a link.
+    assert.equal(await page.locator('[data-explain]').evaluate(node => node.open), false);
+    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('#lesson-4 [data-build]').waitFor();
+    await page.locator('.lesson-pager a[rel=prev]').click();
+    await page.locator('#lesson-3 [data-build][aria-disabled=false]').waitFor();
+    assert.equal(await visible('[data-choices]'), true);
+    assert.equal(await page.locator('[data-explain]').evaluate(node => node.open), false);
     // The new guess is marked by the next run.
     await page.check('input[value="C"]');
     await build('3 1\n');
@@ -260,6 +281,8 @@ const assert = require('node:assert/strict');
     // Repeat a passed fix. It asks first, and the lesson stays done whatever the next result is.
     const redo = page.getByRole('button', {name:'Try again with Fix this code', exact:true});
     accept = false;
+    // The feedback is read out when it changes, and the button is not part of it.
+    assert.equal(await text('[data-fix-feedback]'), 'Fixed. Your program prints the expected output.');
     await redo.click();
     assert.deepEqual(questions(), ['Load the faulty program again and clear your changes to it? The lesson stays done.']);
     assert.equal(await code(), fixed);
@@ -272,6 +295,7 @@ const assert = require('node:assert/strict');
     assert.equal(await focused('[data-code]'), true);
     await build('2 h\n2 min\n');
     assert.match(await text('[data-fix-feedback]'), /^Not fixed yet\. /);
+    assert.equal(await redo.count(), 0);
     assert.equal(await visible('[data-donebar]'), true);
     assert.equal((await stored(id)).done, true);
     // A failed fix too, with the button above its message.
@@ -306,6 +330,28 @@ const assert = require('node:assert/strict');
     assert.equal(await code(), starter);
     assert.deepEqual([(await stored(id)).fix, (await stored(id)).done, (await stored(id)).mode], [fixed, true, 'example']);
     assert.equal((await storage())[KEY + 'values-2'], ' {"done":true} ');
+    // From the example too, where the fix is not in the editor. By a double tap:
+    // the second tap lands on a choice and does not pick it. A later tap does.
+    await build('3 1\n');
+    const choice = page.locator('.lesson-choice').nth(2);
+    // In one step, so a slow machine cannot part the two taps.
+    await page.evaluate(() => {
+      document.querySelector('[data-predict] [data-again]').click();
+      document.querySelectorAll('.lesson-choice')[2].dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, detail:1}));
+    });
+    assert.equal(await page.locator('[data-predict] input:checked').count(), 0);
+    assert.equal((await stored(id)).choice, '');
+    assert.equal((await stored(id)).fix, fixed);
+    await settle();
+    await choice.tap();
+    assert.equal(await page.isChecked('input[value="C"]'), true);
+    // The faulty program's output from an earlier visit does not answer the question, so it shows.
+    await page.locator('[data-fix-load]').click();
+    await build('2 h\n15 min\n', '3 h\n20 min\n');
+    await visit(path);
+    assert.equal(await page.textContent('[data-output]'), '2 h\n15 min');
+    await page.locator('[data-fix-back]').click();
+    await build('3 1\n');
 
     // While a build runs, nothing can be cleared under it.
     await page.evaluate(() => { window.hold = true; });
@@ -313,6 +359,9 @@ const assert = require('node:assert/strict');
     const during = await storage();
     assert.equal(await page.locator('.lesson-restart button').getAttribute('aria-disabled'), 'true');
     await page.locator('.lesson-restart button').click({force:true});
+    assert.equal(await text('[data-status]'), 'Wait for the build to finish, then start again.');
+    await again.click({force:true});
+    assert.equal(await visible('[data-predict-feedback]'), true);
     assert.deepEqual(questions(), []);
     assert.deepEqual(await storage(), during);
     await page.evaluate(() => { window.hold = false; window.held(); });
@@ -327,7 +376,8 @@ const assert = require('node:assert/strict');
     accept = true;
     await page.keyboard.press('Space');
     assert.equal(questions().length, 1);
-    assert.equal(id in await storage(), false);
+    assert.match((await storage())[KEY + id], MARK);
+    assert.equal(await page.isDisabled('[data-run]'), true);
     assert.equal(await text('[data-status]'), 'This lesson is back at the start. Not built yet.');
     assert.equal(await visible('[data-donebar]'), false);
     assert.deepEqual(await page.evaluate(() => window.calls.stops), 0);
@@ -365,28 +415,47 @@ const assert = require('node:assert/strict');
 
     // The same lesson open in two tabs. Started again in one, the other goes
     // back to the start too, and never writes its older copy over the restart.
+    // One tab sees what another saved a moment later, so every such read waits.
+    const raw = target => target.evaluate(key => localStorage.getItem(key), KEY + id);
+    const synced = async target => {
+      const want = await raw(page);
+      await target.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY + id, want]);
+    };
+    const eventually = async (check, label) => {
+      let last;
+      for (let i = 0; i < 400; i += 1) {
+        last = await stored(id);
+        if (last && check(last)) return last;
+        await page.waitForTimeout(50);
+      }
+      return assert.fail(label + ': ' + JSON.stringify(last));
+    };
+    const deaf = () => addEventListener('storage', event => event.stopImmediatePropagation(), true);
     const tab = async init => {
       const second = await context.newPage();
       second.on('pageerror', error => errors.push(error.message));
       second.on('dialog', dialog => dialog.accept());
       if (init) await second.addInitScript(init);
+      await second.goto(root + 'chapters/values/');
+      await synced(second);
       await second.goto(root + 'chapters/' + path);
       await second.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
       return second;
     };
     const old = {form:2, mode:'fix', code:starter, fix:fixed, choice:'A', marked:true, opened:true,
       output:{text:'2 h', source:fixed, last:'2 h'}, done:true};
-    const saveOld = async () => {
+    const saveOld = async (extra = {}) => {
       await page.goto(root + 'chapters/values/');
-      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify(old)]);
+      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify({...old, ...extra})]);
       await visit(path);
     };
     const restart = async () => {
       await page.locator('.lesson-restart button').click();
       assert.equal(questions().length, 1);
-      assert.equal(await stored(id), null);
+      assert.match(await raw(page), MARK);
     };
     const following = 'Started again in another tab. Not built yet.';
+    const follows = target => target.waitForFunction(value => document.querySelector('[data-status]').textContent === value, following);
     const atStart = async second => {
       assert.equal(await second.textContent('[data-status]'), following);
       assert.equal(await second.inputValue('[data-code]'), starter);
@@ -395,18 +464,19 @@ const assert = require('node:assert/strict');
         assert.equal(await second.locator(part).isVisible(), false, part);
     };
     const editSaves = async second => {
-      await second.fill('[data-code]', starter + '/* new */\n');
-      const now = await stored(id);
-      assert.deepEqual([now.code, now.done, now.marked, now.fix, now.choice], [starter + '/* new */\n', false, false, null, '']);
+      const code = starter + '/* new */\n';
+      await second.fill('[data-code]', code);
+      const now = await eventually(record => record.code === code, 'the edit in the other tab');
+      assert.deepEqual([now.done, now.marked, now.fix, now.choice], [false, false, null, '']);
     };
     await saveOld();
     let second = await tab();
     assert.equal(await second.locator('[data-donebar]').isVisible(), true);
     await second.locator('[data-build]').focus();
     await restart();
-    await second.waitForFunction(value => document.querySelector('[data-status]').textContent === value, following);
+    await follows(second);
     await atStart(second);
-    assert.equal(await stored(id), null);
+    assert.match(await raw(page), MARK);
     // The learner's place there is not moved.
     assert.equal(await second.evaluate(() => document.activeElement.matches('[data-build]')), true);
     await editSaves(second);
@@ -414,61 +484,153 @@ const assert = require('node:assert/strict');
     // A build running in the other tab: its result belongs to the old work, so it is dropped.
     await saveOld();
     second = await tab();
-    await second.evaluate(() => {
+    const holdBuilds = () => {
+      window.asked = 0;
       window.cFoundryCodeRunner.execute = (client, label, data, done) => {
+        window.asked += 1;
         window.held = () => done({compile:{status:0, err:''}, run:{status:0, out:'2 h\n15 min\n', err:''},
           variant:{compile:{status:0, err:''}, run:{status:0, out:'3 h\n20 min\n', err:''}}});
       };
-    });
+    };
+    await second.evaluate(holdBuilds);
     await second.locator('[data-build]').click();
     await restart();
-    await second.waitForFunction(value => document.querySelector('[data-status]').textContent === value, following);
+    await follows(second);
     await second.evaluate(() => window.held());
     await atStart(second);
     assert.equal(await second.locator('[data-build]').getAttribute('aria-disabled'), 'false');
     assert.equal(await second.isDisabled('[data-run]'), true);
-    assert.equal(await stored(id), null);
+    assert.match(await raw(page), MARK);
     // The next build there counts as usual.
     await second.check('input[value="C"]');
     await second.locator('[data-build]').click();
     await second.evaluate(() => window.held());
     assert.match(await second.textContent('[data-predict-feedback]'), /^You chose C\. /);
     await second.close();
+    // A build there that waits for Linux to start is not sent.
+    await saveOld();
+    second = await tab();
+    await second.evaluate(holdBuilds);
+    await second.evaluate(async url => {
+      const {environment} = await import(url);
+      environment.draining = new Promise(done => { window.started = () => { environment.draining = null; done({}); }; });
+    }, root + 'machine.mjs');
+    await second.locator('[data-build]').click();
+    assert.equal(await second.getAttribute('[data-build]', 'aria-disabled'), 'true');
+    await restart();
+    await follows(second);
+    await second.evaluate(() => window.started());
+    await second.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false');
+    await atStart(second);
+    assert.equal(await second.evaluate(() => window.asked), 0);
+    await second.close();
     // A tab that missed the message checks before it writes.
-    const deaf = () => addEventListener('storage', event => event.stopImmediatePropagation(), true);
     await saveOld();
     second = await tab(deaf);
     await restart();
+    await synced(second);
     assert.equal(await second.locator('[data-donebar]').isVisible(), true);
     await second.locator('[data-code]').press('Control+End');
     await second.keyboard.type('x');
     await atStart(second);
-    assert.equal(await stored(id), null);
+    assert.match(await raw(second), MARK);
     await editSaves(second);
     await second.close();
-    // A page the browser kept while it was away loads again when its record changed, and only then.
-    await saveOld();
-    second = await tab(deaf);
-    const back = () => second.evaluate(() => { window.kept = true; dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})); });
-    await back();
-    await second.waitForTimeout(300);
-    assert.equal(await second.evaluate(() => window.kept), true);
+    // Also when there is later work: it is shown, not written over.
+    for (const kept of [false, true]) {
+      await saveOld();
+      second = await tab(deaf);
+      await restart();
+      await page.check('input[value="B"]');
+      await page.fill('[data-code]', starter + '/* later */\n');
+      const later = await raw(page);
+      await synced(second);
+      // A page the browser kept while it was away catches up when it is shown again.
+      if (kept) await second.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
+      else {
+        await second.locator('[data-code]').press('Control+End');
+        await second.keyboard.type('x');
+      }
+      assert.equal(await second.textContent('[data-status]'), following);
+      assert.equal(await second.inputValue('[data-code]'), starter + '/* later */\n');
+      assert.equal(await second.isChecked('input[value="B"]'), true);
+      assert.equal(await second.locator('[data-donebar]').isVisible(), false);
+      assert.equal(await raw(second), later);
+      await second.close();
+    }
+    // Finished in another tab, and nothing done in this one: starting again
+    // here still asks, because it clears that work.
+    await page.evaluate(() => localStorage.clear());
+    await visit(path);
+    second = await tab();
+    await second.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify(old)]);
+    await eventually(record => record.done, 'the work of the other tab');
+    accept = false;
+    await page.locator('.lesson-restart button').click();
+    assert.equal(questions().length, 1);
+    assert.deepEqual(await stored(id), old);
+    accept = true;
     await restart();
-    await page.check('input[value="B"]');
-    await back();
-    await second.waitForFunction(() => window.kept === undefined && document.querySelector('input[value="B"]')?.checked);
-    assert.equal(await second.locator('[data-donebar]').isVisible(), false);
     await second.close();
-    // Reset example is not a restart: the other tab keeps its work, and its done mark.
-    await page.evaluate(key => localStorage.removeItem(key), KEY + id);
+    // Reset example is not a restart: the other tab keeps its work.
+    await page.evaluate(() => localStorage.clear());
     await visit(path);
     await page.fill('[data-code]', starter + '/* a */\n');
     second = await tab();
     await page.locator('[data-reset]').click();
     assert.equal(questions().length, 1);
+    await second.waitForFunction(key => localStorage.getItem(key) === null, KEY + id);
     await second.waitForTimeout(300);
     assert.equal(await second.inputValue('[data-code]'), starter + '/* a */\n');
     await second.close();
+    // Nor is clearing browser data. What is on the screen stays, and the next
+    // key saves it again, in this tab and in another. This lesson was started again earlier.
+    await saveOld({started:'earlier'});
+    second = await tab();
+    const quiet = await second.textContent('[data-status]');
+    await page.evaluate(() => localStorage.clear());
+    await second.waitForFunction(key => localStorage.getItem(key) === null, KEY + id);
+    await second.waitForTimeout(300);
+    for (const target of [page, second]) {
+      assert.equal(await target.inputValue('[data-code]'), fixed);
+      assert.equal(await target.locator('[data-donebar]').isVisible(), true);
+    }
+    assert.equal(await second.textContent('[data-status]'), quiet);
+    await second.locator('[data-code]').press('Control+End');
+    await second.keyboard.type('/* on */');
+    const saved = await eventually(record => record.fix === fixed + '/* on */', 'work after browser data was cleared');
+    assert.deepEqual([saved.done, saved.started], [true, 'earlier']);
+    await second.close();
+    // A chapter list the browser kept while it was away shows the marks as they are now.
+    const list = await context.newPage();
+    await list.addInitScript(deaf);
+    await list.goto(root + 'chapters/values/');
+    await synced(list);
+    await list.reload();
+    const tick = list.locator(`.pilot-contents [data-done="${id}"]`);
+    assert.equal(await tick.isVisible(), true);
+    await visit(path);
+    await restart();
+    await synced(list);
+    assert.equal(await tick.isVisible(), true);
+    await list.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
+    assert.equal(await tick.isVisible(), false);
+    await list.close();
+    // With storage full, a lesson can still be started again and an example reset.
+    await saveOld();
+    const full = () => page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await full();
+    await page.locator('.lesson-restart button').click();
+    assert.equal(questions().length, 1);
+    assert.equal(await raw(page), null);
+    assert.equal(await text('[data-storage]'), 'Edits are saved in this browser.');
+    await visit(path);
+    await page.fill('[data-code]', starter + '/* b */\n');
+    await full();
+    await page.locator('[data-reset]').click();
+    questions();
+    assert.equal(await raw(page), null);
+    assert.equal(await text('[data-storage]'), 'Draft cleared.');
 
     // One typed number, and a program that does not build on purpose.
     await visit('first-program/lesson-5/');
@@ -483,6 +645,7 @@ const assert = require('node:assert/strict');
     await visit('first-program/lesson-4/');
     await build(null);
     await again.click();
+    await settle();
     await page.check('input[value="B"]');
     await build(null);
     assert.match(await text('[data-predict-result]'), /^You chose B\. /);
@@ -510,7 +673,8 @@ const assert = require('node:assert/strict');
     assert.deepEqual(errors, []);
     console.log(`PASS repeating: ${pages.length} pages started again with every other key byte-identical, back to their first visit and unticked on the lists; ` +
       'a question answered again by choice, by number, after a failed build and with no guess; a passed and a failed fix repeated with the lesson still done; ' +
-      'before a run, Output wraps at 320 to 430 px and only wide output has the note; a second tab follows a restart, also during a build or when it missed the message; ' +
+      'before a run, Output wraps at 320 to 430 px and only wide output has the note; a second tab follows a restart, also during a build or when it missed the message, ' +
+      'and later work is kept; cleared browser data leaves the program on screen; full storage; a double tap; ' +
       'cancelled, during a build, by keyboard, in a chapter list in another tab, 320 to 820 px in light and dark, without scripts and with storage blocked');
   } finally {
     await browser.close();

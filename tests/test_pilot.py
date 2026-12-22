@@ -405,8 +405,8 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done};', pilot)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done};', pilot)
+                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
@@ -426,8 +426,11 @@ class PilotContent(unittest.TestCase):
         for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):
             self.assertEqual(call, 'localStorage.removeItem(lesson.key)')
         # Every write checks first that no other tab started the lesson again.
-        self.assertEqual(pilot.count('localStorage.setItem('), 1)
-        self.assertIn('if (gone(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(')])
+        # The one other write is the mark a restart leaves in place of the work.
+        self.assertEqual(re.findall(r'localStorage\.setItem\(.*', pilot), [
+            'localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));',
+            'localStorage.setItem(lesson.key, JSON.stringify({started}));'])
+        self.assertIn('if (restarted(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(')])
         # Starting again never stops Linux or changes the compiler choice.
         again = pilot[pilot.index('function toStart('):pilot.index('function mountForm(')]
         self.assertNotRegex(again, r'runner\.|environment\.|chooseCompiler')
