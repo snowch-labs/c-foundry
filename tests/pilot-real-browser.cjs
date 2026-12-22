@@ -271,6 +271,31 @@ const steps = require('./fix-steps.json').lessons;
     await fill('lesson-1', fixed);
     await build('lesson-1', 'Built and ran');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
+    // The fix and the question can be repeated on the same Linux, and the lesson
+    // stays done. tests/repeat-browser.cjs checks every part of this.
+    const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
+    const linux = await boots();
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#lesson-1 [data-fix-feedback] + .lesson-again [data-again]').click();
+    await build('lesson-1', 'Built and ran');
+    assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Not fixed yet\. /);
+    assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
+    await fill('lesson-1', fixed);
+    await build('lesson-1', 'Built and ran');
+    assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
+    await page.locator('#lesson-1 [data-predict] > summary').click();
+    // The example was edited above, so this asks first.
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#lesson-1 [data-predict] [data-again]').click();
+    assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), '');
+    // A tap on a choice just after Try again is ignored, as part of a double tap.
+    await page.waitForTimeout(600);
+    await page.check(`#lesson-1 input[value="${/^You chose (\w)/.exec(marked)[1]}"]`);
+    await build('lesson-1', 'Built and ran');
+    assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
+    await page.locator('#lesson-1 [data-fix-load]').click();
+    assert.equal(await code('lesson-1'), fixed);
+    assert.equal(await boots(), linux);
     await page.reload();
     assert.equal(page.url(), root + 'chapters/first-program/lesson-1/');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
@@ -312,6 +337,16 @@ const steps = require('./fix-steps.json').lessons;
     await fill('chapter-task', biscuits.replace('= 10;', '= 14;'));
     await build('chapter-task', 'Line 1 of your output differs from the target.');
     assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
+    // Starting the task again clears it and leaves Linux running: the next build needs no start.
+    const running = await boots();
+    assert.match(running, /^ready,/);
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('.lesson-restart button').click();
+    assert.match(await page.evaluate(() => localStorage.getItem('c-foundry:pilot:values-task')), /^\{"started":"[^"]+"\}$/);
+    assert.equal(await boots(), running);
+    await build('chapter-task', 'Built and ran');
+    assert.equal(await output('chapter-task'), '(no output)');
+    assert.equal(await boots(), running);
     await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson

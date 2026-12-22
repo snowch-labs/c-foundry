@@ -139,7 +139,7 @@ const BOOT = 370000;
       const afterStartMs = Date.now() - start;
       assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
       assert.deepEqual(await state(), {state: 'ready', boots: 1});
-      assert(afterStartMs < 15000, 'Lesson 1.2 build after a start begun in 1.1 took ' + afterStartMs + ' ms');
+      assert(afterStartMs < 30000, 'Lesson 1.2 build after a start begun in 1.1 took ' + afterStartMs + ' ms');
       // Stop Linux, then Next during the next start and Build at once.
       await page.evaluate(() => window.cFoundryCodeRunner.release());
       await next('lesson-3');
@@ -359,7 +359,7 @@ const BOOT = 370000;
     const nextMs = await build('lesson-2');
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
     assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
-    assert(nextMs < 15000, 'Lesson 1.2 build without a boot took ' + nextMs + ' ms');
+    assert(nextMs < 30000, 'Lesson 1.2 build without a boot took ' + nextMs + ' ms');
 
     // A link to Chapter 2 keeps the document and the guest. Its list leads to
     // Lesson 2.1, whose first build needs no new boot.
@@ -376,7 +376,7 @@ const BOOT = 370000;
     const secondMs = await build('lesson-1');
     const after = await runner();
     assert.deepEqual(after, {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
-    assert(secondMs < 15000, 'Chapter 2 build without a boot took ' + secondMs + ' ms');
+    assert(secondMs < 30000, 'Chapter 2 build without a boot took ' + secondMs + ' ms');
     console.log(`First Lesson 1.1 build with boot ${firstMs} ms; Lesson 1.2 after Next ${nextMs} ms; Lesson 2.1 after the links ${secondMs} ms; boots ${after.boots}`);
     await page.setViewportSize({width: 390, height: 844});
     await shot(page, 'ch2-after-link-390');

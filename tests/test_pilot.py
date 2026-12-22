@@ -405,14 +405,38 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      output:lesson.saved, done:lesson.done};', pilot)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done};', pilot)
+                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
         home = (ROOT/'site/home.mjs').read_text()
         self.assertIn("const PREFIX = 'c-foundry:pilot:';", home)
         self.assertNotIn('setItem', home)
+
+    def test_a_lesson_can_be_repeated(self):
+        """A learner can repeat any question, any fix step and any lesson without clearing
+        browser data. tests/repeat-browser.cjs does it on every page. pilot.mjs makes the
+        controls, so a page without scripts shows none and every new lesson has them."""
+        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
+        for label, count in (("'Try again'", 2), ("'Start this lesson again'", 1), ("'Start this task again'", 1)):
+            self.assertEqual(pilot.count(label), count, label)
+        # Only one lesson's record goes: nothing clears storage as a whole.
+        self.assertNotRegex(pilot, r'(?:local|session)Storage\.clear|storage\.clear')
+        for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):
+            self.assertEqual(call, 'localStorage.removeItem(lesson.key)')
+        # Every write checks first that no other tab started the lesson again.
+        # The one other write is the mark a restart leaves in place of the work.
+        self.assertEqual(re.findall(r'localStorage\.setItem\(.*', pilot), [
+            'localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));',
+            'localStorage.setItem(lesson.key, JSON.stringify({started}));'])
+        self.assertIn('if (restarted(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(')])
+        # Starting again never stops Linux or changes the compiler choice.
+        again = pilot[pilot.index('function toStart('):pilot.index('function mountForm(')]
+        self.assertNotRegex(again, r'runner\.|environment\.|chooseCompiler')
+        for page in (ROOT/'site/chapters').glob('*/*/index.html'):
+            for made in ('data-again', 'Start this lesson again', 'Try again<'):
+                self.assertNotIn(made, page.read_text(), page)
 
     def test_try_it_edits(self):
         gcc = shutil.which('gcc')

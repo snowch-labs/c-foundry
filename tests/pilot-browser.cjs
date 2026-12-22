@@ -30,7 +30,7 @@ const assert = require('node:assert/strict');
         await page.setViewportSize({width, height:800});
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label} at ${width}`);
         const small = await page.evaluate(() => [...document.querySelectorAll(
-          '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-marked > summary, .lesson-explain > summary, ' +
+          '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-opened > summary, .lesson-explain > summary, ' +
           '.lesson-form input[data-guess], .lesson-done a, .lesson-form .compiler-choice')]
           .filter(node => node.getClientRects().length)
           .map(node => [node.textContent.trim().slice(0, 30) || node.outerHTML.slice(0, 60), node.getBoundingClientRect()])
@@ -230,7 +230,7 @@ const assert = require('node:assert/strict');
     await page.locator('#lesson-1 [data-fix-back]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), starter);
     assert.equal(await text('#lesson-1 [data-predict-step]'), 'Your guess');
-    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to the faulty program for lesson 1.1');
+    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to your fix for lesson 1.1');
     await page.locator('#lesson-1 [data-fix-load]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Your work on the faulty program is back. Not built yet.');

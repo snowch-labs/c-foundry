@@ -71,7 +71,7 @@ async function main() {
         assert.match(first.status, /^Built and ran/, id);
         assert.equal((await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, ''), step.starter, id);
       }
-      await page.locator(lesson + ' [data-predict].is-marked').waitFor();
+      await page.locator(lesson + ' [data-predict].is-opened').waitFor();
       assert.equal(await text('[data-predict-result]'), `${guess ? 'You typed' : 'You chose'} ${choice}. Answer: ${answerText}.`, id);
       const feedback = await text('[data-predict-feedback]');
       assert.ok(feedback.length > 20, id);
