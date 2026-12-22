@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
+import lesson_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -52,7 +53,7 @@ class PilotParser(HTMLParser):
                 self.current['feedback'].append(values['data-feedback'])
             elif tag == 'p' and 'pilot-takeaway' in classes:
                 self.start('takeaway')
-            elif tag == 'details' and 'data-predict' in values:
+            elif 'data-predict' in values:
                 self.current['answer'] = values['data-answer']
             elif tag == 'input' and values.get('type') == 'radio':
                 self.current['choices'].append(values['value'])
@@ -392,7 +393,12 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, '
+                      '...lesson.steps?.record()};', pilot)
+        # A lesson in steps adds the learner's place, and nothing that the long form reads.
+        steps = (ROOT/'site/chapters/steps.mjs').read_text()
+        self.assertIn('record: () => ({step: current, ran, told}),', steps)
+        self.assertNotIn('localStorage', steps)
         self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
@@ -413,17 +419,71 @@ class PilotContent(unittest.TestCase):
         for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):
             self.assertEqual(call, 'localStorage.removeItem(lesson.key)')
         # Every write checks first that no other tab started the lesson again.
-        # The one other write is the mark a restart leaves in place of the work.
+        # The other writes are the note that edits are saved, which is no lesson's work,
+        # and the mark a restart leaves in place of the work.
         self.assertEqual(re.findall(r'localStorage\.setItem\(.*', pilot), [
-            'localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));',
+            "localStorage.setItem(EDITS_KEY, '1');",
+            'localStorage.setItem(lesson.key, text);',
             'localStorage.setItem(lesson.key, JSON.stringify({started}));'])
-        self.assertIn('if (restarted(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(')])
+        self.assertIn('if (restarted(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(lesson.key, text)')])
         # Starting again never stops Linux or changes the compiler choice.
         again = pilot[pilot.index('function toStart('):pilot.index('function mountForm(')]
         self.assertNotRegex(again, r'runner\.|environment\.|chooseCompiler')
         for page in (ROOT/'site/chapters').glob('*/*/index.html'):
             for made in ('data-again', 'Start this lesson again', 'Try again<'):
                 self.assertNotIn(made, page.read_text(), page)
+
+    def test_lessons_in_steps(self):
+        """A page opts into steps with <ol class="steps">, and steps.mjs does the rest. The page
+        itself has four steps in order, all open, each a heading and its parts, so it is whole
+        without scripts. What the script makes is in no page. A step holds no <details> around
+        the two safety warnings (runtime_pin.py, check 5) and no control that steps do not have."""
+        found = []
+        for path in all_pages():
+            raw = path.read_text()
+            if '<ol class="steps">' not in raw:
+                self.assertNotIn('is-steps', raw)
+                continue
+            name = path.parent.relative_to(ROOT/'site/chapters').as_posix()
+            found.append(name)
+            with self.subTest(page=name):
+                self.check_steps(raw)
+        self.assertEqual(found, ['first-program/lesson-2'])
+
+    def test_the_other_lessons_convert_to_steps(self):
+        """lesson_steps.py turns every lesson that is still in the long form into steps, and leaves
+        one that is in steps as it is. Nothing is written here."""
+        for name, run in lesson_steps.RUN.items():
+            with self.subTest(page=name):
+                raw = (ROOT/'site/chapters'/name/'index.html').read_text()
+                steps = lesson_steps.convert(raw, run)
+                self.check_steps(steps)
+                self.assertEqual(lesson_steps.convert(steps, run), steps)
+                before, after = PilotParser(), PilotParser()
+                before.feed(raw)
+                after.feed(steps)
+                for key in ('starter', 'answer'):
+                    self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
+
+    def check_steps(self, raw):
+        self.assertEqual(raw.count('<div class="lesson-form is-steps">\n<ol class="steps">\n'), 1)
+        steps = re.findall(r'<li class="step" data-step="(\w+)">\n<h2 class="step-title" id="step-(\d)">([^<]+)</h2>\n<div class="step-body">\n(.*?)</div>\n</li>\n',
+                           raw, re.S)
+        self.assertEqual([step[:3] for step in steps], [
+            ('read', '1', 'Read the program and guess'), ('run', '2', 'Run it'),
+            ('why', '3', 'What happened'), ('fix', '4', 'Fix a program and check it')])
+        for body, parts in zip([step[3] for step in steps], (
+                ('data-code', 'data-storage', 'data-position', 'data-predict ', 'data-choices', 'data-predict-result'),
+                ('data-build', 'data-status', 'data-output', 'data-hint'),
+                ('data-predict-feedback', 'data-explain', 'pilot-takeaway'),
+                ('data-fix ', 'data-fix-goal', 'data-fix-source', 'data-fix-feedback', 'data-donebar'))):
+            places = [body.index(part) for part in parts]
+            self.assertEqual(places, sorted(places), parts)
+        # Run it says what to do before the button.
+        self.assertRegex(steps[1][3], r'^<p>[^<]*Build and run[^<]*</p>\n<div class="lesson-card lesson-run">')
+        for gone in ('data-run ', 'data-fix-load', 'data-fix-back', 'data-skip', 'data-predict-step', 'lesson-step',
+                     'data-next', 'step-slot', 'steps-bench', 'aria-expanded', 'Fix this code</', 'the buttons'):
+            self.assertNotIn(gone, raw)
 
     def test_try_it_edits(self):
         gcc = shutil.which('gcc')

@@ -21,9 +21,12 @@
 <h1 aria-describedby="lesson-place">1.2 Statements in main run in order</h1>
 <p>Lesson 1.1 ran a program with one <code>printf</code> call. This program has two, and a return line after them.</p>
 <p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in it is a statement, and each statement here ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people that the compiler ignores.</p>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-first-program-2">main.c<span class="visually-hidden"> for lesson 1.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <textarea id="code-first-program-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-2">#include &lt;stdio.h&gt;
 
@@ -34,10 +37,11 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-first-program-2" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-first-program-2" data-predict data-answer="No" data-answer-text="no third line" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-2">Will line 7, the return line, add a third line to Output?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-first-program-2" data-predict data-answer="No" data-answer-text="no third line">
+<p><span class="lesson-question" id="question-first-program-2">Will line 7, the return line, add a third line to Output?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-2">
 <label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="Yes" autocomplete="off"><span>Yes. Output ends with<br><code class="lesson-out">First
 Second
@@ -45,36 +49,51 @@ Second
 <label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="No" autocomplete="off"><span>No. Output is only<br><code class="lesson-out">First
 Second</code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program. It does not print. When the number is not 0, the status line under Build and run shows it.</template>
 <template data-feedback="No"><strong>You chose No. Output matches.</strong> The return line hands the number 0 back to whatever started the program. It does not print.</template>
 <template data-feedback=""><strong>Two lines, no third.</strong> The return line hands the number 0 back to whatever started the program. It does not print.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. Then read every line of Output.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-first-program-2">Output<span class="visually-hidden"> of lesson 1.2</span></h2>
+<h3 class="pilot-output-heading" id="output-first-program-2">Output<span class="visually-hidden"> of lesson 1.2</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-2">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.2</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines.</p>
-<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under the buttons, for example Program exited with status 3.</p>
-<h3>Try it (optional)</h3>
-<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under the buttons.<pre class="pilot-snippet"><code>return 3;</code></pre></li></ol>
+<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under Build and run, for example Program exited with status 3.</p>
 <h3>Watch for</h3>
 <p>A missing semicolon or brace stops the program from building. <a href="../lesson-4/">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under Build and run.<pre class="pilot-snippet"><code>return 3;</code></pre></li></ol>
 </details>
-<section class="lesson-card lesson-fix" id="fix-first-program-2" data-fix aria-labelledby="fix-title-first-program-2">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-first-program-2">Fix this code<span class="visually-hidden"> for lesson 1.2</span></h2>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-first-program-2" data-fix aria-label="Fix this code">
 <p data-fix-goal>This program should print First, then Second. It builds, but it prints only one line. It has one fault.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -84,7 +103,6 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>First
 Second</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^Second$">Still one line. What does <code>return</code> do to the statements below it?</template>
 <template data-fix-hint data-phase="status" data-when-output="^First$">The number after <code>return</code> does not decide this. A return line ends <code>main</code> wherever it is.</template>
 <template data-fix-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before both messages. It belongs after them.</template>
@@ -93,6 +111,9 @@ Second</pre>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>

@@ -88,6 +88,82 @@ Changes after an independent review of the lesson form on 2026-12-21:
 - Reviewed and accepted, not refused: `%u` on a non-negative int (lessons 1.3, 1.5, 2.2 and 2.3), which prints the right value on both compilers with no warning and which the standard allows when the value fits both types; and `%.1lf` on a double (lessons 2.1 and 2.4), which since C99 is exactly `%.1f`.
 - Left open, and accepted on recheck: in lesson 1.5 a learner can print the newline with a second `printf` and then print `written + 1`. It meets the goal by both runs, and adding 1 for the newline still shows the lesson's idea.
 
+## A lesson in steps
+
+From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 is the first one. The other nine lessons and the two chapter tasks have the long form, and work as before.
+
+- The steps are: Read the program and guess, Run it, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
+- A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
+- A step is a heading with a button, not a `<details>`: the two safety warnings are in the step Run it, and the page rules want them outside every `<details>` (`runtime_pin.py`). A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
+- Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
+- A learner may be early, late or out of order in any step. One rule holds for all of them: the text names only what is on the page at that moment, and the one main button does what is needed next. "Early and out of order", below, lists the states.
+- Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
+- Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
+- The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
+- The record has three more fields: `step`, `ran` and `told`. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
+- Each program keeps its output and its hint while the learner looks at another step.
+- Less is said. No Run last build, no "Not built yet", and no second copy of a check's result in the status line. The line and column show only while the editor has the focus. "Edits are saved in this browser." shows once in a browser (`c-foundry:edits-said`). A problem with saving always shows. The reset button shows when there is something to reset.
+
+Changed for every lesson at the same time:
+
+- Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
+- "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
+
+### Early and out of order
+
+The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
+
+| Step | State | Text | Main button |
+| --- | --- | --- | --- |
+| 1 | No guess yet | The question | Skip the guess, and run it |
+| 1 | A guess, or an answered question | The question, or the answer | Next: run it |
+| 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: run it |
+| 2 | Before a run | The step's own line | Build and run. There is no Next yet. |
+| 2 | A build runs | The status line says what Linux is doing | Build and run, dimmed |
+| 2 | The run ended | Output | Next: what happened |
+| 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
+| 2 | Changed code ran | This was the changed program. The question is about the program as given. | Reset example |
+| 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
+| 2 | Stopped, or Linux failed | The status line says why | Build and run |
+| 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
+| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. Then the answer is here. | Go to step 2: Run it |
+| 3 | A build runs | The program has not finished. The answer comes here after that. | Go to step 2: See it run |
+| 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run it again |
+| 3 | Changed code, not answered | The question is about the program as given. You have changed it. | Go to step 2: Reset and run it (See it run, while it runs) |
+| 3 | Answered | The answer and why | Next: fix a program |
+| 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
+| 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
+| 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
+| 4 | Not fixed yet | The hint | Build and run |
+| 4 | Fixed, also on a later visit | Fixed, or that the lesson is done | Next: the next lesson |
+| 4 | The fix is changed again | The goal | Build and run |
+
+- "As given" is the program that Reset example brings back.
+- Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.
+- A reload, and work that the long form saved, come back to one of these states. There are no others.
+- The editor never changes during a build. So a step whose program is not there yet says when it comes.
+- A closed row shows "Still running" or "It did not finish" too.
+- The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
+- On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
+
+`lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
+
+### The warnings line, the TinyCC box and the GCC line are gone
+
+They left every page on 2026-12-22, with Run last build. The compiler is chosen in Settings. The warnings are the first line of the Source and licences block and are in the first-start introduction. Lessons 1.3, 1.4 and 2.1 keep `data-compiler="gcc"` on the article, and Settings gives the reason there. A lesson page from before that date needs the same change:
+
+```sh
+sed -i -E \
+  -e '/^<p class="safety-note">Use trusted code only\. Keep secrets out of the guest\.<\/p>$/d' \
+  -e 's|<label class="compiler-choice">.*</label>||' \
+  -e 's|<button type="button" data-run disabled>.*</button>||' \
+  -e '/^<p class="pilot-runtime">.*<\/p>$/d' \
+  -e 's|^(<section [^>]*id="source-and-licences"[^>]*>)$|\1\n<p>Use trusted code only. Keep secrets out of the guest.</p>|' \
+  PAGE...
+```
+
+`python3 -B runtime_pin.py html .work/runtime` refuses a page whose block lacks the line, or that has it twice.
+
 ## One lesson per page
 
 - The owner decided on 2026-12-21 that a course shows one lesson per page. A whole chapter on one page was overwhelming.

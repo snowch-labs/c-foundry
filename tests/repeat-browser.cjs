@@ -65,6 +65,8 @@ const assert = require('node:assert/strict');
       // Set on arrival or by a restart, and not seen.
       main.querySelector('h1').removeAttribute('tabindex');
       main.querySelector('[data-status]').textContent = '';
+      const announced = main.querySelector('.steps ~ [data-announce]');
+      if (announced) announced.textContent = '';
       const live = document.querySelector('main');
       // The order of attributes, and an empty class, say nothing.
       const list = node => [node.nodeName, ...[...node.attributes].filter(item => item.name !== 'class' || item.value)
@@ -358,13 +360,16 @@ const assert = require('node:assert/strict');
     const during = await storage();
     assert.equal(await page.locator('.lesson-restart button').getAttribute('aria-disabled'), 'true');
     await page.locator('.lesson-restart button').click({force:true});
-    assert.equal(await text('[data-status]'), 'Wait for the build to finish, then start again.');
+    assert.equal(await text('[data-wait]'), 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.');
+    // The status line still says what Linux is doing.
+    assert.equal(await text('[data-status]'), 'Waiting for Linux and the C compiler…');
     await again.click({force:true});
     assert.equal(await visible('[data-predict-feedback]'), true);
     assert.deepEqual(questions(), []);
     assert.deepEqual(await storage(), during);
     await page.evaluate(() => { window.hold = false; window.held(); });
     assert.equal(await page.locator('.lesson-restart button').getAttribute('aria-disabled'), 'false');
+    assert.equal(await text('[data-wait]'), '');
     // Starting again asks once. Cancelled, it changes nothing. By keyboard.
     const before = await storage();
     accept = false;
@@ -580,6 +585,33 @@ const assert = require('node:assert/strict');
     await second.waitForTimeout(300);
     assert.equal(await second.inputValue('[data-code]'), starter + '/* a */\n');
     await second.close();
+    // Reset in a tab that shows none of the work asks first, because it clears what
+    // another tab saved. Cancelled, it clears nothing. A chapter task is the same.
+    for (const [place, name, work] of [[path, id, old], ['values/task/', 'values-task', {code:'/* mine */\n', done:true}]]) {
+      const put = target => target.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + name, JSON.stringify(work)]);
+      const there = () => page.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY + name, JSON.stringify(work)]);
+      await page.evaluate(() => localStorage.clear());
+      await visit(place);
+      await page.locator('[data-reset]').click();
+      assert.deepEqual(questions(), [], 'nothing is saved, so there is nothing to ask');
+      second = await context.newPage();
+      await second.goto(root);
+      await put(second);
+      await there();
+      accept = false;
+      await page.locator('[data-reset]').click();
+      assert.deepEqual(questions(), ['Reset this example and clear its saved draft? This also clears the work that another tab saved here.']);
+      assert.deepEqual(await stored(name), work);
+      accept = true;
+      await page.locator('[data-reset]').click();
+      assert.equal(questions().length, 1);
+      assert.equal(await stored(name), null);
+      // Work that this tab saved itself is only its own: the question is as before.
+      await page.fill('[data-code]', '/* here */\n');
+      await page.locator('[data-reset]').click();
+      assert.deepEqual(questions(), ['Reset this example and clear its saved draft?']);
+      await second.close();
+    }
     // Nor is clearing browser data. What is on the screen stays, and the next
     // key saves it again, in this tab and in another. This lesson was started again earlier.
     await saveOld({started:'earlier'});
@@ -647,8 +679,8 @@ const assert = require('node:assert/strict');
     await build(null);
     assert.match(await text('[data-predict-result]'), /^You chose B\. /);
     // Without a guess the answer can be hidden and guessed too.
-    await visit('first-program/lesson-2/');
-    await build('First\nSecond\n');
+    await visit('values/lesson-1/');
+    await build('7\n2.5\nA\n1\n');
     assert.match(await text('[data-predict-result]'), /^Answer: /);
     await again.click();
     assert.equal(await visible('[data-choices]'), true);

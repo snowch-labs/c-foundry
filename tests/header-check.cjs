@@ -34,6 +34,7 @@ function expect(locator) {
       poll(async () => matches(await locator.getAttribute(name), value), `${describe} ${name}=${value}`),
     toHaveText: (value) =>
       poll(async () => matches((await locator.textContent()).trim(), value), `${describe} text ${value}`),
+    toBeChecked: () => poll(() => locator.isChecked(), `${describe} checked`),
     toBeVisible: () => poll(() => locator.isVisible(), `${describe} visible`),
     toBeHidden: () => poll(() => locator.isHidden(), `${describe} hidden`),
     toBeFocused: () =>

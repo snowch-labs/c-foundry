@@ -1,10 +1,14 @@
 import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
+import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const EMPTY = 'Output appears here after you build and run.';
 const EMPTY_TASK = 'Waiting for your first build.';
 const FOLLOWED = 'Started again in another tab. Not built yet.';
+const EDITS = 'Edits are saved in this browser.';
+// Set once a lesson in steps has said so in this browser.
+const EDITS_KEY = 'c-foundry:edits-said';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
@@ -61,7 +65,8 @@ function formOf(article) {
     radios: box ? [...box.querySelectorAll('input[type=radio]')] : [],
     guess: box?.querySelector('[data-guess]'),
     skip: box?.querySelector('[data-skip]'),
-    feedback: box?.querySelector('[data-predict-feedback]'),
+    // In a lesson in steps the feedback is in another step than the question.
+    feedback: article.querySelector('[data-predict-feedback]'),
     explain: article.querySelector('[data-explain]'),
     announce: article.querySelector('[data-announce]'),
     answer: box?.dataset.answer,
@@ -116,6 +121,9 @@ function fixSpec(section, hints, variantTarget) {
 // program, the expected output, the changed-value re-run and the hints. Passing
 // the fix step marks the lesson done. A chapter task keeps its own check.
 //
+// A page that lists its parts in <ol class="steps"> shows the same form as four
+// steps (steps.mjs). Its record is the same, with the learner's place added.
+//
 // built({done, took}) hears, after each result, whether the program ran to its end
 // and how many milliseconds a build with GCC took (null for TinyCC), for the offers.
 export function mount(main, {runner, environment, built}) {
@@ -132,6 +140,12 @@ export function mount(main, {runner, environment, built}) {
   const lessons = [...main.querySelectorAll('.pilot-lesson')].map(article => ({
     article,
     form: formOf(article),
+    // A lesson in steps: where the learner is, from its record, then the steps
+    // themselves, and what each program last showed, kept while the other is in the editor.
+    stepped: article.querySelector('.steps') !== null,
+    place: placeOf(null),
+    steps: null,
+    parked: {},
     id: article.dataset.lesson,
     code: article.querySelector('[data-code]'),
     build: article.querySelector('[data-build]'),
@@ -149,6 +163,8 @@ export function mount(main, {runner, environment, built}) {
     // kept in the record, or undefined before the first one.
     started: undefined,
     busy: false,
+    // The last build, if it ended without a result, as when Linux stopped: of which program, and why.
+    missed: null,
     // Started again in another tab during a build: the reply is dropped.
     dropped: false,
     compiled: false,
@@ -181,30 +197,69 @@ export function mount(main, {runner, environment, built}) {
     return lesson.article.dataset.compiler === 'gcc' ? 'gcc' : chosenCompiler();
   }
 
+  // The status line of a lesson in steps is for news. What the learner can see
+  // anyway goes to a screen reader only.
+  function calm(lesson, words, speak = true) {
+    lesson.status.textContent = lesson.stepped ? '' : words;
+    if (lesson.stepped && speak && lesson.form.announce) lesson.form.announce.textContent = words;
+  }
+  // Where the work is kept. In steps it shows after the first edit in this
+  // browser, once, and whenever something is wrong.
+  function kept(lesson, words, problem = false) {
+    lesson.storage.classList.toggle('is-problem', problem);
+    if (!lesson.stepped || problem) lesson.storage.textContent = words;
+    else if (lesson.storage.textContent !== EDITS) lesson.storage.textContent = '';
+  }
+  function firstEdit(lesson) {
+    if (!lesson.stepped || lesson.storage.classList.contains('is-problem')) return;
+    try {
+      if (localStorage.getItem(EDITS_KEY)) return;
+      localStorage.setItem(EDITS_KEY, '1');
+      lesson.storage.textContent = EDITS;
+    } catch {
+      // save() has said so.
+    }
+  }
+
+  // Folds or opens a part of the long form. In steps these parts do not fold.
+  function fold(box, open) {
+    if (box?.matches('details')) box.open = open;
+  }
+
   function controls(lesson) {
     lesson.code.readOnly = lesson.busy;
     // Busy buttons stay focusable, so a keyboard user keeps their place.
     lesson.build.setAttribute('aria-disabled', String(lesson.busy));
     lesson.reset.disabled = lesson.busy;
+    showReset(lesson);
     if (lesson.form) {
-      lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
+      lesson.form.load?.setAttribute('aria-disabled', String(lesson.busy));
       if (lesson.form.back) lesson.form.back.setAttribute('aria-disabled', String(lesson.busy));
     }
     for (const button of lesson.article.querySelectorAll('[data-again]')) button.setAttribute('aria-disabled', String(lesson.busy));
+    if (!lesson.busy && lesson.wait) lesson.wait.textContent = '';
+    lesson.steps?.changed();
+  }
+
+  // In steps, Reset shows only when there is something to reset.
+  function showReset(lesson) {
+    if (lesson.stepped) lesson.reset.classList.toggle('is-same', lesson.code.value === startOf(lesson));
   }
 
   function record(lesson) {
     if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
-      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started};
+      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, ...lesson.steps?.record()};
   }
 
   // Whether the lesson holds anything worth keeping.
   function worthKeeping(lesson) {
     keepDraft(lesson);
-    return lesson.done || lesson.saved || lesson.code.value !== lesson.code.defaultValue ||
-      (lesson.form && (lesson.opened || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
+    return lesson.done || lesson.saved || (!lesson.form && lesson.code.value !== lesson.code.defaultValue) ||
+      (lesson.form && (lesson.opened || lesson.choice || lesson.example !== lesson.code.defaultValue ||
+        // In steps the faulty program loads with its step, so there it is not work.
+        (lesson.fix !== null && !(lesson.stepped && lesson.fix === lesson.form.fix.faulty))));
   }
 
   // Whether another tab started this lesson again since this tab read it. Then
@@ -235,6 +290,15 @@ export function mount(main, {runner, environment, built}) {
     return Boolean(saved) && Object.keys(saved).join() === 'started';
   }
 
+  // Whether another tab saved work here since this tab last read or wrote it.
+  function newerWork(lesson) {
+    try {
+      return workSaved(lesson) && localStorage.getItem(lesson.key) !== lesson.known;
+    } catch {
+      return false;
+    }
+  }
+
   // Every write of a record goes through here, so work from before a restart
   // in another tab is never written over it. Returns false when it was not written.
   function write(lesson) {
@@ -242,40 +306,46 @@ export function mount(main, {runner, environment, built}) {
       follow(lesson);
       return false;
     }
-    localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+    const text = JSON.stringify(record(lesson));
+    localStorage.setItem(lesson.key, text);
+    lesson.known = text;
     return true;
   }
 
   function save(lesson) {
     try {
       if (!write(lesson)) return;
-      lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.');
+      lesson.steps?.render();
     } catch {
-      lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
+      kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
+      lesson.steps?.render();
     }
   }
 
   function restore(lesson) {
     try {
       const saved = localStorage.getItem(lesson.key);
+      lesson.known = saved;
       const draft = JSON.parse(saved);
       lesson.started = draft?.started;
+      lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
-        lesson.status.textContent = 'Not built yet.';
-        lesson.storage.textContent = 'Edits are saved in this browser.';
+        calm(lesson, 'Not built yet.', false);
+        kept(lesson, EDITS);
         return;
       }
       if (lesson.form) restoreForm(lesson, draft);
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
-      lesson.status.textContent = 'Not built yet.';
+      calm(lesson, 'Not built yet.', false);
       // The same Linux made this lesson's last build, so its output is current.
-      const kept = builds.get(lesson.id);
-      if (kept && runner.worker && kept.worker === runner.worker) {
+      const held = builds.get(lesson.id);
+      if (held && runner.worker && held.worker === runner.worker) {
         lesson.compiled = true;
-        lesson.source = kept.source;
-        lesson.warnings = kept.warnings;
-        lesson.status.textContent = 'Built before you left this page.';
+        lesson.source = held.source;
+        lesson.warnings = held.warnings;
+        calm(lesson, 'Built before you left this page.', false);
       }
       // Otherwise the output is from an earlier Linux, and is marked as earlier.
       if (draft.output && typeof draft.output.text === 'string') {
@@ -285,7 +355,7 @@ export function mount(main, {runner, environment, built}) {
         // learner runs the program on this visit or has answered the prediction.
         // The faulty program's output does not answer it.
         if (lesson.form && !lesson.marked && lesson.mode !== 'fix') {
-          if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
+          if (!lesson.compiled) calm(lesson, 'Not built yet.', false);
         } else if (lesson.compiled && lesson.saved.source === lesson.source) {
           setOutput(lesson, lesson.saved.text);
           lesson.shown = lesson.source;
@@ -293,16 +363,16 @@ export function mount(main, {runner, environment, built}) {
         } else {
           setOutput(lesson, lesson.saved.text);
           markStale(lesson, true, EARLIER);
-          if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
+          if (!lesson.compiled) calm(lesson, 'Not built on this visit.', false);
         }
       }
-      lesson.storage.textContent = 'Draft restored in this browser.';
+      kept(lesson, 'Draft restored in this browser.');
       // Records from before the lesson form also held a typed prediction and a
       // quiz answer. Both are dropped; the draft, the output and the done mark stay.
       if (lesson.form && draft.form !== 2 && ('prediction' in draft || 'quiz' in draft))
         write(lesson);
     } catch {
-      lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
+      kept(lesson, 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.', true);
     }
   }
 
@@ -525,8 +595,11 @@ export function mount(main, {runner, environment, built}) {
       verdict += variantVerdict(spec, reply.variant, lesson);
     if (spec && !spec.task && spec.noWarnings && lesson.warnings && verdict.startsWith(' Your output matches'))
       verdict += ' GCC printed warnings, and this step needs a program with none.';
-    lesson.status.textContent = (result.status ? exitMessage(result.status) :
-      lesson.tinycc ? 'Built with TinyCC and ran the current source.' : 'Built and ran the current source.') + verdict;
+    const ended = result.status ? exitMessage(result.status) :
+      lesson.tinycc ? 'Built with TinyCC and ran the current source.' : 'Built and ran the current source.';
+    // In steps the result of a check stands with the fix, and the status line does not repeat it.
+    lesson.status.textContent = !lesson.stepped ? ended + verdict : spec && !result.status ? '' : ended;
+    lesson.compared = verdict.trim();
     if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran it with ')))
       complete(lesson);
   }
@@ -563,10 +636,14 @@ export function mount(main, {runner, environment, built}) {
       environment.draining.then(reply => {
         if (left) return;
         lesson.busy = false;
-        controls(lesson);
-        if (dropped(lesson)) return;
+        if (dropped(lesson)) {
+          controls(lesson);
+          return;
+        }
+        // The same program goes on to its build, so the controls wait for that.
         if (runner.worker) request(lesson);
-        else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
+        else ended(lesson, reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason);
+        if (!lesson.busy) controls(lesson);
       });
       return;
     }
@@ -579,6 +656,7 @@ export function mount(main, {runner, environment, built}) {
     if (environment.current && environment.current.kind !== 'gcc' && !runner.busy)
       runner.release('Linux restarts with GCC for the chapters. Your code and results are kept.');
     lesson.busy = true;
+    lesson.missed = null;
     controls(lesson);
     lesson.status.textContent = 'Waiting for Linux and the C compiler…';
     const spec = check(lesson);
@@ -608,13 +686,13 @@ export function mount(main, {runner, environment, built}) {
         controls(lesson);
         return;
       }
-      if (reply.cancelled) lesson.status.textContent = reply.stage;
-      else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
+      if (reply.cancelled) ended(lesson, reply.stage);
+      else if (reply.error === runner.messages.busy) ended(lesson, reply.error);
       // TinyCC needs the fast start. Not compiler output: the status says why.
-      else if (reply.unavailable) lesson.status.textContent = reply.unavailable;
+      else if (reply.unavailable) ended(lesson, reply.unavailable);
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
-      else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
+      else if (reply.error) ended(lesson, stopMessage(reply.error));
       else {
         finish(lesson, text, timeout, reply);
         if (lesson.form) afterRun(lesson, mode, text, reply);
@@ -623,6 +701,12 @@ export function mount(main, {runner, environment, built}) {
       // After the result is on the page, so that an offer goes under it.
       if (reply.compile) built?.({done: reply.outcome === 'done', took});
     });
+  }
+
+  // A build that ended without a result, and why.
+  function ended(lesson, why) {
+    lesson.status.textContent = why;
+    lesson.missed = {mode: lesson.mode, why};
   }
 
   // The program the editor starts from in the current mode.
@@ -638,14 +722,20 @@ export function mount(main, {runner, environment, built}) {
     lesson.lastOutput = '';
     lesson.warnings = '';
     lesson.saved = undefined;
+    lesson.missed = null;
     setHint(lesson, '');
   }
 
   // The editor holds the draft of the current mode.
   function keepDraft(lesson) {
     if (!lesson.form) return;
-    if (lesson.mode === 'fix') lesson.fix = lesson.code.value;
-    else lesson.example = lesson.code.value;
+    if (lesson.mode !== 'fix') {
+      lesson.example = lesson.code.value;
+      return;
+    }
+    lesson.fix = lesson.code.value;
+    // In steps the fix may come before the first run of the example. Work on it is kept all the same.
+    if (lesson.saved || lesson.fix !== lesson.form.fix.faulty) lesson.opened = true;
   }
 
   function restoreForm(lesson, draft) {
@@ -676,19 +766,23 @@ export function mount(main, {runner, environment, built}) {
     if (!form.box) return;
     const {marked, opened} = lesson;
     form.box.classList.toggle('is-opened', opened);
-    if (!marked) form.box.open = true;
-    form.summary.tabIndex = opened ? 0 : -1;
-    if (opened) form.summary.removeAttribute('aria-disabled');
-    else form.summary.setAttribute('aria-disabled', 'true');
+    if (!marked) fold(form.box, true);
+    if (form.summary) {
+      form.summary.tabIndex = opened ? 0 : -1;
+      if (opened) form.summary.removeAttribute('aria-disabled');
+      else form.summary.setAttribute('aria-disabled', 'true');
+    }
     form.choices.hidden = marked;
     if (form.skip) form.skip.hidden = marked;
     for (const input of form.radios) input.checked = input.value === lesson.choice;
     if (form.guess) form.guess.value = lesson.choice;
     if (form.explain) {
-      form.explain.hidden = !opened;
-      form.explain.classList.toggle('is-shown', opened);
+      // In steps it has a step of its own, which is empty until the guess is marked.
+      const shown = lesson.stepped ? marked : opened;
+      form.explain.hidden = !shown;
+      form.explain.classList.toggle('is-shown', shown);
     }
-    form.again.parentNode.hidden = !marked;
+    for (const button of form.again) button.parentNode.hidden = !marked;
     form.feedback.hidden = !marked;
     if (!marked) {
       form.feedback.replaceChildren();
@@ -725,23 +819,27 @@ export function mount(main, {runner, environment, built}) {
     lesson.opened = true;
     renderPredict(lesson);
     renderFix(lesson);
-    if (form.box) form.box.open = true;
-    if (form.explain) form.explain.open = true;
-    if (form.announce) form.announce.textContent = form.feedback.textContent.replace(/\s+/g, ' ').trim();
+    fold(form.box, true);
+    fold(form.explain, true);
+    lesson.steps?.answered(lesson.output.textContent);
+    // Heard where it is seen: in steps the answer has a step of its own.
+    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'why' ? 'The answer is in step 3.' :
+      form.feedback.textContent.replace(/\s+/g, ' ').trim();
     save(lesson);
   }
 
   function renderFix(lesson) {
     const {form} = lesson;
-    const shown = lesson.opened;
+    // In steps nothing is locked, and the step itself loads the faulty program.
+    const shown = lesson.opened || lesson.stepped;
     form.section.hidden = !shown;
     form.section.classList.toggle('is-shown', shown);
-    form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
+    if (form.load) form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
       lesson.fix === null ? 'Load the faulty program' :
       lesson.fix === form.fix.faulty ? 'Back to the faulty program' : 'Back to your fix';
     if (form.back) form.back.hidden = lesson.mode !== 'fix';
     // With the example in the editor, a changed fix can still be started afresh.
-    form.reload.hidden = lesson.mode === 'fix' || lesson.fix === null || lesson.fix === form.fix.faulty;
+    if (form.reload) form.reload.hidden = lesson.mode === 'fix' || lesson.fix === null || lesson.fix === form.fix.faulty;
     // While the faulty program is in the editor, the guess is about the example, not the code shown.
     if (form.step) form.step.textContent = lesson.mode === 'fix' ? (lesson.marked ? 'Earlier: your guess' : 'About the example') :
       lesson.marked ? 'Your guess' : 'Before you run it';
@@ -754,8 +852,12 @@ export function mount(main, {runner, environment, built}) {
   // instruction above the program, so on a phone the goal is next to the code.
   function renderGoal(lesson) {
     const {form} = lesson;
-    if (!form.codeStep || !form.goal) return;
+    if (!form.goal || !form.codeStep && !lesson.stepped) return;
     const fixing = lesson.mode === 'fix';
+    if (lesson.stepped) {
+      describe(lesson, form.goal.id, fixing);
+      return;
+    }
     form.codeStep.textContent = fixing ? 'Fix this program' : 'Read this program';
     if (!form.goalCopy) {
       form.goalCopy = document.createElement('p');
@@ -765,8 +867,13 @@ export function mount(main, {runner, environment, built}) {
       form.codeStep.after(form.goalCopy);
     }
     form.goalCopy.hidden = !fixing;
-    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== form.goalCopy.id);
-    lesson.code.setAttribute('aria-describedby', (fixing ? [form.goalCopy.id, ...position] : position).join(' '));
+    describe(lesson, form.goalCopy.id, fixing);
+  }
+
+  // While the learner fixes, a screen reader reads the goal with the editor.
+  function describe(lesson, goal, fixing) {
+    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== goal);
+    lesson.code.setAttribute('aria-describedby', (fixing ? [goal, ...position] : position).join(' '));
   }
 
   function renderDone(lesson) {
@@ -781,12 +888,59 @@ export function mount(main, {runner, environment, built}) {
     keepDraft(lesson);
     forget(lesson);
     show(lesson, EMPTY, undefined);
-    lesson.status.textContent = status;
+    calm(lesson, status);
     clearFixResult(lesson);
     renderFix(lesson);
-    save(lesson);
+    if (!lesson.stepped) save(lesson);
     controls(lesson);
     position(lesson);
+  }
+
+  // In steps the open step says which program is in the editor. Each one comes
+  // back with its last output and result, so a look at another step costs nothing.
+  function bring(lesson, mode) {
+    if (lesson.mode === mode) return;
+    const {form} = lesson;
+    keepDraft(lesson);
+    lesson.parked[lesson.mode] = {code: lesson.code.value, text: lesson.output.textContent, saved: lesson.saved, last: lesson.lastOutput,
+      warnings: lesson.warnings, shown: lesson.shown, stale: lesson.isStale && lesson.stale.textContent, hint: lesson.hint.textContent,
+      result: [...form.fixFeedback.childNodes], hidden: form.fixFeedback.hidden, wrong: form.fixFeedback.classList.contains('is-wrong')};
+    const text = mode === 'fix' ? lesson.fix ?? form.fix.faulty : lesson.example;
+    // Why a build ended without a result is news in every step.
+    const {missed} = lesson;
+    switchTo(lesson, mode, text, '');
+    lesson.missed = missed;
+    lesson.status.textContent = missed?.why ?? '';
+    const back = lesson.parked[mode] ?? answer(lesson, mode);
+    if (!back?.saved || back.code !== text) return;
+    lesson.saved = back.saved;
+    lesson.lastOutput = back.last;
+    lesson.warnings = back.warnings;
+    lesson.shown = back.shown;
+    setOutput(lesson, back.text);
+    markStale(lesson, Boolean(back.stale), back.stale || '');
+    setHint(lesson, back.hint);
+    if (mode !== 'fix' || back.hidden) return;
+    form.fixFeedback.replaceChildren(...back.result);
+    form.fixFeedback.classList.toggle('is-wrong', back.wrong);
+    form.fixFeedback.hidden = false;
+    form.redo.parentNode.hidden = back.wrong;
+  }
+
+  // On a later visit only the output of the example as given is there, from the record.
+  function answer(lesson, mode) {
+    const text = lesson.steps?.ran, code = lesson.code.defaultValue;
+    if (mode !== 'example' || !lesson.marked || !text) return null;
+    return {code, text, saved: {text, source: code, last: text}, last: text, warnings: '', shown: code, stale: '', hint: ''};
+  }
+
+  // The learner moved to another step. That is not work, so it is saved only
+  // beside work, and never over what another tab saved since.
+  function saveMove(lesson) {
+    // Said once, where the learner was typing.
+    if (lesson.storage.textContent === EDITS) lesson.storage.textContent = '';
+    if (!worthKeeping(lesson) || newerWork(lesson)) return;
+    save(lesson);
   }
 
   function clearFixResult(lesson) {
@@ -804,14 +958,23 @@ export function mount(main, {runner, environment, built}) {
       const work = lesson.mode === 'fix' ? lesson.code.value : lesson.fix;
       if (work !== faulty && !confirm('Load the faulty program again and clear your changes to it?' +
         (lesson.done ? ' The lesson stays done.' : ''))) return;
-      switchTo(lesson, 'fix', faulty, 'Faulty program loaded again. Not built yet.');
+      switchTo(lesson, 'fix', faulty, lesson.stepped ? 'Faulty program loaded again.' : 'Faulty program loaded again. Not built yet.');
     } else if (lesson.fix !== null) switchTo(lesson, 'fix', lesson.fix, 'Your work on the faulty program is back. Not built yet.');
     else switchTo(lesson, 'fix', faulty, 'Faulty program loaded. Not built yet.');
     // The question box closes to its summary, so the code, Build and run and
     // the instruction are close together. It reopens with a tap.
-    if (lesson.form.box) lesson.form.box.open = false;
-    if (lesson.form.explain) lesson.form.explain.open = false;
-    lesson.code.focus();
+    fold(lesson.form.box, false);
+    fold(lesson.form.explain, false);
+    if (lesson.stepped) save(lesson);
+    toEditor(lesson);
+  }
+
+  // Back to the editor after a change to it. In steps the button that was used
+  // has gone, and the title of the step takes the focus: a phone's keyboard
+  // stays closed until the learner taps the code.
+  function toEditor(lesson) {
+    if (lesson.steps) lesson.steps.focus();
+    else lesson.code.focus();
   }
 
   // After each build or run that reached Linux and back.
@@ -823,7 +986,7 @@ export function mount(main, {runner, environment, built}) {
       if (lesson.marked || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
       // The prediction is about the program as given.
       if (text !== lesson.code.defaultValue) {
-        if (form.box) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
+        if (form.box && !lesson.stepped) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
         return;
       }
       if (compile.status || reply.run) mark(lesson);
@@ -842,14 +1005,27 @@ export function mount(main, {runner, environment, built}) {
       box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
       complete(lesson);
       renderDone(lesson);
-      form.donebar?.scrollIntoView?.({block: 'nearest'});
+      if (!lesson.stepped) form.donebar?.scrollIntoView?.({block: 'nearest'});
     } else {
       heading.textContent = 'Not fixed yet.';
       // The status line may already say the output matches: say why it is not fixed.
-      if (verdict.phase === 'source') lesson.status.textContent += ' But the program uses something this step does not accept yet. See Fix this code.';
+      if (verdict.phase === 'source') lesson.status.textContent += lesson.stepped ? '' : ' But the program uses something this step does not accept yet. See Fix this code.';
       const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
       box.replaceChildren(heading, ' ', hint.content.cloneNode(true));
+      if (lesson.stepped && verdict.phase !== 'build' && lesson.compared) box.append(comparison(lesson, spec));
     }
+  }
+
+  // In steps the hint stands alone. How the output differs is one tap away.
+  function comparison(lesson, spec) {
+    const more = document.createElement('details');
+    more.className = 'step-more';
+    const [name, words, target] = ['summary', 'p', 'pre'].map(tag => document.createElement(tag));
+    name.textContent = 'Compare with the expected output';
+    words.textContent = lesson.compared;
+    target.textContent = spec.target;
+    more.append(name, words, target);
+    return more;
   }
 
   // The page can be repeated without clearing browser data: a quiet "Try again"
@@ -892,7 +1068,12 @@ export function mount(main, {runner, environment, built}) {
     lesson.marked = false;
     switchTo(lesson, 'example', given, 'Your guess is cleared. Guess again, then choose Build and run.');
     renderPredict(lesson);
-    if (form.explain) form.explain.open = false;
+    fold(form.explain, false);
+    if (lesson.steps) {
+      delete lesson.parked.example;
+      lesson.steps.ask();
+      save(lesson);
+    }
     if (form.announce) form.announce.textContent = '';
     lesson.asked = performance.now();
     (form.guess ?? form.radios[0])?.focus();
@@ -911,13 +1092,17 @@ export function mount(main, {runner, environment, built}) {
     lesson.code.setSelectionRange(0, 0);
     lesson.code.scrollTop = 0;
     show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
+    lesson.parked = {};
+    lesson.place = placeOf(null);
     if (lesson.form) {
       clearFixResult(lesson);
       if (lesson.form.announce) lesson.form.announce.textContent = '';
-      if (lesson.form.explain) lesson.form.explain.open = true;
+      fold(lesson.form.explain, true);
       renderForm(lesson);
     }
-    lesson.storage.textContent = 'Edits are saved in this browser.';
+    kept(lesson, EDITS);
+    // Before controls(), which brings the open step's program.
+    lesson.steps?.restart(lesson.place);
     progress();
     controls(lesson);
     position(lesson);
@@ -932,8 +1117,10 @@ export function mount(main, {runner, environment, built}) {
     restore(lesson);
     if (lesson.form) renderForm(lesson);
     progress();
+    lesson.steps?.restart(lesson.place);
     controls(lesson);
     lesson.status.textContent = FOLLOWED;
+    lesson.steps?.say(FOLLOWED);
   }
   // Whether a reply belongs to work from before such a restart.
   function dropped(lesson) {
@@ -941,13 +1128,16 @@ export function mount(main, {runner, environment, built}) {
     else if (!lesson.dropped) return false;
     lesson.dropped = false;
     lesson.status.textContent = FOLLOWED;
+    lesson.steps?.say(FOLLOWED);
     return true;
   }
 
   // Back to the page's first visit, on demand: "Start this lesson again".
   function startAgain(lesson) {
     if (lesson.busy) {
-      lesson.status.textContent = 'Wait for the build to finish, then start again.';
+      // Beside its button, so the status line still says what Linux is doing. A
+      // first start can stall, and Stop run is the way out.
+      lesson.wait.textContent = 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.';
       return;
     }
     // Work saved from another tab counts too, though this tab does not show it.
@@ -955,7 +1145,7 @@ export function mount(main, {runner, environment, built}) {
       'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
       'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
     toStart(lesson);
-    lesson.status.textContent = (lesson.form ? 'This lesson' : 'This task') + ' is back at the start. Not built yet.';
+    calm(lesson, (lesson.form ? 'This lesson' : 'This task') + ' is back at the start.' + (lesson.stepped ? '' : ' Not built yet.'));
     try {
       // A mark takes the place of the work, so other tabs can tell a restart
       // from cleared browser data. If it does not fit, the work still goes.
@@ -966,44 +1156,52 @@ export function mount(main, {runner, environment, built}) {
         lesson.started = started;
       }
     } catch {
-      if (workSaved(lesson)) lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+      if (workSaved(lesson)) kept(lesson, 'Could not clear browser storage. An older draft may return.', true);
     }
     // To the top, as on arrival at the page (router.mjs).
     const title = lesson.article.querySelector('h1');
     title.tabIndex = -1;
     title.focus({preventScroll: true});
     scrollTo(0, 0);
+    lesson.steps?.reserve();
   }
 
   function renderForm(lesson) {
     const {form} = lesson;
     renderPredict(lesson);
     renderFix(lesson);
-    if (lesson.mode === 'fix' && form.box) form.box.open = false;
+    if (lesson.mode === 'fix') fold(form.box, false);
     // The walkthrough gives the answer, so it stays closed while the question is asked again.
-    if (form.explain && (lesson.mode === 'fix' || (lesson.opened && !lesson.marked))) form.explain.open = false;
+    if (lesson.mode === 'fix' || (lesson.opened && !lesson.marked)) fold(form.explain, false);
   }
 
   function mountForm(lesson) {
     const {form} = lesson;
     if (form.box) {
-      form.again = quietButton('Try again', ' with this question', () => askAgain(lesson));
-      form.feedback.after(againLine(form.again));
+      // In steps, also beside the question, which is in another step than its answer.
+      form.again = (lesson.stepped ? [form.feedback, form.result] : [form.feedback]).map(place => {
+        const button = quietButton('Try again', ' with this question', () => askAgain(lesson));
+        place.after(againLine(button));
+        return button;
+      });
     }
     // After the feedback, not in it: a screen reader reads the feedback out when it changes.
     form.redo = quietButton('Try again', ' with Fix this code', () => loadFix(lesson, true));
     form.fixFeedback.after(againLine(form.redo));
     form.redo.parentNode.hidden = true;
-    form.reload = quietButton('Load the faulty program again', '', () => loadFix(lesson, true));
-    form.load.parentNode.append(form.reload);
+    if (form.load) {
+      form.reload = quietButton('Load the faulty program again', '', () => loadFix(lesson, true));
+      form.load.parentNode.append(form.reload);
+    }
     if (lesson.example === undefined) lesson.example = lesson.code.value;
+    if (lesson.stepped) form.goal.id = 'goal-' + lesson.id;
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
     renderForm(lesson);
     if (form.box) {
       // Before the first run the box stays open: there is nothing to hide yet.
-      form.summary.addEventListener('click', event => { if (!lesson.opened) event.preventDefault(); });
-      form.box.addEventListener('toggle', () => { if (!lesson.opened && !form.box.open) form.box.open = true; });
+      form.summary?.addEventListener('click', event => { if (!lesson.opened) event.preventDefault(); });
+      if (form.summary) form.box.addEventListener('toggle', () => { if (!lesson.opened && !form.box.open) form.box.open = true; });
       // The second tap of a double tap on Try again would land on a choice. A key press has no detail.
       form.choices.addEventListener('click', event => {
         if (event.detail && event.timeStamp - lesson.asked < 500) event.preventDefault();
@@ -1017,14 +1215,18 @@ export function mount(main, {runner, environment, built}) {
         save(lesson);
       });
     }
-    form.load.addEventListener('click', () => loadFix(lesson));
+    form.load?.addEventListener('click', () => loadFix(lesson));
     form.back?.addEventListener('click', () => {
       if (lesson.busy) return;
       switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
       // The question is about the code shown again, so it opens, with Try again in reach.
-      if (form.box) form.box.open = true;
+      fold(form.box, true);
       lesson.code.focus();
     });
+    if (!lesson.stepped) return;
+    lesson.steps = mountSteps(lesson, {bring: mode => bring(lesson, mode), moved: () => saveMove(lesson)});
+    cleanup.push(() => lesson.steps.remove());
+    lesson.steps.start(lesson.place);
   }
 
   for (const lesson of lessons) {
@@ -1040,40 +1242,54 @@ export function mount(main, {runner, environment, built}) {
         const stale = lesson.code.value !== lesson.shown;
         if (stale !== lesson.isStale) {
           markStale(lesson, stale);
-          lesson.status.textContent = stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.';
+          calm(lesson, stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.');
         }
       }
       save(lesson);
+      firstEdit(lesson);
+      showReset(lesson);
     });
     lesson.build.addEventListener('click', () => request(lesson));
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
       const original = startOf(lesson);
-      if ((lesson.code.value !== original || lesson.saved) &&
-          !confirm(lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
+      // This page may show none of the work that another tab saved, and a reset
+      // replaces the lesson's whole record with what is here.
+      const elsewhere = newerWork(lesson);
+      if ((lesson.code.value !== original || lesson.saved || elsewhere) &&
+          !confirm((lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?') +
+            (elsewhere ? ' This also clears the work that another tab saved here.' : ''))) return;
       lesson.code.value = original;
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
-      lesson.status.textContent = lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.';
+      if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
+      calm(lesson, (lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
         if (worthKeeping(lesson) || lesson.started || restarted(lesson)) {
           if (!write(lesson)) return;
-        } else localStorage.removeItem(lesson.key);
-        lesson.storage.textContent = 'Draft cleared.';
+        } else {
+          localStorage.removeItem(lesson.key);
+          lesson.known = null;
+        }
+        kept(lesson, 'Draft cleared.');
       } catch {
-        lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+        kept(lesson, 'Could not clear browser storage. An older draft may return.', true);
       }
       controls(lesson);
-      lesson.code.focus();
+      toEditor(lesson);
       position(lesson);
     });
     if (lesson.form) mountForm(lesson);
     const last = againLine(quietButton(lesson.form ? 'Start this lesson again' : 'Start this task again', '', () => startAgain(lesson)));
     last.classList.add('lesson-restart');
-    lesson.article.append(last);
+    lesson.wait = document.createElement('p');
+    lesson.wait.className = 'pilot-note';
+    lesson.wait.dataset.wait = '';
+    lesson.wait.setAttribute('role', 'status');
+    lesson.article.append(last, lesson.wait);
   }
   progress();
   // A lesson finished or started again in another tab shows here too.

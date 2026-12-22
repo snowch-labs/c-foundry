@@ -348,12 +348,15 @@ const assert = require('node:assert/strict');
     await ready('lesson-2');
     assert.equal(await text('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
     assert.match(await text('#lesson-2 [data-predict-feedback]'), /^You chose Yes, but there is no third line\. /);
+    // Lesson 1.2 is in steps. It opens at What happened, where the choice is marked.
     assert.equal(await visible('#lesson-2 [data-explain]'), true);
     // The earlier output is shown and marked as such.
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
     assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('pilot-stale')), true);
-    assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Not built on this visit.');
+    // Reset shows once the example is changed.
+    assert.equal(await visible('#lesson-2 [data-reset]'), false);
+    await page.fill('#lesson-2 [data-code]', secondCode + '\n');
     // Reset asks first. Cancelled, it keeps everything; accepted, it clears the example but keeps the choice and the done mark.
     page.removeAllListeners('dialog');
     page.once('dialog', dialog => dialog.dismiss());
@@ -437,6 +440,8 @@ const assert = require('node:assert/strict');
       const code = await page.inputValue(`#lesson-${number} [data-code]`);
       const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
       await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
+      // A lesson in steps has its own layout: tests/steps-browser.cjs.
+      if (await page.locator('.steps').count()) continue;
       await widths(`${chapter} ${number} example`);
       // On a phone the order is the program, the question, then Build and run.
       await page.setViewportSize({width:360, height:800});

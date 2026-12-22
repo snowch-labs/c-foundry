@@ -95,10 +95,25 @@ async function build(page, lesson) {
   const status = lesson + ' [data-status]';
   const before = Date.now();
   await page.locator(lesson + ' [data-build]').click();
+  // In steps, a checked fix has its result in its step, and the status line is empty.
   await page.waitForFunction(selector => /^(Built and ran|Built with TinyCC|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
-    .test(document.querySelector(selector)?.textContent ?? ''), status, {timeout: 600_000});
+    .test(document.querySelector(selector)?.textContent ?? '') || (document.querySelector('.steps') && document.querySelector(selector)?.textContent === '' &&
+      document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false'), status, {timeout: 600_000});
   return {ms: Date.now() - before, status: await page.textContent(status),
     output: (await page.textContent(lesson + ' [data-output]')).slice(0, 200)};
+}
+// In a lesson in steps, open a step with its program in sight, as a learner does
+// on a phone. In the long form everything is on the page, so there is nothing to do.
+async function openStep(page, lesson, name) {
+  const title = page.locator(`${lesson} [data-step=${name}] .step-title button`);
+  if (!await title.count()) return false;
+  if (await title.getAttribute('aria-expanded') !== 'true') await title.click();
+  await page.locator(`${lesson} [data-step=${name}] .step-body:not([hidden])`).waitFor();
+  const listing = page.locator(`${lesson} [data-step=${name}] .step-more:has(.lesson-code):not([open]) > summary`);
+  if (await listing.isVisible()) await listing.click();
+  // The page does not take a second tap for a moment after a step opens.
+  await page.waitForTimeout(400);
+  return true;
 }
 // The course-wide compiler, as the learner chooses it: in Settings.
 async function choose(page, compiler) {
@@ -289,5 +304,5 @@ async function main() {
 }
 
 // tests/compiler-compare.cjs reuses the release check, the server and build().
-module.exports = {checkRelease, serve, build, choose};
+module.exports = {checkRelease, serve, build, choose, openStep};
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
