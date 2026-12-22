@@ -107,7 +107,7 @@ const steps = require('./fix-steps.json').lessons;
     // The failure is reported in the status line, not as program output.
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Linux stopped. Linux could not be loaded. ' +
       'Check your connection, then reload the page to try again. Your code and output are kept.');
-    assert.equal(await output('lesson-1'), 'Waiting for your first build.');
+    assert.equal(await output('lesson-1'), 'Output appears here after you build and run.');
     // A page keeps its one runtime frame, so the learner reloads, as the status says.
     failRuntime = false;
     await page.reload();

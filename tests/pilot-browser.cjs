@@ -456,6 +456,11 @@ const assert = require('node:assert/strict');
       const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
       await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
       await widths(`${chapter} ${number} example`);
+      // On a phone the order is the program, the question, the warning, then Build and run.
+      await page.setViewportSize({width:360, height:800});
+      const stack = await Promise.all(['.lesson-code', '[data-predict]', '.safety-note', '.controls:has([data-build])']
+        .map(selector => page.locator(`#lesson-${number} ${selector}`).boundingBox()));
+      stack.slice(1).forEach((box, index) => assert.ok(stack[index].y + stack[index].height <= box.y + 1, `${chapter} ${number} order at 360, part ${index + 2}`));
       // On wide screens the program is on the left and the question on the right (CDG-81).
       await page.setViewportSize({width:1280, height:800});
       const [card, question] = await Promise.all([`#lesson-${number} .lesson-code`, `#lesson-${number} [data-predict]`]
