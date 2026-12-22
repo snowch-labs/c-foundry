@@ -307,14 +307,15 @@ class PilotContent(unittest.TestCase):
         2026-12-20, collapsed on 2026-12-21, contract decision 47): each page has one
         Source and licences block in its footer, one line and closed by default, with the
         runtime name and version, each source file with size and SHA-256, the release page
-        and reporting. The header links to it beside Code runner. The two warnings sit just
-        before Build and run, or near the start of main on a page without one (RRC-17).
-        Lessons carry only a short backend line beside Output (CDG-36). CDG-49 and CDG-51:
+        and reporting. The header links to it beside Code runner. The two warnings
+        start the block and stand nowhere else on the page (RRC-17): the first-start
+        introduction shows them in plain sight. The compiler is chosen in Settings, and a
+        lesson has no line about it. CDG-49 and CDG-51:
         nothing else sits between an editor and its Output. runtime_pin.py html checks the
         runtime's part byte for byte, and the disclosure."""
         runtime = json.loads((ROOT/'runtime.json').read_text())['runtimes'][0]
         release = 'https://github.com/' + runtime['repository'] + '/releases/'
-        warnings = '<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>\n'
+        warnings = '<p>Use trusted code only. Keep secrets out of the guest.</p>\n'
         footers = set()
         for path in all_pages():
             prefix = '../' * (len(path.relative_to(ROOT/'site').parts) - 1)
@@ -330,15 +331,13 @@ class PilotContent(unittest.TestCase):
                     '<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>\n<section '))
                 block = footer[footer.index('<section'):footer.index('</section>')]
                 self.assertNotIn('<details', block)
-                # The warnings once per page, in main; the runtime's version, in the block.
+                # The warnings once per page, first in the block, with the runtime's version.
                 self.assertEqual(raw.count('Use trusted code only'), 1)
                 self.assertEqual(raw.count('Keep secrets out of the guest'), 1)
                 main = raw[raw.index('<main'):raw.index('</main>')]
-                self.assertIn(warnings, main)
-                if '<div class="controls">' in main:
-                    self.assertRegex(main, re.escape(warnings) + ' *<div class="controls">')
-                else:
-                    self.assertRegex(main, r'</h1>\n(<p class="lead">.*</p>\n)?' + re.escape(warnings))
+                self.assertRegex(block, r'^<section [^>]*>\n' + re.escape(warnings) + '<div class="runtime-sources"')
+                for gone in ('safety-note', 'compiler-choice', 'pilot-runtime', 'data-run ', 'Run last build', 'App status'):
+                    self.assertNotIn(gone, raw)
                 self.assertIn(f'<div class="runtime-sources" data-runtime="{runtime["tag"]}">', block)
                 for link in (release + 'download/' + runtime['tag'] + '/complete-corresponding-source.tar.gz',
                              release + 'tag/' + runtime['tag'], runtime['runtime_url'] + 'index.html',
@@ -371,23 +370,11 @@ class PilotContent(unittest.TestCase):
                 lesson, fixed = articles[index]
                 with self.subTest(chapter=chapter, editor=index):
                     between = editor[editor.index('</textarea>'):editor.index('data-output')]
-                    # The one checkbox there is the course-wide compiler setting, beside Build and run.
-                    # A lesson whose text depends on GCC's own messages builds with GCC, and says why.
-                    self.assertEqual(between.count('checkbox'), 1)
+                    # A lesson whose text depends on GCC's own messages always builds with GCC.
                     self.assertEqual(bool(fixed), lesson in GCC_ONLY)
-                    box = ('<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off" disabled> '
-                           'Build with TinyCC <small>(' + GCC_ONLY[lesson] + ')</small></label></div>' if fixed else
-                           '<label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> '
-                           'Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>')
-                    self.assertIn(box, between)
-                    for admin in ('<a ', 'pilot-runtime', 'Stop Linux'):
+                    self.assertNotIn('checkbox', between)
+                    for admin in ('<a ', 'Stop Linux', 'TinyCC'):
                         self.assertNotIn(admin, between)
-                    after = editor[editor.index('data-output'):]
-                    builds = 'GCC 12.2 builds' if fixed else 'GCC 12.2, or TinyCC when chosen, builds'
-                    self.assertIn('<p class="pilot-runtime">' + builds + ' your code and runs it on Linux in this browser.</p>', after)
-                    # The backend line ends the editor: no row of links follows it.
-                    line = after[after.index('<p class="pilot-runtime">'):]
-                    self.assertTrue(line.split('</p>', 1)[1].startswith('\n</div>'))
             header = raw[raw.index('<header'):raw.index('</header>')]
             self.assertIn('<a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a>', header)
         home = (ROOT/'site/index.html').read_text()

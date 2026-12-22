@@ -12,7 +12,7 @@ import { mountSettingsChoice } from './shell/settings-choice.mjs';
 import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
-import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
+import { mountRuntimeOffline, offerText, sameRuntime } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
@@ -163,6 +163,28 @@ const RUNTIME_OFFLINE = {
   },
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
+// An offer in a lesson goes after the hint that follows Output.
+const afterOutput = () => document.querySelector('.pilot-lesson [data-hint]');
+// The save panel's Linux part, once the pin is read.
+let linux = null;
+// The offer to save after the first successful build. It names Linux, not the
+// course, whose own pages are never saved, and says when an older version is
+// already on this device. The shell keeps the answer.
+const OFFER = {
+  offer(missing) {
+    const {base, usage} = linux.state;
+    const older = base && usage?.others.some(other => sameRuntime(base, other.base));
+    return (older ? 'This course now uses a newer version of Linux than the one on this device. Save the new one? '
+      : 'Save Linux on this device, so that lessons do not download it again? ') + /About.*/.exec(offerText(missing))[0];
+  },
+  offerAddons: () => '',
+  offerSave: 'Save Linux',
+  offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
+  offerDeclined: 'Nothing was saved. You can save Linux in Settings.',
+};
+// Reading localStorage itself throws when the browser blocks storage. The
+// save panel then works without remembering an answer.
+const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 const actions = document.querySelector('header .header-actions');
 if (actions) {
   const dialog = mountAppStatus(actions, {
@@ -190,7 +212,8 @@ if (actions) {
       list.prepend(link, ' ');
     }
     missing.hidden = true;
-    mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '#offline-status', stop: () => runner.release()});
+    linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '#offline-status',
+      offerAfter: afterOutput, text: OFFER, storage, stop: () => runner.release()});
   }, () => {
     shown = null;
     missing.hidden = false;
@@ -236,7 +259,7 @@ addEventListener('storage', event => { if (event.key === COMPILER_KEY || event.k
 // hint that follows Output. TinyCC needs a fast start of Linux.
 const slowBuilds = mountSlowBuildOffer({
   appId: shell.appId,
-  after: () => document.querySelector('.pilot-lesson [data-hint]'),
+  after: afterOutput,
   available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
   onSwitch() {
     const kept = chooseCompiler('tinycc');
@@ -245,10 +268,17 @@ const slowBuilds = mountSlowBuildOffer({
   },
 });
 
+// After each build: a program that ran to its end may bring the offer to save
+// Linux, and a slow build with GCC the offer of TinyCC. Never both at once.
+async function built({done, took}) {
+  if (done) await linux?.built().catch(() => false);
+  if (took !== null) slowBuilds.built(took);
+}
+
 function mountPage() {
   showCompiler();
   const main = document.querySelector('body > main');
-  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment, built: slowBuilds.built});
+  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment, built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
 }

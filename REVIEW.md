@@ -395,8 +395,28 @@ as before. `runtime-linux-source.tar.gz` is new. The snapshot is new.
 Every page's block names the new version and its files.
 
 The new version keeps the runtime files a start fetches in the browser,
-notices and licence texts first, about 38.5 MB after a first build. The
-shell copies in `site/shell/` are older than that. They do not show the
-kept files, and give no way to remove them, to turn keeping off or to
-remove a saved runtime-linux-v0.2.0-rc.1. The pull request lists the
-options. No independent review of this move is recorded here yet.
+notices and licence texts first, about 38.5 MB after a first build. So the
+same pull request brings in the shared shell at
+`139d9eacef521a0221bbfb50779223ddf147fb59`. Its Settings panel shows the
+kept files, stops keeping them, removes them, and removes a saved
+runtime-linux-v0.2.0-rc.1 on its own. The shell and the new version are one
+release and one revert: this shell can pause a save, and
+runtime-linux-v0.2.0-rc.1 would then hold runtime files without their
+notices. `tests/test_shell_import.py` refuses that pair.
+
+The owner also decided that the two warnings, the TinyCC box and the line
+that names GCC leave the reading path:
+
+- "Use trusted code only. Keep secrets out of the guest." is now the first
+  line of every page's Source and licences block, and is in plain sight in
+  the first-start introduction. `introVersion` went from 1 to 2, so every
+  learner sees it there once more. `runtime_pin.py html` refuses a page
+  without it;
+- the compiler is chosen in Settings.
+
+An automated licensing review read the shared shell at
+commit 139d9ea, an earlier state of that pull request. It found
+[no licence reason against the design](https://github.com/snowch-labs/course-and-lab-shared/pull/68#issuecomment-7960738399)
+and listed 13 points for this release. It is a careful reading by a machine,
+not a legal opinion. No independent review of this pull request is recorded
+here yet.

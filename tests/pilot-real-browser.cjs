@@ -11,7 +11,7 @@ const steps = require('./fix-steps.json').lessons;
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true});
     // The first-start introduction has its own test (tests/document-browser.cjs).
-    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
     let failRuntime = false;
     page.on('pageerror', error => errors.push(error.message));
@@ -49,6 +49,8 @@ const steps = require('./fix-steps.json').lessons;
       await open(id);
       return page.inputValue(`#${id} [data-code]`);
     };
+    // How the first-start introduction says that the last build ended.
+    const ended = () => page.evaluate(() => window.cFoundryCodeRunner.outcome);
     const wait = async (id, text) => {
       await page.waitForFunction(({id, text}) => {
         const article = document.getElementById(id);
@@ -92,6 +94,7 @@ const steps = require('./fix-steps.json').lessons;
         }
         await fill(id, code);
         await build(id, edit.status ? 'Program exited with status ' + edit.status + '.' : 'Built and ran');
+        assert.equal(await ended(), edit.status ? 'program-failed' : 'done');
         assert.equal(await output(id), edit.output, edit.lesson);
         await fill(id, original);
       }
@@ -145,9 +148,6 @@ const steps = require('./fix-steps.json').lessons;
     const warningOutput = await output('lesson-1');
     assert.match(warningOutput, /Compiler warnings:\n[\s\S]*unused/);
     assert.match(warningOutput, /Hello, Ada!/);
-    await page.locator('#lesson-1 [data-run]').click();
-    await wait('lesson-1', 'Ran the last');
-    assert.equal(await output('lesson-1'), warningOutput);
     // Lesson changes keep the same Linux: no new boot.
     const booted = (await runner()).boots;
     const secondOriginal = await code('lesson-2');
@@ -161,6 +161,7 @@ const steps = require('./fix-steps.json').lessons;
     }
     // Lesson 1.4 starts with a program that does not build, on purpose.
     await build('lesson-4', 'Build failed');
+    assert.equal(await ended(), 'build-failed');
     assert.equal((await runner()).boots, booted);
     assert.equal(await badge(), 'ready');
     // The chapter task checks the learner's output against its target.
@@ -184,6 +185,7 @@ const steps = require('./fix-steps.json').lessons;
     assert.equal(await page.getAttribute('#lesson-2 [data-build]', 'aria-disabled'), 'true');
     await page.locator('#lesson-2 [data-build]').click();
     await wait('lesson-2', 'Program timed out');
+    assert.equal(await ended(), 'timed-out');
     assert.match(await output('lesson-2'), /Program timed out/);
     assert.equal(await page.locator('#lesson-2 [data-build]').isEnabled(), true);
     await fill('lesson-2', secondOriginal);
@@ -246,13 +248,10 @@ const steps = require('./fix-steps.json').lessons;
     const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
     const quoted = async (id, index) => trim(await page.locator(`#${id} .pilot-snippet`).nth(index).textContent());
     assert.equal(await diagnostic('lesson-4'), await quoted('lesson-4', 1));
-    await page.locator('#lesson-4 [data-run]').click();
-    await wait('lesson-4', 'Ran the last');
+    await fill('lesson-4', fixedFourth);
+    await build('lesson-4', 'Built and ran');
     assert.equal(await output('lesson-4'), 'Hello');
-    // The last build is older than the editor text, so its output is marked as such.
-    assert.match(await page.textContent('#lesson-4 [data-stale]'), /edited main.c since this output/);
     await free();
-    assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     // A failed start keeps the last real output. The runtime keeps the files it
     // fetched and could start from them, so they are removed first.
@@ -308,7 +307,6 @@ const steps = require('./fix-steps.json').lessons;
     await page.waitForFunction(() => document.querySelector('#lesson-4 [data-status]').textContent === 'Not built on this visit.');
     assert.equal(await output('lesson-4'), 'Hello');
     assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
-    assert.equal(await page.isDisabled('#lesson-4 [data-run]'), true);
     // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
@@ -351,7 +349,6 @@ const steps = require('./fix-steps.json').lessons;
     assert.equal(await output('chapter-task'), '(no output)');
     assert.equal(await boots(), running);
     await free();
-    assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
     // page leads to its chapter's list): the done marks, the answer and the
     // last output (marked as earlier) are kept.

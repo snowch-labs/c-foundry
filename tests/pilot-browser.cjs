@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true});
-    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+    await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label} at ${width}`);
         const small = await page.evaluate(() => [...document.querySelectorAll(
           '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-opened > summary, .lesson-explain > summary, ' +
-          '.lesson-form input[data-guess], .lesson-done a, .lesson-form .compiler-choice')]
+          '.lesson-form input[data-guess], .lesson-done a')]
           .filter(node => node.getClientRects().length)
           .map(node => [node.textContent.trim().slice(0, 30) || node.outerHTML.slice(0, 60), node.getBoundingClientRect()])
           .filter(([, box]) => box.width < 44 || box.height < 44).map(([name, box]) => `${name} ${box.width}x${box.height}`));
@@ -63,36 +63,19 @@ const assert = require('node:assert/strict');
     // One lesson on the page, with its place in the chapter.
     assert.equal(await page.locator('.pilot-lesson').count(), 1);
     assert.equal(await page.textContent('.lesson-place'), 'Chapter 1: Your first C program · Lesson 1 of 5');
-    // The runner's state and actions are in the header's Code runner control (HC-3).
-    // Lesson content comes before any runtime administration, and nothing sits
-    // between an editor and its Output.
+    // The runner's state and actions are in the header's Code runner control (HC-3),
+    // and the compiler and the offline copy in Settings. The lesson has none of it,
+    // and nothing sits between an editor and its Output.
     assert.equal(await page.locator('header #code-runner-open').count(), 1);
-    // App status's Linux section (runtime-offline.mjs) is #runtime-status; none in the page itself.
-    assert.equal(await page.locator('main #stop-runtime, main #runtime-status').count(), 0);
-    assert.equal(await page.evaluate(() => {
-      const first = document.querySelector('.pilot-lesson');
-      return [...document.querySelectorAll('main .pilot-runtime')]
-        .every(node => first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
-    }), true);
-    // Beside each Output: only the short backend line (CDG-36), with no row of links.
-    for (const editor of await page.locator('.pilot-editor, .lesson-run').all()) {
-      const notes = await editor.evaluate(node => {
-        const output = node.querySelector('[data-output]');
-        const runtime = [...node.querySelectorAll('.pilot-runtime')];
-        return {after: runtime.every(item => output.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING),
-          text: runtime.map(item => item.innerText), links: node.querySelectorAll('.pilot-runtime a').length};
-      });
-      assert.equal(notes.after, true);
-      assert.deepEqual(notes.text, ['GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.']);
-      assert.equal(notes.links, 0);
-    }
+    assert.equal(await page.locator('main #stop-runtime, main #runtime-status, main input[type=checkbox]').count(), 0);
+    assert.doesNotMatch(await page.innerText('main .lesson-run'), /TinyCC|GCC|trusted|secrets|last build/);
     // One Source and licences block, in the footer, closed to one line (RRC-2, RRC-16).
-    // runtime_pin.py html checks its content. The warnings are beside Build and run (RRC-17).
+    // runtime_pin.py html checks its content. The warnings start it (RRC-17).
     assert.equal(await page.locator('#source-and-licences').count(), 1);
     assert.ok(await page.locator('footer details.source-details > summary').isVisible());
     assert.equal(await page.locator('footer #source-and-licences').isVisible(), false);
-    assert.equal(await page.getByText('Use trusted code only').count(), 1);
-    assert.ok(await page.locator('main .safety-note').isVisible());
+    assert.equal(await page.locator('main').getByText('Use trusted code only').count(), 0);
+    assert.equal(await page.textContent('#source-and-licences > :first-child'), 'Use trusted code only. Keep secrets out of the guest.');
     // It opens and closes by keyboard.
     await page.locator('.source-details > summary').focus();
     await page.keyboard.press('Enter');
@@ -105,7 +88,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source and licences');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#source-and-licences');
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
-    for (const name of ['Build and run', 'Run last build', 'Reset example', 'Load the faulty program']) {
+    for (const name of ['Build and run', 'Reset example', 'Load the faulty program']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
       assert.equal(new Set(names).size, names.length, name);
     }
@@ -366,11 +349,10 @@ const assert = require('node:assert/strict');
     assert.equal(await text('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
     assert.match(await text('#lesson-2 [data-predict-feedback]'), /^You chose Yes, but there is no third line\. /);
     assert.equal(await visible('#lesson-2 [data-explain]'), true);
-    // The earlier output is shown and marked as such; Run last build stays off.
+    // The earlier output is shown and marked as such.
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
     assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('pilot-stale')), true);
-    assert.equal(await page.isDisabled('#lesson-2 [data-run]'), true);
     assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Not built on this visit.');
     // Reset asks first. Cancelled, it keeps everything; accepted, it clears the example but keeps the choice and the done mark.
     page.removeAllListeners('dialog');
@@ -456,9 +438,9 @@ const assert = require('node:assert/strict');
       const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
       await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
       await widths(`${chapter} ${number} example`);
-      // On a phone the order is the program, the question, the warning, then Build and run.
+      // On a phone the order is the program, the question, then Build and run.
       await page.setViewportSize({width:360, height:800});
-      const stack = await Promise.all(['.lesson-code', '[data-predict]', '.safety-note', '.controls:has([data-build])']
+      const stack = await Promise.all(['.lesson-code', '[data-predict]', '.controls:has([data-build])']
         .map(selector => page.locator(`#lesson-${number} ${selector}`).boundingBox()));
       stack.slice(1).forEach((box, index) => assert.ok(stack[index].y + stack[index].height <= box.y + 1, `${chapter} ${number} order at 360, part ${index + 2}`));
       // On wide screens the program is on the left and the question on the right (CDG-81).
@@ -496,7 +478,7 @@ const assert = require('node:assert/strict');
       const context = await browser.newContext({viewport:{width:1280, height:800}});
       const moved = await context.newPage();
       moved.on('pageerror', error => errors.push(error.message));
-      await moved.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      await moved.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
       const OLD = 'c-foundry:pilot:first-program-6', NEW = 'c-foundry:pilot:first-program-5';
       const keys = () => moved.evaluate(([a, b]) => [localStorage.getItem(a), JSON.parse(localStorage.getItem(b))?.code ?? null,
         JSON.parse(localStorage.getItem(a + ':kept'))?.code ?? null], [OLD, NEW]);

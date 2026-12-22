@@ -29,6 +29,18 @@ jobs:
         run: |
           python3 -B build.py preflight
           python3 -B -m unittest discover -s tests
+      # A draft may try a shared commit that is still in review. Nothing else may:
+      # deploy.yml needs this workflow to pass on main.
+      - name: Check that the shared commit is on shared's main
+        if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          rev="$(git -C .work/shared rev-parse HEAD)"
+          status="$(gh api "repos/snowch-labs/course-and-lab-shared/compare/main...$rev" --jq .status)"
+          echo "Shared $rev is $status to main"
+          case "$status" in identical|behind) ;; *) exit 1 ;; esac
       - name: Check that every script parses
         run: |
           set -eu

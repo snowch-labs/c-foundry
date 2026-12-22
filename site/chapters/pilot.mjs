@@ -116,7 +116,8 @@ function fixSpec(section, hints, variantTarget) {
 // program, the expected output, the changed-value re-run and the hints. Passing
 // the fix step marks the lesson done. A chapter task keeps its own check.
 //
-// built(ms) hears how long each build with GCC took, for the offer of TinyCC.
+// built({done, took}) hears, after each result, whether the program ran to its end
+// and how many milliseconds a build with GCC took (null for TinyCC), for the offers.
 export function mount(main, {runner, environment, built}) {
   moveRenamedWork();
   const client = {};
@@ -620,7 +621,7 @@ export function mount(main, {runner, environment, built}) {
       }
       controls(lesson);
       // After the result is on the page, so that an offer goes under it.
-      if (took !== null) built?.(took);
+      if (reply.compile) built?.({done: reply.outcome === 'done', took});
     });
   }
 

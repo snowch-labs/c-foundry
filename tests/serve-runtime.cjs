@@ -13,5 +13,5 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
 const [root, course = path.resolve(__dirname, '../.work/web/c-foundry')] = process.argv.slice(2);
 if (!root) throw Error('Usage: node tests/serve-runtime.cjs RUNTIME_ROOT [COURSE_DIR]');
 const files = checkRelease(path.resolve(root));
-serve(path.resolve(root), {site: path.resolve(course), port: 8156}).then(({origin}) =>
+serve(path.resolve(root), {site: path.resolve(course), port: Number(process.env.PORT) || 8156}).then(({origin}) =>
   console.log(`Serving ${course} at ${origin}/c-foundry/ and ${files} runtime files`));

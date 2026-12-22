@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-const root = 'http://127.0.0.1:8156/c-foundry/';
+const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const ch1 = root + 'chapters/first-program/';
 const ch2 = root + 'chapters/values/';
 const LESSONS1 = ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'];
@@ -51,7 +51,7 @@ const BOOT = 370000;
       assert.equal(response.status(), 200, url);
       assert.match(await page.textContent('main h1'), heading, url);
       await page.locator('header #code-runner-open').waitFor();
-      assert.equal(await page.locator('header #app-status-open, header #header-theme-toggle, header #manuals-open').count(), 3, url);
+      assert.equal(await page.locator('header #app-status-open, header #manuals-open').count(), 2, url);
       // One lesson on screen at most.
       assert.equal(await page.locator('.pilot-lesson').count(), url.startsWith(ch1 + 'l') || url.startsWith(ch1 + 't') ||
         url.startsWith(ch2 + 'l') || url.startsWith(ch2 + 't') ? 1 : 0, url);
@@ -117,7 +117,7 @@ const BOOT = 370000;
       const context = await browser.newContext({viewport: {width: 1280, height: 900}});
       const page = await context.newPage();
       watch(page);
-      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
       const state = () => page.evaluate(() => ({state: window.cFoundryCodeRunner.state, boots: window.cFoundryCodeRunner.boots}));
       const status = id => page.textContent(`#${id} [data-status]`);
       const built = id => page.waitForFunction(id => document.querySelector(`#${id} [data-status]`).textContent.includes('Built and ran'), id, {timeout: BOOT});
@@ -176,7 +176,7 @@ const BOOT = 370000;
       const context = await browser.newContext({viewport: {width: 1280, height: 900}});
       const page = await context.newPage();
       watch(page);
-      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
       let open, held = false;
       const gate = new Promise(resolve => { open = resolve; });
       await context.route(new URL('/runtime-linux/', ch1).href + '**', async route => {
@@ -208,7 +208,7 @@ const BOOT = 370000;
       const context = await browser.newContext({viewport: {width: 1280, height: 900}});
       const page = await context.newPage();
       watch(page);
-      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
+      await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
       await page.goto(root);
       await page.locator('header #code-runner-open').click();
       await page.locator('[data-runner-start]').click();
@@ -284,7 +284,7 @@ const BOOT = 370000;
     // No row of source links after any lesson's Output; one block per page.
     const oneBlock = async () => {
       assert.equal(await page.locator('#source-and-licences').count(), 1);
-      assert.equal(await page.locator('main a[href*="complete-corresponding-source"], .pilot-runtime a').count(), 0);
+      assert.equal(await page.locator('main a[href*="complete-corresponding-source"]').count(), 0);
       assert.ok(await page.locator('footer .source-details > summary').isVisible());
     };
     for (const [width, height] of [[390, 844], [1280, 900]]) {
@@ -327,14 +327,24 @@ const BOOT = 370000;
     await page.locator('#lesson-1 [data-build]').click();
     await page.locator('#code-runner-intro-dialog').waitFor({state: 'visible'});
     assert.equal(await focused(), 'runner-intro-title');
-    // The introduction carries the block's links (HC-37, RRC-11), reachable by Tab.
-    const introLinks = await page.locator('#code-runner-intro-dialog .runner-sources a').evaluateAll(links => links.map(a => a.href));
+    // It says what Linux is doing, and carries both warnings in plain sight.
+    assert.match(await page.textContent('[data-intro-status]'), /^(Linux is starting\.|Building your program|Running your program)/);
+    assert.equal(await page.textContent('#runner-intro-warnings'), 'Use trusted code only. Keep secrets out of the guest.');
+    assert.ok(await page.locator('#runner-intro-warnings').isVisible());
+    // It carries the block's links (HC-37, RRC-11) in one closed line, reachable by Tab.
+    const introLinks = await page.locator('#code-runner-intro-dialog [data-intro-sources] a').evaluateAll(links => links.map(a => a.href));
     const blockLinks = await page.locator('#source-and-licences a').evaluateAll(links => links.map(a => a.href));
     assert.deepEqual(introLinks, blockLinks);
     assert.ok(introLinks.some(href => href.endsWith('/complete-corresponding-source.tar.gz')));
     await page.focus('[data-intro-settings]');
     await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('.runner-sources') !== null), true);
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-intro-sources] > summary')), true);
+    assert.equal(await page.locator('[data-intro-sources] a').first().isVisible(), false);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('[data-intro-sources] a')), true);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement.matches('[data-intro-settings]')), true);
     await page.setViewportSize({width: 390, height: 844});
@@ -342,7 +352,7 @@ const BOOT = 370000;
     await page.setViewportSize({width: 1280, height: 900});
     await page.keyboard.press('Escape');
     await page.locator('#code-runner-intro-dialog').waitFor({state: 'hidden'});
-    assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:code-runner-intro:1')), '1');
+    assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:code-runner-intro:2')), '1');
     assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('#lesson-1 [data-build]')), true);
     await wait('lesson-1', 'Built and ran');
     const firstMs = Date.now() - firstStart;
@@ -396,12 +406,9 @@ const BOOT = 370000;
     await page.locator('#lesson-1 [data-output]').waitFor();
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
     assert.equal((await runner()).document, 'one document');
-    // The same Linux still holds lesson 1.1's build, so Run last build works.
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Built before you left this page. Linux still has this build.');
+    // The same Linux still runs, so lesson 1.1's output is current.
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Built before you left this page.');
     assert.equal(await page.locator('#lesson-1 [data-stale]').isHidden(), true);
-    await page.locator('#lesson-1 [data-run]').click();
-    await wait('lesson-1', 'Ran the last successful build.');
-    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
     assert.equal((await runner()).boots, 1);
     for (const url of [ch1 + 'lesson-2/', ch2, ch2 + 'lesson-1/']) {
       await page.goForward();
@@ -485,7 +492,7 @@ const BOOT = 370000;
     await page.locator('#code-runner-dialog').waitFor({state: 'hidden'});
     assert.equal(await focused(), 'source-and-licences');
     assert.equal(page.url(), ch1 + 'lesson-2/');
-    // The link beside Save in App status does the same.
+    // Settings has the source items beside Save, in one closed line.
     await page.locator('.source-details > summary').click();
     assert.equal(await page.locator('#source-and-licences').isVisible(), false);
     await page.locator('#app-status-open').click();
@@ -499,21 +506,35 @@ const BOOT = 370000;
         links: [...document.querySelectorAll('.runtime-sources a')].map(link => link.href)};
     });
     assert.equal(saved.line, 'Complete corresponding source for exactly this version:');
+    assert.equal(await page.locator('#runtime-source-files-title').isVisible(), false);
+    await page.locator('#runtime-sources-line > summary').click();
     assert.equal(await page.locator('#runtime-source-files-title').isVisible(), true);
+    assert.equal(await page.getByText('Complete corresponding source for exactly this version:').count(), 2, 'once in the block, once here');
     assert.equal(saved.block.length, 4);
     assert.deepEqual(saved.panel, saved.block);
     assert.deepEqual(saved.all.slice(0, -1), saved.links);
     assert.match(saved.all.at(-1), /-offline\.tar$/);
     await page.setViewportSize({width: 390, height: 844});
-    await shot(page, 'app-status-390');
+    await shot(page, 'settings-390');
     assert.equal(await page.evaluate(() => { const panel = document.querySelector('#app-status-dialog');
       return panel.scrollWidth <= panel.clientWidth; }), true);
     await page.setViewportSize({width: 1280, height: 900});
-    await page.locator('#runtime-sources-link').click();
+    // The compiler is chosen here, for every lesson. A choice in another tab shows here.
+    assert.equal(await page.textContent('#app-status-title'), 'Settings');
+    assert.equal(await page.isChecked('#settings-compiler input[value="gcc"]'), true);
+    assert.match(await page.textContent('#settings-compiler .settings-note'), /^GCC 12\.2 or TinyCC builds your code/);
+    await page.check('#settings-compiler input[value="tinycc"]');
+    assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:compiler')), 'tinycc');
+    await page.evaluate(() => {
+      localStorage.removeItem('c-foundry:compiler');
+      dispatchEvent(new StorageEvent('storage', {key: 'c-foundry:compiler', newValue: null}));
+    });
+    assert.equal(await page.isChecked('#settings-compiler input[value="gcc"]'), true);
+    await page.locator('[data-status-close]').click();
     await page.locator('#app-status-dialog').waitFor({state: 'hidden'});
-    assert.equal(await focused(), 'source-and-licences');
-    assert.equal(page.url(), ch1 + 'lesson-2/');
     await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-3/');
+    // Lesson 1.3 builds with GCC whatever the choice, and Settings says so.
+    assert.match(await page.textContent('#settings-compiler .settings-note'), /^This lesson always uses GCC/);
 
     // Keep ready 5 minutes: after 5 idle minutes Linux stops and frees its
     // memory. The header's Start then prepares it without running anything.
@@ -566,7 +587,7 @@ const BOOT = 370000;
       await page.locator(dialog).waitFor({state: 'hidden'});
       assert.equal(await focused(), control.slice(1));
     }
-    // App status's close event comes in a later task. It must not take focus back
+    // The Settings panel's close event comes in a later task. It must not take focus back
     // from a control the learner has moved to (the cause of a flaky Manuals check).
     await page.locator('#app-status-open').click();
     assert.equal(await page.evaluate(() => new Promise(resolve => {
@@ -575,19 +596,20 @@ const BOOT = 370000;
       setTimeout(() => resolve(document.activeElement.id), 50);
     })), 'manuals-open');
     const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
-    await page.focus('#header-theme-toggle');
-    await page.keyboard.press('Enter');
+    await page.locator('#app-status-open').click();
+    await page.check(`#settings-theme input[value="${theme === 'dark' ? 'light' : 'dark'}"]`);
+    await page.keyboard.press('Escape');
     assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme ?? ''), theme);
     await shot(page, 'ch2-theme-1280');
     // Tab from the top reaches the home link, then the header controls in order.
     await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
     await page.focus('header [data-home]');
     const order = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab');
       order.push(await focused());
     }
-    assert.deepEqual(order, ['code-runner-open', 'A:Source and licences', 'manuals-open', 'app-status-open', 'header-theme-toggle']);
+    assert.deepEqual(order, ['code-runner-open', 'A:Source and licences', 'manuals-open', 'app-status-open']);
     // Forced colours: controls keep a visible focus outline.
     await page.emulateMedia({forcedColors: 'active'});
     await page.focus('#code-runner-open');

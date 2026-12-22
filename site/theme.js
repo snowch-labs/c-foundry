@@ -1,5 +1,5 @@
 // Applies the learner's saved theme before the page is drawn, so a reload does
-// not flash the other theme. The header's Theme button (shell/header-controls.mjs)
+// not flash the other theme. The theme choice in Settings (shell/header-controls.mjs)
 // saves the choice under this key and owns it after the page loads.
 (function () {
   // Lesson pages show some parts only after a run. Without scripts they show them all.
