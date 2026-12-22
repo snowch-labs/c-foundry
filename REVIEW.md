@@ -380,3 +380,23 @@ also inside those releases' source files.
 
 No lesson, runtime pin or public file changed, so the deployed site is
 the same.
+
+## 2026-12-22 · Move to runtime-linux v0.2.0-rc.2
+
+[Pull request 28](https://github.com/snowch-labs/c-foundry/pull/28) changes
+the pin from runtime-linux-v0.2.0-rc.1 to
+[runtime-linux-v0.2.0-rc.2](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2).
+The owner decided this so that a failed disk file is reported within
+seconds, not after six minutes.
+
+Two source files, `complete-corresponding-source.tar.gz` and
+`supplement-source.tar`, and `supplement-README.md` have the same SHA-256
+as before. `runtime-linux-source.tar.gz` is new. The snapshot is new.
+Every page's block names the new version and its files.
+
+The new version keeps the runtime files a start fetches in the browser,
+notices and licence texts first, about 38.5 MB after a first build. The
+shell copies in `site/shell/` are older than that. They do not show the
+kept files, and give no way to remove them, to turn keeping off or to
+remove a saved runtime-linux-v0.2.0-rc.1. The pull request lists the
+options. No independent review of this move is recorded here yet.
