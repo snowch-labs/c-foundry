@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.3 Combining two tests · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 6</span></p>
+<article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3">
+<h1 aria-describedby="lesson-place">3.3 Combining two tests</h1>
+<p>Some choices depend on two tests at once. C has two operators that join them into one condition. Two ampersands mean and. Two vertical bars mean or.</p>
+<p>On most phone keyboards the bar is on the second page of symbols.</p>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-decisions-loops-3">main.c<span class="visually-hidden"> for lesson 3.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.3</span></button></div>
+<textarea id="code-decisions-loops-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-decisions-loops-3">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    bool member = true;
+    int age = 70;
+    if (member || age &gt; 65) {
+        printf(&quot;half price\n&quot;);
+    } else {
+        printf(&quot;full price\n&quot;);
+    }
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-decisions-loops-3" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-decisions-loops-3" data-predict data-answer="B" data-answer-text="half price" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-3">On line 7, the <code>if</code> line, the two bars mean or. Both tests are true here. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-3">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">full price</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">half price</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> In everyday English, tea or coffee means one of them, not both. In C, or is true when at least one test is true, so two true tests are fine.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> In C, or is true when at least one test is true. Two true tests are fine too.</template>
+<template data-feedback=""><strong>Answer: B.</strong> In C, or is true when at least one test is true. Two true tests are fine too.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.3</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 3.3</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-decisions-loops-3">Output<span class="visually-hidden"> of lesson 3.3</span></h2>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-3">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 3.3</span></h2></summary>
+<p>The variable <code>member</code> is a bool, so it can stand as a test by itself. The table shows when each joined condition is true.</p>
+<table class="pilot-table"><caption>Joining two tests</caption><thead><tr><th scope="col">Written</th><th scope="col">Meaning</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both tests are true</td></tr>
+<tr><td><code>a || b</code></td><td>or</td><td>at least one test is true</td></tr></tbody></table>
+<p>C tests the left side first. If that already decides the answer, C does not look at the right side. So the left side can protect the right side. In the line below, C never divides by 0, because it stops when the first test is false.</p>
+<pre class="pilot-snippet"><code>if (people != 0 &amp;&amp; 12 / people &gt; 2) {</code></pre>
+<h3>Try it (optional)</h3>
+<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Change 70 to 40 on line 6. Predict, then build and run. Only one test is true now.</li><li>Leave 40 there, and change the two bars on line 7 to two ampersands, as below. Predict, then build and run.<pre class="pilot-snippet"><code>if (member &amp;&amp; age &gt; 65) {</code></pre></li></ol>
+<h3>Watch for</h3>
+<p>Maths writes a range as 0 &lt; x &lt; 10. C needs two tests joined with and, as in the first line below. The second line builds, but it does not test the range: C works out the first comparison, gets 1 or 0 for true or false, and compares that with 10.</p>
+<pre class="pilot-snippet"><code>if (x &gt; 0 &amp;&amp; x &lt; 10) {
+if (0 &lt; x &lt; 10) {</code></pre>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> And needs both tests to be true. Or needs at least one.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-decisions-loops-3" data-fix aria-labelledby="fix-title-decisions-loops-3" data-fix-variant-pattern="\bhour\s*=\s*17\b" data-fix-variant-replacement="hour = 9" data-fix-variant-find="the line that sets hour to 17" data-fix-variant-change="hour 9">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-decisions-loops-3">Fix this code<span class="visually-hidden"> for lesson 3.3</span></h2>
+<p data-fix-goal>A shop is open from 9 until it closes at 17. For hour 17 this program should print closed. It prints open. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int hour = 17;
+    if (hour &gt;= 9 || hour &lt; 17) {
+        printf(&quot;open\n&quot;);
+    } else {
+        printf(&quot;closed\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>closed</pre>
+<pre data-fix-variant-target hidden>open</pre>
+<pre data-more-variant data-pattern="\bhour\s*=\s*17\b" data-replacement="hour = 3" data-find="the line that sets hour to 17" data-change="hour 3" hidden>closed</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.3</span></button></div>
+<template data-fix-hint data-phase="output" data-when-output="^open$" data-when-source="9\s*&lt;=?\s*hour\s*&lt;">C does not read that as a range. It needs two tests, with an operator between them.</template>
+<template data-fix-hint data-phase="variant-fail">Your program is right for hour 17, but not for every hour. The shop is open from 9 to 16, and closed before 9 and from 17 on.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>hour</code> to 17, and change the condition instead.</template>
+<template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
+<template data-hint-general>Put 17 in place of <code>hour</code> in each test. The first is true and the second is false. Should one true test be enough to open the shop?</template>
+<template data-fix-pass>The shop is open only when both tests are true: 9 or later, and before 17.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 3.4 Repeating with while</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/"><span>Previous</span> 3.2 Choosing from several with else if</a><a rel="next" href="../lesson-4/"><span>Next</span> 3.4 Repeating with while</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

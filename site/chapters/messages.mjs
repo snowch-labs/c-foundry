@@ -98,14 +98,17 @@ function lines(count) {
 
 // The check of a lesson's "Fix this code" step, on the runtime's real reply:
 // the build, the run, the compiler's warnings and, where the step asks for it,
-// a run of a copy with one value changed. Returns the phase the attempt
-// reached ('pass' when it is fixed) and the index of the hint to show, or -1
+// runs of copies with a value changed. The runner makes these re-runs in order
+// and stops at the first that goes wrong, so the last one made decides. Returns
+// the phase the attempt reached ('pass' when it is fixed) and the index of the hint to show, or -1
 // for the lesson's general hint. A hint names its phase and may also need a
 // pattern in the errors, the output, the warnings or the source. The patterns
 // only choose a hint; they never pass an attempt. A source rule can stop one.
 export function fixVerdict(result, spec) {
   const {compile = null, run = null, variant, warnings = '', source = ''} = result;
   const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
+  const reruns = allVariants(spec.variant);
+  const last = variant?.index ?? 0;
   let phase;
   if (compile && (compile.expired || compile.status)) phase = 'build';
   else if (!run || run.expired || run.status === 124) phase = 'timeout';
@@ -118,7 +121,9 @@ export function fixVerdict(result, spec) {
   else if (spec.noWarnings && warnings.trim()) phase = 'warning';
   else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
   else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
-  else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
+  else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, reruns[last].target))) phase = 'variant-fail';
+  // Every re-run must have been made, not only the first ones.
+  else if (last < reruns.length - 1) phase = 'variant-missing';
   else return {phase: 'pass', pass: true, hint: -1};
   // The faulty program as given gets the general hint.
   if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1};
@@ -128,6 +133,11 @@ export function fixVerdict(result, spec) {
     ['error', 'output', 'warning', 'source'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
   return {phase, pass: false, hint};
+}
+
+// A check's re-runs with a changed value, in order: the first, then any more.
+export function allVariants(variant) {
+  return variant ? [variant, ...(variant.more ?? [])] : [];
 }
 
 const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');

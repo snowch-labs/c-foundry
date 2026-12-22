@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.2 Choosing from several with else if · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 2 of 6</span></p>
+<article class="pilot-lesson" id="lesson-2" data-lesson="decisions-loops-2">
+<h1 aria-describedby="lesson-place">3.2 Choosing from several with else if</h1>
+<p>Lesson 3.1 chose between two parts. Many programs need more. To add a choice, put another <code>if</code> straight after <code>else</code> with its own test. The tests then form a chain, and the last <code>else</code> has no test.</p>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-decisions-loops-2">main.c<span class="visually-hidden"> for lesson 3.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.2</span></button></div>
+<textarea id="code-decisions-loops-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-decisions-loops-2">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int temp = 30;
+    if (temp &gt; 10) {
+        printf(&quot;mild\n&quot;);
+    } else if (temp &gt; 25) {
+        printf(&quot;hot\n&quot;);
+    } else {
+        printf(&quot;cold\n&quot;);
+    }
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-decisions-loops-2" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-decisions-loops-2" data-predict data-answer="C" data-answer-text="mild" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-2">The variable <code>temp</code> holds 30. Both 30 &gt; 10 on line 5 and 30 &gt; 25 on line 7 are true. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-2">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">hot</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">mild
+hot</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">mild</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> C does not look for the test that fits best. It takes the first one that is true, from the top, and that is line 5.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Only one part of a chain runs. Line 5 is true, so the program skips the rest and never reaches line 7.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The first true test wins. Line 5 is true, so the program skips the rest of the chain and never reaches line 7.</template>
+<template data-feedback=""><strong>Answer: C.</strong> The first true test wins. Line 5 is true, so the program skips the rest of the chain and never reaches line 7.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.2</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 3.2</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-decisions-loops-2">Output<span class="visually-hidden"> of lesson 3.2</span></h2>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-2">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 3.2</span></h2></summary>
+<p>The program tries the tests from the top and stops at the first one that is true. It runs that part and skips the rest of the chain. The last <code>else</code> runs only when every test above it is false.</p>
+<p>This program can never print hot, because every number greater than 25 is also greater than 10. Line 5 catches it first. The order of the tests is part of the program: put the test that fewer numbers pass at the top.</p>
+<h3>Try it (optional)</h3>
+<p>This step is optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Swap the two tests and their messages, so that the chain starts with the lines below. Predict, then build and run.<pre class="pilot-snippet"><code>if (temp &gt; 25) {
+    printf("hot\n");
+} else if (temp &gt; 10) {
+    printf("mild\n");</code></pre></li></ol>
+<h3>Watch for</h3>
+<p>Two separate <code>if</code> lines, one below the other, are not a chain. The program tests both, so both parts can run. The word <code>else</code> is what joins the second test to the first.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> In a chain of tests, the first true one wins and the rest are skipped. The order of the tests matters.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-decisions-loops-2" data-fix aria-labelledby="fix-title-decisions-loops-2" data-fix-variant-pattern="\bmarks\s*=\s*80\b" data-fix-variant-replacement="marks = 79" data-fix-variant-find="the line that sets marks to 80" data-fix-variant-change="79 marks">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-decisions-loops-2">Fix this code<span class="visually-hidden"> for lesson 3.2</span></h2>
+<p data-fix-goal>80 marks or more wins gold, 50 to 79 wins silver, and fewer than 50 wins bronze. For 80 marks this program should print only gold. It prints two lines. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int marks = 80;
+    if (marks &gt;= 80) {
+        printf(&quot;gold\n&quot;);
+    }
+    if (marks &gt;= 50) {
+        printf(&quot;silver\n&quot;);
+    } else {
+        printf(&quot;bronze\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>gold</pre>
+<pre data-fix-variant-target hidden>silver</pre>
+<pre data-more-variant data-pattern="\bmarks\s*=\s*80\b" data-replacement="marks = 49" data-find="the line that sets marks to 80" data-change="49 marks" hidden>bronze</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.2</span></button></div>
+<template data-fix-hint data-phase="output" data-when-output="^gold\nbronze$">The last <code>else</code> belongs to the second test alone, so gold now gets bronze as well. Join the second test to the first one.</template>
+<template data-fix-hint data-phase="variant-fail">Your program is right for 80 marks, but not for every mark. It still needs all three medals, with one line for each mark.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>marks</code> to 80, and change how the tests are joined.</template>
+<template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
+<template data-hint-general>There are two separate <code>if</code> lines, so the program tests both. How do you join the second test to the first, so that only one part runs?</template>
+<template data-fix-pass>The two tests are now one chain, so only the first true one runs its part.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 3.3 Combining two tests</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 3.1 Choosing with if and else</a><a rel="next" href="../lesson-3/"><span>Next</span> 3.3 Combining two tests</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

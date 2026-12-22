@@ -1,0 +1,16 @@
+{
+  "about": "Programs for the chapter tasks from Chapter 3 on: solutions the page must accept and wrong programs it must refuse, typed-in answers among them. tests/test_pilot.py runs them with the host compilers; tests/lesson-form-real.cjs builds them through the pages in the guest.",
+  "tasks": {
+    "decisions-loops": {
+     "solutions": [
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    int total = 0;\n    for (int n = 1; n <= coffees; n++) {\n        if (n % 3 == 0) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n            total = total + price;\n        }\n    }\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int total = 0;\n    int price = 3;\n    int coffees = 4;\n    int n = 1;\n    while (n <= coffees) {\n        printf(\"%d: \", n);\n        if (n % 3 != 0) {\n            printf(\"pay %d\\n\", price);\n            total += price;\n        } else {\n            printf(\"free\\n\");\n        }\n        n++;\n    }\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    for (int n = 1; n <= coffees; n++) {\n        if (n % 3 == 0) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n        }\n    }\n    printf(\"total=%d\\n\", (coffees - coffees / 3) * price);\n    return 0;\n}\n"],
+     "wrong": [
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    printf(\"1: pay 3\\n2: pay 3\\n3: free\\n4: pay 3\\ntotal=9\\n\");\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    int total = 0;\n    for (int n = 1; n <= coffees; n++) {\n        if (n == 3) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n            total = total + price;\n        }\n    }\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    int total = 0;\n    for (int n = 1; n <= coffees; n++) {\n        if (n % 3 == 0) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n            total = total + 3;\n        }\n    }\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    int total = 0;\n    for (int n = 1; n <= coffees; n++) {\n        if (n % 3 == 0) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n            total = total + price;\n        }\n    }\n    printf(\"total=9\\n\");\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 4;\n    int price = 3;\n    int total = 0;\n    for (int n = 1; n <= 4; n++) {\n        if (n % 3 == 0) {\n            printf(\"%d: free\\n\", n);\n        } else {\n            printf(\"%d: pay %d\\n\", n, price);\n            total = total + price;\n        }\n    }\n    printf(\"total=%d\\n\", total);\n    return 0;\n}\n"]}
+  }
+}

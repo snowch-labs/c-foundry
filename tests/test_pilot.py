@@ -104,10 +104,16 @@ def parse_links(path):
 LESSON_PAGES = {
     'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
-CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions'}
+CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
+                  'decisions-loops': 'Chapter 3: Decisions and loops'}
+
+
+# Solutions and wrong programs for the chapter tasks from Chapter 3 on.
+TASKS = json.loads((ROOT/'tests/task-programs.json').read_text())['tasks']
 
 
 def lesson_paths(name):
@@ -129,8 +135,9 @@ def parse_chapter(name):
     return raw, parser.lessons
 
 
-def host_build(gcc, source, werror=False):
-    """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags."""
+def host_build(gcc, source, werror=False, limit=10):
+    """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags.
+    A program that does not end gets status 124, as the guest's timeout gives it."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         (root/'main.c').write_text(source)
@@ -140,7 +147,10 @@ def host_build(gcc, source, werror=False):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+        try:
+            executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=limit)
+        except subprocess.TimeoutExpired as stopped:
+            executed = subprocess.CompletedProcess(stopped.cmd, 124, (stopped.stdout or b'').decode(), '')
         return compiled, executed
 
 
@@ -159,11 +169,13 @@ class FixParser(HTMLParser):
             self.spec['noWarnings'] = 'data-fix-no-warnings' in values
             if 'data-fix-variant-pattern' in values:
                 self.spec['variant'] = {'pattern': values['data-fix-variant-pattern'],
-                                        'replacement': values['data-fix-variant-replacement'], 'also': None}
+                                        'replacement': values['data-fix-variant-replacement'], 'also': None, 'more': []}
                 if 'data-fix-variant-also-pattern' in values:
                     self.spec['variant']['also'] = {'pattern': values['data-fix-variant-also-pattern'],
                                                     'replacement': values['data-fix-variant-also-replacement']}
-        for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target'):
+        if 'data-more-variant' in values:
+            self.spec['variant']['more'].append({'pattern': values['data-pattern'], 'replacement': values['data-replacement']})
+        for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target', 'data-more-variant'):
             if name in values:
                 self.capture, self.buffer, self.tag = name, [], tag
         if tag == 'template' and 'data-fix-hint' in values:
@@ -187,6 +199,8 @@ class FixParser(HTMLParser):
                 self.spec['faulty'] = text + '\n'
             elif self.capture == 'data-fix-target':
                 self.spec['target'] = text
+            elif self.capture == 'data-more-variant':
+                self.spec['variant']['more'][-1]['target'] = text
             else:
                 self.spec['variant']['target'] = text
             self.capture = None
@@ -203,9 +217,10 @@ def fix_spec(lesson):
 
 def gcc_result(gcc, source, spec):
     """What the runner reports for a build of the source: the build, the run and,
-    when the output matches, the re-run with one value changed (site/machine.mjs)."""
+    when the output matches, the re-runs with a value changed, in order up to the
+    first that goes wrong (site/machine.mjs)."""
     def outcome(text):
-        compiled, executed = host_build(gcc, text)
+        compiled, executed = host_build(gcc, text, limit=2)
         compile = {'status': compiled.returncode, 'err': compiled.stderr}
         run = executed and {'status': executed.returncode, 'out': executed.stdout}
         return compile, run
@@ -215,15 +230,19 @@ def gcc_result(gcc, source, spec):
     variant = spec['variant']
     if variant and run and not run['status'] and \
             run['out'].rstrip('\n').split('\n') == spec['target'].rstrip('\n').split('\n'):
-        # A second change, made by the page before the runner makes the first (pilot.mjs).
-        also = variant['also'] and re.compile(variant['also']['pattern'])
-        pattern = re.compile(variant['pattern'])
-        if not pattern.search(source) or (also and not also.search(source)):
-            result['variant'] = {'missing': True}
-        else:
-            copy = also.sub(lambda _: variant['also']['replacement'], source) if also else source
-            changed, changed_run = outcome(pattern.sub(lambda _: variant['replacement'], copy) + '\n')
-            result['variant'] = {'compile': changed, 'run': changed_run}
+        for index, rerun in enumerate([variant, *variant['more']]):
+            # A second change, made by the page before the runner makes the first (pilot.mjs).
+            also = rerun.get('also') and re.compile(rerun['also']['pattern'])
+            pattern = re.compile(rerun['pattern'])
+            if not pattern.search(source) or (also and not also.search(source)):
+                result['variant'] = {'missing': True, 'index': index}
+                break
+            copy = also.sub(lambda _: rerun['also']['replacement'], source) if also else source
+            changed, changed_run = outcome(pattern.sub(lambda _: rerun['replacement'], copy) + '\n')
+            result['variant'] = {'compile': changed, 'run': changed_run, 'index': index}
+            if not changed_run or changed_run['status'] or \
+                    changed_run['out'].rstrip('\n').split('\n') != rerun['target'].split('\n'):
+                break
     return result
 
 
@@ -244,10 +263,13 @@ class PilotContent(unittest.TestCase):
     def test_structure_links_and_lesson_form(self):
         expected = {
             'first-program': ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task'],
-            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
+            'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task'],
+            **{chapter: [chapter + '-' + folder.replace('lesson-', '') for folder in folders]
+               for chapter, folders in LESSON_PAGES.items() if chapter not in ('first-program', 'values')},
         }
-        # The answers the approved draft gives (docs/lesson-form-draft.md).
-        expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
+        # Chapters 1 and 2: the answers the approved draft gives (docs/lesson-form-draft.md).
+        expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C'],
+                            'decisions-loops': ['C', 'C', 'B', 'C', 'C', 'C']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -267,7 +289,7 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Check answer', raw)
                 # The page code finds a lesson's Output and build hint by these attributes, one each.
                 for name in ('data-output', 'data-hint', 'data-status', 'data-code'):
-                    self.assertEqual(len(re.findall(r'\s' + name + r'[\s>=]', raw)), 6, name)
+                    self.assertEqual(len(re.findall(r'\s' + name + r'[\s>=]', raw)), len(ids), name)
                 self.assertNotIn('Expected output', raw)
                 for lesson in lessons:
                     with self.subTest(lesson=lesson['id']):
@@ -357,18 +379,18 @@ class PilotContent(unittest.TestCase):
                               'data-source-link>Source and licences</a></div>', header)
         # One block, the same on every page apart from relative links, so a page change keeps it.
         self.assertEqual(len(footers), 1)
-        for chapter in ('first-program', 'values'):
+        for chapter in LESSON_PAGES:
             raw, _ = parse_chapter(chapter)
             # A lesson's editor and its Output sit together in one column (CDG-49, CDG-51).
             # In a lesson the question comes between them in the page, and the
             # layout puts it in the other column on wide screens.
             editors = re.split(r'<div class="(?:pilot-editor|lesson-card lesson-code)">', raw)[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
-            self.assertEqual(len(editors), 6)
-            articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)
+            self.assertEqual(len(editors), len(LESSON_PAGES[chapter]))
+            articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-timeout="10")?( data-compiler="gcc")?[ >]', raw)
             self.assertEqual(len(articles), len(editors))
             for index, editor in enumerate(editors):
-                lesson, fixed = articles[index]
+                lesson, _, fixed = articles[index]
                 with self.subTest(chapter=chapter, editor=index):
                     between = editor[editor.index('</textarea>'):editor.index('data-output')]
                     # The one checkbox there is the course-wide compiler setting, beside Build and run.
@@ -421,7 +443,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in LESSON_PAGES for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -447,7 +469,9 @@ class PilotContent(unittest.TestCase):
                        '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n'
                        '    printf("%d are left over.\\n", biscuits % children);\n'
                        '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n'),
+            **{chapter: task['solutions'][0] for chapter, task in TASKS.items()},
         }
+        self.assertEqual(list(solutions), list(LESSON_PAGES))
         def build_and_run(root, code, strict=True):
             (root/'main.c').write_text(code)
             # The page builds without -Werror; a typed-in answer leaves the variables unused.
@@ -460,7 +484,7 @@ class PilotContent(unittest.TestCase):
             raw, lessons = parse_chapter(chapter)
             task = lessons[-1]
             # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
-            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', raw, flags=re.S)
+            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden|data-more-variant[^>]* hidden)>.*?</pre>', '', raw, flags=re.S)
             for line in task['target'].split('\n'):
                 self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
@@ -471,7 +495,10 @@ class PilotContent(unittest.TestCase):
                 executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
                 self.assertEqual(executed.stdout.rstrip('\n'), task['target'])
                 variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
-                if variant:
+                if chapter in TASKS:
+                    # Every re-run, on each solution and each wrong program (tests/task-programs.json).
+                    self.check_task(chapter, gcc)
+                elif variant:
                     # The page re-runs a matching program with a changed value. A correct
                     # solution passes; one that types the answers into printf does not.
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
@@ -486,6 +513,26 @@ class PilotContent(unittest.TestCase):
                     (root/'main.c').write_text(task['code'])
                     compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
+
+    def check_task(self, chapter, gcc):
+        page = (ROOT/'site/chapters'/chapter/'task/index.html').read_text()
+        target = html.unescape(re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', page, re.S).group(1))
+        first = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', page).groups()
+        want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', page, re.S).group(1)
+        runs = [(*first, want), *re.findall(r'<pre data-more-variant data-pattern="([^"]+)" data-replacement="([^"]+)"[^>]*>(.*?)</pre>', page, re.S)]
+        runs = [tuple(html.unescape(part) for part in run) for run in runs]
+        self.assertGreaterEqual(len(TASKS[chapter]['solutions']), 3)
+        self.assertGreaterEqual(len(TASKS[chapter]['wrong']), 3)
+        compilers = [gcc] + ([shutil.which('tcc')] if shutil.which('tcc') else [])
+        def passes(source, compiler):
+            out = lambda text: (lambda built, ran: ran.stdout.rstrip('\n') if ran and not ran.returncode else None)(*host_build(compiler, text, limit=2))
+            return out(source) == target and all(re.search(pattern, source) and out(re.sub(pattern, lambda _: replacement, source)) == want
+                                                 for pattern, replacement, want in runs)
+        for compiler in compilers:
+            for source in TASKS[chapter]['solutions']:
+                self.assertTrue(passes(source, compiler), source)
+            for source in TASKS[chapter]['wrong']:
+                self.assertFalse(passes(source, compiler), source)
 
     def test_corrected_claims(self):
         first, _ = parse_chapter('first-program')
@@ -506,7 +553,7 @@ class PilotContent(unittest.TestCase):
         equals sign, bracket or pipe goes in a block; no sentence starts with code;
         no punctuation straight after code; at most two code spans a sentence."""
         blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
-        for chapter in ('first-program', 'values'):
+        for chapter in LESSON_PAGES:
             raw, _ = parse_chapter(chapter)
             raw = re.sub(r'<pre\b.*?</pre>', '', raw, flags=re.S)
             for tag, inner in blocks.findall(raw):
@@ -590,10 +637,17 @@ class PilotContent(unittest.TestCase):
                     self.assertIn(f'<a rel="prev" href="{previous}">', pager)
                     if index + 1 < len(folders):
                         self.assertIn(f'<a rel="next" href="../{folders[index + 1]}/">', pager)
-                    elif chapter == 'first-program':
-                        # The Chapter 1 task leads on to Lesson 2.1, with Chapter 2's list beside it.
-                        self.assertIn('<a href="../../values/"><span>Next chapter</span> Chapter 2: Values, types, and expressions</a>'
-                                      '<a rel="next" href="../../values/lesson-1/"><span>Next lesson</span> 2.1 Basic types and their printf formats</a>', pager)
+                    elif chapter != list(LESSON_PAGES)[-1]:
+                        # A chapter's task leads on to the next chapter's first lesson, with its list beside it.
+                        following = list(LESSON_PAGES)[list(LESSON_PAGES).index(chapter) + 1]
+                        first = (ROOT/'site/chapters'/following/'lesson-1/index.html').read_text()
+                        name = re.search(r'<h1[^>]*>(.*?)</h1>', first).group(1)
+                        self.assertIn(f'<a href="../../{following}/"><span>Next chapter</span> {CHAPTER_TITLES[following]}</a>'
+                                      f'<a rel="next" href="../../{following}/lesson-1/"><span>Next lesson</span> {name}</a>', pager)
+                        self.assertIn('data-finished="You have finished Chapter %d."' % (list(LESSON_PAGES).index(chapter) + 1), main)
+                    else:
+                        self.assertIn('<a href="../"><span>Back to</span> Chapter', pager)
+                        self.assertIn(', the last chapter in this version."', main)
                     self.assertEqual('data-progress' in main, folder == 'task')
                     self.assertIn('aria-current="true">', raw[raw.index('<nav class="pilot-nav"'):raw.index('<main')])
                     # Links to other lessons go to their pages, not to parts of a chapter page.
@@ -764,7 +818,7 @@ console.log(JSON.stringify({
         machine = (ROOT/'site/machine.mjs').read_text()
         self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
         # The editor must not cut long files short.
-        for chapter in ('first-program', 'values'):
+        for chapter in LESSON_PAGES:
             raw, _ = parse_chapter(chapter)
             self.assertNotIn('maxlength', raw)
 
@@ -775,7 +829,7 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values'):
+        for chapter in LESSON_PAGES:
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 step = steps[lesson['id']]
@@ -786,13 +840,14 @@ console.log(JSON.stringify({
                         self.assertIn(step['starterBuildFails'], compiled.stderr)
                         continue
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                    self.assertEqual(executed.returncode, 0, executed.stderr)
+                    self.assertEqual(executed.returncode, step.get('starterStatus', 0), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
 
     def test_fix_steps(self):
-        """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
+        """Fix this code (CDG-81, CDG-82): every fix listed in tests/fix-steps.json passes the
         page's own check, every wrong attempt fails at its phase with its hint, and a
-        typed-in answer fails the re-run with one value changed. Lessons 1.3 and 2.1 also
+        typed-in answer fails a re-run with one value changed. From Chapter 3 on, each
+        lesson lists at least three different fixes and three wrong ones. Lessons 1.3 and 2.1 also
         need a program GCC builds without warnings. The builds here use the host GCC with
         the guest's flags; tests/lesson-form-real.cjs makes the same builds in the guest."""
         gcc = shutil.which('gcc')
@@ -802,13 +857,17 @@ console.log(JSON.stringify({
             self.skipTest('GCC or Node.js is unavailable')
         steps = json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']
         self.assertEqual([step['lesson'] for step in steps], [
-            *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6))])
+            f"{chapter}-{folder.replace('lesson-', '')}" for chapter, folders in LESSON_PAGES.items() for folder in folders[:-1]])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
             cases = [(fix, 'pass', None) for fix in step['fixes']] + \
                     [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]
             self.assertTrue(step['fixes'])
+            if not step['lesson'].startswith(('first-program-', 'values-')):
+                self.assertGreaterEqual(len(step['fixes']), 3, step['lesson'])
+                self.assertGreaterEqual(len(step['attempts']), 3, step['lesson'])
+                self.assertTrue(spec['variant'], step['lesson'])
             if spec['variant']:
                 typed += 1
                 # A typed-in answer is among the attempts wherever the page re-runs with a changed value.
@@ -840,8 +899,27 @@ console.log(JSON.stringify({
                     self.assertGreaterEqual(verdict['hint'], 0, verdict)
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
-        # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
-        self.assertEqual(typed, 7)
+        # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value, and every lesson after them.
+        self.assertEqual(typed, 7 + sum(len(folders) - 1 for chapter, folders in LESSON_PAGES.items()
+                                        if chapter not in ('first-program', 'values')))
+
+    def test_reruns_run_in_order_and_all_count(self):
+        """A step with several changed-value re-runs passes only when the last one was made
+        and printed its own target. The page's verdict cannot pass on the first alone."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        more = [{'pattern': 'b', 'target': 'third'}]
+        spec = {'target': 'first', 'hints': [], 'variant': {'pattern': 'a', 'target': 'second', 'more': more}}
+        ran = lambda out, status=0: {'compile': {'status': 0, 'err': ''}, 'run': {'status': status, 'out': out + '\n'}}
+        base = {**ran('first'), 'source': 'x'}
+        for variant, phase in (({**ran('third'), 'index': 1}, 'pass'), ({**ran('second'), 'index': 0}, 'variant-missing'),
+                               ({**ran('second'), 'index': 1}, 'variant-fail'), ({**ran('third'), 'index': 0}, 'variant-fail'),
+                               ({**ran('third', 124), 'index': 1}, 'variant-fail'), ({'missing': True, 'index': 1}, 'variant-missing'),
+                               (ran('third'), 'variant-fail'), (None, 'variant-missing')):
+            with self.subTest(variant=variant):
+                self.assertEqual(fix_verdict(node, {**base, 'variant': variant}, spec)['phase'], phase)
+        single = {**spec, 'variant': {'pattern': 'a', 'target': 'second'}}
+        self.assertEqual(fix_verdict(node, {**base, 'variant': ran('second')}, single)['phase'], 'pass')
 
 
 if __name__ == '__main__':

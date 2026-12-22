@@ -13,6 +13,14 @@
     {"lesson": "values-4", "replace": [["(double)7 / 2", "(double)(7 / 2)"]], "output": "3.0\n3.0", "status": 0},
     {"lesson": "values-4", "replace": [["(double)7 / 2", "7.0 / 2"]], "output": "3.5\n3.0", "status": 0},
     {"lesson": "values-5", "replace": [["value - 1", "value - 2"]], "output": "4294967294\n4294967295", "status": 0},
-    {"lesson": "values-5", "replace": [["    return 0;", "    printf(\"%d\\n\", 0 - 1);\n    return 0;"]], "output": "4294967295\n4294967295\n-1", "status": 0}
+    {"lesson": "values-5", "replace": [["    return 0;", "    printf(\"%d\\n\", 0 - 1);\n    return 0;"]], "output": "4294967295\n4294967295\n-1", "status": 0},
+    {"lesson": "decisions-loops-1", "replace": [["score > 50", "score >= 50"]], "output": "pass\ndone", "status": 0},
+    {"lesson": "decisions-loops-1", "replace": [["score > 50", "score >= 50"], ["score = 50", "score = 49"]], "output": "retry\ndone", "status": 0},
+    {"lesson": "decisions-loops-2", "replace": [["temp > 10", "temp > 99"], ["temp > 25", "temp > 10"], ["temp > 99", "temp > 25"], ["mild", "SWAP"], ["hot", "mild"], ["SWAP", "hot"]], "output": "hot", "status": 0},
+    {"lesson": "decisions-loops-3", "replace": [["age = 70", "age = 40"]], "output": "half price", "status": 0},
+    {"lesson": "decisions-loops-3", "replace": [["age = 70", "age = 40"], ["member || age", "member && age"]], "output": "full price", "status": 0},
+    {"lesson": "decisions-loops-4", "replace": [["        left = left - 1;\n        printf(\"%d\\n\", left);", "        printf(\"%d\\n\", left);\n        left = left - 1;"]], "output": "3\n2\n1", "status": 0},
+    {"lesson": "decisions-loops-5", "replace": [["int i = 0; i < 3; i++", "int i = 3; i > 0; i--"]], "output": "3\n2\n1", "status": 0},
+    {"lesson": "decisions-loops-6", "replace": [["total = total + n;", "total += 10;"]], "output": "total=30", "status": 0}
   ]
 }

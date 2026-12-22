@@ -5,7 +5,7 @@
 // header, and every lesson on every page reuses it until it is stopped. The
 // lessons keep their own saved work; this file keeps none.
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
-import { COMPILER_FILE_KB, compareOutput } from './chapters/messages.mjs';
+import { allVariants, COMPILER_FILE_KB, compareOutput } from './chapters/messages.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 
@@ -108,17 +108,21 @@ const tasks = {
     result.run = await guest.run(runCommand(lesson, timeout));
     // A task can ask for numbers worked out from variables. The page then builds a
     // copy of main.c with one value changed and checks the copy's output as well,
-    // with the same compiler.
+    // with the same compiler. A step can ask for more than one such re-run. They
+    // run in order and stop at the first that goes wrong; index says which it was.
     if (variant && !result.run.status && !result.run.expired &&
         compareOutput(result.run.out, variant.target).startsWith('Your output matches')) {
-      const pattern = new RegExp(variant.pattern, 'g');
-      if (!pattern.test(variant.source)) return {...result, variant: {missing: true}};
-      stage('Your output matches the target. Checking it again with ' + variant.change + '…', 'running');
       const id = lesson + '-check';
       const usable = compiler === 'tinycc' && !machine.restored ? 'gcc' : compiler;
-      result.variant = {compile: await guest.run(compileCommand(id, usable), variant.source.replace(pattern, variant.replacement) + '\n')};
-      if (!result.variant.compile.status && !result.variant.compile.expired)
-        result.variant.run = await guest.run(runCommand(id, 30));
+      for (const [index, check] of allVariants(variant).entries()) {
+        const pattern = new RegExp(check.pattern, 'g');
+        if (!pattern.test(check.source)) return {...result, variant: {missing: true, index}};
+        stage('Your output matches the target. Checking it again with ' + check.change + '…', 'running');
+        result.variant = {index, compile: await guest.run(compileCommand(id, usable), check.source.replace(pattern, check.replacement) + '\n')};
+        if (result.variant.compile.status || result.variant.compile.expired) break;
+        const rerun = result.variant.run = await guest.run(runCommand(id, timeout));
+        if (rerun.status || rerun.expired || !compareOutput(rerun.out, check.want).startsWith('Your output matches')) break;
+      }
     }
     return result;
   },

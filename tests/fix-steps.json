@@ -117,6 +117,86 @@
        {"name": "%hu, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%hu\\n\", value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "%lx, a conversion for another type", "replace": [["\"%d\\n\", value", "\"%lx\\n\", value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "a cast and %lld", "replace": [["\"%d\\n\", value", "\"%lld\\n\", (long long)value"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "value starts at -1 and %u", "replace": [["unsigned int value = 0;\n    value = value - 1;", "unsigned int value = -1;"], ["\"%d\\n\", value", "\"%u\\n\", value"]], "phase": "variant-missing", "hint": "Keep the line that creates value with 0."}]}
+       {"name": "value starts at -1 and %u", "replace": [["unsigned int value = 0;\n    value = value - 1;", "unsigned int value = -1;"], ["\"%d\\n\", value", "\"%u\\n\", value"]], "phase": "variant-missing", "hint": "Keep the line that creates value with 0."}]},
+    {"lesson": "decisions-loops-1", "starter": "retry\ndone",
+     "fixes": [
+       {"name": "less than or equal to 8", "replace": [["people < 8", "people <= 8"]]},
+       {"name": "less than 9", "replace": [["people < 8", "people < 9"]]},
+       {"name": "parts swapped, greater than 8", "replace": [["people < 8", "people > 8"], ["going up", "SWAP"], ["too many", "going up"], ["SWAP", "too many"]]},
+       {"name": "test written the other way round", "replace": [["people < 8", "8 >= people"]]}],
+     "attempts": [
+       {"name": "equal to 8 only", "replace": [["people < 8", "people == 8"]], "phase": "variant-fail", "hint": "Your program is right for 8 people"},
+       {"name": "greater than or equal to 8", "replace": [["people < 8", "people >= 8"]], "phase": "variant-fail", "hint": "Your program is right for 8 people"},
+       {"name": "one equals sign", "replace": [["people < 8", "people = 8"]], "phase": "variant-fail", "hint": "Your program is right for 8 people"},
+       {"name": "same message in both parts", "replace": [["too many", "going up"]], "phase": "variant-fail", "hint": "Your program is right for 8 people"},
+       {"name": "number of people changed", "replace": [["people = 8", "people = 7"]], "phase": "variant-missing", "hint": "Keep the line that sets people"},
+       {"name": "greater than 8", "replace": [["people < 8", "people > 8"]], "phase": "output", "hint": ""},
+       {"name": "going up printed as well", "replace": [["    if (", "    printf(\"going up\\n\");\n    if ("]], "phase": "output", "hint": "Both messages print now."},
+       {"name": "closing parenthesis lost", "replace": [["people < 8) {", "people <= 8 {"]], "phase": "build", "hint": "The build failed"}]},
+    {"lesson": "decisions-loops-2", "starter": "mild",
+     "fixes": [
+       {"name": "joined with else", "replace": [["    }\n    if (marks >= 50)", "    } else if (marks >= 50)"]]},
+       {"name": "second choice inside an else part", "replace": [["    }\n    if (marks >= 50)", "    } else {\n    if (marks >= 50)"], ["bronze\\n\");\n    }\n", "bronze\\n\");\n    }\n    }\n"]]},
+       {"name": "return after gold", "replace": [["gold\\n\");\n", "gold\\n\");\n        return 0;\n"]]},
+       {"name": "chain written from the bottom up", "replace": [["marks >= 80", "marks < 50"], ["gold", "SWAP"], ["bronze", "gold"], ["SWAP", "bronze"], ["    }\n    if (marks >= 50)", "    } else if (marks < 80)"]]}],
+     "attempts": [
+       {"name": "silver limited to under 80", "replace": [["marks >= 50", "marks >= 50 && marks < 80"]], "phase": "output", "hint": "The last else belongs"},
+       {"name": "silver and bronze removed", "replace": [["    if (marks >= 50) {\n        printf(\"silver\\n\");\n    } else {\n        printf(\"bronze\\n\");\n    }\n", ""]], "phase": "variant-fail", "hint": "Your program is right for 80 marks"},
+       {"name": "silver message changed to nothing", "replace": [["        printf(\"silver\\n\");\n", ""]], "phase": "variant-fail", "hint": "Your program is right for 80 marks"},
+       {"name": "gold typed without a test", "replace": [["    if (marks >= 80) {\n        printf(\"gold\\n\");\n    }\n    if (marks >= 50) {\n        printf(\"silver\\n\");", "    if (marks >= 50) {\n        printf(\"gold\\n\");"]], "phase": "variant-fail", "hint": "Your program is right for 80 marks"},
+       {"name": "marks changed", "replace": [["marks = 80", "marks = 49"]], "phase": "output", "hint": ""}]},
+    {"lesson": "decisions-loops-3", "starter": "half price",
+     "fixes": [
+       {"name": "and in place of or", "replace": [["||", "&&"]]},
+       {"name": "parts swapped, tests for closed", "replace": [["hour >= 9 || hour < 17", "hour < 9 || hour >= 17"], ["open", "SWAP"], ["closed", "open"], ["SWAP", "closed"]]},
+       {"name": "one test inside the other", "replace": [["if (hour >= 9 || hour < 17) {\n        printf(\"open\\n\");\n    } else {", "if (hour < 9) {\n        printf(\"closed\\n\");\n    } else if (hour < 17) {\n        printf(\"open\\n\");\n    } else {"]]},
+       {"name": "and with 16 or earlier", "replace": [["hour >= 9 || hour < 17", "hour >= 9 && hour <= 16"]]}],
+     "attempts": [
+       {"name": "first test removed", "replace": [["hour >= 9 || hour < 17", "hour < 17"]], "phase": "variant-fail", "hint": "Your program is right for hour 17"},
+       {"name": "written as a range", "replace": [["hour >= 9 || hour < 17", "9 <= hour < 17"]], "phase": "output", "hint": "C does not read that as a range."},
+       {"name": "closed in both parts", "replace": [["open", "closed"]], "phase": "variant-fail", "hint": "Your program is right for hour 17"},
+       {"name": "and, but 9 left out", "replace": [["hour >= 9 || hour < 17", "hour > 9 && hour < 17"]], "phase": "variant-fail", "hint": "Your program is right for hour 17"},
+       {"name": "and, but 17 let in", "replace": [["hour >= 9 || hour < 17", "hour >= 9 && hour <= 17"]], "phase": "output", "hint": ""},
+       {"name": "hour changed", "replace": [["hour = 17", "hour = 18"], ["||", "&&"]], "phase": "variant-missing", "hint": "Keep the line that sets hour"}]},
+    {"lesson": "decisions-loops-4", "starter": "2\n1\n0",
+     "fixes": [
+       {"name": "10 coins added after the week", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 10;\n"]]},
+       {"name": "10 coins added before the week", "replace": [["        weeks = weeks + 1;\n", "        coins = coins + 10;\n        weeks = weeks + 1;\n"]]},
+       {"name": "10 coins worked out as 5 + 5", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = 5 + coins + 5;\n"]]},
+       {"name": "short form", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins += 10;\n"]]}],
+     "attempts": [
+       {"name": "1 coin added", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 1;\n"]], "phase": "output", "hint": "That saves 1 coin a week."},
+       {"name": "coins set to 50", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = 50;\n"]], "phase": "output", "hint": "The loop ran only once."},
+       {"name": "added after the loop", "replace": [["    }\n    printf", "    }\n    coins = coins + 10;\n    printf"]], "phase": "timeout", "hint": "Your new line is not inside the loop"},
+       {"name": "answer typed in, loop removed", "replace": [["    while (coins < 50) {\n        weeks = weeks + 1;\n    }\n", "    weeks = 3;\n"]], "phase": "variant-fail", "hint": "Your program is right for 20 coins"},
+       {"name": "division in place of the loop", "replace": [["    while (coins < 50) {\n        weeks = weeks + 1;\n    }\n", "    weeks = (50 - coins) / 10;\n"]], "phase": "variant-fail", "hint": "Your program is right for 20 coins"},
+       {"name": "test counts weeks", "replace": [["coins < 50", "weeks < 3"]], "phase": "variant-fail", "hint": "Your program is right for 20 coins"},
+       {"name": "start changed", "replace": [["coins = 20", "coins = 50"], ["weeks = 0", "weeks = 3"]], "phase": "variant-missing", "hint": "Keep the line that sets coins"}]},
+    {"lesson": "decisions-loops-5", "starter": "0\n1\n2",
+     "fixes": [
+       {"name": "less than or equal to last", "replace": [["i < last", "i <= last"]]},
+       {"name": "less than last + 1", "replace": [["i < last", "i < last + 1"]]},
+       {"name": "counted from 0", "replace": [["int i = 1", "int i = 0"], ["3 * i", "3 * (i + 1)"]]},
+       {"name": "a while loop", "replace": [["for (int i = 1; i < last; i++) {", "int i = 1;\n    while (i <= last) {"], ["3 * i);\n", "3 * i);\n        i++;\n"]]}],
+     "attempts": [
+       {"name": "5 typed in the test", "replace": [["i < last", "i < 5"]], "phase": "variant-fail", "hint": "Your program is right when last is 4."},
+       {"name": "counter starts at 0", "replace": [["int i = 1", "int i = 0"]], "phase": "output", "hint": "The table starts at"},
+       {"name": "last changed to 5", "replace": [["last = 4", "last = 5"]], "phase": "variant-missing", "hint": "Keep the line that sets last"},
+       {"name": "12 printed after the loop", "replace": [["    }\n    return", "    }\n    printf(\"12\\n\");\n    return"]], "phase": "variant-fail", "hint": "Your program is right when last is 4."},
+       {"name": "starts at 0 and reaches 4", "replace": [["int i = 1; i < last", "int i = 0; i <= last"]], "phase": "output", "hint": "The table starts at"},
+       {"name": "%ld for the number", "replace": [["i < last", "i <= last"], ["%d", "%ld"]], "phase": "source", "hint": "A size letter"}]},
+    {"lesson": "decisions-loops-6", "starter": "total=6",
+     "fixes": [
+       {"name": "1 added to evens", "replace": [["evens = 1;", "evens = evens + 1;"]]},
+       {"name": "evens++", "replace": [["evens = 1;", "evens++;"]]},
+       {"name": "short form", "replace": [["evens = 1;", "evens += 1;"]]},
+       {"name": "loop over the even numbers only", "replace": [["int n = 1; n <= end; n++", "int n = 2; n <= end; n += 2"], ["evens = 1;", "evens = evens + 1;"]]}],
+     "attempts": [
+       {"name": "number stored", "replace": [["evens = 1;", "evens = n;"]], "phase": "output", "hint": "That stores the last even number"},
+       {"name": "numbers added up", "replace": [["evens = 1;", "evens = evens + n;"]], "phase": "output", "hint": "That adds up the even numbers"},
+       {"name": "every number counted", "replace": [["        if (n % 2 == 0) {\n            evens = 1;\n        }\n", "        evens++;\n"]], "phase": "output", "hint": "Now every number is counted."},
+       {"name": "5 stored", "replace": [["evens = 1;", "evens = 5;"]], "phase": "variant-fail", "hint": "Your program is right for 1 to 10"},
+       {"name": "answer typed in", "replace": [["evens=%d\\n\", evens", "evens=5\\n\""]], "phase": "variant-fail", "hint": "Your program is right for 1 to 10"},
+       {"name": "end changed", "replace": [["end = 10", "end = 11"], ["evens = 1;", "evens++;"]], "phase": "variant-missing", "hint": "Keep the line that sets end"}]}
   ]
 }

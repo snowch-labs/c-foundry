@@ -24,6 +24,7 @@ END = '</main>'
 SUMMARIES = {
     'first-program': 'Run a program, read its output and fix its first errors.',
     'values': 'Store numbers and characters, and predict what arithmetic gives.',
+    'decisions-loops': 'Choose which lines run, repeat them, and keep a running total.',
 }
 HEADING = 'Learn C by running it'
 LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '

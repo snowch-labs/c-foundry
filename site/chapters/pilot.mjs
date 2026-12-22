@@ -1,4 +1,4 @@
-import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
+import { allVariants, buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
 import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
@@ -94,11 +94,19 @@ function fixSpec(section, hints, variantTarget) {
     variant: data.fixVariantPattern ? {pattern: data.fixVariantPattern, replacement: data.fixVariantReplacement,
       target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange,
       also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
-        find: data.fixVariantAlsoFind} : null} : null,
+        find: data.fixVariantAlsoFind} : null,
+      more: moreVariants(section)} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
       warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
   };
+}
+
+// Further changed-value re-runs, for a fix step or a chapter task: each is a
+// hidden block that holds the output its copy must print.
+function moreVariants(scope) {
+  return [...scope.querySelectorAll('pre[data-more-variant]')].map(({dataset, textContent}) => ({pattern: dataset.pattern,
+    replacement: dataset.replacement, find: dataset.find, change: dataset.change, target: textContent}));
 }
 
 // Mounts a lesson page, or a chapter's list of lessons, on the course's code
@@ -392,19 +400,23 @@ export function mount(main, {runner, environment}) {
     const {variantPattern, variantReplacement, variantFind, variantChange} = lesson.article.dataset;
     return {target: lesson.target.textContent, noun: 'the target', task: true,
       variant: lesson.variant ? {pattern: variantPattern, replacement: variantReplacement, target: lesson.variant.textContent,
-        find: variantFind, change: variantChange} : null};
+        find: variantFind, change: variantChange, more: moreVariants(lesson.article)} : null};
   }
 
   function variantVerdict(spec, variant, lesson) {
-    const {change} = spec.variant;
-    const find = lesson.variantFind ?? spec.variant.find;
+    const reruns = allVariants(spec.variant);
+    const last = variant?.index ?? 0;
+    const {change} = reruns[last];
+    const find = (last === 0 && lesson.variantFind) || reruns[last].find;
     const what = spec.task ? 'that your numbers come from the variables' : 'your fix with another value';
     if (!variant || variant.missing)
       return ' The page could not find ' + find + ', so it could not check ' + what + '.';
     if (variant.compile.status || variant.compile.expired || !variant.run)
       return ' The page could not build its changed copy of main.c, so it could not check ' + what + '.';
-    if (!variant.run.status && !variant.run.expired && compareOutput(variant.run.out, spec.variant.target).startsWith('Your output matches'))
-      return ' The page also ran it with ' + change + ', and it printed the right ' + (spec.task ? 'numbers' : 'output') + ' for that too.';
+    if (last === reruns.length - 1 && !variant.run.status && !variant.run.expired &&
+        compareOutput(variant.run.out, reruns[last].target).startsWith('Your output matches'))
+      return ' The page also ran it with ' + reruns.map(item => item.change).join(', then with ') + ', and it printed the right ' +
+        (spec.task ? 'numbers' : 'output') + (reruns.length > 1 ? ' each time.' : ' for that too.');
     return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
       'Work out every number from the variables instead of typing it.' :
       ' But with ' + change + ', your program did not print the right output.';
@@ -428,7 +440,8 @@ export function mount(main, {runner, environment}) {
         [pattern, replacement] = ['(?!)', ''];
       }
     }
-    return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change};
+    return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change, want: spec.variant.target,
+      more: spec.variant.more.map(({pattern, replacement, change, target}) => ({source, pattern, replacement, change, want: target}))};
   }
 
   // The runner's final reply for a build or a run of the last build.
