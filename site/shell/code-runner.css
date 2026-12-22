@@ -51,3 +51,12 @@
 [data-intro-text-last]>* { flex:none; }
 [data-intro-text-last]>:is(#runner-intro-purpose,#runner-intro-policy) { order:1; }
 [data-intro-text-last]>.runner-intro-foot { margin-bottom:0; }
+/* With very large text the warnings must still be in view when the dialog
+   opens: less space around the text, then the warnings above the status. */
+#code-runner-intro-dialog[data-intro-compact] { max-height:calc(100dvh - 8px); width:min(480px,calc(100vw - 8px)); padding:12px; }
+#code-runner-intro-dialog[data-intro-compact] :is(h2,p) { margin-bottom:8px; line-height:1.25; }
+#code-runner-intro-dialog[data-intro-compact]>.runner-intro-status { top:-12px; margin-bottom:8px; padding:6px 8px; }
+#code-runner-intro-dialog[data-intro-compact] .runner-intro-status p { margin:0; line-height:1.25; }
+[data-intro-compact]>.runner-intro-foot { margin:0 -12px 0; padding-inline:12px; }
+[data-intro-warnings-first]>h2 { order:-2; }
+[data-intro-warnings-first]>#runner-intro-warnings { order:-1; }

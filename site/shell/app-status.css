@@ -33,6 +33,10 @@
 #runtime-progress-bar:not([hidden]) { display:block; }
 .runtime-keep { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
 #app-status-dialog h4 { font-size:16px; line-height:1.3; margin:8px 0 4px; }
+.runtime-other-links a { display:flex; align-items:center; min-height:44px; color:inherit; }
+/* The add-ons: one closed line, with what is saved or being saved under it. */
+#runtime-sets-state { display:block; padding-left:1rem; font-weight:400; color:var(--muted); }
+#runtime-sets-state:empty { display:none; }
 #runtime-set-list,#runtime-other-list { margin:0; padding-left:1.2rem; font-size:14px; line-height:1.4; }
 #runtime-set-list li,#runtime-other-list li { overflow-wrap:anywhere; margin-bottom:8px; }
 /* The offer after the first build: a notice in the lesson, never a dialog. */

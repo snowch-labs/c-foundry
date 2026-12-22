@@ -174,17 +174,31 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     // The status and the buttons stay in view while the text scrolls, but only
     // where both fit with room for text between them. Measured, because the
     // learner's text size decides it and no media query can see that.
+    // The order is settled when the dialog opens, and again only when the
+    // screen or the text size changes: a shorter or longer status never moves
+    // the text a learner is reading.
+    let introShape='';
     const fitIntro=()=>{
       if(!intro.open)return;
-      const room=intro.clientHeight,status=introPanel.offsetHeight,foot=intro.querySelector('.runner-intro-foot');
-      const heading=intro.querySelector('h2'),above=heading.offsetTop+heading.offsetHeight+16;
+      const heading=intro.querySelector('h2'),shape=[innerWidth,innerHeight,getComputedStyle(heading).fontSize].join();
+      const settle=shape!==introShape;introShape=shape;
+      if(settle)for(const name of ['compact','warnings-first','text-last'])intro.removeAttribute('data-intro-'+name);
+      const room=intro.clientHeight,foot=intro.querySelector('.runner-intro-foot'),warnings=intro.querySelector('#runner-intro-warnings');
+      const measure=()=>({status:introPanel.offsetHeight,above:heading.offsetHeight+40,said:warnings?warnings.offsetHeight+16:0});
+      let {status,above,said}=measure();
+      // The warnings are in view when the dialog opens, at any text size. First
+      // the space around the text gives way, then they go above the status.
+      if(settle&&above+status+said+16>room){
+        intro.toggleAttribute('data-intro-compact',true);({status,above,said}=measure());
+        if(above+status+said+16>room)intro.toggleAttribute('data-intro-warnings-first',Boolean(warnings));
+      }
       intro.toggleAttribute('data-intro-status-fixed',status<=room*0.7);
-      const open=foot.querySelector('details[open]'),fits=above+status+foot.offsetHeight+48<=room;
+      const open=foot.querySelector('details[open]'),fits=above+status+said+foot.offsetHeight+48<=room;
       intro.toggleAttribute('data-intro-foot-fixed',!open&&fits);
       // With large text the buttons and the source line cannot stay in view.
       // Then the two paragraphs of plain text come after them, so that they
       // start higher. Opening the list does not change the order.
-      if(!open)intro.toggleAttribute('data-intro-text-last',!fits);
+      if(settle&&!open)intro.toggleAttribute('data-intro-text-last',!fits);
       intro.style.scrollPaddingTop=status+8+'px';
     };
     const introSize=new ResizeObserver(fitIntro);
