@@ -361,7 +361,7 @@ const assert = require('node:assert/strict');
     const during = await storage();
     assert.equal(await page.locator('.lesson-restart button').getAttribute('aria-disabled'), 'true');
     await page.locator('.lesson-restart button').click({force:true});
-    assert.equal(await text('[data-wait]'), 'Wait for the build to finish, or use Stop run in Code runner, then start again.');
+    assert.equal(await text('[data-wait]'), 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.');
     // The status line still says what Linux is doing.
     assert.equal(await text('[data-status]'), 'Waiting for Linux and the C compiler…');
     await again.click({force:true});

@@ -96,6 +96,7 @@ From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2
 - A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
 - A step is a heading with a button, not a `<details>`: the two safety warnings are in the step Run it, and the page rules want them outside every `<details>` (`runtime_pin.py`). A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
 - Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
+- A learner may be early, late or out of order in any step. One rule holds for all of them: the text names only what is on the page at that moment, and the one main button does what is needed next. "Early and out of order", below, lists the states.
 - Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
 - Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
 - The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
@@ -106,7 +107,44 @@ From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2
 Changed for every lesson at the same time:
 
 - Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
-- "Start this lesson again" during a build says "Wait for the build to finish, or use Stop run in Code runner, then start again.", beside the button. The status line keeps saying what Linux is doing.
+- "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
+
+### Early and out of order
+
+The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
+
+| Step | State | Text | Main button |
+| --- | --- | --- | --- |
+| 1 | No guess yet | The question | Skip the guess, and run it |
+| 1 | A guess, or an answered question | The question, or the answer | Next: run it |
+| 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: run it |
+| 2 | Before a run | The step's own line | Build and run. There is no Next yet. |
+| 2 | A build runs | The status line says what Linux is doing | Build and run, dimmed |
+| 2 | The run ended | Output | Next: what happened |
+| 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
+| 2 | Changed code ran | This was the changed program. The question is about the program as given. | Reset example |
+| 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
+| 2 | Stopped, or Linux failed | The status line says why | Build and run |
+| 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
+| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. Then the answer is here. | Go to step 2: Run it |
+| 3 | A build runs | The program has not finished. The answer comes here after that. | Go to step 2: See it run |
+| 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run it again |
+| 3 | Changed code, not answered | The question is about the program as given. You have changed it. | Go to step 2: Reset and run it (See it run, while it runs) |
+| 3 | Answered | The answer and why | Next: fix a program |
+| 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
+| 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
+| 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
+| 4 | Not fixed yet | The hint | Build and run |
+| 4 | Fixed, also on a later visit | Fixed, or that the lesson is done | Next: the next lesson |
+| 4 | The fix is changed again | The goal | Build and run |
+
+- "As given" is the program that Reset example brings back.
+- Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.
+- A reload, and work that the long form saved, come back to one of these states. There are no others.
+- The editor never changes during a build. So a step whose program is not there yet says when it comes.
+- A closed row shows "Still running" or "It did not finish" too.
+- The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
+- On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
 `lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
 

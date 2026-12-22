@@ -31,8 +31,11 @@ RUN = {
     'values/lesson-5': 'Choose Build and run. Then read the first line of Output.',
 }
 
+# What to do in the last step. The goal before it says what the program should print.
+HOW = '<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>\n'
+
 # Words that can point at a place that has moved, or at the wrong kind of step.
-LOOK = r'(?i)\bwalkthrough\b|\bstep [0-9]|\bTry it, |\bthe buttons\b|\bon the (?:left|right)\b|\bFix this code\b|\bRun last build\b'
+LOOK = r'(?i)\bwalkthrough\b|\bstep [0-9]|\bTry it, |\bthe buttons\b|\bon the (?:left|right)\b|\bFix this code\b|\bRun last build\b|\bbuild again\b'
 
 
 class Page(str):
@@ -94,6 +97,7 @@ def convert(text, run):
     fix = fix.swap(r'<section class="lesson-card lesson-fix" (id="[^"]+") data-fix(.*?) aria-labelledby="[^"]+"([^>]*)>\n'
                    r'<p class="lesson-step">.*?</p>\n<h2.*?</h2>\n', r'<section class="lesson-fix" \1 data-fix\2\3 aria-label="Fix this code">' + '\n')
     fix = fix.swap(r'<div class="controls"><button type="button" class="pilot-primary" data-fix-load>.*?</div>\n', '')
+    fix = fix.swap(r'(<p data-fix-goal>.*?</p>\n)', r'\1' + HOW)
     done = form.part('<div class="lesson-done"', '</a></div>\n')
 
     steps = ('<div class="lesson-form is-steps">\n<ol class="steps">\n'

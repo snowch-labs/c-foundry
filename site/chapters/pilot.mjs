@@ -163,6 +163,8 @@ export function mount(main, {runner, environment}) {
     // kept in the record, or undefined before the first one.
     started: undefined,
     busy: false,
+    // The last build, if it ended without a result, as when Linux stopped: of which program, and why.
+    missed: null,
     // Started again in another tab during a build: the reply is dropped.
     dropped: false,
     compiled: false,
@@ -330,6 +332,7 @@ export function mount(main, {runner, environment}) {
       lesson.steps?.render();
     } catch {
       kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
+      lesson.steps?.render();
     }
   }
 
@@ -649,10 +652,14 @@ export function mount(main, {runner, environment}) {
       environment.draining.then(reply => {
         if (left) return;
         lesson.busy = false;
-        controls(lesson);
-        if (dropped(lesson)) return;
+        if (dropped(lesson)) {
+          controls(lesson);
+          return;
+        }
+        // The same program goes on to its build, so the controls wait for that.
         if (runner.worker) request(lesson, build);
-        else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
+        else ended(lesson, reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason);
+        if (!lesson.busy) controls(lesson);
       });
       return;
     }
@@ -665,6 +672,7 @@ export function mount(main, {runner, environment}) {
     if (environment.current && environment.current.kind !== 'gcc' && !runner.busy)
       runner.release('Linux restarts with GCC for the chapters. Your code and results are kept.');
     lesson.busy = true;
+    lesson.missed = null;
     controls(lesson);
     lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
     const spec = check(lesson);
@@ -688,19 +696,25 @@ export function mount(main, {runner, environment}) {
         controls(lesson);
         return;
       }
-      if (reply.cancelled) lesson.status.textContent = reply.stage;
-      else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
+      if (reply.cancelled) ended(lesson, reply.stage);
+      else if (reply.error === runner.messages.busy) ended(lesson, reply.error);
       // TinyCC needs the fast start. Not compiler output: the status says why.
-      else if (reply.unavailable) lesson.status.textContent = reply.unavailable;
+      else if (reply.unavailable) ended(lesson, reply.unavailable);
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
-      else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
+      else if (reply.error) ended(lesson, stopMessage(reply.error));
       else {
         finish(lesson, build, text, timeout, reply);
         if (lesson.form) afterRun(lesson, mode, build, text, reply);
       }
       controls(lesson);
     });
+  }
+
+  // A build that ended without a result, and why.
+  function ended(lesson, why) {
+    lesson.status.textContent = why;
+    lesson.missed = {mode: lesson.mode, why};
   }
 
   // The program the editor starts from in the current mode.
@@ -716,6 +730,7 @@ export function mount(main, {runner, environment}) {
     lesson.lastOutput = '';
     lesson.warnings = '';
     lesson.saved = undefined;
+    lesson.missed = null;
     setHint(lesson, '');
   }
 
@@ -815,7 +830,9 @@ export function mount(main, {runner, environment}) {
     fold(form.box, true);
     fold(form.explain, true);
     lesson.steps?.answered(lesson.output.textContent);
-    if (form.announce) form.announce.textContent = form.feedback.textContent.replace(/\s+/g, ' ').trim();
+    // Heard where it is seen: in steps the answer has a step of its own.
+    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'why' ? 'The answer is in step 3.' :
+      form.feedback.textContent.replace(/\s+/g, ' ').trim();
     save(lesson);
   }
 
@@ -843,8 +860,12 @@ export function mount(main, {runner, environment}) {
   // instruction above the program, so on a phone the goal is next to the code.
   function renderGoal(lesson) {
     const {form} = lesson;
-    if (!form.codeStep || !form.goal) return;
+    if (!form.goal || !form.codeStep && !lesson.stepped) return;
     const fixing = lesson.mode === 'fix';
+    if (lesson.stepped) {
+      describe(lesson, form.goal.id, fixing);
+      return;
+    }
     form.codeStep.textContent = fixing ? 'Fix this program' : 'Read this program';
     if (!form.goalCopy) {
       form.goalCopy = document.createElement('p');
@@ -854,8 +875,13 @@ export function mount(main, {runner, environment}) {
       form.codeStep.after(form.goalCopy);
     }
     form.goalCopy.hidden = !fixing;
-    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== form.goalCopy.id);
-    lesson.code.setAttribute('aria-describedby', (fixing ? [form.goalCopy.id, ...position] : position).join(' '));
+    describe(lesson, form.goalCopy.id, fixing);
+  }
+
+  // While the learner fixes, a screen reader reads the goal with the editor.
+  function describe(lesson, goal, fixing) {
+    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== goal);
+    lesson.code.setAttribute('aria-describedby', (fixing ? [goal, ...position] : position).join(' '));
   }
 
   function renderDone(lesson) {
@@ -888,7 +914,11 @@ export function mount(main, {runner, environment}) {
       warnings: lesson.warnings, shown: lesson.shown, stale: lesson.isStale && lesson.stale.textContent, hint: lesson.hint.textContent,
       result: [...form.fixFeedback.childNodes], hidden: form.fixFeedback.hidden, wrong: form.fixFeedback.classList.contains('is-wrong')};
     const text = mode === 'fix' ? lesson.fix ?? form.fix.faulty : lesson.example;
+    // Why a build ended without a result is news in every step.
+    const {missed} = lesson;
     switchTo(lesson, mode, text, '');
+    lesson.missed = missed;
+    lesson.status.textContent = missed?.why ?? '';
     const back = lesson.parked[mode] ?? answer(lesson, mode);
     if (!back?.saved || back.code !== text) return;
     lesson.saved = back.saved;
@@ -964,7 +994,7 @@ export function mount(main, {runner, environment}) {
       if (lesson.marked || !build || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
       // The prediction is about the program as given.
       if (text !== lesson.code.defaultValue) {
-        if (form.box) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
+        if (form.box && !lesson.stepped) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
         return;
       }
       if (compile.status || reply.run) mark(lesson);
@@ -1115,7 +1145,7 @@ export function mount(main, {runner, environment}) {
     if (lesson.busy) {
       // Beside its button, so the status line still says what Linux is doing. A
       // first start can stall, and Stop run is the way out.
-      lesson.wait.textContent = 'Wait for the build to finish, or use Stop run in Code runner, then start again.';
+      lesson.wait.textContent = 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.';
       return;
     }
     // Work saved from another tab counts too, though this tab does not show it.
@@ -1172,6 +1202,7 @@ export function mount(main, {runner, environment}) {
       form.load.parentNode.append(form.reload);
     }
     if (lesson.example === undefined) lesson.example = lesson.code.value;
+    if (lesson.stepped) form.goal.id = 'goal-' + lesson.id;
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
     renderForm(lesson);
@@ -1201,8 +1232,6 @@ export function mount(main, {runner, environment}) {
       lesson.code.focus();
     });
     if (!lesson.stepped) return;
-    // The goal is above the code, or beside it.
-    form.goal.id = 'goal-' + lesson.id;
     lesson.steps = mountSteps(lesson, {bring: mode => bring(lesson, mode), moved: () => saveMove(lesson)});
     cleanup.push(() => lesson.steps.remove());
     lesson.steps.start(lesson.place);
@@ -1253,7 +1282,7 @@ export function mount(main, {runner, environment}) {
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
-      calm(lesson, lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.');
+      calm(lesson, (lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
         if (worthKeeping(lesson) || lesson.started || restarted(lesson)) {

@@ -145,6 +145,7 @@ pre.pilot-output{background:var(--bg);color:var(--ink);border:1px solid var(--li
 pre.pilot-output.pilot-stale{border-style:dashed;opacity:.75}
 .pilot-predicted,.pilot-note{margin:.35rem 0;overflow-wrap:anywhere}
 .pilot-note{font-weight:650}
+[data-wait]:empty{margin:0}
 .pilot-snippet{margin:.6rem 0}
 .pilot-snippet code,.pilot-snippet samp{font:inherit}
 .pilot-takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1.5rem 0 0}
@@ -300,7 +301,15 @@ footer{margin:1.5rem 0}
 .step-body>:first-child,.step-body>.lesson-fix>:first-child{margin-top:.2rem}
 .step-next{margin:1rem 0 0}
 .step-next button{min-height:48px}
-.step-notice{margin:.2rem 0 .8rem}
+.step-notice,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
+.step-need{margin:1rem 0 0}
+.step-need p{margin:0 0 .7rem}
+.step-need button{min-height:48px}
+.step-paper{display:none}
+/* While a build of the other program holds the editor. Paper has it all. */
+@media not print{
+.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}
+}
 .step-more,.pilot-lesson .lesson-try{margin-top:.6rem}
 .step-more[hidden]{display:none}
 .step-more>summary,.lesson-try>summary{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.95rem}
@@ -328,9 +337,10 @@ footer{margin:1.5rem 0}
 .is-steps textarea:focus~.pilot-position{visibility:visible}
 .is-steps .edit-note{left:.3rem;color:var(--muted)}
 .is-steps .edit-note.is-problem{position:static;color:inherit;font-weight:650}
-.is-steps .bar{min-height:44px}
+.is-steps .bar{min-height:44px;flex-wrap:nowrap}
+.is-steps .bar button{min-width:0}
 .pilot-lesson .is-steps .lesson-code textarea{min-height:0}
-.is-steps [data-reset].is-same{visibility:hidden}
+.is-steps [data-reset].is-same{visibility:hidden;max-height:48px;overflow:hidden}
 @media(max-width:26rem){.is-steps .edit-note:not(:empty)~.pilot-position{display:none}}
 @media(max-width:30rem){.step-body{padding:0 .6rem .8rem}.step-body[hidden]{padding:0}.step-title button,.step-title:not(:has(button)){padding:.5rem .6rem}}
 /* From 48rem the code and Output stay on the left, and the steps change beside them. */
@@ -341,6 +351,7 @@ footer{margin:1.5rem 0}
 .is-wide .steps-bench .lesson-run{margin-top:.8rem}
 .is-wide .step-slot,.is-wide .step-more:has(.step-slot){display:none}
 /* One main button at a time: here it is Next. */
+.is-steps:not(.is-onward) .lesson-done a{background:var(--card);color:inherit;border:1px solid var(--line)}
 .is-steps.is-onward [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
 @media(min-width:48rem) and (max-width:64rem){.is-wide .lesson-code textarea{font-size:14px;padding:.6rem}}
 @media print{
@@ -348,5 +359,8 @@ footer{margin:1.5rem 0}
 .lesson-form.is-steps.is-wide{display:block;min-height:0!important}
 .is-steps .step-body[hidden],.is-steps .lesson-explain[hidden]{display:block!important;content-visibility:visible;padding:0 .9rem .9rem}
 .is-steps [data-fix-source]{display:block!important}
-.is-steps .step-next,.is-steps [data-again],.is-steps .step-more{display:none}
+.is-steps .step-next,.is-steps .step-need,.is-steps .step-wait,.is-steps [data-again],.is-steps .step-more{display:none}
+.is-steps .lesson-try{display:block!important}
+.is-steps .lesson-try::details-content{display:block;content-visibility:visible;block-size:auto}
+.is-fixing .step-paper{display:block}
 }

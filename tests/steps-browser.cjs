@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
   const CHAPTER = root + 'chapters/first-program/', LESSON = CHAPTER + 'lesson-2/', KEY = 'c-foundry:pilot:first-program-2';
   const EMPTY = 'Output appears here after you build and run.';
-  const HEIGHTS = {320: 640, 390: 844, 767: 1024, 768: 1024, 820: 1180, 1280: 800};
+  const HEIGHTS = {320: 640, 390: 844, 767: 1024, 768: 1024, 820: 1180, 844: 390, 1280: 800};
   const ok = {status: 0, err: ''};
   const good = {compile: ok, run: {...ok, out: 'First\nSecond\n'}}, short = {compile: ok, run: {...ok, out: 'First\n'}};
   const unbuilt = {compile: {status: 1, err: 'main.c:4:20: error: expected \u2018;\u2019'}};
@@ -96,6 +96,25 @@ const assert = require('node:assert/strict');
     const box = node.getBoundingClientRect();
     return box.height > 0 && box.top >= -1 && box.bottom <= innerHeight + 1;
   });
+  // The one button in the main colour, by its words.
+  const main = page => page.evaluate(() => {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = accent;
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return [...document.querySelectorAll('.lesson-form :is(button, a)')].filter(node => node.checkVisibility() && getComputedStyle(node).backgroundColor === colour)
+      .map(node => node.textContent.replace(/ for lesson.*/, '')).join(' + ');
+  });
+  // What the page tells the learner to do is on the page: each control that a line
+  // names is there, in the open step or on the left, and not in a closed part.
+  const named = async (page, where) => assert.deepEqual(await page.evaluate(() => {
+    const seen = selector => [...document.querySelectorAll(selector)].filter(node => node.checkVisibility({visibilityProperty: true}));
+    const buttons = seen('.lesson-form :is(button, summary)').map(node => node.textContent).join('\n');
+    return seen('.lesson-form :is(p, [data-status], .step-wait, .step-need p)').filter(node => !node.closest('.lesson-explain, .lesson-feedback')).map(node => node.textContent)
+      .flatMap(words => ['Build and run', 'Reset example', 'Reset faulty program', 'Show main.c', 'Try again', 'Next:'].filter(name => words.includes(name) && !buttons.includes(name)).map(name => name + ' in: ' + words));
+  }), [], where);
+  const where = (width, words) => `${width} px: ${words}`;
   const shown = (page, selector) => page.locator(selector).first().isVisible();
   const FIXED = source => source.replace('    return 0;\n', '').replace(/}\n$/, '    return 0;\n}\n');
 
@@ -164,6 +183,7 @@ const assert = require('node:assert/strict');
         await rest(page);
         now = await at(page, 'run', 'BUTTON');
         assert.equal(await page.evaluate(() => scrollY), still, 'nothing moves when a program ends');
+        assert.equal(await inView(page, '[data-next=why]'), true, `${where}: Next is in view after the run`);
         assert.deepEqual(now.results.slice(1), ['It ended with: Second', '', ''], 'a closed row does not give the answer away');
         assert.equal(await text(page, '[data-output]'), 'First Second');
         await fits('step 2 after the run');
@@ -195,6 +215,9 @@ const assert = require('node:assert/strict');
         // The code on the left does not go up with the longer step that closed.
         const top = () => page.locator('[data-code]').evaluate(node => node.getBoundingClientRect().top);
         if (wide) assert.ok(await top() >= 0, `${where}: the first line of the faulty program is in view`);
+        assert.match(await page.getAttribute('[data-code]', 'aria-describedby'), /^goal-first-program-2 /, 'the goal is read with the editor');
+        assert.equal(await text(page, '#goal-first-program-2 + .step-how'), 'Change main.c and then choose Build and run.');
+        await named(page, where);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         await fits('step 4');
         await build(page, short);
@@ -219,6 +242,7 @@ const assert = require('node:assert/strict');
         assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. The return line ends the program at once/);
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
         assert.equal(await inView(page, '[data-donebar] a'), true, where);
+        assert.equal(await shown(page, '.step-how'), false);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         now = await state(page);
         assert.deepEqual(now.done, ['read', 'run', 'why', 'fix']);
@@ -249,7 +273,7 @@ const assert = require('node:assert/strict');
       await at(page, 'why');
       assert.equal(await code(page), starter);
       assert.equal(await shown(page, '[data-explain]'), false);
-      assert.equal(await page.getByText('Run the program as given first. The answer is here after that.').isVisible(), true);
+      assert.equal(await page.getByText('Run the program first. Then the answer is here.').isVisible(), true);
       // A look around is not work.
       assert.equal(await record(page), null);
       await page.goBack();
@@ -516,6 +540,15 @@ const assert = require('node:assert/strict');
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
         assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), work);
+        // The same when that tab has older work of its own, which its next steps would save.
+        await other.check('input[value=Yes]');
+        await page.bringToFront();
+        await page.fill('[data-code]', FIXED(faulty) + '// newer\n');
+        const newer = await page.evaluate(key => localStorage.getItem(key), KEY);
+        assert.match(newer, /newer/);
+        await other.bringToFront();
+        for (const id of ['run', 'fix', 'read']) await step(other, id);
+        assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), newer, 'moving on never saves over newer work');
         await other.close();
 
         // During a build nothing is cleared. The step can change, and the editor follows when the build ends.
@@ -524,17 +557,224 @@ const assert = require('node:assert/strict');
         await page.evaluate(() => { window.hold = true; });
         await build(page, good);
         await page.locator('.lesson-restart button').click({force: true});
-        assert.equal(await text(page, '[data-wait]'), 'Wait for the build to finish, or use Stop run in Code runner, then start again.');
+        assert.equal(await text(page, '[data-wait]'), 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.');
         assert.equal(await text(page, '[data-status]'), 'Waiting for Linux and the C compiler…', 'the status line still says what Linux is doing');
         await step(page, 'fix');
         assert.equal(await code(page), starter);
         await page.evaluate(() => { window.hold = false; window.held(); });
-        assert.equal(await code(page), FIXED(faulty));
+        assert.equal(await code(page), FIXED(faulty) + '// newer\n');
         assert.equal(await text(page, '[data-wait]'), '');
         assert.equal((await record(page)).marked, true, 'the run that ended still counts');
         assert.deepEqual(me.asked, []);
         assert.deepEqual(me.errors, []);
         await me.context.close();
+      }
+    },
+
+    // A learner who is early in a step, or out of order. The main button does what
+    // is needed next, and no text names something that is not there.
+    async early() {
+      for (const width of [320, 390, 820, 844]) {
+        const wide = width >= 768, me = await learner({width}), {page} = me, starter = await code(page);
+        const is = async (name, id, button, words) => {
+          const where = `${width} px, ${name}`;
+          await at(page, id, null);
+          assert.equal(await main(page), button, where);
+          await named(page, where);
+          if (words) assert.equal((await page.locator(`[data-step=${id}] :is(.step-need, .step-wait, [data-fix-goal])`).evaluateAll(list => list.filter(node => node.checkVisibility())
+            .map(node => (node.querySelector('p') ?? node).textContent))).join(' | '), words, where);
+        };
+        const hold = async on => { await page.evaluate(value => { window.hold = value; }, on); };
+        const release = async () => { await page.evaluate(() => { window.hold = false; window.held(); }); };
+        const go = page.locator('[data-step=why] .step-need button'), back = page.locator('[data-step=run] .step-need button');
+        const heard = () => text(page, '[data-announce]');
+        const GOAL = await text(page, '[data-fix-goal]');
+
+        // Step 3 first. It leads to the run, and has nothing to explain yet.
+        await step(page, 'why');
+        await is('step 3 first', 'why', 'Go to step 2: Run it', 'Run the program first. Then the answer is here.');
+        for (const part of ['.lesson-try', '[data-explain]', '[data-predict-feedback]']) assert.equal(await shown(page, part), false, part);
+        assert.equal(await shown(page, '[data-code]'), wide, 'no code before there is something to explain');
+        assert.equal(await shown(page, '[data-next=fix]'), true, 'and nothing is locked');
+        await go.click();
+        await rest(page);
+        await is('step 2 before a run', 'run', 'Build and run', '');
+        assert.equal((await state(page)).focus, 'run');
+        assert.equal(await inView(page, '[data-build]'), true, `${width}: Build and run is in view`);
+        // A tap cannot go past the run by a button that looks like the way on.
+        assert.equal(await shown(page, '[data-next=why]'), false);
+
+        // A build that runs.
+        await hold(true);
+        await build(page, good);
+        await is('step 2 during a build', 'run', 'Build and run', '');
+        await step(page, 'why');
+        await is('step 3 during a build', 'why', 'Go to step 2: See it run', 'The program has not finished. The answer comes here after that.');
+        assert.equal((await state(page)).results[1], 'Still running');
+        await step(page, 'fix');
+        await is('step 4 during a build', 'fix', 'Build and run', 'The program to fix comes when this build ends.');
+        assert.equal(await shown(page, '[data-code]'), wide, 'the correct program is not shown as the one to fix');
+        assert.equal(await shown(page, '.step-how'), false);
+        assert.equal(await shown(page, '[data-status]'), true);
+        await release();
+        assert.notEqual(await code(page), starter);
+        await is('step 4 after it', 'fix', 'Build and run', GOAL);
+        assert.equal(await shown(page, '[data-code]'), true);
+        assert.equal(await heard(), 'The program to fix is in the editor now.');
+        // The other way: a check that runs while the learner looks at the example's steps.
+        await hold(true);
+        await build(page, short);
+        await step(page, 'read');
+        await is('step 1 during a check', 'read', 'Next: run it', 'The example comes back when this build ends.');
+        assert.equal(await shown(page, '.lesson-question'), false, 'no question about a program that is not there');
+        await step(page, 'run');
+        await is('step 2 during a check', 'run', 'Next: what happened', 'The example comes back when this build ends.');
+        assert.equal((await state(page)).results[3], 'Still running');
+        await release();
+        assert.equal(await code(page), starter);
+        assert.equal(await heard(), 'The example is in the editor now.');
+        await is('step 2 after it', 'run', 'Next: what happened', '');
+
+        // Start this lesson again puts each step back to its first state.
+        await page.locator('.lesson-restart button').click();
+        await rest(page);
+        await is('after Start again', 'read', 'Skip the guess, and run it', '');
+        await step(page, 'why');
+        await is('step 3 after Start again', 'why', 'Go to step 2: Run it', 'Run the program first. Then the answer is here.');
+
+        // A build that Linux did not finish: the reason is in step 2, and in step 4.
+        await hold(true);
+        await go.click();
+        await rest(page);
+        await build(page, {error: 'It did not start.'});
+        await step(page, 'why');
+        await release();
+        await is('step 3 after a stop', 'why', 'Go to step 2: Run it again', 'The program did not finish. Step 2 says why.');
+        assert.equal((await state(page)).results[1], 'It did not finish');
+        const WHY = 'Linux stopped. It did not start. Your code and output are kept. Choose Build and run to try again.';
+        await step(page, 'fix');
+        await is('step 4 after a stop', 'fix', 'Build and run', GOAL);
+        assert.equal(await text(page, '[data-status]'), WHY);
+        await step(page, 'why');
+        await go.click();
+        await rest(page);
+        await is('step 2 after a stop', 'run', 'Build and run', '');
+        assert.equal(await text(page, '[data-status]'), WHY);
+        assert.equal(await inView(page, '[data-status]'), true, where(width, 'the reason is in view'));
+
+        // Code changed before the first run. "As given" is the program that Reset example brings back.
+        await step(page, 'read');
+        const mine = starter.replace('Second', 'Third');
+        await page.fill('[data-code]', mine);
+        await step(page, 'why');
+        await is('step 3 with changed code', 'why', 'Go to step 2: Reset and run it', 'The question is about the program as given. You have changed it.');
+        await go.click();
+        await rest(page);
+        await is('step 2 with changed code', 'run', 'Build and run', 'You have changed the program. The question is about the program as given.');
+        assert.equal(await text(page, '[data-step=run] .step-need button'), 'Reset example');
+        await build(page, {compile: ok, run: {...ok, out: 'First\nThird\n'}});
+        await is('step 2 after a changed run', 'run', 'Reset example', 'This was the changed program. The question is about the program as given.');
+        // The smallest phone has room for the line about it, and the button is right below.
+        assert.equal(await inView(page, '[data-step=run] .step-need ' + (width === 320 ? 'p' : 'button')), true, where(width, 'Reset example is in view'));
+        assert.equal(await text(page, '[data-status]'), 'Built and ran the current source.');
+        // A build that fails shows the code with its own Reset.
+        const list = on => page.evaluate(open => { document.querySelector('[data-step=run] .step-more').open = open; }, on);
+        await list(true);
+        // Put back by hand, it needs a run and no Reset.
+        await page.fill('[data-code]', starter);
+        await is('the example put back by hand', 'run', 'Build and run');
+        await page.fill('[data-code]', mine.replace(';', ''));
+        await list(false);
+        await build(page, unbuilt);
+        await is('step 2 after a failed build', 'run', 'Build and run', '');
+        assert.equal(await shown(page, '[data-reset]'), true);
+        await page.fill('[data-code]', mine);
+        await build(page, {compile: ok, run: {...ok, out: 'First\nThird\n'}});
+        await hold(true);
+        await build(page, good);
+        await step(page, 'why');
+        await is('step 3 while changed code runs', 'why', 'Go to step 2: See it run', 'The question is about the program as given. You have changed it.');
+        await release();
+        await go.click();
+        await rest(page);
+        await is('back in step 2', 'run', 'Reset example', 'This was the changed program. The question is about the program as given.');
+        // A reload keeps the changed code, and what the step needs.
+        await page.reload();
+        await ready(page);
+        await is('after a reload', 'run', 'Build and run', 'You have changed the program. The question is about the program as given.');
+        me.accept = false;
+        await back.click();
+        assert.equal(await code(page), mine, 'Reset example asks first');
+        me.accept = true;
+        await back.click();
+        await rest(page);
+        assert.equal(me.asked.at(-1), 'Reset this example and clear its saved draft?');
+        assert.equal(await code(page), starter);
+        await is('step 2 after Reset example', 'run', 'Build and run', '');
+        assert.equal(await inView(page, '[data-build]'), true, where(width, 'Build and run is in view after Reset'));
+
+        // The run at last. The answer is heard where it is seen, in step 3.
+        const place = () => page.locator('[data-build]').evaluate(node => Math.round(node.getBoundingClientRect().top)), stays = await place();
+        await build(page, good);
+        await rest(page);
+        // On a phone on its side the left side makes room for Output. Elsewhere nothing moves.
+        if (width !== 844) assert.ok(Math.abs(await place() - stays) <= 1, where(width, 'nothing moves when a program ends'));
+        else assert.equal(await inView(page, '[data-build]'), true);
+        assert.equal(await inView(page, '[data-next=why]'), true, where(width, 'and Next is in view'));
+        assert.equal(await inView(page, '[data-output]'), true, where(width, 'Output is in view'));
+        if (wide) assert.equal(await page.evaluate(() => document.querySelector('[data-output]').getBoundingClientRect().bottom <= document.querySelector('.steps-bench').getBoundingClientRect().bottom), true, where(width, 'Output is inside the left side'));
+        assert.equal(await heard(), 'The answer is in step 3.');
+        await is('step 2 after the run', 'run', 'Next: what happened', '');
+        await next(page, 'why');
+        await is('step 3 after the run', 'why', 'Next: fix a program', '');
+        for (const part of ['.lesson-try', '[data-explain]', '[data-predict-feedback]', '[data-code]']) assert.equal(await shown(page, part), true, part);
+
+        // A finished lesson: the next one, also after a reload. Work on the fix again brings the check back.
+        await next(page, 'fix');
+        const faulty = await code(page);
+        await page.fill('[data-code]', FIXED(faulty));
+        await build(page, good);
+        await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
+        await page.reload();
+        await ready(page);
+        await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', GOAL);
+        await page.fill('[data-code]', faulty);
+        await is('the fix again', 'fix', 'Build and run', GOAL);
+        if (width === 844) {
+          // Build and run at the lower edge of the left side: Output still comes into it.
+          await page.evaluate(() => {
+            const side = document.querySelector('.steps-bench');
+            side.scrollTop = 0;
+            side.scrollTop = document.querySelector('[data-build]').getBoundingClientRect().bottom - side.getBoundingClientRect().bottom + 8;
+          });
+          await build(page, short);
+          assert.equal(await page.evaluate(() => document.querySelector('[data-output]').getBoundingClientRect().bottom <= document.querySelector('.steps-bench').getBoundingClientRect().bottom), true);
+        }
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+
+        // Straight to step 4: it needs no run before it.
+        const other = await learner({width});
+        await step(other.page, 'fix');
+        assert.equal(await main(other.page), 'Build and run');
+        await named(other.page, 'step 4 first');
+        assert.equal(await shown(other.page, '[data-code]'), true);
+        await other.context.close();
+      }
+      // Work that the long form saved, before the question was answered.
+      const start = {form: 2, mode: 'example', fix: null, choice: 'Yes', marked: false, opened: false, done: false};
+      for (const [name, value, words, button] of [
+        ['a guess', {}, 'Run the program first. Then the answer is here.', 'Go to step 2: Run it'],
+        ['a changed example', {code: 'int main(void) { return 0; }\n'}, 'The question is about the program as given. You have changed it.', 'Go to step 2: Reset and run it'],
+        ['a question asked again', {opened: true}, 'Run the program first. Then the answer is here.', 'Go to step 2: Run it'],
+      ]) {
+        const me = await learner(), given = await code(me.page);
+        await me.context.close();
+        const visit = await learner({kept: {[KEY]: JSON.stringify({...start, code: given, ...value})}});
+        await step(visit.page, 'why');
+        assert.equal(await text(visit.page, '[data-step=why] .step-need p'), words, name);
+        assert.equal(await main(visit.page), button, name);
+        await visit.context.close();
       }
     },
 
@@ -544,6 +784,20 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('[data-run], [data-fix-load]').count(), 0);
       const words = () => page.evaluate(() => document.querySelector('.lesson-form').innerText);
       for (const noise of [/Not built/, /Draft/, /Run last build/, /Edits are saved/]) assert.doesNotMatch(await words(), noise);
+      // Reset has its place beside the name, also on a narrow phone.
+      const narrow = await learner({width: 320}), bar = narrow.page.locator('.lesson-code .bar');
+      for (const id of ['read', 'fix']) {
+        await step(narrow.page, id === 'read' ? 'run' : id);
+        await step(narrow.page, id === 'read' ? id : 'read');
+        await step(narrow.page, 'fix');
+        if (id === 'read') await step(narrow.page, id);
+        for (const size of ['100%', '130%', '200%']) {
+          await narrow.page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
+          const [height, line] = await bar.evaluate(node => [node.offsetHeight, node.querySelector('label').offsetHeight]);
+          assert.ok(height <= Math.max(48, line + 4), `no empty line above the code in ${id} at ${size}: ${height}`);
+        }
+        await narrow.page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+      }
       const layout = () => page.evaluate(() => [...document.querySelectorAll('.lesson-form *')].filter(node => node.getClientRects().length && !node.matches('[data-storage], [data-position]'))
         .map(node => node.getBoundingClientRect()).map(box => [box.top + scrollY, box.height].map(Math.round).join()).join(' '));
       const editor = page.locator('[data-code]'), position = page.locator('[data-position]');
@@ -573,8 +827,11 @@ const assert = require('node:assert/strict');
       await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
       await page.keyboard.type(' ');
       assert.equal(await text(page, '[data-storage]'), 'Browser storage unavailable. Copy your code before leaving.');
-      await step(page, 'why');
-      assert.equal(await shown(page, '[data-storage]'), true);
+      for (const id of ['run', 'why', 'fix', 'read']) {
+        await step(page, id);
+        assert.equal(await shown(page, '[data-storage]'), true, 'a problem with saving shows in ' + id);
+        assert.equal(await page.locator('[data-storage]').evaluate(node => node.checkVisibility()), true, id);
+      }
       assert.deepEqual(me.errors, []);
       // With storage blocked the lesson still works.
       const blocked = await learner(), tab = await blocked.context.newPage();
@@ -591,6 +848,25 @@ const assert = require('node:assert/strict');
     async motion() {
       for (const width of [390, 820]) {
         const me = await learner({width, motion: 'no-preference'}), {page} = me;
+        if (width === 820) {
+          // On a wide screen that is not tall, a shorter step does not pull the code away.
+          await page.setViewportSize({width: 1280, height: 800});
+          await build(page, good);
+          await step(page, 'why');
+          await page.waitForTimeout(900);
+          await page.locator('[data-next=fix]').evaluate(node => scrollBy({top: node.getBoundingClientRect().bottom - innerHeight + 40, behavior: 'instant'}));
+          await page.waitForTimeout(600);
+          const tops = await page.evaluate(() => new Promise(done => {
+            const box = document.querySelector('[data-code]'), seen = [box.getBoundingClientRect().top];
+            document.querySelector('[data-next=fix]').click();
+            const watch = () => { seen.push(box.getBoundingClientRect().top); if (seen.length < 60) requestAnimationFrame(watch); else done(seen); };
+            watch();
+          }));
+          assert.ok(Math.max(...tops) - Math.min(...tops) <= 16, `the code stays where it was: ${tops.map(Math.round)}`);
+          await page.setViewportSize({width, height: HEIGHTS[width]});
+          await step(page, 'read');
+          await page.waitForTimeout(900);
+        }
         await page.evaluate(() => { document.querySelector('[data-next=run]').scrollIntoView({block: 'end'}); });
         const glides = () => page.evaluate(id => new Promise(done => {
           const seen = [];
@@ -622,7 +898,7 @@ const assert = require('node:assert/strict');
             const wide = Math.max(...[...document.querySelectorAll('.lesson-form *')].filter(node => node.getClientRects().length && !node.closest('pre, textarea'))
               .map(node => node.getBoundingClientRect().right)) - innerWidth;
             const cut = [...document.querySelectorAll('.lesson-form :is(button, summary, label, p, h3)')]
-              .filter(node => node.getClientRects().length && !node.closest('.visually-hidden') && !node.matches('.pilot-position') && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX !== 'visible').length;
+              .filter(node => node.getClientRects().length && !node.closest('.visually-hidden') && !node.matches('.pilot-position, .is-same') && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX !== 'visible').length;
             document.documentElement.style.fontSize = old;
             return {wide, cut};
           });
@@ -674,8 +950,18 @@ const assert = require('node:assert/strict');
         for (const part of ['[data-code]', '.lesson-question', '[data-output]', '[data-explain]', '.pilot-takeaway', '[data-fix-goal]', '[data-fix-source]'])
           assert.equal(await page.locator(part).first().evaluate(node => node.checkVisibility()), true, 'on paper ' + part);
         assert.equal(await page.locator('[data-next]').first().isVisible(), false);
+        assert.equal(await page.locator('.step-need, .step-wait').evaluateAll(list => list.some(node => node.checkVisibility())), false, 'no line for a learner who is early');
+        assert.equal(await page.locator('.lesson-try ol').evaluate(node => node.checkVisibility()), true, 'the optional changes are on paper');
+        assert.equal(await page.locator('.step-paper').isVisible(), false);
         await page.emulateMedia({media: 'screen'});
         await at(page, 'read', null);
+        // From step 4, with the other program in the editor, the question still has the example.
+        const starter = await code(page);
+        await step(page, 'fix');
+        assert.equal(await page.locator('.step-paper').isVisible(), false);
+        await page.emulateMedia({media: 'print'});
+        assert.equal(await page.locator('[data-step=read] .step-paper').evaluate(node => node.checkVisibility()), true);
+        assert.equal(await page.textContent('.step-paper'), starter.trimEnd());
         await me.context.close();
       }
     },
