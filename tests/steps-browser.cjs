@@ -130,7 +130,7 @@ const assert = require('node:assert/strict');
         const said = [...document.querySelectorAll('template[data-feedback]')].map(node => [node.dataset.feedback, flat(node.content)]);
         return {
           starter: document.querySelector('[data-code]').defaultValue, faulty: document.querySelector('[data-fix-source]').textContent + '\n',
-          version: document.querySelector('[data-fix]').dataset.fixVersion,
+          gcc: document.querySelector('[data-compiler=gcc]') !== null, version: document.querySelector('[data-fix]').dataset.fixVersion,
           goal: flat(document.querySelector('[data-fix-goal]')), how: flat(document.querySelector('.step-how')),
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
@@ -300,7 +300,9 @@ const assert = require('node:assert/strict');
         const guesses = one.typed ? ['4', '5', '3', '0', '12', ''] : [...Object.keys(one.said)];
         // Each guess on a phone. The tablet needs only the layout, once.
         for (const value of width === 390 ? guesses : guesses.slice(0, 1)) {
-          const me = await learner({width, at: one.address}), {page} = me, place = `${one.id}, ${value || 'no guess'}, ${width} px`;
+          // TinyCC is chosen, so a lesson that always uses GCC has one line more under Build and run.
+          const me = await learner({width, at: one.address, kept: {'c-foundry:compiler': 'tinycc'}}), {page} = me, place = `${one.id}, ${value || 'no guess'}, ${width} px`;
+          const usesGcc = async () => assert.equal(await shown(page, '.lesson-run [data-uses-gcc]'), one.gcc, place + ': the line about GCC');
           titles.add(await text(page, 'h1'));
           if (value) await guess(page, one, value);
           assert.equal(await main(page), value ? 'Next: run it' : 'Skip the guess, and run it', place);
@@ -312,6 +314,7 @@ const assert = require('node:assert/strict');
           }), true, place);
           await next(page, 'run');
           await named(page, place);
+          await usesGcc();
           assert.equal(await inView(page, '[data-build]'), true, place);
           assert.match(await text(page, '[data-step=run] .step-body > p'), /^Choose Build and run\. /);
           await build(page, one.first);
@@ -340,6 +343,7 @@ const assert = require('node:assert/strict');
           }
           // The fix: its goal, a wrong attempt with its hint, and the fix that marks the lesson done.
           assert.equal(await code(page), one.faulty, place);
+          await usesGcc();
           assert.equal(await text(page, '[data-fix-goal]'), one.goal);
           await named(page, place);
           await build(page, unbuilt);
@@ -509,6 +513,15 @@ const assert = require('node:assert/strict');
       await ready(page);
       await at(page, 'fix', null);
       assert.equal(await code(page), mine);
+      // A returning learner's page opens at its top, however many steps have a result.
+      await page.goto(LESSON);
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      await page.reload();
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
       // To the next lesson and back: the document is the same, and so is the step.
       await page.evaluate(() => { window.mark = 'one document'; });
       await step(page, 'run');

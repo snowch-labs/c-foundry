@@ -6,7 +6,7 @@ export function mountRuntimeRecovery({save,beforeOpen=()=>document.activeElement
  dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-labelledby','runtime-recovery-title');dialog.setAttribute('aria-describedby','runtime-recovery-description');
  dialog.innerHTML='<h2 id="runtime-recovery-title" tabindex="-1" autofocus></h2><p id="runtime-recovery-description"></p><p id="runtime-recovery-dialog-error" role="alert" hidden></p><div class="runtime-recovery-actions"><button type="button" class="primary" data-runtime-reload></button><button type="button" data-runtime-stay></button></div>';
  dialog.querySelector('h2').textContent=title;
- dialog.querySelector('#runtime-recovery-description').textContent=`Reload the ${place} while online to load the current runner files. Your work is saved before reloading. Then choose ${runLabel}.`;
+ dialog.querySelector('#runtime-recovery-description').textContent=`If the connection was lost, choose “Stay on ${place}”, then ${runLabel} to try again. If that does not help, reload the ${place} while online. Your work is saved before reloading.`;
  document.body.append(dialog);
  const reloadButton=dialog.querySelector('[data-runtime-reload]'),stay=dialog.querySelector('[data-runtime-stay]'),error=dialog.querySelector('[role="alert"]');
  reloadButton.textContent=`Reload ${place}`;stay.textContent=`Stay on ${place}`;

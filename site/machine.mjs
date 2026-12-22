@@ -5,7 +5,7 @@
 // header, and every lesson on every page reuses it until it is stopped. The
 // lessons keep their own saved work; this file keeps none.
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
-import { COMPILER_FILE_KB, compareOutput } from './chapters/messages.mjs';
+import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 
@@ -104,6 +104,9 @@ const tasks = {
     if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
     stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
     result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
+    // Not a mistake in the code, and this Linux cannot read the file again. The
+    // failure stops it, so the next build starts Linux anew.
+    if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
     if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
     stage('Running the new build. It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
     result.run = await guest.run(runCommand(lesson, timeout));
@@ -126,17 +129,49 @@ const tasks = {
   },
 };
 
+// Linux keeps files in the browser, and does not start where the browser blocks
+// that. The runtime's own message gives no reason, and a reload does not help.
+const BLOCKED = 'Linux could not start, because your browser blocks storage for this site. ' +
+  'Allow cookies and site data for this site, then reload the page.';
+function storageBlocked() {
+  try { return !globalThis.localStorage; } catch { return true; }
+}
+
+// Linux cannot be stopped while it starts: the shell stops it when that start
+// ends. A build that came meanwhile would lose its Linux to that late stop, and
+// would have started a second Linux beside the first. So a new machine waits for
+// the start before it and takes over its Linux. The wait has a limit, for a start
+// that never ends.
+const TAKEOVER_MS = 120_000;
+let newest = null;
+
 // The shell's machine interface (boot, exec, destroy and memoryBytes) on the
 // runtime frame. Stop run, Stop startup, Free memory and the idle limit all
 // call destroy, which stops Linux in the frame; the frame itself stays.
 export function createMachine() {
   const machine = frameMachine(runtime, tasks, {startText: 'Starting Linux and the C compiler…'})();
   const {boot, exec, destroy} = machine;
+  const before = newest;
+  const mine = newest = {live: true, started: null};
   machine.kind = null;
-  machine.boot = async context => {
-    await boot(context);
+  const start = async context => {
+    if (before?.started) {
+      let timer;
+      await Promise.race([before.started, new Promise(resolve => { timer = setTimeout(resolve, TAKEOVER_MS); })]);
+      clearTimeout(timer);
+      context.signal.throwIfAborted();
+    }
+    await boot(context).catch(error => {
+      throw storageBlocked() ? Object.assign(Error(BLOCKED), {reload: false}) : error;
+    });
     machine.kind = 'gcc';
     environment.current = machine;
+  };
+  machine.boot = context => {
+    const started = start(context);
+    // It settles after the late stop, if there was one.
+    mine.started = started.catch(() => {}).finally(() => { mine.started = null; });
+    return started;
   };
   machine.exec = async (request, context) => {
     // A program error keeps Linux running and is not counted as a build.
@@ -145,7 +180,9 @@ export function createMachine() {
   };
   machine.destroy = () => {
     if (environment.current === machine) environment.current = null;
-    return destroy();
+    mine.live = false;
+    // A newer machine takes over the Linux that this one was starting.
+    return newest !== mine && newest.live ? undefined : destroy();
   };
   return machine;
 }

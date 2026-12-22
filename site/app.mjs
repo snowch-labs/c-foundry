@@ -12,7 +12,7 @@ import { mountSettingsChoice } from './shell/settings-choice.mjs';
 import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
-import { mountRuntimeOffline, offerText, sameRuntime } from './shell/runtime-offline.mjs';
+import { mountRuntimeOffline, roundMegabytes, sameRuntime } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
@@ -167,21 +167,24 @@ const RUNTIME_OFFLINE = {
 const afterOutput = () => document.querySelector('.pilot-lesson [data-hint]');
 // The save panel's Linux part, once the pin is read.
 let linux = null;
-// The offer to save after the first successful build. It names Linux, not the
-// course, whose own pages are never saved, and says when an older version is
-// already on this device. The shell keeps the answer.
+// In a lesson, only a learner who has an older version on this device is offered
+// the new one. Linux keeps what a start downloads, so nobody needs to save it to
+// start it again, and anyone can save it in Settings (owner, 2026-12-22). The
+// shell keeps the answer.
 const OFFER = {
-  offer(missing) {
-    const {base, usage} = linux.state;
-    const older = base && usage?.others.some(other => sameRuntime(base, other.base));
-    return (older ? 'This course now uses a newer version of Linux than the one on this device. Save the new one? '
-      : 'Save Linux on this device, so that lessons do not download it again? ') + /About.*/.exec(offerText(missing))[0];
-  },
+  offer: missing => 'This course now uses a newer version of Linux than the one on this device. Save the new one? ' +
+    `About ${roundMegabytes(missing)} MB more. Then you can remove the old one in Settings.`,
   offerAddons: () => '',
   offerSave: 'Save Linux',
   offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
   offerDeclined: 'Nothing was saved. You can save Linux in Settings.',
 };
+async function olderSaved() {
+  if (!linux) return false;
+  if (!linux.state.usage) await linux.refresh();
+  const {base, usage} = linux.state;
+  return Boolean(base && usage?.others.some(other => sameRuntime(base, other.base)));
+}
 // Reading localStorage itself throws when the browser blocks storage. The
 // save panel then works without remembering an answer.
 const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
@@ -247,14 +250,25 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
     {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
   ],
   value: chosenCompiler(),
-  onChange: chooseCompiler,
+  onChange(value) {
+    const kept = chooseCompiler(value);
+    showCompiler();
+    return kept;
+  },
 });
-const showCompiler = () => compiler?.note(lessonNeedsGcc()
-  ? 'This lesson always uses GCC, for its messages. Your choice is for the other lessons.'
-  : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
-// Another tab may have changed it.
-addEventListener('storage', event => { if (event.key === COMPILER_KEY || event.key === null) compiler?.set(chosenCompiler()); });
-
+function showCompiler() {
+  const fixed = lessonNeedsGcc();
+  compiler?.note(fixed ? 'This lesson always uses GCC, for its messages. Your choice is for the other lessons.'
+    : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
+  // A learner who chose TinyCC also reads it in the lesson, under the status line.
+  document.querySelector('[data-uses-gcc]')?.remove();
+  if (!fixed || chosenCompiler() !== 'tinycc') return;
+  const line = document.createElement('p');
+  line.className = 'pilot-note';
+  line.dataset.usesGcc = '';
+  line.textContent = 'This lesson uses GCC, not TinyCC, for its messages.';
+  document.querySelector('.pilot-lesson [data-status]')?.after(line);
+}
 // After three slow builds with GCC in a row, one offer to use TinyCC, after the
 // hint that follows Output. TinyCC needs a fast start of Linux.
 const slowBuilds = mountSlowBuildOffer({
@@ -268,11 +282,26 @@ const slowBuilds = mountSlowBuildOffer({
   },
 });
 
-// After each build: a program that ran to its end may bring the offer to save
-// Linux, and a slow build with GCC the offer of TinyCC. Never both at once.
+// Another tab may have changed the compiler. Then an open offer goes too.
+addEventListener('storage', event => {
+  if (event.key !== COMPILER_KEY && event.key !== null) return;
+  compiler?.set(chosenCompiler());
+  showCompiler();
+  slowBuilds.check();
+});
+
+// After each build: a slow one with GCC may bring the offer of TinyCC, and a
+// program that ran to its end the offer of the new version of Linux. Never both
+// at once: an open offer of Linux makes way for TinyCC, and comes back later.
 async function built({done, took}) {
-  if (done) await linux?.built().catch(() => false);
-  if (took !== null) slowBuilds.built(took);
+  if (took !== null) {
+    const open = document.querySelector('.runtime-offer:not(.slow-build-offer)[data-state="open"]');
+    const place = open && !open.contains(document.activeElement) ? open.previousElementSibling : null;
+    if (place) open.remove();
+    if (!slowBuilds.built(took) && place) place.after(open);
+  }
+  if (done && !document.querySelector('.slow-build-offer[data-state="open"]') &&
+      await olderSaved().catch(() => false)) await linux.built().catch(() => false);
 }
 
 function mountPage() {

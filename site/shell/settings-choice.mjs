@@ -60,11 +60,14 @@ export function mountSettingsChoice({id, label, options, value, onChange, note =
   if (document.getElementById(`settings-${id}`)) throw new Error(`mountSettingsChoice: there is already a "${id}" row.`);
   const notKept = text.notKept ?? 'Your browser did not keep this choice, so nothing changed.';
   let current = value;
+  // Other parts of the shell may depend on it, such as an offer in the lesson.
+  const changed = () => document.dispatchEvent(new CustomEvent('lab-settings-choice', {detail: {id, value: current}}));
   const group = choiceGroup({id: `settings-${id}`, label, options, pick(wanted) {
     const kept = onChange(wanted) !== false;
     if (kept) current = wanted;
     group.show(current);
     said.textContent = kept ? '' : notKept;
+    if (kept) changed();
   }});
   const line = document.createElement('p');
   line.className = 'settings-note';
@@ -79,9 +82,11 @@ export function mountSettingsChoice({id, label, options, value, onChange, note =
   return {
     set(wanted) {
       if (!known(wanted)) throw new Error(`mountSettingsChoice: "${wanted}" is not one of the options.`);
+      const other = wanted !== current;
       current = wanted;
       group.show(current);
       said.textContent = '';
+      if (other) changed();
     },
     note: setNote,
   };

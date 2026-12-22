@@ -69,10 +69,18 @@ export function within(promise, ms) {
   })]).finally(() => clearTimeout(timer));
 }
 
+// Versions this shell must not be released with, and why. v0.2.0-rc.1 saves its
+// files in name order, so a paused save would leave runtime files here with few
+// of their notices. From v0.2.0-rc.2 the notices are saved first.
+const refusedPins = new Map([['runtime-linux-v0.2.0-rc.1',
+  'its paused save keeps runtime files without their notices. Pin v0.2.0-rc.2 or later']]);
+
 // The runtime pin, runtime.json, as the course's deploy copies it to the site
 // root. The runtime's address is this one setting, runtime_url; nothing else
-// builds it (RRC-7). Returns the one runtime entry.
-export async function readRuntimePin(url, {fetcher = fetch, origin = globalThis.location?.origin} = {}) {
+// builds it (RRC-7). Returns the one runtime entry. A version in refusedPins
+// does not start: any browser test of a course finds that before a release.
+// allowRefused is for the shell's own tests of an older version.
+export async function readRuntimePin(url, {fetcher = fetch, origin = globalThis.location?.origin, allowRefused = false} = {}) {
   let response;
   try {
     response = await fetcher(url, {cache: 'no-cache'});
@@ -82,6 +90,10 @@ export async function readRuntimePin(url, {fetcher = fetch, origin = globalThis.
   if (!response.ok) throw plainError('frame-load');
   const pin = checkPin(await response.json().catch(() => null), origin);
   if (!pin) throw plainError('frame-load', {reason: 'pin'});
+  if (refusedPins.has(pin.tag) && !allowRefused) {
+    console.error(`readRuntimePin: this shell does not run ${pin.tag}: ${refusedPins.get(pin.tag)}.`);
+    throw plainError('frame-load', {reason: 'pin-refused'});
+  }
   return pin;
 }
 

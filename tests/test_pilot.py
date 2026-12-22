@@ -807,6 +807,8 @@ console.log(JSON.stringify({
   limit: m.compilerLimitReached('gcc: internal compiler error: File size limit exceeded signal terminated program cc1'),
   noLimit: m.compilerLimitReached("main.c:4:22: error: expected ';' before 'return'"),
   limitOutput: m.COMPILER_LIMIT_OUTPUT,
+  missing: ['sh: 4: timeout: Input/output error', "gcc: fatal error: cannot execute 'cc1': execv: Input/output error"].map(m.fileMissing),
+  notMissing: ['main.c:3:2: error: #error a: Input/output error', '    3 | // a: Input/output error', ''].map(m.fileMissing),
   compilerKb: m.COMPILER_FILE_KB
 }));
 '''
@@ -832,6 +834,9 @@ console.log(JSON.stringify({
         self.assertTrue(values['limit'])
         self.assertFalse(values['noLimit'])
         self.assertNotIn('bug', values['limitOutput'])
+        # A file of Linux that did not arrive is not the learner's mistake.
+        self.assertEqual(values['missing'], [True, True])
+        self.assertEqual(values['notMissing'], [False] * 3)
         self.assertIn('1 MB', values['limitOutput'])
         self.assertEqual(values['compilerKb'], 1024)
         machine = (ROOT/'site/machine.mjs').read_text()

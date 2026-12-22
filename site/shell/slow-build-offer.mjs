@@ -18,12 +18,14 @@ const defaultText = {
 //   onSwitch(): make the choice. Return false if it was not kept.
 //   slowMs, inARow: three builds of 8 seconds or more, unless the course says.
 // Returns built(ms): report each build with the slower compiler, and only the
-// time of the build itself. It returns whether the offer was shown.
+// time of the build itself. It returns whether the offer was shown. check()
+// takes an open offer away when available() is false; a choice made in Settings
+// (mountSettingsChoice) does that by itself.
 export function mountSlowBuildOffer({appId, after, available, onSwitch, slowMs = 8000, inARow = 3, text: custom = {}} = {}) {
   if (!appId || [after, available, onSwitch].some(part => typeof part !== 'function')) throw new Error('mountSlowBuildOffer needs appId, after, available and onSwitch.');
   if (!(slowMs > 0) || !(Number.isInteger(inARow) && inARow > 0)) throw new Error('mountSlowBuildOffer: slowMs and inARow must be more than 0.');
   const text = {...defaultText, ...custom}, key = `${appId}:slow-build-offer`;
-  let declined = false, slow = 0, notice = null;
+  let declined = false, slow = 0, notice = null, switching = false;
   // Another tab may have answered since this one loaded.
   const answered = () => {
     try { return declined || localStorage.getItem(key) === 'no'; } catch { return declined; }
@@ -59,7 +61,9 @@ export function mountSlowBuildOffer({appId, after, available, onSwitch, slowMs =
       actions.append(node);
     };
     button(text.switch, true, () => {
-      const kept = onSwitch() !== false;
+      switching = true;
+      let kept = false;
+      try { kept = onSwitch() !== false; } finally { switching = false; }
       slow = 0;
       finish(kept ? text.switched : text.notKept);
     });
@@ -75,7 +79,16 @@ export function mountSlowBuildOffer({appId, after, available, onSwitch, slowMs =
     line.textContent = text.offer;
     return true;
   }
+  // An open offer goes once it no longer helps: the learner chose the faster
+  // compiler in Settings, or in another tab, or went to a lesson without it.
+  function check() {
+    if (switching || notice?.dataset.state !== 'open' || available()) return;
+    notice.remove();
+    notice = null;
+  }
+  document.addEventListener('lab-settings-choice', check);
   return {
+    check,
     built(ms) {
       if (!(ms >= 0)) return false;
       slow = ms >= slowMs ? slow + 1 : 0;
