@@ -81,7 +81,11 @@ const OUT=(shots||'.')+'/';const L='#lesson-1 ';
  await check('refuses 4',at("        while (getchar() != '\\n') {\n        }\n").replace('> 4','> 3'),false);
  await check('gives up',at('        break;\n'),false);
  await check('fflush(stdin)',at('        fflush(stdin);\n'),false);
- await check('loop',at('        while (1) { }\n'),false,/ran on without ending/);
+ await check('loop',at('        while (1) { }\n'),false,/a loop that never ends inside.*ran on without ending/);
+ await check('four getchars',at('        getchar(); getchar();\n        getchar(); getchar();\n'),false,/waited without asking again/);
+ await check('one word thrown away',at('        scanf("%*s");\n'),false,/waited without asking again.*typed “0”/);
+ await check('question reworded',at("        while (getchar() != '\\n') {\n        }\n").replace('1 to 4, please','Again'),false,/must stay as it was.*did not print what it should/);
+ await check('fix fgets in the loop',at('        char rest[100];\n        fgets(rest, 100, stdin);\n'),true);
  await check('build error',at('        getchar()\n'),false);
  await check('crash',at('        *(volatile int *)0 = 1;\n'),false);
  await check('fix fgets',`#include <stdio.h>

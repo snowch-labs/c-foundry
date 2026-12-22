@@ -76,7 +76,7 @@ int main(void) {
 <section class="lesson-card lesson-fix" id="fix-typed-1" data-fix data-fix-no-warnings aria-labelledby="fix-title-typed-1">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-typed-1">Fix this code<span class="visually-hidden"> for this lesson</span></h2>
-<p data-fix-goal>This program should ask again after a word, as it does after a number that is too big. Type a word, and it never stops printing. It has one fault.</p>
+<p data-fix-goal>This program should ask again after a word, as it does after a number that is too big. Type a word, and it never stops printing. It has one fault. Keep the words that it prints.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -95,6 +95,10 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="(1 to 4, please: ){2}"><p>It asked more than once for one line. Read all of the line that it could not use, up to the <code>\n</code>, before asking again.</p></template>
 <template data-fix-hint data-phase="early"><p>Keep the three tests in the condition of <code>while</code>. The fault is inside the loop.</p></template>
 <template data-fix-hint data-phase="more"><p>Keep the three tests in the condition of <code>while</code>. The fault is inside the loop.</p></template>
+<template data-fix-hint data-phase="output" data-when-output="^(?![^])"><p>Your program waited without asking again. It read past the end of the line. Read only up to the <code>\n</code>, however long the line is.</p></template>
+<template data-fix-hint data-phase="time"><p>Your program ran on without reading or printing. Look for a loop that never ends inside the outer loop.</p></template>
+<template data-fix-hint data-phase="status"><p>Your program stopped with an error. Undo your last change, then change only what happens after a wrong answer.</p></template>
+<template data-fix-hint data-phase="output"><p>Compare the two results below, line by line. Every word, space and mark that the program prints must stay as it was.</p></template>
 <template data-hint-general><p>The word is still waiting to be read, so <code>scanf</code> meets it again every time. What did line 8 of the example do?</p></template>
 <template data-fix-pass><p>Your program throws away a line that it cannot use, then waits for a new one.</p></template>
 </section>
