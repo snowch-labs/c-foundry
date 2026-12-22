@@ -176,7 +176,12 @@ export function mountSteps(lesson, {bring, moved}) {
     const natural = wide.matches ? Math.max(bench.offsetHeight, list.offsetHeight) : list.offsetHeight;
     const page = document.documentElement.scrollHeight - root.offsetHeight + natural;
     const short = Math.max(scrollY, scrollY + by) + innerHeight - page;
-    root.style.minHeight = short > 0 ? natural + short + 'px' : '';
+    // The code and Output stay at the top of the screen only inside the form. A
+    // step that is shorter than the last one would pull them up and out of view.
+    const above = 8 - (root.getBoundingClientRect().top - by);
+    const stay = wide.matches && above > 0 ? above + bench.offsetHeight - natural : 0;
+    const more = Math.max(short, stay);
+    root.style.minHeight = more > 0 ? natural + more + 'px' : '';
   }
 
   // The part of a step to see first: what to do, with the start of what comes of it.

@@ -186,16 +186,22 @@ const assert = require('node:assert/strict');
         await line.click();
         await rest(page);
         assert.equal(await shown(page, '[data-build]'), wide);
+        // As a learner who has read to the end of the step.
+        if (wide) await page.locator('[data-next=fix]').evaluate(node => scrollBy({top: node.getBoundingClientRect().bottom - innerHeight + 40, behavior: 'instant'}));
         await next(page, 'fix');
         now = await at(page, 'fix');
         assert.equal(now.results[2], 'The answer was No');
         assert.notEqual(await code(page), starter);
+        // The code on the left does not go up with the longer step that closed.
+        const top = () => page.locator('[data-code]').evaluate(node => node.getBoundingClientRect().top);
+        if (wide) assert.ok(await top() >= 0, `${where}: the first line of the faulty program is in view`);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         await fits('step 4');
         await build(page, short);
         await rest(page);
         assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be First, then Second\./);
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
+        if (wide) assert.ok(await top() >= 0, `${where}: and still is beside the hint`);
         assert.equal(await text(page, '[data-status]'), '', 'the status line does not repeat the result');
         assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), false, 'the long comparison is folded');
         assert.equal(await page.evaluate(() => {
