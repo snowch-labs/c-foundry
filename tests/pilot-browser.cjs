@@ -30,7 +30,7 @@ const assert = require('node:assert/strict');
         await page.setViewportSize({width, height:800});
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label} at ${width}`);
         const small = await page.evaluate(() => [...document.querySelectorAll(
-          '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-marked > summary, .lesson-explain > summary, ' +
+          '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-opened > summary, .lesson-explain > summary, ' +
           '.lesson-form input[data-guess], .lesson-done a, .lesson-form .compiler-choice')]
           .filter(node => node.getClientRects().length)
           .map(node => [node.textContent.trim().slice(0, 30) || node.outerHTML.slice(0, 60), node.getBoundingClientRect()])

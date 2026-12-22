@@ -156,11 +156,14 @@ export function mount(main, {runner, environment}) {
     done: false,
     // The lesson form's state: which program is in the editor ('example' or
     // 'fix'), the two drafts, the learner's choice and whether it is marked.
+    // opened: the example has been run once, so the walkthrough and the fix step
+    // are there. It stays true while the learner answers the question again.
     mode: 'example',
     example: undefined,
     fix: null,
     choice: '',
     marked: false,
+    opened: false,
   }));
 
   // The course-wide compiler setting. A lesson marked data-compiler="gcc"
@@ -189,20 +192,21 @@ export function mount(main, {runner, environment}) {
       lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
       if (lesson.form.back) lesson.form.back.setAttribute('aria-disabled', String(lesson.busy));
     }
+    for (const button of lesson.article.querySelectorAll('[data-again]')) button.setAttribute('aria-disabled', String(lesson.busy));
   }
 
   function record(lesson) {
     if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
-      output:lesson.saved, done:lesson.done};
+      opened:lesson.opened, output:lesson.saved, done:lesson.done};
   }
 
   // Whether the lesson holds anything worth keeping.
   function worthKeeping(lesson) {
     keepDraft(lesson);
     return lesson.done || lesson.saved || lesson.code.value !== lesson.code.defaultValue ||
-      (lesson.form && (lesson.marked || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
+      (lesson.form && (lesson.opened || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
   }
 
   function save(lesson) {
@@ -242,7 +246,8 @@ export function mount(main, {runner, environment}) {
         lesson.lastOutput = lesson.saved.last;
         // The lesson form keeps output from an earlier visit hidden until the
         // learner runs the program on this visit or has answered the prediction.
-        if (lesson.form && !lesson.marked) {
+        // The faulty program's output does not answer it.
+        if (lesson.form && !lesson.marked && lesson.mode !== 'fix') {
           if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
         } else if (lesson.compiled && lesson.saved.source === lesson.source) {
           lesson.output.textContent = lesson.saved.text;
@@ -600,7 +605,9 @@ export function mount(main, {runner, environment}) {
       lesson.fix = typeof draft.fix === 'string' ? draft.fix : null;
       lesson.choice = asText(draft.choice);
       lesson.marked = draft.marked === true;
-      lesson.mode = draft.mode === 'fix' && lesson.marked && lesson.fix !== null ? 'fix' : 'example';
+      // Records from before "Try again" have no opened: a marked choice says the same.
+      lesson.opened = lesson.marked || draft.opened === true;
+      lesson.mode = draft.mode === 'fix' && lesson.opened && lesson.fix !== null ? 'fix' : 'example';
     }
     lesson.code.value = lesson.mode === 'fix' ? lesson.fix : lesson.example;
   }
@@ -609,24 +616,25 @@ export function mount(main, {runner, environment}) {
   // and run. Before the first run the box cannot be collapsed. After it, the
   // choices hide and the box shows the marked choice and why, then the
   // walkthrough. Loading the faulty program closes it to a short summary.
+  // "Try again" shows the choices again (askAgain).
   function renderPredict(lesson) {
     const {form} = lesson;
     if (!form.box) return;
-    const marked = lesson.marked;
-    form.box.classList.toggle('is-marked', marked);
+    const {marked, opened} = lesson;
+    form.box.classList.toggle('is-opened', opened);
     if (!marked) form.box.open = true;
-    form.summary.tabIndex = marked ? 0 : -1;
-    if (marked) form.summary.removeAttribute('aria-disabled');
+    form.summary.tabIndex = opened ? 0 : -1;
+    if (opened) form.summary.removeAttribute('aria-disabled');
     else form.summary.setAttribute('aria-disabled', 'true');
     form.choices.hidden = marked;
     if (form.skip) form.skip.hidden = marked;
-    form.step.textContent = marked ? 'Your guess' : 'Before you run it';
     for (const input of form.radios) input.checked = input.value === lesson.choice;
     if (form.guess) form.guess.value = lesson.choice;
     if (form.explain) {
-      form.explain.hidden = !marked;
-      form.explain.classList.toggle('is-shown', marked);
+      form.explain.hidden = !opened;
+      form.explain.classList.toggle('is-shown', opened);
     }
+    form.again.parentNode.hidden = !marked;
     form.feedback.hidden = !marked;
     if (!marked) {
       form.feedback.replaceChildren();
@@ -656,26 +664,33 @@ export function mount(main, {runner, environment}) {
       templates.find(item => item.dataset.feedback === '*');
   }
 
-  // The first run of the unchanged example marks the choice, once.
+  // The first run of the unchanged example marks the choice, once for each guess.
   function mark(lesson) {
     const {form} = lesson;
     lesson.marked = true;
+    lesson.opened = true;
     renderPredict(lesson);
     renderFix(lesson);
+    if (form.box) form.box.open = true;
+    if (form.explain) form.explain.open = true;
     if (form.announce) form.announce.textContent = form.feedback.textContent.replace(/\s+/g, ' ').trim();
     save(lesson);
   }
 
   function renderFix(lesson) {
     const {form} = lesson;
-    const shown = lesson.marked;
+    const shown = lesson.opened;
     form.section.hidden = !shown;
     form.section.classList.toggle('is-shown', shown);
     form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
-      lesson.fix !== null ? 'Back to the faulty program' : 'Load the faulty program';
+      lesson.fix === null ? 'Load the faulty program' :
+      lesson.fix === form.fix.faulty ? 'Back to the faulty program' : 'Back to your fix';
     if (form.back) form.back.hidden = lesson.mode !== 'fix';
+    // With the example in the editor, a changed fix can still be started afresh.
+    form.reload.hidden = lesson.mode === 'fix' || lesson.fix === null || lesson.fix === form.fix.faulty;
     // While the faulty program is in the editor, the guess is about the example, not the code shown.
-    if (form.step && lesson.marked) form.step.textContent = lesson.mode === 'fix' ? 'Earlier: your guess' : 'Your guess';
+    if (form.step) form.step.textContent = lesson.mode === 'fix' ? (lesson.marked ? 'Earlier: your guess' : 'About the example') :
+      lesson.marked ? 'Your guess' : 'Before you run it';
     lesson.reset.firstChild.textContent = lesson.mode === 'fix' ? 'Reset faulty program' : 'Reset example';
     renderGoal(lesson);
     renderDone(lesson);
@@ -713,19 +728,27 @@ export function mount(main, {runner, environment}) {
     forget(lesson);
     show(lesson, EMPTY, undefined);
     lesson.status.textContent = status;
-    lesson.form.fixFeedback.hidden = true;
-    lesson.form.fixFeedback.replaceChildren();
+    clearFixResult(lesson);
     renderFix(lesson);
     save(lesson);
     controls(lesson);
     position(lesson);
   }
 
-  function loadFix(lesson) {
+  function clearFixResult(lesson) {
+    lesson.form.fixFeedback.hidden = true;
+    lesson.form.fixFeedback.replaceChildren();
+  }
+
+  // Loads the faulty program, or goes back to the learner's work on it. afresh
+  // always loads the faulty program as given. The done mark stays either way.
+  function loadFix(lesson, afresh = lesson.mode === 'fix') {
     if (lesson.busy) return;
     const {faulty} = lesson.form.fix;
-    if (lesson.mode === 'fix') {
-      if (lesson.code.value !== faulty && !confirm('Load the faulty program again and clear your changes to it?')) return;
+    if (afresh) {
+      const work = lesson.mode === 'fix' ? lesson.code.value : lesson.fix;
+      if (work !== faulty && !confirm('Load the faulty program again and clear your changes to it?' +
+        (lesson.done ? ' The lesson stays done.' : ''))) return;
       switchTo(lesson, 'fix', faulty, 'Faulty program loaded again. Not built yet.');
     } else if (lesson.fix !== null) switchTo(lesson, 'fix', lesson.fix, 'Your work on the faulty program is back. Not built yet.');
     else switchTo(lesson, 'fix', faulty, 'Faulty program loaded. Not built yet.');
@@ -760,7 +783,8 @@ export function mount(main, {runner, environment}) {
     const heading = document.createElement('strong');
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
-      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
+      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.',
+        againLine(quietButton('Try again', ' with Fix this code', () => loadFix(lesson, true))));
       complete(lesson);
       renderDone(lesson);
       form.donebar?.scrollIntoView?.({block: 'nearest'});
@@ -773,8 +797,101 @@ export function mount(main, {runner, environment}) {
     }
   }
 
+  // The page can be repeated without clearing browser data: a quiet "Try again"
+  // on an answered question and on a passed fix, and "Start this lesson again"
+  // at the end. They need scripts, so they are made here and no page holds them.
+  function quietButton(name, more, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lesson-quiet';
+    button.dataset.again = '';
+    button.setAttribute('aria-disabled', 'false');
+    button.textContent = name;
+    if (more) {
+      const rest = document.createElement('span');
+      rest.className = 'visually-hidden';
+      rest.textContent = more;
+      button.append(rest);
+    }
+    button.addEventListener('click', action);
+    return button;
+  }
+  function againLine(button) {
+    const line = document.createElement('p');
+    line.className = 'lesson-again';
+    line.append(button);
+    return line;
+  }
+
+  // Clears the answer to the question and its feedback, and asks it again. The
+  // example goes back in the editor as given, because the question is about it,
+  // and its output goes, because it shows the answer. The walkthrough closes for
+  // the same reason. The fix draft and the done mark stay.
+  function askAgain(lesson) {
+    if (lesson.busy) return;
+    const {form} = lesson;
+    keepDraft(lesson);
+    const given = lesson.code.defaultValue;
+    if (lesson.example !== given && !confirm('Answer this question again? Your changes to the example will be cleared.')) return;
+    lesson.choice = '';
+    lesson.marked = false;
+    switchTo(lesson, 'example', given, 'Your guess is cleared. Guess again, then choose Build and run.');
+    renderPredict(lesson);
+    if (form.explain) form.explain.open = false;
+    if (form.announce) form.announce.textContent = '';
+    (form.guess ?? form.radios[0])?.focus();
+  }
+
+  // Back to the page's first visit: this lesson's answer, code, output, fix and
+  // done mark. Linux, the compiler choice and every other lesson stay as they are.
+  function startAgain(lesson) {
+    if (lesson.busy) return;
+    const task = !lesson.form;
+    if (worthKeeping(lesson) && !confirm(task ?
+      'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
+      'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
+    forget(lesson);
+    lesson.done = false;
+    lesson.mode = 'example';
+    lesson.choice = '';
+    lesson.marked = lesson.opened = false;
+    lesson.fix = null;
+    lesson.code.value = lesson.example = lesson.code.defaultValue;
+    lesson.code.setSelectionRange(0, 0);
+    lesson.code.scrollTop = 0;
+    show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
+    lesson.status.textContent = (task ? 'This task' : 'This lesson') + ' is back at the start. Not built yet.';
+    if (lesson.form) {
+      clearFixResult(lesson);
+      if (lesson.form.announce) lesson.form.announce.textContent = '';
+      if (lesson.form.explain) lesson.form.explain.open = true;
+      renderPredict(lesson);
+      renderFix(lesson);
+    }
+    try {
+      localStorage.removeItem(lesson.key);
+      lesson.storage.textContent = 'Edits are saved in this browser.';
+    } catch {
+      lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+    }
+    progress();
+    controls(lesson);
+    position(lesson);
+    // To the top, as on arrival at the page (router.mjs).
+    const title = lesson.article.querySelector('h1');
+    title.tabIndex = -1;
+    title.focus({preventScroll: true});
+    scrollTo(0, 0);
+  }
+
   function mountForm(lesson) {
     const {form} = lesson;
+    if (form.box) {
+      form.again = quietButton('Try again', ' with this question', () => askAgain(lesson));
+      form.feedback.after(againLine(form.again));
+    }
+    form.reload = quietButton('Load the faulty program again', '', () => loadFix(lesson, true));
+    form.load.parentNode.append(form.reload);
     if (lesson.example === undefined) lesson.example = lesson.code.value;
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
@@ -786,8 +903,8 @@ export function mount(main, {runner, environment}) {
     }
     if (form.box) {
       // Before the first run the box stays open: there is nothing to hide yet.
-      form.summary.addEventListener('click', event => { if (!lesson.marked) event.preventDefault(); });
-      form.box.addEventListener('toggle', () => { if (!lesson.marked && !form.box.open) form.box.open = true; });
+      form.summary.addEventListener('click', event => { if (!lesson.opened) event.preventDefault(); });
+      form.box.addEventListener('toggle', () => { if (!lesson.opened && !form.box.open) form.box.open = true; });
       form.choices.addEventListener('change', () => {
         lesson.choice = form.guess ? form.guess.value.trim() : form.radios.find(input => input.checked)?.value ?? '';
         save(lesson);
@@ -857,8 +974,13 @@ export function mount(main, {runner, environment}) {
       position(lesson);
     });
     if (lesson.form) mountForm(lesson);
+    const last = againLine(quietButton(lesson.form ? 'Start this lesson again' : 'Start this task again', '', () => startAgain(lesson)));
+    last.classList.add('lesson-restart');
+    lesson.article.append(last);
   }
   progress();
+  // A lesson finished or started again in another tab shows here too.
+  listen(window, 'storage', event => { if (event.key === null || event.key.startsWith('c-foundry:pilot:')) progress(); });
 
   return {
     // For the recovery dialog: write every lesson now, or say why it failed.

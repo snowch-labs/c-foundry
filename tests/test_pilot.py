@@ -405,7 +405,7 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      output:lesson.saved, done:lesson.done};', pilot)
+                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done};', pilot)
         self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
@@ -413,6 +413,24 @@ class PilotContent(unittest.TestCase):
         home = (ROOT/'site/home.mjs').read_text()
         self.assertIn("const PREFIX = 'c-foundry:pilot:';", home)
         self.assertNotIn('setItem', home)
+
+    def test_a_lesson_can_be_repeated(self):
+        """A learner can repeat any question, any fix step and any lesson without clearing
+        browser data. tests/repeat-browser.cjs does it on every page. pilot.mjs makes the
+        controls, so a page without scripts shows none and every new lesson has them."""
+        pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
+        for label in ("'Try again'", "'Start this lesson again'", "'Start this task again'"):
+            self.assertEqual(pilot.count(label), 1, label)
+        # Only one lesson's record goes: nothing clears storage as a whole.
+        self.assertNotRegex(pilot, r'(?:local|session)Storage\.clear|storage\.clear')
+        for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):
+            self.assertEqual(call, 'localStorage.removeItem(lesson.key)')
+        # Starting again never stops Linux or changes the compiler choice.
+        again = pilot[pilot.index('function startAgain('):pilot.index('function mountForm(')]
+        self.assertNotRegex(again, r'runner\.|environment\.|chooseCompiler')
+        for page in (ROOT/'site/chapters').glob('*/*/index.html'):
+            for made in ('data-again', 'Start this lesson again', 'Try again<'):
+                self.assertNotIn(made, page.read_text(), page)
 
     def test_try_it_edits(self):
         gcc = shutil.which('gcc')
