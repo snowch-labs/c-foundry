@@ -117,7 +117,7 @@ Chapter 3 covers decisions and loops. These parts of the language are left out o
 - Keyboard input. The page cannot give a running program any.
 - A loop inside another loop, and the `!` operator. Both need a place in a later chapter.
 - `do while`, `switch` and `continue`. The lessons do the same work with `while`, `else if` and `if`.
-- `break`. It waits for a chapter that searches a list.
+- `break`. Chapter 5 teaches it, in a search through a list.
 
 Chapter 4 covers functions. Left out of it:
 
