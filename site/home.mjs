@@ -1,7 +1,7 @@
 // The home page's contents: a done mark beside each lesson and a card that
 // starts the course or continues it. Each lesson keeps its own work in this
 // browser under c-foundry:pilot:<lesson> (chapters/pilot.mjs). A lesson is
-// done when its answer check passes, and a chapter task when its output
+// done when its Fix this code step passes, and a chapter task when its output
 // matches the target. Every lesson has a check, so none is marked done by
 // opening the next one. This page only reads those records. Without scripts,
 // or with storage blocked, the page is the new visitor's page: no marks, and
@@ -70,7 +70,7 @@ export function mount(main) {
     parts.meter.hidden = state === 'start';
     parts.meter.firstElementChild.style.width = (100 * count / total) + '%';
     parts.progress.textContent = state === 'start' ? 'Your progress is kept in this browser.' :
-      count + ' of ' + total + ' lessons done · your progress is kept in this browser';
+      count + ' of ' + total + ' lessons and chapter tasks done · your progress is kept in this browser';
     if (state === 'finished') {
       // Every lesson so far is done. The card leads back to the last chapter's list.
       const chapter = items.at(-1).closest('section').querySelector('h3 a');

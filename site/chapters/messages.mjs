@@ -59,12 +59,14 @@ export function buildHint(source, errors, compiler = 'gcc') {
   return '';
 }
 
-// Compares a program's output with a chapter task's target. Spaces at the end
-// of a line and the newline at the end of the output are not checked, because
-// they are invisible in Output, but the learner is told when they differ.
-export function compareOutput(out, target) {
-  if (out === target + '\n') return 'Your output matches the target.';
-  if (out === '') return 'Your program printed nothing. The target has ' + lines(target.split('\n').length) + '.';
+// Compares a program's output with a chapter task's target, or with the
+// expected output of a lesson's fix step (noun). Spaces at the end of a line
+// and the newline at the end of the output are not checked, because they are
+// invisible in Output, but the learner is told when they differ.
+export function compareOutput(out, target, noun = 'the target') {
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
+  if (out === target + '\n') return 'Your output matches ' + noun + '.';
+  if (out === '') return 'Your program printed nothing. ' + Noun + ' has ' + lines(target.split('\n').length) + '.';
   const want = target.split('\n');
   const got = out.split('\n');
   const finalNewline = out.endsWith('\n');
@@ -75,10 +77,10 @@ export function compareOutput(out, target) {
     if (index >= want.length)
       return trimmed.slice(index).every(line => line === '') ?
         'Your output has an extra empty line after line ' + index + '. Check for one \\n too many.' :
-        'Your output has more lines than the target. It should end after line ' + index + '.';
+        'Your output has more lines than ' + noun + '. It should end after line ' + index + '.';
     if (index >= trimmed.length)
-      return 'Your output stops after line ' + index + '. The target has ' + lines(want.length) + '.';
-    const line = 'Line ' + (index + 1) + ' of your output differs from the target';
+      return 'Your output stops after line ' + index + '. ' + Noun + ' has ' + lines(want.length) + '.';
+    const line = 'Line ' + (index + 1) + ' of your output differs from ' + noun;
     if (trimmed[index].toLowerCase() === want[index].toLowerCase()) return line + ' in capital letters.';
     if (trimmed[index].replace(/\s+/g, '') === want[index].replace(/\s+/g, '')) return line + ' in its spaces.';
     return line + '.';
@@ -87,9 +89,74 @@ export function compareOutput(out, target) {
   const spaced = got.findIndex((text, index) => text !== trimmed[index]);
   if (spaced >= 0) ignored.push('a space at the end of line ' + (spaced + 1));
   if (!finalNewline) ignored.push('no newline at the end of the last line');
-  return 'Your output matches the target, apart from ' + ignored.join(' and ') + ', which the check ignores.';
+  return 'Your output matches ' + noun + ', apart from ' + ignored.join(' and ') + ', which the check ignores.';
 }
 
 function lines(count) {
   return count + (count === 1 ? ' line' : ' lines');
+}
+
+// The check of a lesson's "Fix this code" step, on the runtime's real reply:
+// the build, the run, the compiler's warnings and, where the step asks for it,
+// a run of a copy with one value changed. Returns the phase the attempt
+// reached ('pass' when it is fixed) and the index of the hint to show, or -1
+// for the lesson's general hint. A hint names its phase and may also need a
+// pattern in the errors, the output, the warnings or the source. The patterns
+// only choose a hint; they never pass an attempt. A source rule can stop one.
+export function fixVerdict(result, spec) {
+  const {compile = null, run = null, variant, warnings = '', source = ''} = result;
+  const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
+  let phase;
+  if (compile && (compile.expired || compile.status)) phase = 'build';
+  else if (!run || run.expired || run.status === 124) phase = 'timeout';
+  else if (run.status) phase = 'status';
+  // A source rule: a hint with phase "source" names a construct the fix must not
+  // use, such as a conversion for another type that prints the right value only
+  // by luck. It blocks the pass whatever the output, and gives its own hint.
+  else if (sourceRule(spec, source) >= 0) phase = 'source';
+  else if (!matches(run.out, spec.target)) phase = 'output';
+  else if (spec.noWarnings && warnings.trim()) phase = 'warning';
+  else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
+  else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
+  else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
+  else return {phase: 'pass', pass: true, hint: -1};
+  // The faulty program as given gets the general hint.
+  if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1};
+  const output = run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
+  const tests = {error: compile?.err ?? '', output, warning: warnings, source};
+  const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
+    ['error', 'output', 'warning', 'source'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
+    (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
+  return {phase, pass: false, hint};
+}
+
+const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+// A source rule reads only the text of the program's string literals, one per
+// line, with comments dropped and each %% (a literal percent sign) removed. So a
+// rule about printf conversions never fires on the % operator or a comment.
+const sourceRule = (spec, source) => {
+  const strings = stringText(source);
+  return (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
+    new RegExp(item.source, 'm').test(strings) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+};
+
+export function stringText(source) {
+  const strings = [];
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (char === '/' && source[index + 1] === '/') {
+      while (index < source.length && source[index] !== '\n') index += 1;
+    } else if (char === '/' && source[index + 1] === '*') {
+      const end = source.indexOf('*/', index + 2);
+      index = end < 0 ? source.length : end + 1;
+    } else if (char === '"' || char === "'") {
+      let text = '';
+      for (index += 1; index < source.length && source[index] !== char && source[index] !== '\n'; index += 1) {
+        if (source[index] === '\\') text += source[index++];
+        text += source[index] ?? '';
+      }
+      if (char === '"') strings.push(text.replace(/%%/g, ''));
+    }
+  }
+  return strings.join('\n');
 }

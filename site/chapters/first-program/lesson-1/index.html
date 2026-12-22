@@ -21,11 +21,11 @@
 <h1 aria-describedby="lesson-place">1.1 Run your first C program</h1>
 <p>The editor below holds a complete C program in a file named <code>main.c</code> that you can change. Code is what you write in the editor. Output is what the program writes when it runs.</p>
 <p>The program uses <code>printf</code> to write text. The name is short for print formatted.</p>
-<div class="pilot-editor">
-<label for="prediction-first-program-1">Look at the <code>printf</code> line. Write exactly what you expect Output to show. Will the quotation marks or the <code>\n</code> appear in it?</label>
-<input id="prediction-first-program-1" data-prediction type="text" autocomplete="off">
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-first-program-1">main.c<span class="visually-hidden"> for lesson 1.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.1</span></button></div>
-<textarea id="code-first-program-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-first-program-1">#include &lt;stdio.h&gt;
+<textarea id="code-first-program-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-1">#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Hello, C!\n&quot;);
@@ -33,41 +33,63 @@ int main(void) {
 }
 </textarea>
 <p class="pilot-position" id="position-first-program-1" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-first-program-1" data-predict data-answer="C" data-answer-text="C" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-1">What will Output show when line 4, the <code>printf</code> line, runs?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-1">
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">&quot;Hello, C!\n&quot;</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Hello, C!\n</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Hello, C!</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> The quotation marks only show where the text starts and ends. They are not printed, and the <code>\n</code> is not printed either.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The <code>\n</code> is not printed as it is written. The two characters together mean newline, so they end the line.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The quotation marks mark the text, and <code>\n</code> ends the line without being printed.</template>
+<template data-feedback=""><strong>Answer: C.</strong> The quotation marks mark the text, and <code>\n</code> ends the line without being printed.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.1</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 1.1</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h2 class="pilot-output-heading" id="output-first-program-1">Output<span class="visually-hidden"> of lesson 1.1</span></h2>
-<p class="pilot-predicted" data-predicted hidden></p>
 <p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-1">Waiting for your first build.</pre>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-1">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
 </div>
-<section class="pilot-try"><h2>Try it</h2><ol>
-<li>Choose Build and run. Compare Output with your prediction.</li>
-<li>Change the <code>printf</code> line to the line below. Keep the quotation marks and the semicolon.<pre class="pilot-snippet"><code>printf("Hello, Ada!\n");</code></pre></li>
-<li>Build and run again. Which part of <code>main.c</code> decides what Output shows?</li>
-</ol></section>
-<section><h2>Walkthrough</h2><p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. Together they mean newline, so they end the line. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p></section>
-<details class="pilot-expected"><summary>Expected output of the unchanged example<span class="visually-hidden"> for lesson 1.1</span></summary><pre data-expected>Hello, C!</pre></details>
-<section><h2>Watch for</h2><p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="../lesson-4/">Lesson 1.4 shows how to read them</a>.</p></section>
-<fieldset class="pilot-quiz" data-answer="2">
-<legend>You change the <code>printf</code> line to the line below and build again. What does Output show?</legend>
-<pre class="pilot-snippet"><code>printf("Hi\nthere\n");</code></pre>
-<label><input type="radio" name="quiz-first-program-1" value="0"> Hi\nthere\n on one line</label>
-<template data-feedback="0">Not quite. The backslash and the n are never printed as they are written. Together they make a newline.</template>
-<label><input type="radio" name="quiz-first-program-1" value="1"> Hi there on one line, with a space between them</label>
-<template data-feedback="1">Not quite. The <code>\n</code> is not a space. It ends the line, so there starts on a new line.</template>
-<label><input type="radio" name="quiz-first-program-1" value="2"> Hi on one line, and there on the next line</label>
-<template data-feedback="2">Correct.</template>
-<label><input type="radio" name="quiz-first-program-1" value="3"> "Hi" and "there" on two lines, with quotation marks</label>
-<template data-feedback="3">Not quite. The quotation marks show where the text starts and ends. They are not printed.</template>
-<button type="button" data-check>Check answer<span class="visually-hidden"> for lesson 1.1</span></button>
-<p data-quiz-feedback role="status"></p>
-<p data-quiz-explanation hidden>Inside the quotes, each <code>\n</code> ends a line, and the quotation marks are not printed. Output shows Hi, then there on the next line.</p>
-</fieldset>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.1</span></h2></summary>
+<p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. Together they mean newline, so they end the line. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p>
+<h3>Try it (optional)</h3>
+<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Change the <code>printf</code> line to the line below, keeping the quotation marks and the semicolon. Build and run again. Which part of <code>main.c</code> decides what Output shows?<pre class="pilot-snippet"><code>printf("Hello, Ada!\n");</code></pre></li></ol>
+<h3>Watch for</h3>
+<p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="../lesson-4/">Lesson 1.4 shows how to read them</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-first-program-1" data-fix aria-labelledby="fix-title-first-program-1">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-first-program-1">Fix this code<span class="visually-hidden"> for lesson 1.1</span></h2>
+<p data-fix-goal>This program should print Hello, C! on one line. It prints two lines. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello,\nC!\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>Hello, C!</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.1</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.1</span></button></div>
+<template data-fix-hint data-phase="output" data-when-output="^Hello,C!$">Nearly. The space between the words is part of the text too. Put one where the <code>\n</code> was.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Hello,nC!$">The <code>\n</code> is two characters that together make one newline. Remove both, not only the backslash.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Hello,\nC!$">The line breaks after the comma in Hello. Which <code>\n</code> is just after the comma?</template>
+<template data-hint-general>Output should be Hello, C! on one line. Each <code>\n</code> inside the quotation marks ends a line.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 1.2 Statements in main run in order</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
 </article>
 <nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../"><span>Previous</span> Chapter 1 lessons</a><a rel="next" href="../lesson-2/"><span>Next</span> 1.2 Statements in main run in order</a></nav>
 </main>

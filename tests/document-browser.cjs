@@ -151,7 +151,7 @@ const BOOT = 370000;
       assert.equal(await page.getAttribute('#lesson-4 [data-build]', 'aria-disabled'), 'true');
       await page.waitForFunction(() => document.querySelector('#lesson-4 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: BOOT});
       assert.doesNotMatch(await status('lesson-4'), /^(Linux stopped|Another build)/);
-      assert.notEqual(await page.textContent('#lesson-4 [data-output]'), 'Waiting for your first build.');
+      assert.notEqual(await page.textContent('#lesson-4 [data-output]'), 'Output appears here after you build and run.');
       assert.deepEqual(await state(), {state: 'ready', boots: 2});
       // Stop in the Code runner panel while a build waits for that start: Linux
       // stops and stays stopped, and the waiting build ends with the reason (SE-13).
@@ -355,7 +355,7 @@ const BOOT = 370000;
     await arrived('1.2 Statements in main run in order');
     assert.equal(await page.textContent('.lesson-place'), 'Chapter 1: Your first C program · Lesson 2 of 5');
     assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
-    await page.fill('#lesson-2 [data-prediction]', 'saved prediction');
+    await page.check('#lesson-2 input[value="Yes"]');
     const nextMs = await build('lesson-2');
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
     assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
@@ -388,8 +388,9 @@ const BOOT = 370000;
     await page.waitForURL(ch2);
     await page.goBack();
     await page.waitForURL(ch1 + 'lesson-2/');
-    await page.locator('#lesson-2 [data-prediction]').waitFor();
-    assert.equal(await page.inputValue('#lesson-2 [data-prediction]'), 'saved prediction');
+    // The choice made before the build was marked by it, and is kept.
+    await page.locator('#lesson-2 [data-predict-result]').waitFor();
+    assert.equal(await page.textContent('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
     await page.goBack();
     await page.waitForURL(ch1 + 'lesson-1/');
     await page.locator('#lesson-1 [data-output]').waitFor();
@@ -407,11 +408,13 @@ const BOOT = 370000;
       await page.waitForURL(url);
     }
     await page.locator('#lesson-1 [data-output]').waitFor();
-    assert.notEqual(await page.textContent('#lesson-1 [data-output]'), 'Waiting for your first build.');
+    assert.notEqual(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
     assert.deepEqual(await runner(), after);
     // A link from one lesson to a lesson in another chapter opens that lesson's page.
     await follow('.pilot-nav a[href="../../first-program/"]', ch1);
     await follow('.pilot-contents a[href="lesson-3/"]', ch1 + 'lesson-3/');
+    // The link is in the walkthrough, which the first run opens.
+    await build('lesson-3');
     await follow('a[href="../../values/lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     // An old chapter link followed in the page also leads to the lesson, with one history entry.
@@ -616,7 +619,7 @@ const BOOT = 370000;
     await page.waitForURL(ch1 + 'lesson-3/');
     await page.locator('#lesson-3 [data-output]').waitFor();
     assert.equal((await runner()).document, null);
-    assert.notEqual(await page.textContent('#lesson-3 [data-output]'), 'Waiting for your first build.');
+    assert.notEqual(await page.textContent('#lesson-3 [data-output]'), 'Output appears here after you build and run.');
 
     assert.deepEqual(errors, []);
     console.log('PASS one document and one Linux across the course');

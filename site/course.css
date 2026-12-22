@@ -91,6 +91,7 @@ section{border:1px solid var(--line);background:var(--card);padding:1rem;border-
 .bar label,code,pre,textarea{font:1rem/1.55 ui-monospace,monospace}
 textarea,pre{display:block;width:100%;background:#122727;color:#e2f6d6;border-radius:.55rem;padding:1rem;border:0;margin:.6rem 0;resize:vertical}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+pre[hidden]{display:none}
 button{min-height:44px;border:1px solid var(--line);color:inherit;background:var(--card);border-radius:.5rem;font:inherit;font-weight:600;padding:.5rem .8rem}
 button:disabled{opacity:.55;cursor:default}
 button:hover:enabled,summary:hover{text-decoration:underline}
@@ -123,7 +124,7 @@ nav{column-gap:1.1rem}
 .pilot-editor{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem;margin:1rem 0}
 .pilot-editor>label{display:block;font-weight:650;margin-bottom:.35rem}
 .pilot-editor>input[data-prediction]{display:block;width:100%;min-height:44px;padding:.65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}
-.pilot-editor textarea{min-height:16rem}
+.pilot-editor textarea,.lesson-code textarea{min-height:16rem}
 .pilot-expected{margin:1rem 0}
 .pilot-quiz{border:0;padding:0;margin:1.5rem 0;min-width:0}
 .pilot-quiz legend{font-weight:650;margin-bottom:.5rem}
@@ -135,13 +136,13 @@ nav{column-gap:1.1rem}
 .pilot-table th{background:var(--card)}
 @media(max-width:52rem){.pilot-lesson{padding:1.25rem 0}.pilot-editor{padding:.7rem}}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.pilot-editor textarea[wrap=off]{white-space:pre;overflow-wrap:normal;overflow-x:auto}
+textarea[wrap=off]{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .pilot-position{margin:0;font:.85rem ui-monospace,monospace;text-align:right}
 .pilot-primary{background:var(--accent);color:var(--card);border-color:var(--accent)}
 button[aria-disabled=true]{opacity:.55;cursor:default}
 .pilot-output-heading{font-size:1rem;margin:1.2rem 0 0}
-.pilot-editor pre.pilot-output{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:.35rem}
-.pilot-editor pre.pilot-stale{border-style:dashed;opacity:.75}
+pre.pilot-output{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:.35rem}
+pre.pilot-output.pilot-stale{border-style:dashed;opacity:.75}
 .pilot-predicted,.pilot-note{margin:.35rem 0;overflow-wrap:anywhere}
 .pilot-note{font-weight:650}
 .pilot-snippet{margin:.6rem 0}
@@ -152,7 +153,7 @@ button[aria-disabled=true]{opacity:.55;cursor:default}
 .pilot-contents li{padding-left:0;margin-bottom:.4rem}
 pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 /* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. */
-.pilot-editor pre.pilot-output{white-space:pre;overflow-wrap:normal}
+pre.pilot-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
 /* The backend line follows each lesson's output. */
 .pilot-runtime{font-size:.85rem;margin:.6rem 0;overflow-wrap:anywhere}
@@ -185,3 +186,91 @@ footer{margin:1.5rem 0}
 @media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>p,.source-block li{break-inside:avoid}}
 .compiler-choice{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
 .compiler-choice small{color:var(--muted)}
+/* The lesson form: the program, the question, Build and run with Output, then
+   the walkthrough and "Fix this code", in that order in the page too, so a
+   screen reader and Tab meet the program first. On a phone they stack. On wide
+   screens the program and Output are on the left, and the question, the
+   walkthrough and the fix step on the right (CDG-81). */
+.lesson-form{--done:#2f6b4f;--warn:#8a5a00;--good-bg:#eef5ef;--warn-bg:#fbf3e2;display:grid;gap:1rem;margin:1.2rem 0}
+:root[data-theme=dark] .lesson-form{--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .lesson-form{--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}}
+.pilot-lesson .lesson-card{border:1px solid var(--line);background:var(--card);border-radius:.75rem;padding:1rem 1.1rem;min-width:0}
+.lesson-step{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
+.lesson-code textarea{margin-bottom:.2rem}
+.lesson-goal{margin:.2rem 0 .4rem;font-weight:600}
+.lesson-run .controls{margin-top:0}
+.lesson-run [data-status]{margin:.5rem 0 0}
+.pilot-lesson .lesson-card h2{font-size:1.08rem;margin:0 0 .5rem}
+/* The question box: a native disclosure that opens only after the first run. */
+.lesson-predict>summary{list-style:none;display:grid;gap:.15rem;color:var(--ink);font-weight:400;cursor:default}
+.lesson-predict>summary::-webkit-details-marker{display:none}
+.lesson-predict>summary:hover{text-decoration:none}
+.lesson-question{font-weight:700;font-size:1.08rem}
+.lesson-result{font-size:.92rem;color:var(--muted)}
+.lesson-result:empty{display:none}
+.lesson-predict.is-marked>summary{cursor:pointer;min-height:48px;padding-right:2rem;position:relative}
+.lesson-predict.is-marked>summary::after{content:"\25BE";position:absolute;right:.2rem;top:.6rem;font-size:1.1rem;color:var(--muted)}
+.lesson-predict.is-marked[open]>summary::after{content:"\25B4"}
+.lesson-choices{display:grid;gap:.5rem;margin:.6rem 0 0}
+.lesson-choices[hidden]{display:none}
+.pilot-lesson .lesson-choice{display:flex;gap:.7rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:.6rem;padding:.65rem .8rem;min-height:48px;background:var(--bg);font-weight:400}
+.lesson-choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lesson-choice input{margin:.3rem 0 0;width:1.15rem;height:1.15rem;flex:none}
+.lesson-choice>span{min-width:0}
+.lesson-letter{font-weight:700;margin-right:.3rem}
+.lesson-out{display:inline-block;width:auto;max-width:100%;margin:.3rem 0 0;padding:.3rem .55rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top;font-size:.92rem}
+.lesson-guess{display:block;margin:.3rem 0 0}
+.pilot-lesson input[data-guess]{display:block;min-height:48px;width:8rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink);font:inherit}
+.lesson-skip{font-size:.88rem;color:var(--muted);margin:.5rem 0 0}
+.lesson-skip[hidden]{display:none}
+.lesson-feedback,.lesson-fix-feedback{border-left:5px solid var(--done);background:var(--good-bg);color:var(--ink);border-radius:.5rem;padding:.6rem .8rem;margin-top:.7rem}
+.lesson-feedback.is-wrong,.lesson-fix-feedback.is-wrong{border-color:var(--warn);background:var(--warn-bg)}
+.lesson-feedback[hidden],.lesson-fix-feedback[hidden]{display:none}
+.lesson-feedback strong,.lesson-fix-feedback strong{display:block}
+/* The walkthrough and the optional steps: shown after the first run, closed while fixing. */
+.lesson-explain>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px;color:var(--ink);list-style:none}
+.lesson-explain>summary::-webkit-details-marker{display:none}
+.lesson-explain>summary::after{content:"\25BE";font-size:1.1rem;color:var(--muted)}
+.lesson-explain[open]>summary::after{content:"\25B4"}
+.lesson-explain>summary h2{display:inline;margin:0}
+.lesson-explain h3{font-size:1rem;margin:1rem 0 .35rem}
+.lesson-explain .pilot-takeaway{margin-top:1rem}
+.pilot-lesson .lesson-fix{border-left:5px solid var(--accent)}
+.lesson-fix .controls{margin-top:.6rem}
+.lesson-fix .pilot-primary,.lesson-fix button{min-height:48px}
+.lesson-done{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;background:var(--good-bg);border:1px solid var(--done);border-radius:.75rem;padding:.8rem 1.1rem}
+.lesson-done[hidden]{display:none}
+.lesson-tick{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--done);color:var(--card);font-size:.85rem;margin-right:.4rem}
+.lesson-done a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.1rem;border-radius:.6rem;background:var(--accent);color:var(--card);font-weight:700;text-decoration:none}
+.lesson-done a:hover{text-decoration:underline}
+/* With scripts, the walkthrough and the fix step wait for the first run, and the
+   faulty program loads into the editor. Without scripts every part is shown. */
+:root.has-scripts .lesson-explain:not(.is-shown),:root.has-scripts .lesson-fix:not(.is-shown),:root.has-scripts [data-fix-source]{display:none}
+:root:not(.has-scripts) [data-fix-load],:root:not(.has-scripts) [data-fix-back],[data-fix-back][hidden]{display:none}
+@media(min-width:60rem){
+/* Output spans the rows beside the walkthrough and the fix step, and a last
+   flexible row takes any extra height, so the cards on each side stay together. */
+.lesson-form{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;align-items:start}
+.lesson-code{grid-column:1;grid-row:1}
+.lesson-run{grid-column:1;grid-row:2/span 3}
+.lesson-predict{grid-column:2;grid-row:1}
+.lesson-explain{grid-column:2;grid-row:2}
+.lesson-fix{grid-column:2;grid-row:3}
+.lesson-done{grid-column:1/-1;grid-row:5}
+}
+@media(max-width:52rem){.pilot-lesson .lesson-card{padding:.75rem .8rem}}
+/* On a phone the editor uses a smaller code font and less side padding, so every
+   line of every example and faulty program fits without wrapping from 360 px
+   (pilot-browser.cjs measures it). Programs keep their lines to 36 characters.
+   Below 360 px the font is 12 px; a longer line, or one the learner makes
+   longer, wraps rather than hides, and the editor grows with its text (CDG-81).
+   A textarea cannot indent a wrapped line, so it continues at the left edge.
+   A code font under 16 px can make iOS Safari zoom in on focus. */
+@media(max-width:30rem){
+.pilot-lesson .lesson-card.lesson-code,.pilot-lesson .pilot-editor{padding-left:.45rem;padding-right:.45rem}
+.pilot-lesson .lesson-code textarea[wrap=off],.pilot-lesson .pilot-editor textarea[wrap=off]{white-space:pre-wrap;overflow-wrap:break-word;overflow-x:hidden;field-sizing:content;font-size:13px;padding:.55rem .45rem}
+}
+@media(max-width:359.98px){
+.pilot-lesson .lesson-card.lesson-code,.pilot-lesson .pilot-editor{padding-left:.3rem;padding-right:.3rem}
+.pilot-lesson .lesson-code textarea[wrap=off],.pilot-lesson .pilot-editor textarea[wrap=off]{font-size:12px;padding:.5rem .3rem}
+}

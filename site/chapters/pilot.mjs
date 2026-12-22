@@ -1,7 +1,10 @@
-import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, sizeMessage } from './messages.mjs';
+import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
 import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
+const EMPTY = 'Output appears here after you build and run.';
+// The fix step compares output with what the program should print.
+const EXPECTED = 'the expected output';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
 const asText = value => typeof value === 'string' ? value : '';
 // Each lesson's last successful build, with the Linux that holds it. A lesson
@@ -40,12 +43,77 @@ export function moveRenamedWork(store) {
   }
 }
 
+// Reads a lesson's form from its page, or null for a chapter task.
+function formOf(article) {
+  const section = article.querySelector('[data-fix]');
+  if (!section) return null;
+  const box = article.querySelector('[data-predict]');
+  const text = selector => section.querySelector(selector)?.textContent;
+  const hints = [...section.querySelectorAll('template[data-fix-hint]')];
+  const variantTarget = text('[data-fix-variant-target]');
+  return {
+    box, section,
+    summary: box?.querySelector('summary'),
+    step: box?.querySelector('[data-predict-step]'),
+    result: box?.querySelector('[data-predict-result]'),
+    choices: box?.querySelector('[data-choices]'),
+    radios: box ? [...box.querySelectorAll('input[type=radio]')] : [],
+    guess: box?.querySelector('[data-guess]'),
+    skip: box?.querySelector('[data-skip]'),
+    feedback: box?.querySelector('[data-predict-feedback]'),
+    explain: article.querySelector('[data-explain]'),
+    announce: article.querySelector('[data-announce]'),
+    answer: box?.dataset.answer,
+    answerText: box?.dataset.answerText,
+    oldStarters: [...article.querySelectorAll('template[data-old-starter]')].map(item => item.content.textContent),
+    codeStep: article.querySelector('.lesson-code .lesson-step'),
+    goal: section.querySelector('[data-fix-goal]'),
+    load: section.querySelector('[data-fix-load]'),
+    back: section.querySelector('[data-fix-back]'),
+    source: section.querySelector('[data-fix-source]'),
+    fixFeedback: section.querySelector('[data-fix-feedback]'),
+    pass: section.querySelector('template[data-fix-pass]'),
+    general: section.querySelector('template[data-hint-general]'),
+    hints,
+    donebar: article.querySelector('[data-donebar]'),
+    fix: fixSpec(section, hints, variantTarget),
+  };
+}
+
+// The fix step's check, as data from the page. tests/test_pilot.py reads the
+// same attributes.
+function fixSpec(section, hints, variantTarget) {
+  const data = section.dataset;
+  return {
+    // The page shows the program without its final newline; the editor holds it with one.
+    faulty: section.querySelector('[data-fix-source]').textContent + '\n',
+    target: section.querySelector('[data-fix-target]').textContent,
+    noun: EXPECTED,
+    noWarnings: 'fixNoWarnings' in data,
+    // The changed-value re-run. It may change a second line too (data-fix-variant-also-*).
+    variant: data.fixVariantPattern ? {pattern: data.fixVariantPattern, replacement: data.fixVariantReplacement,
+      target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange,
+      also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
+        find: data.fixVariantAlsoFind} : null} : null,
+    // Each hint applies when its phase and its data-when-* patterns match.
+    hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+  };
+}
+
 // Mounts a lesson page, or a chapter's list of lessons, on the course's code
-// runner. The runner owns the one Linux guest; each lesson keeps its draft,
-// prediction, answer check, last output and done mark in this browser under its
+// runner. The runner owns the one Linux guest; each lesson keeps its drafts,
+// its prediction, its last output and its done mark in this browser under its
 // own key, so the chapter list and the other lessons can read them. unmount()
 // detaches the page: a build still running for it stops, and Linux stays for
 // the next page.
+//
+// A lesson page has the lesson form (the shared course design guide, "The
+// lesson form"): the program, an optional prediction by choice, Build and run,
+// the marked choice with its reason and the walkthrough, then "Fix this code".
+// Its content is data in the page: the choices and their feedback, the faulty
+// program, the expected output, the changed-value re-run and the hints. Passing
+// the fix step marks the lesson done. A chapter task keeps its own check.
 export function mount(main, {runner, environment}) {
   moveRenamedWork();
   const client = {};
@@ -59,15 +127,14 @@ export function mount(main, {runner, environment}) {
   };
   const lessons = [...main.querySelectorAll('.pilot-lesson')].map(article => ({
     article,
+    form: formOf(article),
     id: article.dataset.lesson,
     code: article.querySelector('[data-code]'),
-    prediction: article.querySelector('[data-prediction]'),
     build: article.querySelector('[data-build]'),
     run: article.querySelector('[data-run]'),
     reset: article.querySelector('[data-reset]'),
     status: article.querySelector('[data-status]'),
     output: article.querySelector('[data-output]'),
-    predicted: article.querySelector('[data-predicted]'),
     stale: article.querySelector('[data-stale]'),
     hint: article.querySelector('[data-hint]'),
     position: article.querySelector('[data-position]'),
@@ -84,10 +151,16 @@ export function mount(main, {runner, environment}) {
     lastOutput: '',
     warnings: '',
     // Kept in this browser with the draft: the last output and the code that made it,
-    // the answer check and whether the lesson is done.
+    // and whether the lesson is done.
     saved: undefined,
-    quiz: {selected: '', tried: [], checked: false, revealed: false},
     done: false,
+    // The lesson form's state: which program is in the editor ('example' or
+    // 'fix'), the two drafts, the learner's choice and whether it is marked.
+    mode: 'example',
+    example: undefined,
+    fix: null,
+    choice: '',
+    marked: false,
   }));
 
   // The course-wide compiler setting. A lesson marked data-compiler="gcc"
@@ -112,16 +185,30 @@ export function mount(main, {runner, environment}) {
     lesson.run.disabled = !lesson.compiled;
     lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
     lesson.reset.disabled = lesson.busy;
+    if (lesson.form) {
+      lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
+      if (lesson.form.back) lesson.form.back.setAttribute('aria-disabled', String(lesson.busy));
+    }
   }
 
   function record(lesson) {
-    return {code:lesson.code.value, prediction:lesson.prediction?.value ?? '', output:lesson.saved, quiz:lesson.quiz, done:lesson.done};
+    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done};
+    keepDraft(lesson);
+    return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
+      output:lesson.saved, done:lesson.done};
+  }
+
+  // Whether the lesson holds anything worth keeping.
+  function worthKeeping(lesson) {
+    keepDraft(lesson);
+    return lesson.done || lesson.saved || lesson.code.value !== lesson.code.defaultValue ||
+      (lesson.form && (lesson.marked || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
   }
 
   function save(lesson) {
     try {
       localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
-      lesson.storage.textContent = 'Draft saved in this browser. Reset example clears it.';
+      lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
     }
@@ -136,12 +223,8 @@ export function mount(main, {runner, environment}) {
         return;
       }
       const draft = JSON.parse(saved);
-      if (typeof draft.code === 'string') lesson.code.value = draft.code;
-      if (typeof draft.prediction === 'string' && lesson.prediction) lesson.prediction.value = draft.prediction;
-      const quiz = draft.quiz;
-      if (quiz && typeof quiz === 'object')
-        lesson.quiz = {selected:asText(quiz.selected), tried:Array.isArray(quiz.tried) ? quiz.tried.filter(value => typeof value === 'string') : [],
-          checked:quiz.checked === true, revealed:quiz.revealed === true};
+      if (lesson.form) restoreForm(lesson, draft);
+      else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
       lesson.status.textContent = 'Not built yet.';
       // The same Linux still holds this lesson's last build, so Run last build works.
@@ -156,23 +239,32 @@ export function mount(main, {runner, environment}) {
       // output is marked as earlier and Run last build stays off until the next build.
       if (draft.output && typeof draft.output.text === 'string') {
         lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last)};
-        lesson.output.textContent = lesson.saved.text;
         lesson.lastOutput = lesson.saved.last;
-        if (lesson.compiled && lesson.saved.source === lesson.source) {
+        // The lesson form keeps output from an earlier visit hidden until the
+        // learner runs the program on this visit or has answered the prediction.
+        if (lesson.form && !lesson.marked) {
+          if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
+        } else if (lesson.compiled && lesson.saved.source === lesson.source) {
+          lesson.output.textContent = lesson.saved.text;
           lesson.shown = lesson.source;
           markStale(lesson, lesson.code.value !== lesson.shown);
         } else {
+          lesson.output.textContent = lesson.saved.text;
           markStale(lesson, true, EARLIER);
           if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
         }
       }
       lesson.storage.textContent = 'Draft restored in this browser.';
+      // Records from before the lesson form also held a typed prediction and a
+      // quiz answer. Both are dropped; the draft, the output and the done mark stay.
+      if (lesson.form && draft.form !== 2 && ('prediction' in draft || 'quiz' in draft))
+        localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
     }
   }
 
-  // Each lesson is done when its answer check is answered correctly, and a chapter
+  // Each lesson is done when its Fix this code step passes, and a chapter
   // task when its output matches the target. The marks are kept in this browser.
   // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
@@ -192,7 +284,7 @@ export function mount(main, {runner, environment}) {
     const count = chapterIds.filter(isDone).length;
     progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
-      'A lesson is done when you answer its check correctly, and the task when your output matches the target.';
+      'A lesson is done when you fix the program in its Fix this code step, and the task when your output matches the target.';
     progressText.hidden = false;
   }
 
@@ -201,6 +293,7 @@ export function mount(main, {runner, environment}) {
     lesson.done = true;
     save(lesson);
     progress();
+    renderDone(lesson);
   }
 
   function position(lesson) {
@@ -210,8 +303,7 @@ export function mount(main, {runner, environment}) {
     lesson.position.textContent = 'Line ' + line + ', column ' + column;
   }
 
-  // Show the output and mark it current. The prediction is about the unchanged
-  // example, so it is shown back only beside that example's output.
+  // Show the output and mark it current.
   function show(lesson, text, shownSource) {
     lesson.output.textContent = text;
     lesson.shown = shownSource;
@@ -220,15 +312,7 @@ export function mount(main, {runner, environment}) {
       save(lesson);
     }
     markStale(lesson, shownSource !== undefined && lesson.code.value !== shownSource);
-    echo(lesson, shownSource !== undefined && shownSource === lesson.code.defaultValue);
     overflow(lesson.output);
-  }
-
-  function echo(lesson, visible) {
-    if (!lesson.predicted) return;
-    const prediction = visible ? lesson.prediction?.value.trim() : '';
-    lesson.predicted.hidden = !prediction;
-    lesson.predicted.textContent = prediction ? 'You predicted: ' + prediction : '';
   }
 
   // Long lines in code and messages scroll sideways rather than wrap, so GCC's
@@ -300,16 +384,51 @@ export function mount(main, {runner, environment}) {
     return sections.join('\n\n');
   }
 
-  function variantVerdict(lesson, variant) {
-    const {variantFind, variantChange} = lesson.article.dataset;
+  // What the page checks for the program in the editor: a chapter task's target,
+  // or in the fix step the expected output, each with its changed-value re-run.
+  function check(lesson) {
+    if (lesson.form) return lesson.mode === 'fix' ? lesson.form.fix : null;
+    if (!lesson.target) return null;
+    const {variantPattern, variantReplacement, variantFind, variantChange} = lesson.article.dataset;
+    return {target: lesson.target.textContent, noun: 'the target', task: true,
+      variant: lesson.variant ? {pattern: variantPattern, replacement: variantReplacement, target: lesson.variant.textContent,
+        find: variantFind, change: variantChange} : null};
+  }
+
+  function variantVerdict(spec, variant, lesson) {
+    const {change} = spec.variant;
+    const find = lesson.variantFind ?? spec.variant.find;
+    const what = spec.task ? 'that your numbers come from the variables' : 'your fix with another value';
     if (!variant || variant.missing)
-      return ' The page could not find ' + variantFind + ', so it could not check that your numbers come from the variables.';
+      return ' The page could not find ' + find + ', so it could not check ' + what + '.';
     if (variant.compile.status || variant.compile.expired || !variant.run)
-      return ' The page could not build its changed copy of main.c, so it could not check that your numbers come from the variables.';
-    if (!variant.run.status && !variant.run.expired && compareOutput(variant.run.out, lesson.variant.textContent).startsWith('Your output matches'))
-      return ' The page also ran it with ' + variantChange + ', and it printed the right numbers for that too.';
-    return ' But with ' + variantChange + ', your program did not print the right numbers. ' +
-      'Work out every number from the variables instead of typing it.';
+      return ' The page could not build its changed copy of main.c, so it could not check ' + what + '.';
+    if (!variant.run.status && !variant.run.expired && compareOutput(variant.run.out, spec.variant.target).startsWith('Your output matches'))
+      return ' The page also ran it with ' + change + ', and it printed the right ' + (spec.task ? 'numbers' : 'output') + ' for that too.';
+    return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
+      'Work out every number from the variables instead of typing it.' :
+      ' But with ' + change + ', your program did not print the right output.';
+  }
+
+  // The changed-value re-run the runner makes when the output matches. A second
+  // change (also) is made here, so the runner makes one as before. When the
+  // line for either change is missing, the runner reports the re-run as missing,
+  // and the status line names the line it could not find.
+  function variantRequest(lesson, spec, source) {
+    lesson.variantFind = undefined;
+    if (!spec?.variant) return null;
+    const {also} = spec.variant;
+    let changed = source;
+    let {pattern, replacement} = spec.variant;
+    if (also) {
+      const rule = new RegExp(also.pattern, 'g');
+      if (rule.test(source)) changed = source.replace(rule, also.replacement);
+      else {
+        lesson.variantFind = also.find;
+        [pattern, replacement] = ['(?!)', ''];
+      }
+    }
+    return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change};
   }
 
   // The runner's final reply for a build or a run of the last build.
@@ -352,12 +471,15 @@ export function mount(main, {runner, environment}) {
     }
     lesson.lastOutput = programOutput(lesson, result) || '(no output)';
     show(lesson, lesson.lastOutput, lesson.source);
-    let verdict = lesson.target && !result.status ? ' ' + compareOutput(result.out, lesson.target.textContent) : '';
-    if (lesson.variant && verdict.startsWith(' Your output matches the target'))
-      verdict += variantVerdict(lesson, reply.variant);
+    const spec = check(lesson);
+    let verdict = spec && !result.status ? ' ' + compareOutput(result.out, spec.target, spec.noun) : '';
+    if (spec?.variant && verdict.startsWith(' Your output matches'))
+      verdict += variantVerdict(spec, reply.variant, lesson);
+    if (spec && !spec.task && spec.noWarnings && lesson.warnings && verdict.startsWith(' Your output matches'))
+      verdict += ' GCC printed warnings, and this step needs a program with none.';
     lesson.status.textContent = (result.status ? exitMessage(result.status) :
       build ? 'Built and ran the current source.' : 'Ran the last successful build.') + verdict;
-    if (verdict.startsWith(' Your output matches the target') && (!lesson.variant || verdict.includes(' The page also ran it with ')))
+    if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran it with ')))
       complete(lesson);
   }
 
@@ -412,11 +534,10 @@ export function mount(main, {runner, environment}) {
     lesson.busy = true;
     controls(lesson);
     lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
-    const {variantPattern, variantReplacement, variantChange} = lesson.article.dataset;
+    const spec = check(lesson);
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, build,
-      source: text, timeout, compiler: compilerFor(lesson),
-      variant: lesson.variant ? {source: build ? text : lesson.source, target: lesson.target.textContent,
-        pattern: variantPattern, replacement: variantReplacement, change: variantChange} : null};
+      source: text, timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, build ? text : lesson.source)};
+    const mode = lesson.mode;
     let settled = false, done;
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
@@ -437,8 +558,250 @@ export function mount(main, {runner, environment}) {
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
       else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
-      else finish(lesson, build, text, timeout, reply);
+      else {
+        finish(lesson, build, text, timeout, reply);
+        if (lesson.form) afterRun(lesson, mode, build, text, reply);
+      }
       controls(lesson);
+    });
+  }
+
+  // The program the editor starts from in the current mode.
+  function startOf(lesson) {
+    return lesson.mode === 'fix' ? lesson.form.fix.faulty : lesson.code.defaultValue;
+  }
+
+  // The build in Linux and the output belong to the program that made them.
+  function forget(lesson) {
+    lesson.compiled = false;
+    lesson.source = undefined;
+    builds.delete(lesson.id);
+    lesson.lastOutput = '';
+    lesson.warnings = '';
+    lesson.saved = undefined;
+    setHint(lesson, '');
+  }
+
+  // The editor holds the draft of the current mode.
+  function keepDraft(lesson) {
+    if (!lesson.form) return;
+    if (lesson.mode === 'fix') lesson.fix = lesson.code.value;
+    else lesson.example = lesson.code.value;
+  }
+
+  function restoreForm(lesson, draft) {
+    const {form} = lesson;
+    let example = typeof draft.code === 'string' ? draft.code : lesson.code.defaultValue;
+    // A starter that changed with the lesson form: an untouched copy of the old
+    // starter is not the learner's work, so the new starter replaces it.
+    if (form.oldStarters.includes(example)) example = lesson.code.defaultValue;
+    lesson.example = example;
+    if (draft.form === 2) {
+      lesson.fix = typeof draft.fix === 'string' ? draft.fix : null;
+      lesson.choice = asText(draft.choice);
+      lesson.marked = draft.marked === true;
+      lesson.mode = draft.mode === 'fix' && lesson.marked && lesson.fix !== null ? 'fix' : 'example';
+    }
+    lesson.code.value = lesson.mode === 'fix' ? lesson.fix : lesson.example;
+  }
+
+  // The prediction: a radio group, or one typed number. It never blocks Build
+  // and run. Before the first run the box cannot be collapsed. After it, the
+  // choices hide and the box shows the marked choice and why, then the
+  // walkthrough. Loading the faulty program closes it to a short summary.
+  function renderPredict(lesson) {
+    const {form} = lesson;
+    if (!form.box) return;
+    const marked = lesson.marked;
+    form.box.classList.toggle('is-marked', marked);
+    if (!marked) form.box.open = true;
+    form.summary.tabIndex = marked ? 0 : -1;
+    if (marked) form.summary.removeAttribute('aria-disabled');
+    else form.summary.setAttribute('aria-disabled', 'true');
+    form.choices.hidden = marked;
+    if (form.skip) form.skip.hidden = marked;
+    form.step.textContent = marked ? 'Your guess' : 'Before you run it';
+    for (const input of form.radios) input.checked = input.value === lesson.choice;
+    if (form.guess) form.guess.value = lesson.choice;
+    if (form.explain) {
+      form.explain.hidden = !marked;
+      form.explain.classList.toggle('is-shown', marked);
+    }
+    form.feedback.hidden = !marked;
+    if (!marked) {
+      form.feedback.replaceChildren();
+      form.result.textContent = '';
+      return;
+    }
+    const choice = lesson.choice;
+    const template = feedbackFor(form, choice);
+    form.feedback.replaceChildren(template ? template.content.cloneNode(true) : '');
+    for (const slot of form.feedback.querySelectorAll('[data-n]')) slot.textContent = choice;
+    const right = !choice || isRight(form, choice);
+    form.feedback.classList.toggle('is-wrong', !right);
+    form.result.textContent = (choice ? (form.guess ? 'You typed ' : 'You chose ') + choice + '. ' : '') + 'Answer: ' + form.answerText + '.';
+  }
+
+  function isRight(form, choice) {
+    return form.guess ? Number(choice) === Number(form.answer) && /^\s*-?\d+\s*$/.test(choice) : choice === form.answer;
+  }
+
+  function feedbackFor(form, choice) {
+    const templates = [...form.box.querySelectorAll('template[data-feedback]')];
+    if (!choice) return templates.find(item => item.dataset.feedback === '');
+    if (!form.guess) return templates.find(item => item.dataset.feedback === choice);
+    // A whole number is matched by its value, so 04 is 4.
+    const value = /^\s*-?\d+\s*$/.test(choice) ? String(Number(choice)) : choice.trim();
+    return templates.find(item => item.dataset.feedback !== '' && item.dataset.feedback !== '*' && item.dataset.feedback.split(' ').includes(value)) ??
+      templates.find(item => item.dataset.feedback === '*');
+  }
+
+  // The first run of the unchanged example marks the choice, once.
+  function mark(lesson) {
+    const {form} = lesson;
+    lesson.marked = true;
+    renderPredict(lesson);
+    renderFix(lesson);
+    if (form.announce) form.announce.textContent = form.feedback.textContent.replace(/\s+/g, ' ').trim();
+    save(lesson);
+  }
+
+  function renderFix(lesson) {
+    const {form} = lesson;
+    const shown = lesson.marked;
+    form.section.hidden = !shown;
+    form.section.classList.toggle('is-shown', shown);
+    form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
+      lesson.fix !== null ? 'Back to the faulty program' : 'Load the faulty program';
+    if (form.back) form.back.hidden = lesson.mode !== 'fix';
+    // While the faulty program is in the editor, the guess is about the example, not the code shown.
+    if (form.step && lesson.marked) form.step.textContent = lesson.mode === 'fix' ? 'Earlier: your guess' : 'Your guess';
+    lesson.reset.firstChild.textContent = lesson.mode === 'fix' ? 'Reset faulty program' : 'Reset example';
+    renderGoal(lesson);
+    renderDone(lesson);
+  }
+
+  // In fix mode the editor's card names the task and repeats the fix
+  // instruction above the program, so on a phone the goal is next to the code.
+  function renderGoal(lesson) {
+    const {form} = lesson;
+    if (!form.codeStep || !form.goal) return;
+    const fixing = lesson.mode === 'fix';
+    form.codeStep.textContent = fixing ? 'Fix this program' : 'Read this program';
+    if (!form.goalCopy) {
+      form.goalCopy = document.createElement('p');
+      form.goalCopy.className = 'lesson-goal';
+      form.goalCopy.id = 'goal-' + lesson.id;
+      form.goalCopy.append(...[...form.goal.childNodes].map(node => node.cloneNode(true)));
+      form.codeStep.after(form.goalCopy);
+    }
+    form.goalCopy.hidden = !fixing;
+    const position = lesson.code.getAttribute('aria-describedby').split(' ').filter(id => id !== form.goalCopy.id);
+    lesson.code.setAttribute('aria-describedby', (fixing ? [form.goalCopy.id, ...position] : position).join(' '));
+  }
+
+  function renderDone(lesson) {
+    if (lesson.form?.donebar) lesson.form.donebar.hidden = !lesson.done;
+  }
+
+  // Puts a program in the editor: the faulty program, or back to the example.
+  function switchTo(lesson, mode, text, status) {
+    keepDraft(lesson);
+    lesson.mode = mode;
+    lesson.code.value = text;
+    keepDraft(lesson);
+    forget(lesson);
+    show(lesson, EMPTY, undefined);
+    lesson.status.textContent = status;
+    lesson.form.fixFeedback.hidden = true;
+    lesson.form.fixFeedback.replaceChildren();
+    renderFix(lesson);
+    save(lesson);
+    controls(lesson);
+    position(lesson);
+  }
+
+  function loadFix(lesson) {
+    if (lesson.busy) return;
+    const {faulty} = lesson.form.fix;
+    if (lesson.mode === 'fix') {
+      if (lesson.code.value !== faulty && !confirm('Load the faulty program again and clear your changes to it?')) return;
+      switchTo(lesson, 'fix', faulty, 'Faulty program loaded again. Not built yet.');
+    } else if (lesson.fix !== null) switchTo(lesson, 'fix', lesson.fix, 'Your work on the faulty program is back. Not built yet.');
+    else switchTo(lesson, 'fix', faulty, 'Faulty program loaded. Not built yet.');
+    // The question box closes to its summary, so the code, Build and run and
+    // the instruction are close together. It reopens with a tap.
+    if (lesson.form.box) lesson.form.box.open = false;
+    if (lesson.form.explain) lesson.form.explain.open = false;
+    lesson.code.focus();
+  }
+
+  // After each build or run that reached Linux and back.
+  function afterRun(lesson, mode, build, text, reply) {
+    if (left || mode !== lesson.mode) return;
+    const {form} = lesson;
+    const compile = reply.compile;
+    if (mode === 'example') {
+      if (lesson.marked || !build || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
+      // The prediction is about the program as given.
+      if (text !== lesson.code.defaultValue) {
+        if (form.box) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
+        return;
+      }
+      if (compile.status || reply.run) mark(lesson);
+      return;
+    }
+    const spec = form.fix;
+    const verdict = fixVerdict({compile: build ? compile : null, run: reply.run ?? null, variant: reply.variant,
+      warnings: lesson.warnings, source: build ? text : lesson.source ?? ''}, spec);
+    const box = form.fixFeedback;
+    box.hidden = false;
+    box.classList.toggle('is-wrong', !verdict.pass);
+    const heading = document.createElement('strong');
+    if (verdict.pass) {
+      heading.textContent = 'Fixed.';
+      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
+      complete(lesson);
+      renderDone(lesson);
+      form.donebar?.scrollIntoView?.({block: 'nearest'});
+    } else {
+      heading.textContent = 'Not fixed yet.';
+      // The status line may already say the output matches: say why it is not fixed.
+      if (verdict.phase === 'source') lesson.status.textContent += ' But the program uses something this step does not accept yet. See Fix this code.';
+      const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
+      box.replaceChildren(heading, ' ', hint.content.cloneNode(true));
+    }
+  }
+
+  function mountForm(lesson) {
+    const {form} = lesson;
+    if (lesson.example === undefined) lesson.example = lesson.code.value;
+    // Without scripts the faulty program is shown as text. Here it loads into the editor.
+    if (form.source) form.source.hidden = true;
+    renderPredict(lesson);
+    renderFix(lesson);
+    if (lesson.mode === 'fix') {
+      if (form.box) form.box.open = false;
+      if (form.explain) form.explain.open = false;
+    }
+    if (form.box) {
+      // Before the first run the box stays open: there is nothing to hide yet.
+      form.summary.addEventListener('click', event => { if (!lesson.marked) event.preventDefault(); });
+      form.box.addEventListener('toggle', () => { if (!lesson.marked && !form.box.open) form.box.open = true; });
+      form.choices.addEventListener('change', () => {
+        lesson.choice = form.guess ? form.guess.value.trim() : form.radios.find(input => input.checked)?.value ?? '';
+        save(lesson);
+      });
+      form.guess?.addEventListener('input', () => {
+        lesson.choice = form.guess.value.trim();
+        save(lesson);
+      });
+    }
+    form.load.addEventListener('click', () => loadFix(lesson));
+    form.back?.addEventListener('click', () => {
+      if (lesson.busy) return;
+      switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
+      lesson.code.focus();
     });
   }
 
@@ -463,34 +826,27 @@ export function mount(main, {runner, environment}) {
         const stale = lesson.code.value !== lesson.shown;
         if (stale !== lesson.isStale) {
           markStale(lesson, stale);
-          echo(lesson, !stale && lesson.shown === lesson.code.defaultValue);
           lesson.status.textContent = stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.';
         }
       }
       save(lesson);
     });
-    lesson.prediction?.addEventListener('input', () => save(lesson));
     lesson.build.addEventListener('click', () => request(lesson, true));
     lesson.run.addEventListener('click', () => request(lesson, false));
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
-      if ((lesson.code.value !== lesson.code.defaultValue || lesson.prediction?.value || lesson.saved) &&
-          !confirm('Reset this example and clear its saved draft?')) return;
-      lesson.code.value = lesson.code.defaultValue;
-      if (lesson.prediction) lesson.prediction.value = '';
-      lesson.compiled = false;
-      lesson.source = undefined;
-      builds.delete(lesson.id);
-      lesson.lastOutput = '';
-      lesson.warnings = '';
-      lesson.saved = undefined;
-      show(lesson, 'Waiting for your first build.', undefined);
-      setHint(lesson, '');
-      lesson.status.textContent = 'Example restored. Choose Build and run.';
+      const original = startOf(lesson);
+      if ((lesson.code.value !== original || lesson.saved) &&
+          !confirm(lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
+      lesson.code.value = original;
+      if (lesson.mode === 'fix') lesson.fix = original;
+      else lesson.example = original;
+      forget(lesson);
+      show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
+      lesson.status.textContent = lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.';
       try {
-        // The answer check and the done mark are not part of the example, so they stay.
-        if (lesson.done || lesson.quiz.selected || lesson.quiz.tried.length)
-          localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+        // The choice, the fix and the done mark are not part of the example, so they stay.
+        if (worthKeeping(lesson)) localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
         else localStorage.removeItem(lesson.key);
         lesson.storage.textContent = 'Draft cleared.';
       } catch {
@@ -500,48 +856,7 @@ export function mount(main, {runner, environment}) {
       lesson.code.focus();
       position(lesson);
     });
-    const quiz = lesson.article.querySelector('.pilot-quiz');
-    if (quiz) {
-      const feedback = quiz.querySelector('[data-quiz-feedback]');
-      const explanation = quiz.querySelector('[data-quiz-explanation]');
-      const options = [...quiz.querySelectorAll('input[type=radio]')];
-      const state = lesson.quiz;
-      // Each option has its own feedback, which says why a wrong answer is wrong.
-      // The explanation, which gives the answer, waits for the right answer or
-      // until every wrong answer has been tried.
-      const render = () => {
-        const option = state.checked && quiz.querySelector(`template[data-feedback="${CSS.escape(state.selected)}"]`);
-        if (option) {
-          feedback.replaceChildren(option.content.cloneNode(true));
-          if (state.selected !== quiz.dataset.answer && !state.revealed) feedback.append(' Choose another answer and check again.');
-        } else feedback.textContent = '';
-        explanation.hidden = !state.revealed;
-      };
-      for (const input of options) input.checked = input.value === state.selected;
-      if (!options.some(input => input.checked)) state.selected = '';
-      render();
-      quiz.querySelector('[data-check]').addEventListener('click', () => {
-        const selected = quiz.querySelector('input[type=radio]:checked');
-        if (!selected) {
-          feedback.textContent = 'Choose an answer before checking.';
-          return;
-        }
-        const correct = selected.value === quiz.dataset.answer;
-        state.selected = selected.value;
-        state.checked = true;
-        if (!correct && !state.tried.includes(selected.value)) state.tried.push(selected.value);
-        if (correct || state.tried.length >= options.length - 1) state.revealed = true;
-        render();
-        save(lesson);
-        if (correct) complete(lesson);
-      });
-      quiz.addEventListener('change', () => {
-        state.selected = quiz.querySelector('input[type=radio]:checked')?.value ?? '';
-        state.checked = false;
-        render();
-        save(lesson);
-      });
-    }
+    if (lesson.form) mountForm(lesson);
   }
   progress();
 
@@ -549,8 +864,7 @@ export function mount(main, {runner, environment}) {
     // For the recovery dialog: write every lesson now, or say why it failed.
     save() {
       for (const lesson of lessons)
-        if (lesson.code.value !== lesson.code.defaultValue || lesson.prediction?.value || lesson.saved || lesson.done || lesson.quiz.tried.length || lesson.quiz.selected)
-          localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+        if (worthKeeping(lesson)) localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     },
     unmount() {
       left = true;

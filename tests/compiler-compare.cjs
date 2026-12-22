@@ -1,5 +1,6 @@
-// Builds every lesson's starter code, each Try it edit in tests/try-it-edits.json
-// and a few edits the lesson text describes, with GCC and with TinyCC, in the
+// Builds every lesson's starter code, each Try it edit in tests/try-it-edits.json,
+// an edit the lesson text describes, and each lesson's faulty program with every
+// fix and wrong attempt in tests/fix-steps.json, with GCC and with TinyCC, in the
 // real pinned runtime (see tests/runtime-browser.cjs). A lesson whose text
 // depends on what GCC prints is marked data-compiler="gcc": there the check
 // confirms that a TinyCC choice still builds with GCC. Elsewhere both
@@ -14,25 +15,32 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const {checkRelease, serve, build} = require('./runtime-browser.cjs');
 const {edits} = require('./try-it-edits.json');
+const steps = require('./fix-steps.json').lessons;
 
 const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-program/lesson-3', 'first-program/lesson-4',
   'first-program/lesson-5', 'first-program/task', 'values/lesson-1', 'values/lesson-2', 'values/lesson-3',
   'values/lesson-4', 'values/lesson-5', 'values/task'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
-// Edits the lesson text describes but try-it-edits.json does not list, because
-// they warn, fail or print a value that is not defined.
+// An edit the lesson text describes but try-it-edits.json does not list,
+// because it reads a value that is not defined. The fix steps' programs
+// (tests/fix-steps.json) cover the warnings and build errors the lessons describe.
 const DESCRIBED = {
-  'first-program-3': [['missing argument', [['"Count: %d\\n", 3', '"Count: %d\\n"']]],
-    ['extra argument', [['"Progress: 100%%\\n"', '"Progress: 100%%\\n", 3']]]],
-  'first-program-4': [['no semicolon', [['printf("Hello\\n");', 'printf("Hello\\n")']]],
-    ['no closing quotation mark', [['"Hello\\n");', '"Hello\\n);']]]],
-  'values-1': [['double given to %d', [['    return 0;', '    printf("%d\\n", distance);\n    return 0;']]]],
-  'values-2': [['read before it is set', [['    int quantity = 3;', '    int quantity;']]]],
+  'values-2': [['read before it is set', [['    int count = 3;', '    int count;']]]],
+};
+// The faulty program, then each fix and wrong attempt, as whole programs.
+const fixPrograms = id => {
+  const step = steps.find(item => item.lesson === id);
+  return step ? [['fix: faulty program', []], ...[...step.fixes, ...step.attempts].map(item => ['fix: ' + item.name, item.replace])] : [];
 };
 // Differences that need no GCC marking.
 const ACCEPTED = {
   'first-program-task starter': 'The empty editor has no main. Each linker words it differently; the hint names the compiler.',
   'values-2 read before it is set': 'The value is not defined with either compiler. The lesson says GCC usually warns, as a fact about GCC.',
+  // Fix step programs. lesson-form-real.cjs checks that each gets the same verdict and hint with both compilers.
+  'first-program-5 fix: count typed in': 'GCC warns that written is unused; TinyCC does not. The check ignores warnings here, and both fail the re-run.',
+  'values-2 fix: sum printed': 'GCC warns that score is unused; TinyCC does not. Both pass the check.',
+  'values-2 fix: line 6 copied with int': 'Each compiler words the error its own way. The hint matches both.',
+  'values-4 fix: mean typed in': 'GCC warns that total and count are unused; TinyCC does not. Both fail the re-run.',
 };
 
 async function main() {
@@ -56,10 +64,11 @@ async function main() {
       const fixed = await page.locator(lesson).getAttribute('data-compiler') === 'gcc';
       assert.equal(await page.locator(lesson + ' [data-compiler]').isDisabled(), fixed, id + ' box');
       const starter = await page.locator(lesson + ' [data-code]').evaluate(node => node.defaultValue);
+      const faulty = await page.locator(lesson + ' [data-fix-source]').textContent().catch(() => null);
       const variants = [['starter', []], ...edits.filter(edit => edit.lesson === id).map((edit, index) => ['edit ' + (index + 1), edit.replace]),
-        ...(DESCRIBED[id] || [])];
+        ...(DESCRIBED[id] || []), ...fixPrograms(id)];
       for (const [name, replace] of variants) {
-        let code = starter;
+        let code = name.startsWith('fix: ') ? faulty + '\n' : starter;
         for (const [from, to] of replace) {
           assert.ok(code.includes(from), `${id} ${name}: the code lacks ${from}`);
           code = code.replace(from, to);
