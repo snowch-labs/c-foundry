@@ -27,10 +27,13 @@ const REST_MS = 350;
 // guess was read there, so it goes on at what happened.
 export function placeOf(draft) {
   const ran = typeof draft?.ran === 'string' ? draft.ran : '';
-  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true};
+  // Whether the fix in the record passed. The long form did not say. There, work
+  // on the fix of a finished lesson counts as the fix that passed.
+  const fixed = draft?.done === true && (draft.fixed ?? typeof draft.fix === 'string') === true;
+  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true, fixed};
   const marked = draft?.form === 2 && draft.marked === true;
   const step = draft?.form === 2 && draft.mode === 'fix' ? 'fix' : marked ? 'why' : 'read';
-  return {step, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
+  return {step, fixed, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
 }
 
 function make(tag, className = '', text = '') {
@@ -135,6 +138,11 @@ export function mountSteps(lesson, {bring, moved}) {
   const notice = make('p', 'pilot-note step-notice'), wait = make('p', 'pilot-note step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
+  const finished = () => lesson.done && passed !== null && lesson.fix === passed;
+  const arrive = place => {
+    ({ran, told} = place);
+    passed = place.fixed && lesson.fix !== form.fix.faulty ? lesson.fix : null;
+  };
   // The program of the step, and whether a build of the other one still holds the editor.
   const program = () => current === 'fix' ? 'fix' : 'example';
   const waiting = () => lesson.busy && lesson.mode !== program();
@@ -190,9 +198,7 @@ export function mountSteps(lesson, {bring, moved}) {
     row('read').body.querySelector('[data-next]').textContent = choice || marked ? ONWARD.run : 'Skip the guess, and run it';
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
-    const finished = done && lesson.fix === passed;
-    root.classList.toggle('is-onward', current === 'fix' ? finished : current !== 'run' || marked || changedRun());
-    how.hidden = finished && !form.fixFeedback.hidden;
+    root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
     last.firstChild.classList.toggle('pilot-primary', marked);
     onward.hidden = !marked;
     again.lastChild.classList.toggle('pilot-primary', changedRun());
@@ -237,6 +243,16 @@ export function mountSteps(lesson, {bring, moved}) {
     again.firstChild.textContent = (changedRun() ? 'This was the changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
   }
 
+  // A program that is fixed has no fault to look for. On a later visit even the goal,
+  // which names the fault, is no longer true: Lesson done and Try again are enough.
+  // The lines are above the code, so they change with a step or a build, not while the learner types.
+  function tidyFix() {
+    how.hidden = finished();
+    form.goal.hidden = finished() && form.fixFeedback.hidden;
+    if (finished()) form.redo.parentNode.hidden = false;
+    lesson.describe(lesson.mode === 'fix' && !form.goal.hidden);
+  }
+
   // The steps before the fix are about the example, and the fix has its own
   // program. While a build runs the editor stays as it is, and changes after it.
   const rightProgram = () => { if (!lesson.busy) bring(program()); };
@@ -249,11 +265,13 @@ export function mountSteps(lesson, {bring, moved}) {
     // A build that failed needs the code beside its messages.
     if (ended && current === 'run' && lesson.mode === 'example' && failed()) listing.open = true;
     const checked = ended && current === 'fix' && lesson.mode === 'fix' && !form.fixFeedback.hidden;
-    if (checked && !form.fixFeedback.classList.contains('is-wrong')) passed = lesson.fix;
+    // The page keeps its height until it is clear where the result stands.
+    if (checked) root.style.minHeight = root.offsetHeight + 'px';
     rightProgram();
     arrange();
     render();
     offerReset();
+    tidyFix();
     if (came && form.announce) form.announce.textContent = (current === 'fix' ? 'The program to fix' : 'The example') + ' is in the editor now.';
     if (ended) showOutput();
     if (checked) showResult();
@@ -318,7 +336,9 @@ export function mountSteps(lesson, {bring, moved}) {
     const box = form.fixFeedback.getBoundingClientRect();
     const part = form.donebar.hidden ? wide.matches ? form.fixFeedback : code : form.donebar;
     const over = part.getBoundingClientRect().bottom - height() + 8;
-    glide(box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0);
+    const by = box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0;
+    reserve(by);
+    glide(by);
   }
   function glide(by) {
     if (Math.abs(by) <= 1) return;
@@ -368,6 +388,7 @@ export function mountSteps(lesson, {bring, moved}) {
     rightProgram();
     render();
     offerReset();
+    tidyFix();
     bench.scrollTop = 0;
     if (id === 'run') showOutput(true);
     if (push) history.pushState({step: id}, '', '#' + step.button.id);
@@ -383,8 +404,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // The step as the lesson's record has it, without moving the page.
   function restart(place) {
     const inside = root.contains(document.activeElement);
-    ({ran, told} = place);
-    passed = lesson.done ? lesson.fix : null;
+    arrive(place);
     open(place.step, {push: false, focus: false, place: false, keep: false});
     history.replaceState({...history.state, step: place.step}, '', location.pathname);
     // What had the focus may have gone with its step.
@@ -454,8 +474,7 @@ export function mountSteps(lesson, {bring, moved}) {
     changed, render, restart, reserve,
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
-      ({ran, told} = place);
-      passed = lesson.done ? lesson.fix : null;
+      arrive(place);
       root.style.setProperty('--seen', Math.round(height()) + 'px');
       const id = named() ?? place.step;
       open(id, {push: false, focus: false, place: false, keep: false});
@@ -470,11 +489,13 @@ export function mountSteps(lesson, {bring, moved}) {
       told = false;
       open('read', {push: current !== 'read', focus: false});
     },
+    // The check passed for the program in the editor.
+    passed() { passed = lesson.fix; },
     // The output of the program as given, kept with the learner's place.
     answered(output) { ran = output; },
     get ran() { return ran; },
     get current() { return current; },
-    record: () => ({step: current, ran, told}),
+    record: () => ({step: current, ran, told, fixed: finished()}),
     // News for the learner when the status line is not in the open step.
     say(words) {
       if (visible(lesson.status)) return;

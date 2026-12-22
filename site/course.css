@@ -345,6 +345,7 @@ footer{margin:1.5rem 0}
 .is-wide .steps-bench .lesson-run{margin-top:.8rem}
 .is-wide .step-slot,.is-wide .step-more:has(.step-slot){display:none}
 /* One main button at a time: here it is Next. */
+.is-steps .lesson-done a{border:1px solid var(--accent)}
 .is-steps:not(.is-onward) .lesson-done a{background:var(--card);color:inherit;border:1px solid var(--line)}
 .is-steps.is-onward [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
 @media(min-width:48rem) and (max-width:64rem){.is-wide .lesson-code textarea{font-size:14px;padding:.6rem}}

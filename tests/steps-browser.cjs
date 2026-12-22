@@ -733,11 +733,30 @@ const assert = require('node:assert/strict');
         await page.fill('[data-code]', FIXED(faulty));
         await build(page, good);
         await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
+        assert.equal((await record(page)).fixed, true);
+        // On a later visit nothing says that the program has a fault, also not to a screen reader.
+        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(), document.querySelector('.step-how').checkVisibility(),
+          document.querySelector('[data-code]').getAttribute('aria-describedby').includes('goal-')]);
+        assert.deepEqual(await goal(), [true, false, true]);
         await page.reload();
         await ready(page);
-        await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', GOAL);
-        await page.fill('[data-code]', faulty);
-        await is('the fix again', 'fix', 'Build and run', GOAL);
+        await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', '');
+        assert.deepEqual(await goal(), [false, false, false]);
+        for (const part of ['[data-donebar]', '[data-step=fix] [data-again]']) assert.equal(await shown(page, part), true, part);
+        // While the learner types nothing above the code moves. Only the main button changes.
+        const line = () => page.locator('[data-code]').evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), steady = await line();
+        await page.fill('[data-code]', faulty + ' ');
+        await is('the fix again', 'fix', 'Build and run', '');
+        assert.equal(await line(), steady);
+        await page.fill('[data-code]', FIXED(faulty));
+        // Try again brings the fault back, and with it the goal, also after a reload.
+        await page.locator('[data-step=fix] [data-again]:visible').click();
+        assert.equal(await code(page), faulty);
+        await is('Try again', 'fix', 'Build and run', GOAL);
+        await page.reload();
+        await ready(page);
+        await is('a finished lesson with the fault back', 'fix', 'Build and run', GOAL);
+        assert.deepEqual(await goal(), [true, true, true]);
         if (width === 844) {
           // Build and run at the lower edge of the left side: Output still comes into it.
           await page.evaluate(() => {
@@ -861,6 +880,22 @@ const assert = require('node:assert/strict');
             watch();
           }));
           assert.ok(Math.max(...tops) - Math.min(...tops) <= 16, `the code stays where it was: ${tops.map(Math.round)}`);
+          // The check changes the text beside the code. The code and Output stay where they are.
+          await page.waitForTimeout(600);
+          const top = () => page.locator('.steps-bench').evaluate(node => node.getBoundingClientRect().top);
+          for (const [source, reply] of [[value => value, short], [FIXED, good]]) {
+            const from = await top();
+            // By script, because a click by the test's browser may move the page first.
+            await page.evaluate(([value, answer]) => {
+              const box = document.querySelector('[data-code]');
+              box.value = value;
+              box.dispatchEvent(new Event('input', {bubbles: true}));
+              window.reply = answer;
+              document.querySelector('[data-build]').click();
+            }, [source(await code(page)), reply]);
+            await page.waitForTimeout(1200);
+            assert.ok(Math.abs(await top() - from) <= 1, `the left side does not slip when a check ends: ${from} to ${await top()}`);
+          }
           await page.setViewportSize({width, height: HEIGHTS[width]});
           await step(page, 'read');
           await page.waitForTimeout(900);

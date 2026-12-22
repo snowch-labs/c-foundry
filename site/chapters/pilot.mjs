@@ -852,12 +852,8 @@ export function mount(main, {runner, environment, built}) {
   // instruction above the program, so on a phone the goal is next to the code.
   function renderGoal(lesson) {
     const {form} = lesson;
-    if (!form.goal || !form.codeStep && !lesson.stepped) return;
+    if (!form.goal || !form.codeStep || lesson.stepped) return;
     const fixing = lesson.mode === 'fix';
-    if (lesson.stepped) {
-      describe(lesson, form.goal.id, fixing);
-      return;
-    }
     form.codeStep.textContent = fixing ? 'Fix this program' : 'Read this program';
     if (!form.goalCopy) {
       form.goalCopy = document.createElement('p');
@@ -1003,6 +999,8 @@ export function mount(main, {runner, environment, built}) {
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
       box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
+      lesson.steps?.passed();
+      if (lesson.done && lesson.steps) save(lesson);
       complete(lesson);
       renderDone(lesson);
       if (!lesson.stepped) form.donebar?.scrollIntoView?.({block: 'nearest'});
@@ -1194,7 +1192,10 @@ export function mount(main, {runner, environment, built}) {
       form.load.parentNode.append(form.reload);
     }
     if (lesson.example === undefined) lesson.example = lesson.code.value;
-    if (lesson.stepped) form.goal.id = 'goal-' + lesson.id;
+    if (lesson.stepped) {
+      form.goal.id = 'goal-' + lesson.id;
+      lesson.describe = fixing => describe(lesson, form.goal.id, fixing);
+    }
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
     renderForm(lesson);
