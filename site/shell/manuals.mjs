@@ -85,8 +85,9 @@ export function mountManuals({appId, references, runInTerminal, getRoute = () =>
   for (const [name, value] of Object.entries({'aria-haspopup': 'dialog', 'aria-controls': 'manuals-dialog', popovertarget: 'manuals-dialog', 'aria-expanded': 'false', 'aria-label': text.label, title: text.label}))
     button.setAttribute(name, value);
   button.innerHTML = `<span class="lab-header-visual" aria-hidden="true">${icon('menu_book')}</span><span class="lab-header-label" data-header-label aria-hidden="true">${escape(text.label)}</span>`;
-  // Order: Code runner, Manuals, Offline/App status, Theme.
-  const next = actions.querySelector(':scope > #app-status-open, :scope > #status-open, :scope > #theme, :scope > #header-theme-toggle');
+  // Order: Code runner, Manuals, Settings. A theme control of the course's own
+  // may still be in the header here; mountHeaderControls takes it out.
+  const next = actions.querySelector(':scope > #app-status-open, :scope > #status-open, :scope > #theme');
   if (next) next.before(button); else actions.append(button);
 
   const panel = document.createElement('section');
