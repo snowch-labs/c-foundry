@@ -321,7 +321,16 @@ export function mountSteps(lesson, {bring, moved}) {
     if (!calm) {
       gliding = true;
       clearTimeout(rest);
-      rest = setTimeout(arrived, 900);
+      // Taps wait only while the page moves. Not every glide ends with scrollend:
+      // one that has nowhere to go never starts.
+      let y = scrollY, still = 0;
+      const watch = () => {
+        if (scrollY !== y) [y, still] = [scrollY, 0];
+        else still += 1;
+        if (still < 5) rest = setTimeout(watch, 40);
+        else arrived();
+      };
+      rest = setTimeout(watch, 40);
     }
     scrollBy({top: by, behavior: calm ? 'instant' : 'smooth'});
   }

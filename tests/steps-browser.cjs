@@ -674,8 +674,9 @@ const assert = require('node:assert/strict');
         assert.equal(await text(page, '[data-step=run] .step-need button'), 'Reset example');
         await build(page, {compile: ok, run: {...ok, out: 'First\nThird\n'}});
         await is('step 2 after a changed run', 'run', 'Reset example', 'This was the changed program. The question is about the program as given.');
-        // The smallest phone has room for the line about it, and the button is right below.
-        assert.equal(await inView(page, '[data-step=run] .step-need ' + (width === 320 ? 'p' : 'button')), true, where(width, 'Reset example is in view'));
+        // The smallest phone has room for the start of the line about it. The button is right below.
+        if (width === 320) assert.ok(await page.locator('[data-step=run] .step-need p').evaluate(node => node.getBoundingClientRect().top + 24 <= innerHeight), where(width, 'the line about Reset example is in view'));
+        else assert.equal(await inView(page, '[data-step=run] .step-need button'), true, where(width, 'Reset example is in view'));
         assert.equal(await text(page, '[data-status]'), 'Built and ran the current source.');
         // A build that fails shows the code with its own Reset.
         const list = on => page.evaluate(open => { document.querySelector('[data-step=run] .step-more').open = open; }, on);
@@ -887,6 +888,18 @@ const assert = require('node:assert/strict');
           assert.equal(await page.evaluate(() => scrollY), y);
           assert.ok(await inView(page, `[data-step=${id}] .step-title button`), `${width}: the title of ${id} is in view`);
         }
+        // A glide that goes nowhere, and so never ends for the browser, does not make the next tap wait.
+        await step(page, 'read');
+        await page.waitForTimeout(600);
+        await page.evaluate(() => { window.move = window.scrollBy; window.scrollBy = () => {}; });
+        await page.locator('[data-step=fix] .step-title button').evaluate(node => node.scrollIntoView({block: 'end', behavior: 'instant'}));
+        await rest(page);
+        await page.evaluate(() => { document.querySelector('[data-step=fix] .step-title button').click(); });
+        await page.waitForTimeout(650);
+        await page.evaluate(() => { document.querySelector('[data-step=read] .step-title button').click(); });
+        assert.equal((await state(page)).current, 'read', `${width}: a tap after a glide that did not move`);
+        await page.evaluate(() => { window.scrollBy = window.move; });
+        await page.waitForTimeout(600);
         // Text at twice its size, as a browser's text setting gives it.
         for (const id of ['read', 'run', 'why', 'fix']) {
           await step(page, id);

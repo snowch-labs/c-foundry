@@ -338,7 +338,7 @@ footer{margin:1.5rem 0}
 .is-steps .edit-note{left:.3rem;color:var(--muted)}
 .is-steps .edit-note.is-problem{position:static;color:inherit;font-weight:650}
 .is-steps .bar{min-height:44px;flex-wrap:nowrap}
-.is-steps .bar button{min-width:0}
+.is-steps .bar button{min-width:0;overflow-wrap:anywhere}
 .pilot-lesson .is-steps .lesson-code textarea{min-height:0}
 .is-steps [data-reset].is-same{visibility:hidden;max-height:48px;overflow:hidden}
 @media(max-width:26rem){.is-steps .edit-note:not(:empty)~.pilot-position{display:none}}
