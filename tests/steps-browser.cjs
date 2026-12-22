@@ -633,6 +633,13 @@ const assert = require('node:assert/strict');
         assert.ok(Math.abs(await page.evaluate(() => scrollY) - from) <= 2, `${width}: no jump when the keyboard closes`);
         await step(page, 'fix');
         await page.waitForTimeout(600);
+        // A resize event without a new size changes nothing.
+        await page.evaluate(() => scrollTo(0, 0));
+        await rest(page);
+        const set = () => page.locator('.lesson-form').getAttribute('style');
+        const was = await set();
+        await page.evaluate(() => visualViewport.dispatchEvent(new Event('resize')));
+        assert.equal(await set(), was);
         // The other layout keeps the work, the step and the place of the parts.
         const mine = await code(page) + '// kept\n';
         await page.fill('[data-code]', mine);

@@ -1141,6 +1141,7 @@ export function mount(main, {runner, environment}) {
     title.tabIndex = -1;
     title.focus({preventScroll: true});
     scrollTo(0, 0);
+    lesson.steps?.reserve();
   }
 
   function renderForm(lesson) {

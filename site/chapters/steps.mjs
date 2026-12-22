@@ -317,10 +317,13 @@ export function mountSteps(lesson, {bring, moved}) {
   // The left side is never taller than what a keyboard leaves of the screen. The
   // page keeps its height meanwhile: if it shrank with the window, WebKit would
   // cut the scroll position to the short page, and it would jump when the window grows.
-  let broad = innerWidth;
+  // A browser also sends this event when nothing has changed.
+  let broad = innerWidth, tall = height();
   const seen = () => {
     const turned = innerWidth !== broad;
+    if (!turned && height() === tall) return;
     broad = innerWidth;
+    tall = height();
     if (!turned) root.style.minHeight = root.offsetHeight + 'px';
     root.style.setProperty('--seen', Math.round(height()) + 'px');
     if (turned) reserve();
@@ -328,7 +331,7 @@ export function mountSteps(lesson, {bring, moved}) {
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 
   return {
-    changed, render, restart,
+    changed, render, restart, reserve,
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
       ({ran, told} = place);
