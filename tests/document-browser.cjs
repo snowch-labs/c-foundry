@@ -180,7 +180,7 @@ const BOOT = 370000;
       await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:1', '1'); } catch {} });
       let open, held = false;
       const gate = new Promise(resolve => { open = resolve; });
-      await page.route('**/linux/site/**', async route => {
+      await context.route(new URL('/runtime-linux/', ch1).href + '**', async route => {
         held = true;
         await gate;
         await route.abort();
@@ -197,7 +197,7 @@ const BOOT = 370000;
       assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
       open();
       await page.waitForFunction(() => document.querySelector('#lesson-2 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: 60000});
-      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Choose Build and run to try again\.$/);
+      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Your code and output are kept\.$/);
       await page.waitForTimeout(1500);
       assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
       await context.close();
@@ -273,6 +273,7 @@ const BOOT = 370000;
       await link.click();
       assert.equal(page.url(), url);
       assert.equal(await focused(), 'source-and-licences');
+      // The link opened the closed block.
       assert.ok(await page.locator('#source-and-licences').isVisible());
       // The block's top is in the upper half of the view, or the whole block is in view.
       const [top, bottom, height] = await page.evaluate(() => {
@@ -285,15 +286,25 @@ const BOOT = 370000;
     const oneBlock = async () => {
       assert.equal(await page.locator('#source-and-licences').count(), 1);
       assert.equal(await page.locator('main a[href*="complete-corresponding-source"], .pilot-runtime a').count(), 0);
-      assert.ok(await page.locator('footer #source-and-licences').isVisible());
+      assert.ok(await page.locator('footer .source-details > summary').isVisible());
     };
     for (const [width, height] of [[390, 844], [1280, 900]]) {
       await page.setViewportSize({width, height});
       await page.goto(ch2 + 'lesson-3/');
       await page.locator('header #code-runner-open').waitFor();
       await oneBlock();
+      assert.equal(await page.locator('#source-and-licences').isVisible(), false);
+      // Printing opens the block, then closes it again.
+      await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+      assert.ok(await page.locator('#source-and-licences').isVisible());
+      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      assert.equal(await page.locator('#source-and-licences').isVisible(), false);
       await sources(ch2 + 'lesson-3/');
       assert.equal((await runner()).boots, 0);
+      // An address that names the block opens it.
+      await page.goto('about:blank');
+      await page.goto(ch2 + 'lesson-3/#source-and-licences');
+      await page.locator('#source-and-licences').waitFor();
     }
 
     // First start in Lesson 1.1: the introduction opens once, focused on its
@@ -319,8 +330,9 @@ const BOOT = 370000;
     assert.equal(await focused(), 'runner-intro-title');
     // The introduction carries the block's links (HC-37, RRC-11), reachable by Tab.
     const introLinks = await page.locator('#code-runner-intro-dialog .runner-sources a').evaluateAll(links => links.map(a => a.href));
-    assert.ok(introLinks.includes('https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar'));
-    assert.ok(introLinks.includes(new URL('linux/site/index.html', root).href));
+    const blockLinks = await page.locator('#source-and-licences a').evaluateAll(links => links.map(a => a.href));
+    assert.deepEqual(introLinks, blockLinks);
+    assert.ok(introLinks.some(href => href.endsWith('/complete-corresponding-source.tar.gz')));
     await page.focus('[data-intro-settings]');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.closest('.runner-sources') !== null), true);
@@ -357,11 +369,11 @@ const BOOT = 370000;
     // The block stays in place across the page change, and visible.
     assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
     await oneBlock();
-    assert.equal(await page.locator('#source-and-licences a[href="../../linux/site/index.html"]').count(), 1);
+    assert.equal(await page.locator('#source-and-licences a[href="../../LICENSE.txt"]').count(), 1);
     assert.equal(await page.getAttribute('.pilot-nav a[href="../values/"]', 'aria-current'), 'page');
     await follow('.pilot-contents a[href="lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
-    assert.equal(await page.locator('#source-and-licences a[href="../../../linux/site/index.html"]').count(), 1);
+    assert.equal(await page.locator('#source-and-licences a[href="../../../LICENSE.txt"]').count(), 1);
     const secondMs = await build('lesson-1');
     const after = await runner();
     assert.deepEqual(after, {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
@@ -469,6 +481,34 @@ const BOOT = 370000;
     await page.locator('#code-runner-open').click();
     await page.locator('#code-runner-dialog .runner-sources-link a').click();
     await page.locator('#code-runner-dialog').waitFor({state: 'hidden'});
+    assert.equal(await focused(), 'source-and-licences');
+    assert.equal(page.url(), ch1 + 'lesson-2/');
+    // The link beside Save in App status does the same.
+    await page.locator('.source-details > summary').click();
+    assert.equal(await page.locator('#source-and-licences').isVisible(), false);
+    await page.locator('#app-status-open').click();
+    // Beside Save, the source files sit under the contract's line, with the
+    // same links, sizes and SHA-256 as the block. The other links stay outside.
+    const saved = await page.evaluate(() => {
+      const rows = selector => [...document.querySelectorAll(selector)].map(row => [row.querySelector('a').href, row.textContent]);
+      return {block: rows('.runtime-sources .source-files > li'), panel: rows('#runtime-source-files > li'),
+        line: document.querySelector('#runtime-source-files').previousElementSibling.textContent,
+        all: [...document.querySelectorAll('#runtime-sources a')].map(link => link.href),
+        links: [...document.querySelectorAll('.runtime-sources a')].map(link => link.href)};
+    });
+    assert.equal(saved.line, 'Complete corresponding source for exactly this version:');
+    assert.equal(await page.locator('#runtime-source-files-title').isVisible(), true);
+    assert.equal(saved.block.length, 4);
+    assert.deepEqual(saved.panel, saved.block);
+    assert.deepEqual(saved.all.slice(0, -1), saved.links);
+    assert.match(saved.all.at(-1), /-offline\.tar$/);
+    await page.setViewportSize({width: 390, height: 844});
+    await shot(page, 'app-status-390');
+    assert.equal(await page.evaluate(() => { const panel = document.querySelector('#app-status-dialog');
+      return panel.scrollWidth <= panel.clientWidth; }), true);
+    await page.setViewportSize({width: 1280, height: 900});
+    await page.locator('#runtime-sources-link').click();
+    await page.locator('#app-status-dialog').waitFor({state: 'hidden'});
     assert.equal(await focused(), 'source-and-licences');
     assert.equal(page.url(), ch1 + 'lesson-2/');
     await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-3/');

@@ -71,8 +71,8 @@ jobs:
           else
             python3 -B runtime_pin.py sources .work/runtime
           fi
-      # Check 5, the static HTML rules, applies from the switch, when every
-      # lesson page carries the block: runtime_pin.py html .work/runtime PAGE...
+      - name: "Check 5: the source block and warnings on every page"
+        run: python3 -B runtime_pin.py html .work/runtime
       - name: "Check 6: site/ holds no runtime file"
         run: python3 -B runtime_pin.py site .work/runtime
       - name: Show the source block for this pin

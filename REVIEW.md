@@ -9,12 +9,14 @@ A correct click alone cannot establish understanding.
 
 ## Dependency record
 
-Shared revision `216e43d5f68d7645f1b9d15c6faae065f0214144` supplies the
-Pages assembler, serial interface and test harness. The assembled site
-includes the shared MIT licence beside the unmodified guest interface.
-The shared interface licence covers that component. Third-party packages
-retain their respective licences. Original course work is under the MIT
-licence in `LICENSE`.
+Shared revision `75fb0fbc4e1c8c0070d921815539b43eba5395a8` supplies the
+app shell and the test harness. The course no longer uses shared's Pages
+assembler or guest interface: Linux comes from the runtime-linux release
+pinned in `runtime.json`. Third-party packages retain their respective
+licences. Original course work is under the MIT licence in `LICENSE`.
+
+The table and the dated reviews below record the RC.4 runtime that the
+course used before that, at the revisions reviewed then.
 
 | Input | SHA-256 |
 |---|---|
@@ -26,10 +28,17 @@ licence in `LICENSE`.
 and [source access policy](https://github.com/snowch-labs/course-and-lab-shared/blob/216e43d5f68d7645f1b9d15c6faae065f0214144/docs/licence-compliance-and-remediation.md).
 The shared assembler verifies the release inputs, embedded and standalone
 source, licence inventory, packed blocks and local compressed source.
-The site offers the source before Linux starts. Preserve both direct
-and same-site access and the runtime reporting contact. Review the release
-terms, build recipes, relinking instructions and retention obligations
-with an independent reviewer before any distribution.
+This describes shared's v0.1 releases, up to v0.1.0-rc.12, which
+`release.pin` can still bring back. Those sites offer the source before
+Linux starts, directly and on the same site. Keep both while one of them
+is live or can come back. Review the release terms, build recipes,
+relinking instructions and retention obligations with an independent
+reviewer before distributing any new version.
+
+The course as built from main ships no runtime. Its pages link to the
+complete source of the exact version on runtime-linux's release, and to
+the runtime reporting contact. No copy of the source is on the course
+site. See [the switch to runtime-linux](#2026-12-22--switch-to-runtime-linux).
 
 The shared test lock installs Playwright Core 1.66.0 under Apache 2.0.
 The checkout action uses a commit pin and the MIT licence. Both are CI
@@ -202,9 +211,9 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | --- | --- | --- | --- |
 | Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
-| Shared guest interface | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped as `linux/guest.mjs` and `linux/LICENSE.txt`. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | Thirteen files copied unchanged into `site/shell/` and pinned in `shell.sha256`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
-| Browser Linux, emulator, GCC and other runtime components | Shared RC.4; archive and inventory digests are recorded above | Third-party terms remain unchanged. Runtime and notices are shipped without replacing guest or linking arrangements. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
+| Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `75fb0fbc4e1c8c0070d921815539b43eba5395a8` | Fifteen files copied unchanged into `site/shell/` and pinned in `shell.sha256`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
 No third-party manual texts, CUDA material, old emulator binaries, generated
@@ -294,6 +303,11 @@ Success criteria to validate before claiming readiness:
 
 ## RC.6 candidate scope
 
+**History.** This records the RC.6 candidate of December 2026. Its instructions
+to keep the course on RC.4 and to check both same-site sources are not
+current rules. For the current course, see
+[the switch to runtime-linux](#2026-12-22--switch-to-runtime-linux).
+
 The owner selected the RC.4 delivery model and authorised MIT terms for
 the [listed build and relinking scripts](experiments/rc6/static/BUILD-LICENSE.txt).
 That RC.6 candidate left lesson rights unchanged; the separate pilot licence
@@ -312,7 +326,40 @@ code tree.
 Before deployment, verify public release downloads, inventory and
 replacement access. Check both same-site sources at launch, weekly and
 after a move. The owner maintains contact, retention and withdrawal for
-affected versions. Suspend affected binaries if the source fails, preserve
-lawful downloads and deploy main's plain GCC-only course on the verified
-RC.4 runtime. The owner will check a physical tablet after launch. Keep
+affected versions. Suspend affected binaries if the source fails and preserve
+lawful downloads. The course holds no runtime file; runtime-linux suspends a
+runtime version. The owner will check a physical tablet after launch. Keep
 device support unverified until those results are recorded.
+
+## 2026-12-22 · Switch to runtime-linux
+
+[Pull request 19](https://github.com/snowch-labs/c-foundry/pull/19) stops
+shipping a runtime with the course. The pages load Linux from
+[runtime-linux-v0.2.0-rc.1](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1),
+pinned in `runtime.json` by tag, commit and inventory SHA-256.
+
+This is the new source arrangement that the 2026-12-19 entries ask to have
+recorded before the same-site copy goes. The rule is shared's decision,
+[Runtime releases](https://github.com/snowch-labs/course-and-lab-shared/blob/75fb0fbc4e1c8c0070d921815539b43eba5395a8/docs/licensing/decisions.md#runtime-releases),
+and its [runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/75fb0fbc4e1c8c0070d921815539b43eba5395a8/docs/design/runtime-release-contract.md):
+
+- runtime-linux publishes each version's binaries on its Pages site and
+  their complete source on the release of the same tag;
+- every page here names that version and links to its notices, its source
+  files with size and SHA-256, its release and the reporting contact;
+- `runtime_pin.py` checks the pin and the pages. A deployment first
+  downloads every source file in full and stops if one fails.
+
+Two automated reviews by independent agents read commit
+`014ade1e83a9d9f9001098ec8386a0849e6898d6`:
+
+- [licensing](https://github.com/snowch-labs/c-foundry/pull/19#issuecomment-7931418552):
+  safe to distribute, with four fixes and no hold;
+- [release and learner path](https://github.com/snowch-labs/c-foundry/pull/19#issuecomment-7931631067):
+  fix two items first.
+
+Both are careful readings by a machine, not a legal opinion. The fixes they
+asked for before going live came after that commit, so neither review
+covers them. The sites of the v0.1 releases keep their own source offer.
+The switch goes live when `release.pin` becomes `off`. See
+[RELEASE.md](RELEASE.md#going-live-and-rolling-back).

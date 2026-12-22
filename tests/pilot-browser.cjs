@@ -48,7 +48,8 @@ const assert = require('node:assert/strict');
     // Lesson content comes before any runtime administration, and nothing sits
     // between an editor and its Output.
     assert.equal(await page.locator('header #code-runner-open').count(), 1);
-    assert.equal(await page.locator('#stop-runtime, #runtime-status').count(), 0);
+    // App status's Linux section (runtime-offline.mjs) is #runtime-status; none in the page itself.
+    assert.equal(await page.locator('main #stop-runtime, main #runtime-status').count(), 0);
     assert.equal(await page.evaluate(() => {
       const first = document.querySelector('.pilot-lesson');
       return [...document.querySelectorAll('main .pilot-runtime')]
@@ -63,16 +64,22 @@ const assert = require('node:assert/strict');
           text: runtime.map(item => item.innerText), links: node.querySelectorAll('.pilot-runtime a').length};
       });
       assert.equal(notes.after, true);
-      assert.deepEqual(notes.text, ['GCC 12.2 builds your code and runs it on Linux in this browser.']);
+      assert.deepEqual(notes.text, ['GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.']);
       assert.equal(notes.links, 0);
     }
-    // One Source and licences block, in the footer, with the warnings and the source links (SD-1, RRC-2).
+    // One Source and licences block, in the footer, closed to one line (RRC-2, RRC-16).
+    // runtime_pin.py html checks its content. The warnings are beside Build and run (RRC-17).
     assert.equal(await page.locator('#source-and-licences').count(), 1);
-    assert.ok(await page.locator('footer #source-and-licences').isVisible());
+    assert.ok(await page.locator('footer details.source-details > summary').isVisible());
+    assert.equal(await page.locator('footer #source-and-licences').isVisible(), false);
     assert.equal(await page.getByText('Use trusted code only').count(), 1);
-    assert.deepEqual(await page.locator('#source-and-licences ul.source-files a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-      ['https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar',
-        '/course-and-lab-shared/linux/complete-corresponding-source.tar.gz']);
+    assert.ok(await page.locator('main .safety-note').isVisible());
+    // It opens and closes by keyboard.
+    await page.locator('.source-details > summary').focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await page.locator('.source-files a').first().isVisible());
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('footer #source-and-licences').isVisible(), false);
     // The header link to the block follows Code runner and is reached by keyboard without starting Linux.
     await page.locator('#code-runner-open').focus();
     await page.keyboard.press('Tab');

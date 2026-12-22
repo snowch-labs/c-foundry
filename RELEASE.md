@@ -3,13 +3,83 @@
 Merging a reviewed pull request is the only human step. No one clicks
 Run workflow, copies a digest or approves a deployment.
 
+## The course deploys from main
+
+While `release.pin` is `off`, merging a pull request deploys main. The
+site is `site/` and `runtime.json`, byte for byte. The runtime is not
+part of it: runtime-linux publishes and serves that.
+
+[deploy.yml](.github/workflows/deploy.yml) starts when Verify C Foundry
+passes for a push to main:
+
+1. `deploy.py plan` compares every live file with main. If they match,
+   the run stops. If not, it checks that main is protected, that this is
+   main's head and that its `course` check passed.
+2. The [runtime pin's checks](.github/workflows/runtime.yml) run, and
+   every runtime source file downloads in full.
+3. The course is built and must match `pages.sha256`.
+4. The Pages job repeats the checks of step 1, then deploys.
+5. `deploy.py live` compares every public file, for up to about 15
+   minutes, and the lessons run on the live site.
+6. The deployed commit gets the tag `c-foundry-<date>-<short sha>`.
+
+Every Thursday the workflow checks the live site again. A difference
+fails that run and deploys nothing.
+
+If a step fails before Pages deploys, the live site stays as it was. Use
+"Re-run failed jobs", or start a manual run on main. If Pages deployed but
+the live check or the tag failed, the new site stays up with no tag. Then
+use "Re-run failed jobs". A new manual run does nothing in that case,
+because the live files already match main. A re-run deploys only while its
+commit is main's head.
+
+To roll back the course, revert the pull request. Merging the revert
+deploys it. To go back to the last shared release, which carries its own
+runtime, set `release.pin` to `latest` in a pull request. That works
+while that release is published. To withdraw a runtime version, use
+runtime-linux's own process. The course's pages hold no runtime file.
+
+## Going live and rolling back
+
+Merging the switch itself deploys nothing, because `release.pin` is still
+`latest`. Going live is a separate pull request with one changed line:
+`release.pin` becomes `off`. Merge it last.
+
+The first run then does this:
+
+1. Verify C Foundry runs on main. If it fails, nothing deploys.
+2. deploy.yml finds that the live files differ from main, and checks its
+   gates.
+3. It checks the runtime release and its files on Pages, and downloads
+   every source file in full.
+4. It builds the course, checks it against `pages.sha256` and deploys it.
+5. It compares every live file with main and runs the lessons on the live
+   site. Then it tags the commit.
+
+A failure before the Pages deploy leaves the old site up. A failure after
+it leaves the new site up with no tag. Nothing rolls back by itself.
+
+To go back, merge a pull request that sets `release.pin` to `latest`.
+release.yml then deploys the newest shared release again, which is
+v0.1.0-rc.12. That release needs its base source on shared Pages, so keep
+that source while this way back exists.
+
+Do not use the manual RC.6 deploy in Verify C Foundry. It also works
+while `release.pin` is `off`, and it would replace the course with the
+RC.6 site.
+
+The rest of this file describes shared releases. It applies while
+`release.pin` is not `off`.
+
 ## Requirements
 
 Deployment is safe only with these settings. Check them before the first
 pipeline release and after any change to the repository settings.
 
 - main here needs a pull request and a passing `course` check before a
-  merge. No one may push to main directly, force push or delete it.
+  merge. The pull request's branch must be up to date with main and its
+  review threads resolved. Only squash merges are allowed, so history
+  stays linear. No one may push to main directly, force push or delete it.
 - The `github-pages` environment allows deployments from main only. Give
   it no required reviewers and no wait timer.
 - GitHub pauses schedules after 60 days without repository activity.
@@ -30,9 +100,9 @@ write access can open a pull request and merge it once `course` passes.
 The pipeline then deploys what it merged. Keep write access to that
 group.
 
-Strict status checks are off. So a pull request's `course` check may
-have run against an older main. After another pull request merges,
-re-run CI on an open pull request before merging it.
+Strict status checks are on. After another pull request merges, update an
+open pull request's branch from main. Its `course` check must pass on the
+updated branch before it can merge.
 
 ## How a release reaches Pages
 
@@ -338,31 +408,16 @@ merge it. The run for the merge acts on it.
 - A tag such as `v0.1.0-rc.7` deploys that release and stays there.
   Use it to roll back. It is the only way to go to an older release.
   The old release is verified again first.
-- `off` deploys nothing and keeps checking what is live. Every manual
-  deployment needs it.
+- `off` deploys no shared release. deploy.yml then deploys main, as
+  described at the top.
 
 Set it back to `latest` once the problem is fixed. A pin cannot take
 the site offline. If the files of the live release change, deployment
 is Blocked until a person checks it. Pin another release, or wait for a
 newer one.
 
-To serve no release at all, for example when release source access
-fails:
-
-1. Merge a pull request that sets `release.pin` to `off`.
-2. Run Verify C Foundry on main with deploy selected and rc6 clear. It
-   deploys main's plain build: main's lessons on the RC.4 runtime, GCC
-   only. The build must match `pages.sha256`.
-3. Check the live readback in that run.
-4. Once the problem is fixed, set `release.pin` back in a pull request.
-   Under `latest` the pipeline deploys the highest valid release. That
-   can be older than the release that was live before step 1, for
-   example if a newer one was withdrawn meanwhile. To return to a
-   particular release, set `release.pin` to its tag. Set it to `latest`
-   later.
-
-Without step 1 the manual deployment refuses to run.
-Follow the
+To serve no shared release, merge a pull request that sets `release.pin`
+to `off`. main's course then goes live. Follow the
 [shared incident process](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md)
 as well.
 
@@ -377,41 +432,24 @@ by reviewing the pull requests in both repositories. Review a merge as if
 it were the deployment, because it is. Device, accessibility, licence and
 learner checks stay manual.
 
-## Manual deployment and sites without a release
+## Sites without a shared release
 
-The original RC.4 site is live today. RC.6 was never deployed.
+Without `release.json`, release.yml recognises three sites: the original
+RC.4 site, the RC.6 site, and main's own course. That course has no
+`linux/release.mjs`, and its home page is byte for byte `site/index.html`
+at a commit on main. Any other site fails every run. None of these sites
+has a version. So under `latest` the pipeline deploys the highest valid
+release over any of them.
 
-Verify C Foundry can still deploy by hand, from main with deploy
-selected:
+Every Tuesday the legacy job checks the RC.4 or RC.6 site, if one is
+live. deploy.yml checks main's course.
 
-- With rc6 clear, it deploys main's plain build: main's lessons on the
-  RC.4 runtime, GCC only. The build must match `pages.sha256`. A
-  content pull request that does not update that file makes it fail.
-- With rc6 selected, it deploys the published RC.6 pair. See
-  [RC6-RELEASE.md](RC6-RELEASE.md). This pipeline would refuse RC.6,
-  because its bundle rewrites the home page and lesson.
+Verify C Foundry can still deploy the published RC.6 pair by hand, from
+main with rc6 and deploy selected. See [RC6-RELEASE.md](RC6-RELEASE.md).
+Its Pages job refuses unless `release.pin` on main is `off`, and refuses
+a run that is not for the head of main. The next deployment of main
+replaces it.
 
-Its Pages job refuses every deployment unless `release.pin` on main is
-`off`, whether or not a pipeline release is live. So a merged pull
-request always authorises a manual deployment. This applies with rc6
-selected too. `release.pin` is `latest` today, so today's manual path
-needs a pull request that sets it to `off` first. The job also refuses a
-run that is not for the head of main.
-
-Without `release.json`, the pipeline recognises three sites: the
-original RC.4 site, the RC.6 site, and a plain build of main. A plain
-build has no `linux/release.mjs`, and its home page is byte for byte
-`site/index.html` at a commit on main. Any other site fails every run.
-None of these sites has a version. So under `latest` the pipeline
-deploys the highest valid release over any of them. A manual deployment
-stays live while `release.pin` is `off`. Under `latest` it stays only
-until a valid release exists.
-
-Every Tuesday the legacy job checks these sites: RC.4 with the code that
-deployed it, RC.6 and a plain build with main. A plain build of an older
-main fails that check once main's lessons change. Deploy main again, or
-let a release replace it.
-
-Remove the rc6 input, rc6_release.py's RC.6 checks, RC6-RELEASE.md and
-the RC.4 and RC.6 entries in `LEGACY` once a pipeline release is live.
-Keep the plain build. It is the way to serve no release.
+The shared release path stays until the switch has run for one weekly
+cycle with no fault. Then remove release.py's shared-release parts,
+rc6_release.py, RC6-RELEASE.md, the rc6 input and experiments/rc6.

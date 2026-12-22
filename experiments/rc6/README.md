@@ -1,5 +1,9 @@
 # First program startup benchmark
 
+**History.** This folder is for shared's v0.1 releases, which carried Linux
+with the course. The current course loads Linux from runtime-linux, so the
+steps and the "normal site build" below describe the earlier course.
+
 Run this private experiment on a trusted Linux x86-64 machine. The live
 control only loads the published lesson. Everything else uses a local
 copy of that same lesson and an in-memory test server. The benchmark

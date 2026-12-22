@@ -2,7 +2,8 @@
 
 A course for learning C through small experiments in the browser.
 
-The [shared runtime](https://github.com/snowch-labs/course-and-lab-shared) provides Browser Linux. Course lessons and checks live here.
+[runtime-linux](https://github.com/snowch-labs/runtime-linux) provides Linux and its compilers.
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared) provides the page shell. Course lessons and checks live here.
 
 ## First program
 
@@ -17,11 +18,24 @@ build and Linux, until the shared code runner can stop one build alone.
 
 ## Runtime and source
 
-The only project dependency is [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/216e43d5f68d7645f1b9d15c6faae065f0214144).
-Its Pages assembler installs [Browser Linux v0.1.0-rc.4](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
-and the matching [complete corresponding source](https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar).
-The course calls the shared v64 C development profile and guest protocol.
-This repository tracks no runtime binaries.
+The course pins one release of
+[runtime-linux](https://github.com/snowch-labs/runtime-linux) in
+`runtime.json`: Linux, GCC 12.2 and TinyCC, served from its own Pages site.
+This repository holds no runtime binaries. `runtime_pin.py` checks the pin,
+the release, its attestation, its source files and the block below.
+
+Every page has one closed "Source and licences" line in its footer. It opens
+to the runtime's version, notices and source files, with sizes and SHA-256.
+After a pin change, write the new block into every page and check it:
+
+~~~sh
+python3 -B runtime_pin.py release .work/runtime
+python3 -B runtime_pin.py fill .work/runtime
+python3 -B runtime_pin.py html .work/runtime
+~~~
+
+The app shell comes from
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8).
 
 ## Licence and reporting
 
@@ -44,45 +58,46 @@ confirmed monitoring the reporting mailbox, as [recorded in shared](https://gith
 
 ## Verify locally
 
-Use Linux with Python 3.11+, Git, curl, gzip, GNU tar and coreutils, Node 22+,
-npm, Chromium or Chrome and at least 5 GB free. Run in a fresh checkout.
-Allow about 2 GB of downloads on the first build.
+Use Linux with Python 3.11+, Git, curl, coreutils, Node 22+, npm and
+Chromium or Chrome. Run in a fresh checkout. The build downloads nothing:
+the course site is the reviewed lessons, the shared shell copies and
+`runtime.json`. Linux is the pinned runtime's own folder, never part of it.
 
 ~~~sh
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach 216e43d5f68d7645f1b9d15c6faae065f0214144
+git -C .work/shared checkout --detach 75fb0fbc4e1c8c0070d921815539b43eba5395a8
 python3 -B build.py preflight
 python3 -B -m unittest discover -s tests
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
 python3 -B build.py
 export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
+# The pinned runtime release's offline archive, as verify.yml fetches it:
+# SHA256SUMS and runtime-linux/<version>/ from its tar.
+export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.1
 bash tests/check-browser.sh
 python3 -B build.py verify
 ~~~
 
-Adjust CHROMIUM for the installed browser. To explore the lesson, run
-`python3 -m http.server 8156 --bind 127.0.0.1 --directory .work/web`
-and open [the course](http://127.0.0.1:8156/c-foundry/).
-Use a fresh output directory for each build. You can retain .work/cache.
-The assembler checks both cached downloads every time. Only
-`.work/web/c-foundry/` is the proposed course payload. The sibling
-shared project simulates the existing same-site source for local tests.
-Never upload the parent directory.
+Adjust CHROMIUM for the installed browser. To explore the lessons, run
+`node tests/serve-runtime.cjs "$RUNTIME_ROOT"` and open
+[the course](http://127.0.0.1:8156/c-foundry/). It serves the built course
+and the runtime's version folder on one origin, as GitHub Pages does.
+Use a fresh output directory for each build. Only `.work/web/c-foundry/`
+is the proposed course payload.
 
 Read the [release checklist and evidence](REVIEW.md) before proposing a change.
 
 ## Source monitoring
 
-In a fresh checkout, use `python3 -B build.py live` in place of the regular
-build to check the RC.4 release page and both release downloads without
-reusing the cache. This also retrieves the [shared Pages source](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz)
-without redirects and checks both compressed and expanded hashes. Allow
-about 2.7 GB of downloads and 2 GB of additional space for temporary
-inputs if keeping a populated cache. The pinned assembler rejects a wrong
-size or SHA-256 and compares the complete source to the embedded copy.
+The runtime's source files are checked by `runtime_pin.py` in the
+[Runtime pin](https://github.com/snowch-labs/c-foundry/actions/workflows/runtime.yml)
+workflow: by size on pull requests, and downloaded in full on pushes to
+main and weekly. `python3 -B build.py live` is now the same as a plain
+build. `build.check_pages()` still checks the RC.4 source on shared
+Pages for the legacy RC.4 and RC.6 site checks.
 
 [Verification](https://github.com/snowch-labs/c-foundry/actions/workflows/verify.yml) runs on pull requests,
 main pushes and manual dispatch. Once on the default branch it also runs
@@ -98,18 +113,16 @@ Merging it is the release approval described in [RELEASE.md](RELEASE.md). Each l
 
 ## Deploy an approved course
 
-Merging to main is the approval. When the shared project publishes an
-attested release built from a reviewed revision of main,
-[the release workflow](RELEASE.md) verifies it and deploys it. A pull
-request cannot deploy. Main must be protected and the `github-pages`
-environment must allow main only. Review the source delivery conditions
-in [REVIEW.md](REVIEW.md) before merging.
+Merging to main is the approval. When Verify C Foundry passes on main,
+the [deploy workflow](RELEASE.md) checks the runtime pin, deploys main's
+lessons and compares every public file with them. It checks the live site
+again every week. A pull request cannot deploy. Main must be protected and
+the `github-pages` environment must allow main only. Review the source
+delivery conditions in [REVIEW.md](REVIEW.md) before merging.
 
-After each deployment and weekly, the workflow checks every public file
-against the release that should be live. A merge to main does not change
-that check. Investigate any failed check immediately and follow the
-source recovery procedure. The manual deployment in verify.yml deploys
-main's plain build, or [RC.6](RC6-RELEASE.md). It checks the built course
-against `pages.sha256` first. It refuses unless `release.pin` on main is
-`off`, whether or not a pipeline release is live. So it needs a merged
-pull request that sets the pin to `off` first. See [RELEASE.md](RELEASE.md).
+This holds while `release.pin` is `off`. `latest` goes back to the last
+shared release. Investigate any failed check immediately. See
+[RELEASE.md](RELEASE.md).
+
+After changing `site/` or `runtime.json`, update `course.sha256` and
+`pages.sha256`. CI refuses a stale one.

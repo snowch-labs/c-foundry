@@ -8,8 +8,10 @@ import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { mountManuals } from './shell/manuals.mjs';
-import { createMachine, environment } from './machine.mjs';
-import { createRouter } from './router.mjs';
+import { createMachine, environment, runtime } from './machine.mjs';
+import { readRuntimePin } from './shell/runtime-frame.mjs';
+import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
+import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
 import * as home from './chapters/first-program/lesson.mjs';
@@ -80,29 +82,49 @@ export const shell = defineShell({
 let page = null;
 const runner = mountCodeRunner({
   ...shell.runner,
-  createBackend: () => {
-    const plan = environment.take();
-    return machineBackend(() => createMachine(plan), {stages: {booting: 'Starting Linux…', running: 'Working…'}})();
-  },
+  createBackend: machineBackend(createMachine, {stages: {booting: 'Starting Linux…', running: 'Working…'}}),
   // The recovery dialog saves before it reloads. A failure cancels the reload.
   save: async () => page?.save(),
 });
 
 // Source and licences: one block per page, in the footer, which page changes
-// keep in place. The header's link beside Code runner, the short link in the
-// runner panel and the home lesson's link all move to it without changing the
-// page or its address, before Linux starts and while a program runs.
+// keep in place. It is one line, closed by default, in a <details> that opens
+// without scripts. The header's link beside Code runner, the short link in the
+// runner panel and the home lesson's link all open it and move to it without
+// changing the page or its address, before Linux starts and while a program
+// runs.
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-source-link]');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const block = document.getElementById('source-and-licences');
   if (!block || block.closest('[hidden]')) return;
   event.preventDefault();
-  // The panel covers the page on a phone, so the link closes it first.
+  // The runner panel covers the page on a phone, and App status makes the page
+  // inert, so the link closes them first.
   link.closest('#code-runner-dialog')?.querySelector('[data-runner-close]')?.click();
+  link.closest('#app-status-dialog')?.close();
+  reveal(block);
   block.scrollIntoView({block: 'start'});
   block.focus({preventScroll: true});
 }, true);
+// An address that ends in the block's name opens it, where the browser does
+// not. Printing opens it, then closes it again if it was closed.
+const named = () => {
+  const block = location.hash === '#source-and-licences' && document.getElementById('source-and-licences');
+  if (!block || block.closest('details[open]')) return;
+  reveal(block);
+  block.scrollIntoView({block: 'start'});
+};
+named();
+addEventListener('hashchange', named);
+let printing = [];
+addEventListener('beforeprint', () => {
+  printing = [...document.querySelectorAll('details.source-details:not([open])')];
+  for (const box of printing) box.open = true;
+});
+addEventListener('afterprint', () => {
+  for (const box of printing.splice(0)) box.open = false;
+});
 
 // The runner panel can start Linux and covers a phone's screen, so it carries
 // one short link to the block.
@@ -161,18 +183,63 @@ if (intro) {
   }, true);
 }
 
+// The pinned runtime's full save for offline use (rc.1). Its size is the sum
+// of the version's offline-manifest.json; the archive's size and SHA-256 are
+// the release asset's. The runtime's address comes only from runtime_url.
+// tests/test_runtime_pin.py ties these values to the tag in runtime.json.
+const RUNTIME_OFFLINE = {
+  bytes: 316_485_922,
+  archive: {
+    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-v0.2.0-rc.1-offline.tar',
+    size: 1_110_272_000,
+    sha256: '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d',
+  },
+  report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
+};
+// In the save panel, put the source files under the line the runtime release
+// contract asks for (section 5), as the page's source block does. The panel's
+// own code is a pinned shell copy, so this can go once shared adds the line.
+function nameSourceFiles() {
+  const files = new Set([...document.querySelectorAll('.runtime-sources .source-files a')].map(link => link.href));
+  const rows = [...document.querySelectorAll('#runtime-sources > li')].filter(row => files.has(row.querySelector('a').href));
+  if (!rows.length) return;
+  const group = document.createElement('li');
+  const line = document.createElement('p');
+  line.id = 'runtime-source-files-title';
+  line.textContent = 'Complete corresponding source for exactly this version:';
+  const list = document.createElement('ul');
+  list.id = 'runtime-source-files';
+  list.setAttribute('aria-labelledby', line.id);
+  rows[0].before(group);
+  list.append(...rows);
+  group.append(line, list);
+}
 const actions = document.querySelector('header .header-actions');
 if (actions) {
-  mountAppStatus(actions, {
-    runtime: 'Runtime: Browser Linux v0.1.0-rc.4, the shared v64 c-dev guest, with GCC 12.2 and the GNU C Library 2.36.',
+  const dialog = mountAppStatus(actions, {
+    runtime: 'Linux: runtime-linux, with GCC 12.2, TinyCC and the GNU C Library 2.36.',
     links: [
-      ['Notices, build instructions and reporting', new URL('linux/site/index.html', ROOT).href],
-      ['Licence texts', new URL('linux/site/terms.html', ROOT).href],
       ['Course MIT licence', new URL('LICENSE.txt', ROOT).href],
       ['Material Symbols licence', new URL('shell/header-controls.LICENSE.txt', ROOT).href],
       ['Course repository', 'https://github.com/snowch-labs/c-foundry'],
     ],
   });
+  dialog.querySelector('#offline-status').textContent =
+    'Lesson pages need a connection. Saving Linux below keeps it on this device, so it does not download again.';
+  readRuntimePin(new URL('runtime.json', ROOT).href).then(pin => {
+    const label = pin.tag.replace(/-(v\d.*)$/, ' $1');
+    dialog.querySelector('[data-status-runtime]').textContent =
+      `Linux: ${label}, with GCC 12.2, TinyCC and the GNU C Library 2.36.`;
+    const list = dialog.querySelector('.status-links');
+    for (const [text, name] of [['Runtime notices, build instructions and reporting', 'index.html'], ['Runtime licence texts', 'terms.html']]) {
+      const link = document.createElement('a');
+      link.href = new URL(name, pin.runtime_url).href;
+      link.textContent = text;
+      list.prepend(link, ' ');
+    }
+    mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, after: '#offline-status'});
+    nameSourceFiles();
+  }, () => {});
 }
 
 const router = createRouter({
@@ -187,7 +254,7 @@ const router = createRouter({
   enter() { page = mountPage(); },
 });
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
-mountHeaderControls({statusOnly: true, baseMeta: 'c-foundry-base'});
+mountHeaderControls({baseMeta: 'c-foundry-base'});
 
 function mountPage() {
   const main = document.querySelector('body > main');

@@ -84,13 +84,15 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
       PATH: path.join(root, 'bin') + path.delimiter + process.env.PATH });
     const prefix = '/c-foundry/linux/site/';
     const lesson = '/c-foundry/chapters/first-program/lesson.mjs';
-    const site = path.join(here, '../../site/');
+    // The v0.1 assembly ships only course revisions from before the runtime switch.
+    // fixtures/pre-switch holds the home page and its lesson module from the last one.
+    const site = path.join(here, 'fixtures/pre-switch/');
     const html = fs.readFileSync(site + 'index.html', 'utf8');
     const notice = Buffer.from('<h1>Runtime</h1>');
     const shipped = (files, name) => files.get(name).toString();
     const base = new Map([
       ['/c-foundry/index.html', Buffer.from(html)],
-      [lesson, fs.readFileSync(site + 'chapters/first-program/lesson.mjs')],
+      [lesson, fs.readFileSync(site + 'lesson.mjs')],
       [prefix + 'index.html', notice],
       [prefix + 'SHA256SUMS', Buffer.from(sha(notice) + '  index.html\n')],
       [prefix + 'install.mjs', Buffer.from('capture only')],
@@ -142,6 +144,13 @@ test('assembly adds the release module and keeps the reviewed lesson', () => {
     assert.throws(() => build.assemble({ ...input, files: broken }, info, reviewed));
     const extra = new Map(base).set('/c-foundry/notes.html', Buffer.from('x'));
     assert.throws(() => build.assemble({ ...input, files: extra }, info, reviewed), /Unreviewed course file/);
+    // The course after the switch builds through the pinned runtime. Its home page
+    // has no snapshot checkbox and its lesson does not load linux/release.mjs.
+    const now = path.join(here, '../../site/');
+    const current = new Map(base).set('/c-foundry/index.html', fs.readFileSync(now + 'index.html'))
+      .set(lesson, fs.readFileSync(now + 'chapters/first-program/lesson.mjs'));
+    const pinsNow = new Map([['index.html', sha(current.get('/c-foundry/index.html'))], ['chapters/first-program/lesson.mjs', sha(current.get(lesson))]]);
+    assert.throws(() => build.assemble({ ...input, files: current }, info, pinsNow), /Lesson page lacks id="prepared"/);
   } finally {
     process.env = saved;
     fs.rmSync(root, { recursive: true, force: true });

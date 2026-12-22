@@ -1,4 +1,5 @@
 import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, sizeMessage } from './messages.mjs';
+import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
@@ -73,6 +74,7 @@ export function mount(main, {runner, environment}) {
     target: article.querySelector('[data-target]'),
     variant: article.querySelector('[data-variant-target]'),
     storage: article.querySelector('[data-storage]'),
+    compiler: article.querySelector('[data-compiler]'),
     key: 'c-foundry:pilot:' + article.dataset.lesson,
     busy: false,
     compiled: false,
@@ -87,6 +89,21 @@ export function mount(main, {runner, environment}) {
     quiz: {selected: '', tried: [], checked: false, revealed: false},
     done: false,
   }));
+
+  // The course-wide compiler setting. A lesson marked data-compiler="gcc"
+  // builds with GCC and its box is disabled, with the reason beside it.
+  function compilerFor(lesson) {
+    return lesson.article.dataset.compiler === 'gcc' ? 'gcc' : chosenCompiler();
+  }
+  function showCompiler() {
+    const tinycc = chosenCompiler() === 'tinycc';
+    for (const lesson of lessons) {
+      if (!lesson.compiler) continue;
+      const fixed = lesson.article.dataset.compiler === 'gcc';
+      lesson.compiler.checked = tinycc && !fixed;
+      lesson.compiler.disabled = fixed;
+    }
+  }
 
   function controls(lesson) {
     lesson.code.readOnly = lesson.busy;
@@ -314,7 +331,7 @@ export function mount(main, {runner, environment}) {
       }
       if (result.status) {
         show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
-        setHint(lesson, buildHint(text, result.err));
+        setHint(lesson, buildHint(text, result.err, reply.compiler));
         lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
         return;
       }
@@ -344,10 +361,13 @@ export function mount(main, {runner, environment}) {
       complete(lesson);
   }
 
+  // The runtime's sentences already say what to do next (reload, start
+  // again, App status, connect), so the usual next step is added only to
+  // a reason that names none.
   function stopMessage(error) {
     const reason = String(error || 'Linux did not respond.').trim();
-    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') +
-      ' Your code and output are kept. Choose Build and run to try again.';
+    const next = /reload|again|App status|internet/i.test(reason) ? '' : ' Choose Build and run to try again.';
+    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') + ' Your code and output are kept.' + next;
   }
 
   function request(lesson, build) {
@@ -394,7 +414,7 @@ export function mount(main, {runner, environment}) {
     lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
     const {variantPattern, variantReplacement, variantChange} = lesson.article.dataset;
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, build,
-      source: text, timeout,
+      source: text, timeout, compiler: compilerFor(lesson),
       variant: lesson.variant ? {source: build ? text : lesson.source, target: lesson.target.textContent,
         pattern: variantPattern, replacement: variantReplacement, change: variantChange} : null};
     let settled = false, done;
@@ -412,6 +432,8 @@ export function mount(main, {runner, environment}) {
       lesson.busy = false;
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
+      // TinyCC needs the fast start. Not compiler output: the status says why.
+      else if (reply.unavailable) lesson.status.textContent = reply.unavailable;
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
       else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
@@ -420,10 +442,18 @@ export function mount(main, {runner, environment}) {
     });
   }
 
+  showCompiler();
+  // Another tab changing the setting moves every box here too.
+  listen(window, 'storage', event => { if (event.key === 'c-foundry:compiler' || event.key === null) showCompiler(); });
   for (const lesson of lessons) {
     restore(lesson);
     controls(lesson);
     position(lesson);
+    lesson.compiler?.addEventListener('change', () => {
+      if (!chooseCompiler(lesson.compiler.checked ? 'tinycc' : 'gcc'))
+        lesson.status.textContent = 'Browser storage unavailable. Builds use GCC.';
+      showCompiler();
+    });
     for (const type of ['keyup', 'click', 'select', 'focus'])
       lesson.code.addEventListener(type, () => position(lesson));
     lesson.code.addEventListener('input', () => {

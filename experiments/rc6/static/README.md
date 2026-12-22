@@ -1,9 +1,16 @@
 # Release guest and course build
 
+**History.** This folder built shared's v0.1 releases, RC.6 to RC.12, which
+carried Linux with the course. The course now loads Linux from
+runtime-linux and ships none of this. The home lesson no longer has the
+restore option or the added source links described below. A new v0.1
+release built from the current course fails its own checks. The licence
+statements still apply to the published v0.1 archives.
+
 Use a trusted single-user Linux machine with at least 4 GB free on
 /dev/shm. Never commit guest state. Keep each new capture private until
 its exact inventory has passed review and the owner authorises release.
-The usual production build remains pinned to RC.4.
+The usual production build was pinned to RC.4 at that time.
 
 BUILD-LICENSE.txt lists the MIT build and relinking scripts. Original
 course work is under the MIT licence in the course `LICENSE`; third-party

@@ -1,5 +1,8 @@
 # RC.6 release preparation
 
+**History.** This records the state before RC.6 was released. The current
+course loads Linux from runtime-linux.
+
 **Hold public distribution.** The shared runtime still restores only
 on loopback. The public lesson retains its original RC.4 inventory
 and GCC contract. No experimental guest, compiler or session state

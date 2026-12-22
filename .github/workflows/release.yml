@@ -158,7 +158,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          ref: 75fb0fbc4e1c8c0070d921815539b43eba5395a8
           path: .work/shared
           persist-credentials: false
       - name: Run the release's own browser check
@@ -180,12 +180,13 @@ jobs:
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node .work/course/tests/release-browser.cjs
   legacy:
-    # The original RC.4 site, the RC.6 site or a plain build of main, when no
-    # pipeline release is live. RC.4 is checked with the code that deployed it,
-    # the others with main.
+    # The original RC.4 site or the RC.6 site, when no pipeline release is live.
+    # RC.4 is checked with the code that deployed it. deploy.yml checks the
+    # course that main deploys.
     needs: plan
     if: >-
-      needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true' &&
+      needs.plan.outputs.legacy != '' && needs.plan.outputs.legacy != 'plain' &&
+      needs.plan.outputs.deploy != 'true' &&
       (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -197,7 +198,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          ref: 75fb0fbc4e1c8c0070d921815539b43eba5395a8
           path: .work/shared
           persist-credentials: false
       - name: Check the legacy live site with the code that deployed it
