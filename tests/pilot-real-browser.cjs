@@ -254,11 +254,14 @@ const steps = require('./fix-steps.json').lessons;
     await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
-    // A failed start keeps the last real output.
+    // A failed start keeps the last real output. The runtime keeps the files it
+    // fetched and could start from them, so they are removed first.
+    await page.evaluate(async () => { for (const name of await caches.keys()) await caches.delete(name); });
     failRuntime = true;
     await page.locator('#lesson-4 [data-build]').click();
     await wait('lesson-4', 'Linux stopped');
-    await stay();
+    // The runtime names the cause, so there is no reload dialog to close.
+    assert.match(await page.textContent('#lesson-4 [data-status]'), /needs a file that is not saved on this device/);
     assert.equal(await output('lesson-4'), 'Hello');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failRuntime = false;

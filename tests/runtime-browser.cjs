@@ -159,7 +159,11 @@ async function main() {
     await runner(page, '[data-runner-free]');
     await page.waitForFunction(() => /memory is free/.test(document.querySelector('[data-runner-status]').textContent));
     await page.keyboard.press('Escape');
+    // The runtime kept the files it fetched, so this start needs no network.
+    state.runtimeOnline = false;
     report.afterFree = await build(page, L12);
+    assert.match(report.afterFree.output, /First\nSecond/);
+    state.runtimeOnline = true;
     assert.equal(await frameCount(page), 1);
     // Stop during a run stops Linux; the next build starts it again.
     await page.locator(L12 + ' [data-code]').fill('#include <unistd.h>\nint main(void) { sleep(25); return 0; }');
