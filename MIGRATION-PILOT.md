@@ -127,7 +127,7 @@ These omissions are review items, not claims that the two chapters are complete 
 ## Verification and review still required
 
 - Fresh full CI and real runtime-linux browser journeys for every new head. Current-head results are recorded in the PR body rather than tracked files, so documentation edits do not invalidate their own evidence.
-- No hosted check has run the pilot pages on the runtime frame. The release workflow's live check for a pipeline release still runs that release revision's own `tests/release-browser.cjs`.
+- The deploy workflow runs `tests/pilot-browser.cjs` and `tests/pilot-real-browser.cjs` on the live site after each deployment and weekly. They first passed there on 2026-12-22.
 - Fresh independent licensing subagent review of the exact candidate, including the owner's rights to relicense migrated material, runtime notices, anonymous source access, reporting and retention.
 - Independent technical and learning review, independent humanisation review, screen-reader and physical-device checks.
 - Beginner observation, independent transfer and delayed recall before any readiness claim.
