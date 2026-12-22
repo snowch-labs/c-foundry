@@ -15,7 +15,7 @@ const serve=(root,ver,{site=path.join(__dirname,'../site'),delay=0}={})=>new Pro
   const b=fs.readFileSync(f);r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream','content-length':b.length,'cache-control':p.startsWith('/runtime-linux/')?'max-age=600':'no-cache'}).end(b)});
  s.listen(0,'127.0.0.1',()=>ok({server:s,state,origin:'http://127.0.0.1:'+s.address().port}))});
 
-const [ROOT,VERSION,comp='tinycc',width='390',shots]=process.argv.slice(2);const W=+width,H={320:640,390:844,820:1180}[W];
+const [ROOT,VERSION,comp='tinycc',width='390',shots]=process.argv.slice(2);const W=+width,H={320:640,390:844,430:932,820:1180}[W];
 const OUT=(shots||'.')+'/';const L='#lesson-1 ';
 (async()=>{
  const {server,origin}=await serve(ROOT,VERSION);
@@ -35,7 +35,7 @@ const OUT=(shots||'.')+'/';const L='#lesson-1 ';
  await page.tap(L+'[data-build]');await until(/waiting for you/,'first build to first question');
  assert.equal(await out(),'Number from 1 to 10: ');assert.ok(await focused(),'the field has the focus');
  assert.equal(await page.getAttribute(F,'inputmode'),'numeric');await overflow();
- assert.equal(await page.evaluate(()=>{const b=document.querySelector('.program-input').getBoundingClientRect(),c=document.querySelector('.program-enter').getBoundingClientRect(),o=document.querySelector('[data-output]').getBoundingClientRect();return c.right<b.right&&Math.abs(o.bottom-b.top)<2}),true,'the field joins the output and fits');
+ assert.equal(await page.evaluate(()=>{const b=document.querySelector('.program-input').getBoundingClientRect(),c=document.querySelector('.program-enter').getBoundingClientRect(),o=document.querySelector('[data-output]').getBoundingClientRect();return c.right<b.right&&o.height>=120&&b.top-o.bottom>=12&&Boolean(document.querySelector('.controls [data-stop]').offsetParent)}),true,'room for the output, clear space under it, and Stop with the program controls');
  await page.waitForTimeout(300);await shot('1-question');
  // The room that a phone's keyboard leaves: about 45% of the screen.
  const room=async name=>{await page.setViewportSize({width:W,height:Math.round(H*.45)});await page.waitForTimeout(200);
@@ -46,7 +46,7 @@ const OUT=(shots||'.')+'/';const L='#lesson-1 ';
    await page.waitForFunction(([s,w])=>document.querySelector(s).textContent===w,[L+'[data-output]',before+t+'\n'+want],{timeout:20000,polling:10});return Date.now()-s};
  const ms=[];ms.push(await turn('11','1 to 10, please: '));assert.ok(await focused());
  await page.waitForFunction(s=>/1 to 10, please/.test(document.querySelector(s).textContent),L+'[data-status]');
- await page.tap(L+'[data-keys]');assert.equal(await page.getAttribute(F,'inputmode'),'text');assert.ok(await focused(),'changing keys keeps the focus');
+ assert.equal(await page.getAttribute(F,'inputmode'),'numeric');await page.tap(L+'[data-keys]');assert.equal(await page.getAttribute(F,'inputmode'),'text');assert.ok(await focused(),'changing keys keeps the focus');
  ms.push(await turn('abc','1 to 10, please: ',true));assert.ok(await focused(),'tapping Enter keeps the focus');
  await page.waitForFunction(s=>/waiting for you/.test(document.querySelector(s).textContent),L+'[data-status]');
  await enter('');await until(/still waiting/,'an empty line');

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 // NEW in @lab-platform/shell: type into a running program. An output block
 // becomes a transcript: what the program printed and what the learner typed,
-// in order. Under it, while a program runs, is one field with Enter and Stop.
+// in order. Under it, once the program has asked, is a typing area: a sentence
+// that says that the program waits, one field and Enter. Stop is not there. It
+// stands with the controls that start programs, and this file shows and hides it.
 //
 // The field stays in place, and keeps the focus, from the program's first
 // question to its end. Moving or hiding it between questions would close and
@@ -16,15 +18,22 @@ export function questionIn(text) {
   return text.replace(/\n$/, '').split('\n').at(-1).trim();
 }
 
-// What the status line says when the program waits, {words, question}. The
-// question is already on screen, above the field, so the status line gives it
-// to a screen reader only. text: what the program has printed since the last
+// What the page says when the program waits, {words, question}. The words stand
+// above the field. The question is already on screen, so only a screen reader
+// is given it again. text: what the program has printed since the last
 // line was typed. typed: whether a line was typed before.
 export function waitingMessage(text, typed) {
   const question = questionIn(text);
   if (question) return {words: 'The program is waiting for you.', question};
   return {words: typed ? 'The program read that line, and is still waiting for input.' :
     'The program is waiting for input. It has not said what it wants.', question};
+}
+
+// The phone keyboard for a question: 'number' or 'text'. The letters keyboard
+// has digits too, so it is never a dead end, and the number keyboard is. So
+// this answers 'number' only when the question clearly asks for one.
+export function keyboardFor(question) {
+  return /\bnumbers?\b|\bhow (?:many|much|old)\b|\d\s*(?:to|-|–|\.\.)\s*\d/i.test(question) ? 'number' : 'text';
 }
 
 // A program stuck in a loop can print thousands of lines. Show the start and
@@ -49,24 +58,30 @@ export function transcript(parts, doc = document) {
 
 // output: the element that shows the transcript (a pre).
 // name: which program, for screen readers, such as "lesson 3.1".
-// keyboard: 'number' offers the number keys first on a phone; the learner can
-//   change to letters. Any other value offers letters only.
+// keyboard: 'auto' chooses a phone's keyboard from each question
+//   (keyboardFor). 'number' always starts with the number keys. Both have a
+//   switch to letters, and the learner's own choice stays. Any other value
+//   offers letters only.
 // end: true shows End input, for a lesson that teaches the end of input. Ctrl+D
 //   in the empty field does the same in every lesson.
-export function mountProgramInput(output, {name = '', keyboard = 'text', end = false, onLine, onEnd, onStop}) {
+// stop: the course's Stop program button. It shows only while a program runs.
+export function mountProgramInput(output, {name = '', keyboard = 'text', end = false, stop = null, onLine, onEnd, onStop}) {
   const doc = output.ownerDocument, view = doc.defaultView;
   const form = doc.createElement('form');
   form.className = 'program-input';
   form.hidden = true;
   form.noValidate = true;
   const id = 'program-input-' + Math.random().toString(36).slice(2);
-  form.innerHTML = `<label for="${id}">Type here, then Enter<span class="visually-hidden"></span></label>
+  form.innerHTML = `<p class="program-waiting"></p>
+<label for="${id}">Your answer<span class="visually-hidden"></span></label>
 <div class="program-row"><input id="${id}" type="text" maxlength="1000" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="enter" aria-describedby="${id}-question">
 <button type="submit" class="program-enter">Enter</button></div>
 <p class="visually-hidden" id="${id}-question"></p>
-<div class="program-more"><button type="button" data-keys hidden></button><button type="button" data-end hidden>End input <small>(Ctrl+D)</small></button><button type="button" data-stop>Stop program</button></div>`;
+<div class="program-more"><button type="button" role="switch" aria-checked="false" data-keys hidden><span class="program-switch" aria-hidden="true"></span>Letters keyboard</button><button type="button" data-end hidden>End input <small>(Ctrl+D)</small></button></div>`;
   output.after(form);
+  output.classList.add('program-output');
   const field = form.querySelector('input'), question = form.querySelector(`#${id}-question`);
+  const words = form.querySelector('.program-waiting'), row = form.querySelector('.program-row');
   const keys = form.querySelector('[data-keys]'), endButton = form.querySelector('[data-end]');
   if (name) form.querySelector('label span').textContent = ' for ' + name;
   endButton.hidden = !end;
@@ -83,7 +98,6 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
   }
   function send(line) {
     waiting = false;
-    form.classList.remove('is-waiting');
     since = '';
     typed = true;
     if (line === null) return onEnd();
@@ -112,34 +126,47 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
   for (const button of [form.querySelector('.program-enter'), keys, endButton])
     button.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' && doc.activeElement === field) event.preventDefault(); });
   endButton.addEventListener('click', () => enter(null));
-  form.querySelector('[data-stop]').addEventListener('click', () => onStop());
+  const stopped = () => onStop();
+  stop?.addEventListener('click', stopped);
 
-  function setKeys(number) {
-    field.inputMode = number ? 'numeric' : 'text';
-    keys.textContent = number ? 'Use letters' : 'Use numbers';
-    // Some phones change the keyboard only when the field gets the focus again.
-    if (doc.activeElement === field) { field.blur(); field.focus({preventScroll: true}); }
+  // Which keyboard a phone shows. A tap on the switch also takes the focus away
+  // and back, because some phones change the keyboard only then. A change that
+  // the learner did not ask for never does: the keyboard could close for good.
+  let chosen = false;
+  function setKeys(letters) {
+    field.inputMode = letters ? 'text' : 'numeric';
+    keys.setAttribute('aria-checked', String(letters));
   }
-  if (keyboard === 'number') {
+  const choosing = keyboard === 'number' || keyboard === 'auto';
+  if (choosing) {
     keys.hidden = !view.matchMedia?.('(any-pointer: coarse)').matches;
-    keys.addEventListener('click', () => setKeys(field.inputMode !== 'numeric'));
-    setKeys(true);
+    keys.addEventListener('click', () => {
+      chosen = true;
+      setKeys(field.inputMode === 'numeric');
+      if (doc.activeElement === field) { field.blur(); field.focus({preventScroll: true}); }
+    });
+    setKeys(keyboard === 'auto');
   }
 
-  // Keep the question, which is the last line above the field, and the field on
-  // the part of the screen that a phone's keyboard leaves free.
+  // Keep the typing area, and the last lines of the output above it, on the
+  // part of the screen that a phone's keyboard leaves free. If that is too
+  // small for both, the field and the output matter more than the switch.
   function reveal() {
     if (form.hidden) return;
     const seen = view.visualViewport;
     const top = seen?.offsetTop ?? 0, bottom = top + (seen?.height ?? view.innerHeight);
-    const row = form.getBoundingClientRect(), text = output.getBoundingClientRect();
-    const line = Math.min(text.height, 72);
-    let by = 0;
-    if (row.bottom > bottom - 8) by = row.bottom - bottom + 8;
-    if (text.bottom - line - by < top + 8) by = text.bottom - line - top - 8;
+    const text = output.getBoundingClientRect(), tail = Math.min(text.height, 72);
+    const need = row.getBoundingClientRect().bottom, want = form.getBoundingClientRect().bottom;
+    let by = Math.max(0, want - bottom + 8);
+    if (text.bottom - tail - by < top + 8) by = Math.max(text.bottom - tail - top - 8, need - bottom + 8);
     if (Math.abs(by) > 1) view.scrollBy({top: by, behavior: 'instant'});
   }
-  const resized = () => { if (doc.activeElement === field) reveal(); };
+  // A smaller screen also makes the output's box smaller: show its end again.
+  const resized = () => {
+    if (!waiting) return;
+    output.scrollTop = output.scrollHeight;
+    if (doc.activeElement === field) reveal();
+  };
   view.visualViewport?.addEventListener('resize', resized);
   field.addEventListener('focus', reveal);
 
@@ -165,20 +192,27 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
       add('out', text);
       draw();
     },
-    // The program runs on without waiting: show the row, for Stop.
+    // The program runs on without waiting.
     running() {
-      form.hidden = false;
+      if (stop) stop.hidden = false;
+      form.classList.remove('is-waiting');
+      words.textContent = 'The program is running. What you enter now waits until it asks.';
     },
-    // The program waits. Returns waitingMessage()'s words for the status line,
-    // or null when a line entered early goes to it at once.
+    // The program waits. Returns waitingMessage(), for the course to announce,
+    // or null when a line entered early goes to it at once. The words are on
+    // screen here, so the announcement is for screen readers only.
     ask() {
       const first = !asked;
       asked = true;
       form.hidden = false;
+      if (stop) stop.hidden = false;
       waiting = true;
       form.classList.add('is-waiting');
       question.textContent = questionIn(since) ? 'The program says: ' + questionIn(since) : '';
       const message = waitingMessage(since, typed);
+      words.textContent = message.words;
+      // No new question, such as after an empty line: the keyboard stays.
+      if (keyboard === 'auto' && !chosen && message.question) setKeys(keyboardFor(message.question) === 'text');
       if (first) {
         const active = doc.activeElement;
         if (!active || active === doc.body || active === this.from) field.focus({preventScroll: true});
@@ -191,15 +225,25 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     // The program ended or was stopped. next: the control to focus if the
     // learner was in the field.
     ended(next) {
-      const inside = form.contains(doc.activeElement);
+      const inside = form.contains(doc.activeElement) || stop !== null && doc.activeElement === stop;
       waiting = false;
       queued = [];
       form.hidden = true;
+      if (stop) stop.hidden = true;
       form.classList.remove('is-waiting');
       if (inside) next?.focus({preventScroll: true});
     },
+    // As on a first visit: no transcript, and the page chooses the keyboard.
+    reset() {
+      this.ended(null);
+      this.begin(null);
+      chosen = false;
+      if (choosing) setKeys(keyboard === 'auto');
+    },
     remove() {
       view.visualViewport?.removeEventListener('resize', resized);
+      stop?.removeEventListener('click', stopped);
+      output.classList.remove('program-output');
       form.remove();
     },
   };

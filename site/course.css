@@ -289,3 +289,16 @@ pre.program-transcript{white-space:pre-wrap;overflow-wrap:anywhere}
 .check-list .is-wrong{color:var(--warn)}
 [data-check][hidden]{display:none}
 .lesson-run .controls:has([data-check]:not([hidden])) [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
+/* Stop program stands with the controls that start programs. */
+.controls [data-stop]{border-color:var(--accent);color:var(--accent)}
+.controls [data-stop][hidden]{display:none}
+/* On a narrow screen the note about TinyCC goes under its name, not beside it. */
+@media(max-width:40rem){.compiler-choice{display:inline-grid;grid-template-columns:auto 1fr;gap:0 .5rem}.compiler-choice small{grid-column:2}}
+/* Ways to repeat a part or the whole lesson. They are there, but never compete with the next step. */
+.lesson-quiet{min-height:48px;padding:.5rem .2rem;border-color:transparent;background:none;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:.2em}
+.lesson-quiet[hidden]{display:none}
+.lesson-again{margin:.5rem 0 0;text-align:center}
+.lesson-again[hidden]{display:none}
+@media(min-width:60rem){.lesson-again{grid-column:1/-1;grid-row:6}}
+/* The line before the first output is a sentence, not output, so it wraps. */
+pre.pilot-output.is-empty{white-space:pre-wrap;color:var(--muted)}

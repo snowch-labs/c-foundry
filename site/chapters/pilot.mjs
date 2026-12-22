@@ -75,6 +75,7 @@ function formOf(article) {
     source: section.querySelector('[data-fix-source]'),
     fixFeedback: article.querySelector('[data-fix-feedback]'),
     check: article.querySelector('[data-check]'),
+    guessAgain: article.querySelector('[data-guess-again]'),
     pass: section.querySelector('template[data-fix-pass]'),
     general: section.querySelector('template[data-hint-general]'),
     hints,
@@ -147,6 +148,8 @@ export function mount(main, {runner, environment}) {
     variant: article.querySelector('[data-variant-target]'),
     storage: article.querySelector('[data-storage]'),
     compiler: article.querySelector('[data-compiler]'),
+    stop: article.querySelector('[data-stop]'),
+    again: article.querySelector('[data-again]'),
     key: 'c-foundry:pilot:' + article.dataset.lesson,
     busy: false,
     compiled: false,
@@ -196,6 +199,11 @@ export function mount(main, {runner, environment}) {
     lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
     lesson.reset.disabled = lesson.busy;
     lesson.form?.check?.setAttribute('aria-disabled', String(lesson.busy));
+    lesson.form?.guessAgain?.setAttribute('aria-disabled', String(lesson.busy));
+    if (lesson.again) {
+      lesson.again.setAttribute('aria-disabled', String(lesson.busy));
+      lesson.again.closest('[data-again-row]').hidden = !worthKeeping(lesson);
+    }
     if (lesson.form) {
       lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
       if (lesson.form.back) lesson.form.back.setAttribute('aria-disabled', String(lesson.busy));
@@ -219,6 +227,7 @@ export function mount(main, {runner, environment}) {
   function save(lesson) {
     try {
       localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+      if (lesson.again) lesson.again.closest('[data-again-row]').hidden = !worthKeeping(lesson);
       lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
@@ -257,10 +266,12 @@ export function mount(main, {runner, environment}) {
           if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
         } else if (lesson.compiled && lesson.saved.source === lesson.source) {
           lesson.output.textContent = lesson.saved.text;
+          lesson.output.classList.remove('is-empty');
           lesson.shown = lesson.source;
           markStale(lesson, lesson.code.value !== lesson.shown);
         } else {
           lesson.output.textContent = lesson.saved.text;
+          lesson.output.classList.remove('is-empty');
           markStale(lesson, true, EARLIER);
           if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
         }
@@ -317,6 +328,7 @@ export function mount(main, {runner, environment}) {
   // Show the output and mark it current.
   function show(lesson, text, shownSource) {
     lesson.output.textContent = text;
+    lesson.output.classList.toggle('is-empty', text === EMPTY);
     lesson.shown = shownSource;
     if (shownSource !== undefined) {
       lesson.saved = {text, source:shownSource, last:lesson.lastOutput};
@@ -521,6 +533,7 @@ export function mount(main, {runner, environment}) {
   function beginTranscript(lesson, session) {
     session.begun = true;
     lesson.output.classList.add('program-transcript');
+    lesson.output.classList.remove('is-empty');
     overflow(lesson.output);
     lesson.input.begin(session.from);
     if (session.warnings) lesson.input.note('Compiler warnings:\n' + session.warnings + '\n\n');
@@ -539,9 +552,10 @@ export function mount(main, {runner, environment}) {
       const asked = lesson.input.ask();
       if (asked) {
         const spoken = document.createElement('span');
+        // The words stand above the field, so here they are only announced.
         spoken.className = 'visually-hidden';
-        if (asked.question) spoken.textContent = ' It says: ' + asked.question;
-        lesson.status.replaceChildren(asked.words, spoken);
+        spoken.textContent = asked.words + (asked.question ? ' It says: ' + asked.question : '');
+        lesson.status.replaceChildren(spoken);
       }
       return;
     }
@@ -819,6 +833,7 @@ export function mount(main, {runner, environment}) {
       form.explain.hidden = !marked;
       form.explain.classList.toggle('is-shown', marked);
     }
+    if (form.guessAgain) form.guessAgain.hidden = !marked;
     form.feedback.hidden = !marked;
     if (!marked) {
       form.feedback.replaceChildren();
@@ -929,6 +944,76 @@ export function mount(main, {runner, environment}) {
     lesson.code.focus();
   }
 
+  // Answer the question again. The choices come back, and what gives the answer
+  // away goes: the output, the walkthrough and the fix step, until the example
+  // runs again. The done mark and the work on the faulty program stay.
+  function guessAgain(lesson) {
+    if (lesson.busy) return;
+    const {form} = lesson;
+    if (lesson.session) endSession(lesson);
+    if (lesson.mode === 'fix') switchTo(lesson, 'example', lesson.example, '');
+    lesson.choice = '';
+    lesson.marked = false;
+    lesson.saved = undefined;
+    lesson.lastOutput = '';
+    lesson.output.classList.remove('program-transcript');
+    show(lesson, EMPTY, undefined);
+    form.announce?.replaceChildren();
+    renderPredict(lesson);
+    renderFix(lesson);
+    save(lesson);
+    controls(lesson);
+    lesson.status.textContent = lesson.code.value === lesson.code.defaultValue ? 'Choose an answer, then choose Build and run.' :
+      'Choose an answer. The question is about the program as given, so choose Reset example, then Build and run.';
+    (form.guess ?? form.radios[0])?.focus();
+  }
+
+  // Start this lesson again: the page as on a first visit. It clears this
+  // lesson's own record and nothing else. Linux keeps running, and other
+  // lessons, the compiler setting and a saved copy of Linux are not touched.
+  function startAgain(lesson) {
+    if (lesson.busy) return;
+    if (!confirm('Start this lesson again? This clears your guess, your code and your results for this lesson.')) return;
+    const {form} = lesson;
+    try {
+      localStorage.removeItem(lesson.key);
+    } catch {
+      lesson.status.textContent = 'Could not clear browser storage. Your earlier work may return.';
+      return;
+    }
+    if (form) {
+      lesson.mode = 'example';
+      lesson.example = lesson.code.defaultValue;
+      lesson.fix = null;
+      lesson.choice = '';
+      lesson.marked = false;
+    }
+    lesson.code.value = lesson.code.defaultValue;
+    lesson.code.setSelectionRange(0, 0);
+    lesson.code.scrollTop = 0;
+    lesson.done = false;
+    forget(lesson);
+    lesson.input?.reset();
+    show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
+    if (form) {
+      form.fixFeedback.hidden = true;
+      form.fixFeedback.replaceChildren();
+      if (form.explain) form.explain.open = true;
+      renderPredict(lesson);
+      renderFix(lesson);
+    }
+    progress();
+    controls(lesson);
+    position(lesson);
+    lesson.status.textContent = 'Not built yet.';
+    lesson.storage.textContent = 'Edits are saved in this browser.';
+    const heading = lesson.article.querySelector('h1, h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: 'start'});
+    if (form?.announce) form.announce.textContent = 'This lesson is at its start again.';
+  }
+
   // After each build or run that reached Linux and back.
   function afterRun(lesson, mode, build, text, reply) {
     if (left || mode !== lesson.mode) return;
@@ -992,6 +1077,7 @@ export function mount(main, {runner, environment}) {
     }
     form.load.addEventListener('click', () => loadFix(lesson));
     form.check?.addEventListener('click', () => checkFix(lesson));
+    form.guessAgain?.addEventListener('click', () => guessAgain(lesson));
     form.back?.addEventListener('click', () => {
       if (lesson.busy) return;
       switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
@@ -1005,7 +1091,7 @@ export function mount(main, {runner, environment}) {
   for (const lesson of lessons) {
     if (lesson.typed !== undefined) {
       lesson.input = mountProgramInput(lesson.output, {name: 'lesson ' + (lesson.article.dataset.number ?? ''), keyboard: lesson.typed,
-        end: 'typedEnd' in lesson.article.dataset, onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'),
+        end: 'typedEnd' in lesson.article.dataset, stop: lesson.stop, onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'),
         onStop: () => act(lesson, 'close')});
       cleanup.push(() => lesson.input.remove());
     }
@@ -1033,6 +1119,7 @@ export function mount(main, {runner, environment}) {
     });
     lesson.build.addEventListener('click', () => request(lesson, true));
     lesson.run.addEventListener('click', () => request(lesson, false));
+    lesson.again?.addEventListener('click', () => startAgain(lesson));
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
       const original = startOf(lesson);

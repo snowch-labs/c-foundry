@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/">2. Values, types, and expressions</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../../../">Contents</a> ·</span> <span>Prototype, not part of the course</span></p>
-<article class="pilot-lesson" id="lesson-1" data-lesson="typed-input-1" data-number="P.1" data-typed="number" data-timeout="10">
+<article class="pilot-lesson" id="lesson-1" data-lesson="typed-input-1" data-number="P.1" data-typed="auto" data-timeout="10">
 <h1 aria-describedby="lesson-place">Ask until the answer is right</h1>
 <p>A program can wait for you to type. <code>scanf</code> reads a whole number into a variable. Its result says how many values it read, so a result other than 1 means that you typed something else.</p>
 <div class="lesson-form">
@@ -55,15 +55,16 @@ int main(void) {
 <template data-feedback="C"><strong>You chose C.</strong> Line 5 comes before the loop, so it runs once. The question inside the loop is on line 10.</template>
 <template data-feedback=""><strong>Answer: 1 to 10, please:</strong> 11 is above 10, so the loop runs and line 10 asks again.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
+<button type="button" class="lesson-quiet" data-guess-again hidden>Answer the question again</button>
 </details>
 <div class="lesson-card lesson-run">
 <p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
-<div class="controls"><button type="button" class="pilot-primary" data-check hidden>Check my fix<span class="visually-hidden"> for this lesson</span></button><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for this lesson</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for this lesson</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<div class="controls"><button type="button" class="pilot-primary" data-check hidden>Check my fix<span class="visually-hidden"> for this lesson</span></button><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for this lesson</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for this lesson</span></button><button type="button" data-stop hidden>Stop program</button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <div class="lesson-fix-feedback" data-fix-feedback role="group" aria-label="Result of the check" hidden></div>
 <h2 class="pilot-output-heading" id="output-typed-1">Output<span class="visually-hidden"> of this lesson</span></h2>
 <p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-typed-1">Output appears here after you build and run.</pre>
+<pre class="pilot-output is-empty" data-output tabindex="0" aria-labelledby="output-typed-1">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
 <p data-storage></p>
 <p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
@@ -103,6 +104,7 @@ int main(void) {
 <template data-fix-pass><p>Your program throws away a line that it cannot use, then waits for a new one.</p></template>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Prototype done.</strong></p><a href="../../../">Contents</a></div>
+<p class="lesson-again" data-again-row hidden><button type="button" class="lesson-quiet" data-again>Start this lesson again</button></p>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
