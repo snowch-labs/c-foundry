@@ -41,9 +41,11 @@ runtime-linux-v0.2.0-rc.1. Every merge since then deploys as above.
 To roll back, revert a commit on main and let the deploy run:
 
 1. Find the pull request whose change is at fault. The tags
-   `c-foundry-<date>-<short sha>` show which commits were live.
+   `c-foundry-<date>-<short sha>` show which commits passed the live
+   check. A commit whose live check failed was live but has no tag.
 2. Open a pull request that reverts it. If later changes build on it,
-   revert those too, newest first.
+   revert those too, newest first. If the revert conflicts, keep removed
+   files removed and adjust the tests in the same pull request.
 3. Merge it once `course` and `runtime` pass. The deploy runs and
    replaces the live site. Nothing rolls back by itself.
 
