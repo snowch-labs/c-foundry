@@ -22,9 +22,12 @@
 <p>Lesson 2.3 showed that dividing two ints drops the fraction. This program divides 7 by 2 twice and stores both results in double variables.</p>
 <p>When a calculation mixes an int and a double, C converts the int to a double first. A cast lets you ask for a conversion yourself. It is a type name in parentheses, and it converts the value written straight after it. The cast below turns the int 7 into the double 7.0:</p>
 <pre class="pilot-snippet"><code>(double)7</code></pre>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-4">main.c<span class="visually-hidden"> for lesson 2.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <textarea id="code-values-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-values-4">#include &lt;stdio.h&gt;
 
@@ -36,46 +39,62 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-values-4" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in a double. What does the last <code>printf</code> line, line 7, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0">
+<p><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in a double. What does the last <code>printf</code> line, line 7, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-4">
 <label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">3.0</code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> Dividing the int 7 by the int 2 gives 3 before anything is stored. The double then holds 3.0.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> The int division gives 3 first. Storing it in a double makes 3.0, but the fraction is already gone.</template>
 <template data-feedback=""><strong>Answer: 3.0.</strong> The int division gives 3 before the double stores it.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. Output shows the value of <code>exact</code> and then the value of <code>truncated</code> below it.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-values-4">Output<span class="visually-hidden"> of lesson 2.4</span></h2>
+<h3 class="pilot-output-heading" id="output-values-4">Output<span class="visually-hidden"> of lesson 2.4</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-4">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.4</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>The cast in the line that creates <code>exact</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>truncated</code> divides two ints, so the division gives 3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
 <table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
 <tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table>
-<h3>Try it (optional)</h3>
-<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change the line that creates <code>exact</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double exact = (double)(7 / 2);</code></pre></li><li>Change that line again, to the line below. Predict, then build and run.<pre class="pilot-snippet"><code>double exact = 7.0 / 2;</code></pre></li></ol>
 <h3>Watch for</h3>
 <p>A double on the left of the equals sign does not help. In the line below, the right side is int division, so <code>half</code> stores 3.0.</p>
 <pre class="pilot-snippet"><code>double half = 7 / 2;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Change the line that creates <code>exact</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double exact = (double)(7 / 2);</code></pre></li><li>Change that line again, to the line below. Predict, then build and run.<pre class="pilot-snippet"><code>double exact = 7.0 / 2;</code></pre></li></ol>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-4" data-fix aria-labelledby="fix-title-values-4" data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-values-4">Fix this code<span class="visually-hidden"> for lesson 2.4</span></h2>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-values-4" data-fix data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8" aria-label="Fix this code">
 <p data-fix-goal>This program should print the exact mean, 3.5. It prints 3.0. It has one fault.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -87,7 +106,6 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>3.5</pre>
 <pre data-fix-variant-target hidden>4.0</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.4</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="\(\s*double\s*\)\s*\(\s*total\s*/\s*count\s*\)">The parentheses make the int division happen first, so the cast gets 3. Convert a number before dividing.</template>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="total\s*/\s*count\s*\*\s*1\.0">The division runs first and gives 3. Multiplying by 1.0 afterwards is too late.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed total to 8, and your program did not print 4.0, the new mean. Work the mean out from <code>total</code> and <code>count</code> alone.</template>
@@ -95,6 +113,9 @@ int main(void) {
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-5/">Next: 2.5 Unsigned numbers wrap around</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 <template data-old-starter>#include &lt;stdio.h&gt;

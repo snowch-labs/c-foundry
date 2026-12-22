@@ -66,10 +66,10 @@ async function main() {
       const first = await build(page, lesson);
       report.push({lesson: id, case: 'first run', compiler: usesGcc ? 'gcc' : compiler, ...first});
       if ('starterBuildFails' in step) {
-        assert.match(first.status, /^Build failed/, id);
+        assert.match(first.status, inSteps ? /^The build failed, as this lesson planned\./ : /^Build failed/, id);
         assert.ok((await page.textContent(lesson + ' [data-output]')).includes(step.starterBuildFails) || compiler !== 'gcc', id);
       } else {
-        assert.match(first.status, /^Built and ran/, id);
+        assert.match(first.status, /^Built (with TinyCC )?and ran/, id);
         assert.equal((await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, ''), step.starter, id);
       }
       await page.locator(lesson + ' [data-predict].is-opened').waitFor({state: 'attached'});

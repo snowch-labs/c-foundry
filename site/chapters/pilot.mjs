@@ -11,6 +11,7 @@ const EDITS = 'Edits are saved in this browser.';
 const EDITS_KEY = 'c-foundry:edits-said';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
+const PLANNED = 'The build failed, as this lesson planned. Step 3 says why.';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
 const asText = value => typeof value === 'string' ? value : '';
 // Each lesson's last successful build, with the Linux that made it. While that
@@ -376,7 +377,7 @@ export function mount(main, {runner, environment, built}) {
     }
   }
 
-  // Each lesson is done when its Fix this code step passes, and a chapter
+  // Each lesson is done when its fix step passes, and a chapter
   // task when its output matches the target. The marks are kept in this browser.
   // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
@@ -396,7 +397,7 @@ export function mount(main, {runner, environment, built}) {
     const count = chapterIds.filter(isDone).length;
     progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
-      'A lesson is done when you fix the program in its Fix this code step, and the task when your output matches the target.';
+      'A lesson is done when you fix the program in its last step, and the task when your output matches the target.';
     progressText.hidden = false;
   }
 
@@ -569,7 +570,9 @@ export function mount(main, {runner, environment, built}) {
     if (compile.status) {
       show(lesson, earlier + (reply.compiler === 'tinycc' ? 'TinyCC errors:\n' : 'Compiler errors:\n') + (compile.err || 'Build failed.'), text);
       setHint(lesson, buildHint(text, compile.err, reply.compiler));
-      lesson.status.textContent = 'Build failed. Fix the first error and build again.';
+      // In steps, a program as given that does not build is there to be read, not fixed.
+      lesson.status.textContent = lesson.stepped && lesson.mode === 'example' && text === lesson.code.defaultValue ? PLANNED :
+        'Build failed. Fix the first error and build again.';
       return;
     }
     setHint(lesson, '');
@@ -1184,7 +1187,7 @@ export function mount(main, {runner, environment, built}) {
       });
     }
     // After the feedback, not in it: a screen reader reads the feedback out when it changes.
-    form.redo = quietButton('Try again', ' with Fix this code', () => loadFix(lesson, true));
+    form.redo = quietButton('Try again', lesson.stepped ? ' with this program' : ' with Fix this code', () => loadFix(lesson, true));
     form.fixFeedback.after(againLine(form.redo));
     form.redo.parentNode.hidden = true;
     if (form.load) {

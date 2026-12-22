@@ -90,17 +90,17 @@ Changes after an independent review of the lesson form on 2026-12-21:
 
 ## A lesson in steps
 
-From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 is the first one. The other nine lessons and the two chapter tasks have the long form, and work as before.
+From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 was the first one. All ten lessons of chapters 1 and 2 are in steps now. The two chapter tasks have no steps, and work as before. Where a list above describes the long form, such as the box that opens and closes, or the "Back to the example" button, the steps replace that part.
 
 - The steps are: Read the program and guess, Run it, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
 - A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
-- A step is a heading with a button, not a `<details>`: the two safety warnings are in the step Run it, and the page rules want them outside every `<details>` (`runtime_pin.py`). A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
+- A step is a heading with a button, not a `<details>`, so that a list of headings has the steps. A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
 - Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
 - A learner may be early, late or out of order in any step. One rule holds for all of them: the text names only what is on the page at that moment, and the one main button does what is needed next. "Early and out of order", below, lists the states.
 - Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
 - Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
 - The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
-- The record has three more fields: `step`, `ran` and `told`. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
+- The record has four more fields: `step`, `ran`, `told` and `fixed`. `fixed` says that the kept fix has passed, so a finished lesson never says again that its program has a fault. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
 - Each program keeps its output and its hint while the learner looks at another step.
 - Less is said. No Run last build, no "Not built yet", and no second copy of a check's result in the status line. The line and column show only while the editor has the focus. "Edits are saved in this browser." shows once in a browser (`c-foundry:edits-said`). A problem with saving always shows. The reset button shows when there is something to reset.
 
@@ -123,6 +123,7 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 2 | The run ended | Output | Next: what happened |
 | 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
 | 2 | Changed code ran | This was the changed program. The question is about the program as given. | Reset example |
+| 2 | The program as given did not build, as planned (lesson 1.4) | The build failed, as this lesson planned. Step 3 says why. | Next: what happened |
 | 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
 | 2 | Stopped, or Linux failed | The status line says why | Build and run |
 | 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
@@ -135,8 +136,9 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
 | 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
 | 4 | Not fixed yet | The hint | Build and run |
-| 4 | Fixed, also on a later visit | Fixed, or that the lesson is done | Next: the next lesson |
-| 4 | The fix is changed again | The goal | Build and run |
+| 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
+| 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
+| 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |
 
 - "As given" is the program that Reset example brings back.
 - Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.
@@ -146,7 +148,15 @@ The first owner test on a phone found a dead end: What happened, opened before a
 - The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
 - On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
-`lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
+`lesson_steps.py` turns a lesson in the long form into steps. It needs the lesson's own sentence for Run it, stops at a page that lacks a part it expects, and prints the sentences that a person must read again. Chapters 3 to 5 are still drafts in the long form and need it once each. `tests/long-form-lesson.html` is lesson 2.4 as it was, and `tests/test_pilot.py` converts it, so the script cannot fall behind the pages. When no lesson is in the long form, remove the script, that file and the long form's code in `pilot.mjs`.
+
+`tests/steps-browser.cjs` tests the steps. Its groups `ten`, `fits` and `kept` go through every lesson: each choice, five widths and 200% text, and work saved by the long form in each state.
+
+Wording changed in the nine lessons, because the parts of a lesson are now apart:
+
+- Each lesson's Run it says what to look for in Output.
+- Lesson 1.4: the first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
+- Lesson 2.5: the program is not beside the explanation, so it says which lines and numbers it means. It no longer gives away the answer to the second optional step.
 
 ### The warnings line, the TinyCC box and the GCC line are gone
 

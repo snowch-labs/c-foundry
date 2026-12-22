@@ -350,6 +350,8 @@ const BOOT = 370000;
     await page.setViewportSize({width: 390, height: 844});
     await shot(page, 'intro-390');
     await page.setViewportSize({width: 1280, height: 900});
+    // Build and run is in a closed step at 390 px, and back beside the steps a moment later.
+    await page.locator('.is-steps.is-wide').waitFor();
     await page.keyboard.press('Escape');
     await page.locator('#code-runner-intro-dialog').waitFor({state: 'hidden'});
     assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:code-runner-intro:2')), '1');
@@ -406,8 +408,8 @@ const BOOT = 370000;
     await page.locator('#lesson-1 [data-output]').waitFor();
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
     assert.equal((await runner()).document, 'one document');
-    // The same Linux still runs, so lesson 1.1's output is current.
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Built before you left this page.');
+    // The same Linux still runs, so lesson 1.1's output is current: nothing calls it old.
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), '');
     assert.equal(await page.locator('#lesson-1 [data-stale]').isHidden(), true);
     assert.equal((await runner()).boots, 1);
     for (const url of [ch1 + 'lesson-2/', ch2, ch2 + 'lesson-1/']) {
@@ -420,8 +422,9 @@ const BOOT = 370000;
     // A link from one lesson to a lesson in another chapter opens that lesson's page.
     await follow('.pilot-nav a[href="../../first-program/"]', ch1);
     await follow('.pilot-contents a[href="lesson-3/"]', ch1 + 'lesson-3/');
-    // The link is in the walkthrough, which the first run opens.
+    // The link is in step 3, What happened, which has it after the first run.
     await build('lesson-3');
+    await page.locator('#lesson-3 [data-step=why] .step-title button').click();
     await follow('a[href="../../values/lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     // An old chapter link followed in the page also leads to the lesson, with one history entry.

@@ -397,7 +397,7 @@ class PilotContent(unittest.TestCase):
                       '...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
-        self.assertIn('record: () => ({step: current, ran, told}),', steps)
+        self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
         self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
@@ -436,8 +436,8 @@ class PilotContent(unittest.TestCase):
     def test_lessons_in_steps(self):
         """A page opts into steps with <ol class="steps">, and steps.mjs does the rest. The page
         itself has four steps in order, all open, each a heading and its parts, so it is whole
-        without scripts. What the script makes is in no page. A step holds no <details> around
-        the two safety warnings (runtime_pin.py, check 5) and no control that steps do not have."""
+        without scripts. What the script makes is in no page, and neither is a control that steps
+        do not have."""
         found = []
         for path in all_pages():
             raw = path.read_text()
@@ -448,22 +448,23 @@ class PilotContent(unittest.TestCase):
             found.append(name)
             with self.subTest(page=name):
                 self.check_steps(raw)
-        self.assertEqual(found, ['first-program/lesson-2'])
+        self.assertEqual(found, [f'{chapter}/lesson-{number}' for chapter in ('first-program', 'values') for number in range(1, 6)])
 
-    def test_the_other_lessons_convert_to_steps(self):
-        """lesson_steps.py turns every lesson that is still in the long form into steps, and leaves
-        one that is in steps as it is. Nothing is written here."""
-        for name, run in lesson_steps.RUN.items():
-            with self.subTest(page=name):
-                raw = (ROOT/'site/chapters'/name/'index.html').read_text()
-                steps = lesson_steps.convert(raw, run)
-                self.check_steps(steps)
-                self.assertEqual(lesson_steps.convert(steps, run), steps)
-                before, after = PilotParser(), PilotParser()
-                before.feed(raw)
-                after.feed(steps)
-                for key in ('starter', 'answer'):
-                    self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
+    def test_a_lesson_in_the_long_form_converts_to_steps(self):
+        """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
+        that is in steps as it is, and stops at a page that lacks a part."""
+        raw = (ROOT/'tests/long-form-lesson.html').read_text()
+        run = 'Choose Build and run. Then read every line of Output.'
+        steps = lesson_steps.convert(raw, run)
+        self.check_steps(steps)
+        self.assertEqual(lesson_steps.convert(steps, run), steps)
+        with self.assertRaises(ValueError):
+            lesson_steps.convert(raw.replace('data-fix-goal', 'data-other'), run)
+        before, after = PilotParser(), PilotParser()
+        before.feed(raw)
+        after.feed(steps)
+        for key in ('code', 'starter', 'answer'):
+            self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
 
     def check_steps(self, raw):
         self.assertEqual(raw.count('<div class="lesson-form is-steps">\n<ol class="steps">\n'), 1)
@@ -480,7 +481,7 @@ class PilotContent(unittest.TestCase):
             places = [body.index(part) for part in parts]
             self.assertEqual(places, sorted(places), parts)
         # Run it says what to do before the button.
-        self.assertRegex(steps[1][3], r'^<p>[^<]*Build and run[^<]*</p>\n<div class="lesson-card lesson-run">')
+        self.assertRegex(steps[1][3], r'^<p>Choose Build and run\. .+</p>\n<div class="lesson-card lesson-run"( data-long-output)?>')
         for gone in ('data-run ', 'data-fix-load', 'data-fix-back', 'data-skip', 'data-predict-step', 'lesson-step',
                      'data-next', 'step-slot', 'steps-bench', 'aria-expanded', 'Fix this code</', 'the buttons'):
             self.assertNotIn(gone, raw)
@@ -579,7 +580,8 @@ class PilotContent(unittest.TestCase):
         blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
-            raw = re.sub(r'<pre\b.*?</pre>', '', raw, flags=re.S)
+            # A step is a list item too, but it holds a whole part of the page.
+            raw = re.sub(r'<pre\b.*?</pre>|<li class="step"[^>]*>', '', raw, flags=re.S)
             for tag, inner in blocks.findall(raw):
                 text = re.sub(r'<input[^>]*>', '', inner).strip()
                 spans = re.findall(r'<code>(.*?)</code>', text, re.S)

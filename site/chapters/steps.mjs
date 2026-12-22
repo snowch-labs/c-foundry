@@ -13,8 +13,8 @@
 // There is one editor and one Output. On a phone they go into the step that
 // needs them. From 48rem they stay on the left, and the steps change beside them.
 //
-// The titles are headings with buttons, not <summary> elements: the two safety
-// warnings beside Build and run must be in no <details> (runtime_pin.py, check 5).
+// The titles are headings with buttons, not <summary> elements, so that a list of
+// headings has the steps.
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
@@ -41,6 +41,13 @@ function make(tag, className = '', text = '') {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+// Only new words are written. A tap on a button takes the focus from the number
+// that the learner typed, which draws the steps again in the middle of the tap.
+// WebKit drops a tap whose words were replaced meanwhile.
+function write(node, words) {
+  if (node.textContent !== words) node.textContent = words;
 }
 
 // Not in a closed step or a closed list. An empty line has no size, but it counts.
@@ -181,21 +188,21 @@ export function mountSteps(lesson, {bring, moved}) {
     const result = {
       read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
       run: running('example') ? 'Still running' : !marked && missed('example') ? 'It did not finish' :
-        !marked || !ran ? '' : /^Compiler errors:/.test(ran) ? 'It did not build' : 'It ended with: ' + ended,
+        !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'It did not build' : 'It ended with: ' + ended,
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
       fix: running('fix') ? 'Still running' : missed('fix') ? 'It did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
-      word.textContent = seen[id] ? ', done' : '';
-      line.textContent = result[id];
+      write(word, seen[id] ? ', done' : '');
+      write(line, result[id]);
     }
     // A result line that comes in a step above moves the open step down. Not
     // every browser keeps the page still by itself.
     const slid = title.getBoundingClientRect().top - stood;
     if (!wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    row('read').body.querySelector('[data-next]').textContent = choice || marked ? ONWARD.run : 'Skip the guess, and run it';
+    write(row('read').body.querySelector('[data-next]'), choice || marked ? ONWARD.run : 'Skip the guess, and run it');
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
@@ -211,8 +218,8 @@ export function mountSteps(lesson, {bring, moved}) {
       running('example') ? ['The program has not finished. The answer comes here after that.', 'See it run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run it again'] :
       ['Run the program first. Then the answer is here.', 'Run it'];
-    first.firstChild.textContent = words;
-    first.lastChild.textContent = 'Go to step 2: ' + name;
+    write(first.firstChild, words);
+    write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
     // out what is about a program that is not there yet.
     root.classList.toggle('is-waiting', waiting());
@@ -302,13 +309,15 @@ export function mountSteps(lesson, {bring, moved}) {
     root.style.minHeight = more > 0 ? natural + more + 'px' : '';
   }
 
+  // Below Build and run: room for a short Output and for the button that comes
+  // after it. A page whose Output is long, as with compiler errors, says so.
+  const room = run.hasAttribute('data-long-output') ? 470 : 296;
   // The part of a step to see first: what to do, with the start of what comes of it.
   function look({item}) {
     const all = item.getBoundingClientRect();
     const part = {read: form.choices, run: run.querySelector('.controls'), why: code, fix: run.querySelector('.controls')}[current];
     const box = item.contains(part) && part.getClientRects().length ? part.getBoundingClientRect() : all;
-    // Room for a short Output and for the button that comes after it.
-    if (current === 'run') return Math.max(box.bottom + 296, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
+    if (current === 'run') return Math.max(box.bottom + room, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
     return Math.min(all.bottom, box.bottom + 8);
   }
   // Keeps the title where the learner tapped. Then the page glides only as far
@@ -319,7 +328,7 @@ export function mountSteps(lesson, {bring, moved}) {
     if (wide.matches) {
       // The code and Output line up with the screen once, and then stay.
       const place = bench.getBoundingClientRect();
-      const line = place.top > 9 && place.bottom > height() || place.top < 0 ? place.top - 8 : 0;
+      const line = place.top > 9 && place.bottom + room - 296 > height() || place.top < 0 ? place.top - 8 : 0;
       by = top() - line < 8 ? top() - 8 : line;
     } else {
       const kept = top() - before;

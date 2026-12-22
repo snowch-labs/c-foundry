@@ -21,9 +21,12 @@
 <h1 aria-describedby="lesson-place">2.3 Integer division and remainder</h1>
 <p>Lesson 2.2 multiplied two ints. This lesson divides them, and 7 divided by 2 does not come out even.</p>
 <p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion. The number you divide by must not be zero. If it is, the C standard does not say what happens.</p>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-3">main.c<span class="visually-hidden"> for lesson 2.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.3</span></button></div>
 <textarea id="code-values-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-values-3">#include &lt;stdio.h&gt;
 
@@ -32,45 +35,61 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-values-3" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-values-3" data-predict data-answer="C" data-answer-text="3 1" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-3">What does line 4, the <code>printf</code> line, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-values-3" data-predict data-answer="C" data-answer-text="3 1">
+<p><span class="lesson-question" id="question-values-3">What does line 4, the <code>printf</code> line, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-3">
 <label class="lesson-choice"><input type="radio" name="predict-values-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5 1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">4 1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">3 1</code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> Both numbers are ints, so the division gives an int and the fraction is dropped. 7 / 2 is 3.</template>
 <template data-feedback="B"><strong>You chose B.</strong> Int division does not round. It drops the fraction, so 7 / 2 is 3.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The fraction is dropped, and the remainder is 1, because 3 × 2 + 1 is 7.</template>
 <template data-feedback=""><strong>Answer: 3 1.</strong> Int division drops the fraction, and 3 × 2 + 1 is 7.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. The first number in Output is from the division, and the second is the remainder.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-values-3">Output<span class="visually-hidden"> of lesson 2.3</span></h2>
+<h3 class="pilot-output-heading" id="output-values-3">Output<span class="visually-hidden"> of lesson 2.3</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-3">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.3</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. The quotient and the remainder always rebuild the original number this way. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
-<h3>Try it (optional)</h3>
-<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change the <code>printf</code> line to the line below. Predict both numbers, then build and run. Multiply the first number by 4 and add the second: do you get 9?<pre class="pilot-snippet"><code>printf("%d %d\n", 9 / 4, 9 % 4);</code></pre></li><li>Change both 9s to -9. Predict, then build and run.</li></ol>
 <h3>Watch for</h3>
 <p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The rule still holds: -2 × 4 + (-1) is -9.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Change the <code>printf</code> line to the line below. Predict both numbers, then build and run. Multiply the first number by 4 and add the second: do you get 9?<pre class="pilot-snippet"><code>printf("%d %d\n", 9 / 4, 9 % 4);</code></pre></li><li>Change both 9s to -9. Predict, then build and run.</li></ol>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-3" data-fix aria-labelledby="fix-title-values-3" data-fix-variant-pattern="total\s*=\s*135\b" data-fix-variant-replacement="total = 200" data-fix-variant-find="the line that sets total to 135" data-fix-variant-change="total set to 200">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-values-3">Fix this code<span class="visually-hidden"> for lesson 2.3</span></h2>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-values-3" data-fix data-fix-variant-pattern="total\s*=\s*135\b" data-fix-variant-replacement="total = 200" data-fix-variant-find="the line that sets total to 135" data-fix-variant-change="total set to 200" aria-label="Fix this code">
 <p data-fix-goal>135 minutes is 2 hours and 15 minutes. This program should print 2&nbsp;h, then 15&nbsp;min. It has one fault.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -83,7 +102,6 @@ int main(void) {
 15 min</pre>
 <pre data-fix-variant-target hidden>3 h
 20 min</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.3</span></button></div>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 min$">That takes away one hour, but there are two. What is left over after taking all the whole hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
@@ -92,6 +110,9 @@ int main(void) {
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>

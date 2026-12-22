@@ -22,9 +22,12 @@
 <p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
 <p>Lines 5 to 8 each create a variable: a named place that holds one value of a stated type. For example, line 5 makes a variable called <code>count</code> that holds 7. Lines 9 to 12 print the four values, one on each line.</p>
 <p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-1">main.c<span class="visually-hidden"> for lesson 2.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.1</span></button></div>
 <textarea id="code-values-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-values-1">#include &lt;stdio.h&gt;
 #include &lt;stdbool.h&gt;
@@ -41,50 +44,66 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does the last <code>printf</code> line, line 12, do when it prints it with <code>%d</code>?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1">
+<p><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does the last <code>printf</code> line, line 12, do when it prints it with <code>%d</code>?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-1">
 <label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output line<br><code class="lesson-out">true</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Output line<br><code class="lesson-out">1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> GCC warns that <code>%d</code> does not match a bool</span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1 and false as 0.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> A bool reaches <code>printf</code> as an int: true is 1, false is 0.</template>
 <template data-feedback="C"><strong>You chose C.</strong> No warning: a bool reaches <code>printf</code> as an int, so <code>%d</code> matches. True prints as 1.</template>
 <template data-feedback=""><strong>Answer: 1.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. Then read the last line of Output, which line 12 printed.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h2>
+<h3 class="pilot-output-heading" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-1">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.1</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0.</p>
 <p>A char is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
 <table class="pilot-table"><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
 <tr><td><code>bool ready = true;</code></td><td><code>%d</code></td><td>1</td></tr></tbody></table>
-<h3>Try it (optional)</h3>
-<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li></ol>
 <h3>Watch for</h3>
 <p>A call to <code>printf</code> does not convert an argument to the type its conversion expects. Treat GCC’s warning about a mismatch as a mistake to fix before you read any output.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li></ol>
 </details>
-<section class="lesson-card lesson-fix" id="fix-values-1" data-fix aria-labelledby="fix-title-values-1" data-fix-no-warnings data-fix-variant-pattern="distance\s*=\s*2\.5" data-fix-variant-replacement="distance = 4.5" data-fix-variant-find="the line that sets distance to 2.5" data-fix-variant-change="distance set to 4.5">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-values-1">Fix this code<span class="visually-hidden"> for lesson 2.1</span></h2>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-values-1" data-fix data-fix-no-warnings data-fix-variant-pattern="distance\s*=\s*2\.5" data-fix-variant-replacement="distance = 4.5" data-fix-variant-find="the line that sets distance to 2.5" data-fix-variant-change="distance set to 4.5" aria-label="Fix this code">
 <p data-fix-goal>This program should print 2.5, with one digit after the decimal point. GCC warns about line 5. Fix it.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -94,7 +113,6 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>2.5</pre>
 <pre data-fix-variant-target hidden>4.5</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.1</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.1</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^2\.500000$">Right conversion. The conversion <code>%f</code> prints six digits after the point. Use <code>%.1f</code> for one, as the starter did.</template>
 <template data-fix-hint data-phase="output" data-when-output="^2$">That prints the whole-number part only. Keep the double and use a conversion for doubles.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unused variable">Print <code>distance</code> itself, with a conversion that matches a double.</template>
@@ -102,6 +120,9 @@ int main(void) {
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 <template data-old-starter>#include &lt;stdio.h&gt;

@@ -23,9 +23,12 @@
 <pre class="pilot-snippet"><code>int count = 3;
 count = 4;</code></pre>
 <p>The first line creates <code>count</code> with the value 3. The second line assigns 4 to it.</p>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-values-2">main.c<span class="visually-hidden"> for lesson 2.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <textarea id="code-values-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="11" aria-describedby="position-values-2">#include &lt;stdio.h&gt;
 
@@ -38,31 +41,41 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-values-2" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-values-2" data-predict data-answer="B" data-answer-text="21 4" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-values-2">Line 7 gives <code>count</code> the value 4. What does the <code>printf</code> line, line 8, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-values-2" data-predict data-answer="B" data-answer-text="21 4">
+<p><span class="lesson-question" id="question-values-2">Line 7 gives <code>count</code> the value 4. What does the <code>printf</code> line, line 8, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-2">
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">28 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">21 4</code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> Line 6 stored the number 21, not the calculation. Changing <code>count</code> later does not change <code>total</code> as well.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 6 stored 21 once. Line 7 changes <code>count</code> and nothing else.</template>
 <template data-feedback=""><strong>Answer: 21 4.</strong> Line 6 stored 21 once, and line 7 changes <code>count</code> and nothing else.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. Output shows the value of <code>total</code> and then the value of <code>count</code> on one line.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h2>
+<h3 class="pilot-output-heading" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-2">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 2.2</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. It stores the number, not the calculation, so it does not follow later changes. Assigning 4 changes <code>count</code> and no other variable. The <code>printf</code> line then prints the old total with the new count. To update the total, do the multiplication again and assign the result.</p>
 <table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>price</code></th><th scope="col"><code>count</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
 <tr><td><code>int count = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
@@ -72,11 +85,15 @@ int main(void) {
 <p>Give a variable a value before you read it. A variable created without one, as in the line below, has no defined value. If the program reads it, GCC usually warns that it is used uninitialized, but it cannot catch every case.</p>
 <pre class="pilot-snippet"><code>int count;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Assignment stores a value at that moment. Changing one variable later does not update another.</p>
-</details>
-<section class="lesson-card lesson-fix" id="fix-values-2" data-fix aria-labelledby="fix-title-values-2" data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10 and the new bonus set to 6" data-fix-variant-also-pattern="\n\s*bonus\s*=\s*4\s*;" data-fix-variant-also-replacement="&#10;    bonus = 6;" data-fix-variant-also-find="the line that changes the bonus to 4">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-values-2">Fix this code<span class="visually-hidden"> for lesson 2.2</span></h2>
+</div>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-values-2" data-fix data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10 and the new bonus set to 6" data-fix-variant-also-pattern="\n\s*bonus\s*=\s*4\s*;" data-fix-variant-also-replacement="&#10;    bonus = 6;" data-fix-variant-also-find="the line that changes the bonus to 4" aria-label="Fix this code">
 <p data-fix-goal>The bonus changes to 4, so this program should print score=9. It prints score=7. It has one fault.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -89,7 +106,6 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>score=9</pre>
 <pre data-fix-variant-target hidden>score=16</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 2.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: it assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work it out again by adding <code>points</code> and <code>bonus</code> once more.</template>
@@ -99,6 +115,9 @@ int main(void) {
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 <template data-old-starter>#include &lt;stdio.h&gt;

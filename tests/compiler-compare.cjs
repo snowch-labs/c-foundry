@@ -42,6 +42,9 @@ const ACCEPTED = {
   'values-2 fix: line 6 copied with int': 'Each compiler words the error its own way. The hint matches both.',
   'values-4 fix: mean typed in': 'GCC warns that total and count are unused; TinyCC does not. Both fail the re-run.',
 };
+for (const key of ['first-program-5 fix: %ld for the count', 'values-2 fix: %ld for the score', 'values-3 fix: %zd and %lld',
+  ...['%lu', '%ld', '%llu', '%zu', '%lx'].map(name => `values-5 fix: ${name}, a conversion for another type`)])
+  ACCEPTED[key] = 'GCC warns about the size letter; TinyCC does not. The check refuses it with both.';
 
 async function main() {
   const [root, reportFile] = process.argv.slice(2);
@@ -79,6 +82,8 @@ async function main() {
           await page.evaluate(value => localStorage.setItem('c-foundry:compiler', value), compiler);
           await page.locator(lesson + ' [data-code]').fill(code);
           row[compiler] = await build(page, lesson);
+          // The status line names TinyCC. That is not a difference between the programs.
+          row[compiler].status = row[compiler].status.replace('Built with TinyCC and ran', 'Built and ran');
           row[compiler].output = await page.textContent(lesson + ' [data-output]');
           row[compiler].hint = await page.locator(lesson + ' [data-hint]').evaluate(node => node.hidden ? '' : node.textContent).catch(() => '');
         }
