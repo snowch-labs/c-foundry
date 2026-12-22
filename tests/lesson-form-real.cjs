@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const {checkRelease, serve, build} = require('./runtime-browser.cjs');
+const {checkRelease, serve, build, openStep} = require('./runtime-browser.cjs');
 const steps = require('./fix-steps.json').lessons;
 
 const flat = text => text.replace(/\s+/g, ' ').trim();
@@ -60,6 +60,7 @@ async function main() {
       else await page.check(`${lesson} input[value="${choice}"]`);
       assert.equal(await shown('[data-explain]'), false, id);
       assert.equal(await shown('[data-fix]'), false, id);
+      const inSteps = await openStep(page, lesson, 'run');
 
       // The first run of the unchanged example marks the choice.
       const first = await build(page, lesson);
@@ -71,22 +72,27 @@ async function main() {
         assert.match(first.status, /^Built and ran/, id);
         assert.equal((await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, ''), step.starter, id);
       }
-      await page.locator(lesson + ' [data-predict].is-opened').waitFor();
+      await page.locator(lesson + ' [data-predict].is-opened').waitFor({state: 'attached'});
+      if (inSteps) {
+        assert.equal(await shown('[data-explain]'), false, id + ': a step opens only by a tap');
+        await openStep(page, lesson, 'why');
+      }
       assert.equal(await text('[data-predict-result]'), `${guess ? 'You typed' : 'You chose'} ${choice}. Answer: ${answerText}.`, id);
       const feedback = await text('[data-predict-feedback]');
       assert.ok(feedback.length > 20, id);
       assert.equal(await text('[data-announce]'), feedback, id);
       assert.equal(await shown('[data-choices]'), false, id);
       assert.equal(await shown('[data-explain]'), true, id);
-      assert.equal(await shown('[data-fix]'), true, id);
+      assert.equal(await shown('[data-fix]'), !inSteps, id);
       let record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);
       assert.deepEqual([record.choice, record.marked, record.done], [choice, true, false], id);
 
       // Fix this code.
-      await page.locator(lesson + ' [data-fix-load]').click();
+      if (inSteps) await openStep(page, lesson, 'fix');
+      else await page.locator(lesson + ' [data-fix-load]').click();
       const faulty = await page.locator(lesson + ' [data-fix-source]').textContent() + '\n';
       assert.equal(await page.inputValue(lesson + ' [data-code]'), faulty, id);
-      assert.equal(await box.evaluate(node => node.open), false, id);
+      if (!inSteps) assert.equal(await box.evaluate(node => node.open), false, id);
       const variant = await page.locator(lesson + ' [data-fix]').getAttribute('data-fix-variant-pattern') !== null;
       const general = flat(await page.locator(lesson + ' template[data-hint-general]').evaluate(node => node.content.textContent));
       const cases = [{name: 'faulty program as loaded', replace: [], hint: general, pass: false},
@@ -96,6 +102,8 @@ async function main() {
         await page.fill(lesson + ' [data-code]', apply(faulty, item.replace, `${id} ${item.name}`));
         const result = await build(page, lesson);
         await page.locator(lesson + ' [data-fix-feedback]').waitFor();
+        // In steps the check's result is said once, in the step.
+        const says = (words, label) => inSteps ? assert.doesNotMatch(result.status, /with|could not|accept/, label) : assert.match(result.status, words, label);
         const verdict = await text('[data-fix-feedback]');
         report.push({lesson: id, case: item.name, pass: item.pass, ...result, verdict});
         console.error(`${item.pass ? 'fix    ' : 'attempt'}  ${id}  ${item.name}  ${result.ms} ms  ${verdict.slice(0, 70)}`);
@@ -103,13 +111,13 @@ async function main() {
           assert.match(verdict, /^Fixed\. /, `${id} ${item.name}`);
           assert.equal(await shown('[data-donebar]'), true, id);
           // Where the page re-runs with a changed value, the status line says so.
-          if (variant) assert.match(result.status, /The page also ran it with .*, and it printed the right output for that too\./, id);
+          if (variant) says(/The page also ran it with .*, and it printed the right output for that too\./, id);
         } else {
           assert.ok(verdict.startsWith('Not fixed yet. ' + item.hint), `${id} ${item.name}: ${verdict}`);
-          if (item.phase === 'variant-fail') assert.match(result.status, /But with .*, your program did not print the right output\./, `${id} ${item.name}`);
-          if (item.phase === 'variant-missing') assert.match(result.status, /The page could not find /, `${id} ${item.name}`);
+          if (item.phase === 'variant-fail') says(/But with .*, your program did not print the right output\./, `${id} ${item.name}`);
+          if (item.phase === 'variant-missing') says(/The page could not find /, `${id} ${item.name}`);
           // A source rule's refusal says so in the status line too, not only in the box.
-          if (item.phase === 'source') assert.match(result.status, /But the program uses something this step does not accept yet\./, `${id} ${item.name}`);
+          if (item.phase === 'source') says(/But the program uses something this step does not accept yet\./, `${id} ${item.name}`);
         }
       }
       record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);

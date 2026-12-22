@@ -52,7 +52,8 @@ export function mountSteps(lesson, {bring, moved}) {
     heading.removeAttribute('id');
     body.id = button.id + '-body';
     button.setAttribute('aria-controls', body.id);
-    button.append(make('span', 'visually-hidden', `Step ${index + 1} of ${STEPS.length}: `), name, done, result);
+    name.append(done);
+    button.append(make('span', 'visually-hidden', `Step ${index + 1} of ${STEPS.length}: `), name, result);
     heading.replaceChildren(button);
     return {id, item, body, button, result, done};
   });
@@ -109,17 +110,20 @@ export function mountSteps(lesson, {bring, moved}) {
   const tooSoon = () => gliding || performance.now() - quiet < REST_MS;
   const height = () => visualViewport?.height ?? innerHeight;
 
-  // moveBefore keeps the editor's caret and focus, where the browser has it.
+  // moveBefore keeps the focus, where the browser has it, as when a tablet is
+  // turned while the learner types. It is used only then: Chrome left a part that
+  // it had moved into a closed step without a layout when that step opened.
   function put(place, node) {
     if (node.parentElement === place) return;
-    if (place.moveBefore && place.isConnected && node.isConnected) place.moveBefore(node, null);
+    if (place.moveBefore && node.contains(document.activeElement)) place.moveBefore(node, null);
     else place.append(node);
   }
   function arrange() {
     root.classList.toggle('is-wide', wide.matches);
     const here = wide.matches ? {code: bench, run: bench} : current === 'why' && trial?.open ? trying : slots[current];
-    if (here.code) put(here.code, code);
-    if (here.run) put(here.run, run);
+    put(here.code, code);
+    // Where the open step has no use for it, Build and run waits in its own.
+    put(here.run ?? slots.run.run, run);
   }
 
   function render() {
@@ -309,7 +313,17 @@ export function mountSteps(lesson, {bring, moved}) {
     arrange();
     reserve();
   });
-  const seen = () => root.style.setProperty('--seen', Math.round(height()) + 'px');
+  // The left side is never taller than what a keyboard leaves of the screen. The
+  // page keeps its height meanwhile: if it shrank with the window, WebKit would
+  // cut the scroll position to the short page, and it would jump when the window grows.
+  let broad = innerWidth;
+  const seen = () => {
+    const turned = innerWidth !== broad;
+    broad = innerWidth;
+    if (!turned) root.style.minHeight = root.offsetHeight + 'px';
+    root.style.setProperty('--seen', Math.round(height()) + 'px');
+    if (turned) reserve();
+  };
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 
   return {
@@ -317,7 +331,7 @@ export function mountSteps(lesson, {bring, moved}) {
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
       ({ran, told} = place);
-      seen();
+      root.style.setProperty('--seen', Math.round(height()) + 'px');
       const id = named() ?? place.step;
       open(id, {push: false, focus: false, place: false, keep: false});
       history.replaceState({...history.state, step: id}, '');

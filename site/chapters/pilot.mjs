@@ -267,8 +267,10 @@ export function mount(main, {runner, environment}) {
   // Whether the lesson holds anything worth keeping.
   function worthKeeping(lesson) {
     keepDraft(lesson);
-    return lesson.done || lesson.saved || lesson.code.value !== lesson.code.defaultValue ||
-      (lesson.form && (lesson.opened || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
+    return lesson.done || lesson.saved || (!lesson.form && lesson.code.value !== lesson.code.defaultValue) ||
+      (lesson.form && (lesson.opened || lesson.choice || lesson.example !== lesson.code.defaultValue ||
+        // In steps the faulty program loads with its step, so there it is not work.
+        (lesson.fix !== null && !(lesson.stepped && lesson.fix === lesson.form.fix.faulty))));
   }
 
   // Whether another tab started this lesson again since this tab read it. Then
@@ -605,8 +607,9 @@ export function mount(main, {runner, environment}) {
       verdict += variantVerdict(spec, reply.variant, lesson);
     if (spec && !spec.task && spec.noWarnings && lesson.warnings && verdict.startsWith(' Your output matches'))
       verdict += ' GCC printed warnings, and this step needs a program with none.';
-    lesson.status.textContent = (result.status ? exitMessage(result.status) :
-      build ? 'Built and ran the current source.' : 'Ran the last successful build.') + (lesson.stepped ? '' : verdict);
+    const ended = result.status ? exitMessage(result.status) : build ? 'Built and ran the current source.' : 'Ran the last successful build.';
+    // In steps the result of a check stands with the fix, and the status line does not repeat it.
+    lesson.status.textContent = !lesson.stepped ? ended + verdict : spec && !result.status ? '' : ended;
     lesson.compared = verdict.trim();
     if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran it with ')))
       complete(lesson);
@@ -984,7 +987,7 @@ export function mount(main, {runner, environment}) {
     } else {
       heading.textContent = 'Not fixed yet.';
       // The status line may already say the output matches: say why it is not fixed.
-      if (verdict.phase === 'source') lesson.status.textContent += ' But the program uses something this step does not accept yet. See Fix this code.';
+      if (verdict.phase === 'source') lesson.status.textContent += lesson.stepped ? '' : ' But the program uses something this step does not accept yet. See Fix this code.';
       const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
       box.replaceChildren(heading, ' ', hint.content.cloneNode(true));
       if (lesson.stepped && verdict.phase !== 'build' && lesson.compared) box.append(comparison(lesson, spec));
