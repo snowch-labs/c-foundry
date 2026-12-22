@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import resource
 import shutil
 import subprocess
 import tempfile
@@ -137,7 +138,8 @@ def parse_chapter(name):
 
 def host_build(gcc, source, werror=False, limit=10):
     """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags.
-    A program that does not end gets status 124, as the guest's timeout gives it."""
+    A program that does not end gets status 124, and one that prints too much gets
+    153, as in the guest."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         (root/'main.c').write_text(source)
@@ -147,10 +149,17 @@ def host_build(gcc, source, werror=False, limit=10):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        try:
-            executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=limit)
-        except subprocess.TimeoutExpired as stopped:
-            executed = subprocess.CompletedProcess(stopped.cmd, 124, (stopped.stdout or b'').decode(), '')
+        # Output goes to a file of at most 48 KB, as in the guest.
+        with open(root/'out', 'w') as out:
+            try:
+                executed = subprocess.run([str(root/'program')], stdout=out, stderr=subprocess.PIPE, text=True, timeout=limit,
+                                          preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (48*1024, 48*1024)))
+            except subprocess.TimeoutExpired as stopped:
+                executed = subprocess.CompletedProcess(stopped.cmd, 124, '', '')
+        executed.stdout = (root/'out').read_text(errors='replace')
+        # A program stopped by a signal gets 128 plus the signal's number, as in the guest.
+        if executed.returncode < 0:
+            executed.returncode = 128 - executed.returncode
         return compiled, executed
 
 
@@ -181,7 +190,7 @@ class FixParser(HTMLParser):
         if tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
-                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
+                    ('warning', 'warning'), ('source', 'source'), ('code', 'code'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
         elif self.capture == 'hint':
             self.buffer.append(self.get_starttag_text())
@@ -902,6 +911,26 @@ console.log(JSON.stringify({
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value, and every lesson after them.
         self.assertEqual(typed, 7 + sum(len(folders) - 1 for chapter, folders in LESSON_PAGES.items()
                                         if chapter not in ('first-program', 'values')))
+
+    def test_source_rules_read_strings_or_code(self):
+        """A rule about code never fires on a comment or on text in quotes, and the rule
+        about one & or one | leaves &&, ||, an address and a compound assignment alone."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        page = (ROOT/'site/chapters/decisions-loops/lesson-3/index.html').read_text()
+        rule = html.unescape(re.search(r'data-when-code="([^"]+)"', page).group(1))
+        spec = {'target': 'x', 'hints': [{'phase': 'source', 'source': 'never in a string'}, {'phase': 'source', 'code': rule}]}
+        base = {'compile': {'status': 0, 'err': ''}, 'run': {'status': 0, 'out': 'x\n'}}
+        body = 'int main(void) {\n    if (%s) {\n        printf("x\\n");\n    }\n}\n'
+        for refused in ('a >= 9 & a < 17', 'a >= 9& a < 17', '(a >= 9) & (a < 17)', 'a >= 9 &\n a < 17', 'a < 9 | a >= 17', 'b[0]|b[1]',
+                        'a >= 9 /* and */ & a < 17', "c == 'x' & a < 17"):
+            with self.subTest(refused=refused):
+                self.assertEqual(fix_verdict(node, {**base, 'source': body % refused}, spec), {'phase': 'source', 'pass': False, 'hint': 1})
+        for accepted in ('a >= 9 && a < 17', 'a >= 9&&a < 17', 'a >= 9 &&\n a < 17', 'a < 9 || a >= 17', '!(a < 9||a >= 17)', "c == '&' && a", "c == '|'",
+                         'a // one & or one |\n && b', 'a /* a & b | c */ && b', 'read(&a) && b', 'puts("a & b | c") && b', 'puts("\\" & ") && b',
+                         '(a &= b)', '(a |= b)'):
+            with self.subTest(accepted=accepted):
+                self.assertEqual(fix_verdict(node, {**base, 'source': body % accepted}, spec)['phase'], 'pass')
 
     def test_reruns_run_in_order_and_all_count(self):
         """A step with several changed-value re-runs passes only when the last one was made

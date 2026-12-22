@@ -80,7 +80,7 @@ int main(void) {
 <p>This step is optional. The lesson is done when you fix the program in Fix this code.</p>
 <ol><li>Change line 4 to the line below. Predict every line of Output, then build and run. The <code>i--</code> part takes 1 away.<pre class="pilot-snippet"><code>for (int i = 3; i &gt; 0; i--) {</code></pre></li></ol>
 <h3>Watch for</h3>
-<p>Do not put a semicolon straight after the closing parenthesis of a <code>for</code> line. It ends the loop there, so the loop repeats nothing, and the lines in the braces are no longer part of it.</p>
+<p>Do not put a semicolon straight after the closing parenthesis of a <code>for</code> line. It ends the loop there, so the lines in the braces are no longer part of it. This program would then not build, because <code>i</code> does not exist outside the loop.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>for</code> line sets up a counter, tests it before each pass and changes it after each pass. Check the first and the last value.</p>
 </details>
 <section class="lesson-card lesson-fix" id="fix-decisions-loops-5" data-fix aria-labelledby="fix-title-decisions-loops-5" data-fix-variant-pattern="\blast\s*=\s*4\b" data-fix-variant-replacement="last = 6" data-fix-variant-find="the line that sets last to 4" data-fix-variant-change="last set to 6">
@@ -107,6 +107,8 @@ int main(void) {
 15
 18</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.5</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.5</span></button></div>
+<template data-fix-hint data-phase="status">The loop went on printing until the page stopped it. The last part of the <code>for</code> line must take the counter towards the limit.</template>
+<template data-fix-hint data-phase="timeout">The loop never ended, so the page stopped it. The last part of the <code>for</code> line must take the counter towards the limit.</template>
 <template data-fix-hint data-phase="output" data-when-output="^0$">The table starts at 3 × 1, so the first pass was right. Look at where the loop ends.</template>
 <template data-fix-hint data-phase="variant-fail">Your program is right when <code>last</code> is 4. When it is 6, the table should go on to 18. Use <code>last</code> in the test.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>last</code> to 4. That is the last number in the table, so change the test instead.</template>

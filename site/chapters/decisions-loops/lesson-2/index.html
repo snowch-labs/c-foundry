@@ -100,11 +100,14 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>gold</pre>
 <pre data-fix-variant-target hidden>silver</pre>
+<pre data-more-variant data-pattern="\bmarks\s*=\s*80\b" data-replacement="marks = 50" data-find="the line that sets marks to 80" data-change="50 marks" hidden>silver</pre>
 <pre data-more-variant data-pattern="\bmarks\s*=\s*80\b" data-replacement="marks = 49" data-find="the line that sets marks to 80" data-change="49 marks" hidden>bronze</pre>
+<pre data-more-variant data-pattern="\bmarks\s*=\s*80\b" data-replacement="marks = 95" data-find="the line that sets marks to 80" data-change="95 marks" hidden>gold</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.2</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^gold\nbronze$">The last <code>else</code> belongs to the second test alone, so gold now gets bronze as well. Join the second test to the first one.</template>
-<template data-fix-hint data-phase="variant-fail">Your program is right for 80 marks, but not for every mark. It still needs all three medals, with one line for each mark.</template>
+<template data-fix-hint data-phase="variant-fail">Your program is right for 80 marks, but not for every mark. The limits were right: gold from 80, silver from 50 to 79, and bronze below 50.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>marks</code> to 80, and change how the tests are joined.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;\&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">Two ampersands mean “and”, and two bars mean “or”. One on its own is a different operator, which the course has not taught.</template>
 <template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
 <template data-hint-general>There are two separate <code>if</code> lines, so the program tests both. How do you join the second test to the first, so that only one part runs?</template>
 <template data-fix-pass>The two tests are now one chain, so only the first true one runs its part.</template>

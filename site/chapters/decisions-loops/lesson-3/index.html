@@ -25,7 +25,7 @@
 <div class="lesson-card lesson-code">
 <p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-decisions-loops-3">main.c<span class="visually-hidden"> for lesson 3.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.3</span></button></div>
-<textarea id="code-decisions-loops-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-decisions-loops-3">#include &lt;stdio.h&gt;
+<textarea id="code-decisions-loops-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="17" aria-describedby="position-decisions-loops-3">#include &lt;stdio.h&gt;
 #include &lt;stdbool.h&gt;
 
 int main(void) {
@@ -36,21 +36,27 @@ int main(void) {
     } else {
         printf(&quot;full price\n&quot;);
     }
+    if (member &amp;&amp; age &lt; 18) {
+        printf(&quot;junior club\n&quot;);
+    }
     return 0;
 }
 </textarea>
 <p class="pilot-position" id="position-decisions-loops-3" data-position>Line 1, column 1</p>
 </div>
 <details class="lesson-card lesson-predict" id="predict-decisions-loops-3" data-predict data-answer="B" data-answer-text="half price" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-3">On line 7, the <code>if</code> line, the two bars mean “or”. Both tests are true here. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-3">Line 7 joins two tests with “or”, and line 12 joins two with “and”. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-3">
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">full price</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">half price</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">half price
+junior club</code></span></label>
 </fieldset>
 <p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> In everyday English, “tea or coffee” means one of them, not both. In C, “or” is true when at least one test is true, so two true tests are fine.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> In C, “or” is true when at least one test is true. Two true tests are fine too.</template>
-<template data-feedback=""><strong>Answer: B.</strong> In C, “or” is true when at least one test is true. Two true tests are fine too.</template>
+<template data-feedback="A"><strong>You chose A.</strong> In everyday English, “tea or coffee” means one of them, not both. In C, “or” is true when at least one test is true, so two true tests on line 7 are fine.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Both tests on line 7 are true, and “or” needs at least one. On line 12 the second test is false, and “and” needs both.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Line 7 is right. But “and” on line 12 needs both tests to be true, and 70 is not less than 18.</template>
+<template data-feedback=""><strong>Answer: B.</strong> Both tests on line 7 are true, and “or” needs at least one. On line 12 the second test is false, and “and” needs both.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 </details>
 <div class="lesson-card lesson-run">
@@ -73,7 +79,7 @@ int main(void) {
 <pre class="pilot-snippet"><code>if (n != 0 &amp;&amp; 12 / n &gt; 2) {</code></pre>
 <h3>Try it (optional)</h3>
 <p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change 70 to 40 on line 6. Predict, then build and run. Only one test is true now.</li><li>Leave 40 there, and change the two bars on line 7 to two ampersands, as below. Predict, then build and run.<pre class="pilot-snippet"><code>if (member &amp;&amp; age &gt; 65) {</code></pre></li></ol>
+<ol><li>Change 70 to 40 on line 6. Only one test on line 7 is true now. Predict, then build and run.</li><li>Now change 40 to 15. Predict, then build and run.</li></ol>
 <h3>Watch for</h3>
 <p>Maths writes a range as 0 &lt; x &lt; 10. C needs two tests joined with “and”, as in the first line below. The second line builds, but it does not test the range. C works out the first comparison and gets 1 for true or 0 for false. Then it compares that with 10, not <code>x</code> itself.</p>
 <pre class="pilot-snippet"><code>if (x &gt; 0 &amp;&amp; x &lt; 10) {
@@ -97,11 +103,14 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>closed</pre>
 <pre data-fix-variant-target hidden>open</pre>
-<pre data-more-variant data-pattern="\bhour\s*=\s*17\b" data-replacement="hour = 3" data-find="the line that sets hour to 17" data-change="hour 3" hidden>closed</pre>
+<pre data-more-variant data-pattern="\bhour\s*=\s*17\b" data-replacement="hour = 16" data-find="the line that sets hour to 17" data-change="hour 16" hidden>open</pre>
+<pre data-more-variant data-pattern="\bhour\s*=\s*17\b" data-replacement="hour = 18" data-find="the line that sets hour to 17" data-change="hour 18" hidden>closed</pre>
+<pre data-more-variant data-pattern="\bhour\s*=\s*17\b" data-replacement="hour = 8" data-find="the line that sets hour to 17" data-change="hour 8" hidden>closed</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.3</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^open$" data-when-source="9\s*&lt;=?\s*hour\s*&lt;">C does not read that as a range. It needs two tests, with an operator between them.</template>
 <template data-fix-hint data-phase="variant-fail">Your program is right for hour 17, but not for every hour. The shop is open from 9 to 16, and closed before 9 and from 17 on.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>hour</code> to 17, and change the condition instead.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;\&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">Two ampersands mean “and”, and two bars mean “or”. One on its own is a different operator, which the course has not taught.</template>
 <template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
 <template data-hint-general>Put 17 in place of <code>hour</code> in each test. The first is true and the second is false. Should one true test be enough to open the shop?</template>
 <template data-fix-pass>The shop is open only when both tests are true: 9 or later, and before 17.</template>

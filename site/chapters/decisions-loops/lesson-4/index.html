@@ -82,7 +82,7 @@ int main(void) {
 <p>If nothing in the body can make the condition false, the loop never ends. In this lesson the page stops a program after 10 seconds. It also stops a program that prints too much, and the status line says so. Linux keeps running, so you can fix the code and build again.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>while</code> loop tests its condition at the start of each pass. Something in the body must make the test false in the end.</p>
 </details>
-<section class="lesson-card lesson-fix" id="fix-decisions-loops-4" data-fix aria-labelledby="fix-title-decisions-loops-4" data-fix-variant-pattern="\bcoins\s*=\s*20\b" data-fix-variant-replacement="coins = 5" data-fix-variant-find="the line that sets coins to 20" data-fix-variant-change="5 coins at the start">
+<section class="lesson-card lesson-fix" id="fix-decisions-loops-4" data-fix aria-labelledby="fix-title-decisions-loops-4" data-fix-variant-pattern="\bcoins\s*=\s*20\b" data-fix-variant-replacement="coins = 9" data-fix-variant-find="the line that sets coins to 20" data-fix-variant-change="9 coins at the start">
 <p class="lesson-step">Now you</p>
 <h2 id="fix-title-decisions-loops-4">Fix this code<span class="visually-hidden"> for lesson 3.4</span></h2>
 <p data-fix-goal>You have 20 coins and save 10 more each week. This program should print how many weeks it takes to have 50 or more, which is 3 weeks. It never finishes, so the page stops it after 10 seconds. One line is missing.</p>
@@ -103,6 +103,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^30 weeks$">That saves 1 coin a week. You save 10.</template>
 <template data-fix-hint data-phase="output" data-when-output="^1 weeks$">The loop ran only once. Each week adds 10 coins, and the loop goes on until there are 50.</template>
 <template data-fix-hint data-phase="output" data-when-output="^[24] weeks$">Nearly. The coins start at 20 and reach 50 after three weeks of 10.</template>
+<template data-fix-hint data-phase="timeout" data-when-code="coins\s*=\s*\+">To add to a variable, write the plus sign before the equals sign. The other way round stores 10 again in each pass.</template>
 <template data-fix-hint data-phase="timeout" data-when-source="coins\s*(?:=\s*coins\s*\+|\+=)\s*10">Your new line is not inside the loop, so it never runs again. Put it between the braces.</template>
 <template data-fix-hint data-phase="variant-fail">Your program is right for 20 coins, but not for another start. Count the weeks in the loop, and add 10 coins in each pass.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>coins</code> to 20. Add a line inside the loop.</template>

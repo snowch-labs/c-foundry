@@ -98,7 +98,8 @@ function fixSpec(section, hints, variantTarget) {
       more: moreVariants(section)} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource,
+      code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 
@@ -417,8 +418,11 @@ export function mount(main, {runner, environment}) {
         compareOutput(variant.run.out, reruns[last].target).startsWith('Your output matches'))
       return ' The page also ran it with ' + reruns.map(item => item.change).join(', then with ') + ', and it printed the right ' +
         (spec.task ? 'numbers' : 'output') + (reruns.length > 1 ? ' each time.' : ' for that too.');
+    // A task's copy can print more lines than Output shows, so name the first wrong one.
+    const wrong = /^Line \d+/.exec(compareOutput(variant.run.out, reruns[last].target))?.[0].toLowerCase();
     return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
-      'Work out every number from the variables instead of typing it.' :
+      (wrong ? 'In that run, ' + wrong + ' was the first wrong line. ' : '') +
+      'Look for a number that is typed in where it should be worked out.' :
       ' But with ' + change + ', your program did not print the right output.';
   }
 

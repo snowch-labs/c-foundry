@@ -99,6 +99,7 @@ int main(void) {
 <pre data-fix-target hidden>evens=5</pre>
 <pre data-fix-variant-target hidden>evens=3</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<template data-fix-hint data-phase="timeout">The loop never ended, so the page stopped it. Leave <code>n</code> to the <code>for</code> line, and change only the count.</template>
 <template data-fix-hint data-phase="output" data-when-output="^evens=10$" data-when-source="evens\s*=\s*n\s*;">That stores the last even number itself. The program should count them, so add 1 for each.</template>
 <template data-fix-hint data-phase="output" data-when-output="^evens=30$">That adds up the even numbers themselves. To count them, add 1 for each.</template>
 <template data-fix-hint data-phase="output" data-when-output="^evens=10$">Now every number is counted. Keep the new line inside the <code>if</code> part, so it runs only for even numbers.</template>

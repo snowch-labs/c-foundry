@@ -105,6 +105,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>going up</pre>
 <pre data-fix-variant-target hidden>too many</pre>
+<pre data-more-variant data-pattern="\bpeople\s*=\s*8\b" data-replacement="people = 20" data-find="the line that sets people to 8" data-change="20 people" hidden>too many</pre>
 <pre data-more-variant data-pattern="\bpeople\s*=\s*8\b" data-replacement="people = 3" data-find="the line that sets people to 8" data-change="3 people" hidden>going up</pre>
 <div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 3.1</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 3.1</span></button></div>
 <template data-fix-hint data-phase="output" data-when-output="^going up\ntoo many$">Both messages print now. Only one of them is right for 8 people.</template>

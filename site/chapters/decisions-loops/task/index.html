@@ -17,9 +17,9 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Chapter task</span></p>
-<article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-variant-pattern="\bcoffees\s*=\s*4\b" data-variant-replacement="coffees = 7" data-variant-find="the line that sets coffees to 4" data-variant-change="7 coffees">
+<article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-timeout="10" data-variant-pattern="\bcoffees\s*=\s*4\b" data-variant-replacement="coffees = 13" data-variant-find="the line that sets coffees to 4" data-variant-change="13 coffees">
 <h1 aria-describedby="lesson-place">Chapter 3 task: the coffee card</h1>
-<p>A café gives you every third coffee free. Write a program that prints one line for each coffee, then the total to pay, as under Target output. Create two int variables, one called <code>coffees</code> holding 4 and one called <code>price</code> holding 3. Use a loop for the lines, and work out the total as the loop runs. When your output matches, the page checks this by running copies of your program with 7 coffees and with a price of 5.</p>
+<p>A café gives you every third coffee free. Write a program that prints one line for each coffee, then the total to pay, as under Target output. Create two int variables, one called <code>coffees</code> holding 4 and one called <code>price</code> holding 3. Use a loop for the lines, and work out the total as the loop runs. When your output matches, the page checks this by running copies of your program with another number of coffees and another price.</p>
 <h2>Target output</h2>
 <pre class="pilot-snippet pilot-target" data-target>1: pay 3
 2: pay 3
@@ -33,7 +33,13 @@ total=9</pre>
 5: pay 3
 6: free
 7: pay 3
-total=15</pre>
+8: pay 3
+9: free
+10: pay 3
+11: pay 3
+12: free
+13: pay 3
+total=27</pre>
 <pre data-more-variant data-pattern="\bprice\s*=\s*3\b" data-replacement="price = 5" data-find="the line that sets price to 3" data-change="a price of 5" hidden>1: pay 5
 2: pay 5
 3: free
