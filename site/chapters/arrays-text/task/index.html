@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 5 task: letters in a word · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a><a href="../../functions/" >4. Functions</a><a href="../../arrays-text/" aria-current="true">5. Arrays and text</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 5: Arrays and text</a> ·</span> <span>Chapter task</span></p>
+<article class="pilot-lesson" id="chapter-task" data-lesson="arrays-text-task" data-timeout="10" data-variant-pattern="&quot;banana&quot;" data-variant-replacement="&quot;marmalade&quot;" data-variant-find="the line that stores banana" data-variant-change="the word marmalade">
+<h1 aria-describedby="lesson-place">Chapter 5 task: letters in a word</h1>
+<p>Write the bodies of two functions that look through a word. The function called <code>count</code> returns how many times a letter is in the text. The function called <code>find</code> returns the index of the first place where the letter is, or −1 if it is not there. As given, each one looks at the first letter only. Leave <code>main</code> as it is. When your output matches, the page checks this by running copies of your program with other words.</p>
+<h2>Target output</h2>
+<pre class="pilot-snippet pilot-target" data-target>3
+2
+-1</pre>
+<pre data-variant-target hidden>3
+-1
+-1</pre>
+<pre data-more-variant data-pattern="&quot;banana&quot;" data-replacement="&quot;next&quot;" data-find="the line that stores banana" data-change="the word next" hidden>0
+0
+2</pre>
+<pre data-more-variant data-pattern="&quot;banana&quot;" data-replacement="&quot;wax&quot;" data-find="the line that stores banana" data-change="the word wax" hidden>1
+-1
+2</pre>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Work out the target by hand. How many times is the letter a in banana? What is the index of the first n?</li>
+<li>Change the first function so that a loop goes through the whole text and counts. The text ends at the zero byte.</li>
+<li>Change the second function so that a loop looks for the letter. Return as soon as you find it. Build again until the status line says your output matches the target.</li>
+</ol></section>
+<div class="pilot-editor">
+<div class="bar"><label for="code-arrays-text-task">main.c<span class="visually-hidden"> for the Chapter 5 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 5 task</span></button></div>
+<textarea id="code-arrays-text-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="29" aria-describedby="position-arrays-text-task">#include &lt;stdio.h&gt;
+
+// How many times is c in text?
+int count(char text[], char c) {
+    if (text[0] == c) {
+        return 1;
+    }
+    return 0;
+}
+
+// Where is the first c in text?
+int find(char text[], char c) {
+    if (text[0] == c) {
+        return 0;
+    }
+    return -1;
+}
+
+int main(void) {
+    char msg[] = &quot;banana&quot;;
+    printf(&quot;%d\n&quot;, count(msg, &#x27;a&#x27;));
+    printf(&quot;%d\n&quot;, find(msg, &#x27;n&#x27;));
+    printf(&quot;%d\n&quot;, find(msg, &#x27;x&#x27;));
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-arrays-text-task" data-position>Line 1, column 1</p>
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for the Chapter 5 task</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for the Chapter 5 task</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-arrays-text-task">Output<span class="visually-hidden"> of the Chapter 5 task</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-arrays-text-task">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<p>If you get stuck, look back at <a href="../lesson-5/">Lesson 5.5</a> for the loop through text, <a href="../lesson-3/">Lesson 5.3</a> for the search and <a href="../../decisions-loops/lesson-6/">Lesson 3.6</a> for counting.</p>
+</article>
+<p class="pilot-next" data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5, the last chapter in this version." hidden></p>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/"><span>Previous</span> 5.6 Comparing text with strcmp</a><a href="../"><span>Back to</span> Chapter 5 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

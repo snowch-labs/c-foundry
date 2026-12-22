@@ -124,6 +124,13 @@ Chapter 4 covers functions. Left out of it:
 - Declaring a function before it is written. It belongs with programs of several files.
 - Static variables, functions that take a varying number of values, and functions that call themselves.
 
+Chapter 5 covers arrays and text. Left out of it:
+
+- Reading text from the keyboard, for the same reason as in Chapter 3.
+- Building and converting text, such as with `snprintf` and `strtol`.
+- `sizeof`, `size_t` and the word pointer. The lesson on passing an array says only that the function works on the caller's own elements.
+- Arrays of arrays.
+
 ## Local verification
 
 - `python3 -B tests/test_pilot.py` — passed. Nine C examples compiled with `-std=c17 -Wall -Wextra -Werror` and matched their outputs, and Lesson 1.4's starter failed with its quoted error; chapter structure, the lesson form, local links, anchors, JavaScript syntax and both-theme CSS text-contrast ratios also passed.

@@ -107,11 +107,13 @@ LESSON_PAGES = {
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
 CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
-                  'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions'}
+                  'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions',
+                  'arrays-text': 'Chapter 5: Arrays and text'}
 
 
 # Solutions and wrong programs for the chapter tasks from Chapter 3 on.
@@ -280,7 +282,7 @@ class PilotContent(unittest.TestCase):
         # Chapters 1 and 2: the answers the approved draft gives (docs/lesson-form-draft.md).
         expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C'],
                             'decisions-loops': ['C', 'C', 'B', 'C', 'C', 'C'],
-                            'functions': ['B', 'B', 'B', 'B', 'B', 'C']}
+                            'functions': ['B', 'B', 'B', 'B', 'B', 'C'], 'arrays-text': ['B', 'C', 'C', 'B', 'B', 'B']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -496,7 +498,10 @@ class PilotContent(unittest.TestCase):
             task = lessons[-1]
             # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
             page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden|data-more-variant[^>]* hidden)>.*?</pre>', '', raw, flags=re.S)
-            for line in task['target'].split('\n'):
+            # A line that is only a number cannot be told from any other number, so
+            # for a target of such lines the whole target is looked for.
+            wanted = task['target'].split('\n')
+            for line in [task['target']] if all(re.fullmatch(r'-?\d+', line) for line in wanted) else wanted:
                 self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)

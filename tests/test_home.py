@@ -11,8 +11,8 @@ import contents
 
 ROOT = Path(__file__).resolve().parents[1]
 # The chapters in course order, and the lessons and tasks in all of them.
-CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions']
-TOTAL = 6 + 6 + 7 + 7
+CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text']
+TOTAL = 6 + 6 + 7 + 7 + 7
 
 
 class HomeContents(unittest.TestCase):

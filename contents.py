@@ -26,6 +26,7 @@ SUMMARIES = {
     'values': 'Store numbers and characters, and predict what arithmetic gives.',
     'decisions-loops': 'Choose which lines run, repeat them, and keep a running total.',
     'functions': 'Write your own functions, use what they return, and check them.',
+    'arrays-text': 'Keep lists of values, search them, and see how C stores text.',
 }
 HEADING = 'Learn C by running it'
 LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '

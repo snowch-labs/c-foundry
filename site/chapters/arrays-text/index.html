@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 5: Arrays and text · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="stylesheet" href="../../course.css">
+<link rel="stylesheet" href="../../shell/code-runner.css">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../shell/app-status.css">
+<link rel="stylesheet" href="../../shell/manuals.css">
+<script src="../../theme.js"></script>
+<script type="module" src="../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../">Contents</a><a href="../first-program/" >1. Your first C program</a><a href="../values/" >2. Values, types, and expressions</a><a href="../decisions-loops/" >3. Decisions and loops</a><a href="../functions/" >4. Functions</a><a href="../arrays-text/" aria-current="page">5. Arrays and text</a></nav>
+<main class="pilot-main">
+<p class="pilot-review">This version of the course has five chapters. Practice sets, optional extra lessons and reference pages are not included yet.</p>
+<h1>Chapter 5: Arrays and text</h1>
+<p class="lead">Store lists of values, search them with a loop, and see how C keeps and compares text.</p>
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<p class="pilot-versions">The examples were checked with GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>, which describes the current GNU C Library.</p>
+<nav class="pilot-contents" aria-labelledby="chapter-lessons"><h2 id="chapter-lessons">Lessons</h2><p>Your work in each lesson is kept in this browser.</p><ol><li id="lesson-1" data-moved><a href="lesson-1/">5.1 Storing several values in an array</a><span class="pilot-done" data-done="arrays-text-1" hidden> · done</span><p>Keep a list of values under one name, and pick one by its position.</p></li>
+<li id="lesson-2" data-moved><a href="lesson-2/">5.2 Visiting every element with a loop</a><span class="pilot-done" data-done="arrays-text-2" hidden> · done</span><p>Use a loop counter as the index of an array.</p></li>
+<li id="lesson-3" data-moved><a href="lesson-3/">5.3 Finding a value and stopping</a><span class="pilot-done" data-done="arrays-text-3" hidden> · done</span><p>Search an array, and leave the loop when you find the value.</p></li>
+<li id="lesson-4" data-moved><a href="lesson-4/">5.4 Passing an array to a function</a><span class="pilot-done" data-done="arrays-text-4" hidden> · done</span><p>Let a function work on an array of any size.</p></li>
+<li id="lesson-5" data-moved><a href="lesson-5/">5.5 Text ends with a zero byte</a><span class="pilot-done" data-done="arrays-text-5" hidden> · done</span><p>See how C stores text, and find where it ends.</p></li>
+<li id="lesson-6" data-moved><a href="lesson-6/">5.6 Comparing text with strcmp</a><span class="pilot-done" data-done="arrays-text-6" hidden> · done</span><p>Test whether two pieces of text are the same.</p></li>
+<li id="chapter-task" data-moved><a href="task/">Chapter 5 task: letters in a word</a><span class="pilot-done" data-done="arrays-text-task" hidden> · done</span><p>Write two functions that search text.</p></li></ol></nav>
+<p class="pilot-start"><a href="lesson-1/">Start with 5.1 Storing several values in an array</a></p>
+<p class="pilot-next" data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5, the last chapter in this version." hidden></p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
