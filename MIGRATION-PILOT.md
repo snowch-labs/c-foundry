@@ -56,7 +56,8 @@ Repeating a lesson, from 2026-12-22. A learner can repeat any question, any fix 
 - "Start this lesson again" is at the end of every lesson, and "Start this task again" at the end of a chapter task. After one confirmation the page is as on a first visit, and its saved record is removed, with its done mark. The other lessons, the compiler choice, the saved copy of Linux and a running Linux are not touched.
 - `site/chapters/pilot.mjs` makes these buttons, so every lesson page has them and a page without scripts shows none. The saved record has a new field, `opened`: the walkthrough and the fix step stay in reach while a question is answered again. A record without it is read as before.
 - `tests/repeat-browser.cjs` repeats every page and compares all other saved data byte for byte. `tests/pilot-real-browser.cjs` repeats a question, a fix and a task on real Linux.
-- Known limit: a lesson that is also open in a second tab keeps its own copy there. An edit in that tab saves it again.
+- A lesson started again in one tab goes back to the start in every tab that has it open. A build still running there ends, and its result is dropped. Each write of a record first checks that the lesson was not started again, so an older copy never comes back. For this, Reset example writes the record and no longer removes it: only a restart removes it.
+- Before a run, the sentence in Output wraps. The note "This block is wider than the screen" is only for real output or code that is wider.
 
 Differences from the approved draft, accepted by the owner on 2026-12-21:
 

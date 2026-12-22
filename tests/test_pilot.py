@@ -425,8 +425,11 @@ class PilotContent(unittest.TestCase):
         self.assertNotRegex(pilot, r'(?:local|session)Storage\.clear|storage\.clear')
         for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):
             self.assertEqual(call, 'localStorage.removeItem(lesson.key)')
+        # Every write checks first that no other tab started the lesson again.
+        self.assertEqual(pilot.count('localStorage.setItem('), 1)
+        self.assertIn('if (gone(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(')])
         # Starting again never stops Linux or changes the compiler choice.
-        again = pilot[pilot.index('function startAgain('):pilot.index('function mountForm(')]
+        again = pilot[pilot.index('function toStart('):pilot.index('function mountForm(')]
         self.assertNotRegex(again, r'runner\.|environment\.|chooseCompiler')
         for page in (ROOT/'site/chapters').glob('*/*/index.html'):
             for made in ('data-again', 'Start this lesson again', 'Try again<'):

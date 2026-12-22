@@ -98,6 +98,20 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width:390, height:844});
     };
 
+    // Output's own note, not one under a wide program in the text.
+    const output = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const block = document.querySelector('[data-output]');
+      const note = block.nextElementSibling;
+      done({wide: block.scrollWidth > block.clientWidth, note: note.classList.contains('pilot-scroll-note') && note.getClientRects().length > 0});
+    }))));
+    const waits = async label => {
+      for (const width of [320, 360, 390, 430]) {
+        await page.setViewportSize({width, height:844});
+        assert.deepEqual(await output(), {wide:false, note:false}, `${label} at ${width}`);
+      }
+      await page.setViewportSize({width:390, height:844});
+    };
+
     // Every lesson and task page has one control at its end, after the done
     // bar and before Previous and Next.
     const pages = [];
@@ -116,6 +130,9 @@ const assert = require('node:assert/strict');
       await visit(path);
       const first = await state();
       const before = await storage();
+      // Before a run, the sentence in Output wraps: nothing is cut off, and no
+      // note says the block is wider than the screen.
+      await waits(path + ' before a run');
       const restart = page.locator('.lesson-restart button');
       assert.equal(await restart.count(), 1, path);
       assert.equal(await restart.textContent(), path.endsWith('task/') ? 'Start this task again' : 'Start this lesson again');
@@ -151,6 +168,7 @@ const assert = require('node:assert/strict');
       assert.deepEqual(await page.evaluate(() => window.calls), {builds:0, stops:0}, path);
       assert.equal(await focused('main h1'), true, path);
       assert.equal(await page.evaluate(() => scrollY), 0);
+      await waits(path + ' started again');
       const again = await state();
       assert.equal(again.code, starter, path);
       if (path.endsWith('task/')) assert.match(await text('[data-progress]'), /^You have done \d+ of the \d+ parts/);
@@ -330,6 +348,128 @@ const assert = require('node:assert/strict');
     await mark.waitFor({state:'hidden'});
     await other.close();
 
+    // Real output keeps its columns: a wide line scrolls, with the note. A short one has none.
+    await visit(path);
+    await build('3 1\n');
+    assert.deepEqual(await output(), {wide:false, note:false});
+    const long = '3 1' + ' and a line that is much wider than a phone'.repeat(3);
+    await build(long + '\n');
+    assert.deepEqual(await output(), {wide:true, note:true});
+    // It is so on the next visit too, and the note goes with the output.
+    await visit(path);
+    assert.equal(await page.textContent('[data-output]'), long);
+    assert.deepEqual(await output(), {wide:true, note:true});
+    await page.locator('.lesson-restart button').click();
+    questions();
+    await waits('after wide output');
+
+    // The same lesson open in two tabs. Started again in one, the other goes
+    // back to the start too, and never writes its older copy over the restart.
+    const tab = async init => {
+      const second = await context.newPage();
+      second.on('pageerror', error => errors.push(error.message));
+      second.on('dialog', dialog => dialog.accept());
+      if (init) await second.addInitScript(init);
+      await second.goto(root + 'chapters/' + path);
+      await second.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
+      return second;
+    };
+    const old = {form:2, mode:'fix', code:starter, fix:fixed, choice:'A', marked:true, opened:true,
+      output:{text:'2 h', source:fixed, last:'2 h'}, done:true};
+    const saveOld = async () => {
+      await page.goto(root + 'chapters/values/');
+      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify(old)]);
+      await visit(path);
+    };
+    const restart = async () => {
+      await page.locator('.lesson-restart button').click();
+      assert.equal(questions().length, 1);
+      assert.equal(await stored(id), null);
+    };
+    const following = 'Started again in another tab. Not built yet.';
+    const atStart = async second => {
+      assert.equal(await second.textContent('[data-status]'), following);
+      assert.equal(await second.inputValue('[data-code]'), starter);
+      assert.equal(await second.locator('[data-predict] input:checked').count(), 0);
+      for (const part of ['[data-donebar]', '[data-fix]', '[data-predict-feedback]'])
+        assert.equal(await second.locator(part).isVisible(), false, part);
+    };
+    const editSaves = async second => {
+      await second.fill('[data-code]', starter + '/* new */\n');
+      const now = await stored(id);
+      assert.deepEqual([now.code, now.done, now.marked, now.fix, now.choice], [starter + '/* new */\n', false, false, null, '']);
+    };
+    await saveOld();
+    let second = await tab();
+    assert.equal(await second.locator('[data-donebar]').isVisible(), true);
+    await second.locator('[data-build]').focus();
+    await restart();
+    await second.waitForFunction(value => document.querySelector('[data-status]').textContent === value, following);
+    await atStart(second);
+    assert.equal(await stored(id), null);
+    // The learner's place there is not moved.
+    assert.equal(await second.evaluate(() => document.activeElement.matches('[data-build]')), true);
+    await editSaves(second);
+    await second.close();
+    // A build running in the other tab: its result belongs to the old work, so it is dropped.
+    await saveOld();
+    second = await tab();
+    await second.evaluate(() => {
+      window.cFoundryCodeRunner.execute = (client, label, data, done) => {
+        window.held = () => done({compile:{status:0, err:''}, run:{status:0, out:'2 h\n15 min\n', err:''},
+          variant:{compile:{status:0, err:''}, run:{status:0, out:'3 h\n20 min\n', err:''}}});
+      };
+    });
+    await second.locator('[data-build]').click();
+    await restart();
+    await second.waitForFunction(value => document.querySelector('[data-status]').textContent === value, following);
+    await second.evaluate(() => window.held());
+    await atStart(second);
+    assert.equal(await second.locator('[data-build]').getAttribute('aria-disabled'), 'false');
+    assert.equal(await second.isDisabled('[data-run]'), true);
+    assert.equal(await stored(id), null);
+    // The next build there counts as usual.
+    await second.check('input[value="C"]');
+    await second.locator('[data-build]').click();
+    await second.evaluate(() => window.held());
+    assert.match(await second.textContent('[data-predict-feedback]'), /^You chose C\. /);
+    await second.close();
+    // A tab that missed the message checks before it writes.
+    const deaf = () => addEventListener('storage', event => event.stopImmediatePropagation(), true);
+    await saveOld();
+    second = await tab(deaf);
+    await restart();
+    assert.equal(await second.locator('[data-donebar]').isVisible(), true);
+    await second.locator('[data-code]').press('Control+End');
+    await second.keyboard.type('x');
+    await atStart(second);
+    assert.equal(await stored(id), null);
+    await editSaves(second);
+    await second.close();
+    // A page the browser kept while it was away loads again when its record changed, and only then.
+    await saveOld();
+    second = await tab(deaf);
+    const back = () => second.evaluate(() => { window.kept = true; dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})); });
+    await back();
+    await second.waitForTimeout(300);
+    assert.equal(await second.evaluate(() => window.kept), true);
+    await restart();
+    await page.check('input[value="B"]');
+    await back();
+    await second.waitForFunction(() => window.kept === undefined && document.querySelector('input[value="B"]')?.checked);
+    assert.equal(await second.locator('[data-donebar]').isVisible(), false);
+    await second.close();
+    // Reset example is not a restart: the other tab keeps its work, and its done mark.
+    await page.evaluate(key => localStorage.removeItem(key), KEY + id);
+    await visit(path);
+    await page.fill('[data-code]', starter + '/* a */\n');
+    second = await tab();
+    await page.locator('[data-reset]').click();
+    assert.equal(questions().length, 1);
+    await second.waitForTimeout(300);
+    assert.equal(await second.inputValue('[data-code]'), starter + '/* a */\n');
+    await second.close();
+
     // One typed number, and a program that does not build on purpose.
     await visit('first-program/lesson-5/');
     await page.fill('[data-guess]', '5');
@@ -370,7 +510,8 @@ const assert = require('node:assert/strict');
     assert.deepEqual(errors, []);
     console.log(`PASS repeating: ${pages.length} pages started again with every other key byte-identical, back to their first visit and unticked on the lists; ` +
       'a question answered again by choice, by number, after a failed build and with no guess; a passed and a failed fix repeated with the lesson still done; ' +
-      'cancelled, during a build, by keyboard, in another tab, 320 to 820 px in light and dark, without scripts and with storage blocked');
+      'before a run, Output wraps at 320 to 430 px and only wide output has the note; a second tab follows a restart, also during a build or when it missed the message; ' +
+      'cancelled, during a build, by keyboard, in a chapter list in another tab, 320 to 820 px in light and dark, without scripts and with storage blocked');
   } finally {
     await browser.close();
   }

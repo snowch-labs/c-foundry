@@ -3,6 +3,7 @@ import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const EMPTY = 'Output appears here after you build and run.';
+const EMPTY_TASK = 'Waiting for your first build.';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
@@ -143,7 +144,11 @@ export function mount(main, {runner, environment}) {
     storage: article.querySelector('[data-storage]'),
     compiler: article.querySelector('[data-compiler]'),
     key: 'c-foundry:pilot:' + article.dataset.lesson,
+    // The saved record as this tab last read or wrote it, or null for none.
+    seen: null,
     busy: false,
+    // Started again in another tab during a build: the reply is dropped.
+    dropped: false,
     compiled: false,
     source: undefined,
     shown: undefined,
@@ -209,9 +214,31 @@ export function mount(main, {runner, environment}) {
       (lesson.form && (lesson.opened || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
   }
 
+  // Another tab started this lesson again: the record this tab knew is gone.
+  function gone(lesson) {
+    try {
+      return lesson.seen !== null && localStorage.getItem(lesson.key) === null;
+    } catch {
+      return false;
+    }
+  }
+
+  // Every write of a record goes through here, so work from before a restart
+  // in another tab is never written over it. Returns false when it was not written.
+  function write(lesson) {
+    if (gone(lesson)) {
+      follow(lesson);
+      return false;
+    }
+    const text = JSON.stringify(record(lesson));
+    localStorage.setItem(lesson.key, text);
+    lesson.seen = text;
+    return true;
+  }
+
   function save(lesson) {
     try {
-      localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+      if (!write(lesson)) return;
       lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
@@ -220,7 +247,7 @@ export function mount(main, {runner, environment}) {
 
   function restore(lesson) {
     try {
-      const saved = localStorage.getItem(lesson.key);
+      const saved = lesson.seen = localStorage.getItem(lesson.key);
       if (saved === null) {
         lesson.status.textContent = 'Not built yet.';
         lesson.storage.textContent = 'Edits are saved in this browser.';
@@ -250,11 +277,11 @@ export function mount(main, {runner, environment}) {
         if (lesson.form && !lesson.marked && lesson.mode !== 'fix') {
           if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
         } else if (lesson.compiled && lesson.saved.source === lesson.source) {
-          lesson.output.textContent = lesson.saved.text;
+          setOutput(lesson, lesson.saved.text);
           lesson.shown = lesson.source;
           markStale(lesson, lesson.code.value !== lesson.shown);
         } else {
-          lesson.output.textContent = lesson.saved.text;
+          setOutput(lesson, lesson.saved.text);
           markStale(lesson, true, EARLIER);
           if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
         }
@@ -263,7 +290,7 @@ export function mount(main, {runner, environment}) {
       // Records from before the lesson form also held a typed prediction and a
       // quiz answer. Both are dropped; the draft, the output and the done mark stay.
       if (lesson.form && draft.form !== 2 && ('prediction' in draft || 'quiz' in draft))
-        localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+        write(lesson);
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
     }
@@ -308,9 +335,16 @@ export function mount(main, {runner, environment}) {
     lesson.position.textContent = 'Line ' + line + ', column ' + column;
   }
 
+  // Real output keeps its columns and scrolls sideways when it is wide. The
+  // sentence that stands there before a run is not output, so it wraps.
+  function setOutput(lesson, text, real = true) {
+    lesson.output.textContent = text;
+    lesson.output.classList.toggle('has-output', real);
+  }
+
   // Show the output and mark it current.
   function show(lesson, text, shownSource) {
-    lesson.output.textContent = text;
+    setOutput(lesson, text, shownSource !== undefined);
     lesson.shown = shownSource;
     if (shownSource !== undefined) {
       lesson.saved = {text, source:shownSource, last:lesson.lastOutput};
@@ -523,6 +557,7 @@ export function mount(main, {runner, environment}) {
         if (left) return;
         lesson.busy = false;
         controls(lesson);
+        if (dropped(lesson)) return;
         if (runner.worker) request(lesson, build);
         else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
       });
@@ -556,6 +591,10 @@ export function mount(main, {runner, environment}) {
       done(reply);
       if (left) return;
       lesson.busy = false;
+      if (dropped(lesson)) {
+        controls(lesson);
+        return;
+      }
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
       // TinyCC needs the fast start. Not compiler output: the status says why.
@@ -842,14 +881,9 @@ export function mount(main, {runner, environment}) {
     (form.guess ?? form.radios[0])?.focus();
   }
 
-  // Back to the page's first visit: this lesson's answer, code, output, fix and
-  // done mark. Linux, the compiler choice and every other lesson stay as they are.
-  function startAgain(lesson) {
-    if (lesson.busy) return;
-    const task = !lesson.form;
-    if (worthKeeping(lesson) && !confirm(task ?
-      'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
-      'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
+  // Puts the page as on a first visit: this lesson's answer, code, output, fix
+  // and done mark. Linux, the compiler choice and every other lesson stay as they are.
+  function toStart(lesson, status) {
     forget(lesson);
     lesson.done = false;
     lesson.mode = 'example';
@@ -859,8 +893,8 @@ export function mount(main, {runner, environment}) {
     lesson.code.value = lesson.example = lesson.code.defaultValue;
     lesson.code.setSelectionRange(0, 0);
     lesson.code.scrollTop = 0;
-    show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
-    lesson.status.textContent = (task ? 'This task' : 'This lesson') + ' is back at the start. Not built yet.';
+    show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
+    lesson.status.textContent = status;
     if (lesson.form) {
       clearFixResult(lesson);
       if (lesson.form.announce) lesson.form.announce.textContent = '';
@@ -868,15 +902,38 @@ export function mount(main, {runner, environment}) {
       renderPredict(lesson);
       renderFix(lesson);
     }
-    try {
-      localStorage.removeItem(lesson.key);
-      lesson.storage.textContent = 'Edits are saved in this browser.';
-    } catch {
-      lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
-    }
+    lesson.seen = null;
+    lesson.storage.textContent = 'Edits are saved in this browser.';
     progress();
     controls(lesson);
     position(lesson);
+  }
+
+  // Follows a restart made in another tab. The learner confirmed it there. A
+  // build still running here ends as usual in Linux, and its result is dropped.
+  function follow(lesson) {
+    lesson.dropped = lesson.busy;
+    toStart(lesson, 'Started again in another tab. Not built yet.');
+  }
+  // Whether a reply belongs to work from before such a restart.
+  function dropped(lesson) {
+    if (!lesson.dropped && !gone(lesson)) return false;
+    follow(lesson);
+    return true;
+  }
+
+  // Back to the page's first visit, on demand: "Start this lesson again".
+  function startAgain(lesson) {
+    if (lesson.busy) return;
+    if (worthKeeping(lesson) && !confirm(!lesson.form ?
+      'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
+      'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
+    toStart(lesson, (lesson.form ? 'This lesson' : 'This task') + ' is back at the start. Not built yet.');
+    try {
+      localStorage.removeItem(lesson.key);
+    } catch {
+      lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+    }
     // To the top, as on arrival at the page (router.mjs).
     const title = lesson.article.querySelector('h1');
     title.tabIndex = -1;
@@ -961,12 +1018,13 @@ export function mount(main, {runner, environment}) {
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
-      show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
+      show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       lesson.status.textContent = lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.';
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
-        if (worthKeeping(lesson)) localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
-        else localStorage.removeItem(lesson.key);
+        // The record is written, not removed: a removed record tells other tabs that
+        // the lesson was started again.
+        if (!write(lesson)) return;
         lesson.storage.textContent = 'Draft cleared.';
       } catch {
         lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
@@ -982,13 +1040,26 @@ export function mount(main, {runner, environment}) {
   }
   progress();
   // A lesson finished or started again in another tab shows here too.
-  listen(window, 'storage', event => { if (event.key === null || event.key.startsWith('c-foundry:pilot:')) progress(); });
+  listen(window, 'storage', event => {
+    for (const lesson of lessons)
+      if (lesson.seen !== null && (event.key === null || (event.key === lesson.key && event.newValue === null))) follow(lesson);
+    if (event.key === null || event.key.startsWith('c-foundry:pilot:')) progress();
+  });
+  // A page the browser kept while it was away heard no storage events. If its
+  // record changed since, the page loads again rather than work from the old one.
+  listen(window, 'pageshow', event => {
+    try {
+      if (event.persisted && lessons.some(lesson => localStorage.getItem(lesson.key) !== lesson.seen)) location.reload();
+    } catch {
+      // Storage is unavailable, so no tab shares it.
+    }
+  });
 
   return {
     // For the recovery dialog: write every lesson now, or say why it failed.
     save() {
       for (const lesson of lessons)
-        if (worthKeeping(lesson)) localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
+        if (worthKeeping(lesson)) write(lesson);
     },
     unmount() {
       left = true;

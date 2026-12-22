@@ -152,8 +152,8 @@ pre.pilot-output.pilot-stale{border-style:dashed;opacity:.75}
 .pilot-contents ol{list-style:none;padding-left:0}
 .pilot-contents li{padding-left:0;margin-bottom:.4rem}
 pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
-/* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. */
-pre.pilot-output{white-space:pre;overflow-wrap:normal}
+/* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. The sentence that stands there before a run wraps. */
+pre.pilot-output.has-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
 /* The backend line follows each lesson's output. */
 .pilot-runtime{font-size:.85rem;margin:.6rem 0;overflow-wrap:anywhere}
