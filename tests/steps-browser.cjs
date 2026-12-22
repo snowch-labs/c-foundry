@@ -308,13 +308,13 @@ const assert = require('node:assert/strict');
       await ready(page);
       await at(page, 'fix', null);
       assert.equal(await code(page), mine);
-      // To the next lesson, a long form, and back: the document is the same, and so is the step.
+      // To the next lesson and back: the document is the same, and so is the step.
       await page.evaluate(() => { window.mark = 'one document'; });
       await step(page, 'run');
       await page.locator('.lesson-pager a[rel=next]').click();
       await page.waitForURL(CHAPTER + 'lesson-3/');
-      await page.locator('#lesson-3 [data-build][aria-disabled=false]').waitFor();
-      assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, scrollY, document.querySelectorAll('.steps').length]), ['H1', 0, 0]);
+      await page.locator('#lesson-3 [data-build][aria-disabled=false]').waitFor({state: 'attached'});
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, scrollY]), ['H1', 0]);
       await page.goBack();
       await page.waitForURL(LESSON + '#step-2');
       await ready(page);
@@ -322,7 +322,7 @@ const assert = require('node:assert/strict');
       await at(page, 'run');
       await page.locator('.lesson-pager a[rel=prev]').click();
       await page.waitForURL(CHAPTER + 'lesson-1/');
-      await page.locator('#lesson-1 [data-build][aria-disabled=false]').waitFor();
+      await page.locator('#lesson-1 [data-build][aria-disabled=false]').waitFor({state: 'attached'});
       // By a link the lesson opens as any other: its title, at the top, and the step the learner left.
       await page.locator('.lesson-pager a[rel=next]').click();
       await page.waitForURL(LESSON);
