@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.6 Checking a function with assert · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a><a href="../../functions/" aria-current="true">4. Functions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 4: Functions</a> ·</span> <span>Lesson 6 of 6</span></p>
+<article class="pilot-lesson" id="lesson-6" data-lesson="functions-6">
+<h1 aria-describedby="lesson-place">4.6 Checking a function with assert</h1>
+<p>You can check a function by reading its output. You can also write down the right answer and let the program compare. An <code>assert</code> line says that a test must be true. It needs the header on line 1.</p>
+<p>The function on line 4 is meant to double its number, but it has a fault: it adds 2. Work out what it returns for 2 and for 5.</p>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-functions-6">main.c<span class="visually-hidden"> for lesson 4.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.6</span></button></div>
+<textarea id="code-functions-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-functions-6">#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int twice(int n) {
+    return n + 2;
+}
+
+int main(void) {
+    assert(twice(2) == 4);
+    assert(twice(5) == 10);
+    printf(&quot;checks passed\n&quot;);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-functions-6" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-functions-6" data-predict data-answer="C" data-answer-text="line 10 stops the program" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-functions-6">Lines 9 and 10 check the faulty function. What happens when the program runs?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-6">
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Nothing is reported, and it prints checks passed.</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Line 9 stops the program with an error.</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Line 10 stops the program with an error.</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="D" autocomplete="off"><span><span class="lesson-letter">D</span> It reports an error for line 10, then prints checks passed.</span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> The function returns 7 for 5, not 10. So the test on line 10 is false, and an <code>assert</code> line with a false test stops the program.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The function returns 4 for 2, because 2 + 2 is also 4. Line 9 passes by luck. Line 10 is the one that fails.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> Line 9 passes by luck, because 2 + 2 is also 4. Line 10 gets 7 instead of 10, so the program stops there.</template>
+<template data-feedback="D"><strong>You chose D.</strong> A failed check does not go on. It ends the program at once, so line 11 never runs.</template>
+<template data-feedback=""><strong>Answer: C.</strong> Line 9 passes by luck, because 2 + 2 is also 4. Line 10 gets 7 instead of 10, so the program stops there.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 4.6</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 4.6</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-functions-6">Output<span class="visually-hidden"> of lesson 4.6</span></h2>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-functions-6">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 4.6</span></h2></summary>
+<p>When the test is true, an <code>assert</code> line does nothing. When it is false, it writes the file name, the line number and the test, then stops the program. The status line shows status 134, the number for a program that stopped itself this way.</p>
+<p>Line 9 shows why one check is not enough. A wrong function can be right for one number. Choose checks that differ: a usual value, a value at a limit, and 0 or 1.</p>
+<h3>Try it (optional)</h3>
+<p>This step is optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Correct line 5 so that the function doubles its number. Build and run until the program prints checks passed.</li></ol>
+<h3>Watch for</h3>
+<p>A failed check can mean that the function is wrong, or that the check is wrong. Work out the right answer yourself before you change either of them.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> An <code>assert</code> line stops the program when its test is false. Write several checks, with different kinds of values.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-functions-6" data-fix aria-labelledby="fix-title-functions-6" data-fix-variant-pattern="\bboxes\s*\(\s*24\s*\)" data-fix-variant-replacement="boxes(36)" data-fix-variant-find="the call for 24 eggs" data-fix-variant-change="36 eggs">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-functions-6">Fix this code<span class="visually-hidden"> for lesson 4.6</span></h2>
+<p data-fix-goal>A box holds 6 eggs. The function should return how many boxes you need, so 24 eggs need 4 boxes. This program should print 4. One of its checks fails first. The checks are right, and the function has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int boxes(int eggs) {
+    return eggs / 6 + 1;
+}
+
+int main(void) {
+    assert(boxes(7) == 2);
+    assert(boxes(12) == 2);
+    printf(&quot;%d\n&quot;, boxes(24));
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>4</pre>
+<pre data-fix-variant-target hidden>6</pre>
+<pre data-more-variant data-pattern="\bboxes\s*\(\s*24\s*\)" data-replacement="boxes(13)" data-find="the call for 24 eggs" data-change="13 eggs" hidden>3</pre>
+<pre data-more-variant data-pattern="\bboxes\s*\(\s*24\s*\)" data-replacement="boxes(17)" data-find="the call for 24 eggs" data-change="17 eggs" hidden>3</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 4.6</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 4.6</span></button></div>
+<template data-fix-hint data-phase="status" data-when-source="return\s+eggs\s*/\s*6\s*;">Now the check for 7 eggs fails. The seventh egg needs a box too, so 7 eggs need 2 boxes.</template>
+<template data-fix-hint data-phase="output" data-when-output="^5$">The function still gives 5 boxes for 24 eggs. The checks were right, so keep them and change the function.</template>
+<template data-fix-hint data-phase="variant-fail">Your program is right for 24 eggs, but not for every number. Add a box only when some eggs are left over.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the last line of <code>main</code> that prints the boxes for 24 eggs, and change the function.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
+<template data-hint-general>Read the message in Output to see which check failed. 12 eggs fill 2 boxes exactly. When should the function add one more box?</template>
+<template data-fix-pass>Both checks pass now, and full boxes no longer get an extra one.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 4.6 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 4 task: the parking ticket</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 4.5 Returning early</a><a rel="next" href="../task/"><span>Next</span> Chapter 4 task: the parking ticket</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

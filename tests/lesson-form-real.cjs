@@ -74,7 +74,7 @@ async function main() {
         assert.match(first.status, step.starterStatus ? RegExp('^Program exited with status ' + step.starterStatus + '\\b') : /^Built and ran/, id);
         const printed = (await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, '');
         // A program that stops with an error also shows what it wrote to stderr.
-        if (step.starterStatus) assert.ok(printed.startsWith(step.starter), id + ': ' + printed);
+        if (step.starterStatus) assert.ok(printed.startsWith(step.starter) && printed.includes(step.starterError), id + ': ' + printed);
         else assert.equal(printed, step.starter, id);
       }
       await page.locator(lesson + ' [data-predict].is-marked').waitFor();

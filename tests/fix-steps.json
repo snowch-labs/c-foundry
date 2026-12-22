@@ -212,6 +212,86 @@
        {"name": "n sent back", "replace": [["evens = 1;", "evens = evens + 1;\n            n = 1;"]], "phase": "timeout", "hint": "The loop never ended"},
        {"name": "5 stored", "replace": [["evens = 1;", "evens = 5;"]], "phase": "variant-fail", "hint": "Your program is right for 1 to 10"},
        {"name": "answer typed in", "replace": [["evens=%d\\n\", evens", "evens=5\\n\""]], "phase": "variant-fail", "hint": "Your program is right for 1 to 10"},
-       {"name": "end changed", "replace": [["end = 10", "end = 11"], ["evens = 1;", "evens++;"]], "phase": "variant-missing", "hint": "Keep the line that sets end"}]}
+       {"name": "end changed", "replace": [["end = 10", "end = 11"], ["evens = 1;", "evens++;"]], "phase": "variant-missing", "hint": "Keep the line that sets end"}]},
+    {"lesson": "functions-1", "starter": "start\ndoubling\n42",
+     "fixes": [
+       {"name": "side times side", "replace": [["4 * 4", "side * side"]]},
+       {"name": "worked out in a variable first", "replace": [["    return 4 * 4;", "    int result = side * side;\n    return result;"]]},
+       {"name": "parameter renamed", "replace": [["int side", "int n"], ["4 * 4", "n * n"]]},
+       {"name": "added up in a loop", "replace": [["    return 4 * 4;", "    int total = 0;\n    for (int i = 0; i < side; i++) {\n        total += side;\n    }\n    return total;"]]}],
+     "attempts": [
+       {"name": "side ^ 2", "replace": [["4 * 4", "side ^ 2"]], "phase": "output", "hint": "In C that sign does not mean"},
+       {"name": "4 times the side", "replace": [["4 * 4", "4 * side"]], "phase": "output", "hint": "That is 4 times the side."},
+       {"name": "side added to itself", "replace": [["4 * 4", "side + side"]], "phase": "output", "hint": "That adds the side to itself."},
+       {"name": "6 times 6", "replace": [["4 * 4", "6 * 6"]], "phase": "output", "hint": "Now both answers are for 6."},
+       {"name": "answers typed into the function", "replace": [["    return 4 * 4;", "    if (side == 4) {\n        return 16;\n    }\n    return 36;"]], "phase": "variant-fail", "hint": "Your program is right for 4 and 6"},
+       {"name": "answer typed into main", "replace": [["area(6)", "36"]], "phase": "variant-missing", "hint": "Keep the two calls"},
+       {"name": "misspelt parameter", "replace": [["4 * 4", "size * size"]], "phase": "build", "hint": "The build failed"}]},
+    {"lesson": "functions-2", "starter": "7",
+     "fixes": [
+       {"name": "answer stored in price", "replace": [["    add_tax(price);", "    price = add_tax(price);"]]},
+       {"name": "answer stored in a new variable", "replace": [["    add_tax(price);", "    int total = add_tax(price);"], ["\", price);", "\", total);"]]},
+       {"name": "call inside printf", "replace": [["    add_tax(price);\n", ""], ["\", price);", "\", add_tax(price));"]]}],
+     "attempts": [
+       {"name": "changed inside the function", "replace": [["    return price + price / 5;", "    price = price + price / 5;\n    return price;"]], "phase": "output", "hint": ""},
+       {"name": "60 typed in", "replace": [["\", price);", "\", 60);"]], "phase": "variant-fail", "hint": "Your program is right for 50"},
+       {"name": "10 added", "replace": [["    add_tax(price);", "    price = price + 10;"]], "phase": "variant-fail", "hint": "Your program is right for 50"},
+       {"name": "tax added twice", "replace": [["    add_tax(price);", "    price = add_tax(price);"], ["\", price);", "\", add_tax(price));"]], "phase": "output", "hint": "Now the tax is added twice."},
+       {"name": "price changed", "replace": [["price = 50", "price = 60"]], "phase": "variant-missing", "hint": "Keep the line that sets price"},
+       {"name": "variable created twice", "replace": [["    add_tax(price);", "    int price = add_tax(price);"]], "phase": "build", "hint": "The build failed"}]},
+    {"lesson": "functions-3", "starter": "-70",
+     "fixes": [
+       {"name": "second parameter added", "replace": [["int paid)", "int paid, int price)"]]},
+       {"name": "parameters with other names", "replace": [["int paid)", "int a, int b)"], ["paid - price", "a - b"]]},
+       {"name": "second parameter and a variable", "replace": [["int paid)", "int paid, int price)"], ["    return paid - price;", "    int rest = paid - price;\n    return rest;"]]}],
+     "attempts": [
+       {"name": "parameters the wrong way round", "replace": [["int paid)", "int price, int paid)"]], "phase": "output", "hint": "It builds now, but the values arrive the wrong way round."},
+       {"name": "second parameter with no type", "replace": [["int paid)", "int paid, price)"]], "phase": "build", "hint": "Nearly. Each parameter needs its own type"},
+       {"name": "no comma", "replace": [["int paid)", "int paid int price)"]], "phase": "build", "hint": "Nearly. Put a comma"},
+       {"name": "price made inside the function", "replace": [["    return paid", "    int price = 14;\n    return paid"]], "phase": "build", "hint": "The calls give two values"},
+       {"name": "answers typed in", "replace": [["int paid)", "int paid, int price)"], ["    return paid - price;", "    if (price == 14) {\n        return 6;\n    }\n    return paid - 3;"]], "phase": "variant-fail", "hint": "Your program is right for these two calls"},
+       {"name": "second value dropped from the calls", "replace": [["int change(int paid) {\n", "int change(int paid) {\n    int price = 14;\n"], ["20, 14", "20"], ["change(10, 3)", "7"]], "phase": "variant-missing", "hint": "Keep the two calls"}]},
+    {"lesson": "functions-4", "starter": "11\n10",
+     "fixes": [
+       {"name": "returned and stored", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age + 1;"], ["    birthday(age);\n    birthday(age);", "    age = birthday(age);\n    age = birthday(age);"]]},
+       {"name": "changed, returned and stored", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    age = age + 1;\n    return age;"], ["    birthday(age);\n    birthday(age);", "    age = birthday(age);\n    age = birthday(age);"]]},
+       {"name": "one call inside the other", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age + 1;"], ["    birthday(age);\n    birthday(age);", "    age = birthday(birthday(age));"]]},
+       {"name": "new variables", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age + 1;"], ["    birthday(age);\n    birthday(age);", "    int next = birthday(age);\n    int last = birthday(next);"], ["\", age);", "\", last);"]]}],
+     "attempts": [
+       {"name": "returned but not stored", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age + 1;"]], "phase": "output", "hint": "The function hands back the new age now."},
+       {"name": "stored from a void function", "replace": [["    birthday(age);\n    birthday(age);", "    age = birthday(age);\n    age = birthday(age);"]], "phase": "build", "hint": "A void function hands nothing back"},
+       {"name": "one call stored", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age + 1;"], ["    birthday(age);\n    birthday(age);", "    birthday(age);\n    age = birthday(age);"]], "phase": "output", "hint": "One birthday counts now."},
+       {"name": "42 stored", "replace": [["    birthday(age);\n    birthday(age);", "    age = 42;"]], "phase": "variant-fail", "hint": "Your program is right for 40"},
+       {"name": "printed inside the function", "replace": [["    age = age + 1;", "    age = age + 1;\n    printf(\"age=%d\\n\", age);"]], "phase": "output", "hint": ""},
+       {"name": "start changed", "replace": [["age = 40", "age = 42"]], "phase": "variant-missing", "hint": "Keep the line that sets age"}]},
+    {"lesson": "functions-5", "starter": "0\n3",
+     "fixes": [
+       {"name": "return at once", "replace": [["        price = 0;", "        return 0;"]]},
+       {"name": "joined with else", "replace": [["    }\n    if (age < 18)", "    } else if (age < 18)"]]},
+       {"name": "second test limited", "replace": [["age < 18", "age >= 5 && age < 18"]]},
+       {"name": "tests in the other order", "replace": [["age < 5", "age < 99"], ["age < 18", "age < 5"], ["age < 99", "age < 18"], ["price = 0", "price = 9"], ["price = 4", "price = 0"], ["price = 9", "price = 4"]]}],
+     "attempts": [
+       {"name": "second test removed", "replace": [["    if (age < 18) {\n        price = 4;\n    }\n", ""]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "both prices 0", "replace": [["price = 4", "price = 0"]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "free up to 5", "replace": [["age < 5", "age <= 5"], ["        price = 0;", "        return 0;"]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "returns at the wrong test", "replace": [["        price = 4;", "        return 4;"]], "phase": "output", "hint": ""},
+       {"name": "free up to 3", "replace": [["age < 5", "age <= 3"], ["        price = 0;", "        return 0;"]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "adult at 17", "replace": [["age < 18", "age < 17"], ["        price = 0;", "        return 0;"]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "child price at 18", "replace": [["age < 18", "age <= 18"], ["        price = 0;", "        return 0;"]], "phase": "variant-fail", "hint": "Your program is right for ages 3 and 40"},
+       {"name": "one ampersand", "replace": [["age < 18", "age >= 5 & age < 18"]], "phase": "source", "hint": "Two ampersands mean “and”"},
+       {"name": "0 typed in", "replace": [["fee(3)", "0"]], "phase": "variant-missing", "hint": "Keep the two calls"}]},
+    {"lesson": "functions-6", "starter": "", "starterStatus": 134, "starterError": "twice(5) == 10",
+     "fixes": [
+       {"name": "rounded up", "replace": [["eggs / 6 + 1", "(eggs + 5) / 6"]]},
+       {"name": "exact boxes returned early", "replace": [["    return eggs / 6 + 1;", "    if (eggs % 6 == 0) {\n        return eggs / 6;\n    }\n    return eggs / 6 + 1;"]]},
+       {"name": "one box added for left-over eggs", "replace": [["    return eggs / 6 + 1;", "    int n = eggs / 6;\n    if (eggs % 6 > 0) {\n        n = n + 1;\n    }\n    return n;"]]},
+       {"name": "eggs less one", "replace": [["eggs / 6 + 1", "(eggs - 1) / 6 + 1"]]}],
+     "attempts": [
+       {"name": "no extra box", "replace": [["eggs / 6 + 1", "eggs / 6"]], "phase": "status", "hint": "Now the check for 7 eggs fails."},
+       {"name": "check changed to fit", "replace": [["boxes(12) == 2", "boxes(12) == 3"]], "phase": "output", "hint": "The function still gives 5 boxes"},
+       {"name": "checks removed", "replace": [["    assert(boxes(7) == 2);\n    assert(boxes(12) == 2);\n", ""]], "phase": "output", "hint": "The function still gives 5 boxes"},
+       {"name": "answers for 12 and 24 typed in", "replace": [["    return eggs / 6 + 1;", "    if (eggs == 12 || eggs == 24) {\n        return eggs / 6;\n    }\n    return eggs / 6 + 1;"]], "phase": "variant-fail", "hint": "Your program is right for 24 eggs"},
+       {"name": "extra box for one egg only", "replace": [["    return eggs / 6 + 1;", "    if (eggs % 6 == 1) {\n        return eggs / 6 + 1;\n    }\n    return eggs / 6;"]], "phase": "variant-fail", "hint": "Your program is right for 24 eggs"},
+       {"name": "4 typed in", "replace": [["boxes(12) == 2", "boxes(13) == 3"], ["boxes(24)", "4"]], "phase": "variant-missing", "hint": "Keep the last line of main"}]}
   ]
 }

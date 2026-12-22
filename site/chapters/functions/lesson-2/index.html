@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.2 Returning is not printing · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a><a href="../../functions/" aria-current="true">4. Functions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 4: Functions</a> ·</span> <span>Lesson 2 of 6</span></p>
+<article class="pilot-lesson" id="lesson-2" data-lesson="functions-2">
+<h1 aria-describedby="lesson-place">4.2 Returning is not printing</h1>
+<p>A function can return an answer to its caller, the code that called it. It can also do something, such as print. These are different, and it is easy to mix them up.</p>
+<p>The word <code>void</code> on line 7 means that this function hands nothing back. It only prints.</p>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<p class="lesson-step">Read this program</p>
+<div class="bar"><label for="code-functions-2">main.c<span class="visually-hidden"> for lesson 4.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.2</span></button></div>
+<textarea id="code-functions-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-functions-2">#include &lt;stdio.h&gt;
+
+int twice(int n) {
+    return 2 * n;
+}
+
+void show(int n) {
+    printf(&quot;%d\n&quot;, n);
+}
+
+int main(void) {
+    twice(4);
+    show(7);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-functions-2" data-position>Line 1, column 1</p>
+</div>
+<details class="lesson-card lesson-predict" id="predict-functions-2" data-predict data-answer="B" data-answer-text="7" open>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-functions-2">Line 12 calls <code>twice</code> with 4, and line 13 calls <code>show</code> with 7. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-2">
+<label class="lesson-choice"><input type="radio" name="predict-functions-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">8
+7</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">7</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-2" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">4
+7</code></span></label>
+</fieldset>
+<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
+<template data-feedback="A"><strong>You chose A.</strong> Line 12 does work out 8 and hand it back. But nothing uses the answer, so it is lost. Only a <code>printf</code> line puts it in Output.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 12 works out 8, but nothing uses the answer, so it is lost. Only the second function prints.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The 4 goes into the function, and nothing prints it. The answer 8 comes back, but nothing uses that either.</template>
+<template data-feedback=""><strong>Answer: B.</strong> Line 12 works out 8, but nothing uses the answer, so it is lost. Only the second function prints.</template>
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+</details>
+<div class="lesson-card lesson-run">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 4.2</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for lesson 4.2</span></button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-functions-2">Output<span class="visually-hidden"> of lesson 4.2</span></h2>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-functions-2">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<p data-storage></p>
+<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
+</div>
+<details class="lesson-card lesson-explain" data-explain open>
+<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 4.2</span></h2></summary>
+<p>A call to a function that hands back an answer stands for that answer. You can store it, print it, or use it in a sum. If you do none of these, C drops the answer without a word.</p>
+<table class="pilot-table"><caption>The two functions</caption><thead><tr><th scope="col">Function</th><th scope="col">First word</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>twice</code></td><td><code>int</code></td><td>hands back a number and prints nothing</td></tr>
+<tr><td><code>show</code></td><td><code>void</code></td><td>prints a number and hands nothing back</td></tr></tbody></table>
+<p>A void function needs no <code>return</code> line. It ends at its closing brace.</p>
+<p>Functions that hand back an answer are easier to use again, because the caller decides what to do with it.</p>
+<h3>Try it (optional)</h3>
+<p>This step is optional. The lesson is done when you fix the program in Fix this code.</p>
+<ol><li>Change line 12 to the line below. Predict, then build and run.<pre class="pilot-snippet"><code>show(twice(4));</code></pre></li></ol>
+<h3>Watch for</h3>
+<p>A void function has no answer to store, so the line below does not build.</p>
+<pre class="pilot-snippet"><code>int answer = show(7);</code></pre>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> The caller must do something with a returned value: store it, print it or use it. Otherwise it is lost.</p>
+</details>
+<section class="lesson-card lesson-fix" id="fix-functions-2" data-fix aria-labelledby="fix-title-functions-2" data-fix-variant-pattern="\bprice\s*=\s*50\b" data-fix-variant-replacement="price = 100" data-fix-variant-find="the line that sets price to 50" data-fix-variant-change="a price of 100">
+<p class="lesson-step">Now you</p>
+<h2 id="fix-title-functions-2">Fix this code<span class="visually-hidden"> for lesson 4.2</span></h2>
+<p data-fix-goal>Tax adds one fifth to a price. For a price of 50 this program should print 60. It prints 50. It has one fault.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int add_tax(int price) {
+    return price + price / 5;
+}
+
+int main(void) {
+    int price = 50;
+    add_tax(price);
+    printf(&quot;%d\n&quot;, price);
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>60</pre>
+<pre data-fix-variant-target hidden>120</pre>
+<pre data-more-variant data-pattern="\bprice\s*=\s*50\b" data-replacement="price = 45" data-find="the line that sets price to 50" data-change="a price of 45" hidden>54</pre>
+<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 4.2</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 4.2</span></button></div>
+<template data-fix-hint data-phase="output" data-when-output="^72$">Now the tax is added twice. Add it once.</template>
+<template data-fix-hint data-phase="variant-fail">Your program is right for 50, but not for every price. Use the answer that the function hands back.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>price</code> to 50. Change what the program does with the function’s answer.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="build">The build failed, so nothing ran. Read the first message in Output, fix that line, then build again.</template>
+<template data-hint-general>The function works out 60 and hands it back. What does the line that calls it do with the answer?</template>
+<template data-fix-pass>The program now uses the answer that the function hands back.</template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 4.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 4.3 Arguments match by position</a></div>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 4.1 Writing a function</a><a rel="next" href="../lesson-3/"><span>Next</span> 4.3 Arguments match by position</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes (174 KB). SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/75fb0fbc4e1c8c0070d921815539b43eba5395a8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

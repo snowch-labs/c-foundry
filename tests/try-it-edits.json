@@ -21,6 +21,12 @@
     {"lesson": "decisions-loops-3", "replace": [["age = 70", "age = 15"]], "output": "half price\njunior club", "status": 0},
     {"lesson": "decisions-loops-4", "replace": [["        left = left - 1;\n        printf(\"%d\\n\", left);", "        printf(\"%d\\n\", left);\n        left = left - 1;"]], "output": "3\n2\n1", "status": 0},
     {"lesson": "decisions-loops-5", "replace": [["int i = 0; i < 3; i++", "int i = 3; i > 0; i--"]], "output": "3\n2\n1", "status": 0},
-    {"lesson": "decisions-loops-6", "replace": [["total = total + n;", "total += 10;"]], "output": "total=30", "status": 0}
+    {"lesson": "decisions-loops-6", "replace": [["total = total + n;", "total += 10;"]], "output": "total=30", "status": 0},
+    {"lesson": "functions-1", "replace": [["twice(21)", "twice(twice(5))"]], "output": "start\ndoubling\ndoubling\n20", "status": 0},
+    {"lesson": "functions-2", "replace": [["    twice(4);", "    show(twice(4));"]], "output": "8\n7", "status": 0},
+    {"lesson": "functions-3", "replace": [["left(sold, total)", "left(total, sold)"]], "output": "70", "status": 0},
+    {"lesson": "functions-4", "replace": [["int n = 10", "int n = 99"]], "output": "100\n99", "status": 0},
+    {"lesson": "functions-5", "replace": [["return 0;\n    }", "return -1;\n    }"]], "output": "-1\n3", "status": 0},
+    {"lesson": "functions-6", "replace": [["n + 2", "2 * n"]], "output": "checks passed", "status": 0}
   ]
 }

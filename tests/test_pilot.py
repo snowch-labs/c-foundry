@@ -106,11 +106,12 @@ LESSON_PAGES = {
     'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
 CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
-                  'decisions-loops': 'Chapter 3: Decisions and loops'}
+                  'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions'}
 
 
 # Solutions and wrong programs for the chapter tasks from Chapter 3 on.
@@ -278,7 +279,8 @@ class PilotContent(unittest.TestCase):
         }
         # Chapters 1 and 2: the answers the approved draft gives (docs/lesson-form-draft.md).
         expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C'],
-                            'decisions-loops': ['C', 'C', 'B', 'C', 'C', 'C']}
+                            'decisions-loops': ['C', 'C', 'B', 'C', 'C', 'C'],
+                            'functions': ['B', 'B', 'B', 'B', 'B', 'C']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -851,6 +853,7 @@ console.log(JSON.stringify({
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
                     self.assertEqual(executed.returncode, step.get('starterStatus', 0), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
+                    self.assertIn(step.get('starterError', ''), executed.stderr)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix listed in tests/fix-steps.json passes the
