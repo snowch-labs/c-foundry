@@ -3,32 +3,15 @@ copies and the runtime pin.
 
 Linux is not part of the course site. The runtime that runtime.json pins
 serves itself from its own folder, and the course starts it through its
-frame (runtime release contract, section 5). runtime_pin.py checks that pin.
-
-The RC.4 constants and check_pages() stay for the legacy checks of the
-RC.4 and RC.6 sites (rc6_release.py, release.yml), which the rollback
-path still uses until those sites are retired."""
+frame (runtime release contract, section 5). runtime_pin.py checks that pin."""
 from pathlib import Path
-import gzip
 import hashlib
 import subprocess
 import shutil
 import sys
-import tempfile
 
 SHARED = Path('.work/shared')
 REV = '75fb0fbc4e1c8c0070d921815539b43eba5395a8'
-# Legacy: the RC.4 guest's source, for rc6_release.py and check_pages().
-VERSION = 'v0.1.0-rc.4'
-SOURCE = 'complete-corresponding-source.tar'
-SOURCE_SHA = '9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08'
-BASE = 'https://github.com/snowch-labs/course-and-lab-shared'
-TAG = BASE+'/releases/tag/'+VERSION
-TAR = BASE+'/releases/download/'+VERSION+'/'+SOURCE
-SHARED_PATH = '/course-and-lab-shared/linux/'+SOURCE+'.gz'
-MIRROR = Path('.work/web')/SHARED_PATH.lstrip('/')
-GZIP_SIZE = 790303732
-GZIP_SHA = 'ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613'
 SITE = Path('.work/web/c-foundry')
 COURSE = Path('site')
 # The runtime pin, copied to the site root unchanged.
@@ -80,13 +63,9 @@ def check_shell(pinned):
 
 
 def preflight():
+    """The shared checkout is at REV and every input matches its reviewed pin."""
     rev = subprocess.check_output(['git', '-C', SHARED, 'rev-parse', 'HEAD'], text=True).strip()
     require(rev == REV, 'Unexpected shared revision')
-    check_inputs()
-
-
-def check_inputs():
-    """The reviewed pins. Unlike preflight this needs no git."""
     for path, sha in pins(Path('shared.sha256')).items():
         actual = SHARED / path
         require(not actual.is_symlink() and digest(actual) == sha, 'Changed shared file ' + path)
@@ -95,27 +74,6 @@ def check_inputs():
     require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
     require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
     require(files(COURSE) == pins(Path('course.sha256')), 'Unreviewed lesson files')
-
-
-def check_gzip(path):
-    require(path.stat().st_size == GZIP_SIZE and digest(path) == GZIP_SHA,
-            'Unexpected Pages archive')
-    with gzip.open(path) as stream:
-        require(hashlib.file_digest(stream, 'sha256').hexdigest() == SOURCE_SHA, 'Source mismatch')
-
-
-def check_pages():
-    # Do not follow redirects. Both the status and the bytes must match.
-    with tempfile.TemporaryDirectory() as temp:
-        archive = Path(temp)/MIRROR.name
-        result = subprocess.run(['curl', '-q', '--proto', '=https', '-fsS', '--retry', '2',
-                                 '--max-time', '600', '--max-filesize', str(GZIP_SIZE),
-                                 '-o', archive, '-w', '%{http_code}',
-                                 'https://snowch-labs.github.io'+SHARED_PATH],
-                                check=True, text=True, capture_output=True)
-        require(result.stdout == '200', 'Shared Pages source redirected or unavailable')
-        check_gzip(archive)
-        print('Verified shared Pages gzip', GZIP_SIZE, GZIP_SHA, flush=True)
 
 
 def verify():
@@ -138,12 +96,6 @@ def inventory():
     return manifest
 
 
-def sealed(manifest=Path('.work/SHA256SUMS')):
-    """Check the sealed site against the pins inside the guest build, which has no git."""
-    check_inputs()
-    require(inventory() == manifest.read_text(), 'Build changed after sealing')
-
-
 def build():
     preflight()
     SITE.mkdir(parents=True, exist_ok=False)
@@ -159,11 +111,7 @@ if __name__ == '__main__':
         require(verify() == Path('.work/SHA256SUMS').read_text(), 'Build changed after sealing')
     elif sys.argv[1:] == ['preflight']:
         preflight()
-    elif sys.argv[1:] == ['sealed']:
-        sealed()
-    # live is kept for the workflows that call it. The build downloads
-    # nothing now, so it is the same as a plain build.
-    elif sys.argv[1:] == ['live'] or len(sys.argv) == 1:
+    elif len(sys.argv) == 1:
         build()
     else:
-        raise SystemExit('Use build.py [preflight|live|verify|sealed]')
+        raise SystemExit('Use build.py [preflight|verify]')
