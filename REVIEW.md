@@ -397,10 +397,10 @@ Every page's block names the new version and its files.
 The new version keeps the runtime files a start fetches in the browser,
 notices and licence texts first, about 38.5 MB after a first build. So the
 same pull request brings in the shared shell at
-`682856fd5362c3d8d09e753295efc7065baa5f60`. Its Settings panel shows the
-kept files, stops keeping them, removes them, and removes a saved
-runtime-linux-v0.2.0-rc.1 on its own. The shell and the new version are one
-release and one revert: this shell can pause a save, and
+[682856f](https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60).
+Its Settings panel shows the kept files, stops keeping them, removes them,
+and removes a saved runtime-linux-v0.2.0-rc.1 on its own. The shell and the
+new version are one release and one revert: this shell can pause a save, and
 runtime-linux-v0.2.0-rc.1 would then hold runtime files without their
 notices. The shell refuses that version, and `tests/test_shell_import.py`
 refuses the pair.
@@ -425,6 +425,41 @@ once the final shared shell is in and the reviewer has looked at the result.
 It confirmed that the unchanged source files still cover the new snapshot.
 Its one other point about the site was that a saved
 runtime-linux-v0.2.0-rc.1 had no link to its own source. The shell now links
-that version's release page and notices. The last look at the final shell is
-not recorded here yet. Both are careful readings by a machine, not legal
-opinions.
+that version's release page and notices. Both are careful readings by a
+machine, not legal opinions. The last looks at the final commit are in the
+next entry.
+
+## 2026-12-22 · Last looks at the move, and the save offer
+
+Two automated reviews by independent agents read pull request 28 again at
+its final commit, `c1373a841088009e8a4746909cb3d1223864c0b8`:
+
+- [licensing](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7969147194):
+  safe to go live, with nothing to fix before the merge;
+- [code](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7970683222):
+  ready to merge. Both items that its first review asked to fix are fixed.
+  It leaves two small points for later. One is that Settings says "Start it
+  again" when the browser blocks storage, which does not help there.
+
+Both are careful readings by a machine, not legal opinions. The pull request
+was merged the same day as
+[777a642](https://github.com/snowch-labs/c-foundry/commit/777a6427cefde089f81aa700d0644c24b00abbc3).
+
+**The owner's decision on the save offer.** The
+[first code review](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7967492856)
+found that the offer to save Linux after the first program gave a reason
+that is not true: runtime-linux v0.2.0-rc.2 keeps what a start downloads, so
+later lessons do not download it again. It also held back the offer of
+TinyCC. On 2026-12-22 the owner decided:
+
+- a new learner gets no offer to save Linux in a lesson. Saving stays in
+  Settings;
+- a learner with an older version saved is still offered the new one;
+- the TinyCC offer no longer waits for the save offer.
+
+Shared's texts still ask for that offer, in decision 46 of the
+[runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/682856fd5362c3d8d09e753295efc7065baa5f60/docs/design/runtime-release-contract.md)
+and in its [offline design](https://github.com/snowch-labs/course-and-lab-shared/blob/682856fd5362c3d8d09e753295efc7065baa5f60/docs/offline-update-design.md).
+The course follows the owner's later decision until they are changed. This is
+a project rule, not a licence condition: the licensing review says that no
+licence asks for the offer.
