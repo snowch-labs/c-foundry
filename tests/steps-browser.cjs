@@ -335,6 +335,15 @@ const assert = require('node:assert/strict');
       await ready(page);
       await at(page, 'fix', null);
       assert.equal(await code(page), mine);
+      // A returning learner's page opens at its top, however many steps have a result.
+      await page.goto(LESSON);
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      await page.reload();
+      await ready(page);
+      await rest(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
       // To the next lesson and back: the document is the same, and so is the step.
       await page.evaluate(() => { window.mark = 'one document'; });
       await step(page, 'run');

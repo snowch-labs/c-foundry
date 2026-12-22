@@ -53,12 +53,14 @@ function checkRelease(root) {
 // .work/web/c-foundry). port 0 picks a free port.
 function serve(root, {site = SITE, port = 0} = {}) {
   const versionRoot = path.join(root, 'runtime-linux', VERSION);
-  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set()};
-  const server = http.createServer((req, res) => {
+  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  const server = http.createServer(async (req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://local').pathname);
     const runtime = name.startsWith('/runtime-linux/');
     if (runtime && !state.runtimeOnline) { state.refused++; return req.socket.destroy(); }
     if (state.missing.has(name)) return res.writeHead(404).end();
+    if (runtime) state.asked.push(name);
+    if (runtime && state.slow && name.endsWith(state.slow)) await new Promise(resolve => setTimeout(resolve, 5000));
     let body, file;
     if (name === '/c-foundry/runtime.json') {
       const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
@@ -166,15 +168,6 @@ async function main() {
     report.firstGcc = await build(page, L11);
     assert.match(report.firstGcc.output, /Hello, C!/);
     assert.equal(await frameCount(page), 1);
-    // The first finished program brings one offer to save Linux, with its size
-    // and source link. It says Linux, not the course. Not now ends it for good.
-    const offer = page.locator(L11 + ' [data-hint] + .runtime-offer');
-    await offer.waitFor();
-    assert.match(await offer.textContent(), /^Save Linux on this device, so that lessons do not download it again\? About \d+ MB more\./);
-    assert.doesNotMatch(await offer.textContent(), /Add-ons|this course/);
-    assert.equal(await offer.locator('[data-source-link]').count(), 1);
-    await offer.locator('[data-offer-later]').click();
-    assert.match(await offer.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
     report.secondGcc = await build(page, L11);
     assert.equal(await outcome(page), 'done');
     assert.equal(await page.locator('.slow-build-offer').count(), 0);
@@ -189,6 +182,10 @@ async function main() {
     assert.match(report.tinycc.output, /Hello, C!/);
     assert.match(report.tinycc.status, /^Built with TinyCC and ran/);
     report.secondTinycc = await build(page, L11);
+    // A new learner gets no offer to save Linux in a lesson.
+    await page.waitForTimeout(3000);
+    const offer = page.locator(L11 + ' .runtime-offer:not(.slow-build-offer)');
+    assert.equal(await offer.count(), 0);
 
     // Next: the same frame window, no new start, the setting kept.
     await page.evaluate(() => { document.querySelector('iframe.lab-runtime-frame').contentWindow.kept = true; });
@@ -299,6 +296,49 @@ async function main() {
     assert.match(report.noSnapshotGcc.output, /Hello, C!/, report.noSnapshotGcc.status);
     state.missing.clear();
     await slow.close();
+
+    // An older version on this device: the first finished program brings one offer
+    // of the new one, with its size and source link. It makes way for the offer of
+    // TinyCC after three slow builds, and comes back. Not now ends it for good.
+    const later = await browser.newContext();
+    const third = await later.newPage();
+    await third.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
+    await third.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+    await third.evaluate(async () => {
+      const base = location.origin + '/runtime-linux/v0.2.0-rc.1/';
+      await (await caches.open('runtime ' + base)).put(base + 'index.html', new Response('old'));
+      const now = performance.now.bind(performance);
+      let extra = 0;
+      window.slower = 9000;
+      performance.now = () => now() + (extra += window.slower);
+    });
+    // Stop while Linux starts, then build at once. The late stop of the first
+    // start must not take the Linux of this build, and the start is not made twice.
+    state.slow = '/prepared.gz';
+    state.asked.length = 0;
+    await third.locator(L11 + ' [data-build]').click();
+    while (!state.asked.some(name => name.endsWith(state.slow))) await third.waitForTimeout(50);
+    await third.evaluate(() => window.cFoundryCodeRunner.release());
+    report.stopInStart = await build(third, L11);
+    assert.match(report.stopInStart.output, /Hello, C!/, report.stopInStart.status);
+    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one start');
+    state.slow = null;
+    const update = third.locator(L11 + ' [data-hint] + .runtime-offer:not(.slow-build-offer)');
+    await update.waitFor();
+    await build(third, L11);
+    assert.equal(await update.count(), 1);
+    await build(third, L11);
+    await third.locator('.slow-build-offer[data-state=open]').waitFor();
+    assert.equal(await update.count(), 0, 'one offer at a time');
+    await third.locator('.slow-build-offer button:not(.primary)').click();
+    await build(third, L11);
+    await update.waitFor();
+    report.offer = await update.textContent();
+    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new one\? About \d+ MB more\. Then you can remove the old one in Settings\./);
+    assert.equal(await update.locator('[data-source-link]').count(), 1);
+    await update.locator('[data-offer-later]').click();
+    assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
+    await later.close();
   } finally {
     await browser.close();
     server.close();

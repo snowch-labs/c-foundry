@@ -533,6 +533,15 @@ const BOOT = 370000;
     await page.locator('[data-status-close]').click();
     await page.locator('#app-status-dialog').waitFor({state: 'hidden'});
     await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-3/');
+    // This lesson always uses GCC. A learner who chose TinyCC reads that in the lesson.
+    const usesGcc = page.locator('.pilot-lesson [data-status] + [data-uses-gcc]');
+    assert.equal(await usesGcc.count(), 0);
+    for (const [compiler, lines] of [['tinycc', 1], ['gcc', 0]]) {
+      await page.locator('#app-status-open').click();
+      await page.check(`#settings-compiler input[value="${compiler}"]`);
+      await page.locator('[data-status-close]').click();
+      assert.equal(await usesGcc.count(), lines);
+    }
     // Lesson 1.3 builds with GCC whatever the choice, and Settings says so.
     assert.match(await page.textContent('#settings-compiler .settings-note'), /^This lesson always uses GCC/);
 

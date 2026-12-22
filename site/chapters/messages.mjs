@@ -42,6 +42,14 @@ export function compilerLimitReached(errors) {
   return FILE_LIMIT.test(errors);
 }
 
+// A file of Linux's disk that did not arrive, as the shell or the compiler
+// reports it. A compiler message about main.c starts with main.c.
+export const FILE_MISSING = 'A file that Linux needs did not arrive. This is not a mistake in your code. ' +
+  'Check your connection, then choose Build and run to start Linux again.';
+export function fileMissing(errors) {
+  return /^(?!main\.c)(?!\s).*: Input\/output error$/m.test(errors);
+}
+
 // Curly quotation marks, often pasted from a document. C needs straight ones.
 export const CURLY_QUOTES = /[\u2018\u2019\u201C\u201D]/;
 // GCC's linker, then TinyCC's.
