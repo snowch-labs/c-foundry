@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const {CHAPTERS, LESSONS} = require('./chapters.cjs');
 
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
@@ -450,7 +451,7 @@ const assert = require('node:assert/strict');
         if (width >= 360) await unwrapped(`${label} at ${width}`);
       }
     };
-    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n])]) {
+    for (const [chapter, number] of LESSONS) {
       await seed(chapter, 'lesson-' + number, null);
       const code = await page.inputValue(`#lesson-${number} [data-code]`);
       const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
@@ -480,7 +481,7 @@ const assert = require('node:assert/strict');
       await seed(chapter, 'lesson-' + number, null);
     }
     // The chapter tasks' starters too.
-    for (const chapter of ['first-program', 'values']) {
+    for (const chapter of CHAPTERS) {
       await page.goto(lesson(chapter, 'task'));
       await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
       await page.reload();

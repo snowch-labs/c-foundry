@@ -2,6 +2,8 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {edits} = require('./try-it-edits.json');
 const steps = require('./fix-steps.json').lessons;
+const {CHAPTERS} = require('./chapters.cjs');
+const {tasks} = require('./task-programs.json');
 
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
@@ -312,6 +314,22 @@ const steps = require('./fix-steps.json').lessons;
     await fill('chapter-task', biscuits.replace('= 10;', '= 14;'));
     await build('chapter-task', 'Line 1 of your output differs from the target.');
     assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
+    // The later chapters: every example, every Try it edit and the chapter task.
+    for (const name of CHAPTERS.slice(2)) {
+      for (const step of steps.filter(item => item.lesson.replace(/-\d+$/, '') === name)) {
+        const id = 'lesson-' + step.lesson.split('-').at(-1);
+        await open(id, name);
+        await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus : 'Built and ran');
+        assert.ok((await output(id)).startsWith(step.starter), step.lesson);
+      }
+      await tryEdits(name);
+      await open('chapter-task', name);
+      await fill('chapter-task', tasks[name].solutions[0]);
+      await build('chapter-task', 'and it printed the right numbers');
+      await fill('chapter-task', tasks[name].wrong[0]);
+      await build('chapter-task', 'your program did not print the right numbers.');
+    }
+    await open('chapter-task', 'values');
     await free();
     assert.equal(await page.locator('[data-run]:enabled').count(), 0);
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
@@ -329,7 +347,7 @@ const steps = require('./fix-steps.json').lessons;
     await open('lesson-1');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     assert.deepEqual(errors, []);
-    console.log('PASS real runtime-linux: all ten examples, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real runtime-linux: every example, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

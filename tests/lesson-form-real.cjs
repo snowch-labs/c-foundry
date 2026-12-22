@@ -3,7 +3,9 @@
 // and shows the walkthrough and Fix this code; the faulty program loads; every
 // wrong attempt in tests/fix-steps.json fails with its hint, typed-in answers
 // included, which fail the re-run with one value changed; every fix passes,
-// sets the done mark, and the home page ticks the lesson.
+// sets the done mark, and the home page ticks the lesson. Then the chapter
+// tasks from Chapter 3 on: the solutions in tests/task-programs.json pass and
+// its wrong programs are refused.
 //
 // Usage: CHROMIUM=... node tests/lesson-form-real.cjs RUNTIME_ROOT [REPORT.json]
 // LESSONS=first-program-2,values-2 runs some lessons only. COMPILER=tinycc
@@ -14,6 +16,7 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const {checkRelease, serve, build} = require('./runtime-browser.cjs');
 const steps = require('./fix-steps.json').lessons;
+const {tasks} = require('./task-programs.json');
 
 const flat = text => text.replace(/\s+/g, ' ').trim();
 const apply = (code, replace, label) => {
@@ -68,8 +71,11 @@ async function main() {
         assert.match(first.status, /^Build failed/, id);
         assert.ok((await page.textContent(lesson + ' [data-output]')).includes(step.starterBuildFails) || compiler !== 'gcc', id);
       } else {
-        assert.match(first.status, /^Built and ran/, id);
-        assert.equal((await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, ''), step.starter, id);
+        assert.match(first.status, step.starterStatus ? RegExp('^Program exited with status ' + step.starterStatus + '\\b') : /^Built and ran/, id);
+        const printed = (await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, '');
+        // A program that stops with an error also shows what it wrote to stderr.
+        if (step.starterStatus) assert.ok(printed.startsWith(step.starter), id + ': ' + printed);
+        else assert.equal(printed, step.starter, id);
       }
       await page.locator(lesson + ' [data-predict].is-marked').waitFor();
       assert.equal(await text('[data-predict-result]'), `${guess ? 'You typed' : 'You chose'} ${choice}. Answer: ${answerText}.`, id);
@@ -103,7 +109,7 @@ async function main() {
           assert.match(verdict, /^Fixed\. /, `${id} ${item.name}`);
           assert.equal(await shown('[data-donebar]'), true, id);
           // Where the page re-runs with a changed value, the status line says so.
-          if (variant) assert.match(result.status, /The page also ran it with .*, and it printed the right output for that too\./, id);
+          if (variant) assert.match(result.status, /The page also ran it with .*, and it printed the right output (for that too|each time)\./, id);
         } else {
           assert.ok(verdict.startsWith('Not fixed yet. ' + item.hint), `${id} ${item.name}: ${verdict}`);
           if (item.phase === 'variant-fail') assert.match(result.status, /But with .*, your program did not print the right output\./, `${id} ${item.name}`);
@@ -117,6 +123,23 @@ async function main() {
       // The home page ticks the lesson.
       await page.goto(origin + '/c-foundry/');
       await page.locator(`.home-lessons li[data-lesson="${id}"].is-done`).waitFor({timeout: 5000});
+    }
+    for (const [chapter, programs] of Object.entries(tasks)) {
+      const id = chapter + '-task';
+      if (only && !only.includes(id)) continue;
+      const task = '#chapter-task';
+      await page.goto(origin + `/c-foundry/chapters/${chapter}/task/`);
+      await page.waitForFunction(selector => document.querySelector(selector + ' [data-build]')?.getAttribute('aria-disabled') === 'false', task);
+      for (const [code, pass] of [...programs.wrong.map(text => [text, false]), ...programs.solutions.map(text => [text, true])]) {
+        await page.fill(task + ' [data-code]', code);
+        const result = await build(page, task);
+        report.push({lesson: id, pass, ...result});
+        console.error(`${pass ? 'task   ' : 'wrong  '}  ${id}  ${result.ms} ms  ${result.status.slice(0, 150)}`);
+        const accepted = /and it printed the right numbers (for that too|each time)\./.test(result.status);
+        assert.equal(accepted, pass, `${id}: ${result.status}\n${code}`);
+        const done = await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + id);
+        assert.equal(done, pass, id);
+      }
     }
     assert.deepEqual(errors, []);
   } finally {

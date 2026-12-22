@@ -5,21 +5,25 @@
 // depends on what GCC prints is marked data-compiler="gcc": there the check
 // confirms that a TinyCC choice still builds with GCC. Elsewhere both
 // compilers must give the same Output, apart from the differences listed in
-// ACCEPTED, each with its reason.
+// ACCEPTED, each with its reason. A fix step's programs are compared by what
+// they print, not by the compiler's messages.
 //
 // Usage: CHROMIUM=... node tests/compiler-compare.cjs RUNTIME_ROOT [REPORT.json]
-// Takes about five minutes. Needs the playwright package (NODE_PATH).
+// Takes about fifteen minutes. Needs the playwright package (NODE_PATH).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const {checkRelease, serve, build} = require('./runtime-browser.cjs');
+const {PARTS} = require('./chapters.cjs');
 const {edits} = require('./try-it-edits.json');
 const steps = require('./fix-steps.json').lessons;
 
-const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-program/lesson-3', 'first-program/lesson-4',
-  'first-program/lesson-5', 'first-program/task', 'values/lesson-1', 'values/lesson-2', 'values/lesson-3',
-  'values/lesson-4', 'values/lesson-5', 'values/task'];
+const PAGES = PARTS.map(part => part.replace(/-task$/, '/task').replace(/-(\d+)$/, '/lesson-$1'));
+// A fix step's programs: the compilers warn about different things and word their
+// errors differently, so only what the program printed counts, or that the build
+// failed. lesson-form-real.cjs checks the verdict and hint with each compiler.
+const printed = output => output.replace(/^Compiler warnings:\n[\s\S]*?\n\n/, '').replace(/(Compiler errors:)[\s\S]*$/, '$1');
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs
@@ -36,11 +40,6 @@ const fixPrograms = id => {
 const ACCEPTED = {
   'first-program-task starter': 'The empty editor has no main. Each linker words it differently; the hint names the compiler.',
   'values-2 read before it is set': 'The value is not defined with either compiler. The lesson says GCC usually warns, as a fact about GCC.',
-  // Fix step programs. lesson-form-real.cjs checks that each gets the same verdict and hint with both compilers.
-  'first-program-5 fix: count typed in': 'GCC warns that written is unused; TinyCC does not. The check ignores warnings here, and both fail the re-run.',
-  'values-2 fix: sum printed': 'GCC warns that score is unused; TinyCC does not. Both pass the check.',
-  'values-2 fix: line 6 copied with int': 'Each compiler words the error its own way. The hint matches both.',
-  'values-4 fix: mean typed in': 'GCC warns that total and count are unused; TinyCC does not. Both fail the re-run.',
 };
 
 async function main() {
@@ -82,7 +81,8 @@ async function main() {
           row[compiler].output = await page.textContent(lesson + ' [data-output]');
           row[compiler].hint = await page.locator(lesson + ' [data-hint]').evaluate(node => node.hidden ? '' : node.textContent).catch(() => '');
         }
-        row.same = row.gcc.output === row.tinycc.output && row.gcc.status === row.tinycc.status;
+        const view = name.startsWith('fix: ') ? printed : output => output;
+        row.same = view(row.gcc.output) === view(row.tinycc.output) && row.gcc.status === row.tinycc.status;
         // In a marked lesson both builds use GCC. A value that is not defined
         // can still change from run to run, so long numbers are not compared.
         const masked = output => output.replace(/-?\d{5,}/g, 'N');

@@ -7,8 +7,10 @@ const assert = require('node:assert/strict');
 const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
 const PREFIX = 'c-foundry:pilot:';
-const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task',
-  'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task'];
+const {CHAPTERS, PARTS: LESSONS} = require('./chapters.cjs');
+const TOTAL = LESSONS.length;
+// The width the home page gives the progress bar, to six figures as the browser reports it.
+const share = done => Number((100 * done / TOTAL).toPrecision(6)) + '%';
 const WIDTHS = [320, 360, 390, 820, 1280];
 const KEPT = 'Your progress is kept in this browser.';
 
@@ -92,7 +94,7 @@ async function verify(browser) {
       assert.ok(task ? new RegExp('^Chapter \\d task: ' + task[1].toLowerCase() + task[2] + '$').test(heading) : heading === text,
         href + ': ' + heading);
     }
-    for (const href of ['chapters/first-program/', 'chapters/values/'])
+    for (const href of CHAPTERS.map(chapter => 'chapters/' + chapter + '/'))
       assert.equal(await page.locator(`main h3 a[href="${href}"]`).count(), 1);
     assert.equal(await page.textContent('.home-soon h3'), 'Coming next');
     await noOverflow(page);
@@ -138,7 +140,7 @@ async function verify(browser) {
     await page.locator('.home-next').waitFor();
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.2 Statements in main run in order',
       action: 'Continue | Continue: 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
-      progress: '1 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '8.33333%',
+      progress: `1 of ${TOTAL} lessons and chapter tasks done · your progress is kept in this browser`, meter: share(1),
       done: ['first-program-1'], next: [['first-program-2', 'next', 'step']], marks: 2});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
@@ -150,7 +152,7 @@ async function verify(browser) {
     const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}, 'first-program-2': {done: true}}});
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.3 Printing with printf',
       action: 'Continue | Continue: 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
-      progress: '2 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '16.6667%',
+      progress: `2 of ${TOTAL} lessons and chapter tasks done · your progress is kept in this browser`, meter: share(2),
       done: ['first-program-1', 'first-program-2'], next: [['first-program-3', 'next', 'step']], marks: 3});
     // The done mark is read out with its link's row.
     assert.equal(await page.locator('li[data-lesson="first-program-1"] [data-state]').textContent(), 'done');
@@ -182,10 +184,10 @@ async function verify(browser) {
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.map(id => [id, {done: true}]))});
     const done = await state(page);
     assert.equal(done.label, 'Every lesson done');
-    assert.equal(done.href, 'chapters/values/');
-    assert.equal(done.progress, '12 of 12 lessons and chapter tasks done · your progress is kept in this browser');
-    assert.equal(done.done.length, 12);
-    assert.equal(done.marks, 12);
+    assert.equal(done.href, 'chapters/' + CHAPTERS.at(-1) + '/');
+    assert.equal(done.progress, `${TOTAL} of ${TOTAL} lessons and chapter tasks done · your progress is kept in this browser`);
+    assert.equal(done.done.length, TOTAL);
+    assert.equal(done.marks, TOTAL);
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -194,7 +196,7 @@ async function verify(browser) {
   for (const options of [{javaScriptEnabled: false, records: {'first-program-1': {done: true}}}, {blocked: true}]) {
     const {context, page, errors} = await open(browser, options);
     assert.deepEqual(await state(page), fresh);
-    assert.equal(await page.locator('li[data-lesson] a').count(), 12);
+    assert.equal(await page.locator('li[data-lesson] a').count(), TOTAL);
     assert.ok(await page.getByText(WARNINGS).isVisible());
     // The Source and licences line opens without scripts too.
     await page.locator('footer .source-details > summary').click();

@@ -93,7 +93,7 @@ async function build(page, lesson) {
   const status = lesson + ' [data-status]';
   const before = Date.now();
   await page.locator(lesson + ' [data-build]').click();
-  await page.waitForFunction(selector => /^(Built and ran|Ran the last|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
+  await page.waitForFunction(selector => /^(Built and ran|Ran the last|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|Program timed out|TinyCC is not available|This version of Linux)/
     .test(document.querySelector(selector)?.textContent ?? ''), status, {timeout: 600_000});
   return {ms: Date.now() - before, status: await page.textContent(status),
     output: (await page.textContent(lesson + ' [data-output]')).slice(0, 200)};

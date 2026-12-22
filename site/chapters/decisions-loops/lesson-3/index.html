@@ -19,7 +19,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 6</span></p>
 <article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3">
 <h1 aria-describedby="lesson-place">3.3 Combining two tests</h1>
-<p>Some choices depend on two tests at once. C has two operators that join them into one condition. Two ampersands mean and. Two vertical bars mean or.</p>
+<p>Some choices depend on two tests at once. C has two operators that join them into one condition. Two ampersands mean “and”. Two vertical bars mean “or”.</p>
 <p>On most phone keyboards the bar is on the second page of symbols.</p>
 <div class="lesson-form">
 <div class="lesson-card lesson-code">
@@ -42,15 +42,15 @@ int main(void) {
 <p class="pilot-position" id="position-decisions-loops-3" data-position>Line 1, column 1</p>
 </div>
 <details class="lesson-card lesson-predict" id="predict-decisions-loops-3" data-predict data-answer="B" data-answer-text="half price" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-3">On line 7, the <code>if</code> line, the two bars mean or. Both tests are true here. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
+<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-decisions-loops-3">On line 7, the <code>if</code> line, the two bars mean “or”. Both tests are true here. What does Output show?</span><span class="lesson-result" data-predict-result></span></summary>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-3">
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">full price</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">half price</code></span></label>
 </fieldset>
 <p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
-<template data-feedback="A"><strong>You chose A.</strong> In everyday English, tea or coffee means one of them, not both. In C, or is true when at least one test is true, so two true tests are fine.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> In C, or is true when at least one test is true. Two true tests are fine too.</template>
-<template data-feedback=""><strong>Answer: B.</strong> In C, or is true when at least one test is true. Two true tests are fine too.</template>
+<template data-feedback="A"><strong>You chose A.</strong> In everyday English, “tea or coffee” means one of them, not both. In C, “or” is true when at least one test is true, so two true tests are fine.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> In C, “or” is true when at least one test is true. Two true tests are fine too.</template>
+<template data-feedback=""><strong>Answer: B.</strong> In C, “or” is true when at least one test is true. Two true tests are fine too.</template>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 </details>
 <div class="lesson-card lesson-run">
@@ -70,15 +70,15 @@ int main(void) {
 <table class="pilot-table"><caption>Joining two tests</caption><thead><tr><th scope="col">Written</th><th scope="col">Meaning</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both tests are true</td></tr>
 <tr><td><code>a || b</code></td><td>or</td><td>at least one test is true</td></tr></tbody></table>
 <p>C tests the left side first. If that already decides the answer, C does not look at the right side. So the left side can protect the right side. In the line below, C never divides by 0, because it stops when the first test is false.</p>
-<pre class="pilot-snippet"><code>if (people != 0 &amp;&amp; 12 / people &gt; 2) {</code></pre>
+<pre class="pilot-snippet"><code>if (n != 0 &amp;&amp; 12 / n &gt; 2) {</code></pre>
 <h3>Try it (optional)</h3>
 <p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
 <ol><li>Change 70 to 40 on line 6. Predict, then build and run. Only one test is true now.</li><li>Leave 40 there, and change the two bars on line 7 to two ampersands, as below. Predict, then build and run.<pre class="pilot-snippet"><code>if (member &amp;&amp; age &gt; 65) {</code></pre></li></ol>
 <h3>Watch for</h3>
-<p>Maths writes a range as 0 &lt; x &lt; 10. C needs two tests joined with and, as in the first line below. The second line builds, but it does not test the range: C works out the first comparison, gets 1 or 0 for true or false, and compares that with 10.</p>
+<p>Maths writes a range as 0 &lt; x &lt; 10. C needs two tests joined with “and”, as in the first line below. The second line builds, but it does not test the range. C works out the first comparison and gets 1 for true or 0 for false. Then it compares that with 10, not <code>x</code> itself.</p>
 <pre class="pilot-snippet"><code>if (x &gt; 0 &amp;&amp; x &lt; 10) {
 if (0 &lt; x &lt; 10) {</code></pre>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> And needs both tests to be true. Or needs at least one.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> With “and”, both tests must be true. With “or”, one true test is enough.</p>
 </details>
 <section class="lesson-card lesson-fix" id="fix-decisions-loops-3" data-fix aria-labelledby="fix-title-decisions-loops-3" data-fix-variant-pattern="\bhour\s*=\s*17\b" data-fix-variant-replacement="hour = 9" data-fix-variant-find="the line that sets hour to 17" data-fix-variant-change="hour 9">
 <p class="lesson-step">Now you</p>
