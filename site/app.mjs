@@ -58,7 +58,7 @@ export const shell = defineShell({
       // (each reply's outcome, machine.mjs).
       introStatus: {
         preparing: () => 'Linux and the C compiler are starting. This does not run your program.',
-        starting: 'Linux is starting. Then your program builds and runs. The first start can take a few minutes.',
+        starting: 'Linux is starting. The first start can take a few minutes.',
         done: 'Done. Go back to the lesson to see the output.',
         'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
         'start-failed': 'Linux could not start. Go back to the lesson to see why.',
