@@ -18,7 +18,8 @@ pre.program-output { box-sizing:border-box; min-height:9rem; max-height:min(22re
 .program-row input { flex:1 1 0; min-width:0; min-height:52px; padding:.5rem .8rem; font:max(1.1rem,16px)/1.4 ui-monospace,monospace;
   color:var(--ink); background:var(--page,var(--bg)); border:1.5px solid var(--line); border-radius:.5rem; cursor:text }
 .is-waiting .program-row input { border-color:var(--accent) }
-.program-input button { font:inherit; cursor:pointer }
+/* Weak on purpose: a course's own button style wins. */
+:where(.program-input button) { padding:.5rem .8rem; font:inherit; font-weight:600; color:inherit; background:var(--paper,var(--card)); border:1px solid var(--line); border-radius:.5rem }
 .program-row button { min-height:52px; touch-action:manipulation }
 .program-enter { min-width:5.5rem; color:var(--on-accent,var(--card)); background:var(--accent); border-color:var(--accent) }
 .program-more { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; margin-top:.75rem }
