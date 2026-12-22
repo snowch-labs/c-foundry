@@ -27,6 +27,8 @@ FILES = {'frame.html': b'<!doctype html>frame', 'v86.wasm': b'\0asm-bytes', 'LIC
 ARCHIVES = {
     'runtime-linux-v0.2.0-rc.1': (1_110_272_000, '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d',
                                   316_485_922),
+    'runtime-linux-v0.2.0-rc.2': (1_110_814_720, '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d',
+                                  316_943_937),
 }
 KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
 SOURCE = b'source bytes'
@@ -78,8 +80,8 @@ class Pin(unittest.TestCase):
 
     def test_repository_pin_is_valid(self):
         loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
-        self.assertEqual(loaded['version'], 'v0.2.0-rc.1')
-        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.2')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/')
 
     def test_accepts_a_good_pin(self):
         self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')

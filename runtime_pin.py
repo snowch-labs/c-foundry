@@ -83,7 +83,7 @@ API_HOST = 'api.github.com'
 LOCAL_TEST_HOSTS = set()
 TRIES = 5
 MAX_WAIT = 60
-# inventory.json is 0.34 MB and SHA256SUMS 0.13 MB for v0.2.0-rc.1.
+# inventory.json is 0.34 MB and SHA256SUMS 0.13 MB for v0.2.0-rc.2.
 MAX_LIST = 8_000_000
 
 

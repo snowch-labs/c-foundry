@@ -24,8 +24,8 @@ const SITE = path.join(REPO, 'site');
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8')).runtimes[0];
 const RUNTIME_PATH = new URL(PIN.runtime_url).pathname;
 const VERSION = RUNTIME_PATH.split('/').at(-2);
-// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.1).
-const SUMS_SHA256 = '12873290dd0247b23503826975e2b0ff72e34b5f19874ea53a013d7d9fcd3f60';
+// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.2).
+const SUMS_SHA256 = 'a5094a956354e3b22fe6dc8ca1e9379020094350e1eafb61735e5a4edaf4141f';
 const TYPES = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'};
@@ -35,7 +35,7 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function checkRelease(root) {
   const sums = fs.readFileSync(path.join(root, 'SHA256SUMS'));
-  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.1', 'update SUMS_SHA256 with the pin');
+  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.2', 'update SUMS_SHA256 with the pin');
   assert.equal(sha256(sums), SUMS_SHA256, 'SHA256SUMS is the release asset');
   let count = 0;
   for (const line of sums.toString().trim().split('\n')) {

@@ -43,22 +43,22 @@ jobs:
       # every file against its SHA256SUMS, and that file against its digest.
       - name: Download the pinned runtime's offline archive
         env:
-          ARCHIVE: https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-v0.2.0-rc.1-offline.tar
-          SHA256: 3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d
+          ARCHIVE: https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/runtime-linux-v0.2.0-rc.2-offline.tar
+          SHA256: 907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d
         run: |
           set -euo pipefail
-          test "$(python3 -c 'import json; print(json.load(open("runtime.json"))["runtimes"][0]["tag"])')" = runtime-linux-v0.2.0-rc.1
+          test "$(python3 -c 'import json; print(json.load(open("runtime.json"))["runtimes"][0]["tag"])')" = runtime-linux-v0.2.0-rc.2
           mkdir -p .work/runtime
           curl -fsSL --retry 3 -o .work/runtime/offline.tar "$ARCHIVE"
           echo "$SHA256  .work/runtime/offline.tar" | sha256sum --strict -c -
           tar -xf .work/runtime/offline.tar -C .work/runtime --wildcards \
-            'runtime-linux-v0.2.0-rc.1/SHA256SUMS' 'runtime-linux-v0.2.0-rc.1/runtime-linux/*'
+            'runtime-linux-v0.2.0-rc.2/SHA256SUMS' 'runtime-linux-v0.2.0-rc.2/runtime-linux/*'
           rm .work/runtime/offline.tar
       - name: Exercise the course over HTTP with real Linux and GCC
         run: |
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
-          export RUNTIME_ROOT="$PWD/.work/runtime/runtime-linux-v0.2.0-rc.1"
+          export RUNTIME_ROOT="$PWD/.work/runtime/runtime-linux-v0.2.0-rc.2"
           bash tests/check-browser.sh
       - name: Verify tested bytes and record evidence
         run: |
