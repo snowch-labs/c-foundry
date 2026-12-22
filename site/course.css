@@ -23,9 +23,7 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 .header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
 .header-source-link:hover{background:var(--paper)}
 .runner-sources-link{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
-.runner-sources-link a,.runner-sources a{display:inline-flex;align-items:center;min-height:44px}
-.runner-sources h3{font-size:1rem;margin:16px 0 4px}
-.runner-sources ul{margin:0;padding-left:1.2rem}
+.runner-sources-link a{display:inline-flex;align-items:center;min-height:44px}
 .status-links{display:flex;flex-wrap:wrap;column-gap:1rem}
 .status-links a{display:inline-flex;align-items:center;min-height:44px}
 /* The margin keeps the summary line in view when a link leads here. */
@@ -35,6 +33,7 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 .source-block ul{padding-left:1.2rem}
 .source-block code{overflow-wrap:anywhere;word-break:break-all}
 #app-status-dialog{color:var(--ink);background:var(--paper)}
+#app-status-dialog h2{font-size:1.25rem}
 small,footer{font-size:.88rem}
 h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin:1em 0 .18em}
 .lead{margin:0 0 2rem;font-size:1.18rem}
@@ -155,8 +154,6 @@ pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 /* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. The sentence that stands there before a run wraps. */
 pre.pilot-output.has-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
-/* The backend line follows each lesson's output. */
-.pilot-runtime{font-size:.85rem;margin:.6rem 0;overflow-wrap:anywhere}
 .pilot-done{font-weight:400}
 .source-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.1rem}
 .source-links[hidden]{display:none}
@@ -175,7 +172,6 @@ body:has(>main.pilot-lesson-page)>.pilot-nav{display:none}
 footer{margin:1.5rem 0}
 .source-details>summary{display:list-item;padding:.7rem 0;min-height:44px}
 .source-details>summary h2{display:inline;font-size:1rem;margin:0}
-.safety-note{font-size:.85rem;margin:.6rem 0}
 .source-block{font-size:.85rem;line-height:1.45}
 .source-block p,.source-block ul{margin:.35rem 0}
 .source-block li{margin:.2rem 0}
@@ -184,8 +180,6 @@ footer{margin:1.5rem 0}
 .source-block .source-links{column-gap:1rem}
 .source-block .source-links a{display:inline-block;padding:.5rem 0}
 @media(min-width:56rem){.source-block{columns:2;column-gap:2.5rem}.source-block>p,.source-block li{break-inside:avoid}}
-.compiler-choice{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
-.compiler-choice small{color:var(--muted)}
 /* The lesson form: the program, the question, Build and run with Output, then
    the walkthrough and "Fix this code", in that order in the page too, so a
    screen reader and Tab meet the program first. On a phone they stack. On wide

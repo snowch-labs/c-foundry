@@ -398,8 +398,10 @@ class Visible(html.parser.HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
-        # Text runs inside a disclosure or panel, and the details elements.
-        self.enclosed, self.details = [], []
+        self.details = []
+        # The text runs of the Source and licences section, each with what is
+        # to be opened to see it.
+        self.source_text = []
         self.link = None
 
     def hidden(self):
@@ -453,8 +455,8 @@ class Visible(html.parser.HTMLParser):
         if not self.hidden():
             run = ' '.join(data.split())
             self.text.append(run)
-            if any(entry[3] is not None for entry in self.stack):
-                self.enclosed.append(run)
+            if run and self.inside('sources'):
+                self.source_text.append((run, self.panels()))
             if self.link is not None:
                 self.link['text'].append(run)
             for i, entry in enumerate(self.stack[1:]):
@@ -462,7 +464,9 @@ class Visible(html.parser.HTMLParser):
                     self.stack[i][3]['summary'].append(run)
 
 
-WARNINGS = ('Use trusted code only', 'Keep secrets out of the guest')
+# One static line at the start of the section's content. The shell's first-start
+# introduction shows both in plain sight (contract section 5, "The two safety warnings").
+WARNINGS = 'Use trusted code only. Keep secrets out of the guest.'
 
 
 def runtime_links(pin, hrefs):
@@ -495,9 +499,9 @@ def check_html(pin, rows, pages):
       outside. Its summary reads "Source and licences" and shows without
       opening anything: the details is in no other details, dialog, menu
       or popover (contract decision 47).
-    - "Use trusted code only" and "Keep secrets out of the guest" each
-      appear once, in one run of visible text, outside every details,
-      dialog, menu and popover.
+    - The section's content starts with one line, "Use trusted code only.
+      Keep secrets out of the guest.", in the same details as the block,
+      and the page says neither anywhere else.
     - Every link on the page that names the runtime, hidden or not, names
       exactly the pinned version: the release page, a release download of
       the pinned tag, or a file under runtime_url. "latest" never passes.
@@ -525,11 +529,11 @@ def check_html(pin, rows, pages):
         require(any(link['header'] and link['href'] == '#source-and-licences' and
                     ' '.join(filter(None, link['text'])) == 'Source and licences' for link in reader.links),
                 f'{page}: the header has no visible "Source and licences" link to the block')
-        for warning in WARNINGS:
-            require(sum(run.count(warning) for run in reader.text) == 1,
-                    f'{page}: "{warning}" must appear once, in one run of visible text')
-            require(not any(warning in run for run in reader.enclosed),
-                    f'{page}: "{warning}" must not be inside a details, dialog, menu or popover')
+        first = reader.source_text[0]
+        require(first[0] == WARNINGS and first[1] == panels,
+                f'{page}: the Source and licences section must start with "{WARNINGS}"')
+        for warning in ('Use trusted code only', 'Keep secrets out of the guest'):
+            require(sum(run.count(warning) for run in reader.text) == 1, f'{page}: "{warning}" must appear once')
         wrong = [href for href, ok in runtime_links(pin, reader.all_links) if not ok]
         require(not wrong, f'{page}: links that do not name the pinned runtime: ' + ', '.join(wrong))
     print('All', len(pages), 'pages pass the static HTML rules')

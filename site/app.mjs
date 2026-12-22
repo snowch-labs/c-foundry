@@ -8,7 +8,9 @@ import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { mountManuals } from './shell/manuals.mjs';
-import { createMachine, environment, runtime } from './machine.mjs';
+import { mountSettingsChoice } from './shell/settings-choice.mjs';
+import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
+import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
 import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
@@ -38,6 +40,11 @@ export const shell = defineShell({
     // Startup counts towards the limit, and a first start over a slow
     // connection takes minutes. Programs have their own 30 second limit.
     timeoutMs: 360_000,
+    // The first-start introduction carries the two safety warnings and the links
+    // of the page's source block. Raise the number when it says something new
+    // that every learner must see once: 2, the warnings left the lessons.
+    introVersion: 2,
+    sources: true,
     text: {
       memoryLabel: 'Emulator memory allocated',
       timeLabel: 'Last build and run',
@@ -47,10 +54,18 @@ export const shell = defineShell({
       introPolicy: label => `Linux stops after <span data-intro-minutes></span> minutes without a build. Use <strong>${label}</strong> in the header to change the time or free memory sooner. Your code and results are kept.`,
       busyRestart: label => `Wait for the build to finish, or use Stop run in ${label}, then try again.`,
       introPurpose: 'Linux and the C compiler run in this browser tab, on your device’s processor and memory. Keeping Linux ready means later builds, in every lesson and chapter, do not start it again.',
-      introPreparing: () => 'Starting Linux and the C compiler. This does not run your program.',
-      introRunning: 'Your build continues while this dialog is open.',
-      introReady: 'Linux is ready. Choose Back to lesson, then Build and run.',
-      introAfterRun: 'Return to the lesson to see the output or the compiler’s messages.',
+      // What the first start is doing, and how the first run really ended
+      // (each reply's outcome, machine.mjs).
+      introStatus: {
+        preparing: () => 'Linux and the C compiler are starting. This does not run your program.',
+        starting: 'Linux is starting. Then your program builds and runs. The first start can take a few minutes.',
+        done: 'Done. Go back to the lesson to see the output.',
+        'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
+        'start-failed': 'Linux could not start. Go back to the lesson to see why.',
+        failed: 'Linux stopped before your program finished. Go back to the lesson to see why.',
+        prepared: 'Linux is ready. Choose Back to lesson, then Build and run.',
+      },
+      recoveryPlace: 'lesson',
     },
     messages: {
       idle: 'Linux starts on your first Build and run. It can take a few minutes.',
@@ -90,7 +105,7 @@ const runner = mountCodeRunner({
 // Source and licences: one block per page, in the footer, which page changes
 // keep in place. It is one line, closed by default, in a <details> that opens
 // without scripts. The header's link beside Code runner and the short links in
-// the runner and App status panels open it and move to it without changing the
+// the runner and Settings panels open it and move to it without changing the
 // page or its address, before Linux starts and while a program runs.
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-source-link]');
@@ -98,7 +113,7 @@ document.addEventListener('click', event => {
   const block = document.getElementById('source-and-licences');
   if (!block || block.closest('[hidden]')) return;
   event.preventDefault();
-  // The runner panel covers the page on a phone, and App status makes the page
+  // The runner panel covers the page on a phone, and Settings makes the page
   // inert, so the link closes them first.
   link.closest('#code-runner-dialog')?.querySelector('[data-runner-close]')?.click();
   link.closest('#app-status-dialog')?.close();
@@ -135,53 +150,6 @@ if (panel) {
   panel.append(note);
 }
 
-// The first-start introduction carries the block's links, so they are on
-// screen the first time the browser fetches Linux.
-const intro = document.getElementById('code-runner-intro-dialog');
-if (intro) {
-  const sources = document.createElement('section');
-  sources.className = 'runner-sources';
-  sources.setAttribute('aria-labelledby', 'runner-intro-sources');
-  sources.innerHTML = '<h3 id="runner-intro-sources">Source and licences</h3><ul></ul>';
-  intro.append(sources);
-  const list = sources.querySelector('ul');
-  const fill = () => {
-    const links = [...document.querySelectorAll('#source-and-licences a[href]')].filter(link => !link.closest('[hidden]'));
-    list.replaceChildren(...links.map(link => {
-      const item = document.createElement('li');
-      const copy = document.createElement('a');
-      copy.href = link.href;
-      if (link.hasAttribute('download')) copy.setAttribute('download', '');
-      copy.textContent = link.textContent;
-      item.append(copy);
-      return item;
-    }));
-  };
-  fill();
-  new MutationObserver(() => { if (intro.open) fill(); }).observe(intro, {attributes: true, attributeFilter: ['open']});
-  // The shell cycles Tab between its two actions. With the links after them,
-  // the cycle runs Back to lesson, Runner settings, each link, then back.
-  intro.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const back = intro.querySelector('[data-intro-back]'), settings = intro.querySelector('[data-intro-settings]');
-    const links = [...list.querySelectorAll('a')], last = links.at(-1), active = document.activeElement;
-    if (!last) return;
-    let next = null;
-    if (!event.shiftKey && active === settings) next = links[0];
-    else if (!event.shiftKey && active === last) next = back;
-    else if (event.shiftKey && (active === back || active === intro.querySelector('h2'))) next = last;
-    else if (event.shiftKey && active === links[0]) next = settings;
-    else if (links.includes(active)) {
-      event.stopPropagation();
-      return;
-    }
-    if (!next) return;
-    event.preventDefault();
-    event.stopPropagation();
-    next.focus();
-  }, true);
-}
-
 // The pinned runtime's full save for offline use (rc.2). Its size is the sum
 // of the version's offline-manifest.json; the archive's size and SHA-256 are
 // the release asset's. The runtime's address comes only from runtime_url.
@@ -195,24 +163,6 @@ const RUNTIME_OFFLINE = {
   },
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
-// In the save panel, put the source files under the line the runtime release
-// contract asks for (section 5), as the page's source block does. The panel's
-// own code is a pinned shell copy, so this can go once shared adds the line.
-function nameSourceFiles() {
-  const files = new Set([...document.querySelectorAll('.runtime-sources .source-files a')].map(link => link.href));
-  const rows = [...document.querySelectorAll('#runtime-sources > li')].filter(row => files.has(row.querySelector('a').href));
-  if (!rows.length) return;
-  const group = document.createElement('li');
-  const line = document.createElement('p');
-  line.id = 'runtime-source-files-title';
-  line.textContent = 'Complete corresponding source for exactly this version:';
-  const list = document.createElement('ul');
-  list.id = 'runtime-source-files';
-  list.setAttribute('aria-labelledby', line.id);
-  rows[0].before(group);
-  list.append(...rows);
-  group.append(line, list);
-}
 const actions = document.querySelector('header .header-actions');
 if (actions) {
   const dialog = mountAppStatus(actions, {
@@ -223,9 +173,12 @@ if (actions) {
       ['Course repository', 'https://github.com/snowch-labs/c-foundry'],
     ],
   });
-  dialog.querySelector('#offline-status').textContent =
-    'Lesson pages need a connection. Saving Linux below keeps it on this device, so it does not download again.';
-  readRuntimePin(new URL('runtime.json', ROOT).href).then(pin => {
+  dialog.querySelector('#offline-status').textContent = 'Lesson pages need a connection, even with Linux saved.';
+  // The Linux part needs the pin. If it cannot be read, opening Settings tries
+  // again, and says so until it works.
+  const missing = dialog.querySelector('[data-status-missing]');
+  let shown = null;
+  const showLinux = () => shown ??= readRuntimePin(new URL('runtime.json', ROOT).href).then(pin => {
     const label = pin.tag.replace(/-(v\d.*)$/, ' $1');
     dialog.querySelector('[data-status-runtime]').textContent =
       `Linux: ${label}, with GCC 12.2, TinyCC and the GNU C Library 2.36.`;
@@ -236,9 +189,14 @@ if (actions) {
       link.textContent = text;
       list.prepend(link, ' ');
     }
-    mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, after: '#offline-status'});
-    nameSourceFiles();
-  }, () => {});
+    missing.hidden = true;
+    mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '#offline-status', stop: () => runner.release()});
+  }, () => {
+    shown = null;
+    missing.hidden = false;
+  });
+  showLinux();
+  document.getElementById('app-status-open').addEventListener('click', showLinux);
 }
 
 const router = createRouter({
@@ -255,9 +213,42 @@ const router = createRouter({
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
 mountHeaderControls({baseMeta: 'c-foundry-base'});
 
+// The course-wide compiler, in Settings. A lesson marked data-compiler="gcc"
+// always builds with GCC (chapters/pilot.mjs), and the line under the choice says so.
+const lessonNeedsGcc = () => document.querySelector('.pilot-lesson')?.dataset.compiler === 'gcc';
+const compiler = document.getElementById('app-status-dialog') && mountSettingsChoice({
+  id: 'compiler',
+  label: 'Compiler',
+  options: [
+    {value: 'gcc', label: 'GCC', description: 'The usual choice. More warnings.'},
+    {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+  ],
+  value: chosenCompiler(),
+  onChange: chooseCompiler,
+});
+const showCompiler = () => compiler?.note(lessonNeedsGcc()
+  ? 'This lesson always uses GCC, for its messages. Your choice is for the other lessons.'
+  : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
+// Another tab may have changed it.
+addEventListener('storage', event => { if (event.key === COMPILER_KEY || event.key === null) compiler?.set(chosenCompiler()); });
+
+// After three slow builds with GCC in a row, one offer to use TinyCC, after the
+// hint that follows Output. TinyCC needs a fast start of Linux.
+const slowBuilds = mountSlowBuildOffer({
+  appId: shell.appId,
+  after: () => document.querySelector('.pilot-lesson [data-hint]'),
+  available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
+  onSwitch() {
+    const kept = chooseCompiler('tinycc');
+    if (kept) compiler.set('tinycc');
+    return kept;
+  },
+});
+
 function mountPage() {
+  showCompiler();
   const main = document.querySelector('body > main');
-  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment});
+  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment, built: slowBuilds.built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
 }

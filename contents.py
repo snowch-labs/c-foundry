@@ -28,8 +28,6 @@ SUMMARIES = {
 HEADING = 'Learn C by running it'
 LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '
         'change and run again, here in your browser.')
-# The two warnings, near the start of a page without Build and run (runtime_pin.py, check 5).
-WARNINGS = 'Use trusted code only. Keep secrets out of the guest.'
 FACTS = ('New to C? Start here', 'Nothing to install', 'No sign-up')
 
 
@@ -109,7 +107,6 @@ def main_html(found):
     lessons = [lesson for chapter in found for lesson in chapter['lessons']]
     first, total = lessons[0], len(lessons)
     out = [START, '<div class="home-intro">', f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
-           f'<p class="safety-note">{escape(WARNINGS)}</p>',
            '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) +
            f'<li>{total} short lessons so far</li></ul>', '</div>',
            # home.mjs changes this card for a returning learner. Without scripts it starts the course.

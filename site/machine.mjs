@@ -10,7 +10,7 @@ import { COMPILER_FILE_KB, compareOutput } from './chapters/messages.mjs';
 const ROOT = new URL('./', import.meta.url);
 
 // The course-wide compiler setting: "tinycc" means TinyCC; an absent key means
-// GCC. Every lesson's "Build with TinyCC" box follows it.
+// GCC. The learner chooses it in Settings (app.mjs).
 export const COMPILER_KEY = 'c-foundry:compiler';
 
 export function chosenCompiler() {
@@ -43,7 +43,7 @@ export const TINYCC = Object.freeze({
 
 // TinyCC is in the release's warm snapshot. A normal start has GCC only.
 export const NO_TINYCC = 'TinyCC is not available: Linux started without its fast start on this device. ' +
-  'Clear "Build with TinyCC" to build with GCC.';
+  'Choose GCC in Settings, then build again.';
 
 export const environment = {
   current: null,
@@ -88,24 +88,26 @@ const runCommand = (id, timeout) => 'cd /tmp/c-foundry-pilot/' + id + ' && timeo
 const LESSON = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const NAMES = {gcc: 'GCC', tinycc: 'TinyCC'};
 
+// How the program ended, for the shell's first-start introduction and its run
+// time. timeout(1) reports 124 for a program that it stopped.
+const outcomeOf = run => run.expired || run.status === 124 ? 'timed-out' : run.status ? 'program-failed' : 'done';
+
 // Each request names a course task. The learner's code only ever reaches the
 // guest on standard input, never as a command.
 const tasks = {
   async chapter(guest, request, {stage}, machine) {
-    const {lesson, build, source, timeout, variant} = request;
+    const {lesson, source, timeout, variant} = request;
     if (!LESSON.test(lesson) || !Number.isInteger(timeout) || timeout <= 0 || timeout > 300) throw Error('Invalid lesson request.');
     const compiler = request.compiler === 'tinycc' ? 'tinycc' : 'gcc';
     const result = {compiler};
-    if (build) {
-      // Its own reply: not compiler output, and not "fix the first error".
-      if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC};
-      stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
-      result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
-      if (result.compile.expired || result.compile.status) return {...result, compileError: true};
-    }
-    stage((build ? 'Running the new build.' : 'Running the last successful build.') +
-      ' It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
+    // Its own reply: not compiler output, and not "fix the first error".
+    if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
+    stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
+    result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
+    if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
+    stage('Running the new build. It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
     result.run = await guest.run(runCommand(lesson, timeout));
+    result.outcome = outcomeOf(result.run);
     // A task can ask for numbers worked out from variables. The page then builds a
     // copy of main.c with one value changed and checks the copy's output as well,
     // with the same compiler.
@@ -138,7 +140,7 @@ export function createMachine() {
   };
   machine.exec = async (request, context) => {
     // A program error keeps Linux running and is not counted as a build.
-    if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled. Its lesson page was left.', programError: true};
+    if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled. Its lesson page was left.', programError: true, outcome: 'stopped'};
     return exec(request, context);
   };
   machine.destroy = () => {

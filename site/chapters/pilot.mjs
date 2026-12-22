@@ -1,5 +1,5 @@
 import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
-import { chooseCompiler, chosenCompiler } from '../machine.mjs';
+import { chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const EMPTY = 'Output appears here after you build and run.';
@@ -9,9 +9,8 @@ const FOLLOWED = 'Started again in another tab. Not built yet.';
 const EXPECTED = 'the expected output';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
 const asText = value => typeof value === 'string' ? value : '';
-// Each lesson's last successful build, with the Linux that holds it. A lesson
-// keeps its build when the learner leaves the page and comes back while the
-// same Linux runs.
+// Each lesson's last successful build, with the Linux that made it. While that
+// Linux runs, a learner who comes back to the lesson finds its output current.
 const builds = new Map();
 
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
@@ -116,7 +115,9 @@ function fixSpec(section, hints, variantTarget) {
 // Its content is data in the page: the choices and their feedback, the faulty
 // program, the expected output, the changed-value re-run and the hints. Passing
 // the fix step marks the lesson done. A chapter task keeps its own check.
-export function mount(main, {runner, environment}) {
+//
+// built(ms) hears how long each build with GCC took, for the offer of TinyCC.
+export function mount(main, {runner, environment, built}) {
   moveRenamedWork();
   const client = {};
   const cleanup = [];
@@ -133,7 +134,6 @@ export function mount(main, {runner, environment}) {
     id: article.dataset.lesson,
     code: article.querySelector('[data-code]'),
     build: article.querySelector('[data-build]'),
-    run: article.querySelector('[data-run]'),
     reset: article.querySelector('[data-reset]'),
     status: article.querySelector('[data-status]'),
     output: article.querySelector('[data-output]'),
@@ -143,7 +143,6 @@ export function mount(main, {runner, environment}) {
     target: article.querySelector('[data-target]'),
     variant: article.querySelector('[data-variant-target]'),
     storage: article.querySelector('[data-storage]'),
-    compiler: article.querySelector('[data-compiler]'),
     key: 'c-foundry:pilot:' + article.dataset.lesson,
     // The last "Start this lesson again" this work comes after: a made-up id,
     // kept in the record, or undefined before the first one.
@@ -175,27 +174,16 @@ export function mount(main, {runner, environment}) {
     asked: -Infinity,
   }));
 
-  // The course-wide compiler setting. A lesson marked data-compiler="gcc"
-  // builds with GCC and its box is disabled, with the reason beside it.
+  // The course-wide compiler, which the learner chooses in Settings. A lesson
+  // marked data-compiler="gcc" always builds with GCC, and Settings says so.
   function compilerFor(lesson) {
     return lesson.article.dataset.compiler === 'gcc' ? 'gcc' : chosenCompiler();
-  }
-  function showCompiler() {
-    const tinycc = chosenCompiler() === 'tinycc';
-    for (const lesson of lessons) {
-      if (!lesson.compiler) continue;
-      const fixed = lesson.article.dataset.compiler === 'gcc';
-      lesson.compiler.checked = tinycc && !fixed;
-      lesson.compiler.disabled = fixed;
-    }
   }
 
   function controls(lesson) {
     lesson.code.readOnly = lesson.busy;
     // Busy buttons stay focusable, so a keyboard user keeps their place.
     lesson.build.setAttribute('aria-disabled', String(lesson.busy));
-    lesson.run.disabled = !lesson.compiled;
-    lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
     lesson.reset.disabled = lesson.busy;
     if (lesson.form) {
       lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
@@ -280,16 +268,15 @@ export function mount(main, {runner, environment}) {
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
       lesson.status.textContent = 'Not built yet.';
-      // The same Linux still holds this lesson's last build, so Run last build works.
+      // The same Linux made this lesson's last build, so its output is current.
       const kept = builds.get(lesson.id);
       if (kept && runner.worker && kept.worker === runner.worker) {
         lesson.compiled = true;
         lesson.source = kept.source;
         lesson.warnings = kept.warnings;
-        lesson.status.textContent = 'Built before you left this page. Linux still has this build.';
+        lesson.status.textContent = 'Built before you left this page.';
       }
-      // Otherwise the program that made this output is gone from Linux, so the
-      // output is marked as earlier and Run last build stays off until the next build.
+      // Otherwise the output is from an earlier Linux, and is marked as earlier.
       if (draft.output && typeof draft.output.text === 'string') {
         lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last)};
         lesson.lastOutput = lesson.saved.last;
@@ -437,7 +424,7 @@ export function mount(main, {runner, environment}) {
 
   function programOutput(lesson, result) {
     const sections = [];
-    if (lesson.warnings) sections.push('Compiler warnings:\n' + lesson.warnings);
+    if (lesson.warnings) sections.push((lesson.tinycc ? 'TinyCC warnings:\n' : 'Compiler warnings:\n') + lesson.warnings);
     // Keep a message from the system, such as a crash, on its own line.
     const gap = result.out && result.err && !result.out.endsWith('\n') ? '\n' : '';
     const output = (result.out + gap + result.err).trimEnd();
@@ -492,35 +479,34 @@ export function mount(main, {runner, environment}) {
     return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change};
   }
 
-  // The runner's final reply for a build or a run of the last build.
-  function finish(lesson, build, text, timeout, reply) {
-    if (build) {
-      const result = reply.compile;
-      const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
-      if (result.expired || result.status === 124) {
-        show(lesson, earlier + 'Compilation timed out. Linux is still running; fix the code and build again.', text);
-        lesson.status.textContent = lesson.compiled ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
-        return;
-      }
-      if (result.status && compilerLimitReached(result.err)) {
-        show(lesson, earlier + COMPILER_LIMIT_OUTPUT, text);
-        setHint(lesson, '');
-        lesson.status.textContent = 'Build stopped: this program is too large for the compiler on this page.' +
-          (lesson.compiled ? ' The last successful build is unchanged.' : '');
-        return;
-      }
-      if (result.status) {
-        show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
-        setHint(lesson, buildHint(text, result.err, reply.compiler));
-        lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
-        return;
-      }
-      setHint(lesson, '');
-      lesson.warnings = result.err.trimEnd();
-      lesson.compiled = true;
-      lesson.source = text;
-      builds.set(lesson.id, {worker: runner.worker, source: text, warnings: lesson.warnings});
+  // The runner's final reply. TinyCC is not the usual compiler, so Output and the
+  // status line name it.
+  function finish(lesson, text, timeout, reply) {
+    const compile = reply.compile;
+    const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
+    if (compile.expired || compile.status === 124) {
+      show(lesson, earlier + 'Compilation timed out. Linux is still running; fix the code and build again.', text);
+      lesson.status.textContent = 'Compilation timed out. Fix the code and build again.';
+      return;
     }
+    if (compile.status && compilerLimitReached(compile.err)) {
+      show(lesson, earlier + COMPILER_LIMIT_OUTPUT, text);
+      setHint(lesson, '');
+      lesson.status.textContent = 'Build stopped: this program is too large for the compiler on this page.';
+      return;
+    }
+    if (compile.status) {
+      show(lesson, earlier + (reply.compiler === 'tinycc' ? 'TinyCC errors:\n' : 'Compiler errors:\n') + (compile.err || 'Build failed.'), text);
+      setHint(lesson, buildHint(text, compile.err, reply.compiler));
+      lesson.status.textContent = 'Build failed. Fix the first error and build again.';
+      return;
+    }
+    setHint(lesson, '');
+    lesson.warnings = compile.err.trimEnd();
+    lesson.tinycc = reply.compiler === 'tinycc';
+    lesson.compiled = true;
+    lesson.source = text;
+    builds.set(lesson.id, {worker: runner.worker, source: text, warnings: lesson.warnings});
     const result = reply.run;
     if (result.expired || result.status === 124) {
       const output = programOutput(lesson, result);
@@ -539,29 +525,27 @@ export function mount(main, {runner, environment}) {
     if (spec && !spec.task && spec.noWarnings && lesson.warnings && verdict.startsWith(' Your output matches'))
       verdict += ' GCC printed warnings, and this step needs a program with none.';
     lesson.status.textContent = (result.status ? exitMessage(result.status) :
-      build ? 'Built and ran the current source.' : 'Ran the last successful build.') + verdict;
+      lesson.tinycc ? 'Built with TinyCC and ran the current source.' : 'Built and ran the current source.') + verdict;
     if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran it with ')))
       complete(lesson);
   }
 
   // The runtime's sentences already say what to do next (reload, start
-  // again, App status, connect), so the usual next step is added only to
+  // again, Settings, connect), so the usual next step is added only to
   // a reason that names none.
   function stopMessage(error) {
     const reason = String(error || 'Linux did not respond.').trim();
-    const next = /reload|again|App status|internet/i.test(reason) ? '' : ' Choose Build and run to try again.';
-    return 'Linux stopped. ' + reason + (/[.!?]$/.test(reason) ? '' : '.') + ' Your code and output are kept.' + next;
+    const next = /reload|again|Settings|internet/i.test(reason) ? '' : ' Choose Build and run to try again.';
+    return (/^Linux stopped/.test(reason) ? '' : 'Linux stopped. ') + reason + (/[.!?]$/.test(reason) ? '' : '.') + ' Your code and output are kept.' + next;
   }
 
-  function request(lesson, build) {
+  function request(lesson) {
     if (lesson.busy) return;
     const text = lesson.code.value;
-    if (build) {
-      const refusal = sizeMessage(text);
-      if (refusal) {
-        lesson.status.textContent = refusal;
-        return;
-      }
+    const refusal = sizeMessage(text);
+    if (refusal) {
+      lesson.status.textContent = refusal;
+      return;
     }
     const timeout = Number(lesson.article.dataset.timeout || 30);
     if (!Number.isInteger(timeout) || timeout <= 0) {
@@ -580,7 +564,7 @@ export function mount(main, {runner, environment}) {
         lesson.busy = false;
         controls(lesson);
         if (dropped(lesson)) return;
-        if (runner.worker) request(lesson, build);
+        if (runner.worker) request(lesson);
         else lesson.status.textContent = reply?.error && !reply.programError ? stopMessage(reply.error) : reply?.stage || runner.reason;
       });
       return;
@@ -595,15 +579,21 @@ export function mount(main, {runner, environment}) {
       runner.release('Linux restarts with GCC for the chapters. Your code and results are kept.');
     lesson.busy = true;
     controls(lesson);
-    lesson.status.textContent = build ? 'Waiting for Linux and the C compiler…' : 'Waiting for the last successful build…';
+    lesson.status.textContent = 'Waiting for Linux and the C compiler…';
     const spec = check(lesson);
-    const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, build,
-      source: text, timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, build ? text : lesson.source)};
+    const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, source: text,
+      timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
-    let settled = false, done;
+    let settled = false, done, compiling = null, took = null;
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
       if (settled) return;
+      // The build alone: from the compiler's start to the program's, or to a failed build's reply.
+      if (reply.phase === 'compiling') compiling ??= performance.now();
+      else if (compiling !== null && data.compiler === 'gcc' && (reply.phase === 'running' || reply.compile)) {
+        took = performance.now() - compiling;
+        compiling = null;
+      }
       if (reply.stage && !reply.cancelled) {
         if (!left) lesson.status.textContent = reply.stage;
         return;
@@ -625,10 +615,12 @@ export function mount(main, {runner, environment}) {
       // status line, and the last genuine output stays, marked as older.
       else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
       else {
-        finish(lesson, build, text, timeout, reply);
-        if (lesson.form) afterRun(lesson, mode, build, text, reply);
+        finish(lesson, text, timeout, reply);
+        if (lesson.form) afterRun(lesson, mode, text, reply);
       }
       controls(lesson);
+      // After the result is on the page, so that an offer goes under it.
+      if (took !== null) built?.(took);
     });
   }
 
@@ -822,12 +814,12 @@ export function mount(main, {runner, environment}) {
   }
 
   // After each build or run that reached Linux and back.
-  function afterRun(lesson, mode, build, text, reply) {
+  function afterRun(lesson, mode, text, reply) {
     if (left || mode !== lesson.mode) return;
     const {form} = lesson;
     const compile = reply.compile;
     if (mode === 'example') {
-      if (lesson.marked || !build || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
+      if (lesson.marked || !compile || compile.expired || compile.status === 124 || compilerLimitReached(compile.err ?? '')) return;
       // The prediction is about the program as given.
       if (text !== lesson.code.defaultValue) {
         if (form.box) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
@@ -837,8 +829,8 @@ export function mount(main, {runner, environment}) {
       return;
     }
     const spec = form.fix;
-    const verdict = fixVerdict({compile: build ? compile : null, run: reply.run ?? null, variant: reply.variant,
-      warnings: lesson.warnings, source: build ? text : lesson.source ?? ''}, spec);
+    const verdict = fixVerdict({compile, run: reply.run ?? null, variant: reply.variant,
+      warnings: lesson.warnings, source: text}, spec);
     const box = form.fixFeedback;
     box.hidden = false;
     box.classList.toggle('is-wrong', !verdict.pass);
@@ -1034,18 +1026,10 @@ export function mount(main, {runner, environment}) {
     });
   }
 
-  showCompiler();
-  // Another tab changing the setting moves every box here too.
-  listen(window, 'storage', event => { if (event.key === 'c-foundry:compiler' || event.key === null) showCompiler(); });
   for (const lesson of lessons) {
     restore(lesson);
     controls(lesson);
     position(lesson);
-    lesson.compiler?.addEventListener('change', () => {
-      if (!chooseCompiler(lesson.compiler.checked ? 'tinycc' : 'gcc'))
-        lesson.status.textContent = 'Browser storage unavailable. Builds use GCC.';
-      showCompiler();
-    });
     for (const type of ['keyup', 'click', 'select', 'focus'])
       lesson.code.addEventListener(type, () => position(lesson));
     lesson.code.addEventListener('input', () => {
@@ -1060,8 +1044,7 @@ export function mount(main, {runner, environment}) {
       }
       save(lesson);
     });
-    lesson.build.addEventListener('click', () => request(lesson, true));
-    lesson.run.addEventListener('click', () => request(lesson, false));
+    lesson.build.addEventListener('click', () => request(lesson));
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
       const original = startOf(lesson);
