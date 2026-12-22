@@ -1,4 +1,4 @@
-import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
+import { buildHint, compareOutput, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
@@ -94,6 +94,7 @@ function fixSpec(section, hints, variantTarget) {
   return {
     // The page shows the program without its final newline; the editor holds it with one.
     faulty: section.querySelector('[data-fix-source]').textContent + '\n',
+    version: data.fixVersion,
     target: section.querySelector('[data-fix-target]').textContent,
     noun: EXPECTED,
     noWarnings: 'fixNoWarnings' in data,
@@ -250,7 +251,7 @@ export function mount(main, {runner, environment, built}) {
   function record(lesson) {
     if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};
     keepDraft(lesson);
-    return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
+    return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
       opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, ...lesson.steps?.record()};
   }
 
@@ -324,11 +325,20 @@ export function mount(main, {runner, environment, built}) {
     }
   }
 
+  // A fix step whose program has changed since this record was written. Work on
+  // the old program would be checked against the new one, so the new program takes
+  // its place. The rest of the record stays, and so does the done mark.
+  function renewed(lesson, draft) {
+    lesson.renewed = lesson.stepped && typeof draft?.fix === 'string' && draft.fixVersion !== lesson.form.fix.version;
+    if (!lesson.renewed) return draft;
+    return {...draft, fix: null, fixed: false, output: draft.mode === 'fix' ? undefined : draft.output};
+  }
+
   function restore(lesson) {
     try {
       const saved = localStorage.getItem(lesson.key);
       lesson.known = saved;
-      const draft = JSON.parse(saved);
+      const draft = renewed(lesson, JSON.parse(saved));
       lesson.started = draft?.started;
       lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
@@ -1012,7 +1022,11 @@ export function mount(main, {runner, environment, built}) {
       // The status line may already say the output matches: say why it is not fixed.
       if (verdict.phase === 'source') lesson.status.textContent += lesson.stepped ? '' : ' But the program uses something this step does not accept yet. See Fix this code.';
       const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
-      box.replaceChildren(heading, ' ', hint.content.cloneNode(true));
+      // Output is below the code, out of sight on a phone. When none of the
+      // lesson's hints knows the mistake, the box itself says why the build failed.
+      const unknown = lesson.stepped && verdict.phase === 'build' && verdict.hint < 0 && text !== spec.faulty;
+      box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) : hint.content.cloneNode(true));
+      if (unknown) setHint(lesson, '');
       if (lesson.stepped && verdict.phase !== 'build' && lesson.compared) box.append(comparison(lesson, spec));
     }
   }
@@ -1089,6 +1103,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.choice = '';
     lesson.marked = lesson.opened = false;
     lesson.fix = null;
+    lesson.renewed = false;
     lesson.code.value = lesson.example = lesson.code.defaultValue;
     lesson.code.setSelectionRange(0, 0);
     lesson.code.scrollTop = 0;

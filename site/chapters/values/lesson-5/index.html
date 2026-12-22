@@ -94,24 +94,24 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-values-5" data-fix data-fix-variant-pattern="\bvalue\s*=\s*0[uU]?\b" data-fix-variant-replacement="value = 5" data-fix-variant-find="the line that sets value to 0" data-fix-variant-change="value starting at 5" aria-label="Fix this code">
-<p data-fix-goal>This program should print the wrapped value, 4294967295. It prints -1. It has one fault.</p>
+<section class="lesson-fix" id="fix-values-5" data-fix data-fix-version="2" data-fix-variant-pattern="\bseats\s*=\s*3[uU]?\b" data-fix-variant-replacement="seats = 9" data-fix-variant-find="the line that sets seats to 3" data-fix-variant-change="seats starting at 9" aria-label="Fix this code">
+<p data-fix-goal>The value 3 minus 5 wraps, so this program should print 4294967294. It prints -2. It has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
-    unsigned int value = 0;
-    value = value - 1;
-    printf(&quot;%d\n&quot;, value);
+    unsigned int seats = 3;
+    seats = seats - 5;
+    printf(&quot;%d\n&quot;, seats);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>4294967295</pre>
+<pre data-fix-target hidden>4294967294</pre>
 <pre data-fix-variant-target hidden>4</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>value</code> is an unsigned int, and the course has not taught those other types yet. Use the conversion for an unsigned int, with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^-1$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −1 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
-<template data-fix-hint data-phase="output" data-when-output="^ffffffff$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
-<template data-fix-hint data-phase="variant-fail">The page started value at 5 in place of 0, and your program did not print 4. Print <code>value</code> itself.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line that creates <code>value</code> with 0. The fault is in how the <code>printf</code> line prints the value.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int, and the course has not taught those other types yet. Use the conversion for an unsigned int, with no size letter.</template>
+<template data-fix-hint data-phase="output" data-when-output="^-2$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −2 is the true answer. Keep the unsigned int and fix how line 6 prints it.</template>
+<template data-fix-hint data-phase="output" data-when-output="^fffffffe$">That is the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
+<template data-fix-hint data-phase="variant-fail">The page started seats at 9 in place of 3, and your program did not print 4. Print <code>seats</code> itself.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that creates <code>seats</code> with 3. The fault is in how the <code>printf</code> line prints the value.</template>
 <template data-hint-general>The value has wrapped already. The conversion <code>%d</code> misreads an unsigned int. Which conversion reads it as unsigned?</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

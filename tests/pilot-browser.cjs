@@ -186,7 +186,7 @@ const assert = require('node:assert/strict');
     await step('fix');
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), faulty);
     await fits('lesson 1.1 while fixing');
-    const myFix = faulty.replace('Hello,', 'Hello, ');
+    const myFix = faulty.replace('Good\\n', 'Good ');
     await page.fill('#lesson-1 [data-code]', myFix);
     assert.equal(await text('#lesson-1 [data-reset]'), 'Reset faulty program for lesson 1.1');
     await page.reload();
@@ -448,7 +448,7 @@ const assert = require('node:assert/strict');
       await plain.goto(lesson('first-program', 'lesson-2'));
       for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-explain]', '[data-fix] p', '[data-fix-source]'])
         assert.equal(await plain.locator('#lesson-2 ' + part).first().isVisible(), true, 'without scripts ' + part);
-      assert.match(await plain.textContent('#lesson-2 [data-fix-source]'), /return 0;\s+printf\("Second\\n"\);/);
+      assert.match(await plain.textContent('#lesson-2 [data-fix-source]'), /return 0;\s+printf\("Go\\n"\);/);
       assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       await context.close();
     }

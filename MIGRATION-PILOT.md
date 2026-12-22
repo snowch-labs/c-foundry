@@ -100,9 +100,24 @@ From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2
 - Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
 - Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
 - The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
-- The record has four more fields: `step`, `ran`, `told` and `fixed`. `fixed` says that the kept fix has passed, so a finished lesson never says again that its program has a fault. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
+- The record has five more fields: `step`, `ran`, `told`, `fixed` and, in a lesson whose fix program changed, `fixVersion`. `fixed` says that the kept fix has passed, so a finished lesson never says again that its program has a fault. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
 - Each program keeps its output and its hint while the learner looks at another step.
 - Less is said. No Run last build, no "Not built yet", and no second copy of a check's result in the status line. The line and column show only while the editor has the focus. "Edits are saved in this browser." shows once in a browser (`c-foundry:edits-said`). A problem with saving always shows. The reset button shows when there is something to reset.
+
+The program to fix is not the example. The learner can open the example in step 4, so a fix that is the example word for word can be passed by copying it. Six fix programs of the approved draft changed for that reason:
+
+| Lesson | Was | Now |
+| --- | --- | --- |
+| 1.1 | Hello, C! on two lines | Good morning! on two lines |
+| 1.2 | First, Second, with `return` between | Ready, Set, Go, with `return` before Go |
+| 1.3 | `Count: %%d` with 3 | `Loaded: %%d%%` with 65, so one of the two `%%` is right |
+| 1.5 | Hi! and count=4 | Welcome and count=8 |
+| 2.1 | distance 2.5 to one digit | price 4.75 to two digits |
+| 2.5 | 0 minus 1 | 3 minus 5 |
+
+- `test_copying_the_example_does_not_pass` tries the whole example, and each of its lines in place of each line of the faulty program, in every lesson.
+- `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." A finished lesson stays finished.
+- When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
 
 Changed for every lesson at the same time:
 
@@ -135,7 +150,8 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
 | 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
-| 4 | Not fixed yet | The hint | Build and run |
+| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits | Build and run |
+| 4 | The program to fix changed since the last visit | That there is a new program, and that a finished lesson stays done. Then the goal. | Build and run |
 | 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
 | 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
 | 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |

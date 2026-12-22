@@ -142,6 +142,9 @@ export function mountSteps(lesson, {bring, moved}) {
   end.append(form.fixFeedback, form.redo.parentNode, form.donebar);
   how.after(end);
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
+  // The fix step's program changed since the learner's last visit.
+  const news = make('p', 'pilot-note step-news');
+  form.goal.before(news);
   const notice = make('p', 'pilot-note step-notice'), wait = make('p', 'pilot-note step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
@@ -256,6 +259,8 @@ export function mountSteps(lesson, {bring, moved}) {
   function tidyFix() {
     how.hidden = finished();
     form.goal.hidden = finished() && form.fixFeedback.hidden;
+    news.hidden = !lesson.renewed || finished();
+    write(news, 'This step has a new program since your last visit.' + (lesson.done ? ' The lesson stays done.' : ''));
     if (finished()) form.redo.parentNode.hidden = false;
     lesson.describe(lesson.mode === 'fix' && !form.goal.hidden);
   }

@@ -392,8 +392,8 @@ class PilotContent(unittest.TestCase):
         already use. A saved typed prediction or quiz answer is not written back."""
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
-        self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, '
+        self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
+                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, '
                       '...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
@@ -915,6 +915,27 @@ console.log(JSON.stringify({
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
         self.assertEqual(typed, 7)
+
+    def test_copying_the_example_does_not_pass(self):
+        """The learner sees the example again in step 4. Neither the whole example nor any
+        one of its lines, put over a line of the faulty program, passes the check: the
+        learner must use the idea in a new place."""
+        gcc, node = shutil.which('gcc'), shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        for step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']:
+            chapter, number = step['lesson'].rsplit('-', 1)
+            page = (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+            example = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S).group(1))
+            spec = fix_spec(step['lesson'])
+            lines = spec['faulty'].split('\n')
+            tries = {example}
+            for line in example.split('\n'):
+                if line.startswith('    ') and not line.strip().startswith('//'):
+                    tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
+            for source in sorted(tries - {spec['faulty']}):
+                with self.subTest(lesson=step['lesson'], source=source):
+                    self.assertFalse(fix_verdict(node, gcc_result(gcc, source, spec), spec)['pass'])
 
 
 if __name__ == '__main__':

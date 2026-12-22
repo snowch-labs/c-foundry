@@ -297,7 +297,7 @@ footer{margin:1.5rem 0}
 .step-next button{min-height:48px}
 .step-next button,.step-need button{padding-inline:min(.8rem,4vw);max-width:100%}
 .is-steps button,.is-steps summary{overflow-wrap:anywhere}
-.step-notice,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
+.step-notice,.step-news,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
 .step-need{margin:1rem 0 0}
 .step-need p{margin:0 0 .7rem}
 .step-need button{min-height:48px}

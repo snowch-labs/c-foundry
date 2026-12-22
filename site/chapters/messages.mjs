@@ -59,6 +59,13 @@ export function buildHint(source, errors, compiler = 'gcc') {
   return '';
 }
 
+// The compiler's first error, in a sentence. A build can also fail without one
+// that names a line, as when there is no main or when it takes too long.
+export function firstError(compile) {
+  const [, line, words] = /^main\.c:(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(compile.err ?? '') ?? [];
+  return line ? 'The first error names line ' + line + ': ' + words : 'The reason is below Build and run.';
+}
+
 // Compares a program's output with a chapter task's target, or with the
 // expected output of a lesson's fix step (noun). Spaces at the end of a line
 // and the newline at the end of the output are not checked, because they are

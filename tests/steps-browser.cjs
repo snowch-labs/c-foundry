@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
   const EMPTY = 'Output appears here after you build and run.';
   const HEIGHTS = {320: 640, 360: 740, 390: 844, 767: 1024, 768: 1024, 820: 1180, 844: 390, 1280: 800};
   const ok = {status: 0, err: ''};
-  const good = {compile: ok, run: {...ok, out: 'First\nSecond\n'}}, short = {compile: ok, run: {...ok, out: 'First\n'}};
+  const good = {compile: ok, run: {...ok, out: 'First\nSecond\n'}}, short = {compile: ok, run: {...ok, out: 'Ready\nSet\n'}};
   const unbuilt = {compile: {status: 1, err: 'main.c:4:20: error: expected \u2018;\u2019'}};
   const learners = [];
 
@@ -55,7 +55,9 @@ const assert = require('node:assert/strict');
     });
   };
   const rest = page => page.waitForTimeout(450);
+  // A good run prints what the program in the editor should print.
   const build = async (page, reply) => {
+    if (reply === good && (await code(page)).includes('Ready')) reply = {compile: ok, run: {...ok, out: 'Ready\nSet\nGo\n'}};
     await page.evaluate(value => { window.reply = value; }, reply);
     await page.locator('[data-build]').click();
   };
@@ -128,6 +130,7 @@ const assert = require('node:assert/strict');
         const said = [...document.querySelectorAll('template[data-feedback]')].map(node => [node.dataset.feedback, flat(node.content)]);
         return {
           starter: document.querySelector('[data-code]').defaultValue, faulty: document.querySelector('[data-fix-source]').textContent + '\n',
+          version: document.querySelector('[data-fix]').dataset.fixVersion,
           goal: flat(document.querySelector('[data-fix-goal]')), how: flat(document.querySelector('.step-how')),
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
@@ -251,7 +254,7 @@ const assert = require('node:assert/strict');
         await fits('step 4');
         await build(page, short);
         await rest(page);
-        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be First, then Second\./);
+        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be Ready, then Set, then Go\./);
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
         if (wide) assert.ok(await top() >= 0, `${where}: and still is beside the hint`);
         assert.equal(await text(page, '[data-status]'), '', 'the status line does not repeat the result');
@@ -343,6 +346,25 @@ const assert = require('node:assert/strict');
           await rest(page);
           assert.equal(await text(page, '[data-fix-feedback]'), 'Not fixed yet. ' + one.general, place);
           assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
+          // When no hint knows the mistake, the box says why the build failed, in view above the code.
+          for (const [compiler, err, words] of [
+            ['gcc', 'main.c: In function \u2018main\u2019:\nmain.c:9:2: error: expected \u2018;\u2019 before \u2018}\u2019\nmain.c:9:3: error: another\n', 'The first error names line 9: expected \u2018;\u2019 before \u2018}\u2019'],
+            ['tinycc', "main.c:9: error: ';' expected (got \"}\")\n", "The first error names line 9: ';' expected (got \"}\")"],
+            ['gcc', "ld: undefined reference to `main'\n", 'GCC found no function called main.']]) {
+            await page.fill('[data-code]', one.faulty + '// ' + words.length + '\n');
+            await build(page, {compiler, compile: {status: 1, err}});
+            await rest(page);
+            assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. The program did not build. ' + words), `${place}: ${await text(page, '[data-fix-feedback]')}`);
+            assert.equal(await inView(page, '[data-fix-feedback]'), true, `${place}: the reason is in view`);
+            assert.equal(await text(page, '[data-hint]'), '', place + ': and is said once');
+          }
+          // The line under the editor counts as the compiler does, on the empty last line too.
+          const lines = one.faulty.split('\n').length;
+          for (const [spot, words] of [[one.faulty.length, `Line ${lines}, column 1`], [one.faulty.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
+            await page.fill('[data-code]', one.faulty);
+            await page.locator('[data-code]').evaluate((node, at) => { node.focus(); node.setSelectionRange(at, at); node.dispatchEvent(new Event('keyup')); }, spot);
+            assert.equal(await text(page, '[data-position]'), words, place);
+          }
           await page.fill('[data-code]', one.fixed);
           await build(page, one.pass);
           await rest(page);
@@ -475,7 +497,7 @@ const assert = require('node:assert/strict');
       await step(page, 'fix');
       assert.equal(await code(page), mine);
       assert.equal(await text(page, '[data-fix-feedback]'), hint);
-      assert.equal(await text(page, '[data-output]'), 'First');
+      assert.equal(await text(page, '[data-output]'), 'Ready Set');
       // A reload stays at the step and keeps the work.
       await page.reload();
       await ready(page);
@@ -538,11 +560,12 @@ const assert = require('node:assert/strict');
 
     // Work saved by the long form that this lesson had, and the way back to it.
     async saved() {
+      const VERSION = '2';
       const empty = await learner(), starter = await code(empty.page);
       await step(empty.page, 'fix');
       const faulty = await code(empty.page), output = {text: 'First\nSecond', source: starter, last: 'First\nSecond'};
       await empty.context.close();
-      const long = {form: 2, mode: 'example', code: starter, fix: null, choice: '', marked: false, opened: false, done: false};
+      const long = {form: 2, mode: 'example', code: starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: VERSION};
       const cases = [
         ['a choice', {...long, choice: 'Yes'}, 'read', ['Your guess: Yes', '', '', '']],
         ['a changed example', {...long, code: starter + '// mine\n'}, 'read', ['', '', '', '']],
@@ -551,9 +574,9 @@ const assert = require('node:assert/strict');
         ['a question asked again', {...long, opened: true, fix: faulty + '// mine\n'}, 'read', ['', '', '', 'Not fixed yet']],
         ['a fix while the question is open again', {...long, mode: 'fix', opened: true, fix: faulty + '// mine\n'}, 'fix', ['', '', '', 'Not fixed yet']],
         ['a fix not finished', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: faulty + '// mine\n',
-          output: {text: 'First', source: faulty, last: 'First'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
+          output: {text: 'Ready\nSet', source: faulty, last: 'Ready\nSet'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
         ['a finished lesson', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true,
-          output: {text: 'First\nSecond', source: FIXED(faulty), last: 'First\nSecond'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Fixed']],
+          output: {text: 'Ready\nSet\nGo', source: FIXED(faulty), last: 'Ready\nSet\nGo'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Fixed']],
         ['a finished lesson at the example', {...long, choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true}, 'why',
           ['Your guess: No', '', 'Your guess was right', 'Fixed']],
         ['a record without the form', {code: starter + '// old\n', done: true}, 'read', ['', '', '', 'Fixed']],
@@ -599,7 +622,7 @@ const assert = require('node:assert/strict');
     async kept() {
       const look = await learner();
       for await (const one of lessons(look.page)) {
-        const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false};
+        const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version};
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
         const ended = !one.builds ? '' : 'It ended with: ' + one.shown.split('\n').at(-1);
@@ -635,6 +658,42 @@ const assert = require('node:assert/strict');
           assert.equal(await code(page), example, place);
           const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
           for (const part of ['choice', 'marked', 'done', 'fix', 'started']) if (value[part]) assert.deepEqual(after[part], value[part], `${place}: ${part}`);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+        // A fix step whose program changed since: the new program takes the place of the
+        // old one and of work on it, the page says so, and a finished lesson stays finished.
+        const news = 'This step has a new program since your last visit.';
+        if (one.version) for (const [name, done, value] of [
+          ['old work not finished, from the long form', false, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* half way */\n', output: {text: 'x', source: 'y', last: 'x'}}],
+          ['the old faulty program', false, {...long, choice: answer, marked: true, opened: true, fix: '/* old */\n', output}],
+          ['a lesson finished in the long form', true, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* old fix */\n', done: true, output: {text: 'x', source: 'y', last: 'x'}}],
+          ['a lesson finished in steps', true, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* old fix */\n', done: true, step: 'fix', ran: '', told: true, fixed: true}],
+        ]) {
+          delete value.fixVersion;
+          const saved = JSON.stringify(value), me = await learner({at: one.address, kept: {[one.key]: saved}}), {page} = me, place = `${one.id}, ${name}`;
+          const now = await at(page, value.mode === 'fix' ? 'fix' : 'why', null);
+          assert.equal(now.results[3], done ? 'Fixed' : '', place);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), one.key), saved, place + ': reading it changes nothing');
+          if (value.mode !== 'fix') await step(page, 'fix');
+          assert.equal(await code(page), one.faulty, place);
+          assert.equal(await text(page, '[data-step=fix] .step-news'), news + (done ? ' The lesson stays done.' : ''), place);
+          for (const part of ['.step-news', '[data-fix-goal]']) assert.equal(await page.locator('[data-step=fix] ' + part).first().isVisible(), true, place + part);
+          assert.equal(await shown(page, '[data-donebar]'), done, place);
+          await named(page, place);
+          await build(page, unbuilt);
+          await rest(page);
+          assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. /, place);
+          assert.equal((await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key)).done, done, place);
+          await page.fill('[data-code]', one.fixed);
+          await build(page, one.pass);
+          await rest(page);
+          assert.equal(await page.locator('[data-step=fix] .step-news').first().isVisible(), false, place);
+          const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+          assert.deepEqual([after.done, after.fixed, after.fix, after.fixVersion, after.choice], [true, true, one.fixed, one.version, answer], place);
+          await page.reload();
+          await ready(page);
+          assert.equal(await code(page), one.fixed, place);
           assert.deepEqual(me.errors, []);
           await me.context.close();
         }

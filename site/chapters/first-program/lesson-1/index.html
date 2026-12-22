@@ -87,20 +87,21 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-first-program-1" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should print Hello, C! on one line. It prints two lines. It has one fault.</p>
+<section class="lesson-fix" id="fix-first-program-1" data-fix data-fix-version="2" aria-label="Fix this code">
+<p data-fix-goal>This program should print Good morning! on one line. It prints two lines. It has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
-    printf(&quot;Hello,\nC!\n&quot;);
+    printf(&quot;Good\nmorning!\n&quot;);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>Hello, C!</pre>
-<template data-fix-hint data-phase="output" data-when-output="^Hello,C!$">Nearly. The space between the words is part of the text too. Put one where the <code>\n</code> was.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Hello,nC!$">The <code>\n</code> is two characters that together make one newline. Remove both, not only the backslash.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Hello,\nC!$">The line breaks after the comma in Hello. Which <code>\n</code> is just after the comma?</template>
-<template data-hint-general>Output should be Hello, C! on one line. Each <code>\n</code> inside the quotation marks ends a line.</template>
+<pre data-fix-target hidden>Good morning!</pre>
+<template data-fix-hint data-phase="output" data-when-output="^Hello, C!$">That is the text of the example. This program should print Good morning! and only the place where its line breaks is wrong.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Goodmorning!$">Nearly. The space between the words is part of the text too. Put one where the <code>\n</code> was.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Goodnmorning!$">The <code>\n</code> is two characters that together make one newline. Remove both, not only the backslash.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Good\nmorning!$">The line breaks after the word Good. Which <code>\n</code> is just after that word?</template>
+<template data-hint-general>Output should be Good morning! on one line. Each <code>\n</code> inside the quotation marks ends a line.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 1.2 Statements in main run in order</a></div>
