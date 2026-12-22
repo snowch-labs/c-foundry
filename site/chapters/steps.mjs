@@ -18,13 +18,14 @@ const ONWARD = {run: 'Next: run it', why: 'Next: what happened', fix: 'Next: fix
 // A tap meant for something that has just gone must do nothing.
 const REST_MS = 350;
 
-// Where a saved lesson continues. A record from the long form names no step: a
-// marked guess was read there, so it goes on at what happened.
+// Where a saved lesson continues. A record from the long form names no step.
+// With the faulty program in its editor, the learner was fixing it. A marked
+// guess was read there, so it goes on at what happened.
 export function placeOf(draft) {
   const ran = typeof draft?.ran === 'string' ? draft.ran : '';
   if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true};
   const marked = draft?.form === 2 && draft.marked === true;
-  const step = !marked ? 'read' : draft.mode === 'fix' ? 'fix' : 'why';
+  const step = draft?.form === 2 && draft.mode === 'fix' ? 'fix' : marked ? 'why' : 'read';
   return {step, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
 }
 

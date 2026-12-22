@@ -370,6 +370,7 @@ const assert = require('node:assert/strict');
         ['a marked guess', {...long, choice: 'Yes', marked: true, opened: true, output}, 'why', ['Your guess: Yes', 'It ended with: Second', 'The answer was No', '']],
         ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', 'It ended with: Second', 'Answer: no third line', '']],
         ['a question asked again', {...long, opened: true, fix: faulty + '// mine\n'}, 'read', ['', '', '', 'Not fixed yet']],
+        ['a fix while the question is open again', {...long, mode: 'fix', opened: true, fix: faulty + '// mine\n'}, 'fix', ['', '', '', 'Not fixed yet']],
         ['a fix not finished', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: faulty + '// mine\n',
           output: {text: 'First', source: faulty, last: 'First'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
         ['a finished lesson', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true,

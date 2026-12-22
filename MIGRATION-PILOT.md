@@ -88,6 +88,51 @@ Changes after an independent review of the lesson form on 2026-12-21:
 - Reviewed and accepted, not refused: `%u` on a non-negative int (lessons 1.3, 1.5, 2.2 and 2.3), which prints the right value on both compilers with no warning and which the standard allows when the value fits both types; and `%.1lf` on a double (lessons 2.1 and 2.4), which since C99 is exactly `%.1f`.
 - Left open, and accepted on recheck: in lesson 1.5 a learner can print the newline with a second `printf` and then print `written + 1`. It meets the goal by both runs, and adding 1 for the newline still shows the lesson's idea.
 
+## A lesson in steps
+
+From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 is the first one. The other nine lessons and the two chapter tasks have the long form, and work as before.
+
+- The steps are: Read the program and guess, Run it, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
+- A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
+- A step is a heading with a button, not a `<details>`: the two safety warnings are in the step Run it, and the page rules want them outside every `<details>` (`runtime_pin.py`). A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
+- Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
+- Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
+- Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
+- The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
+- The record has three more fields: `step`, `ran` and `told`. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
+- Each program keeps its output and its hint while the learner looks at another step.
+- Less is said. No Run last build, no "Not built yet", and no second copy of a check's result in the status line. The line and column show only while the editor has the focus. "Edits are saved in this browser." shows once in a browser (`c-foundry:edits-said`). A problem with saving always shows. The reset button shows when there is something to reset.
+
+Changed for every lesson at the same time:
+
+- Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
+- "Start this lesson again" during a build says "Wait for the build to finish, or use Stop run in Code runner, then start again.", beside the button. The status line keeps saying what Linux is doing.
+
+`lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
+
+### Removing the warnings line, the TinyCC box and the GCC line
+
+They stay beside Build and run until the shared shell has Settings and its first-start dialog holds the warnings. Until then a learner has no other way to choose the compiler. The scripts do not need any of the three. One command then takes them out of every page:
+
+```sh
+sed -i -E \
+  -e '/^<p class="safety-note">Use trusted code only\. Keep secrets out of the guest\.<\/p>$/d' \
+  -e 's|<label class="compiler-choice">.*</label>||' \
+  -e '/^<p class="pilot-runtime">.*<\/p>$/d' \
+  site/chapters/*/index.html site/chapters/*/*/index.html
+```
+
+In the same change:
+
+1. Move to the new shared shell, and give its Settings the compiler choice. `site/machine.mjs` keeps the choice.
+2. `contents.py`: remove `WARNINGS` and its line in the home page, then write the home page again.
+3. `runtime_pin.py`, the `html` check: the two warnings have a new place. `tests/test_runtime_pin.py` tests that rule.
+4. `tests/test_pilot.py`: `test_one_source_block_per_page` and the parts named `safety-note` elsewhere.
+5. `tests/browser.cjs` and `tests/pilot-browser.cjs`: the checks of `.safety-note` and `.pilot-runtime`. `tests/steps-browser.cjs`: the three lines with `.safety-note`.
+6. `tests/runtime-browser.cjs` and `tests/compiler-compare.cjs`: choose the compiler in Settings, not with `[data-compiler]`.
+7. `site/course.css`: `.safety-note`, `.compiler-choice` and `.pilot-runtime`.
+8. Lessons 1.3, 1.4 and 2.1 build with GCC whatever the learner chose, and only the box says why. `data-compiler="gcc"` on the article stays. Decide where the reason goes.
+
 ## One lesson per page
 
 - The owner decided on 2026-12-21 that a course shows one lesson per page. A whole chapter on one page was overwhelming.
