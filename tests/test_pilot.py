@@ -677,10 +677,7 @@ console.log(JSON.stringify({
                             self.assertIn(fragment, parser.ids)
                         continue
                     resolved = (page.parent/target).resolve()
-                    relative = resolved.relative_to(ROOT/'site').as_posix()
-                    # The runtime assembler adds linux/. A shared release adds review/. See RELEASE.md.
-                    if relative.startswith(('linux/', 'review/')):
-                        continue
+                    resolved.relative_to(ROOT/'site')  # Fails for a link that leaves the site.
                     if target.endswith('/'):
                         resolved = resolved/'index.html'
                     self.assertTrue(resolved.exists(), link)
