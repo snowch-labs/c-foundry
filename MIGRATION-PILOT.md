@@ -49,6 +49,15 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
 - The task pages mark their last step, which comes after the task is done, as optional.
 
+Repeating a lesson, from 2026-12-22. A learner can repeat any question, any fix step and any lesson without clearing browser data:
+
+- An answered question has a "Try again" button. It clears that answer and its feedback, puts the example back as given, hides its output and closes the walkthrough, because both show the answer. It asks first only if the learner changed the example. The next run of the example marks the new guess. The fix and the done mark stay.
+- A passed fix has a "Try again" button that loads the faulty program afresh. "Load the faulty program again" does the same after a failed attempt, or from the example. Each asks before clearing the learner's changes. A lesson that is done stays done, whatever the next result is.
+- "Start this lesson again" is at the end of every lesson, and "Start this task again" at the end of a chapter task. After one confirmation the page is as on a first visit, and its saved record is removed, with its done mark. The other lessons, the compiler choice, the saved copy of Linux and a running Linux are not touched.
+- `site/chapters/pilot.mjs` makes these buttons, so every lesson page has them and a page without scripts shows none. The saved record has a new field, `opened`: the walkthrough and the fix step stay in reach while a question is answered again. A record without it is read as before.
+- `tests/repeat-browser.cjs` repeats every page and compares all other saved data byte for byte. `tests/pilot-real-browser.cjs` repeats a question, a fix and a task on real Linux.
+- Known limit: a lesson that is also open in a second tab keeps its own copy there. An edit in that tab saves it again.
+
 Differences from the approved draft, accepted by the owner on 2026-12-21:
 
 - Some questions, feedback and hints are reworded so that inline code follows the course's rules: no code with spaces inline, no sentence that starts with code, and no punctuation straight after code. For example "the return line" stands for `return 0;`.

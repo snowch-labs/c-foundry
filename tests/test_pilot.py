@@ -419,8 +419,8 @@ class PilotContent(unittest.TestCase):
         browser data. tests/repeat-browser.cjs does it on every page. pilot.mjs makes the
         controls, so a page without scripts shows none and every new lesson has them."""
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
-        for label in ("'Try again'", "'Start this lesson again'", "'Start this task again'"):
-            self.assertEqual(pilot.count(label), 1, label)
+        for label, count in (("'Try again'", 2), ("'Start this lesson again'", 1), ("'Start this task again'", 1)):
+            self.assertEqual(pilot.count(label), count, label)
         # Only one lesson's record goes: nothing clears storage as a whole.
         self.assertNotRegex(pilot, r'(?:local|session)Storage\.clear|storage\.clear')
         for call in re.findall(r'localStorage\.removeItem\([^)]*\)', pilot):

@@ -230,7 +230,7 @@ const assert = require('node:assert/strict');
     await page.locator('#lesson-1 [data-fix-back]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), starter);
     assert.equal(await text('#lesson-1 [data-predict-step]'), 'Your guess');
-    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to the faulty program for lesson 1.1');
+    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to your fix for lesson 1.1');
     await page.locator('#lesson-1 [data-fix-load]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Your work on the faulty program is back. Not built yet.');

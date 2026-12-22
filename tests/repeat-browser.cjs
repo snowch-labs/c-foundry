@@ -266,6 +266,8 @@ const assert = require('node:assert/strict');
     await page.fill('[data-code]', fixed);
     await page.locator('[data-fix-back]').click();
     assert.equal(await text('[data-fix-load]'), 'Back to your fix for lesson 2.3');
+    // The question is about the code shown again, so its box is open.
+    assert.equal(await page.locator('[data-predict]').evaluate(node => node.open), true);
     const afresh = page.getByRole('button', {name:'Load the faulty program again', exact:true});
     await fits('the example with a fix kept');
     await page.locator('[data-fix-load]').click();

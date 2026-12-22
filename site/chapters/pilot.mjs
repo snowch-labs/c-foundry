@@ -918,6 +918,8 @@ export function mount(main, {runner, environment}) {
     form.back?.addEventListener('click', () => {
       if (lesson.busy) return;
       switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
+      // The question is about the code shown again, so it opens, with Try again in reach.
+      if (form.box) form.box.open = true;
       lesson.code.focus();
     });
   }
