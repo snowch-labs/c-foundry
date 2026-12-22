@@ -402,7 +402,8 @@ kept files, stops keeping them, removes them, and removes a saved
 runtime-linux-v0.2.0-rc.1 on its own. The shell and the new version are one
 release and one revert: this shell can pause a save, and
 runtime-linux-v0.2.0-rc.1 would then hold runtime files without their
-notices. `tests/test_shell_import.py` refuses that pair.
+notices. The shell refuses that version, and `tests/test_shell_import.py`
+refuses the pair.
 
 The owner also decided that the two warnings, the TinyCC box and the line
 that names GCC leave the reading path:
@@ -417,6 +418,13 @@ that names GCC leave the reading path:
 An automated licensing review read the shared shell at
 commit 139d9ea, an earlier state of that pull request. It found
 [no licence reason against the design](https://github.com/snowch-labs/course-and-lab-shared/pull/68#issuecomment-7960738399)
-and listed 13 points for this release. It is a careful reading by a machine,
-not a legal opinion. No independent review of this pull request is recorded
-here yet.
+and listed 13 points for this release. A second automated review then read
+this pull request at commit 1396dbc and
+[found it safe to go live](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7966099736),
+once the final shared shell is in and the reviewer has looked at the result.
+It confirmed that the unchanged source files still cover the new snapshot.
+Its one other point about the site was that a saved
+runtime-linux-v0.2.0-rc.1 had no link to its own source. The shell now links
+that version's release page and notices. The last look at the final shell is
+not recorded here yet. Both are careful readings by a machine, not legal
+opinions.

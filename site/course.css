@@ -69,8 +69,8 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-lessons a{flex:1;display:flex;align-items:baseline;gap:.6rem;min-height:44px;padding:.55rem 0;color:var(--ink);font-weight:550;text-decoration:none}
 .home-lessons a:hover{text-decoration:underline}
 .home-n{flex:none;width:2.4rem;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
-.home-tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:.8rem;color:transparent}
-.home-lessons .is-done .home-tick{background:var(--done);border-color:var(--done);color:var(--card)}
+.home-tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:0}
+.home-lessons .is-done .home-tick{font-size:.8rem;background:var(--done);border-color:var(--done);color:var(--card)}
 .home-lessons .is-next a{color:var(--accent);font-weight:700}
 .home-lessons .is-next .home-tick{border-color:var(--accent)}
 .home-state{flex:none;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)}

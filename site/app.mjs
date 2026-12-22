@@ -252,9 +252,6 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
 const showCompiler = () => compiler?.note(lessonNeedsGcc()
   ? 'This lesson always uses GCC, for its messages. Your choice is for the other lessons.'
   : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
-// Another tab may have changed it.
-addEventListener('storage', event => { if (event.key === COMPILER_KEY || event.key === null) compiler?.set(chosenCompiler()); });
-
 // After three slow builds with GCC in a row, one offer to use TinyCC, after the
 // hint that follows Output. TinyCC needs a fast start of Linux.
 const slowBuilds = mountSlowBuildOffer({
@@ -266,6 +263,13 @@ const slowBuilds = mountSlowBuildOffer({
     if (kept) compiler.set('tinycc');
     return kept;
   },
+});
+
+// Another tab may have changed the compiler. Then an open offer goes too.
+addEventListener('storage', event => {
+  if (event.key !== COMPILER_KEY && event.key !== null) return;
+  compiler?.set(chosenCompiler());
+  slowBuilds.check();
 });
 
 // After each build: a program that ran to its end may bring the offer to save
