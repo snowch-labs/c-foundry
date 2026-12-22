@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {edits} = require('./try-it-edits.json');
 const steps = require('./fix-steps.json').lessons;
+const {openStep} = require('./runtime-browser.cjs');
 
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
@@ -33,6 +34,12 @@ const steps = require('./fix-steps.json').lessons;
       chapter = name;
       const selector = `article#${id}[data-lesson^="${name}-"]`;
       if (await page.locator(selector).count()) return;
+      await arrive(id, name);
+      // A lesson in steps shows its program and Build and run together in Run it.
+      await openStep(page, selector, 'run');
+    };
+    const arrive = async (id, name) => {
+      const selector = `article#${id}[data-lesson^="${name}-"]`;
       await page.evaluate(href => {
         const link = Object.assign(document.createElement('a'), {href});
         document.body.append(link);
