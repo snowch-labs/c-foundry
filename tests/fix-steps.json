@@ -69,8 +69,8 @@
        {"name": "a slash for the backslash", "replace": [["Welcome", "Welcome/n"]], "phase": "output", "hint": "Your program prints a slash"},
        {"name": "newline before Welcome", "replace": [["Welcome", "\\nWelcome"]], "phase": "output", "hint": "The line now breaks before Welcome."},
        {"name": "a space for the newline", "replace": [["Welcome", "Welcome "]], "phase": "output", "hint": ""},
-       {"name": "newline on the count line, 1 added", "replace": [["\"count=%d\\n\", written", "\"\\ncount=%d\\n\", written + 1"]], "phase": "source", "hint": "Your program adds a number to the count."},
-       {"name": "1 added to the call", "replace": [["printf(\"Welcome\")", "printf(\"Welcome\") + 1"], ["\"count", "\"\\ncount"]], "phase": "source", "hint": "Your program adds a number to the count."},
+       {"name": "newline on the count line, 1 added", "replace": [["\"count=%d\\n\", written", "\"\\ncount=%d\\n\", written + 1"]], "phase": "source", "hint": "Your program adds a number to the count, so the count is not what printf returned."},
+       {"name": "1 added to the call", "replace": [["printf(\"Welcome\")", "printf(\"Welcome\") + 1"], ["\"count", "\"\\ncount"]], "phase": "source", "hint": "Your program adds a number to the count, so the count is not what printf returned."},
        {"name": "8 stored in written", "replace": [["int written = printf(\"Welcome\");", "int written = 8;\n    printf(\"Welcome\\n\");"]], "phase": "variant-fail", "hint": "The page changed Welcome to"}]},
     {"lesson": "values-1", "starter": "7\n2.5\nA\n1",
      "fixes": [

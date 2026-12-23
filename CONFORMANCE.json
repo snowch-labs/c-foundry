@@ -716,7 +716,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 126 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:105, 2.3:92), and opening the step loads the program where the guide asks for a button.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:105, 2.3:92), and opening the step loads the program where the guide asks for a button.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {
