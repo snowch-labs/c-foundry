@@ -4,6 +4,7 @@
 //
 // Usage: ROOT=http://127.0.0.1:8156/c-foundry/ CHROMIUM=... node tests/typed-input-real.cjs
 // COMPILER=tinycc runs them with TinyCC, whose own messages have no hints. LESSON=id runs one.
+// WIDTH=820 runs them at a tablet's width, 390 without it.
 //   ROOT is a served course (tests/serve-runtime.cjs). Needs playwright (NODE_PATH).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,13 +13,14 @@ const playwright = require('playwright');
 const ENGINE = process.env.BROWSER || 'chromium';
 const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
 const COMPILER = process.env.COMPILER || 'gcc';
+const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
 
 async function main() {
   const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'} : {});
   try {
-    const page = await browser.newPage({viewport: {width: 390, height: 740}, reducedMotion: 'reduce', hasTouch: true});
+    const page = await browser.newPage({viewport: VIEW, reducedMotion: 'reduce', hasTouch: true});
     const errors = [], rest = () => page.waitForTimeout(450);
     page.on('pageerror', error => errors.push(String(error)));
     page.on('dialog', dialog => dialog.accept());
@@ -73,7 +75,7 @@ async function main() {
       assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('.program-row input')));
       assert.equal(await page.isVisible('[data-build]'), false);
       // With half of the screen under a phone's keyboard, the question, the field and Enter are in view.
-      await page.setViewportSize({width: 390, height: 400});
+      await page.setViewportSize({...VIEW, height: Math.round(VIEW.height * .54)});
       await rest();
       assert.ok(await inView('.program-enter') && await inView('.program-row input'), 'above the keyboard');
       assert.ok(await page.locator('[data-output]').evaluate(node => {
@@ -82,7 +84,7 @@ async function main() {
         const line = [...range.getClientRects()].at(-1), box = node.getBoundingClientRect();
         return line.top >= Math.max(0, box.top) && line.bottom <= Math.min(innerHeight, box.bottom) + 1;
       }), 'the last line of Output above the keyboard');
-      await page.setViewportSize({width: 390, height: 740});
+      await page.setViewportSize(VIEW);
       await rest();
       // Early in step 3: the way back leads to the field.
       await step(3);
