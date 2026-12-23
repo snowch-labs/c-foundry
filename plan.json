@@ -105,6 +105,38 @@
       ]
     },
     {
+      "title": "The database with SIMD",
+      "summary": "Give one instruction several values, and answer a query of your own database in fewer steps.",
+      "chapters": [
+        {"folder": "lanes", "title": "Several values at once",
+         "summary": "Add several numbers with one instruction, and handle the numbers left over."},
+        {"folder": "processor-choice", "title": "One program, several processors",
+         "summary": "Choose the fast version when the processor has it, and keep a plain version for the others."},
+        {"folder": "columns", "title": "Columns side by side",
+         "summary": "Keep each column of your table together in memory, so that one instruction reads several scores."},
+        {"folder": "row-masks", "title": "Choosing rows with a mask",
+         "summary": "Compare several rows at once, and turn the marked places into row numbers."},
+        {"folder": "column-totals", "title": "Adding up a column",
+         "summary": "Answer one query with a plain loop and with SIMD, and compare the results and the steps."}
+      ]
+    },
+    {
+      "title": "The database on a GPU",
+      "summary": "Write GPU programs in C, and let the GPU choose, group and join your rows.",
+      "chapters": [
+        {"folder": "first-gpu", "title": "Your first GPU program",
+         "summary": "Start many threads on a GPU, let each thread write its own value, and copy the values back."},
+        {"folder": "gpu-filter", "title": "Choosing rows on a GPU",
+         "summary": "Choose rows and add up a column on a GPU, and check the answer with your plain C program."},
+        {"folder": "gpu-groups", "title": "Groups of rows",
+         "summary": "Count and add up each group of rows on a GPU."},
+        {"folder": "gpu-join", "title": "Joining two tables on a GPU",
+         "summary": "Find every pair of rows that match, first in plain C and then on a GPU."},
+        {"folder": "choose-engine", "title": "Plain C, SIMD or GPU",
+         "summary": "Choose where a query runs, by its number of rows and the bytes that must be copied."}
+      ]
+    },
+    {
       "title": "C on every system",
       "summary": "Write C that other systems and other people can use.",
       "chapters": [
@@ -159,11 +191,7 @@
         {"folder": "compiler", "title": "What the compiler does",
          "summary": "See how the compiler changes a loop, and keep the work you want to measure."},
         {"folder": "memory-speed", "title": "Memory and speed",
-         "summary": "Lay out data so that a program waits less for memory."},
-        {"folder": "lanes", "title": "Several values at once",
-         "summary": "Add several numbers with one instruction, and handle the numbers left over."},
-        {"folder": "processor-choice", "title": "One program, several processors",
-         "summary": "Select rows with special instructions, and keep a version for every other processor."},
+         "summary": "Change the order of a loop so that a program waits less for memory."},
         {"folder": "sharing-work", "title": "Sharing work between threads",
          "summary": "Split work so that every item is done once, and predict the gain."}
       ]
@@ -172,11 +200,9 @@
       "title": "A larger database",
       "summary": "Give the database faster queries, many users and a safe history.",
       "chapters": [
-        {"folder": "columns", "title": "Columns instead of rows",
-         "summary": "Store each column together, and add up only the rows that match."},
         {"folder": "richer-queries", "title": "Richer queries",
          "summary": "Use two conditions, and check the condition that removes more rows first."},
-        {"folder": "joins", "title": "Joining tables",
+        {"folder": "joins", "title": "Faster joins",
          "summary": "Combine rows from two tables in three ways, and compare the work."},
         {"folder": "many-clients", "title": "Many clients",
          "summary": "Let several clients read and write, and say what each client may see."},
