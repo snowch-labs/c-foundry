@@ -102,7 +102,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^Goodnmorning!$">The <code>\n</code> is two characters that together make one newline. Remove both, not only the backslash.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Good\nmorning!$">The line breaks after the word Good. Which <code>\n</code> is just after that word?</template>
 <template data-hint-general>Output should be Good morning! on one line. Each <code>\n</code> inside the quotation marks ends a line.</template>
-<template data-fix-pass>One <code>\n</code> is left, at the end of the text, so Good morning! stays on one line.</template>
+<template data-fix-pass>The <code>\n</code> after Good is gone, so Good morning! stays on one line.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 
 int main(void) {

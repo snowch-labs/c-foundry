@@ -71,6 +71,7 @@ function formOf(article) {
     feedback: article.querySelector('[data-predict-feedback]'),
     explain: article.querySelector('[data-explain]'),
     announce: article.querySelector('[data-announce]'),
+    question: box?.dataset.questionVersion,
     answer: box?.dataset.answer,
     answerText: box?.dataset.answerText,
     oldStarters: [...article.querySelectorAll('template[data-old-starter]')].map(item => item.content.textContent),
@@ -256,7 +257,7 @@ export function mount(main, {runner, environment, built}) {
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
       opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,
-      newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
+      questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
   }
 
   // Whether the lesson holds anything worth keeping.
@@ -311,13 +312,17 @@ export function mount(main, {runner, environment, built}) {
     const code = typeof saved?.code === 'string' && !form?.oldStarters.includes(saved.code) ? saved.code : given;
     if (!form) return {code};
     const fix = typeof saved?.fix === 'string' && saved.fixVersion === form.fix.version && saved.fix !== form.fix.faulty ? saved.fix : null;
-    return {code, fix, fixed: fix !== null && placeOf(saved).fixed, choice: asText(saved?.choice), marked: saved?.marked === true};
+    return {code, fix, fixed: fix !== null && placeOf(saved).fixed,
+      ...saved?.questionVersion === form.question ? {choice: asText(saved?.choice), marked: saved?.marked === true} : {choice: '', marked: false}};
   }
 
   // Takes in what another tab saved here since this tab last read or wrote the
   // record: the done mark, and each part that this tab has not changed itself. So
   // no tab writes an older copy over newer work. The step stays the one that is
   // open here. Returns whether the program in the editor is another one now.
+  // A tab that still shows an earlier version of the page takes nothing in: it writes
+  // its own copy over a newer fix or done mark. Both are put back at once, so they are
+  // there also when the learner leaves this page next.
   function catchUp(lesson) {
     if (restarted(lesson)) {
       follow(lesson);
@@ -335,8 +340,11 @@ export function mount(main, {runner, environment, built}) {
     const {form} = lesson, was = partsOf(lesson, before), theirs = partsOf(lesson, now), mine = partsOf(lesson, record(lesson));
     const theirsIsNew = (...names) => names.some(name => theirs[name] !== was[name]) && names.every(name => mine[name] === was[name]);
     const shown = lesson.code.value;
+    // Records from before the steps have no field "fixed".
+    const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
     lesson.done ||= now.done === true;
+    if (form && now.questionVersion === form.question) lesson.unasked &&= now.newQuestion === true;
     if (form && now.fixVersion === form.fix.version) {
       lesson.unread &&= now.newFix === true;
       lesson.oldFix ||= asText(now.oldFix);
@@ -347,7 +355,7 @@ export function mount(main, {runner, environment, built}) {
     }
     // A tab that still shows an earlier version of the page has another program to
     // fix. Work on it was kept above, as on a visit after the change.
-    if (form && now.fixVersion === form.fix.version && theirsIsNew('fix', 'fixed')) {
+    if (form && now.fixVersion === form.fix.version && !lost && theirsIsNew('fix', 'fixed')) {
       lesson.fix = theirs.fix ?? form.fix.faulty;
       if (lesson.mode === 'fix') {
         lesson.code.value = lesson.fix;
@@ -356,15 +364,18 @@ export function mount(main, {runner, environment, built}) {
       delete lesson.parked.fix;
       lesson.steps?.passed(theirs.fixed ? lesson.fix : null);
     }
-    if (form && theirsIsNew('choice', 'marked')) {
+    if (form && now.questionVersion === form.question && theirsIsNew('choice', 'marked')) {
       Object.assign(lesson, {choice: theirs.choice, marked: theirs.marked});
       if (lesson.marked) lesson.opened = true;
-      lesson.steps?.answered(placeOf(now).ran);
-      delete lesson.parked.example;
-      if (lesson.mode === 'example') {
-        forget(lesson);
-        show(lesson, EMPTY, undefined);
-        putBack(lesson, answer(lesson, 'example'));
+      // A guess alone says nothing about a run, so Output stays as it is here.
+      if (theirs.marked !== was.marked) {
+        lesson.steps?.answered(placeOf(now).ran);
+        delete lesson.parked.example;
+        if (lesson.mode === 'example') {
+          forget(lesson);
+          show(lesson, EMPTY, undefined);
+          putBack(lesson, answer(lesson, 'example'));
+        }
       }
       renderPredict(lesson);
     }
@@ -378,6 +389,13 @@ export function mount(main, {runner, environment, built}) {
     controls(lesson);
     // At the editor, where the learner looks when the program changes.
     if (changed) lesson.newer.textContent = NEWER;
+    if (lost || lesson.done && now.done !== true) {
+      try {
+        write(lesson);
+      } catch {
+        // The next save says that storage is unavailable.
+      }
+    }
     return changed;
   }
 
@@ -421,11 +439,22 @@ export function mount(main, {runner, environment, built}) {
     return {...draft, fix: null, fixed: false, output: draft.mode === 'fix' ? undefined : draft.output};
   }
 
+  // The same for a question that has changed with its program: a guess was about
+  // the old one. It is asked again, and the done mark stays.
+  function asked(lesson, draft) {
+    const guessed = draft?.form === 2 && (asText(draft.choice) !== '' || draft.marked === true);
+    const changed = lesson.stepped && guessed && draft.questionVersion !== lesson.form.question;
+    lesson.newQuestion = lesson.unasked = changed || draft?.newQuestion === true;
+    if (!changed) return draft;
+    return {...draft, choice: '', marked: false, opened: draft.marked === true || draft.opened === true, ran: '', told: false,
+      step: draft.step === 'run' || draft.step === 'why' ? 'read' : draft.step, output: draft.mode === 'fix' ? draft.output : undefined};
+  }
+
   function restore(lesson) {
     try {
       const saved = localStorage.getItem(lesson.key);
       lesson.known = saved;
-      const draft = renewed(lesson, JSON.parse(saved));
+      const draft = asked(lesson, renewed(lesson, JSON.parse(saved)));
       lesson.started = draft?.started;
       lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
@@ -1201,7 +1230,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.choice = '';
     lesson.marked = lesson.opened = false;
     lesson.fix = null;
-    lesson.renewed = lesson.unread = false;
+    lesson.renewed = lesson.unread = lesson.newQuestion = lesson.unasked = false;
     lesson.oldFix = '';
     lesson.code.value = lesson.example = lesson.code.defaultValue;
     lesson.code.setSelectionRange(0, 0);
@@ -1273,6 +1302,8 @@ export function mount(main, {runner, environment, built}) {
     } catch {
       if (workSaved(lesson)) kept(lesson, 'Could not clear browser storage. An older draft may return.', true);
     }
+    // This tab holds no work now, so what another tab saves from here on is newer.
+    if (!workSaved(lesson)) lesson.known = null;
     // To the top, as on arrival at the page (router.mjs).
     const title = lesson.article.querySelector('h1');
     title.tabIndex = -1;
@@ -1394,9 +1425,13 @@ export function mount(main, {runner, environment, built}) {
       calm(lesson, (lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
-        if (worthKeeping(lesson) || lesson.started || restarted(lesson)) {
-          if (!write(lesson)) return;
-        } else {
+        // A record with no work is written too, so that another tab follows the reset.
+        const work = worthKeeping(lesson);
+        try {
+          if ((work || localStorage.getItem(lesson.key) !== null) && !write(lesson)) return;
+        } catch (error) {
+          // Full storage has no room for it, but the old record can still go.
+          if (work) throw error;
           localStorage.removeItem(lesson.key);
           lesson.known = null;
         }

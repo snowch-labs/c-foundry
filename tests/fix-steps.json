@@ -34,7 +34,7 @@
        {"name": "both percent pairs halved", "replace": [["Loaded: %%d%%", "Loaded: %d%"]], "phase": "warning", "hint": "GCC warns about the last percent sign"},
        {"name": "%hd for the count", "replace": [["Loaded: %%d", "Loaded: %hd"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "%ld for the count", "replace": [["Loaded: %%d", "Loaded: %ld"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."}]},
-    {"lesson": "first-program-4", "starterBuildFails": "main.c:4:22: error: expected ';' before 'return'",
+    {"lesson": "first-program-4", "starterBuildFails": "main.c:5:20: error: expected ';' before 'return'",
      "fixes": [
        {"name": "closing quotation mark after the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n\");"]]}],
      "attempts": [
