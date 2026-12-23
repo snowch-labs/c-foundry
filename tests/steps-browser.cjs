@@ -805,7 +805,7 @@ const assert = require('node:assert/strict');
         // A walk through the steps there writes nothing.
         for (const id of ['fix', 'why', 'read']) await step(other, id);
         assert.match(await other.evaluate(key => localStorage.getItem(key), KEY), /^\{"started":"[^"]+"\}$/);
-        // Work in the first tab: a tab that shows none of it does not write over it by moving on.
+        // Work in the first tab stays when the learner moves on in the other one.
         await page.bringToFront();
         await step(page, 'fix');
         await page.fill('[data-code]', FIXED(faulty));
@@ -814,16 +814,16 @@ const assert = require('node:assert/strict');
         await other.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY, work]);
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
-        assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), work);
-        // The same when that tab has older work of its own, which its next steps would save.
+        const both = ({done, fixed, fix}) => [done, fixed, fix];
+        assert.deepEqual(both(await record(other)), [true, true, FIXED(faulty)]);
+        // The same when that tab has work of its own.
         await other.check('input[value=Yes]');
         await page.bringToFront();
         await page.fill('[data-code]', FIXED(faulty) + '// newer\n');
-        const newer = await page.evaluate(key => localStorage.getItem(key), KEY);
-        assert.match(newer, /newer/);
+        await other.waitForFunction(key => localStorage.getItem(key).includes('newer'), KEY);
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
-        assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), newer, 'moving on never saves over newer work');
+        assert.deepEqual([...both(await record(other)), (await record(other)).choice], [true, false, FIXED(faulty) + '// newer\n', 'Yes'], 'moving on never saves over newer work');
         await other.close();
 
         // During a build nothing is cleared. The step can change, and the editor follows when the build ends.
@@ -841,6 +841,120 @@ const assert = require('node:assert/strict');
         assert.equal(await text(page, '[data-wait]'), '');
         assert.equal((await record(page)).marked, true, 'the run that ended still counts');
         assert.deepEqual(me.asked, []);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+    },
+
+    // One lesson in two tabs: no tab takes away the done mark or writes an older copy
+    // over newer work. A tab may miss the message about a change, as on a phone that
+    // had put it to sleep, so it looks again before it writes.
+    async tabs() {
+      const NEWER = 'You changed this program in another tab. This is the newer one.';
+      for (const width of [390, 820]) for (const deaf of [false, true]) {
+        const place = `${width} px${deaf ? ', message missed' : ''}`;
+        const pair = async (kept = {}) => {
+          const me = await learner({width, kept}), old = await me.context.newPage();
+          old.on('pageerror', error => me.errors.push(error.message));
+          if (deaf) await old.addInitScript(() => addEventListener('storage', event => event.stopImmediatePropagation(), true));
+          await old.goto(LESSON);
+          await ready(old);
+          return {me, old, page: me.page};
+        };
+        // What one tab wrote reaches the other a moment later.
+        const same = async (from, to) => {
+          const want = await from.evaluate(key => localStorage.getItem(key), KEY);
+          await to.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY, want]);
+          await to.bringToFront();
+          await rest(to);
+        };
+        const finish = async page => {
+          await page.bringToFront();
+          await page.check('input[value=No]');
+          await next(page, 'run');
+          await build(page, good);
+          await step(page, 'fix');
+          const faulty = await code(page);
+          await page.fill('[data-code]', FIXED(faulty));
+          await build(page, good);
+          await rest(page);
+          assert.equal((await record(page)).done, true);
+          return faulty;
+        };
+        // Finished in one, a guess in the other.
+        let {me, old, page} = await pair();
+        const faulty = await finish(page), fixed = FIXED(faulty);
+        await same(page, old);
+        if (!deaf) {
+          const now = await state(old);
+          assert.deepEqual([now.open, now.results], [['read'], ['Your guess: No', 'It ended with: Second', 'Answer', 'Fixed'].map((words, index) => index === 2 ? now.results[2] : words)], place);
+          assert.equal(await shown(old, 'input[value=Yes]'), false, 'the question is answered there too');
+        } else await old.check('input[value=Yes]');
+        await next(old, 'run');
+        let now = await record(old);
+        assert.deepEqual([now.done, now.fixed, now.fix, now.choice], [true, true, fixed, deaf ? 'Yes' : 'No'], place);
+        await step(old, 'fix');
+        assert.equal(await code(old), fixed, place);
+        assert.equal(await shown(old, '[data-donebar]'), true, place);
+        // And the first tab follows.
+        await same(old, page);
+        assert.equal(await shown(page, '[data-donebar]'), true, place);
+        assert.equal(await code(page), fixed, place);
+        // A key in an older copy brings the newer one, and says so.
+        await page.fill('[data-code]', fixed + '// one\n');
+        await same(page, old);
+        if (deaf) {
+          assert.equal(await code(old), fixed);
+          await old.locator('[data-code]').press('Control+End');
+          await old.keyboard.type('x');
+        }
+        assert.equal(await code(old), fixed + '// one\n', place);
+        assert.equal(await old.locator('.step-notice, [data-status]').evaluateAll((list, words) => list.filter(node => {
+          const box = node.getBoundingClientRect();
+          return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+        }).length, NEWER), 1, place + ': said once, in view');
+        assert.equal((await record(old)).fix, fixed + '// one\n', place);
+        await old.locator('[data-code]').press('Control+End');
+        await old.keyboard.type('// two');
+        assert.equal((await record(old)).fix, fixed + '// one\n// two', place);
+        // A tab that was asleep looks when the learner comes back to it.
+        await same(old, page);
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await page.fill('[data-code]', fixed + '// three\n');
+        await same(page, old);
+        await old.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        assert.equal(await code(old), fixed + '// three\n', place);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+
+        // The example changed in one and the fix in the other: both stay. A reset in one leaves the other's work.
+        ({me, old, page} = await pair());
+        await step(old, 'fix');
+        await old.fill('[data-code]', faulty + '// mine\n');
+        await same(old, page);
+        const starter = await code(page);
+        await page.fill('[data-code]', starter + '// mine\n');
+        now = await record(page);
+        assert.deepEqual([now.code, now.fix], [starter + '// mine\n', faulty + '// mine\n'], place);
+        await page.locator('[data-reset]').click();
+        now = await record(page);
+        assert.deepEqual([now.code, now.fix], [starter, faulty + '// mine\n'], place);
+        // During a build the editor stays as it is. A pass of the older copy counts, and the newer copy is kept.
+        await same(page, old);
+        await old.fill('[data-code]', fixed);
+        await same(old, page);
+        await step(page, 'fix');
+        assert.deepEqual([await code(page), await code(old)], [fixed, fixed], place);
+        await old.evaluate(() => { window.hold = true; });
+        await build(old, good);
+        await page.bringToFront();
+        await page.fill('[data-code]', fixed + '// newer\n');
+        await same(page, old);
+        assert.equal(await code(old), fixed, place);
+        await old.evaluate(() => { window.hold = false; window.held(); });
+        await rest(old);
+        now = await record(old);
+        assert.deepEqual([now.done, now.fix, await code(old)], [true, fixed + '// newer\n', fixed + '// newer\n'], place);
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }

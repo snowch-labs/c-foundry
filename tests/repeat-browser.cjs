@@ -596,35 +596,30 @@ const assert = require('node:assert/strict');
     await second.waitForTimeout(300);
     assert.equal(await second.inputValue('[data-code]'), starter + '/* a */\n');
     await second.close();
-    // Reset in a tab that shows none of the work asks first, because it clears what
-    // another tab saved. Cancelled, it clears nothing. A chapter task is the same.
-    for (const [place, name, work] of [[path, id, old], ['values/task/', 'values-task', {code:'/* mine */\n', done:true}]]) {
-      const put = target => target.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + name, JSON.stringify(work)]);
-      const there = () => page.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY + name, JSON.stringify(work)]);
+    // Work from another tab shows here, so a reset is about what is on the screen. It
+    // never takes away a done mark or a fix. A chapter task is the same.
+    for (const [place, name, work] of [[path, id, {...old, mode:'example', code:starter + '/* mine */\n'}], ['values/task/', 'values-task', {code:'/* mine */\n', done:true}]]) {
       await page.evaluate(() => localStorage.clear());
       await visit(place);
-      // In a lesson the button shows once there is something to reset.
-      if (place === path) await page.fill('[data-code]', '/* here */\n');
-      else {
+      if (place !== path) {
         await page.locator('[data-reset]').click();
         assert.deepEqual(questions(), [], 'nothing is saved, so there is nothing to ask');
       }
+      await page.fill('[data-code]', '/* here */\n');
       second = await context.newPage();
       await second.goto(root);
-      await put(second);
-      await there();
+      await second.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + name, JSON.stringify(work)]);
+      await page.waitForFunction(value => document.querySelector('[data-code]').value === value, work.code);
       accept = false;
       await page.locator('[data-reset]').click();
-      assert.deepEqual(questions(), ['Reset this example and clear its saved draft? This also clears the work that another tab saved here.']);
+      assert.deepEqual(questions(), ['Reset this example and clear its saved draft?']);
       assert.deepEqual(await stored(name), work);
       accept = true;
       await page.locator('[data-reset]').click();
       assert.equal(questions().length, 1);
-      assert.equal(await stored(name), null);
-      // Work that this tab saved itself is only its own: the question is as before.
-      await page.fill('[data-code]', '/* here */\n');
-      await page.locator('[data-reset]').click();
-      assert.deepEqual(questions(), ['Reset this example and clear its saved draft?']);
+      const left = await stored(name);
+      assert.deepEqual([left.done, left.fix], [true, work.fix]);
+      assert.doesNotMatch(left.code, /mine|here/);
       await second.close();
     }
     // Nor is clearing browser data. What is on the screen stays, and the next

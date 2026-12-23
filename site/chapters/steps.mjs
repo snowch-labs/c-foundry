@@ -509,19 +509,21 @@ export function mountSteps(lesson, {bring, moved}) {
       told = false;
       open('read', {push: current !== 'read', focus: false});
     },
-    // The check passed for the program in the editor.
-    passed() { passed = lesson.fix; },
+    // The program that passed the check, or null.
+    passed(program) { passed = program; },
     // The output of the program as given, kept with the learner's place.
     answered(output) { ran = output; },
     get ran() { return ran; },
     get current() { return current; },
     record: () => ({step: current, ran, told, fixed: finished()}),
-    // News for the learner when the status line is not in the open step.
+    // News for the learner when the status line is out of sight. Returns whether it is said here.
     say(words) {
-      if (visible(lesson.status)) return;
+      const {top, bottom} = lesson.status.getBoundingClientRect();
+      if (visible(lesson.status) && top >= 0 && bottom <= height()) return false;
       notice.textContent = words;
       row(current).body.prepend(notice);
       if (form.announce) form.announce.textContent = words;
+      return true;
     },
     focus: () => row(current).button.focus({preventScroll: true}),
     remove() {

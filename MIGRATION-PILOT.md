@@ -121,7 +121,7 @@ The program to fix is not the example. The learner can open the example in step 
 
 Changed for every lesson at the same time:
 
-- Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
+- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the page says "You changed this program in another tab. This is the newer one." Only "Start this lesson again" takes a done mark away.
 - "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
 ### Early and out of order
