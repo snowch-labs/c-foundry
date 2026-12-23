@@ -2,10 +2,17 @@
 
 ## Scope
 
-The learner distinguishes edited source from the executable produced by
-the last successful compilation. Check for a prediction before running,
-a revised answer after rebuilding and transfer to a third direction.
-A correct click alone cannot establish understanding.
+Chapters 1 and 2: ten lessons in four steps (read and guess, run the program,
+what happened, fix a program and check it) and two chapter tasks. Each lesson
+runs real GCC on Linux in the browser.
+
+The learner reads a program, predicts what Output shows, builds and runs it,
+compares, and then repairs one fault in another program. A correct guess alone
+does not show understanding. The page marks a lesson as done when the repaired
+program passes its check.
+
+The entries below are in the order in which they were made. The first ones
+describe a single lesson that the course no longer has.
 
 ## Dependency record
 
@@ -463,6 +470,39 @@ and [runtime release contract](https://github.com/snowch-labs/course-and-lab-sha
 now record the same decision. It is a project rule, not a licence condition:
 the licensing review says that no licence asks for the offer.
 
+## 2026-12-22 and 2026-12-23 · The ten lessons in steps
+
+[Pull request 29](https://github.com/snowch-labs/c-foundry/pull/29) put
+lesson 1.2 in four steps.
+[Pull request 30](https://github.com/snowch-labs/c-foundry/pull/30) did the
+same for the other nine lessons, and gave six of them a new program to fix. In
+those six, a learner could pass by copying the example or a line of it.
+
+Automated reviews by independent agents read each one, and read the final state
+again after the corrections:
+
+| Pull request | First review | Final look | Live as |
+| --- | --- | --- | --- |
+| 29 | [b17cbe3](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7958401233): two points to fix first | [8560475](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7963087420): ready | [4bf84b2](https://github.com/snowch-labs/c-foundry/commit/4bf84b2885b6a36ceebc2f6c6b57de92a18f50c3) |
+| 30 | [d8cd5c4](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7972569324) and [a52b1da](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7977290177): one point to fix first in each | [eea9636](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7979283316): good to merge | [2b1bec5](https://github.com/snowch-labs/c-foundry/commit/2b1bec56170f5532a041e51b7ede79f2d40d8bf0) |
+
+The points to fix first were:
+
+- a page that named a button out of view on a phone, and a step that showed the
+  wrong program during a build (29);
+- a message that did not say that an old fix had been removed, and a tab that
+  could delete newer work from another tab (30).
+
+On 2026-12-23 the owner decided the new question of lesson 1.4: what will Output
+show when one line has a mistake?
+
+**Limits.** No licensing review was made of either pull request. Neither changed
+the pinned runtime, the shared shell or a licence text. The reviews read the
+lessons, the fixes and the saved work. They had no list of wording rules, so
+unclear words passed: issue
+[43](https://github.com/snowch-labs/c-foundry/issues/43). A screen reader, a
+printer and a real on-screen keyboard were not tried.
+
 ## 2026-12-23 · The shared shell's follow-up
 
 The shared shell moves to
@@ -495,3 +535,35 @@ at commit `9adc10fe8e81e3110ad99b2734fcdfc21a08597c`:
 
 All three are careful readings by a machine, not legal opinions. The two of
 this change did not cover Firefox, Safari or a real phone.
+
+## 2026-12-23 · Conformance review
+
+**Worst for a learner:** the lessons cannot be opened without a connection, even
+with Linux saved
+([issue 33](https://github.com/snowch-labs/c-foundry/issues/33)).
+
+An automated review by an independent agent answered every shared rule that
+applies to the course. The answers are in [CONFORMANCE.json](CONFORMANCE.json).
+
+| | |
+| --- | --- |
+| Commit | `2b1bec56170f5532a041e51b7ede79f2d40d8bf0` |
+| Rules | shared `b10f749790b037921320fab78b28a74d84688f7d` |
+| Profile | in `CONFORMANCE.json` |
+| Tried in | Chromium on Linux, with the released files of runtime-linux v0.2.0-rc.2 |
+| Reviewer | an independent automated agent |
+
+The answers name files and lines at that commit. The agent that wrote pull
+request 32 then answered again the rules that it changes, and set the file to
+the rules of shared `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`, the commit that
+the course pins. Both lists have the same 247 rules; ten are worded in another
+way, about the place of the link to the sources.
+
+Each finding that nobody was working on has an issue, 33 to 45. The answers that
+still link [issue 10](https://github.com/snowch-labs/c-foundry/issues/10) are
+about Settings or smaller teaching points.
+
+Not tried: Firefox, Safari, a real phone, a screen reader, a printer and the
+live site. The review is a careful reading by a machine. It is not a legal
+opinion, and it does not replace the people that
+[issue 45](https://github.com/snowch-labs/c-foundry/issues/45) asks for.

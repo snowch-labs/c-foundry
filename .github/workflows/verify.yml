@@ -29,6 +29,10 @@ jobs:
         run: |
           python3 -B build.py preflight
           python3 -B -m unittest discover -s tests
+      # Every shared rule that applies to the course has an answer, and an answer
+      # that is not "meets" has an issue. The rules are those of the pinned commit.
+      - name: Check the answers to the shared rules
+        run: python3 -B .work/shared/conformance/validate.py CONFORMANCE.json --rules .work/shared/conformance/rules.json
       # A draft may try a shared commit that is still in review. Nothing else may:
       # deploy.yml needs this workflow to pass on main.
       - name: Check that the shared commit is on shared's main
