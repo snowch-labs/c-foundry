@@ -18,7 +18,8 @@ in this browser. Without scripts the page still lists every lesson.
 
 `plan.json` holds every part and chapter in order. A chapter's number is its
 place in that file. `contents.py` writes the page's contents from the plan and the
-chapter pages. A chapter becomes a link when `site/chapters/` has a folder with
+chapter pages, and `site/course.json`, the number of chapters that the
+[home page of all courses](https://snowch-labs.github.io/) shows. A chapter becomes a link when `site/chapters/` has a folder with
 its name. Nothing in the plan needs to change for that.
 
 - To move, split or rename a chapter that is not written, change `plan.json`.

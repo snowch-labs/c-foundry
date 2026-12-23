@@ -20,6 +20,10 @@ class HomeContents(unittest.TestCase):
         home = (ROOT/'site/index.html').read_text()
         self.assertEqual(contents.render(home, contents.chapters(ROOT/'site')), home,
                          'Run python3 -B contents.py')
+        # The home page of all courses reads the number of chapters from this file, and is linked here.
+        self.assertEqual((ROOT/'site/course.json').read_text(), contents.counts(contents.chapters(ROOT/'site')),
+                         'Run python3 -B contents.py')
+        self.assertIn('<a href="/">All courses</a></p>\n</main>', home)
 
     def test_every_lesson_page_is_listed_in_order(self):
         home = (ROOT/'site/index.html').read_text()
