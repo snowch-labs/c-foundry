@@ -60,3 +60,7 @@
 [data-intro-compact]>.runner-intro-foot { margin:0 -12px 0; padding-inline:12px; }
 [data-intro-warnings-first]>h2 { order:-2; }
 [data-intro-warnings-first]>#runner-intro-warnings { order:-1; }
+/* The Source and licences link beside the main Run button. Quiet, and at least
+   44px to tap. In a row that wraps it takes two lines before it takes a row of
+   its own, so it does not push the output down. */
+.run-source-link { display:inline-flex; align-items:center; box-sizing:border-box; flex:1 1 5.6em; min-width:0; max-width:max-content; min-height:44px; padding:0 4px; color:inherit; font-size:.82rem; font-weight:400; line-height:1.25; text-decoration:underline; text-underline-offset:2px; }
