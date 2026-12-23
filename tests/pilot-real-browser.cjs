@@ -288,7 +288,7 @@ const {openStep} = require('./runtime-browser.cjs');
     const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
     const linux = await boots();
     page.once('dialog', dialog => dialog.accept());
-    await page.locator('#lesson-1 [data-fix-feedback] + .lesson-again [data-again]').click();
+    await page.locator('#lesson-1 [data-fix-feedback] ~ .lesson-again [data-again]').click();
     await build('lesson-1', '');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Not fixed yet\. /);
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);

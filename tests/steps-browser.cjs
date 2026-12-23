@@ -1378,6 +1378,116 @@ const assert = require('node:assert/strict');
     },
 
     // What the page does not say, and what must not move.
+    // After three wrong tries the page offers the answer, and the learner still has to run it.
+    async answer() {
+      const box = '[data-answer-box]', bad = {compile: ok, run: {...ok, out: 'Something else\n'}};
+      const tries = (page, key) => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.tries, key);
+      for (const width of [320, 390, 820, 1280]) {
+        const me = await learner({width}), {page} = me, place = words => where(width, words);
+        await step(page, 'fix');
+        const faulty = await code(page), mine = faulty + '// mine\n';
+        await page.fill('[data-code]', mine);
+        // Linux failed, or the compiler ran out of time: that is no try.
+        for (const reply of [{error: 'Linux did not respond.'}, {compile: {status: 124, expired: true, err: ''}}]) await build(page, reply);
+        assert.equal(await tries(page, KEY), undefined);
+        // A build that fails is a try, like a wrong output.
+        for (const [count, reply] of [[1, short], [2, {compile: {status: 1, err: 'main.c:9:1: error: something\n'}}]]) {
+          await build(page, reply);
+          await rest(page);
+          assert.equal(await tries(page, KEY), count);
+          assert.equal(await shown(page, box), false, place('no answer after ' + count));
+        }
+        // The count survives a reload.
+        await page.reload();
+        await ready(page);
+        assert.equal(await shown(page, box), false);
+        await build(page, bad);
+        await rest(page);
+        assert.equal(await shown(page, box), true, place('the answer is offered'));
+        assert.equal(await page.locator(box).evaluate(node => node.open), false, 'and is closed');
+        const [link, hint, editor] = await Promise.all([box + ' > summary', '[data-fix-feedback]', '.lesson-code'].map(part => page.locator(part).boundingBox()));
+        assert.equal(await text(page, box + ' > summary'), 'Show the answer');
+        assert.ok(link.y >= hint.y + hint.height && link.y - hint.y - hint.height < 30, place('under the hint'));
+        if (width < 820) assert.ok(link.y + link.height <= editor.y, place('and above the code'));
+        assert.ok(link.height >= 44 && link.height < 60, place('one line, easy to tap'));
+        await page.locator(box + ' > summary').click();
+        await rest(page);
+        assert.equal(await page.locator(box + ' pre').textContent(), 'printf("Go\\n");\nreturn 0;');
+        assert.equal(await inView(page, box), true, place('the whole answer is in view'));
+        await at(page, 'fix', null);
+        // It changes nothing in the program, and the lesson is not done.
+        assert.equal(await code(page), mine);
+        assert.equal((await record(page)).done, false);
+        // It stays open after another wrong try, and is offered again after a reload.
+        await build(page, short);
+        await rest(page);
+        assert.equal(await page.locator(box).evaluate(node => node.open), true);
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await shown(page, box), true, place('after a reload'));
+        assert.equal(await page.locator(box).evaluate(node => node.open), false);
+        // Only a right program passes. Then the answer has gone.
+        await page.fill('[data-code]', FIXED(faulty));
+        await build(page, good);
+        await rest(page);
+        assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. /);
+        assert.equal(await shown(page, box), false);
+        assert.equal((await record(page)).done, true);
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await shown(page, box), false, place('a finished step'));
+        // Try again starts the count again, and so does Start this lesson again.
+        await page.locator('[data-again]:visible', {hasText: 'Try again with this program'}).click();
+        await rest(page);
+        assert.equal(await tries(page, KEY), undefined);
+        for (let i = 0; i < 3; i += 1) await build(page, bad);
+        assert.equal(await shown(page, box), true);
+        await page.locator('[data-again]:visible', {hasText: 'Start this lesson again'}).click();
+        await step(page, 'fix');
+        assert.equal(await shown(page, box), false);
+        assert.equal(await tries(page, KEY), undefined);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+      // Every lesson and both tasks have one, and it fits a phone.
+      const pages = [1, 2, 3, 4, 5].flatMap(n => [`first-program/lesson-${n}/`, `values/lesson-${n}/`]).concat('first-program/task/', 'values/task/');
+      for (const path of pages) for (const width of [320, 390, 1280]) {
+        const me = await learner({width, at: root + 'chapters/' + path}), {page} = me, task = path.endsWith('task/');
+        if (task) await ready(page);
+        else await step(page, 'fix');
+        const given = await code(page);
+        for (let i = 0; i < 3; i += 1) {
+          assert.equal(await shown(page, box), false, path);
+          await build(page, bad);
+        }
+        await rest(page);
+        assert.equal(await shown(page, box), true, path);
+        await page.locator(box + ' > summary').click();
+        await rest(page);
+        assert.ok((await page.locator(box + ' pre').textContent()).length > 9, path);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path} at ${width}`);
+        assert.equal(await code(page), given, path);
+        if (task) {
+          await page.reload();
+          await ready(page);
+          assert.equal(await shown(page, box), true, path + ' after a reload');
+          const target = await page.locator('[data-target]').textContent(), other = page.locator('[data-variant-target]');
+          await page.fill('[data-code]', 'int biscuits = 10;\n');
+          await build(page, {compile: ok, run: {...ok, out: target + '\n'}, ...await other.count() ? {variant: {compile: ok, run: {...ok, out: await other.textContent() + '\n'}}} : {}});
+          await rest(page);
+          assert.match(await text(page, '[data-status]'), /matches the target/, path);
+          assert.equal(await shown(page, box), false, path + ' done');
+          // A change after that is no try.
+          for (let i = 0; i < 3; i += 1) await build(page, bad);
+          assert.equal(await shown(page, box), false, path + ' done, and changed');
+        }
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+    },
+
     async quiet() {
       const me = await learner(), {page} = me;
       assert.equal(await page.locator('[data-run], [data-fix-load]').count(), 0);

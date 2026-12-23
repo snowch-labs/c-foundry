@@ -403,7 +403,7 @@ class PilotContent(unittest.TestCase):
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
                       'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
-                      'questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
+                      'tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
@@ -541,7 +541,9 @@ class PilotContent(unittest.TestCase):
             raw, lessons = parse_chapter(chapter)
             task = lessons[-1]
             # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
-            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', raw, flags=re.S)
+            # The answer that the page offers after three wrong tries is a template, which the page does not show.
+            page = re.sub(r'<template data-answer .*?</template>', '', raw, flags=re.S)
+            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', page, flags=re.S)
             for line in task['target'].split('\n'):
                 self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
@@ -903,6 +905,50 @@ console.log(JSON.stringify({
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
                     self.assertEqual(executed.returncode, 0, executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
+
+    def test_every_answer_is_right(self):
+        """The answer that a page offers after three wrong tries: put in place of the lines
+        that it names, it passes the page's own check, without a warning."""
+        gcc = shutil.which('gcc')
+        node = shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        found = 0
+        for page in sorted((ROOT/'site/chapters').glob('*/*/index.html')):
+            raw = page.read_text()
+            fix = re.search(r'<pre class="pilot-snippet" data-fix-source><code>(.*?)</code></pre>', raw, re.S)
+            task = page.parent.name == 'task'
+            if not fix and not task:
+                self.assertNotIn('data-answer ', raw)
+                continue
+            with self.subTest(page=str(page.parent.relative_to(ROOT))):
+                given = fix or re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)
+                lines, answer = re.fullmatch(
+                    r'<p>[^<]*(?:<code>[^<]*</code>[^<]*)*:</p>\n<pre class="pilot-snippet">(?:.*?)</pre>\n<p>.*?\.</p>',
+                    re.search(r'<template data-answer [^>]*>(.*?)</template>', raw, re.S)[1], re.S) and (
+                    re.search(r'<template data-answer data-answer-lines="([^"]+)">', raw)[1],
+                    html.unescape(re.search(r'<template data-answer [^>]*>.*?<pre[^>]*>(.*?)</pre>', raw, re.S)[1]))
+                source = html.unescape(given[1]).rstrip('\n').split('\n')
+                first, last = (1, len(source)) if lines == 'all' else [int(n) for n in (lines.split('-') * 2)[:2]]
+                source[first - 1:last] = answer.split('\n')
+                source = '\n'.join(source) + '\n'
+                found += 1
+                compiled, executed = host_build(gcc, source)
+                self.assertEqual((compiled.returncode, compiled.stderr), (0, ''))
+                self.assertEqual(executed.returncode, 0)
+                if fix:
+                    chapter, number = page.parent.parent.name, page.parent.name.removeprefix('lesson-')
+                    spec = fix_spec(chapter + '-' + number)
+                    self.assertEqual(fix_verdict(node, gcc_result(gcc, source, spec), spec)['phase'], 'pass')
+                    continue
+                target = re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', raw, re.S)[1]
+                self.assertEqual(executed.stdout, target + '\n')
+                variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
+                if variant:
+                    pattern, replacement = (html.unescape(part) for part in variant.groups())
+                    want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
+                    self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
+        self.assertEqual(found, 12)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
