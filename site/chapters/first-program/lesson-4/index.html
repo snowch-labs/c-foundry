@@ -20,7 +20,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 4 of 5</span></p>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.4 Reading compiler errors</h1>
-<p>Every program so far built first time. This one has a mistake on line 4. This lesson shows how to read what GCC, the compiler on this page, says about it.</p>
+<p>Every program so far built first time. This one has a mistake on line 5. This lesson shows how to read what GCC, the compiler on this page, says about it.</p>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. Next comes the word error or warning, then the message. Below it, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
 <div class="lesson-form is-steps">
@@ -30,27 +30,28 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-4">main.c<span class="visually-hidden"> for lesson 1.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.4</span></button></div>
-<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
+<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
 
 int main(void) {
-    printf(&quot;Hello\n&quot;)
+    printf(&quot;Hello\n&quot;);
+    printf(&quot;Bye\n&quot;)
     return 0;
 }
 </textarea>
 <p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-first-program-4" data-position>Line 1, column 1</p>
 </div>
-<div class="lesson-predict" id="predict-first-program-4" data-predict data-answer="B" data-answer-text="B">
-<p><span class="lesson-question" id="question-first-program-4">Line 4, the <code>printf</code> line, has no semicolon at its end. What happens when you choose Build and run?</span></p>
+<div class="lesson-predict" id="predict-first-program-4" data-predict data-question-version="2" data-answer="C" data-answer-text="C">
+<p><span class="lesson-question" id="question-first-program-4">Line 5, the second <code>printf</code> line, has no semicolon at its end. What will Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-4">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output shows Hello</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> The build fails, and the first error points at line 4</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> The build fails, and the first error points at line 5, the return line</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Hello, because line 4 is right</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Hello and Bye</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Only messages from GCC</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> C needs the semicolon. Without it GCC cannot tell where the statement ends, so it does not build a program.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs.</template>
-<template data-feedback="C"><strong>You chose C.</strong> GCC names <code>return</code> because that is where it noticed the problem, but the location 4:22 points at line 4, where the semicolon belongs.</template>
-<template data-feedback=""><strong>Answer: B.</strong> The location 4:22 means line 4, column 22, just after the closing parenthesis.</template>
+<template data-feedback="A"><strong>You chose A.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 never ran.</template>
+<template data-feedback="B"><strong>You chose B.</strong> C needs the semicolon. Without it GCC cannot tell where the statement ends, so it does not build the program, and no line runs.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 did not print Hello either.</template>
+<template data-feedback=""><strong>Answer: C.</strong> GCC has to build the whole program before any line runs. One error stops the build, so not even line 4 ran.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -74,15 +75,15 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>Without the semicolon, GCC 12.2 on this page prints the message below.</p>
+<p>Without the semicolon on line 5, GCC 12.2 on this page prints the message below.</p>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
-main.c:4:22: error: expected ';' before 'return'
-    4 |     printf("Hello\n")
-      |                      ^
-      |                      ;
-    5 |     return 0;
+main.c:5:20: error: expected ';' before 'return'
+    5 |     printf("Bye\n")
+      |                    ^
+      |                    ;
+    6 |     return 0;
       |     ~~~~~~</code></pre>
-<p>The location 4:22 means line 4, column 22: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 5, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
+<p>The location 5:20 means line 5, column 20: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 6, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
 <p>One mistake can cause several messages. GCC tries to carry on after the first problem, and the messages after it often follow from it. Fix the first problem and build again before you read the rest.</p>
 <p>A warning alone does not stop the build: GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build.</p>
 <h3>Watch for</h3>
@@ -92,7 +93,7 @@ main.c:4:22: error: expected ';' before 'return'
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
 <p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Add the semicolon after the closing parenthesis, then build and run. Output shows Hello.</li></ol>
+<ol><li>Add the semicolon at the end of line 5, then build and run. Output shows Hello and then Bye.</li></ol>
 </details>
 </div>
 </li>
@@ -127,6 +128,13 @@ int main(void) {
 
 int main(void) {
     printf(&quot;Hello\n&quot;);
+    return 0;
+}
+</template>
+<template data-old-starter>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello\n&quot;)
     return 0;
 }
 </template>

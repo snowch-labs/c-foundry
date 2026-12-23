@@ -251,7 +251,7 @@ class PilotContent(unittest.TestCase):
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
         }
         # The answers the approved draft gives (docs/lesson-form-draft.md).
-        expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
+        expected_answers = {'first-program': ['C', 'No', 'C', 'C', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -397,7 +397,7 @@ class PilotContent(unittest.TestCase):
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
                       'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
-                      'newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
+                      'questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
@@ -567,7 +567,7 @@ class PilotContent(unittest.TestCase):
         values, lessons = parse_chapter('values')
         # GCC 12.2 in the guest names the printf line, not the next one.
         self.assertNotIn('error on the following line', first)
-        self.assertIn("main.c:4:22: error: expected ';' before 'return'", first)
+        self.assertIn("main.c:5:20: error: expected ';' before 'return'", first)
         # 0 - 1 is int arithmetic. Only unsigned operands wrap, and there is no UINT_MIN.
         self.assertNotIn('0 − 1 gives UINT_MAX', values)
         self.assertIn('there is no <code>UINT_MIN</code>', values)

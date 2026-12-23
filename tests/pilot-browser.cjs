@@ -249,7 +249,7 @@ const assert = require('node:assert/strict');
     assert.equal(record.code, '/* my draft */\n');
     assert.equal('prediction' in record, false);
     // Code wider than a phone screen scrolls sideways, with a note and keyboard access.
-    await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'B', marked:true, done:false});
+    await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'C', marked:true, questionVersion:'2', done:false});
     assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
     const wide = page.locator('#lesson-4 [data-explain] pre.pilot-snippet').nth(0);
     assert.equal(await wide.evaluate(node => node.scrollWidth > node.clientWidth), true);
