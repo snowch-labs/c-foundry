@@ -363,6 +363,18 @@ const BOOT = 370000;
     await page.evaluate(() => { window.cFoundryCodeRunner.worker.mark = 'guest one'; });
     assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
 
+    // Without a connection, Next does not load (issue 33). The lesson and its
+    // running Linux stay, and the program builds again.
+    await context.setOffline(true);
+    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('[data-not-loaded]').waitFor();
+    assert.equal(await page.textContent('[data-not-loaded]'), 'The page you chose did not load, so this page stays open. ' +
+      'Your work is still here, and Linux is still running. Check your connection, then try again.');
+    assert.equal(page.url(), ch1 + 'lesson-1/');
+    await build('lesson-1');
+    assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
+    await context.setOffline(false);
+
     // Next leads to Lesson 1.2 in the same document. Its first build needs no new boot.
     await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-2/');
     await arrived('1.2 Statements in main run in order');
