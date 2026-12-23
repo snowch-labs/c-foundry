@@ -19,8 +19,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 2 of 5</span></p>
 <article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
 <h1 aria-describedby="lesson-place">1.2 Statements in main run in order</h1>
-<p>Lesson 1.1 ran a program with one <code>printf</code> call. This program has two, and a return line after them.</p>
-<p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in it is a statement, and each statement here ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people that the compiler ignores.</p>
+<p>Lesson 1.1 ran a program with one <code>printf</code> call. The program in this lesson has two calls, and a return line after the second.</p>
+<p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in the body is a statement, and each statement in this lesson ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people, which the compiler ignores.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -49,15 +49,15 @@ Second
 <label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="No" autocomplete="off"><span>No. Output is only<br><code class="lesson-out">First
 Second</code></span></label>
 </fieldset>
-<template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program. It does not print. When the number is not 0, the status line under Build and run shows it.</template>
-<template data-feedback="No"><strong>You chose No. Output matches.</strong> The return line hands the number 0 back to whatever started the program. It does not print.</template>
-<template data-feedback=""><strong>Two lines, no third.</strong> The return line hands the number 0 back to whatever started the program. It does not print.</template>
+<template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing. When the number is not 0, the status line under Build and run shows the number.</template>
+<template data-feedback="No"><strong>You chose No. Output matches.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
+<template data-feedback=""><strong>Two lines, no third.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
 </li>
 <li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run it</h2>
+<h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
 <p>Choose Build and run. Then read every line of Output.</p>
 <div class="lesson-card lesson-run">
@@ -76,14 +76,14 @@ Second</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines.</p>
-<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. It is a status, not something to print, so Output does not show it. When a program returns any other number, this page says so in the status line under Build and run, for example Program exited with status 3.</p>
+<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. The number is a status, not something to print, so Output does not show it. When a program returns any other number, the status line under Build and run shows that number, for example Program exited with status 3.</p>
 <h3>Watch for</h3>
 <p>A missing semicolon or brace stops the program from building. <a href="../lesson-4/">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under Build and run.<pre class="pilot-snippet"><code>return 3;</code></pre></li></ol>
 </details>
 </div>
@@ -92,7 +92,7 @@ Second</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-2" data-fix data-fix-version="2" aria-label="Fix this code">
-<p data-fix-goal>This program should print Ready, then Set, then Go. It builds, but it leaves out the last line. It has one fault.</p>
+<p data-fix-goal>This program should print Ready, then Set, then Go, but it leaves out the last line. The program builds, and has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -106,11 +106,11 @@ int main(void) {
 Set
 Go</pre>
 <template data-fix-hint data-phase="output" data-when-output="^Ready\nGo$">Still two lines. What does <code>return</code> do to the statements below it?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Ready$(?![\s\S])">Now two messages are missing. The return line belongs after all three.</template>
-<template data-fix-hint data-phase="status" data-when-output="^Ready\nSet$">The number after <code>return</code> does not decide this. A return line ends <code>main</code> wherever it is.</template>
-<template data-fix-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before all three messages. It belongs after them.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Ready$(?![\s\S])">Now two messages are missing. The return line belongs after all three messages.</template>
+<template data-fix-hint data-phase="status" data-when-output="^Ready\nSet$">The number after <code>return</code> does not decide which lines print. A return line ends <code>main</code> wherever it stands.</template>
+<template data-fix-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before all three messages. The return line belongs after the last message.</template>
 <template data-hint-general>Output should be Ready, then Set, then Go. Read <code>main</code> from the top: which statement stops the program before the last message?</template>
-<template data-fix-pass>The return line ends the program at once, so nothing below it runs. It belongs last.</template>
+<template data-fix-pass>The return line ends the program at once, so nothing below it runs. The return line belongs last.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -121,7 +121,7 @@ int main(void) {
 </template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
 </div>
 </li>
 </ol>

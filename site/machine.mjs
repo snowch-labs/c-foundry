@@ -108,7 +108,7 @@ const tasks = {
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
     if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
-    stage('Running the new build. It is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
+    stage('Running the new build. The program is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
     result.run = await guest.run(runCommand(lesson, timeout));
     result.outcome = outcomeOf(result.run);
     // A task can ask for numbers worked out from variables. The page then builds a
@@ -118,7 +118,7 @@ const tasks = {
         compareOutput(result.run.out, variant.target).startsWith('Your output matches')) {
       const pattern = new RegExp(variant.pattern, 'g');
       if (!pattern.test(variant.source)) return {...result, variant: {missing: true}};
-      stage('Your output matches the target. Checking it again with ' + variant.change + '…', 'running');
+      stage('Your output matches the target. Checking your program again with ' + variant.change + '…', 'running');
       const id = lesson + '-check';
       const usable = compiler === 'tinycc' && !machine.restored ? 'gcc' : compiler;
       result.variant = {compile: await guest.run(compileCommand(id, usable), variant.source.replace(pattern, variant.replacement) + '\n')};
@@ -143,7 +143,7 @@ export function createMachine() {
   };
   machine.exec = async (request, context) => {
     // A program error keeps Linux running and is not counted as a build.
-    if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled. Its lesson page was left.', programError: true, outcome: 'stopped'};
+    if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled, because you left its lesson page.', programError: true, outcome: 'stopped'};
     return exec(request, context);
   };
   machine.destroy = () => {
