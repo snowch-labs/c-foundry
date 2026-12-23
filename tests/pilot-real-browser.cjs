@@ -246,7 +246,7 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await page.locator('#lesson-2 [data-hint]').isVisible(), false);
     await page.locator('#lesson-2').evaluate(article => { delete article.dataset.timeout; });
     const fourth = await code('lesson-4');
-    const fixedFourth = fourth.replace('printf("Hello\\n")\n', 'printf("Hello\\n");\n');
+    const fixedFourth = fourth.replace('printf("Bye\\n")\n', 'printf("Bye\\n");\n');
     assert.notEqual(fixedFourth, fourth);
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
@@ -259,7 +259,7 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .pilot-snippet').first().textContent()));
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     await free();
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     // A failed start keeps the last real output. The runtime keeps the files it
@@ -270,7 +270,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await wait('lesson-4', 'Linux stopped');
     // The runtime names the cause, so there is no reload dialog to close.
     assert.match(await page.textContent('#lesson-4 [data-status]'), /needs a file that is not saved on this device/);
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failRuntime = false;
     // Fix Lesson 1.1's faulty program, then leave and come back.
@@ -315,7 +315,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.locator('#lesson-1 [data-donebar]').waitFor();
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
     await open('lesson-4');
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
     await page.locator('.lesson-place a').click();

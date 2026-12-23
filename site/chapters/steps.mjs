@@ -145,6 +145,9 @@ export function mountSteps(lesson, {bring, moved}) {
   // The fix step's program changed since the learner's last visit.
   const news = make('p', 'pilot-note step-news');
   form.goal.before(news);
+  // The question changed since then, and with it the program.
+  const asked = make('p', 'pilot-note step-news');
+  row('read').body.prepend(asked);
   // Work on the old program, at the end of the step. A tap copies it.
   const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy it'), copied = make('span');
   oldCode.tabIndex = 0;
@@ -224,6 +227,9 @@ export function mountSteps(lesson, {bring, moved}) {
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;
     if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
+    asked.hidden = !lesson.newQuestion || Boolean(choice) || marked;
+    write(asked, 'This program and its question are new since your last visit, so your guess is cleared.' + (done ? ' The lesson stays done.' : ''));
+    if (current === 'read' && !asked.hidden) lesson.unasked = false;
     // Without a guess it is there, but it is not what the page asks for.
     const onwardToRun = row('read').body.querySelector('[data-next]');
     write(onwardToRun, choice || marked ? ONWARD.run : 'Skip the guess, and run it');

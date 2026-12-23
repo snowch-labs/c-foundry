@@ -130,7 +130,7 @@ const assert = require('node:assert/strict');
         const said = [...document.querySelectorAll('template[data-feedback]')].map(node => [node.dataset.feedback, flat(node.content)]);
         return {
           starter: document.querySelector('[data-code]').defaultValue, faulty: document.querySelector('[data-fix-source]').textContent + '\n',
-          gcc: document.querySelector('[data-compiler=gcc]') !== null, version: document.querySelector('[data-fix]').dataset.fixVersion,
+          gcc: document.querySelector('[data-compiler=gcc]') !== null, version: document.querySelector('[data-fix]').dataset.fixVersion, question: box.dataset.questionVersion,
           goal: flat(document.querySelector('[data-fix-goal]')), how: flat(document.querySelector('.step-how')),
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
@@ -141,7 +141,7 @@ const assert = require('node:assert/strict');
       });
       const edit = list => list.reduce((code, [from, to]) => { assert.equal(code.split(from).length, 2, id); return code.replace(from, to); }, given.faulty);
       const out = text => ({compile: ok, run: {...ok, out: text + '\n'}});
-      const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:4:22: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
+      const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:5:20: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
       yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
         shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starter, first: starterBuildFails ? error : out(starter), builds: !starterBuildFails,
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
@@ -638,7 +638,7 @@ const assert = require('node:assert/strict');
     async kept() {
       const look = await learner();
       for await (const one of lessons(look.page)) {
-        const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version};
+        const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version, questionVersion: one.question};
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
         const ended = !one.builds ? '' : 'It ended with: ' + one.shown.split('\n').at(-1);
@@ -734,6 +734,42 @@ const assert = require('node:assert/strict');
           await page.reload();
           await ready(page);
           assert.equal(await code(page), one.fixed, place);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+        // A question that changed with its program: the guess was about the old one, so the
+        // question is asked again. The done mark, the fix and a changed example stay.
+        if (one.question) for (const [name, value, id] of [
+          ['a finished lesson, from the long form', {mode: 'fix', fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix'],
+          ['a finished lesson, in steps', {fix: one.fixed, done: true, fixed: true, step: 'why', ran: 'x', told: true, output: {text: 'x', source: 'y', last: 'x'}}, 'read'],
+          ['a guess and no run', {marked: false, opened: false}, 'read'],
+          ['a changed example', {code: '/* mine */\n', output: {text: 'x', source: '/* mine */\n', last: 'x'}}, 'read'],
+        ]) {
+          const old = {...long, code: one.old.at(-1), choice: 'B', marked: true, opened: true, ...value};
+          delete old.questionVersion;
+          const saved = JSON.stringify(old), me = await learner({at: one.address, kept: {[one.key]: saved}}), {page} = me, place = `${one.id}, ${name}`;
+          const now_ = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key), done = old.done;
+          let now = await at(page, id, null);
+          assert.deepEqual(now.results, ['', '', '', done ? 'Fixed' : ''], place);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), one.key), saved, place + ': reading it changes nothing');
+          if (id === 'fix') {
+            assert.equal(await code(page), one.fixed, place);
+            await step(page, 'why');
+            assert.equal((await now_()).newQuestion, true, place);
+            await page.reload();
+            await ready(page);
+            await step(page, 'read');
+          }
+          assert.equal(await text(page, '[data-step=read] .step-news'), 'This program and its question are new since your last visit, so your guess is cleared.' + (done ? ' The lesson stays done.' : ''), place);
+          assert.equal(await page.locator('[data-step=read] .step-news').isVisible(), true, place);
+          assert.equal(await code(page), value.code ?? one.starter, place);
+          assert.equal(await page.locator('[data-predict] input:checked').count(), 0, place);
+          await guess(page, one, one.answer);
+          assert.equal(await page.locator('[data-step=read] .step-news').isVisible(), false, place);
+          await next(page, 'run');
+          assert.equal(await page.textContent('[data-output]'), EMPTY, place);
+          now = await now_();
+          assert.deepEqual([now.choice, now.done, now.fix, now.newQuestion, now.questionVersion], [one.answer, done, old.fix, undefined, one.question], place);
           assert.deepEqual(me.errors, []);
           await me.context.close();
         }

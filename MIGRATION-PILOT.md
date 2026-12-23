@@ -117,6 +117,7 @@ The program to fix is not the example. The learner can open the example in step 
 
 - `test_copying_the_example_does_not_pass` tries the whole example, and each of its lines in place of each line of the faulty program, in every lesson.
 - `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." The record keeps that news (`newFix`) until the learner has opened step 4. A learner who had changed the old program also reads that this work is not in the editor. It is kept (`oldFix`), and stands under "Your old program" at the end of the step, with a button to copy it, until the new program is fixed. `<template data-old-faulty>` holds each earlier program as given, so an untouched one is not taken for work. A finished lesson stays finished.
+- `data-question-version` does the same for a question whose program changed. A guess about the old one is cleared, the question is asked again, and step 1 says "This program and its question are new since your last visit, so your guess is cleared." (`newQuestion`) The done mark, the fix and a changed example stay.
 - When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
 
 Changed for every lesson at the same time:
@@ -171,7 +172,7 @@ The first owner test on a phone found a dead end: What happened, opened before a
 Wording changed in the nine lessons, because the parts of a lesson are now apart:
 
 - Each lesson's Run it says what to look for in Output.
-- Lesson 1.4: the first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
+- Lesson 1.4: the mistake is on line 5, after a line that is right, and the question is what Output will show. It tests a common belief: that the lines before a mistake still run. The owner approved this in place of the draft's question. The first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
 - Lesson 2.5: the program is not beside the explanation, so it says which lines and numbers it means. It no longer gives away the answer to the second optional step.
 
 ### The warnings line, the TinyCC box and the GCC line are gone

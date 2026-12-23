@@ -71,6 +71,7 @@ function formOf(article) {
     feedback: article.querySelector('[data-predict-feedback]'),
     explain: article.querySelector('[data-explain]'),
     announce: article.querySelector('[data-announce]'),
+    question: box?.dataset.questionVersion,
     answer: box?.dataset.answer,
     answerText: box?.dataset.answerText,
     oldStarters: [...article.querySelectorAll('template[data-old-starter]')].map(item => item.content.textContent),
@@ -256,7 +257,7 @@ export function mount(main, {runner, environment, built}) {
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
       opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,
-      newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
+      questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
   }
 
   // Whether the lesson holds anything worth keeping.
@@ -311,7 +312,8 @@ export function mount(main, {runner, environment, built}) {
     const code = typeof saved?.code === 'string' && !form?.oldStarters.includes(saved.code) ? saved.code : given;
     if (!form) return {code};
     const fix = typeof saved?.fix === 'string' && saved.fixVersion === form.fix.version && saved.fix !== form.fix.faulty ? saved.fix : null;
-    return {code, fix, fixed: fix !== null && placeOf(saved).fixed, choice: asText(saved?.choice), marked: saved?.marked === true};
+    return {code, fix, fixed: fix !== null && placeOf(saved).fixed,
+      ...saved?.questionVersion === form.question ? {choice: asText(saved?.choice), marked: saved?.marked === true} : {choice: '', marked: false}};
   }
 
   // Takes in what another tab saved here since this tab last read or wrote the
@@ -337,6 +339,7 @@ export function mount(main, {runner, environment, built}) {
     const shown = lesson.code.value;
     lesson.known = text;
     lesson.done ||= now.done === true;
+    if (form && now.questionVersion === form.question) lesson.unasked &&= now.newQuestion === true;
     if (form && now.fixVersion === form.fix.version) {
       lesson.unread &&= now.newFix === true;
       lesson.oldFix ||= asText(now.oldFix);
@@ -356,7 +359,7 @@ export function mount(main, {runner, environment, built}) {
       delete lesson.parked.fix;
       lesson.steps?.passed(theirs.fixed ? lesson.fix : null);
     }
-    if (form && theirsIsNew('choice', 'marked')) {
+    if (form && now.questionVersion === form.question && theirsIsNew('choice', 'marked')) {
       Object.assign(lesson, {choice: theirs.choice, marked: theirs.marked});
       if (lesson.marked) lesson.opened = true;
       lesson.steps?.answered(placeOf(now).ran);
@@ -421,11 +424,22 @@ export function mount(main, {runner, environment, built}) {
     return {...draft, fix: null, fixed: false, output: draft.mode === 'fix' ? undefined : draft.output};
   }
 
+  // The same for a question that has changed with its program: a guess was about
+  // the old one. It is asked again, and the done mark stays.
+  function asked(lesson, draft) {
+    const guessed = draft?.form === 2 && (asText(draft.choice) !== '' || draft.marked === true);
+    const changed = lesson.stepped && guessed && draft.questionVersion !== lesson.form.question;
+    lesson.newQuestion = lesson.unasked = changed || draft?.newQuestion === true;
+    if (!changed) return draft;
+    return {...draft, choice: '', marked: false, opened: draft.marked === true || draft.opened === true, ran: '', told: false,
+      step: draft.step === 'run' || draft.step === 'why' ? 'read' : draft.step, output: draft.mode === 'fix' ? draft.output : undefined};
+  }
+
   function restore(lesson) {
     try {
       const saved = localStorage.getItem(lesson.key);
       lesson.known = saved;
-      const draft = renewed(lesson, JSON.parse(saved));
+      const draft = asked(lesson, renewed(lesson, JSON.parse(saved)));
       lesson.started = draft?.started;
       lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
@@ -1201,7 +1215,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.choice = '';
     lesson.marked = lesson.opened = false;
     lesson.fix = null;
-    lesson.renewed = lesson.unread = false;
+    lesson.renewed = lesson.unread = lesson.newQuestion = lesson.unasked = false;
     lesson.oldFix = '';
     lesson.code.value = lesson.example = lesson.code.defaultValue;
     lesson.code.setSelectionRange(0, 0);
