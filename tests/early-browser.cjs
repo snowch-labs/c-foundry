@@ -5,12 +5,22 @@
 // TIMES=5 only measures: a build chosen 0, 3, 8 and 20 seconds after the page opens.
 const playwright = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {checkRelease, serve} = require('./runtime-browser.cjs');
 (async () => {
   const release = path.resolve(process.argv[2]);
   checkRelease(release);
-  const site = await serve(release, {site: path.resolve(process.argv[3] ?? path.join(__dirname, '../.work/web/c-foundry'))});
+  // The early start says nothing on the page about why it stays away. In this copy it
+  // tells the console. (A route of Playwright's would go around the runtime's worker.)
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'early-'));
+  fs.cpSync(path.resolve(process.argv[3] ?? path.join(__dirname, '../.work/web/c-foundry')), copy, {recursive: true});
+  const early = path.join(copy, 'early.mjs'), code = fs.readFileSync(early, 'utf8');
+  assert.ok(code.includes('report = () => {}') && code.includes('} catch { /*'));
+  fs.writeFileSync(early, code.replace('report = () => {}', 'report = (...all) => console.debug("early", ...all)')
+    .replace('} catch { /*', '} catch (error) { report("error", String(error)); /*'));
+  const site = await serve(release, {site: copy});
   const root = site.origin + '/c-foundry/';
   const browser = await playwright[process.env.BROWSER || 'chromium'].launch({executablePath: process.env.CHROMIUM, headless: true});
   const INTRO = 'c-foundry:code-runner-intro:2', LESSON = root + 'chapters/first-program/lesson-1/';
@@ -18,12 +28,6 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
   // A learner whose files are saved, by one start and build as on a first visit.
   const learner = async ({saved = true, before} = {}) => {
     const context = await browser.newContext({viewport: {width: 1000, height: 800}, reducedMotion: 'reduce'});
-    // The early start says nothing on the page about why it stays away. The test hears it.
-    await context.route('**/early.mjs', async route => {
-      const response = await route.fetch(), body = await response.text();
-      assert.ok(body.includes('report = () => {}') && body.includes('} catch { /*'));
-      await route.fulfill({response, body: body.replace('report = () => {}', 'report = (...all) => console.debug("early", ...all)').replace('} catch { /*', '} catch (error) { report("error", String(error)); /*')});
-    });
     context.on('console', message => { if (message.text().startsWith('early ')) heard.push(message.text().slice(6)); });
     if (saved) {
       await context.addInitScript(key => localStorage.setItem(key, '1'), INTRO);
@@ -88,7 +92,7 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
         await page.waitForFunction(() => window.cFoundryCodeRunner && document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
         await seconds(after);
         const said = await reason(page), took = await build(page), next = await build(page);
-        console.log(JSON.stringify({early, after, took, next, said: said.slice(0, 40), load: require('node:os').loadavg()[0].toFixed(1)}));
+        console.log(JSON.stringify({early, after, took, next, said: said.slice(0, 40), load: os.loadavg()[0].toFixed(1)}));
         await page.close();
       }
       return;
@@ -252,5 +256,6 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
   } finally {
     await browser.close();
     site.server.close();
+    fs.rmSync(copy, {recursive: true});
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
