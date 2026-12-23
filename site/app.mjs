@@ -8,6 +8,7 @@ import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { mountManuals } from './shell/manuals.mjs';
+import { mountCourseReset } from './shell/course-reset.mjs';
 import { mountSettingsChoice } from './shell/settings-choice.mjs';
 import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
@@ -176,15 +177,20 @@ let linux = null;
 // the new one. Linux keeps what a start downloads, so nobody needs to save it to
 // start it again, and anyone can save it in Settings (owner, 2026-12-22). The
 // shell keeps the answer.
-const OFFER = {
-  offer: missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
-    `About ${roundMegabytes(missing)} MB more. Then you can remove the old version in Settings.`,
+const newer = missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
+  `About ${roundMegabytes(missing)} MB more. The old version is then removed.`;
+const LINUX = {
+  canSave: 'Saving Linux lets it start without downloading again.',
+  lookSave: 'Save Linux',
+  save: 'Save now',
+  clearing: 'Clearing this site’s data in the browser removes your work and every downloaded file, in every course.',
+  updateOffer: (label, missing) => newer(missing),
+  offer: newer,
   offerAddons: () => '',
+  updateSave: 'Save Linux',
   offerSave: 'Save Linux',
   offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
   offerDeclined: 'Nothing was saved. You can save Linux in Settings.',
-  // The closed line over the add-ons: a download of up to 230 MB that no lesson uses.
-  setsLine: names => 'Add-on tools that no lesson needs: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? `, and ${names.length - 3} more` : ''),
 };
 async function olderSaved() {
   if (!linux) return false;
@@ -197,39 +203,36 @@ async function olderSaved() {
 const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 const actions = document.querySelector('header .header-actions');
 if (actions) {
-  const dialog = mountAppStatus(actions, {
-    runtime: 'Linux: runtime-linux, with GCC 12.2, TinyCC and the GNU C Library 2.36.',
-    links: [
-      ['Course MIT licence', new URL('LICENSE.txt', ROOT).href],
-      ['Material Symbols licence', new URL('shell/header-controls.LICENSE.txt', ROOT).href],
-      ['Course repository', 'https://github.com/snowch-labs/c-foundry'],
-    ],
-  });
-  dialog.querySelector('#offline-status').textContent = 'Lesson pages need a connection, even with Linux saved.';
+  const dialog = mountAppStatus(actions);
   // The Linux part needs the pin. If it cannot be read, opening Settings tries
   // again, and says so until it works.
   const missing = dialog.querySelector('[data-status-missing]');
   let shown = null;
   const showLinux = () => shown ??= readRuntimePin(new URL('runtime.json', ROOT).href).then(pin => {
     const label = pin.tag.replace(/-(v\d.*)$/, ' $1');
-    dialog.querySelector('[data-status-runtime]').textContent =
-      `Linux: ${label}, with GCC 12.2, TinyCC and the GNU C Library 2.36.`;
-    const list = dialog.querySelector('.status-links');
-    for (const [text, name] of [['Runtime notices, build instructions and reporting', 'index.html'], ['Runtime licence texts', 'terms.html']]) {
-      const link = document.createElement('a');
-      link.href = new URL(name, pin.runtime_url).href;
-      link.textContent = text;
-      list.prepend(link, ' ');
-    }
     missing.hidden = true;
-    linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '#offline-status',
-      offerAfter: afterOutput, text: OFFER, storage, stop: () => runner.release()});
+    linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '[data-status-missing]', addons: false,
+      offerAfter: afterOutput, text: LINUX, storage, stop: () => runner.release()});
+    // Always there, also once Linux is saved.
+    const lessons = document.createElement('p');
+    lessons.className = 'runtime-state';
+    lessons.textContent = 'Lessons still need a connection.';
+    dialog.querySelector('.runtime-look').before(lessons);
   }, () => {
     shown = null;
     missing.hidden = false;
   });
   showLinux();
   document.getElementById('app-status-open').addEventListener('click', showLinux);
+  mountCourseReset({
+    appId: shell.appId,
+    name: 'C Foundry',
+    home: ROOT.href,
+    isWork: chapter.isLessonWork,
+    count: chapter.lessonsOf,
+    // The mark by which another tab knows a restart (chapters/pilot.mjs).
+    mark: key => key.endsWith(':kept') ? null : chapter.restartMark(),
+  });
 }
 
 const router = createRouter({
@@ -256,8 +259,8 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
   id: 'compiler',
   label: 'Compiler',
   options: [
-    {value: 'gcc', label: 'GCC', description: 'The usual choice. More warnings.'},
-    {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+    {value: 'gcc', label: 'GCC', description: 'The usual choice. Points out more mistakes in your code.'},
+    {value: 'tinycc', label: 'TinyCC', description: 'Builds faster. Points out fewer mistakes.'},
   ],
   value: chosenCompiler(),
   onChange(value) {
@@ -269,7 +272,7 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
 function showCompiler() {
   const fixed = lessonNeedsGcc();
   compiler?.note(fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
-    : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
+    : '');
   // A learner who chose TinyCC also reads it in the lesson, under the status line.
   document.querySelector('[data-uses-gcc]')?.remove();
   if (!fixed || chosenCompiler() !== 'tinycc') return;
@@ -303,6 +306,7 @@ addEventListener('storage', event => {
 // After each build: a slow one with GCC may bring the offer of TinyCC, and a
 // program that ran to its end the offer of the new version of Linux. Never both
 // at once: an open offer of Linux makes way for TinyCC, and comes back later.
+let tidied = null;
 async function built({done, took}) {
   if (took !== null) {
     const open = document.querySelector('.runtime-offer:not(.slow-build-offer)[data-state="open"]');
@@ -310,6 +314,8 @@ async function built({done, took}) {
     if (place) open.remove();
     if (!slowBuilds.built(took) && place) place.after(open);
   }
+  // Linux works here in the version of now, so files that only an older version left can go.
+  if (done && linux) await (tidied ??= linux.tidy().catch(() => []));
   if (done && !document.querySelector('.slow-build-offer[data-state="open"]') &&
       await olderSaved().catch(() => false)) await linux.built().catch(() => false);
 }

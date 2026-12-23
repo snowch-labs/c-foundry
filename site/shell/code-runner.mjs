@@ -170,7 +170,12 @@ export class CodeRunner extends EventTarget {
             if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
           this.#settle(reply,job);
-          if(!job.preparing&&!reply.compileError&&!reply.error&&!['build-failed','no-compiler','stopped'].includes(this.outcome)){this.lastRunMs=Math.max(0,this.now()-job.requestedAt);this.completedRuns++;}
+          if(!job.preparing&&!reply.compileError&&!reply.error&&!['build-failed','no-compiler','stopped'].includes(this.outcome)){
+            // A failed program keeps the last successful time (SE-21). 'finished'
+            // is a course that does not say how its runs end.
+            if(['done','finished'].includes(this.outcome))this.lastRunMs=Math.max(0,this.now()-job.requestedAt);
+            this.completedRuns++;
+          }
           // A queued Run owns the next turn. A Ready notification here could
           // start competing navigation work before that Run claims the VM.
           if(pending){

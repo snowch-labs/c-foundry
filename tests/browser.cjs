@@ -245,6 +245,44 @@ async function verify(browser) {
     await context.close();
   }
 
+  // Start the course again, from Settings in a lesson: the work goes, also in a
+  // lesson that is open in another tab, and Undo brings it back.
+  {
+    const before = {'first-program-1': {done: true}, 'first-program-2': {code: 'int main(void) { return 0; }'}};
+    const {context, page, errors} = await open(browser, {records: before});
+    const read = () => page.evaluate(ids => ids.map(id => JSON.parse(localStorage.getItem('c-foundry:pilot:' + id))), Object.keys(before));
+    const other = await context.newPage();
+    await other.goto(root + 'chapters/first-program/lesson-1/');
+    await other.locator('.pilot-lesson').first().waitFor();
+    await page.goto(root + 'chapters/first-program/lesson-2/');
+    const work = await read();
+    await page.locator('#app-status-open:enabled').click();
+    await page.locator('#course-reset-start').click();
+    assert.equal(await page.textContent('#course-reset-question'), 'Start C Foundry again? This clears your code, your answers and the done marks in 2 lessons. ' +
+      'Your settings, the saved files and other courses stay.');
+    await page.locator('#course-reset-confirm').click();
+    await page.locator('.course-reset-notice').waitFor();
+    assert.equal(page.url(), root);
+    assert.equal(await page.textContent('[data-next-label]'), 'Start');
+    // Back shows the lesson as new, not the text that the browser filled in.
+    await page.goBack();
+    await page.locator('[data-build]').first().waitFor({state: 'attached'});
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => { const code = document.querySelector('[data-code]'); return code.value === code.defaultValue; }), true);
+    await page.goto(root);
+    await page.locator('#app-status-open:enabled').click();
+    assert.equal(await page.textContent('#course-reset-start'), 'Bring my work back');
+    await other.bringToFront();
+    await other.waitForTimeout(500);
+    await other.close();
+    assert.deepEqual((await read()).map(record => Object.keys(record)), [['started'], ['started']], 'no tab writes the old work back');
+    await page.locator('#course-reset-start').click();
+    await page.waitForFunction(() => document.querySelector('[data-next-label]')?.textContent === 'Continue:');
+    assert.deepEqual(await read(), work);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // Without scripts the contents and Start still work, with no counts. Blocked storage reads as a new visitor.
   for (const options of [{javaScriptEnabled: false, records: {'first-program-1': {done: true}}}, {blocked: true}]) {
     const {context, page, errors} = await open(browser, options);

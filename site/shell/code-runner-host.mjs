@@ -7,7 +7,7 @@ import {idleChoices,idleMinutes,preferenceKeys,wasmSize,elapsedTime} from './cod
 export const defaultText={
   label:'Code runner',
   memoryLabel:'<abbr title="WebAssembly">WASM</abbr> memory allocated', // HTML
-  timeLabel:'Last browser compile and run',
+  timeLabel:'Last successful compile and run',
   measureNote:'Memory is the last reported allocation, excluding other browser memory. Time is browser work on this computer’s CPU, not execution time on the hardware being taught.',
   keepReady:'Keep ready between runs',
   timeoutHelp:'Frees memory after this time without a run. Saved in this browser.',
@@ -107,7 +107,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const native='showPopover' in panel;if(!native)panel.hidden=true;
     panel.innerHTML=`<div class="runner-heading"><h2 id="code-runner-title">${escape(text.label)}</h2><button type="button" data-runner-close>${escape(text.close)}</button></div>
 <p data-runner-status role="status"></p>
-<dl class="runner-measures"><div><dt>${text.memoryLabel}</dt><dd data-runner-memory>0.0 MiB</dd></div><div><dt>${escape(text.timeLabel)}</dt><dd data-runner-time>No completed run</dd></div></dl>
+<dl class="runner-measures"><div><dt>${text.memoryLabel}</dt><dd data-runner-memory>0.0 MiB</dd></div><div><dt>${escape(text.timeLabel)}</dt><dd data-runner-time>No successful run yet</dd></div></dl>
 <p class="runner-measure-note">${escape(text.measureNote)}</p>
 <label class="runner-timeout" for="code-runner-timeout">${escape(text.keepReady)} <select id="code-runner-timeout" aria-describedby="runner-timeout-help">${idleChoices.map(value=>`<option value="${value}">${value} minutes</option>`).join('')}</select></label>
 <p class="runner-setting-note" id="runner-timeout-help">${escape(text.timeoutHelp)}</p>

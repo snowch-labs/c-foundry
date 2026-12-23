@@ -535,7 +535,7 @@ const BOOT = 370000;
     // The compiler is chosen here, for every lesson. A choice in another tab shows here.
     assert.equal(await page.textContent('#app-status-title'), 'Settings');
     assert.equal(await page.isChecked('#settings-compiler input[value="gcc"]'), true);
-    assert.match(await page.textContent('#settings-compiler .settings-note'), /^GCC 12\.2 or TinyCC builds your code/);
+    assert.equal(await page.locator('#settings-compiler .settings-note').first().textContent(), '', 'the two choices say enough');
     await page.check('#settings-compiler input[value="tinycc"]');
     assert.equal(await page.evaluate(() => localStorage.getItem('c-foundry:compiler')), 'tinycc');
     await page.evaluate(() => {

@@ -468,6 +468,12 @@ export function mountSteps(lesson, {bring, moved}) {
     rightProgram();
     render();
     offerReset();
+    // Chrome can show nothing of a part that moved while its step was closed, in a
+    // tab in the background. Put in place once more, it shows.
+    for (const part of [run, code]) {
+      const place = part.parentElement;
+      if (!part.getClientRects().length && place?.getClientRects().length) place.insertBefore(part, part.nextSibling);
+    }
     tidyFix();
     bench.scrollTop = 0;
     if (id === 'run') showOutput(true);

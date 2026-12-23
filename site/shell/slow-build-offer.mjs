@@ -4,7 +4,7 @@
 // can tell a build from the start of Linux, and it owns the choice.
 
 const defaultText = {
-  offer: 'Builds are slow on this device. Switch to the faster compiler? It gives fewer warnings.',
+  offer: 'Builds are slow on this device. Switch to the faster compiler? It points out fewer mistakes in your code.',
   switch: 'Switch',
   later: 'Not now',
   switched: 'Your next build uses the faster compiler. You can change this in Settings.',
