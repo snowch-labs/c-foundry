@@ -291,6 +291,18 @@ async function main() {
     assert.match(report.noSnapshotTinycc.status, /^TinyCC is not available: Linux started without its fast start/);
     assert.match(report.noSnapshotTinycc.status, /Choose GCC in Settings/);
     assert.equal(await outcome(other), 'no-compiler');
+    // Settings stays still while its Linux part loads, so a quick tap on a choice does not miss.
+    const moved = await other.evaluate(async () => {
+      const top = () => document.querySelector('#settings-compiler input[value=gcc]').getBoundingClientRect().top;
+      document.getElementById('app-status-open').click();
+      const first = top();
+      while (!/saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? '')) await new Promise(requestAnimationFrame);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const by = top() - first;
+      document.querySelector('[data-status-close]').click();
+      return by;
+    });
+    assert.ok(Math.abs(moved) < 1, `the compiler choice moved by ${moved} px`);
     await choose(other, 'gcc');
     report.noSnapshotGcc = await build(other, L11);
     assert.match(report.noSnapshotGcc.output, /Hello, C!/, report.noSnapshotGcc.status);
@@ -312,8 +324,8 @@ async function main() {
       window.slower = 9000;
       performance.now = () => now() + (extra += window.slower);
     });
-    // Stop while Linux starts, then build at once. The late stop of the first
-    // start must not take the Linux of this build, and the start is not made twice.
+    // Stop while Linux starts, then build at once. The shell ends the first start
+    // before the next, so this build keeps its Linux and nothing is downloaded twice.
     state.slow = '/prepared.gz';
     state.asked.length = 0;
     await third.locator(L11 + ' [data-build]').click();
@@ -321,7 +333,7 @@ async function main() {
     await third.evaluate(() => window.cFoundryCodeRunner.release());
     report.stopInStart = await build(third, L11);
     assert.match(report.stopInStart.output, /Hello, C!/, report.stopInStart.status);
-    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one start');
+    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one download');
     state.slow = null;
     const update = third.locator(L11 + ' [data-hint] + .runtime-offer:not(.slow-build-offer)');
     await update.waitFor();
