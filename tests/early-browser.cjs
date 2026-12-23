@@ -1,11 +1,17 @@
 // The early start of Linux (site/early.mjs) on the pinned runtime: when it starts
 // and when not, that it downloads nothing, stays quiet, and makes way at once.
-// Usage: node tests/early-browser.cjs, with the server of tests/check-browser.sh.
+// It starts its own server on a free port, to see what the browser really asks for.
+// Usage: node tests/early-browser.cjs RUNTIME_ROOT [COURSE_DIR]
 // TIMES=5 only measures: a build chosen 0, 3, 8 and 20 seconds after the page opens.
 const playwright = require('playwright');
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const {checkRelease, serve} = require('./runtime-browser.cjs');
 (async () => {
-  const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
+  const release = path.resolve(process.argv[2]);
+  checkRelease(release);
+  const site = await serve(release, {site: path.resolve(process.argv[3] ?? path.join(__dirname, '../.work/web/c-foundry'))});
+  const root = site.origin + '/c-foundry/';
   const browser = await playwright[process.env.BROWSER || 'chromium'].launch({executablePath: process.env.CHROMIUM, headless: true});
   const INTRO = 'c-foundry:code-runner-intro:2', LESSON = root + 'chapters/first-program/lesson-1/';
   const version = '/runtime-linux/v', heard = [];
@@ -57,7 +63,7 @@ const assert = require('node:assert/strict');
       const status = document.querySelector('[data-status]'), start = performance.now();
       const look = () => {
         if (/^Built and ran/.test(status.textContent)) { watch.disconnect(); resolve(Math.round(performance.now() - start)); }
-        else if (/^(Linux|Build) .*(could not|stopped|did not)/.test(status.textContent)) { watch.disconnect(); reject(Error(status.textContent)); }
+        else if (/^(Linux|Build|This version) .*(could not|cannot|stopped|did not|withdrawn)/.test(status.textContent)) { watch.disconnect(); reject(Error(status.textContent)); }
       };
       const watch = new MutationObserver(look);
       watch.observe(status, {childList: true, subtree: true, characterData: true});
@@ -103,10 +109,9 @@ const assert = require('node:assert/strict');
       await context.close();
     }
     const context = await learner();
-    const net = [];
-    context.on('response', response => net.push(response));
     // A later visit: it starts, builds its own program and says so. The lesson does not change.
     {
+      site.state.asked.length = 0;
       const page = await open(context), before = await page.evaluate(() => JSON.stringify(localStorage));
       await saying(page, 'starting early');
       assert.match(await state(page), /^starting,1,busy$/);
@@ -121,10 +126,10 @@ const assert = require('node:assert/strict');
       await quiet(page);
       assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before);
       // Of the runtime only the status file came from the network.
-      const loaded = [];
-      for (const response of net) if (response.url().includes('/runtime-linux/') && !response.fromServiceWorker()) loaded.push(response.url().split('/runtime-linux/')[1]);
-      const files = [...new Set(loaded)].filter(name => !/^v[^/]+\/sw\.js$/.test(name));
-      assert.deepEqual(files, ['status.json'], loaded.join(' '));
+      // The browser may also look for a new version of the runtime's worker.
+      const files = new Set(site.state.asked.map(name => name.split('/').at(-1)));
+      files.delete('sw.js');
+      assert.deepEqual([...files], ['status.json']);
       // Its folder is gone, and the learner's has only the learner's build.
       await build(page);
       assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
@@ -210,6 +215,27 @@ const assert = require('node:assert/strict');
       await build(other);
       await other.close();
     }
+    // A version that was withdrawn does not start, and says so only when the learner builds.
+    {
+      site.state.status = {state: 'withdrawn', withdrawn: true, notice: 'This version was withdrawn.'};
+      const page = await open(context);
+      await page.waitForFunction(() => window.cFoundryCodeRunner.boots === 1);
+      await page.waitForFunction(() => cFoundryCodeRunner.state === 'stopped', null, {timeout: 60000});
+      await seconds(1);
+      assert.match(await state(page), /^stopped,1,neutral$/);
+      await quiet(page);
+      await assert.rejects(build(page), /withdrawn/);
+      site.state.status = {state: 'hosted'};
+      await page.close();
+    }
+    // Without a connection to the runtime it starts all the same.
+    {
+      site.state.runtimeOnline = false;
+      const page = await open(context);
+      await saying(page, 'tiny program', 60000);
+      site.state.runtimeOnline = true;
+      await page.close();
+    }
     await context.close();
     // Data saving and a low battery, as the browser tells them.
     for (const [name, script] of [
@@ -225,5 +251,6 @@ const assert = require('node:assert/strict');
     console.log('PASS early start: not on a first visit, with data saving or a low battery, or beside another tab; no download, no dialog, and the learner first');
   } finally {
     await browser.close();
+    site.server.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
