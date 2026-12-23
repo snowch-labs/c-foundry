@@ -17,6 +17,7 @@ import tempfile
 import termios
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from test_pilot import fix_verdict
@@ -118,19 +119,24 @@ def typed(program, lines):
     termios.tcsetattr(theirs, termios.TCSANOW, settings)
     child = subprocess.Popen([program], stdin=theirs, stdout=theirs, stderr=theirs)
     os.close(theirs)
-    turns, left, quiet, end = [''], list(lines), 0, time.time() + 10
+    turns, left, quiet, end = [''], list(lines), 0, time.time() + 30
     try:
         while time.time() < end:
+            # An endless loop is told by the time it computes, so a busy machine does not matter.
+            stat = Path(f'/proc/{child.pid}/stat').read_text().rsplit(')', 1)[1].split()
+            if int(stat[11]) + int(stat[12]) > os.sysconf('SC_CLK_TCK'):
+                break
             if select.select([ours], [], [], .05)[0]:
                 try:
                     turns[-1] += os.read(ours, 4096).decode()
+                    if len(turns[-1]) > 48 * 1024:
+                        return {'turns': turns, 'state': 'output', 'status': 0, 'err': ''}
                 except OSError:
                     status = child.wait(5)
                     return {'turns': turns, 'state': 'exit', 'status': 128 - status if status < 0 else status, 'err': ''}
                 quiet = 0
                 continue
-            sleeps = Path(f'/proc/{child.pid}/stat').read_text().rsplit(')', 1)[1].split()[0] == 'S'
-            quiet = quiet + 1 if sleeps else 0
+            quiet = quiet + 1 if stat[0] == 'S' else 0
             if quiet < 4:
                 continue
             if not left:
@@ -145,6 +151,15 @@ def typed(program, lines):
         os.close(ours)
 
 
+def typed_sets(program, sets):
+    """One run for each set. After one that ran out of time the runtime skips the rest."""
+    results = []
+    for item in sets:
+        skip = bool(results) and results[-1]['state'] in ('time', 'skip')
+        results.append({'turns': [''], 'state': 'skip', 'status': 0, 'err': ''} if skip else typed(program, item['lines']))
+    return results
+
+
 def checked(source, sets):
     """A build with the guest's flags, and the check's result for each set of lines."""
     with tempfile.TemporaryDirectory() as folder:
@@ -153,7 +168,7 @@ def checked(source, sets):
                                env={**os.environ, 'LC_ALL': 'C'}, capture_output=True, text=True, timeout=30)
         return {'compile': {'status': built.returncode, 'err': built.stderr}, 'source': source,
                 'warnings': '' if built.returncode else built.stderr.rstrip(),
-                'results': [] if built.returncode else [typed(folder + '/program', item['lines']) for item in sets]}
+                'results': [] if built.returncode else typed_sets(folder + '/program', sets)}
 
 
 LESSONS = json.loads((ROOT/'tests/typed-steps.json').read_text())['lessons']
@@ -218,9 +233,13 @@ class TypedLessons(unittest.TestCase):
             for line in example.split('\n'):
                 if line.startswith('    '):
                     tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
-            for source in sorted(tries - {spec['faulty']}):
+            tries = sorted(tries - {spec['faulty']})
+            # Most of the time goes to waiting for the programs, so several run at once.
+            with ThreadPoolExecutor(8) as pool:
+                verdicts = list(pool.map(lambda source: self.verdict(source, spec), tries))
+            for source, verdict in zip(tries, verdicts, strict=True):
                 with self.subTest(lesson=lesson['lesson'], source=source):
-                    self.assertFalse(self.verdict(source, spec)['pass'])
+                    self.assertFalse(verdict['pass'])
 
 
 if __name__ == '__main__':

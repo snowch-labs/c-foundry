@@ -127,10 +127,11 @@ export function fixVerdict(result, spec) {
   const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
   let phase, judged = null;
   if (compile && (compile.expired || compile.status)) phase = 'build';
-  else if (spec.inputs && sourceRule(spec, source) >= 0) phase = 'source';
   else if (spec.inputs) {
     judged = judgeInputs(spec.inputs, result.results ?? []);
     if (!judged.pass) phase = judged.phase;
+    // After the output here, so its hint can say that the output is right.
+    else if (sourceRule(spec, source) >= 0) phase = 'source';
     else if (spec.noWarnings && warnings.trim()) phase = 'warning';
     else return {phase: 'pass', pass: true, hint: -1, judged};
   } else if (!run || run.expired || run.status === 124) phase = 'timeout';

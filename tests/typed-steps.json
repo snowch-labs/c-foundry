@@ -52,13 +52,28 @@
        {"name": "limits without the equals sign", "replace": [["hour >= 9 ||", "hour > 8 &&"], ["< 17", "<= 16"]]},
        {"name": "or, with the words swapped", "replace": [["hour >= 9", "hour < 9"], ["hour < 17", "hour >= 17"], ["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]]}],
      "attempts": [
-       {"name": "one ampersand", "replace": [["||", "&"]], "phase": "source", "hint": "Write the sign twice"},
-       {"name": "one bar", "replace": [["||", "|"]], "phase": "source", "hint": "Write the sign twice"},
+       {"name": "one ampersand", "replace": [["||", "&"]], "phase": "source", "hint": "The output is right this time."},
+       {"name": "one bar", "replace": [["||", "|"]], "phase": "output", "hint": ""},
+       {"name": "one bar, with the words swapped", "replace": [["hour >= 9 ||", "hour < 9 |"], ["hour < 17", "hour >= 17"], ["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "source", "hint": "The output is right this time."},
        {"name": "the word and", "replace": [["||", "and"]], "phase": "build", "hint": "C has no word for this."},
        {"name": "the name on one side only", "replace": [["|| hour <", "&& <"]], "phase": "build", "hint": "Each side needs a whole condition."},
        {"name": "a range as in maths", "replace": [["hour >= 9 || hour < 17", "9 <= hour < 17"]], "phase": "output", "hint": "C does not read that as a range."},
        {"name": "9 left out", "replace": [["hour >= 9 ||", "hour > 9 &&"]], "phase": "output", "hint": "Look at the limits."},
        {"name": "17 let in", "replace": [["|| hour <", "&& hour <="]], "phase": "output", "hint": "Look at the limits."},
-       {"name": "the words swapped", "replace": [["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""}]}
+       {"name": "the words swapped", "replace": [["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""}]},
+    {"lesson": "decisions-loops-5",
+     "example": [{"lines": ["3"], "out": "How many biscuits? 2 left\n1 left\n0 left\n"}, {"lines": ["0"], "out": "How many biscuits? "}],
+     "fixes": [
+       {"name": "10 added in each pass", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 10;\n"]]},
+       {"name": "the same, first in the loop", "replace": [["weeks = weeks + 1;\n", "coins = coins + 10;\n        weeks = weeks + 1;\n"]]},
+       {"name": "the short form", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins += 10;\n"]]}],
+     "attempts": [
+       {"name": "10 stored, not added", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = 10;\n"]], "phase": "time", "hint": "That stores 10 again"},
+       {"name": "the plus sign after the equals sign", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins =+ 10;\n"]], "phase": "time", "hint": "That stores 10 again"},
+       {"name": "a sum that is not stored", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins + 10;\n"]], "phase": "time", "hint": "That works out a sum"},
+       {"name": "the new line below the loop", "replace": [["weeks = weeks + 1;\n    }\n", "weeks = weeks + 1;\n    }\n    coins = coins + 10;\n"]], "phase": "time", "hint": "Your new line is not in the loop"},
+       {"name": "1 coin a week", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 1;\n"]], "phase": "output", "hint": "That saves 1 coin a week."},
+       {"name": "a fixed number of weeks", "replace": [["coins < 50", "weeks < 3"]], "phase": "output", "hint": "That is right for 20 coins only."},
+       {"name": "the condition turned round", "replace": [["coins < 50", "coins > 50"]], "phase": "output", "hint": ""}]}
   ]
 }
