@@ -585,16 +585,19 @@ const assert = require('node:assert/strict');
     accept = true;
     await restart();
     await second.close();
-    // Reset example is not a restart: the other tab keeps its work.
+    // Reset example is not a restart, and the other tab follows it: the edit does not come back.
     await page.evaluate(() => localStorage.clear());
     await visit(path);
     await page.fill('[data-code]', starter + '/* a */\n');
     second = await tab();
     await page.locator('[data-reset]').click();
     assert.equal(questions().length, 1);
-    await second.waitForFunction(key => localStorage.getItem(key) === null, KEY + id);
-    await second.waitForTimeout(300);
-    assert.equal(await second.inputValue('[data-code]'), starter + '/* a */\n');
+    await second.waitForFunction(starter => document.querySelector('[data-code]').value === starter, starter);
+    await second.bringToFront();
+    await second.locator('#step-2').click();
+    await second.waitForTimeout(450);
+    assert.equal(await second.inputValue('[data-code]'), starter);
+    assert.equal((await stored(id)).code, starter);
     await second.close();
     // Work from another tab shows here, so a reset is about what is on the screen. It
     // never takes away a done mark or a fix. A chapter task is the same.

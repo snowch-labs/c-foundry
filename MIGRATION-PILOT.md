@@ -122,7 +122,8 @@ The program to fix is not the example. The learner can open the example in step 
 
 Changed for every lesson at the same time:
 
-- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the line above it says "You changed this program in another tab. This is the newer one." Only "Start this lesson again" takes a done mark away.
+- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the line above it says "You changed this program in another tab. This is the newer one." Only "Start this lesson again" takes a done mark away. A reset example is followed too: Reset example leaves a record, not nothing. A guess alone clears no Output in the other tab.
+- A tab that still shows the course from before the steps takes nothing in, and writes its own copy. The new page keeps the fix and the done mark that it knows, and writes them back at once. It cannot do that when no new tab is open.
 - "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
 ### Early and out of order

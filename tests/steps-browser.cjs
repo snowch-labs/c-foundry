@@ -1021,6 +1021,69 @@ const assert = require('node:assert/strict');
         assert.deepEqual([now.done, now.fix, await code(old)], [true, fixed + '// newer\n', fixed + '// newer\n'], place);
         assert.deepEqual(me.errors, []);
         await me.context.close();
+
+        // Started again in one, and then finished in the other: the first tab holds nothing newer.
+        ({me, old, page} = await pair());
+        await finish(page);
+        await same(page, old);
+        await page.bringToFront();
+        await page.locator('.lesson-restart button').click();
+        await rest(page);
+        await same(page, old);
+        await old.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await step(old, 'fix');
+        assert.equal(await code(old), faulty, place);
+        await old.fill('[data-code]', fixed);
+        await build(old, good);
+        await rest(old);
+        await same(old, page);
+        await step(page, 'fix');
+        await same(page, old);
+        now = await record(old);
+        assert.deepEqual([now.done, now.fixed, now.fix], [true, true, fixed], place + ': the work after a restart stays');
+        assert.deepEqual([await code(page), await code(old)], [fixed, fixed], place);
+        assert.equal(await old.getByText(NEWER).count(), 0, place);
+
+        // A guess in one while the other builds the example: the build's output stays, also on the next visit.
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+        ({me, old, page} = await pair());
+        await next(page, 'run').catch(() => step(page, 'run'));
+        await page.evaluate(() => { window.hold = true; });
+        await build(page, good);
+        await old.bringToFront();
+        await old.check('input[value=Yes]');
+        await same(old, page);
+        await page.evaluate(() => { window.hold = false; window.held(); });
+        await rest(page);
+        assert.match(await page.textContent('[data-output]'), /^First\nSecond/, place);
+        assert.equal((await state(page)).results[1], 'It ended with: Second', place);
+        await page.reload();
+        await ready(page);
+        assert.match(await page.textContent('[data-output]'), /^First\nSecond/, place);
+        assert.equal((await state(page)).results[1], 'It ended with: Second', place);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+
+      // A tab still open on the course as it was before the steps knows no other tab, and writes
+      // its own copy: a guess, with no fix and no done mark. The finished lesson here puts them back.
+      for (const done of [true, false]) {
+        const at = new URL('../../values/lesson-3/', LESSON).href, key = 'c-foundry:pilot:values-3', mine = '// my work\n';
+        const me = await learner({at, kept: {[key]: JSON.stringify({form: 2, mode: 'fix', code: null, fix: mine, choice: 'A', marked: true, opened: true, done, step: 'fix',
+          ran: '4 1', told: true, fixed: done})}}), {page} = me, live = await me.context.newPage();
+        await live.goto(new URL('../../../', LESSON).href);
+        assert.equal(await code(page), mine);
+        await live.evaluate(([key, value]) => localStorage.setItem(key, value), [key,
+          JSON.stringify({form: 2, mode: 'example', code: await page.evaluate(() => document.querySelector('[data-code]').defaultValue), fix: null, choice: 'B', marked: false, opened: false, done: false})]);
+        await live.waitForFunction(key => JSON.parse(localStorage.getItem(key)).fix, key);
+        const now = await live.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+        assert.deepEqual([now.fix, now.done, now.fixed], [mine, done, done]);
+        assert.equal(await live.locator('li[data-lesson="values-3"].is-done').count(), Number(done), 'the tick on the home page');
+        assert.equal(await code(page), mine);
+        assert.equal(await page.getByText(NEWER).count(), 0);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
       }
     },
 
