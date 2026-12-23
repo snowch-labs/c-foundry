@@ -242,6 +242,9 @@ const router = createRouter({
     page = null;
   },
   enter() { page = mountPage(); },
+  linuxRuns: () => Boolean(environment.current),
+  // A lesson says so when the browser does not keep the learner's code.
+  workKept: () => !document.querySelector('main [data-storage].is-problem'),
 });
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
 mountHeaderControls({baseMeta: 'c-foundry-base'});

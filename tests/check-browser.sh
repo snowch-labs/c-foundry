@@ -23,6 +23,7 @@ steps=$!
 node tests/browser.cjs
 node tests/pilot-browser.cjs
 node tests/repeat-browser.cjs
+node tests/stay-browser.cjs
 wait "$steps" || { cat .work/steps.log; exit 1; }
 cat .work/steps.log
 node tests/pilot-real-browser.cjs
