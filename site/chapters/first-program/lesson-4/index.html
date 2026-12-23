@@ -121,6 +121,9 @@ int main(void) {
 <template data-fix-hint data-phase="output">Your program builds now, but the text between the quotation marks is not right yet.</template>
 <template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should the text end?</template>
 <template data-fix-pass>The text now ends at the second quotation mark, so GCC reads the rest of the line as code.</template>
+<template data-answer data-answer-lines="4"><p>The printf line should be:</p>
+<pre class="pilot-snippet">printf("Goodbye\n");</pre>
+<p>The text needs a quotation mark at its end as well as at its start.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>

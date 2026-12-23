@@ -123,6 +123,7 @@ The program to fix is not the example. The learner can open the example in step 
 - A hint says where in the program the change goes, not only what is missing. With the general hint, "Compare with the expected output" stands open.
 - When a program crashes or hands back a number other than 0, and no hint knows the mistake, the box says so in plain words instead of giving the general hint about the output.
 - A closed step gives the whole choice, "Your guess: B, 3.0" and "The answer was B, 3.0", so that nobody has to open step 1 again to see what B was. A long choice is cut at 40 characters.
+- After three wrong tries, the page offers "Show the answer", a closed line under the hint. Open, it shows the line or lines that change and one sentence on why, from `<template data-answer>` in the page. It never changes the learner's program, and the step passes only when the learner runs a right one. The two chapter tasks have it too, under Output. A build that fails is a try; a stopped build, and a compiler that ran out of time, are not. The count, `tries`, is in the lesson's record. It starts again with "Try again" on a fixed program, with "Start this lesson again" and with a new program to fix. `test_every_answer_is_right` puts each answer in place of the lines it names (`data-answer-lines`) and gives it to the page's own check.
 - `site/icon.svg` is the tab icon of every page: the C of the header mark, drawn as one stroke.
 
 Changed for every lesson at the same time:

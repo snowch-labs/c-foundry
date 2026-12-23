@@ -51,6 +51,13 @@ int main(void) {
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-task">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
+<template data-answer data-answer-lines="4-5"><p>These lines belong above the return line:</p>
+<pre class="pilot-snippet">int biscuits = 10;
+int children = 4;
+printf("Each child gets %d biscuits.\n", biscuits / children);
+printf("%d are left over.\n", biscuits % children);
+printf("Exact share: %.1f\n", (double)biscuits / children);</pre>
+<p>Every number comes from the two variables, so the program is also right for 14 biscuits.</p></template>
 <p data-storage></p>
 </div>
 <p>If you get stuck, look back at <a href="../lesson-3/">Lesson 2.3</a> for int division and the remainder, and <a href="../lesson-4/">Lesson 2.4</a> for the exact share.</p>

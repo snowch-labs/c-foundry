@@ -115,6 +115,9 @@ int main(void) {
 <template data-fix-hint data-phase="variant-fail">The page changed total to 8, and your program did not print 4.0, the new mean. Work the mean out from <code>total</code> and <code>count</code> alone.</template>
 <template data-hint-general>A double on the left of the equals sign does not keep the fraction. The line that creates <code>mean</code> divides two ints. Make one of the two numbers a double before dividing.</template>
 <template data-fix-pass>One of the two numbers is a double before the division, so the fraction is kept.</template>
+<template data-answer data-answer-lines="6"><p>The line that creates <code>mean</code> should be:</p>
+<pre class="pilot-snippet">double mean = (double)total / count;</pre>
+<p>With <code>total</code> turned into a double, the division keeps the fraction.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
