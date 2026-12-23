@@ -57,8 +57,8 @@ The script does not change it, so a test fails until someone has read the rules
 again:
 
 1. List what changed: `git -C .work/shared diff OLD NEW -- conformance/rules.json`.
-2. Answer the new rules and the changed ones again. An answer that is not
-   "meets" needs an issue.
+2. Answer the new rules and the changed ones again. An answer
+   "partly" or "does-not-meet" needs an issue.
 3. Write the new commit as `shared_revision`, then run the check:
 
 ~~~sh

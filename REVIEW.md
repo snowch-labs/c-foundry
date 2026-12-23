@@ -488,11 +488,11 @@ the licensing review says that no licence asks for the offer.
 
 ## 2026-12-22 and 2026-12-23 · The ten lessons in steps
 
-[Pull request 29](https://github.com/snowch-labs/c-foundry/pull/29) put
-lesson 1.2 in four steps.
-[Pull request 30](https://github.com/snowch-labs/c-foundry/pull/30) did the
-same for the other nine lessons, and gave six of them a new program to fix. In
-those six, a learner could pass by copying the example or a line of it.
+[Pull request 29](https://github.com/snowch-labs/c-foundry/pull/29) put lesson
+1.2 in four steps. [Pull request
+30](https://github.com/snowch-labs/c-foundry/pull/30) did the same for the other
+nine lessons. It also gave six of the ten lessons a new program to fix. In those
+six, a learner could pass by copying the example or a line of it.
 
 Automated reviews by independent agents read each one, and read the final state
 again after the corrections:
@@ -514,9 +514,9 @@ show when one line has a mistake?
 
 **Licences.** Neither pull request had a full licensing look before its merge.
 For 30, an independent automated agent only checked at `eea9636` that nothing
-about licences had changed since `777a642`. It did not check the new lesson
-texts for copied text. An independent automated agent made a licensing look at
-each one on 2026-12-23, after the merge:
+about licences had changed since `777a642`, and that check was not published. It
+did not check the new lesson texts for copied text. An independent automated
+agent made a licensing look at each one on 2026-12-23, after the merge:
 
 - [29](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7987459286):
   nothing new from outside, and no text in lesson 1.2 that looks copied;
@@ -611,20 +611,22 @@ applies to the course. The answers are in [CONFORMANCE.json](CONFORMANCE.json).
 
 The answers name files and lines at that commit. The agent that wrote pull
 request 32 then answered again the rules that it changes, and set the file to
-the rules of shared `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`, the commit that
-the course pins. Both lists have the same 247 rules; ten are worded in another
-way, about the place of the link to the sources.
+the rules of shared
+[3f47e37](https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615),
+which the course pinned then. Both lists have the same 247 rules; ten are worded
+in another way, about the place of the link to the sources.
 
 A second automated reader then read 60 of the "meets" answers again, all 50 of
 the course design guide among them. It found 41 right, 18 only partly true and
-one wrong. Those answers are changed. The other 94 "meets" answers, none of them
-from the course design guide, have not had a second reading.
+one wrong. Of those 19 answers, 17 are changed. The other two meet their rule now
+that this file has the missing records. `CONFORMANCE.json` has 142 "meets"
+answers, and 99 of them have not had a second reading. Two of the 99 are from the
+course design guide: CDG-30 and CDG-68, which became "meets" with pull request
+32.
 
 Each finding that nobody was working on has an issue, 33 to 45.
 [Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the
-second reading left. The answers that still link
-[issue 10](https://github.com/snowch-labs/c-foundry/issues/10) are about Settings
-or smaller teaching points.
+second reading left, and smaller points of the first one.
 
 Not tried: Firefox, Safari, a real phone, a screen reader, a printer and the
 live site. The review is a careful reading by a machine. It is not a legal

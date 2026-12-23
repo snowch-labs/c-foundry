@@ -127,7 +127,7 @@
     "HC-29": {
       "verdict": "partly",
       "evidence": "One native modal (header check), theme, compiler and Linux in that order, one primary button \"Save Linux for offline use\". But opening it downloads: in a new Chromium profile, before any start, opening Settings made the page fetch 260 files, 7.0 MB, of the runtime. Almost all are notices and licence texts, which the runtime keeps before other files (own test on 2026-12-23, site/app.mjs:206-225 and site/shell/runtime-offline.mjs). A learner on a phone's data plan who only wants the dark theme pays for them, once.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "HC-30": {
       "verdict": "meets",
@@ -200,7 +200,7 @@
     },
     "SE-6": {
       "verdict": "meets",
-      "evidence": "code-runner.mjs:141 takes a reply only from the present job's runId. runtime-browser.cjs \"stopInStart\" checks that a late stop does not take the next build's Linux."
+      "evidence": "code-runner.mjs takes a reply only from the present job's runId. runtime-browser.cjs \"stopInStart\" checks that a late stop does not take the next build's Linux."
     },
     "SE-7": {
       "verdict": "meets",
@@ -316,7 +316,7 @@
     "OU-13": {
       "verdict": "partly",
       "evidence": "An older saved version stays, and the lesson offers the new one once (runtime-browser.cjs, v0.2.0-rc.1 to v0.2.0-rc.2). The course opens only the version it pins, so an older saved version does not start here; it helps only other courses. Answered as an extra, as OU-12.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "OU-14": {
       "verdict": "meets",
@@ -329,12 +329,12 @@
     "OU-16": {
       "verdict": "partly",
       "evidence": "Not now ends the offer for good and Settings keeps the button (tests/runtime-browser.cjs). A save that carries on after a reload fetches only what the learner agreed to, since pull request 32 (checked with an update from v0.2.0-rc.1 and a paused save). Yes in the lesson's offer itself has only shared's tests: here the save was run from Settings.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "OU-17": {
       "verdict": "partly",
       "evidence": "Seen: checkbox on, \"Linux files kept from your visits: 38 MB.\", one main button, add-ons behind one line, the clearing line. Since pull request 32 a paused save keeps its choice of add-ons when it goes on, and the theme and compiler choices stay still while Settings opens. The clearing line speaks of \"unexported work\", and this course has no export (issue 33). Other versions on the device rest on shared's tests.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "OU-18": {
       "verdict": "meets",
@@ -375,7 +375,7 @@
     "CDG-7": {
       "verdict": "partly",
       "evidence": "Eight lessons keep to one idea. Lesson 1.3 teaches two conversions, %d and %%, and lesson 2.1 teaches four types and three conversions in one table (values/lesson-1:85-88). Lesson 2.3 joins division and remainder, which belong together.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-8": {
       "verdict": "meets",
@@ -393,7 +393,7 @@
     "CDG-11": {
       "verdict": "partly",
       "evidence": "Two paragraphs come before the program. On a 390 by 844 px screen the program starts 581 to 775 px down the page, so a learner sees no code or button without scrolling in any lesson. Lesson 1.4 is the longest at 775 px. tests/test_pilot.py:740 limits the text before the question.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-12": {
       "verdict": "meets",
@@ -405,7 +405,7 @@
     },
     "CDG-14": {
       "verdict": "partly",
-      "evidence": "MIGRATION-PILOT.md, \"A lesson in steps\", says what was removed and why (\"Less is said\"). There is no table that classes each item as keep, simplify, combine, make optional, relocate or remove, and REVIEW.md:297-302 still has every section as Pending.",
+      "evidence": "MIGRATION-PILOT.md, \"A lesson in steps\", says what was removed and why (\"Less is said\"). There is no table that classes each item as keep, simplify, combine, make optional, relocate or remove, and REVIEW.md, \"Learning review worksheet\" still has every section as Pending.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "CDG-15": {
@@ -440,7 +440,7 @@
     "CDG-21": {
       "verdict": "partly",
       "evidence": "tests/test_pilot.py and the real-Linux run of tests/try-it-edits.json show that every edit and task can be done, and what the learner must edit is editable. Since pull request 32 the task names the status line under Build and run, and the button of step 1 says \"Go to step 2 without a guess\". Settings still speaks of \"unexported work\" (site/shell/runtime-offline.mjs:101), and the course has no export.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-22": {
       "verdict": "partly",
@@ -464,7 +464,7 @@
     "CDG-26": {
       "verdict": "partly",
       "evidence": "No lesson has a diagram; 2.5 has a small table that shows the wrap. Two passages ask for a mental picture from prose: source to compiler to program (1.1:22) and a variable that keeps its number when another changes (2.2:79). Whether a diagram would teach better there needs a person.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-27": {
       "verdict": "not-applicable",
@@ -536,7 +536,7 @@
     "CDG-42": {
       "verdict": "partly",
       "evidence": "The introduction says that Linux and the compiler run in the browser tab on the learner's device. It does not say that the processor is emulated, and the only word for it is \"Emulator memory allocated\" in the Code runner panel. The task says plainly when the page builds a changed copy of the program.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-43": {
       "verdict": "partly",
@@ -550,7 +550,7 @@
     },
     "CDG-45": {
       "verdict": "does-not-meet",
-      "evidence": "No lesson teaches how to read a manual page. 1.5:75 names the RETURN VALUE section and nothing else. Deferred in MIGRATION-PILOT.md and REVIEW.md:300.",
+      "evidence": "No lesson teaches how to read a manual page. 1.5:75 names the RETURN VALUE section and nothing else. Deferred in MIGRATION-PILOT.md and REVIEW.md, \"Learning review worksheet\".",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
     },
     "CDG-46": {
@@ -559,7 +559,7 @@
     },
     "CDG-47": {
       "verdict": "meets",
-      "evidence": "No manual text is shipped or quoted; the course links to gcc.gnu.org and man7.org (site/app.mjs:31-32). REVIEW.md:219 states it."
+      "evidence": "No manual text is shipped or quoted; the course links to gcc.gnu.org and man7.org (site/app.mjs:31-32). REVIEW.md, \"Provenance inventory\" states it."
     },
     "CDG-48": {
       "verdict": "meets",
@@ -603,7 +603,7 @@
     },
     "CDG-57": {
       "verdict": "partly",
-      "evidence": "REVIEW.md:269-302 has the worksheet. Its section rows are Pending and most ratings are \"Unknown\". It describes the lessons before the lesson form.",
+      "evidence": "REVIEW.md, \"Learning review worksheet\" has the worksheet. Its section rows are Pending and most ratings are \"Unknown\". It describes the lessons before the lesson form.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "CDG-58": {
@@ -613,7 +613,7 @@
     },
     "CDG-59": {
       "verdict": "meets",
-      "evidence": "REVIEW.md:60, 253 and 255 and PR 30 (\"Not checked: a real on-screen keyboard, a screen reader and a printer.\") name what is open. No page claims a tested device or a learning result."
+      "evidence": "REVIEW.md, \"Verification before release\" and \"Shared acceptance gates\" and PR 30 (\"Not checked: a real on-screen keyboard, a screen reader and a printer.\") name what is open. No page claims a tested device or a learning result."
     },
     "CDG-60": {
       "verdict": "meets",
@@ -750,17 +750,17 @@
     },
     "LR-3": {
       "verdict": "partly",
-      "evidence": "REVIEW.md:285-295 has the table with nine dimensions, but no score of 0, 1 or 2: eight say Unknown and one \"Partial automated evidence\". The ratings are older than the lesson form and the steps.",
+      "evidence": "REVIEW.md, \"Learning review worksheet\" has the table with nine dimensions, but no score of 0, 1 or 2: eight say Unknown and one \"Partial automated evidence\". The ratings are older than the lesson form and the steps.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "LR-4": {
       "verdict": "partly",
-      "evidence": "REVIEW.md:297-302 has four rows for groups of lessons, three of them Pending. There is no decision for each section.",
+      "evidence": "REVIEW.md, \"Learning review worksheet\" has four rows for groups of lessons, three of them Pending. There is no decision for each section.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "LR-5": {
       "verdict": "needs-person",
-      "evidence": "No learner has been observed and no recall after a week tested (REVIEW.md:253, 294). Only people can give this.",
+      "evidence": "No learner has been observed and no recall after a week tested (REVIEW.md, \"Shared acceptance gates\" and \"Learning review worksheet\"). Only people can give this.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
     },
     "LR-6": {
@@ -788,27 +788,27 @@
     },
     "LA-5": {
       "verdict": "needs-person",
-      "evidence": "Automated reviews exist (PR 30 comments). REVIEW.md:252 says \"Pending independent reviewer.\" A teaching judgement by a person is still open.",
+      "evidence": "Automated reviews exist (PR 30 comments). REVIEW.md, \"Shared acceptance gates\" says \"Pending independent reviewer.\" A teaching judgement by a person is still open.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
     },
     "LA-6": {
       "verdict": "needs-person",
-      "evidence": "REVIEW.md:253: \"Pending human participants.\"",
+      "evidence": "REVIEW.md, \"Shared acceptance gates\": \"Pending human participants.\"",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
     },
     "LA-7": {
       "verdict": "needs-person",
-      "evidence": "Keyboard, names, contrast, widths and 200% text have automated evidence (tests, and own runs here). Screen reader, browser zoom and a physical keyboard on a phone were not tried by anyone (REVIEW.md:255, PR 30).",
+      "evidence": "Keyboard, names, contrast, widths and 200% text have automated evidence (tests, and own runs here). Screen reader, browser zoom and a physical keyboard on a phone were not tried by anyone (REVIEW.md, \"Shared acceptance gates\", PR 30).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
     },
     "LA-8": {
       "verdict": "partly",
-      "evidence": "Licence review and source checks exist (PR 28; runtime.yml). RELEASE.md describes the way back by a revert. No document names who maintains the course after release, and REVIEW.md:256 still says Pending.",
+      "evidence": "Licence review and source checks exist (PR 28; runtime.yml). RELEASE.md describes the way back by a revert. No document names who maintains the course after release, and REVIEW.md, \"Shared acceptance gates\" still says Pending.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "LA-9": {
       "verdict": "meets",
-      "evidence": "REVIEW.md:240-256 keeps missing gates as Pending or Partial, and no page calls the course finished: \"This version of the course has two chapters.\""
+      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: \"This version of the course has two chapters.\""
     },
     "LA-10": {
       "verdict": "meets",
@@ -844,7 +844,7 @@
     },
     "MIG-2": {
       "verdict": "meets",
-      "evidence": "MIGRATION-PILOT.md \"Included\" and \"Not included\", with the owner's statement on origin and the originality check (REVIEW.md:172-206)."
+      "evidence": "MIGRATION-PILOT.md \"Included\" and \"Not included\", with the owner's statement on origin and the originality check (REVIEW.md, \"Shared licence adoption\")."
     },
     "MIG-3": {
       "verdict": "meets",
@@ -869,7 +869,7 @@
     },
     "MIG-8": {
       "verdict": "partly",
-      "evidence": "Chapters 3, 4 and 5 are being written (PRs 24, 25, 26 and 31) while the gates for chapters 1 and 2 are Pending in REVIEW.md:248-256. The owner asked for them; no record says that the first two chapters were accepted.",
+      "evidence": "Chapters 3, 4 and 5 are being written (PRs 24, 25, 26 and 31) while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/44"
     },
     "MIG-9": {
@@ -908,7 +908,7 @@
     },
     "LC-1": {
       "verdict": "meets",
-      "evidence": "REVIEW.md:208-217: six rows with origin, revision, terms and duty. shell.sha256, course.sha256 and runtime.json hold the digests."
+      "evidence": "REVIEW.md, \"Provenance inventory\": six rows with origin, revision, terms and duty. shell.sha256, course.sha256 and runtime.json hold the digests."
     },
     "LC-2": {
       "verdict": "meets",
@@ -920,7 +920,7 @@
     },
     "LCR-1": {
       "verdict": "meets",
-      "evidence": "Each page links \"Report missing source or a licence concern\" to shared's page with the private address. The owner confirmed on 2026-12-18 that the mailbox is read (REVIEW.md:227)."
+      "evidence": "Each page links \"Report missing source or a licence concern\" to shared's page with the private address. The owner confirmed on 2026-12-18 that the mailbox is read (REVIEW.md, \"Reporting and source access\")."
     },
     "LCR-2": {
       "verdict": "meets",
@@ -982,7 +982,7 @@
     "RRC-13": {
       "verdict": "partly",
       "evidence": "A start keeps only what it fetched, and the box in Settings turns keeping off. But opening Settings in a new browser, without any start, made the runtime fetch 7.0 MB in 260 files, mostly notices, only to keep them (own test, see HC-29). The cause is in the runtime's frame and the shell, not in a lesson.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "RRC-14": {
       "verdict": "meets",

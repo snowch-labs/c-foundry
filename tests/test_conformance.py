@@ -19,7 +19,8 @@ class Conformance(unittest.TestCase):
     def setUp(self):
         self.answers = json.loads((ROOT / 'CONFORMANCE.json').read_text())
         flow = yaml.safe_load((ROOT / '.github/workflows/verify.yml').read_text())
-        self.steps = flow['jobs']['course']['steps']
+        self.job = flow['jobs']['course']
+        self.steps = self.job['steps']
 
     def test_answers_are_for_the_pinned_shared_commit(self):
         pin = next(step['with']['ref'] for step in self.steps if step.get('with', {}).get('path') == '.work/shared')
@@ -31,6 +32,15 @@ class Conformance(unittest.TestCase):
         self.assertEqual([step['run'] for step in checks], [VALIDATE])
         self.assertNotIn('if', checks[0])
         self.assertNotIn('continue-on-error', checks[0])
+        # GitHub counts a skipped required job as passed.
+        self.assertNotIn('if', self.job)
+        self.assertNotIn('continue-on-error', self.job)
+
+    def test_the_profile_is_the_one_that_was_reviewed(self):
+        # A condition set to false hides the rules that depend on it.
+        held = {name for name, value in self.answers['profile'].items() if value}
+        self.assertEqual(held, {'managed-environment', 'browser-guest', 'snapshot', 'multi-document', 'tool-references',
+                                'teaches-tool', 'migration', 'pinned-runtime'})
 
 
 if __name__ == '__main__':
