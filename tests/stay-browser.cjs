@@ -216,12 +216,12 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       });
       // At once, before the browser has come back to the open page's entry.
       await page.evaluate(() => {
-        addEventListener('popstate', () => document.querySelector('main li a[href$="lesson-3/"]').click(), {once: true});
+        addEventListener('popstate', () => document.querySelector('main li a[href="chapters/values/"]').click(), {once: true});
         history.back();
       });
-      await arrives(page, L3, '1.3');
+      await arrives(page, root + 'chapters/values/', 'Chapter 2');
       await page.waitForTimeout(2000);
-      assert.equal(page.url(), L3);
+      assert.equal(page.url(), root + 'chapters/values/');
       assert.equal(await page.evaluate(() => window.mark), 'same', 'a link during Back keeps the document');
       assert.equal(await box(page).count(), 0);
       await page.goBack();
