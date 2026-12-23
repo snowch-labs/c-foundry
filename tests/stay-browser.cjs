@@ -216,12 +216,12 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       });
       // At once, before the browser has come back to the open page's entry.
       await page.evaluate(() => {
-        addEventListener('popstate', () => document.querySelector('main li a[href$="lesson-3/"]').click(), {once: true});
+        addEventListener('popstate', () => document.querySelector('main li a[href="chapters/values/"]').click(), {once: true});
         history.back();
       });
-      await arrives(page, L3, '1.3');
+      await arrives(page, root + 'chapters/values/', 'Chapter 2');
       await page.waitForTimeout(2000);
-      assert.equal(page.url(), L3);
+      assert.equal(page.url(), root + 'chapters/values/');
       assert.equal(await page.evaluate(() => window.mark), 'same', 'a link during Back keeps the document');
       assert.equal(await box(page).count(), 0);
       await page.goBack();
@@ -347,9 +347,9 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       await page.unroute(root);
       await page.locator('header [data-home]').click();
       await arrives(page, root, 'Learn C');
-      // And a lesson in the list of the home page.
-      await page.route(L3, FAULTS['no connection'][0]);
-      await page.locator('main li a[href$="lesson-3/"]').first().click();
+      // And a chapter in the list of the home page.
+      await page.route(root + 'chapters/values/', FAULTS['no connection'][0]);
+      await page.locator('main .home-chapters a[href="chapters/values/"]').click();
       await box(page).waitFor();
       assert.equal(await box(page).evaluate(node => getComputedStyle(node).position), 'fixed');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

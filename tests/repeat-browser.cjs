@@ -208,7 +208,7 @@ const assert = require('node:assert/strict');
         document.querySelectorAll('.pilot-contents [data-done]').length]);
       assert.equal(doneHere, total - 1, path);
       await page.goto(root);
-      assert.equal(await page.locator(`.home-lessons li[data-lesson="${id}"]`).evaluate(node => node.classList.contains('is-done')), false, path);
+      assert.equal(await page.locator(`main [data-chapter="${path.split('/')[0]}"] [data-state]`).textContent(), `${total - 1} of ${total} done`, path);
       // The page is as on a first visit, with the settings of a first visit.
       await page.evaluate(() => localStorage.clear());
       await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify(work)]);

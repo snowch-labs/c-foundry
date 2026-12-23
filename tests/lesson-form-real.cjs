@@ -3,7 +3,7 @@
 // and shows the walkthrough and Fix this code; the faulty program loads; every
 // wrong attempt in tests/fix-steps.json fails with its hint, typed-in answers
 // included, which fail the re-run with one value changed; every fix passes,
-// sets the done mark, and the home page ticks the lesson.
+// sets the done mark, and the home page counts the lesson.
 //
 // Usage: CHROMIUM=... node tests/lesson-form-real.cjs RUNTIME_ROOT [REPORT.json]
 // LESSONS=first-program-2,values-2 runs some lessons only. COMPILER=tinycc
@@ -123,9 +123,9 @@ async function main() {
       }
       record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);
       assert.deepEqual([record.done, record.mode], [true, 'fix'], id);
-      // The home page ticks the lesson.
+      // The home page counts the lesson.
       await page.goto(origin + '/c-foundry/');
-      await page.locator(`.home-lessons li[data-lesson="${id}"].is-done`).waitFor({timeout: 5000});
+      await page.locator(`main [data-chapter="${id.replace(/-(\d+|task)$/, '')}"] [data-state]`, {hasText: /done/i}).waitFor({timeout: 5000});
     }
     assert.deepEqual(errors, []);
   } finally {

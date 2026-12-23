@@ -54,48 +54,40 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-meter{height:.5rem;border-radius:999px;background:var(--line);overflow:hidden;margin:.5rem 0 .2rem;max-width:22rem}
 .home-meter span{display:block;height:100%;width:0;background:var(--done)}
 .home-small{font-size:.88rem;color:var(--muted);margin:0}
-.home-meter[hidden],.home-small[hidden],.home-state[hidden]{display:none}
+.home-meter[hidden],.home-small[hidden]{display:none}
 .home-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.2rem;border-radius:.6rem;background:var(--accent);color:var(--card);font-weight:700;text-decoration:none}
 .home-button:hover{text-decoration:underline}
 .home-contents-title{font-size:1.02rem;margin:0 0 .6rem}
-.home-chapters{display:grid;gap:1.25rem}
-@media(min-width:40rem){.home-chapters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-.home-chapter h4{font-size:1.12rem;line-height:1.3;margin:0}
-.home-chapter h4 a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
-.home-chapter h4 a:hover{text-decoration:underline}
 .home-summary{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
-.home-lessons{container-type:inline-size;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.home-lessons li{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;min-height:48px;margin:0;padding:0;border-bottom:1px solid var(--line)}
-.home-lessons a{flex:1 1 min(5.5rem,100% - 2.1rem);overflow-wrap:anywhere;display:flex;align-items:baseline;gap:.6rem;min-height:44px;padding:.55rem 0;color:var(--ink);font-weight:550;text-decoration:none}
-.home-lessons a:hover{text-decoration:underline}
-/* With very large text the number stands above the name, so that words stay whole. */
-@container (max-width:12rem){.home-lessons a{flex-wrap:wrap;column-gap:.6rem;row-gap:0}}
-.home-n{flex:none;width:2.4rem;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
-.home-tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:0}
-.home-lessons .is-done .home-tick{font-size:.8rem;background:var(--done);border-color:var(--done);color:var(--card)}
-.home-lessons .is-next a{color:var(--accent);font-weight:700}
-.home-lessons .is-next .home-tick{border-color:var(--accent)}
-.home-state{flex:none;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)}
-.home-notes{font-size:.92rem;color:var(--muted);margin:0 0 1rem}
-.home-part{border-top:1px solid var(--line)}
-.home-part:last-of-type{border-bottom:1px solid var(--line)}
-.home-part h3{font-size:1.2rem;line-height:1.3;margin:0}
-.home-part>summary{list-style:none;position:relative;display:grid;gap:.15rem;padding:.9rem 2rem .9rem 0;color:var(--ink);font-weight:400}
+/* One row for each chapter: its number, its title, and how much is done. */
+.home-chapters{container-type:inline-size;list-style:none;margin:0 0 .9rem;padding:0;max-width:46rem}
+.home-chapters li{margin:0;padding:0;border-top:1px solid var(--line)}
+.home-chapters a,.home-chapters li:not(:has(a)){display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:48px;padding:.55rem 0;color:var(--ink);text-decoration:none}
+.home-chapters :is(.home-n,.home-state){color:var(--muted);font-variant-numeric:tabular-nums}
+.home-chapters .home-state{font-size:.92rem;white-space:nowrap}
+.home-name{min-width:0;overflow-wrap:anywhere}
+.home-chapters a .home-name{color:var(--accent);font-weight:650;text-decoration:underline}
+.home-chapters .is-done .home-state{color:var(--done)}
+.home-chapters .is-done .home-state::before{content:"\2713";content:"\2713" / "";margin-right:.3rem}
+/* With very large text the count stands under the title, so that words stay whole. */
+@container (max-width:16rem){.home-chapters a,.home-chapters li:not(:has(a)){grid-template-columns:1.7rem minmax(0,1fr)}.home-chapters .home-state{grid-column:2;white-space:normal}}
+.home-part{container-type:inline-size;border-top:1px solid var(--line);max-width:46rem}
+.home-main>.home-part:last-of-type{border-bottom:1px solid var(--line)}
+.home-part>summary{list-style:none;display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:48px;padding:.4rem 0;color:var(--ink);font-weight:400}
+.home-part>summary .home-n{color:var(--muted);font-variant-numeric:tabular-nums}
+.home-part h3{font-size:1.06rem;line-height:1.3;margin:0;overflow-wrap:anywhere}
 .home-part>summary::-webkit-details-marker{display:none}
-.home-part>summary::after{content:"\25BE";content:"\25BE" / "";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);font-size:1.1rem;color:var(--muted)}
+.home-part>summary::after{content:"\25BE";content:"\25BE" / "";padding-right:.2rem;color:var(--muted)}
 .home-part[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
 .home-part>summary:hover{text-decoration:none}
 .home-part>summary:hover h3{text-decoration:underline}
-.home-part>summary :is(.home-eyebrow,.home-summary){margin:0}
+.home-part>:not(summary){margin-left:2.2rem}
+@container (max-width:14rem){.home-part>:not(summary){margin-left:0}}
+/* Very large text on a small phone: the number stands above the title. */
+@container (max-width:10rem){.home-part>summary{grid-template-columns:minmax(0,1fr) auto}.home-part>summary .home-n{grid-column:1/-1}.home-chapters a,.home-chapters li:not(:has(a)){grid-template-columns:minmax(0,1fr)}.home-chapters .home-state{grid-column:1}}
+.home-extra{margin:1.3rem 0 .4rem}
 .home-all{margin:.6rem 0 0}
 .home-all a{display:inline-flex;align-items:center;min-height:44px}
-.home-planned{list-style:none;margin:0;padding:0 0 .7rem}
-.home-planned li{display:flex;gap:.6rem;margin:0;padding:.55rem 0}
-.home-planned div{flex:1;min-width:0}
-.home-planned p{margin:0}
-.home-chapters+.home-planned{margin-top:1rem}
-.home-planned-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .6rem}
-.home-tag{font-size:.8rem;color:var(--muted)}
 section,article{min-width:0}
 h2{font-size:1rem;margin:.5rem 0}
 ol{padding-left:1.4rem}

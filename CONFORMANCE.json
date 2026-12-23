@@ -649,7 +649,7 @@
     },
     "CDG-68": {
       "verdict": "meets",
-      "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use. Since pull request 31 it counts \"18 short lessons and 3 tasks so far\", as the contents do."
+      "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use."
     },
     "CDG-69": {
       "verdict": "meets",
@@ -657,7 +657,7 @@
     },
     "CDG-70": {
       "verdict": "meets",
-      "evidence": "The main element of site/index.html: three chapters with a one-line summary, 18 lessons and three tasks as links with marks. The chapters that are not written yet are plain text, marked Planned, by part. tests/test_home.py compares all of them with plan.json and the pages."
+      "evidence": "The main element of site/index.html has one row for each chapter, with how much of it is done. The owner decided on 2026-12-23 that the lessons and tasks are on the chapter pages, because the home page had become too long. The chapters that are not written yet are plain text, marked Planned, by part. tests/test_home.py compares all of them with plan.json and the pages."
     },
     "CDG-71": {
       "verdict": "meets",
@@ -677,7 +677,7 @@
     },
     "CDG-75": {
       "verdict": "partly",
-      "evidence": "Passing the fix step sets the mark, and the home page and the chapter pages show the same marks. The place line of the lesson itself, \"Chapter 1 · Lesson 1 of 5\", never shows a mark (second reading, 2026-12-23).",
+      "evidence": "Passing the fix step sets the mark, and the chapter pages show the same marks, and the home page counts them. The place line of the lesson itself, \"Chapter 1 · Lesson 1 of 5\", never shows a mark (second reading, 2026-12-23).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-76": {
@@ -720,7 +720,7 @@
     },
     "CDG-85": {
       "verdict": "meets",
-      "evidence": "Seen: \"Fixed.\", then the done box. The home page and the chapter page show the mark."
+      "evidence": "Seen: \"Fixed.\", then the done box. The chapter page shows the mark, and the home page counts it."
     },
     "CDG-86": {
       "verdict": "meets",
@@ -881,7 +881,7 @@
     },
     "LA-9": {
       "verdict": "meets",
-      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: the home page says \"Chapters marked “Planned” do not exist yet.\""
+      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: the home page marks the chapters that do not exist yet \"Planned\"."
     },
     "LA-10": {
       "verdict": "meets",
