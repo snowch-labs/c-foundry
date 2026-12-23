@@ -436,7 +436,7 @@ class PilotContent(unittest.TestCase):
         self.assertEqual(re.findall(r'localStorage\.setItem\(.*', pilot), [
             "localStorage.setItem(EDITS_KEY, '1');",
             'localStorage.setItem(lesson.key, text);',
-            'localStorage.setItem(lesson.key, JSON.stringify({started}));'])
+            'localStorage.setItem(lesson.key, mark);'])
         self.assertIn('if (restarted(lesson)) {', pilot[pilot.index('function write('):pilot.index('localStorage.setItem(lesson.key, text)')])
         # Starting again never stops Linux or changes the compiler choice.
         again = pilot[pilot.index('function toStart('):pilot.index('function mountForm(')]

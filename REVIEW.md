@@ -17,7 +17,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `72e949299177d11a487361849eed2b695e6c7c79` supplies the
+Shared revision `d12dfb4a65c1796aedfd1bbe726604ba073dcc5e` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -221,7 +221,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `72e949299177d11a487361849eed2b695e6c7c79` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `d12dfb4a65c1796aedfd1bbe726604ba073dcc5e` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
@@ -252,15 +252,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.3, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `72e949299177d11a487361849eed2b695e6c7c79`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `d12dfb4a65c1796aedfd1bbe726604ba073dcc5e`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/d12dfb4a65c1796aedfd1bbe726604ba073dcc5e/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/d12dfb4a65c1796aedfd1bbe726604ba073dcc5e/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/d12dfb4a65c1796aedfd1bbe726604ba073dcc5e/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
@@ -706,5 +706,27 @@ Automated reviews by independent agents read the chapter: the
 found two points to fix first, and
 [the recheck](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7986768038)
 found both fixed. Both are careful readings by a machine.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-23 · A calmer Settings panel
+
+The owner found the panel hard to read and agreed what to change.
+
+- One part on Linux, with one button. It says that lessons still need a
+  connection. The heading "Offline copy", the add-on tools that no lesson needs,
+  the box for keeping files and a second line on licences are gone. The block
+  "Source and licences" at the foot of every page has the same links, and the
+  header leads to it.
+- Files that an older version of Linux left in the browser are removed after a
+  program has run with the version of now. A version that a learner saved in any
+  course stays until the new one is saved.
+- "Start the course again" clears the work in every lesson, after a question.
+  Undo brings the work back until the tab is closed.
+- The choice of compiler says what each compiler does for the learner. "More
+  warnings" could make GCC sound unreliable.
+
+`CONFORMANCE.json` answers the rules that changed with the new shared version.
+The agent that made the change wrote the answers.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.

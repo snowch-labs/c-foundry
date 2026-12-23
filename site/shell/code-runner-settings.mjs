@@ -13,4 +13,4 @@ export function idleMinutes(value) {
   return idleChoices.includes(minutes)?minutes:defaultIdleMinutes;
 }
 export const wasmSize=bytes=>bytes==null?'Unavailable':`${(bytes/1048576).toFixed(1)} MiB`;
-export const elapsedTime=ms=>ms==null?'No completed run':`${(ms/1000).toFixed(1)} s`;
+export const elapsedTime=ms=>ms==null?'No successful run yet':`${(ms/1000).toFixed(1)} s`;

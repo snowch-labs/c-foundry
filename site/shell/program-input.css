@@ -3,6 +3,9 @@
    start, so the typing area does not jump at the first answers. It grows with
    its content, then scrolls inside, and the page keeps its last line in view. */
 pre.program-output { box-sizing:border-box; min-height:9rem; max-height:min(22rem,60vh); overflow:auto; margin-bottom:0 }
+/* On a screen too small for that room and the typing area, no empty lines: they
+   would push the question out of view (program-input.mjs, fit). */
+pre.program-output.program-tight { min-height:0 }
 /* The typing area is a block of its own, with clear space around it. */
 .program-input { display:grid; grid-template-columns:minmax(0,1fr); margin:1rem 0 1.2rem; padding:1rem 1.1rem; border:1px solid var(--line);
   border-left:5px solid var(--line); border-radius:.75rem; background:var(--paper,var(--card)) }

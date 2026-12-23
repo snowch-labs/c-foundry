@@ -130,6 +130,11 @@ async function runner(page, selector) {
   if (!await page.locator('#code-runner-dialog').evaluate(node => node.matches(':popover-open'))) await page.click('#code-runner-open');
   await page.locator(selector).click();
 }
+// Settings, and in it the part on Linux, which asks for nothing until its button is pressed.
+async function openLinux(page) {
+  await page.click('#app-status-open');
+  await page.locator('#runtime-look').click();
+}
 const frameCount = page => page.locator('iframe.lab-runtime-frame').count();
 
 async function main() {
@@ -143,7 +148,8 @@ async function main() {
       : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   report.browser = browser.version();
   try {
-    // A new learner opens Settings before any start. That fetches no Linux: only
+    // A new learner opens Settings before any start. That sends no request to the
+    // runtime. Its button fetches no Linux: only
     // the frame's page, its scripts, and the lists of files and of versions.
     // This is the first visit, because the runtime keeps its notices after a visit.
     const reader = await browser.newContext();
@@ -151,6 +157,10 @@ async function main() {
     await looker.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
     await looker.locator('#app-status-open:enabled').waitFor();
     await looker.click('#app-status-open');
+    await looker.locator('#runtime-look').waitFor();
+    await looker.waitForTimeout(2000);
+    assert.deepEqual(state.asked, [], 'opening Settings asks for nothing');
+    await looker.click('#runtime-look');
     await looker.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     await looker.waitForTimeout(5000);
     report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes};
@@ -180,11 +190,14 @@ async function main() {
       let extra = 0;
       performance.now = () => now() + (extra += 9000);
     });
+    // Files that an older version left here from visits. Nobody saved them.
+    await page.evaluate(async () => { await (await caches.open('runtime ' + location.origin + '/runtime-linux/v0.2.0-rc.2/')).put('/x', new Response('old')); });
     report.firstGcc = await build(page, L11);
     assert.match(report.firstGcc.output, /Hello, C!/);
     assert.equal(await frameCount(page), 1);
     report.secondGcc = await build(page, L11);
     assert.equal(await outcome(page), 'done');
+    await page.waitForFunction(async () => !(await caches.keys()).some(name => name.includes('v0.2.0-rc.2')), null, {timeout: 30_000});
     assert.equal(await page.locator('.slow-build-offer').count(), 0);
     report.thirdGcc = await build(page, L11);
     // The offer comes after the hint under Output. Switch makes the choice.
@@ -245,8 +258,8 @@ async function main() {
     report.afterStop = await build(page, L12);
     assert.match(report.afterStop.output, /First\nSecond/);
 
-    // Save for offline use from Settings, with the header busy.
-    await page.click('#app-status-open');
+    // Save Linux from Settings, with the header busy.
+    await openLinux(page);
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     started = Date.now();
     await page.click('#runtime-save');
@@ -279,7 +292,7 @@ async function main() {
     state.runtimeOnline = true;
 
     // Remove, after its warning.
-    await page.click('#app-status-open');
+    await openLinux(page);
     await page.waitForSelector('#runtime-remove:not([hidden])');
     await page.click('#runtime-remove');
     report.removeWarning = await page.textContent('#runtime-remove-confirmation p');
@@ -311,6 +324,9 @@ async function main() {
       const top = () => document.querySelector('#settings-compiler input[value=gcc]').getBoundingClientRect().top;
       document.getElementById('app-status-open').click();
       const first = top();
+      // The panel settles just after it opens, sooner than anyone can press the next button.
+      await new Promise(resolve => setTimeout(resolve, 300));
+      document.getElementById('runtime-look').click();
       while (!/saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? '')) await new Promise(requestAnimationFrame);
       await new Promise(resolve => setTimeout(resolve, 500));
       const by = top() - first;
@@ -324,7 +340,7 @@ async function main() {
     state.missing.clear();
     await slow.close();
 
-    // An older version on this device: the first finished program brings one offer
+    // An older version that the learner saved: the first finished program brings one offer
     // of the new one, with its size and source link. It makes way for the offer of
     // TinyCC after three slow builds, and comes back. Not now ends it for good.
     const later = await browser.newContext();
@@ -334,6 +350,7 @@ async function main() {
     await third.evaluate(async () => {
       const base = location.origin + '/runtime-linux/v0.2.0-rc.1/';
       await (await caches.open('runtime ' + base)).put(base + 'index.html', new Response('old'));
+      localStorage.setItem('c-foundry:runtime:saved', JSON.stringify({version: 'v0.2.0-rc.1', label: 'runtime-linux v0.2.0-rc.1'}));
       const now = performance.now.bind(performance);
       let extra = 0;
       window.slower = 9000;
@@ -363,7 +380,8 @@ async function main() {
     await build(third, L11);
     await update.waitFor();
     report.offer = await update.textContent();
-    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new version\? About \d+ MB more\. Then you can remove the old version in Settings\./);
+    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new version\? About \d+ MB more\. The old version is then removed\./);
+    assert.equal(await third.evaluate(() => caches.has('runtime ' + location.origin + '/runtime-linux/v0.2.0-rc.1/')), true, 'a saved copy stays');
     assert.equal(await update.locator('[data-source-link]').count(), 1);
     await update.locator('[data-offer-later]').click();
     assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
@@ -384,7 +402,7 @@ async function main() {
         report.blocked = await build(fifth, L11);
         assert.match(report.blocked.output, /Hello, C!/, report.blocked.status);
         await fifth.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
-        await fifth.click('#app-status-open');
+        await openLinux(fifth);
         await fifth.waitForFunction(() => /^Your browser blocks storage for this site, so Linux cannot be saved\. It still works/
           .test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
         assert.equal(await fifth.locator('#runtime-save').isVisible(), false);

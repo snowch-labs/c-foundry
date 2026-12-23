@@ -22,6 +22,16 @@ const asText = value => typeof value === 'string' ? value : '';
 // Linux runs, a learner who comes back to the lesson finds its output current.
 const builds = new Map();
 
+// What a restart leaves in a lesson's record: an id alone, with no work.
+export const restartMark = () => JSON.stringify({started: crypto.randomUUID?.() ?? String(Math.random())});
+const isMark = saved => Boolean(saved) && Object.keys(saved).join() === 'started';
+
+// Whether an entry in the browser's storage is work in a lesson of this course.
+export function isLessonWork(key, value) {
+  if (!key.startsWith('c-foundry:pilot:')) return false;
+  try { return !isMark(JSON.parse(value)); } catch { return true; }
+}
+
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Work saved under its old key
 // moves to the new key once. If the new key already holds other work, the
 // records carry no time, so nothing tells which is newer: the new key's work
@@ -319,11 +329,6 @@ export function mount(main, {runner, environment, built}) {
       // A record that cannot be read may still be work. Blocked storage holds none.
       return error instanceof SyntaxError;
     }
-  }
-
-  // What a restart leaves: the id alone, with no work.
-  function isMark(saved) {
-    return Boolean(saved) && Object.keys(saved).join() === 'started';
   }
 
   // Whether another tab saved work here since this tab last read or wrote it.
@@ -1593,10 +1598,10 @@ export function mount(main, {runner, environment, built}) {
       // A mark takes the place of the work, so other tabs can tell a restart
       // from cleared browser data. If it does not fit, the work still goes.
       if (workSaved(lesson)) {
-        const started = crypto.randomUUID?.() ?? String(Math.random());
+        const mark = restartMark();
         localStorage.removeItem(lesson.key);
-        localStorage.setItem(lesson.key, JSON.stringify({started}));
-        lesson.started = started;
+        localStorage.setItem(lesson.key, mark);
+        lesson.started = JSON.parse(mark).started;
       }
     } catch {
       if (workSaved(lesson)) kept(lesson, 'Could not clear browser storage. An older draft may return.', true);

@@ -186,12 +186,22 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     setKeys(keyboard === 'auto');
   }
 
+  // The room for several lines, where the output and the typing area fit on the
+  // free part of the screen together. Else the output is as tall as its text.
+  function fit() {
+    output.classList.remove('program-tight');
+    const height = view.visualViewport?.height ?? view.innerHeight;
+    const both = form.getBoundingClientRect().bottom - output.getBoundingClientRect().top;
+    output.classList.toggle('program-tight', both + 16 > height);
+    output.scrollTop = output.scrollHeight;
+  }
   // Keep the typing area, and the last lines of the output above it, on the
   // part of the screen that a phone's keyboard leaves free. If that is too
   // small for both, the field and the output matter more than the switch. A
   // course may put them in a block that scrolls: then that block moves first.
   function reveal() {
     if (form.hidden) return;
+    fit();
     const seen = view.visualViewport;
     const top = seen?.offsetTop ?? 0, bottom = top + (seen?.height ?? view.innerHeight);
     const missing = (top, bottom) => {
@@ -230,6 +240,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
       [parts, waiting, asked, since, typed, queued] = [[], false, false, '', false, []];
       field.value = '';
       this.from = from;
+      output.classList.remove('program-tight');
       draw();
     },
     wrote(text) {
@@ -293,7 +304,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     remove() {
       view.visualViewport?.removeEventListener('resize', resized);
       stop?.removeEventListener('click', stopped);
-      output.classList.remove('program-output');
+      output.classList.remove('program-output', 'program-tight');
       form.remove();
     },
   };
