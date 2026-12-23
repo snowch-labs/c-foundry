@@ -73,7 +73,7 @@
     {"lesson": "values-1", "name": "price in quotes", "replace": [["    printf(\"%d\\n\", price);", "    printf(\"price\\n\");"]], "phase": "output", "hint": "Inside the quotation marks, price is only a text."},
     {"lesson": "values-1", "name": "%d.%d", "replace": [["    printf(\"%d\\n\", price);", "    printf(\"%d.%d\\n\", 4, 75);"]], "phase": "warning", "hint": "Print price itself, with a conversion that matches a double."},
     {"lesson": "values-1", "name": "a dollar sign", "replace": [["printf(\"%d\\n\", price)", "printf(\"$%.2f\\n\", price)"]], "phase": "output", "hint": "The number is right now."},
-    {"lesson": "values-1", "name": "price left out", "replace": [["printf(\"%d\\n\", price)", "printf(\"%.2f\\n\")"]], "phase": "output", "hint": "The conversion has no value to print."},
+    {"lesson": "values-1", "name": "price left out", "replace": [["printf(\"%d\\n\", price)", "printf(\"%.2f\\n\")"]], "phase": "output", "hint": "A conversion in the format string has no value to print."},
     {"lesson": "values-2", "name": "bonus 4 from the start", "replace": [["    int bonus = 2;\n    int score = points + bonus;\n    bonus = 4;", "    int bonus = 4;\n    int score = points + bonus;"]], "phase": "variant-missing", "hint": "Keep the line that gives bonus the value 4."},
     {"lesson": "values-2", "name": "bonus 4 twice", "replace": [["    int bonus = 2;", "    int bonus = 4;"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6, and score did not follow."},
     {"lesson": "values-2", "name": "score = 9", "replace": [["    bonus = 4;", "    bonus = 4;\n    score = 9;"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6, and score did not follow."},
