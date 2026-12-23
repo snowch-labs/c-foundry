@@ -39,9 +39,13 @@ The course went live from main on 2026-12-22, at `87df0da`, on
 runtime-linux-v0.2.0-rc.1. Every merge since then deploys as above.
 [Pull request 28](https://github.com/snowch-labs/c-foundry/pull/28) moves
 it to runtime-linux-v0.2.0-rc.2, with the shared shell that has Settings.
-Reverting that pull request goes back to runtime-linux-v0.2.0-rc.1 and the
-older shell together. Never revert only one of them: the newer shell must
-not run on runtime-linux-v0.2.0-rc.1 (REVIEW.md says why).
+A later pull request moves it to runtime-linux-v0.2.0-rc.3.
+
+The way back from runtime-linux-v0.2.0-rc.3 is to revert the pull request
+that moved to it. The course then runs on runtime-linux-v0.2.0-rc.2, with the
+same shell. Do not go back further: runtime-linux hosts at most two versions,
+and runtime-linux-v0.2.0-rc.1 came down when v0.2.0-rc.3 was published. The
+shell must not run on it either (REVIEW.md says why).
 
 To roll back, revert a commit on main and let the deploy run:
 
