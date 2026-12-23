@@ -250,15 +250,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.2, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `72e949299177d11a487361849eed2b695e6c7c79`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, run by the required `course` check in Chrome on Linux. The summary of each run names the Chrome version |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
