@@ -227,12 +227,13 @@ export function endMessage(turn, timeout) {
   return turn.status ? exitMessage(turn.status) : 'The program ended.';
 }
 
-// Is this the faulty program as the page gave it? Empty lines, spaces and comments
+// Is this the faulty program as the page gave it? Empty lines and spaces
 // change nothing, except for spaces inside quotation marks, a word or a sign like <=.
+// A comment counts as a change: one that never ends stops the build.
 function bare(text) {
   let out = '', gap = false, word = false;
   for (const part of text.match(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|\s+|\w+|[^]/g) ?? []) {
-    if (/^(?:\s|\/[/*])/.test(part)) { gap = true; continue; }
+    if (/^\s/.test(part)) { gap = true; continue; }
     const now = /^\w/.test(part);
     out += (gap && out && now === word ? ' ' : '') + part;
     [gap, word] = [false, now];
