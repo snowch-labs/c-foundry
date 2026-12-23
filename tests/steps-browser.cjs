@@ -185,7 +185,7 @@ const assert = require('node:assert/strict');
       const out = text => ({compile: ok, run: {...ok, out: text + '\n'}});
       const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:5:20: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
       // Lesson 4.7's program stops itself: a message of the system and a status, and nothing printed.
-      const stopped = {compile: ok, run: {status: starterStatus, out: '', err: 'next: main.c:10: main: ' + starterError + '\n'}};
+      const stopped = {compile: ok, run: {status: starterStatus, out: '', err: starterError + '\n'}};
       yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
         shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starterStatus ? stopped.run.err : starter,
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,

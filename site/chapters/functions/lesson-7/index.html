@@ -81,7 +81,9 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>A check that is true prints nothing, and the program goes on. A check that is false prints the file, the line and the condition, and then the program stops. The status line shows 134, the number for a program that stopped itself in this way.</p>
+<p>The program prints:</p>
+<pre class="pilot-output has-output" data-step-output>program: main.c:10: main: Assertion `twice(5) == 10' failed.</pre>
+<p>A check that is true prints nothing, and the program goes on. A check that is false prints the file, the line and the condition, and then the program stops. The status line under Build and run shows 134, the number for a program that stopped itself in this way.</p>
 <p>The first check passed although the function is wrong. <strong>A check that passes does not prove that a function is right.</strong> The check shows only that the answer is right for that one value.</p>
 <p>For that reason, write several checks with values that differ: a usual value, a value at a limit, and 0 or 1.</p>
 <h3>Watch for</h3>

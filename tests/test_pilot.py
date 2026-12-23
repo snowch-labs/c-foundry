@@ -465,6 +465,49 @@ class PilotContent(unittest.TestCase):
                 self.check_steps(raw)
         self.assertEqual(found, [f'{chapter}/{folder}' for chapter, folders in LESSON_PAGES.items() for folder in folders if folder != 'task'])
 
+    def test_step_3_shows_the_output_it_speaks_of(self):
+        """On a phone Output stays in step 2. So when step 3 speaks of what the program printed, step 3 shows it:
+        as a block that is the real output, or as words and numbers in its table or sentences."""
+        text = lambda part: html.unescape(re.sub(r'<[^>]+>', ' ', part))
+        words = lambda part: set(re.findall(r'\w+|[^\w\s]+', part.lower()))
+        known = {step['lesson']: step for step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
+        asks = {step['lesson']: step for step in json.loads((ROOT/'tests/typed-steps.json').read_text())['lessons']}
+        silent = []
+        for path in all_pages():
+            raw = path.read_text()
+            if '<ol class="steps">' not in raw:
+                continue
+            name = re.search(r'data-lesson="([^"]+)"', raw)[1]
+            explain = re.search(r'data-explain>\n(.*?)</div>', raw, re.S)[1]
+            said = text(explain + ''.join(re.findall(r'<template data-feedback="[^"]*">(.*?)</template>', raw, re.S)))
+            if not re.search(r'\bOutput\b|\bprint', said):
+                silent.append(name)
+                continue
+            with self.subTest(lesson=name):
+                block = re.search(r'<pre class="pilot-output has-output" data-step-output>(.*?)</pre>', explain, re.S)
+                if name in asks:
+                    # The question, the first number as the learner types it, and what the program prints then.
+                    first = asks[name]['example'][0]
+                    out, number = first['out'], first['lines'][0]
+                    question = re.match(r'.*?\? ', out)[0]
+                    if block:
+                        self.assertEqual(text(block[1].replace('<b class="program-typed">', '').replace('</b>', '')), f'{question}{number}\n{out[len(question):]}'.rstrip('\n'))
+                    out = out.replace(question, '')
+                else:
+                    out = known[name].get('starterBuildFails') or known[name].get('starterError') or known[name]['starter']
+                    if block:
+                        self.assertIn(out, text(block[1]))
+                        self.assertTrue('starterError' in known[name] or out == text(block[1]))
+                self.assertLessEqual(words(out), words(text(explain)), 'step 3 speaks of an output that it does not show')
+        # Their texts speak of the conditions and of the passes, and of nothing that is printed.
+        self.assertEqual(silent, ['decisions-loops-4', 'decisions-loops-6'])
+
+    def test_no_step_sends_the_learner_back(self):
+        """A hint or a goal never tells the learner to look at an earlier step: that step is closed."""
+        for path in all_pages():
+            with self.subTest(page=path.parent.name):
+                self.assertNotRegex(path.read_text(), r'(?i)\b(?:look at|see|read|go back to|open|in) [^.<]*\bstep [1-3]\b')
+
     def test_a_lesson_in_the_long_form_converts_to_steps(self):
         """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
         that is in steps as it is, and stops at a page that lacks a part."""

@@ -86,6 +86,10 @@ Enjoy the film</code></span></label>
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
+<p>When you type 12, Output shows:</p>
+<pre class="pilot-output has-output" data-step-output>How old are you? <b class="program-typed">12</b>
+Full ticket
+Enjoy the film</pre>
 <p>The program ran one part and skipped the other. The line that prints “Enjoy the film” stands below both parts, so it runs every time.</p>
 <table class="pilot-table"><caption>Six ways to compare two numbers</caption><thead><tr><th scope="col">Written</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &lt; b</code></td><td>a is less than b</td></tr>
 <tr><td><code>a &lt;= b</code></td><td>a is less than b, or equal to b</td></tr>
@@ -130,7 +134,7 @@ int main(void) {
 <script type="application/json" data-fix-inputs>[{"lines": ["8"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["9"], "turns": ["How many people? ", "Too many\n"]}, {"lines": ["3"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["20"], "turns": ["How many people? ", "Too many\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-code="people\s*=&lt;">In C the equals sign comes last here, after the sign for “less than”.</template>
 <template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take the semicolon out.</template>
-<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Look at the table in step 3.</template>
+<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Which comparison is true for 8 people and also for fewer?</template>
 <template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*==\s*8\s*\)">Your condition is true for 8 only. With fewer people the lift may go up too.</template>
 <template data-fix-hint data-phase="output" data-when-output="^(?:Going up\nToo many|Too many\nGoing up)$">Both messages print now. Only one message is right.</template>
 <template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is the condition true? Which comparison is also true when the two numbers are equal?</template>
