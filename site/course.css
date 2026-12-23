@@ -215,9 +215,11 @@ footer{margin:1.5rem 0}
    screen reader and Tab meet the program first. On a phone they stack. On wide
    screens the program and Output are on the left, and the question, the
    walkthrough and the fix step on the right (CDG-81). */
-.lesson-form{--done:#2f6b4f;--warn:#8a5a00;--good-bg:#eef5ef;--warn-bg:#fbf3e2;display:grid;gap:1rem;margin:1.2rem 0}
-:root[data-theme=dark] .lesson-form{--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) .lesson-form{--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}}
+/* The result of a chapter task that asks for input has these colours too. */
+:is(.lesson-form,[data-task-feedback]){--done:#2f6b4f;--warn:#8a5a00;--good-bg:#eef5ef;--warn-bg:#fbf3e2}
+.lesson-form{display:grid;gap:1rem;margin:1.2rem 0}
+:root[data-theme=dark] :is(.lesson-form,[data-task-feedback]){--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) :is(.lesson-form,[data-task-feedback]){--done:#86d0a8;--warn:#f0c46c;--good-bg:#1e3b32;--warn-bg:#3b3220}}
 .pilot-lesson .lesson-card{border:1px solid var(--line);background:var(--card);border-radius:.75rem;padding:1rem 1.1rem;min-width:0}
 .lesson-step{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
 .lesson-code textarea{margin-bottom:.2rem}
@@ -383,6 +385,19 @@ footer{margin:1.5rem 0}
 /* One main button at a time: here it is Next. */
 .is-steps .lesson-done a{border:1px solid var(--accent);max-width:100%;padding-inline:min(1.1rem,4vw);overflow-wrap:anywhere}
 .is-steps:not(.is-onward) .lesson-done a{background:var(--card);color:inherit;border:1px solid var(--line)}
+/* While a program that asks for input runs, Stop program stands in the place of
+   Build and run, and Enter beside the field is the main button. */
+.is-asking [data-build]{display:none}
+.is-asking .pilot-primary{background:var(--card);color:inherit;border-color:var(--line)}
+/* The lines to type, above the field. */
+.lesson-form pre.program-output{min-height:clamp(4.5rem,calc(var(--seen,100vh) - 24rem),9rem)}
+.program-input .program-lines{margin:0 0 .75rem}
+/* The typing area is between Output and this note. */
+.program-input+.pilot-scroll-note{margin-top:.45rem}
+/* What the page typed into a program that failed the check, on its two sides. */
+.check-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}
+.check-views p{margin:0 0 .3rem;font-weight:600}
+.check-views pre.pilot-output{margin:0;background:var(--card);overflow-x:auto}
 .is-steps.is-onward [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
 @media(min-width:48rem) and (max-width:64rem){.is-wide .lesson-code textarea{font-size:14px;padding:.6rem}}
 @media print{

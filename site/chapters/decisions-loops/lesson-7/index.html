@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.7 for · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 7 of 8</span></p>
+<article class="pilot-lesson" id="lesson-7" data-lesson="decisions-loops-7" data-timeout="10" data-typed="number">
+<h1 aria-describedby="lesson-place">3.7 for</h1>
+<p>A loop that counts needs a start, a condition and a change. A <code>for</code> line holds all three, with semicolons between them.</p>
+<p>The counter is called <code>i</code> here, a common name in C. The part <code>i++</code> adds 1 to the counter.</p>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-decisions-loops-7">main.c<span class="visually-hidden"> for lesson 3.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.7</span></button></div>
+<textarea id="code-decisions-loops-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-decisions-loops-7">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int rows = 0;
+    printf(&quot;How many rows? &quot;);
+    scanf(&quot;%d&quot;, &amp;rows);
+    for (int i = 0; i &lt; rows; i++) {
+        printf(&quot;Row %d\n&quot;, i);
+    }
+    return 0;
+}
+</textarea>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-decisions-loops-7" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-predict" id="predict-decisions-loops-7" data-predict data-answer="C" data-answer-text="Row 0, Row 1, Row 2">
+<p><span class="lesson-question" id="question-decisions-loops-7">You type 3. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-7">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-7" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Row 1
+Row 2
+Row 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-7" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Row 0
+Row 1
+Row 2
+Row 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-7" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Row 0
+Row 1
+Row 2</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> There are three rows, but the counter starts at 0. The first pass prints the 0 before 1 is added.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The counter starts at 0. When the counter reaches 3, it is no longer less than 3, so there is no pass for Row 3.</template>
+<template data-feedback="C"><strong>You chose C. C is the right answer for 3.</strong> The counter starts at 0, and the loop ends when the counter reaches 3, after three passes.</template>
+<template data-feedback=""><strong>Answer: Row 0, Row 1, Row 2.</strong> The counter starts at 0, and the loop ends when the counter reaches 3, after three passes.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. When the program asks, type 3 and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.7</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.7</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="pilot-output-heading" id="output-decisions-loops-7">Output<span class="visually-hidden"> of lesson 3.7</span></h3>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-7">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<table class="pilot-table"><caption>When the three parts run</caption><thead><tr><th scope="col">Part</th><th scope="col">When</th></tr></thead><tbody><tr><td><code>int i = 0</code></td><td>once, before the first pass</td></tr>
+<tr><td><code>i &lt; rows</code></td><td>at the start of each pass, as the condition</td></tr>
+<tr><td><code>i++</code></td><td>at the end of each pass</td></tr></tbody></table>
+<p>A count from 0 to less than 3 makes exactly 3 passes. Many C programs count from 0 with “less than”.</p>
+<p>The counter exists only in the loop. Below the loop the name <code>i</code> means nothing.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>for</code> line sets up a counter, tests it before each pass and changes it after each pass. Check the first value and the last one.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again and type 0. Predict what Output shows.</li><li>Make the program print Row 1, Row 2 and Row 3 when you type 3. Change two parts of the <code>for</code> line.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-decisions-loops-7" data-fix aria-label="Fix this code">
+<p data-fix-goal>This program should print the 3 times table, up to 3 times the number that you type, but the program leaves out the last line. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 4, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Up to 3 times what? <b class="program-typed">4</b>
+3
+6
+9
+12</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 4. When the program ends, the page tries other numbers.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int top = 0;
+    printf(&quot;Up to 3 times what? &quot;);
+    scanf(&quot;%d&quot;, &amp;top);
+    for (int i = 1; i &lt; top; i++) {
+        printf(&quot;%d\n&quot;, 3 * i);
+    }
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["4"], "turns": ["Up to 3 times what? ", "3\n6\n9\n12\n"]}, {"lines": ["6"], "turns": ["Up to 3 times what? ", "3\n6\n9\n12\n15\n18\n"]}, {"lines": ["1"], "turns": ["Up to 3 times what? ", "3\n"]}]</script>
+<template data-fix-hint data-phase="build" data-when-code="for\s*\([^)]*\)\s*;">With a semicolon straight after the closing parenthesis, the lines between the braces are not part of the loop. Take the semicolon out.</template>
+<template data-fix-hint data-phase="build" data-when-code="for\s*\((?![^)]*;[^)]*;)[^)]*,">The three parts of a <code>for</code> line have semicolons between them, not commas.</template>
+<template data-fix-hint data-phase="output" data-when-output="^0\n" data-when-code="int\s+i\s*=\s*0\s*;">Your program prints a 0. The table begins with 3 times 1, so the start at 1 was right. Look at where the loop ends.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bi\s*&lt;=?\s*\d+\s*;">The limit in your loop is always the same. The limit must follow the number that you type.</template>
+<template data-fix-hint data-phase="output" data-when-code="int\s+i\s*=\s*[01]\s*;\s*i\s*(?:&gt;=?|==)\s*top\s*;">Your condition is false at the start already, so the loop makes no pass.</template>
+<template data-fix-hint data-phase="flood" data-when-code=";\s*i\s*=\s*\w+\s*;">One equals sign stores a value, so <code>i</code> gets the limit again before each pass. The condition must compare.</template>
+<template data-fix-hint data-phase="flood" data-when-code="int\s+i\s*=\s*[01]\s*;\s*i\s*&lt;=?[^;]*;\s*(?:i\s*--|--\s*i|i\s*-=|i\s*=\s*i\s*-)">The loop went on and on. The counter goes down in each pass, away from the limit. The last part of the <code>for</code> line must bring the counter closer.</template>
+<template data-fix-hint data-phase="flood">The loop went on and on. What would make the condition of the loop false?</template>
+<template data-hint-general>The middle part of the <code>for</code> line says how long the loop goes on. If you type 4, the last line should be 3 times 4. What is <code>i</code> in the last pass of your loop?</template>
+<template data-fix-pass>The condition is now true for the last number too, so the table ends where it should.</template>
+<template data-answer data-answer-lines="7"><p>The for line should be:</p>
+<pre class="pilot-snippet">for (int i = 1; i &lt;= top; i++) {</pre>
+<p>With the equals sign the loop also makes a pass for the last number.</p></template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.7 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-8/">Next: 3.8 A running total</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/"><span>Previous</span> 3.6 Asking again</a><a rel="next" href="../lesson-8/"><span>Next</span> 3.8 A running total</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

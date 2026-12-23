@@ -79,6 +79,18 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
     assert.equal(await page.textContent('[data-status]'), '');
     assert.deepEqual(page.errors, []);
   };
+  // Of the runtime only the status file came from the network. The browser may also
+  // look for a new version of the runtime's worker.
+  const onlyStatus = () => {
+    const files = new Set(site.state.asked.map(name => name.split('/').at(-1)));
+    files.delete('sw.js');
+    assert.deepEqual([...files], ['status.json']);
+  };
+  // A command of the test's own in the page's Linux.
+  const guest = (page, script) => page.evaluate(async script => {
+    const {runtime} = await import(new URL('machine.mjs', document.querySelector('script[type=module]').src).href);
+    return (await (await runtime()).call('run', {script})).out;
+  }, script);
   const seconds = ms => new Promise(resolve => setTimeout(resolve, ms * 1000));
   try {
     if (process.env.TIMES) {
@@ -129,12 +141,9 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await saying(page, 'Linux and the C compiler are ready.', 120000);
       await quiet(page);
       assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before);
-      // Of the runtime only the status file came from the network.
-      // The browser may also look for a new version of the runtime's worker.
-      const files = new Set(site.state.asked.map(name => name.split('/').at(-1)));
-      files.delete('sw.js');
-      assert.deepEqual([...files], ['status.json']);
-      // Its folder is gone, and the learner's has only the learner's build.
+      onlyStatus();
+      // Its folder is gone.
+      assert.doesNotMatch(await guest(page, 'ls /tmp'), /c-foundry-early/);
       await build(page);
       assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
       const frame = page.frames().find(item => item.url().includes(version));
@@ -154,11 +163,47 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await wait(page);
       const took = await build(page);
       assert.equal(await page.textContent('[data-output]'), 'Hello, C!', name);
+      assert.doesNotMatch(await guest(page, 'ls /tmp'), /c-foundry-early/);
       assert.match(await state(page), /^ready,1,ready$/, name);
       assert.doesNotMatch(await reason(page), /tiny/);
       assert.deepEqual(page.errors, []);
       console.log(`${name}: ${took} ms`);
       await page.close();
+    }
+    // The tiny build takes too long (here after 0.05 seconds): Linux starts again for the learner.
+    {
+      const page = await context.newPage();
+      page.errors = [];
+      page.on('pageerror', error => page.errors.push(error.message));
+      await page.addInitScript(() => {
+        const real = setTimeout;
+        window.setTimeout = (run, ms, ...rest) => real(run, ms === 150000 ? 50 : ms, ...rest);
+      });
+      await page.goto(LESSON);
+      await saying(page, 'tiny program');
+      heard.length = 0;
+      await build(page);
+      assert.ok(heard.some(text => text.startsWith('restarted')), heard.join());
+      assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
+      assert.match(await state(page), /^ready,1,ready$/);
+      // The new Linux is a whole one.
+      await build(page);
+      assert.deepEqual(page.errors, []);
+      await page.close();
+    }
+    // A slow computer: the learner's build runs, whenever it is chosen.
+    if (process.env.SLOW) {
+      for (const rate of process.env.SLOW.split(',').map(Number)) for (const wait of [0, 3]) {
+        const page = await open(context);
+        await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate});
+        await saying(page, 'tiny program', 300000);
+        await seconds(wait);
+        const took = await build(page);
+        assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
+        assert.match(await state(page), /^ready,1,ready$/);
+        console.log(`${rate} times slower, ${wait} s into the tiny build: ${took} ms`);
+        await page.close();
+      }
     }
     // Two tabs: only one starts early. The other one starts Linux for its own build.
     {
@@ -199,6 +244,7 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await saying(page, 'starting early');
       await page.close();
       const other = await context.newPage();
+      site.state.asked.length = 0;
       await other.addInitScript(() => {
         // The list says that all is there, but one file is not.
         const match = Cache.prototype.match;
@@ -216,11 +262,62 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       assert.match(await reason(other), /^Linux starts on your first Build and run/);
       other.errors = [];
       await quiet(other);
+      onlyStatus();
       await build(other);
       await other.close();
     }
+    // One wrong byte in a kept file: not downloaded again before the learner builds.
+    {
+      const page = await context.newPage();
+      page.errors = [];
+      await page.goto(root + 'runtime.json');
+      await page.evaluate(async () => {
+        for (const name of await caches.keys()) {
+          const cache = await caches.open(name);
+          for (const request of await cache.keys()) if (request.url.endsWith('/prepared.gz')) {
+            const kept = await cache.match(request), bytes = new Uint8Array(await kept.arrayBuffer());
+            bytes[1000] ^= 1;
+            await cache.put(request, new Response(bytes, {headers: kept.headers}));
+          }
+        }
+      });
+      site.state.asked.length = 0;
+      heard.length = 0;
+      await page.goto(LESSON);
+      await page.waitForFunction(() => window.cFoundryCodeRunner?.boots === 1);
+      await page.waitForFunction(() => cFoundryCodeRunner.state === 'stopped');
+      await seconds(3);
+      assert.ok(heard.some(text => text.startsWith('refused prepared.gz')), heard.join());
+      assert.match(await reason(page), /^Linux starts on your first Build and run/);
+      await quiet(page);
+      onlyStatus();
+      await build(page);
+      assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
+      await seconds(3);
+      await page.close();
+    }
+    // Without the runtime's worker nothing starts, and nothing is downloaded.
+    {
+      const page = await context.newPage(), sw = version + '0.2.0-rc.3/sw.js';
+      page.errors = [];
+      await page.goto(root + 'runtime.json');
+      site.state.missing.add(sw);
+      await page.evaluate(async () => { for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister(); });
+      site.state.asked.length = 0;
+      await page.goto(LESSON);
+      await page.waitForFunction(() => window.cFoundryCodeRunner);
+      await seconds(4);
+      assert.equal(await state(page), 'stopped,0,neutral');
+      assert.deepEqual(site.state.asked.filter(name => name.startsWith('/runtime-linux/v')), []);
+      await quiet(page);
+      site.state.missing.delete(sw);
+      await build(page);
+      await seconds(3);
+      await page.close();
+    }
     // A version that was withdrawn does not start, and says so only when the learner builds.
     {
+      site.state.asked.length = 0;
       site.state.status = {state: 'withdrawn', withdrawn: true, notice: 'This version was withdrawn.'};
       const page = await open(context);
       await page.waitForFunction(() => window.cFoundryCodeRunner.boots === 1);
@@ -228,6 +325,7 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await seconds(1);
       assert.match(await state(page), /^stopped,1,neutral$/);
       await quiet(page);
+      onlyStatus();
       await assert.rejects(build(page), /withdrawn/);
       site.state.status = {state: 'hosted'};
       await page.close();

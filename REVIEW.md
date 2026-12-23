@@ -2,9 +2,10 @@
 
 ## Scope
 
-Chapters 1 and 2: ten lessons in four steps (read and guess, run the program,
-what happened, fix a program and check it) and two chapter tasks. Each lesson
-runs real GCC on Linux in the browser.
+Chapters 1, 2 and 3: 18 lessons in four steps (read and guess, run the program,
+what happened, fix a program and check it) and three chapter tasks. Each lesson
+runs real GCC on Linux in the browser. In chapter 3 the programs ask for input,
+and the learner types while the program runs.
 
 The learner reads a program, predicts what Output shows, builds and runs it,
 compares, and then repairs one fault in another program. A correct guess alone
@@ -665,7 +666,8 @@ The shared shell moves to
 the merged commit of
 [shared pull request 72](https://github.com/snowch-labs/course-and-lab-shared/pull/72).
 It has words for the new version's reasons. Its field for typed input is not
-copied, because no lesson in chapters 1 and 2 asks for input.
+copied, because no lesson in chapters 1 and 2 asks for input. The entry about
+chapter 3 below changes that.
 
 Two new checks in `tests/runtime-browser.cjs` hold what a learner gets: opening
 Settings before any start downloads no Linux, and with storage blocked a program
@@ -681,6 +683,32 @@ version changes are written again too. Opening Settings before any start now
 fetches 75 KB, not 6.2 MB. There are 153 "meets" answers now. The agent that made
 the change wrote the new ones, and nobody has read them a second time.
 
+## 2026-12-23 · Chapter 3, programs that ask for input
+
+[Pull request 31](https://github.com/snowch-labs/c-foundry/pull/31) adds eight
+lessons and a task. The owner agreed the form of lesson 3.1 and the order of the
+chapter. The programs, the questions, the hints and the texts are project work
+under the MIT terms. An independent automated agent made
+[a licensing look](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7995204355)
+at `bbba55f` and found nothing to fix. It did not compare the full text of C
+textbooks or of the GNU C Library manual, and it is not legal advice.
+
+- The shared shell's field for typed input, `program-input.mjs` and
+  `program-input.css`, is copied from the same shared commit as the rest of the
+  shell. The runtime pin does not change.
+- `CONFORMANCE.json` answers the 11 rules for programs that ask for input. The
+  agent that wrote the chapter gave these answers, and nobody has read them a
+  second time.
+- `tests/typed-input-real.cjs` runs every lesson through its page on real Linux.
+
+Automated reviews by independent agents read the chapter: the
+[first review](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7983453228)
+found two points to fix first, and
+[the recheck](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7986768038)
+found both fixed. Both are careful readings by a machine.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
+
 ## 2026-12-23 · Linux starts early on a later visit
 
 For [issue 54](https://github.com/snowch-labs/c-foundry/issues/54). The first
@@ -689,13 +717,16 @@ first time. When a lesson opens and the runtime's files are already on the
 device, Linux now starts and builds a tiny program of its own (`site/early.mjs`).
 
 - Nothing is downloaded except the small status file that says whether this
-  version may still run.
+  version may still run. The files come from the cache alone. A kept file that is
+  damaged is downloaded again only for the learner's own build. The browser may
+  also look for a new version of the runtime's small worker file, as it always does.
 - It does not start before the learner has closed the introduction, with data
   saving, with a low battery that the browser tells of, or beside another tab
   that has Linux.
 - It has its own folder in Linux. The learner's folder, history and Output stay
   as they are.
-- The learner's build stops the tiny one and uses the same Linux.
+- The learner's build waits for the rest of the tiny one, then uses the same Linux.
+  After 150 seconds it waits no longer, and Linux starts again for it.
 - It opens no dialog and says nothing when it fails. Then Linux starts on Build
   and run, as before. While it works, the header and Settings say so.
 
