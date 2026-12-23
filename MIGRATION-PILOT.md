@@ -151,7 +151,7 @@ Chapter 3 is made of them, with lesson 3.1 as the pattern. In Chapter 4 they are
 
 ### The lesson moves forward
 
-Each step has the program, Build and run, and Output: in the open step on a phone, and beside the steps from 768 px. No step sends the learner back to an earlier one. In `tests/steps-browser.cjs`, `forward` checks this for every lesson on a phone and a tablet, and `steady` measures that Build and run stays where it is while a program runs. When a check in step 4 ends, the page may still scroll to bring the hint into view.
+Each step has what the learner needs there. From 768 px the program, Build and run, and Output stand beside the steps. On a phone, steps 2 and 4 hold all three. Step 1 holds the program, because nothing is to be run yet. Step 3 holds the program, and Build and run and Output come into it when the learner opens "Try it". No step sends the learner back to an earlier one. In `tests/steps-browser.cjs`, `forward` checks this for every lesson on a phone and a tablet, and `steady` measures that Build and run stays where it is while a program runs. When a check in step 4 ends, the page may still scroll to bring the hint into view.
 
 An example may stop itself on purpose, as in lesson 4.7. Its entry in `tests/fix-steps.json` then has `starterStatus`, the exit status that the page shows, and `starterError`, a part of the message.
 

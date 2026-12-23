@@ -361,7 +361,7 @@
     },
     "CDG-4": {
       "verdict": "partly",
-      "evidence": "Terms are explained where they are used: compiler, int, void and GCC in lesson 1.1, statement and comment in 1.2, conversion in 1.3. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:51), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
+      "evidence": "Terms are explained where they are used: compiler, int and void in lesson 1.1, statement and comment in 1.2, conversion and GCC in 1.3. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:51), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/34"
     },
     "CDG-5": {
@@ -458,7 +458,7 @@
     },
     "CDG-25": {
       "verdict": "partly",
-      "evidence": "Explanations sit beside the source from 768 px, and name the line. On a phone step 3 shows main.c above the explanation (seen at 390 px). Since pull request 32, lesson 1.1 explains int and void and writes GCC out. stdio.h is not explained as a name. The editor has no line numbers, so a learner counts to find \"line 12\" in lesson 2.1.",
+      "evidence": "Explanations sit beside the source from 768 px, and name the line. On a phone step 3 shows main.c above the explanation (seen at 390 px). Since pull request 32, lesson 1.1 explains int and void. Lesson 1.3 introduces GCC as the compiler, without its full name. stdio.h is not explained as a name. The editor has no line numbers, so a learner counts to find \"line 12\" in lesson 2.1.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/34"
     },
     "CDG-26": {

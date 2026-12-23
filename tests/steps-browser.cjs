@@ -70,18 +70,23 @@ const assert = require('node:assert/strict');
     await page.locator(`[data-next=${id}]:visible`).click();
     await rest(page);
   };
-  // The lesson moves forward, never back: the open step has the program, Build and run, and Output.
-  // On a wide screen they stand beside the steps. In step 2 on a phone the program is a repeat, so it may be folded.
-  const forward = async (page, id, place) => {
+  // The lesson moves forward, never back: the open step has what the learner needs there. On a wide screen the
+  // program, Build and run, and Output stand beside the steps. On a phone:
+  // - read: the program. Nothing is to be run yet.
+  // - run: all three. The program is a repeat there, so it may be folded.
+  // - why: the program. Build and run and Output come when the learner opens "Try it" ('try').
+  // - fix: all three.
+  const forward = async (page, part, place) => {
+    const id = part === 'try' ? 'why' : part;
     const wide = page.viewportSize().width >= 768;
     const found = await page.evaluate(id => ['[data-code]', '[data-build]', '[data-output]'].map(selector => {
       const node = document.querySelector(selector), fold = node.closest('details:not([open])');
       return !node.closest('.steps-bench') && node.closest('[data-step]')?.dataset.step !== id ? 'in another step' :
         node.checkVisibility({visibilityProperty: true}) ? 'here' : fold?.closest('[data-step]')?.dataset.step === id ? 'folded' : 'hidden';
     }), id);
-    if (id === 'read' && !wide) assert.equal(found[0], 'here', `${place}, step ${id}: the program`);
+    if (['read', 'why'].includes(part) && !wide) assert.equal(found[0], 'here', `${place}, step ${part}: the program`);
     else assert.deepEqual(found, [id === 'run' && !wide && found[0] === 'folded' ? 'folded' : 'here', 'here', 'here'],
-      `${place}, step ${id}: the program, the button and Output`);
+      `${place}, step ${part}: the program, the button and Output`);
   };
   // While a program runs, and when it ends in step 2, the button that the learner chose stays where it is.
   const steady = async (page, reply, place, ends = true) => {
@@ -405,6 +410,14 @@ const assert = require('node:assert/strict');
           for (const part of ['[data-code]', '[data-explain]', '.pilot-takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
           assert.equal(await main(page), 'Next: fix a program', place);
           await forward(page, 'why', place);
+          const trial = page.locator('.lesson-try > summary');
+          if (await trial.count()) {
+            await trial.click();
+            await rest(page);
+            await forward(page, 'try', place);
+            await trial.click();
+            await rest(page);
+          }
           await next(page, 'fix');
           now = await at(page, 'fix');
           await forward(page, 'fix', place);
@@ -507,6 +520,8 @@ const assert = require('node:assert/strict');
           assert.equal(/^You chose (.)\. \1 is the right answer/.test(said), value === answer, place);
           await forward(page, 'why', `${place}, ${width} px`);
           await page.locator('.lesson-try > summary').click();
+          await rest(page);
+          await forward(page, 'try', `${place}, ${width} px`);
           await fits(page, width, `${place}, step 3`, bad);
         }
         await step(page, 'run');
