@@ -121,7 +121,7 @@ int main(void) {
     }
     return 0;
 }</code></pre>
-<script type="application/json" data-fix-inputs>[{"lines": ["8"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["9"], "turns": ["How many people? ", "Too many\n"]}, {"lines": ["3"], "turns": ["How many people? ", "Going up\n"]}]</script>
+<script type="application/json" data-fix-inputs>[{"lines": ["8"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["9"], "turns": ["How many people? ", "Too many\n"]}, {"lines": ["3"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["20"], "turns": ["How many people? ", "Too many\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-code="people\s*=&lt;">In C the equals sign comes last here, after the sign for “less than”.</template>
 <template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take the semicolon out.</template>
 <template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Look at the table in step 3.</template>

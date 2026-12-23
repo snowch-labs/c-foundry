@@ -121,7 +121,7 @@ int main(void) {
 <template data-fix-hint data-phase="build" data-when-code="\band\b">C has no word for “and”. Use the sign that means “and” in the example.</template>
 <template data-fix-hint data-phase="build" data-when-code="(?:&amp;&amp;|\|\|)\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
 <template data-fix-hint data-phase="output" data-when-code="9\s*&lt;=?\s*hour\s*&lt;">C does not read your condition as a range. C needs two whole conditions, with a sign between them.</template>
-<template data-fix-hint data-phase="output" data-when-code="hour\s*(?:&gt;\s*9|&lt;=\s*17)">Look at the limits. The shop is open at 9 and closed at 17.</template>
+<template data-fix-hint data-phase="output" data-when-code="hour\s*(?:&gt;\s*9|&lt;=\s*17)|hour\s*(?:&gt;=|&lt;)\s*(?!9\b|17\b)\d+[^;{]*&amp;&amp;|&amp;&amp;[^;{]*hour\s*(?:&gt;=|&lt;)\s*(?!9\b|17\b)\d+">Look at the limits. The shop is open at 9 and closed at 17.</template>
 <template data-hint-general>Take hour 20. Is 20 at least 9? Is 20 less than 17? Should one true condition be enough to open the shop?</template>
 <template data-fix-pass>The shop is now open only when both conditions are true: 9 or later, and before 17.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

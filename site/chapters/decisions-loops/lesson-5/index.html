@@ -119,6 +119,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "Weeks: 3\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "Weeks: 5\n"]}, {"lines": ["49"], "turns": ["How many coins now? ", "Weeks: 1\n"]}, {"lines": ["50"], "turns": ["How many coins now? ", "Weeks: 0\n"]}]</script>
+<template data-fix-hint data-phase="time" data-when-code="while\s*\([^;{]*\)\s*;\s*\{">A semicolon straight after the condition ends the loop there. Take the semicolon out.</template>
 <template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bint\s+coins\b">With <code>int</code> your new line creates a new <code>coins</code> in each pass. The first <code>coins</code> never changes. Take <code>int</code> out.</template>
 <template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bcoins\s*=\s*\+?\s*10\s*;">Your new line stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
 <template data-fix-hint data-phase="time" data-when-code="^\s*coins\s*\+\s*10\s*;">Your new line works out a sum and does not store it. Store the sum back in <code>coins</code> itself.</template>

@@ -63,13 +63,17 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. When you divide its number by 3, the remainder is 0.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you for every number whether the coffee is free.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 in this task, not at 0.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Total: .*\n\d+: "><span>The total prints between the lines. The total should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^\d+: .*\nTotal: .*\n\d+: "><span>The total prints between the lines. The total should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Total: .*\n\d+: "><span>The total prints before the lines. The total should print once, at the end.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?:4: pay 3\nTotal: 12|7: pay 3\nTotal: 21|9: free\nTotal: 27)$"><span>The total is as high as if no coffee were free. Which coffees should it add up?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Total: 0$"><span>The total is still 0 at the end. Which line in your loop changes it?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^4: pay 3\nTotal: 3$"><span>The total is only 3. Each coffee that you pay for must add its price to the total so far.</span></template>
 <template data-task-hint data-phase="early" data-when-turn="^0$"><span>Your program ended and never waited for a number. Your program should always ask at least once.</span></template>
 <template data-task-hint data-phase="early"><span>If the number is less than 1, the program should ask again. A loop around the question asks again.</span></template>
 <template data-task-hint data-phase="more"><span>Your program waited for another number after a number of 1 or more. One number of 1 or more is enough.</span></template>
+<template data-task-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*\w+\s*\)"><span>The <code>scanf</code> line needs the place of the variable. Which sign gives the place?</span></template>
+<template data-task-hint data-phase="flood"><span>A loop in your program went on and on. What would make the condition of that loop false?</span></template>
+<template data-task-hint data-phase="time"><span>A loop in your program went on and on. What would make the condition of that loop false?</span></template>
 <template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
 <template data-task-pass><span>Your program asks, repeats, decides and adds up.</span></template>
 </article>

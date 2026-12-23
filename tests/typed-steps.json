@@ -28,7 +28,8 @@
        {"name": "a semicolon after the condition", "replace": [["(people < 8) {", "(people <= 8); {"]], "phase": "build", "hint": "A semicolon straight after"},
        {"name": "no else", "replace": [["    } else {\n", ""], ["Going up\\n\");\n", "Going up\\n\");\n    }\n    {\n"], ["< 8", "<= 8"]], "phase": "output", "hint": "Both messages print now."},
        {"name": "the sign turned round", "replace": [["< 8", "> 8"]], "phase": "output", "hint": ""},
-       {"name": "the limit taken from the example", "replace": [["people < 8", "age < 12"]], "phase": "build", "hint": ""}]},
+       {"name": "the limit taken from the example", "replace": [["people < 8", "age < 12"]], "phase": "build", "hint": ""},
+       {"name": "every number but 9", "replace": [["< 8", "!= 9"]], "phase": "output", "hint": ""}]},
     {"lesson": "decisions-loops-3",
      "example": [{"lines": ["30"], "out": "How many degrees? Mild\n"}, {"lines": ["5"], "out": "How many degrees? Cold\n"}],
      "fixes": [
@@ -63,9 +64,11 @@
        {"name": "the name on one side only", "replace": [["|| hour <", "&& <"]], "phase": "build", "hint": "Each side needs a whole condition."},
        {"name": "a range as in maths", "replace": [["hour >= 9 || hour < 17", "9 <= hour < 17"]], "phase": "output", "hint": "C does not read your condition as a range."},
        {"name": "9 left out", "replace": [["hour >= 9 ||", "hour > 9 &&"]], "phase": "output", "hint": "Look at the limits."},
-       {"name": "16 left out", "replace": [["|| hour < 17", "&& hour < 16"]], "phase": "output", "hint": ""},
+       {"name": "16 left out", "replace": [["|| hour < 17", "&& hour < 16"]], "phase": "output", "hint": "Look at the limits."},
        {"name": "17 let in", "replace": [["|| hour <", "&& hour <="]], "phase": "output", "hint": "Look at the limits."},
-       {"name": "the words swapped", "replace": [["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""}]},
+       {"name": "the words swapped", "replace": [["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""},
+       {"name": "open from 10", "replace": [["hour >= 9 ||", "hour >= 10 &&"]], "phase": "output", "hint": "Look at the limits."},
+       {"name": "and, with the words swapped", "replace": [["||", "&&"], ["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""}]},
     {"lesson": "decisions-loops-5",
      "example": [{"lines": ["3"], "out": "How many biscuits? 2 left\n1 left\n0 left\n"}, {"lines": ["0"], "out": "How many biscuits? "}],
      "fixes": [
@@ -81,7 +84,8 @@
        {"name": "1 coin a week", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 1;\n"]], "phase": "output", "hint": "Your new line saves 1 coin a week."},
        {"name": "a fixed number of weeks", "replace": [["coins < 50", "weeks < 3"]], "phase": "output", "hint": "Your loop always goes on"},
        {"name": "a limit moved", "replace": [["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 10;\n"], ["coins < 50", "coins < 49"]], "phase": "output", "hint": ""},
-       {"name": "the condition turned round", "replace": [["coins < 50", "coins > 50"]], "phase": "output", "hint": ""}]},
+       {"name": "the condition turned round", "replace": [["coins < 50", "coins > 50"]], "phase": "output", "hint": ""},
+       {"name": "a semicolon after the condition", "replace": [["< 50) {", "< 50); {"], ["weeks = weeks + 1;\n", "weeks = weeks + 1;\n        coins = coins + 10;\n"]], "phase": "time", "hint": "A semicolon straight after"}]},
     {"lesson": "decisions-loops-6",
      "example": [{"lines": ["9", "0", "5"], "out": "Stars, 1 to 5? Stars, 1 to 5? Stars, 1 to 5? 5 stars\n"}, {"lines": ["3"], "out": "Stars, 1 to 5? 3 stars\n"}],
      "fixes": [
@@ -96,7 +100,9 @@
        {"name": "a day put in by the program", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        day = 1;\n"]], "phase": "early", "hint": "The program puts a day in day itself."},
        {"name": "no loop at all", "replace": [["day < 1 || day > 31", "day < 1 && day > 31"]], "phase": "early", "hint": ""},
        {"name": "a limit moved", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n"], ["day > 31", "day > 32"]], "phase": "early", "hint": ""},
-       {"name": "the line of the example", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &stars);\n"]], "phase": "build", "hint": ""}]},
+       {"name": "the line of the example", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &stars);\n"]], "phase": "build", "hint": ""},
+       {"name": "a semicolon after the condition", "replace": [["> 31) {", "> 31); {"], ["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n"]], "phase": "time", "hint": "A semicolon straight after"},
+       {"name": "a new answer, and a day put in as well", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n        if (day > 31) {\n            day = 31;\n        }\n"]], "phase": "early", "hint": ""}]},
     {"lesson": "decisions-loops-7",
      "example": [{"lines": ["3"], "out": "How many rows? Row 0\nRow 1\nRow 2\n"}, {"lines": ["0"], "out": "How many rows? "}],
      "fixes": [
@@ -151,7 +157,7 @@
        {"name": "asked again only for 0", "replace": [["while (coffees < 1)", "while (coffees == 0)"]], "phase": "early", "hint": "If the number is less than 1"},
        {"name": "1 refused", "replace": [["while (coffees < 1)", "while (coffees < 2)"]], "phase": "more", "hint": "Your program waited for another number"},
        {"name": "another question", "replace": [["How many coffees? ", "Coffees? "]], "phase": "output", "hint": ""},
-       {"name": "a loop that never ends", "replace": [["i++", "i--"]], "phase": "flood", "hint": ""},
+       {"name": "a loop that never ends", "replace": [["i++", "i--"]], "phase": "flood", "hint": "A loop in your program went on"},
        {"name": "the third and the sixth free", "replace": [["i % 3 == 0", "i == 3 || i == 6"]], "phase": "output", "hint": "Every third coffee is free"},
        {"name": "the paid coffees counted", "replace": [["total = total + 3", "total = total + 1"]], "phase": "output", "hint": "The total is only 3."},
        {"name": "the total in the loop", "replace": [["        }\n    }\n    printf(\"Total: %d\\n\", total);", "        }\n        printf(\"Total: %d\\n\", total);\n    }"]], "phase": "output", "hint": "The total prints between the lines."},
@@ -159,6 +165,10 @@
        {"name": "one coffee too many", "replace": [["i <= coffees", "i <= coffees + 1"]], "phase": "output", "hint": ""},
        {"name": "no question, only the reading", "replace": [["        printf(\"How many coffees? \");\n", ""]], "phase": "output", "hint": ""},
        {"name": "a total that starts at 3", "replace": [["int total = 0", "int total = 3"]], "phase": "output", "hint": "The total is as high as"},
-       {"name": "a second total in the loop", "replace": [["total = total + 3", "int total = total + 3"]], "phase": "output", "hint": "The total is still 0"}]}
+       {"name": "a second total in the loop", "replace": [["total = total + 3", "int total = total + 3"]], "phase": "output", "hint": "The total is still 0"},
+       {"name": "no place for the number", "replace": [["\"%d\", &coffees", "\"%d\", coffees"]], "phase": "status", "hint": "The scanf line needs the place"},
+       {"name": "a loop that asks and never reads", "replace": [["        scanf(\"%d\", &coffees);\n", ""]], "phase": "flood", "hint": "A loop in your program went on"},
+       {"name": "a loop that never ends and prints nothing", "replace": [["while (coffees < 1) {", "while (coffees < 1); {"]], "phase": "time", "hint": "A loop in your program went on"},
+       {"name": "the total above the lines", "replace": [["    for (int i", "    printf(\"Total: %d\\n\", total);\n    for (int i"], ["    }\n    printf(\"Total: %d\\n\", total);\n    return", "    }\n    return"]], "phase": "output", "hint": "The total prints before the lines."}]}
   ]
 }
