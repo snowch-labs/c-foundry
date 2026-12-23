@@ -367,7 +367,7 @@ async function main() {
     await fourth.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     await fourth.waitForTimeout(5000);
     report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes - read};
-    assert.ok(state.asked.length <= 6 && report.settingsOnly.bytes < 500_000, 'Settings downloads no Linux: ' + JSON.stringify(report.settingsOnly));
+    assert.deepEqual([...new Set(report.settingsOnly.files)].sort(), ['frame.html', 'frame.mjs', 'offline-manifest.json', 'status.json', 'sw.js'], 'Settings downloads no Linux');
     await reader.close();
 
     // The browser blocks storage for the site: Linux works, and only saving does not.

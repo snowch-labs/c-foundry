@@ -269,7 +269,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.locator('#lesson-4 [data-build]').click();
     await wait('lesson-4', 'Linux stopped');
     // The runtime names the cause, so there is no reload dialog to close.
-    assert.match(await page.textContent('#lesson-4 [data-status]'), /needs a file that is not saved on this device/);
+    assert.match(await page.textContent('#lesson-4 [data-status]'), /Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\./);
     assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failRuntime = false;
