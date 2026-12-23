@@ -17,7 +17,7 @@
 // and needSet(), the add-on offer and offline guard (OU-18).
 
 import {sourceText} from './code-runner-host.mjs';
-import {capabilities, plainError, storageBlocked, within} from './runtime-frame.mjs';
+import {blockedError, capabilities, plainError, within} from './runtime-frame.mjs';
 
 // A status note without its closing full stop, to sit inside a sentence.
 const sentence = note => String(note).trim().replace(/\.+$/, '');
@@ -494,8 +494,10 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // ('reading', 'ok', 'unlisted', 'unreachable' or 'failed'). message: what
   // the last action said, until App status opens again. damaged: a start
   // refused the files; bad: a check found some missing or damaged. outdated:
-  // trying again cannot help (an old runtime, or storage that is blocked).
-  const state = {read: 'reading', readError: null, outdated: false, site: 'reading', message: null, saved: 'none', busy: false,
+  // trying again cannot help (an old runtime, or one that needs the storage
+  // that is blocked). blocked: Linux works without that storage, and only
+  // saving does not.
+  const state = {read: 'reading', readError: null, outdated: false, blocked: false, site: 'reading', message: null, saved: 'none', busy: false,
     capabilities: capabilities(null), warning: null, damaged: false, bad: false, usage: null, version: null, base: null,
     persisted: null, saving: null, paused: null, again: [], free: null};
   const status = $('runtime-offline-status');
@@ -528,7 +530,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   const unsized = () => state.read === 'ok' && !state.capabilities.keep && bytes === null;
   const sizeNote = () => unsized() ? text.sizeMissing : text.sizeUnknown;
   let warned = false;
-  const savable = () => state.read === 'ok' && state.site === 'ok' && !state.warning;
+  const savable = () => state.read === 'ok' && state.site === 'ok' && !state.warning && !state.blocked;
   // Turn a control off without losing the keyboard's place: a focused control
   // stays focusable and says it is off, until the focus leaves it.
   function setOff(control, off) {
@@ -586,7 +588,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       !(state.paused && unfinished().length);
     if (complete) state.paused = null;
     write(status, state.message ?? (state.read === 'reading' ? text.reading : !ready ? state.readError
-      : state.paused ?? text.saved[state.saved]));
+      : state.blocked ? plainError('storage-blocked').message : state.paused ?? text.saved[state.saved]));
     if (!saving) tell(status.textContent);
     $('runtime-saved-icon').toggleAttribute('hidden', !complete);
     write($('runtime-save'), state.paused ? text.resume : state.saved === 'partial' ? text.repair : text.save);
@@ -596,12 +598,12 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     // rule 7), so Save is off unless the site says it is hosted.
     setOff($('runtime-save'), state.busy || !savable() || !planned || done);
     const left = planned && planned.sets !== 'all' && state.usage?.sets.some(set => set.name !== 'core' && !planned.sets.includes(set.name));
-    write($('runtime-size'), !planned || saving ? '' : done ? text.savedSize(planned.bytes) : state.damaged || state.bad ? text.sizeRepair(planned.bytes)
+    write($('runtime-size'), !planned || saving || state.blocked ? '' : done ? text.savedSize(planned.bytes) : state.damaged || state.bad ? text.sizeRepair(planned.bytes)
       : planned.missing === 0 ? text.sizeNone : planned.upTo ? text.sizeUpTo(planned.missing)
         : planned.missing >= planned.bytes ? text.size(planned.bytes) : text.sizeMore(planned.missing));
-    write($('runtime-sets-left'), left && !saving && !done ? text.setsNotIncluded(planned.sets.length > 0) : '');
+    write($('runtime-sets-left'), left && !saving && !done && !state.blocked ? text.setsNotIncluded(planned.sets.length > 0) : '');
     const siteNote = {reading: text.siteReading, unreachable: text.siteUnreachable}[state.site] ?? text.siteUnread;
-    const note = !ready || state.warning || complete || saving ? '' : !planned ? sizeNote() : state.site === 'ok' ? '' : siteNote;
+    const note = !ready || state.warning || state.blocked || complete || saving ? '' : !planned ? sizeNote() : state.site === 'ok' ? '' : siteNote;
     write($('runtime-save-note'), note);
     // Its room stays when "Checking…" goes, for the same reason.
     const noteLine = $('runtime-save-note');
@@ -613,24 +615,24 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     $('runtime-retry').hidden = state.busy || state.outdated || !(state.read === 'failed' || Boolean(note) && !unsized() && state.site !== 'reading');
     // One main action at a time: Save, Pause or Try again. A complete copy
     // needs none, and a withdrawn or refused version has none.
-    $('runtime-save').hidden = saving || complete || state.outdated || Boolean(state.warning) || !$('runtime-retry').hidden;
+    $('runtime-save').hidden = saving || complete || state.outdated || state.blocked || Boolean(state.warning) || !$('runtime-retry').hidden;
     $('runtime-pause').hidden = !state.saving?.stop;
     $('runtime-progress-bar').hidden = !saving;
     const kept = state.usage?.kept.files ?? 0, keptOnly = state.saved === 'none';
-    $('runtime-remove').hidden = $('runtime-remove-shared').hidden = !ready || saving || keptOnly && kept === 0;
+    $('runtime-remove').hidden = $('runtime-remove-shared').hidden = !ready || saving || state.blocked || keptOnly && kept === 0;
     // A check is of use only when something may be wrong with the files.
     $('runtime-verify').hidden = $('runtime-remove').hidden || !(state.damaged || state.bad || state.saved === 'partial');
     // Space is worth a line only when it is short, or a save will not fit.
     const needs = planned && !done ? planned.missing : 0, fits = state.free === null || state.free >= needs;
     write($('runtime-storage'), state.free === null || fits && state.free >= needs + 500_000_000 ? '' : text.storage(state.free, fits));
-    $('runtime-storage').hidden = saving || !$('runtime-storage').textContent;
+    $('runtime-storage').hidden = saving || state.blocked || !$('runtime-storage').textContent;
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
     write($('runtime-remove'), keptOnly ? text.removeKept : text.remove);
     write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)(label) +
       (course?.remove ? ' ' + text.removeCourse : ''));
     setOff($('runtime-verify'), state.busy);
     setOff($('runtime-remove'), state.busy);
-    const keeping = state.capabilities.keep && state.usage;
+    const keeping = state.capabilities.keep && state.usage && !state.blocked;
     $('runtime-keep-rows').hidden = !keeping;
     if (keeping) {
       $('runtime-keep').checked = state.usage.keep;
@@ -683,11 +685,11 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         size: plan ? text.setSize(plan.missing, plan) : text.setUnknown};
     });
     const others = usage && state.base ? usage.others.filter(other => sameRuntime(state.base, other.base)) : [];
-    const view = JSON.stringify([addons, others]);
+    const view = JSON.stringify([addons, others, state.blocked]);
     if (view === drawn) return render();
     drawn = view;
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
-    $('runtime-sets').hidden = !addons.length;
+    $('runtime-sets').hidden = !addons.length || state.blocked;
     $('runtime-set-list').replaceChildren(...addons.map(set => {
       const item = doc.createElement('li');
       item.dataset.set = set.name;
@@ -797,6 +799,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   async function readDevice(opened) {
     const hello = await ask(opened, 'hello');
     state.capabilities = capabilities(hello);
+    state.blocked = hello?.storage === 'blocked';
     state.version = typeof hello?.version === 'string' ? hello.version : null;
     state.base = typeof hello?.base === 'string' ? hello.base : null;
     let saved = ['none', 'partial', 'complete'].includes(hello?.saved) ? hello.saved : 'none';
@@ -836,9 +839,10 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       // The runtime's own words for an unknown failure speak of a Linux that
       // stopped. Here none was started: only the reading failed.
       const known = error?.code && !['failed', 'no-answer', 'frame-load'].includes(error.code);
-      const blocked = !known && storageBlocked();
-      state.outdated = blocked || error?.code === 'outdated';
-      unread(blocked ? plainError('storage-blocked').message : known ? error.message
+      // hello itself failed, so there is nobody else to ask.
+      const cause = await blockedError(error, {call: async () => { throw error; }});
+      state.outdated = ['start-blocked', 'outdated'].includes(cause?.code);
+      unread(known || cause !== error ? cause.message
         : !error?.code || error.code === 'frame-load' ? plainError('frame-load').message : text.unread);
     }
     renderUsage();
@@ -852,18 +856,29 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     state.site = !site ? 'failed' : entry ? 'ok' : site.reachable === false ? 'unreachable' : 'unlisted';
     render();
   });
-  async function refresh() {
+  // opening: App status has just opened. What was known at the last visit may
+  // have grown, as with files kept since, so the choices wait again until the
+  // device is read. The site's answer from before stands until it says otherwise.
+  async function refresh({opening = false} = {}) {
     if (state.busy) return;
+    const known = state.read === 'ok' && state.site === 'ok';
+    if (opening) {
+      settled = false;
+      section.dataset.settling = '';
+    }
+    let slow = known ? setTimeout(() => { settle(); render(); }, 2000) : null;
     state.message = null;
     if (state.read === 'failed') state.read = 'reading';
     if (state.site !== 'ok') state.site = 'reading';
     keepRoom(false);
     render();
     await readFiles();
-    if (state.read !== 'ok') return;
+    if (state.read !== 'ok') return clearTimeout(slow);
     await storageLine(await frame());
+    if (known) settle();
     render();
-    const slow = setTimeout(() => { settle(); render(); }, 2000);
+    clearTimeout(slow);
+    slow = setTimeout(() => { settle(); render(); }, 2000);
     await readSite();
     clearTimeout(slow);
     settle();
@@ -906,7 +921,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // later has not seen it. Without it a save still works, but has no Pause.
   let saver = null;
   // Whether there is anything left to save, an add-on included.
-  const toSave = () => state.saved !== 'complete' || Boolean(state.usage?.sets.some(set => !set.saved));
+  const toSave = () => !state.blocked && (state.saved !== 'complete' || Boolean(state.usage?.sets.some(set => !set.saved)));
   async function prepare() {
     const opened = await frame().catch(() => null);
     if (!opened?.another) return;
@@ -931,6 +946,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     }
     if (!agreed || !savable()) {
       outcome.message = state.warning ? state.warning.text + ' ' + text.status.noSave
+        : state.blocked ? plainError('storage-blocked').message
         : !agreed ? sizeNote() : state.site === 'unreachable' ? text.siteUnreachable : text.siteUnread;
       return outcome;
     }
@@ -1410,7 +1426,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   });
   render();
   // Read the frame's state each time App status opens.
-  new MutationObserver(() => { if (panel.open) refresh(); }).observe(panel, {attributes: true, attributeFilter: ['open']});
+  new MutationObserver(() => { if (panel.open) refresh({opening: true}); }).observe(panel, {attributes: true, attributeFilter: ['open']});
   if (panel.open) refresh();
   const resumed = recall('saving') ? resume().catch(() => false) : Promise.resolve(false);
   return {state, refresh, save: async () => (await runSave()).result, verify, remove, section, built, needSet, resumed};

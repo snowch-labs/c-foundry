@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615
+          ref: 72e949299177d11a487361849eed2b695e6c7c79
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
