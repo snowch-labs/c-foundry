@@ -79,7 +79,7 @@ Changes after an independent review of the lesson form on 2026-12-21:
 - Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not yet taught the types that need a size letter, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
 - The size-letter hints in all five lessons are plainer and true for every size letter.
 - On a phone no line of an example, faulty program or task starter wraps from 360 px wide. Up to 480 px the editor uses a 13 px code font and less side padding; below 360 px it uses 12 px. Every program line keeps to 36 characters, which `tests/test_pilot.py` checks, and `pilot-browser.cjs` measures each line at 360, 390 and 480 px. At 320 px the lines fit as well, and wrapping stays as a fallback for lines the learner makes longer; the editor grows with its text, so nothing is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
-- To keep lines short: lesson 2.2's example uses `price` and `count` in place of `unit_price` and `quantity`; lesson 2.4's example uses `exact` in place of `fractional`; lesson 2.3's faulty program prints `2 h` and `15 min` in place of `2 hours` and `15 minutes`; the Chapter 2 task's starter comment is on two lines. An untouched saved copy of the earlier 2.2 or 2.4 starter gives way to the new one.
+- To keep lines short: lesson 2.2's example uses `price` and `count` in place of `unit_price` and `quantity`; lesson 2.4's example uses `first` and `second` (before: `exact` and `truncated`, which gave the answer away); lesson 2.3's faulty program prints `2 h` and `15 min` in place of `2 hours` and `15 minutes`; the Chapter 2 task's starter comment is on two lines. An untouched saved copy of the earlier 2.2 or 2.4 starter gives way to the new one.
 - A code font under 16 px can make iOS Safari zoom in when the editor gets focus. This is not tested on a real phone.
 - The program comes before the question in the page as well as on screen. On wide screens the program and Output are on the left, and the question, the walkthrough and the fix step on the right.
 - Questions that name a line also say which line it is, such as "the last printf line, line 7". The editor shows no line numbers, but its position line gives the line at the cursor.
@@ -119,6 +119,11 @@ The program to fix is not the example. The learner can open the example in step 
 - `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." The record keeps that news (`newFix`) until the learner has opened step 4. A learner who had changed the old program also reads that this work is not in the editor. It is kept (`oldFix`), and stands under "Your old program" at the end of the step, with a button to copy it, until the new program is fixed. `<template data-old-faulty>` holds each earlier program as given, so an untouched one is not taken for work. A finished lesson stays finished.
 - `data-question-version` does the same for a question whose program changed. A guess about the old one is cleared, the question is asked again, and step 1 says "This program and its question are new since your last visit, so your guess is cleared." (`newQuestion`) The done mark, the fix and a changed example stay.
 - When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
+- Step 4 shows the wanted output as a block, `[data-fix-wanted]`, under the goal and in the look of Output. The goal says what the program should do and what is wrong, and does not spell the output out in a sentence: a learner had typed the "and" of such a sentence into the program.
+- A hint says where in the program the change goes, not only what is missing. With the general hint, "Compare with the expected output" stands open.
+- When a program crashes or hands back a number other than 0, and no hint knows the mistake, the box says so in plain words instead of giving the general hint about the output.
+- A closed step gives the whole choice, "Your guess: B, 3.0" and "The answer was B, 3.0", so that nobody has to open step 1 again to see what B was. A long choice is cut at 40 characters.
+- `site/icon.svg` is the tab icon of every page: the C of the header mark, drawn as one stroke.
 
 Changed for every lesson at the same time:
 
@@ -150,10 +155,10 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run the program again |
 | 3 | Changed code, not answered | The question is about the program as given. You have changed the program. | Go to step 2: Reset and run (See the program run, while it runs) |
 | 3 | Answered | The answer and why | Next: fix a program |
-| 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
+| 4 | At any time, also first | The goal and the wanted output. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
 | 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
-| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits, or that the program did not end | Build and run |
+| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits, or that the program crashed or did not end | Build and run |
 | 4 | The program to fix changed since the last visit | That there is a new program, where the work on the old one is, and that a finished lesson stays done. Then the goal. | Build and run |
 | 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
 | 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |

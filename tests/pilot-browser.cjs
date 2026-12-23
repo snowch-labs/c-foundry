@@ -251,7 +251,7 @@ const assert = require('node:assert/strict');
     // Code wider than a phone screen scrolls sideways, with a note and keyboard access.
     await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'C', marked:true, questionVersion:'2', done:false});
     assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
-    const wide = page.locator('#lesson-4 [data-explain] pre.pilot-snippet').nth(0);
+    const wide = page.locator('#lesson-4 [data-explain] pre.pilot-snippet').nth(1);
     assert.equal(await wide.evaluate(node => node.scrollWidth > node.clientWidth), true);
     assert.equal(await wide.getAttribute('tabindex'), '0');
     assert.match(await page.locator('#lesson-4 [data-explain] .pilot-scroll-note').first().textContent(), /Scroll it sideways/);

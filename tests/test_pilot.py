@@ -303,6 +303,15 @@ class PilotContent(unittest.TestCase):
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
 
+    def test_every_page_has_the_tab_icon(self):
+        icon = (ROOT/'site/icon.svg').read_text()
+        self.assertIn('MIT licence: see LICENSE.txt', icon)
+        self.assertNotIn('<text', icon, 'the letter is a drawing, not a font')
+        for page in (ROOT/'site').rglob('*.html'):
+            with self.subTest(page=str(page.relative_to(ROOT))):
+                href = re.findall(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)">', page.read_text())
+                self.assertEqual([(page.parent/item).resolve() for item in href], [(ROOT/'site/icon.svg').resolve()])
+
     def test_one_source_block_per_page(self):
         """Shared rules HC-35, HC-36, SD-1, RRC-2 and RRC-10 (source link placement of
         2026-12-20, collapsed on 2026-12-21, contract decision 47): each page has one
@@ -912,6 +921,10 @@ console.log(JSON.stringify({
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
+            # The page shows the wanted output as Output shows it, not only in words.
+            chapter, number = step['lesson'].rsplit('-', 1)
+            self.assertIn('<p>Output should show:</p>\n<pre class="pilot-output has-output" data-fix-target>',
+                          (ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text())
             cases = [(fix, 'pass', None) for fix in step['fixes']] + \
                     [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]
             self.assertTrue(step['fixes'])

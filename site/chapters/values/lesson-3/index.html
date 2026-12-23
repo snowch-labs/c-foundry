@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2.3 Integer division and remainder · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -88,7 +89,12 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-3" data-fix data-fix-variant-pattern="total\s*=\s*135\b" data-fix-variant-replacement="total = 200" data-fix-variant-find="the line that sets total to 135" data-fix-variant-change="total set to 200" aria-label="Fix this code">
-<p data-fix-goal>135 minutes is 2 hours and 15 minutes. This program should print 2&nbsp;h, then 15&nbsp;min. The program has one fault.</p>
+<p data-fix-goal>135 minutes is 2 hours and 15 minutes, but this program prints 2 for the minutes too. The program has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>2 h
+15 min</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -98,15 +104,13 @@ int main(void) {
     printf(&quot;%d min\n&quot;, total / 60);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>2 h
-15 min</pre>
 <pre data-fix-variant-target hidden>3 h
 20 min</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 min$">Your program takes away one hour, but 135 minutes holds two whole hours. What is left over after taking away both hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 h$">The hours line was right. Only the minutes line needs what is left over.</template>
-<template data-hint-general>The operator <code>/</code> gives the whole hours. Which operator gives what is left over?</template>
+<template data-hint-general>The operator <code>/</code> gives the whole hours. The minutes line needs the operator for what is left over.</template>
 <template data-fix-pass>The operator <code>%</code> gives what is left after the whole hours are taken out.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

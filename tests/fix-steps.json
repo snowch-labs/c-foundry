@@ -9,7 +9,8 @@
        {"name": "newline removed without a space", "replace": [["Good\\nmorning!", "Goodmorning!"]], "phase": "output", "hint": "Nearly."},
        {"name": "only the backslash removed", "replace": [["Good\\nmorning!", "Goodnmorning!"]], "phase": "output", "hint": "The \\n is two characters"},
        {"name": "last newline removed", "replace": [["morning!\\n\"", "morning!\""]], "phase": "output", "hint": "The line breaks after the word Good"},
-       {"name": "text of the example", "replace": [["Good\\nmorning!", "Hello, C!"]], "phase": "output", "hint": "Your program prints the text of the example."}]},
+       {"name": "text of the example", "replace": [["Good\\nmorning!", "Hello, C!"]], "phase": "output", "hint": "Your program prints the text of the example."},
+       {"name": "the words \"on one line\" typed as text", "replace": [["Good\\nmorning!", "Good morning! on one line"]], "phase": "output", "hint": ""}]},
     {"lesson": "first-program-2", "starter": "First\nSecond",
      "fixes": [
        {"name": "return moved last", "replace": [["    return 0;\n    printf(\"Go\\n\");", "    printf(\"Go\\n\");\n    return 0;"]]},
@@ -21,7 +22,9 @@
        {"name": "return moved up one line", "replace": [["    printf(\"Set\\n\");\n    return 0;\n", "    return 0;\n    printf(\"Set\\n\");\n"]], "phase": "output", "hint": "Now two messages are missing."},
        {"name": "last message deleted", "replace": [["    printf(\"Go\\n\");\n", ""]], "phase": "output", "hint": ""},
        {"name": "texts of the example", "replace": [["Ready", "First"], ["Set", "Second"]], "phase": "output", "hint": ""},
-       {"name": "return moved to the top", "replace": [["    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n    return 0;\n", "    return 0;\n    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n"]], "phase": "output", "hint": "Nothing printed"}]},
+       {"name": "return moved to the top", "replace": [["    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n    return 0;\n", "    return 0;\n    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n"]], "phase": "output", "hint": "Nothing printed"},
+       {"name": "all three words in one line, with then", "replace": [["\"Ready\\n\"", "\"Ready, then Set, then Go\\n\""]], "phase": "output", "hint": ""},
+       {"name": "and typed as text", "replace": [["Set\\n", "Set and Go\\n"]], "phase": "output", "hint": ""}]},
     {"lesson": "first-program-3", "starter": "Count: 3\nProgress: 100%",
      "fixes": [
        {"name": "conversion for the argument", "replace": [["Loaded: %%d", "Loaded: %d"]]},
@@ -33,7 +36,8 @@
        {"name": "number typed in, argument removed", "replace": [["\"Loaded: %%d%%\\n\", 65", "\"Loaded: 65%%\\n\""]], "phase": "variant-missing", "hint": "The page could not find the argument 65"},
        {"name": "both percent pairs halved", "replace": [["Loaded: %%d%%", "Loaded: %d%"]], "phase": "warning", "hint": "GCC warns about the last percent sign"},
        {"name": "%hd for the count", "replace": [["Loaded: %%d", "Loaded: %hd"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "%ld for the count", "replace": [["Loaded: %%d", "Loaded: %ld"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."}]},
+       {"name": "%ld for the count", "replace": [["Loaded: %%d", "Loaded: %ld"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
+       {"name": "no percent sign at the end", "replace": [["%%d%%", "%d"]], "phase": "output", "hint": ""}]},
     {"lesson": "first-program-4", "starterBuildFails": "main.c:5:20: error: expected ';' before 'return'",
      "fixes": [
        {"name": "closing quotation mark after the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n\");"]]}],
@@ -41,7 +45,8 @@
        {"name": "quotation mark after the parenthesis", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n)\";"]], "phase": "build", "hint": "The quotation marks hold only the text"},
        {"name": "quotation mark at the end of the line", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n);\""]], "phase": "build", "hint": "Now the closing parenthesis"},
        {"name": "quotation mark before the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\"\\n);"]], "phase": "build", "hint": "The \\n is part of the text"},
-       {"name": "text of the example", "replace": [["\"Goodbye\\n);", "\"Hello\\n\");"]], "phase": "output", "hint": "Your program builds now, but it should print Goodbye."}]},
+       {"name": "text of the example", "replace": [["\"Goodbye\\n);", "\"Hello\\n\");"]], "phase": "output", "hint": "Your program builds now, but the text"},
+       {"name": "first quotation mark removed too", "replace": [["\"Goodbye", "Goodbye"]], "phase": "build", "hint": "The quotation mark before Goodbye is gone."}]},
     {"lesson": "first-program-5", "starter": "Hi!\ncount=4",
      "fixes": [
        {"name": "newline after Welcome", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"]]},
@@ -50,7 +55,10 @@
        {"name": "newline moved to the count line", "replace": [["\"count=%d\\n\"", "\"\\ncount=%d\\n\""]], "phase": "output", "hint": "The lines are apart now"},
        {"name": "count typed in", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"], ["printf(\"count=%d\\n\", written);", "printf(\"count=8\\n\");"]], "phase": "variant-fail", "hint": "The page changed Welcome to Good evening"},
        {"name": "%ld for the count", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"], ["count=%d", "count=%ld"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "%hd for the count", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"], ["count=%d", "count=%hd"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."}]},
+       {"name": "%hd for the count", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"], ["count=%d", "count=%hd"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
+       {"name": "a slash for the backslash", "replace": [["Welcome", "Welcome/n"]], "phase": "output", "hint": "Your program prints a slash"},
+       {"name": "newline before Welcome", "replace": [["Welcome", "\\nWelcome"]], "phase": "output", "hint": "The line now breaks before Welcome."},
+       {"name": "a space for the newline", "replace": [["Welcome", "Welcome "]], "phase": "output", "hint": ""}]},
     {"lesson": "values-1", "starter": "7\n2.5\nA\n1",
      "fixes": [
        {"name": "%.2f", "replace": [["\"%d\\n\", price", "\"%.2f\\n\", price"]]},
@@ -63,7 +71,8 @@
        {"name": "%.0f", "replace": [["\"%d\\n\", price", "\"%.0f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too few digits."},
        {"name": "cast to int", "replace": [["\"%d\\n\", price", "\"%d\\n\", (int)price"]], "phase": "output", "hint": "Your program prints the whole-number part only."},
        {"name": "number typed in", "replace": [["printf(\"%d\\n\", price);", "printf(\"4.75\\n\");"]], "phase": "warning", "hint": "Print price itself"},
-       {"name": "number typed in, price kept out of sight", "replace": [["\"%d\\n\", price", "\"%.2f\\n\", 4.75 + 0 * price"]], "phase": "variant-fail", "hint": ""}]},
+       {"name": "number typed in, price kept out of sight", "replace": [["\"%d\\n\", price", "\"%.2f\\n\", 4.75 + 0 * price"]], "phase": "variant-fail", "hint": ""},
+       {"name": "the two digits after the f", "replace": [["%d", "%f.2"]], "phase": "output", "hint": ""}]},
     {"lesson": "values-2", "starter": "21 4",
      "fixes": [
        {"name": "score worked out again", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + bonus;\n"]]},
@@ -79,7 +88,8 @@
        {"name": "bonus created with 4, line 7 removed", "replace": [["int bonus = 2;", "int bonus = 4;"], ["    bonus = 4;\n", ""]], "phase": "variant-missing", "hint": "Keep the line that gives bonus the value 4."},
        {"name": "bonus added by hand", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = score + 2;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
        {"name": "new bonus typed in", "replace": [["    bonus = 4;\n", "    bonus = 4;\n    score = points + 4;\n"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
-       {"name": "score + 2 printed", "replace": [["\"score=%d\\n\", score", "\"score=%d\\n\", score + 2"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"}]},
+       {"name": "score + 2 printed", "replace": [["\"score=%d\\n\", score", "\"score=%d\\n\", score + 2"]], "phase": "variant-fail", "hint": "The page changed points to 10 and the new bonus to 6"},
+       {"name": "the new score above the new bonus", "replace": [["    bonus = 4;\n", "    score = points + bonus;\n    bonus = 4;\n"]], "phase": "output", "hint": ""}]},
     {"lesson": "values-3", "starter": "3 1",
      "fixes": [
        {"name": "remainder", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total % 60"]]},
@@ -93,7 +103,8 @@
        {"name": "two hours taken away", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total - 120"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
        {"name": "minutes typed in", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", 15"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
        {"name": "both lines changed", "replace": [["\"%d h\\n\", total / 60", "\"%d h\\n\", total % 60"], ["\"%d min\\n\", total / 60", "\"%d min\\n\", total % 60"]], "phase": "output", "hint": "The hours line was right."},
-       {"name": "%zd and %lld", "replace": [["\"%d min\\n\", total / 60", "\"%lld min\\n\", total % 60"], ["\"%d h", "\"%zd h"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."}]},
+       {"name": "%zd and %lld", "replace": [["\"%d min\\n\", total / 60", "\"%lld min\\n\", total % 60"], ["\"%d h", "\"%zd h"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
+       {"name": "one line with and", "replace": [["%d h\\n", "%d h and "]], "phase": "output", "hint": ""}]},
     {"lesson": "values-4", "starter": "3.5\n3.0",
      "fixes": [
        {"name": "cast total", "replace": [["total / count;", "(double)total / count;"]]},
@@ -106,7 +117,8 @@
        {"name": "times 1.0 after dividing", "replace": [["total / count;", "total / count * 1.0;"]], "phase": "output", "hint": "The division runs first"},
        {"name": "mean typed in", "replace": [["total / count;", "3.5;"]], "phase": "variant-fail", "hint": "The page changed total to 8"},
        {"name": "0.5 added after the division", "replace": [["total / count;", "total / count + 0.5;"]], "phase": "variant-fail", "hint": "The page changed total to 8"},
-       {"name": "0.5 added when printing", "replace": [["\"%.1f\\n\", mean", "\"%.1f\\n\", mean + 0.5"]], "phase": "variant-fail", "hint": "The page changed total to 8"}]},
+       {"name": "0.5 added when printing", "replace": [["\"%.1f\\n\", mean", "\"%.1f\\n\", mean + 0.5"]], "phase": "variant-fail", "hint": "The page changed total to 8"},
+       {"name": "two digits after the point", "replace": [["%.1f", "%.2f"]], "phase": "output", "hint": ""}]},
     {"lesson": "values-5", "starter": "4294967295\n4294967295",
      "fixes": [
        {"name": "%u", "replace": [["\"%d\\n\", seats", "\"%u\\n\", seats"]]},
@@ -125,6 +137,7 @@
        {"name": "%hu, a conversion for another type", "replace": [["\"%d\\n\", seats", "\"%hu\\n\", seats"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "%lx, a conversion for another type", "replace": [["\"%d\\n\", seats", "\"%lx\\n\", seats"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "a cast and %lld", "replace": [["\"%d\\n\", seats", "\"%lld\\n\", (long long)seats"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
-       {"name": "seats starts at -2 and %u", "replace": [["unsigned int seats = 3;\n    seats = seats - 5;", "unsigned int seats = -2;"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "variant-missing", "hint": "Keep the line that creates seats with 3."}]}
+       {"name": "seats starts at -2 and %u", "replace": [["unsigned int seats = 3;\n    seats = seats - 5;", "unsigned int seats = -2;"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "variant-missing", "hint": "Keep the line that creates seats with 3."},
+       {"name": "the conversion of a double", "replace": [["%d", "%f"]], "phase": "output", "hint": ""}]}
   ]
 }

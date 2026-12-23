@@ -24,6 +24,12 @@ export function exitMessage(status) {
   return 'Program exited with status ' + status + (meaning ? ': ' + meaning + '.' : '.');
 }
 
+// For the fix step: what happened, before any word about the output.
+export function failedRun(status) {
+  return EXIT_MEANINGS[status] ? 'Your program did not end as it should: ' + EXIT_MEANINGS[status] + '. Look at the line that you changed last.' :
+    'Your program handed back ' + status + ' from main. A program that ends well hands back 0.';
+}
+
 export function sizeMessage(text) {
   const bytes = encoder.encode(text + '\n').length;
   if (bytes <= MAX_SOURCE_BYTES) return '';

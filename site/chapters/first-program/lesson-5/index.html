@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>1.5 What printf returns · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -20,7 +21,7 @@
 <article class="pilot-lesson" id="lesson-5" data-lesson="first-program-5">
 <h1 aria-describedby="lesson-place">1.5 What printf returns</h1>
 <p>Every <code>printf</code> call so far handed back a number that the program ignored. The program in this lesson keeps the number and prints it.</p>
-<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print the value. The name <code>written</code> is a variable: a name that holds a value. Chapter 2 explains variables.</p>
+<p>The names <code>main</code> and <code>printf</code> each stand for a function, a named part of a program that does one job. A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print the value. The name <code>written</code> is a variable: a name that holds a value. Chapter 2 explains variables.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -88,7 +89,12 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-5" data-fix data-fix-version="2" data-fix-variant-pattern="Welcome" data-fix-variant-replacement="Good evening" data-fix-variant-find="the text Welcome" data-fix-variant-change="Good evening in place of Welcome" aria-label="Fix this code">
-<p data-fix-goal>This program should print Welcome on its own line, then count=8. The program has one fault.</p>
+<p data-fix-goal>This program prints one line, but it should print two. The program has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>Welcome
+count=8</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -97,14 +103,14 @@ int main(void) {
     printf(&quot;count=%d\n&quot;, written);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>Welcome
-count=8</pre>
 <pre data-fix-variant-target hidden>Good evening
 count=13</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="output" data-when-output="/n">Your program prints a slash and an n. The sign before the n must be a backslash, so write <code>\n</code> at the end of the text Welcome.</template>
+<template data-fix-hint data-phase="output" data-when-output="^\nWelcome">The line now breaks before Welcome. Put the <code>\n</code> at the end of the text, straight after the last letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7$">The lines are apart now, but the count is still 7. The count is the number of characters that the first <code>printf</code> call writes. Which call should end the Welcome line?</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Welcome to Good evening and count= did not change. Print the number that <code>written</code> holds.</template>
-<template data-hint-general>Welcome should end with a newline. Watch what the newline does to the count.</template>
+<template data-hint-general>The line should break straight after Welcome. A <code>\n</code> at the end of a text, inside the quotation marks, ends the line.</template>
 <template data-fix-pass>The newline is a character too. Welcome has seven letters, so with the newline <code>printf</code> returns 8.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 

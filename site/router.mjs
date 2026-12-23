@@ -18,6 +18,9 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter}) 
   document.body.append(announcer);
   // The router restores scroll itself, after the page is swapped in.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // The tab icon's address is relative to the first page. Fixed here, it stays right on every other page.
+  const icon = document.querySelector('link[rel=icon]');
+  if (icon) icon.setAttribute('href', icon.href);
   let current = route(location.href);
   let sequence = 0;
 

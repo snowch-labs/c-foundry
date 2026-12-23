@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>1.3 Printing with printf · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -90,7 +91,11 @@ printf("Progress: 75%%\n");</code></pre></li></ol>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern=",\s*65(?=\s*[,)])" data-fix-variant-replacement=", 40" data-fix-variant-find="the argument 65" data-fix-variant-change="the argument 40" aria-label="Fix this code">
-<p data-fix-goal>This program should print Loaded: 65%, but it does not print the number. The program has one fault.</p>
+<p data-fix-goal>This program does not print the number. The program has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>Loaded: 65%</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -98,14 +103,13 @@ int main(void) {
     printf(&quot;Loaded: %%d%%\n&quot;, 65);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>Loaded: 65%</pre>
 <pre data-fix-variant-target hidden>Loaded: 40%</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. To print the number 65, the format needs a conversion that takes the argument.</template>
-<template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. Print the 65 with a conversion.</template>
-<template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep the 65 after the format string and print it with a conversion.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. Straight after the space, the format string needs a conversion that takes the argument 65.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. In the format string, put a conversion where the number should stand.</template>
+<template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep the 65 after the format string. In the format string, put a conversion where the number should stand.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about the last percent sign. One percent sign alone starts a conversion. The end of the text was right with two percent signs.</template>
-<template data-hint-general>Output should show the number 65 with one percent sign after it. Which part of the format string takes the argument?</template>
+<template data-hint-general>The number 65 should stand straight before the last percent sign. Which part of the format string takes the argument?</template>
 <template data-fix-pass>The conversion <code>%d</code> takes the argument 65 and prints it as a number.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 

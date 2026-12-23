@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>1.2 Statements in main run in order · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -75,7 +76,7 @@ Second</code></span></label>
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each string ends with <code>\n</code> so the two calls print two lines.</p>
+<p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each text ends with <code>\n</code> so the two calls print two lines.</p>
 <p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. The number is a status, not something to print, so Output does not show it. When a program returns any other number, the status line under Build and run shows that number, for example Program exited with status 3.</p>
 <h3>Watch for</h3>
 <p>A missing semicolon or brace stops the program from building. <a href="../lesson-4/">Lesson 1.4 shows what the compiler reports when a semicolon is missing</a>.</p>
@@ -92,7 +93,13 @@ Second</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-2" data-fix data-fix-version="2" aria-label="Fix this code">
-<p data-fix-goal>This program should print Ready, then Set, then Go, but it leaves out the last line. The program builds, and has one fault.</p>
+<p data-fix-goal>This program leaves out its last line. The program builds, and has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>Ready
+Set
+Go</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -102,14 +109,11 @@ int main(void) {
     return 0;
     printf(&quot;Go\n&quot;);
 }</code></pre>
-<pre data-fix-target hidden>Ready
-Set
-Go</pre>
 <template data-fix-hint data-phase="output" data-when-output="^Ready\nGo$">Still two lines. What does <code>return</code> do to the statements below it?</template>
 <template data-fix-hint data-phase="output" data-when-output="^Ready$(?![\s\S])">Now two messages are missing. The return line belongs after all three messages.</template>
 <template data-fix-hint data-phase="status" data-when-output="^Ready\nSet$">The number after <code>return</code> does not decide which lines print. A return line ends <code>main</code> wherever it stands.</template>
 <template data-fix-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before all three messages. The return line belongs after the last message.</template>
-<template data-hint-general>Output should be Ready, then Set, then Go. Read <code>main</code> from the top: which statement stops the program before the last message?</template>
+<template data-hint-general>Read <code>main</code> from the top: which statement stops the program before the last message?</template>
 <template data-fix-pass>The return line ends the program at once, so nothing below it runs. The return line belongs last.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 
