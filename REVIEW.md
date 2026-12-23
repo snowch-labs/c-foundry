@@ -620,10 +620,14 @@ in another way, about the place of the link to the sources.
 A second automated reader then read 60 of the "meets" answers again, all 50 of
 the course design guide among them. It found 41 right, 18 only partly true and
 one wrong. Of those 19 answers, 17 are changed. The other two meet their rule now
-that this file has the missing records. `CONFORMANCE.json` has 142 "meets"
-answers, and 99 of them have not had a second reading. Two of the 99 are from the
+that this file has the missing records. After that,
+`CONFORMANCE.json` had 142 "meets" answers, and 99 of them had not had a second reading. Two of the 99 are from the
 course design guide: CDG-30 and CDG-68, which became "meets" with pull request
 32.
+
+Pull request 46 changed the fix steps and three questions, and its author
+answered nine rules again. CDG-9, CDG-32, CDG-76 and CDG-77 now meet their rule.
+CDG-3, CDG-12, CDG-22, CDG-29 and CDG-84 keep their verdict with new evidence.
 
 Each finding that nobody was working on has an issue, 33 to 45.
 [Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the
