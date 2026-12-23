@@ -471,7 +471,7 @@ class PilotContent(unittest.TestCase):
         steps = re.findall(r'<li class="step" data-step="(\w+)">\n<h2 class="step-title" id="step-(\d)">([^<]+)</h2>\n<div class="step-body">\n(.*?)</div>\n</li>\n',
                            raw, re.S)
         self.assertEqual([step[:3] for step in steps], [
-            ('read', '1', 'Read the program and guess'), ('run', '2', 'Run it'),
+            ('read', '1', 'Read the program and guess'), ('run', '2', 'Run the program'),
             ('why', '3', 'What happened'), ('fix', '4', 'Fix a program and check it')])
         for body, parts in zip([step[3] for step in steps], (
                 ('data-code', 'data-storage', 'data-position', 'data-predict ', 'data-choices', 'data-predict-result'),
@@ -843,7 +843,7 @@ console.log(JSON.stringify({
         values = json.loads(result.stdout)
         # main.c plus the newline the page adds must fit in the guest's 48 KB file limit.
         self.assertEqual(values['fits'], '')
-        self.assertEqual(values['over'], 'main.c is 49 KB. This page builds files up to 48 KB. Make it shorter, then build again.')
+        self.assertEqual(values['over'], 'main.c is 49 KB. This page builds files up to 48 KB. Make main.c shorter, then build again.')
         self.assertTrue(values['wide'].startswith('main.c is 49 KB.'))
         self.assertEqual(values['three'], 'Program exited with status 3.')
         self.assertTrue(values['segv'].startswith('Program exited with status 139: segmentation fault'))

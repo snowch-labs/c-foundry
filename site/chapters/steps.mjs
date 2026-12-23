@@ -18,7 +18,7 @@
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
-const ONWARD = {run: 'Next: run it', why: 'Next: what happened', fix: 'Next: fix a program'};
+const ONWARD = {run: 'Next: run the program', why: 'Next: what happened', fix: 'Next: fix a program'};
 // A tap meant for something that has just gone must do nothing.
 const REST_MS = 350;
 
@@ -149,7 +149,7 @@ export function mountSteps(lesson, {bring, moved}) {
   const asked = make('p', 'pilot-note step-news');
   row('read').body.prepend(asked);
   // Work on the old program, at the end of the step. A tap copies it.
-  const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy it'), copied = make('span');
+  const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy your old program'), copied = make('span');
   oldCode.tabIndex = 0;
   oldCode.setAttribute('aria-label', 'Your old program');
   copy.type = 'button';
@@ -160,7 +160,7 @@ export function mountSteps(lesson, {bring, moved}) {
       write(copied, ' Copied.');
     } catch {
       getSelection().selectAllChildren(oldCode);
-      write(copied, ' Selected. Copy it from here.');
+      write(copied, ' Selected. Copy the program from here.');
     }
   });
   const copyLine = make('p', 'step-copy');
@@ -212,10 +212,10 @@ export function mountSteps(lesson, {bring, moved}) {
     const seen = {read: Boolean(choice) || marked, run: marked, why: told && current !== 'why', fix: done};
     const result = {
       read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
-      run: running('example') ? 'Still running' : !marked && missed('example') ? 'It did not finish' :
-        !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'It did not build' : 'It ended with: ' + ended,
+      run: running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
+        !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'The program did not build' : 'Output ended with: ' + ended,
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
-      fix: running('fix') ? 'Still running' : missed('fix') ? 'It did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
+      fix: running('fix') ? 'Still running' : missed('fix') ? 'The program did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
@@ -230,10 +230,13 @@ export function mountSteps(lesson, {bring, moved}) {
     asked.hidden = !lesson.newQuestion || Boolean(choice) || marked;
     write(asked, 'This program and its question are new since your last visit, so your guess is cleared.' + (done ? ' The lesson stays done.' : ''));
     if (current === 'read' && !asked.hidden) lesson.unasked = false;
-    // Without a guess it is there, but it is not what the page asks for.
-    const onwardToRun = row('read').body.querySelector('[data-next]');
-    write(onwardToRun, choice || marked ? ONWARD.run : 'Skip the guess, and run it');
-    onwardToRun.classList.toggle('pilot-primary', Boolean(choice || marked));
+    // Without a guess the way on is there, but it is not what the page asks for.
+    // Once the program ran, as with Build and run beside this step on a wide
+    // screen, the way on is what happened, not a run again.
+    const leave = row('read').body.querySelector('[data-next]');
+    leave.dataset.next = marked ? 'why' : 'run';
+    write(leave, marked ? ONWARD.why : choice ? ONWARD.run : 'Go to step 2 without a guess');
+    leave.classList.toggle('pilot-primary', Boolean(choice || marked));
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
@@ -245,10 +248,10 @@ export function mountSteps(lesson, {bring, moved}) {
     const held = first.contains(document.activeElement);
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
-    const [words, name] = edited() ? ['The question is about the program as given. You have changed it.', running('example') ? 'See it run' : 'Reset and run it'] :
-      running('example') ? ['The program has not finished. The answer comes here after that.', 'See it run'] :
-      missed('example') ? ['The program did not finish. Step 2 says why.', 'Run it again'] :
-      ['Run the program first. Then the answer is here.', 'Run it'];
+    const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run the program'] :
+      running('example') ? ['The program has not finished. The answer to the question comes here when the program ends.', 'See the program run'] :
+      missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
+      ['Run the program first. The answer to the question comes here when the program ends.', 'Run the program'];
     write(first.firstChild, words);
     write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
@@ -278,7 +281,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // the code opens beside its messages, with its own Reset.
   function offerReset() {
     again.hidden = lesson.marked || lesson.busy || lesson.mode !== 'example' || !edited() || failed();
-    again.firstChild.textContent = (changedRun() ? 'This was the changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
+    again.firstChild.textContent = (changedRun() ? 'Output is from the changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
   }
 
   // A program that is fixed has no fault to look for. On a later visit even the goal,
@@ -291,7 +294,7 @@ export function mountSteps(lesson, {bring, moved}) {
     old.hidden = !lesson.oldFix || finished();
     write(oldCode, lesson.oldFix ?? '');
     write(news, 'This step has a new program since your last visit.' +
-      (lesson.oldFix ? ' Your fix was for the old one, so it is no longer in the editor. You can read and copy it at the end of this step.' : '') +
+      (lesson.oldFix ? ' Your fix for the old program is no longer in the editor. You can read and copy it at the end of this step.' : '') +
       (lesson.done ? ' The lesson stays done.' : ''));
     if (current === 'fix' && !news.hidden) lesson.unread = false;
     if (finished()) form.redo.parentNode.hidden = false;

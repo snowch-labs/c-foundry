@@ -112,7 +112,7 @@ async function main() {
           assert.match(verdict, /^Fixed\. /, `${id} ${item.name}`);
           assert.equal(await shown('[data-donebar]'), true, id);
           // Where the page re-runs with a changed value, the status line says so.
-          if (variant) says(/The page also ran it with .*, and it printed the right output for that too\./, id);
+          if (variant) says(/The page also ran your program with .*, and the output was right again\./, id);
         } else {
           assert.ok(verdict.startsWith('Not fixed yet. ' + item.hint), `${id} ${item.name}: ${verdict}`);
           if (item.phase === 'variant-fail') says(/But with .*, your program did not print the right output\./, `${id} ${item.name}`);

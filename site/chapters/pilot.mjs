@@ -2,18 +2,18 @@ import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
-const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
+const EARLIER = 'This output is from an earlier visit. Choose Build and run to update the output.';
 const EMPTY = 'Output appears here after you build and run.';
 const EMPTY_TASK = 'Waiting for your first build.';
 const FOLLOWED = 'Started again in another tab. Not built yet.';
-const NEWER = 'You changed this program in another tab. This is the newer one.';
+const NEWER = 'You changed this program in another tab. This tab now shows the newer version.';
 const EDITS = 'Edits are saved in this browser.';
 // Set once a lesson in steps has said so in this browser.
 const EDITS_KEY = 'c-foundry:edits-said';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
 const PLANNED = 'The build failed, as this lesson planned. Step 3 says why.';
-const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
+const STOPPED = 'Linux has stopped since this output. Choose Build and run to update the output.';
 const asText = value => typeof value === 'string' ? value : '';
 // Each lesson's last successful build, with the Linux that made it. While that
 // Linux runs, a learner who comes back to the lesson finds its output current.
@@ -417,7 +417,7 @@ export function mount(main, {runner, environment, built}) {
   function save(lesson) {
     try {
       if (!write(lesson)) return;
-      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.');
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : 'Draft saved in this browser. Reset example clears the draft.');
       lesson.steps?.render();
     } catch {
       kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
@@ -586,7 +586,7 @@ export function mount(main, {runner, environment, built}) {
   main.querySelectorAll('pre.pilot-snippet, pre.pilot-output').forEach(block => resized.observe(block));
   cleanup.push(() => resized.disconnect());
 
-  function markStale(lesson, stale, message = 'You have edited main.c since this output. Choose Build and run to update it.') {
+  function markStale(lesson, stale, message = 'You have edited main.c since this output. Choose Build and run to update the output.') {
     lesson.isStale = stale;
     lesson.output.classList.toggle('pilot-stale', stale);
     if (!lesson.stale) return;
@@ -650,9 +650,9 @@ export function mount(main, {runner, environment, built}) {
     if (variant.compile.status || variant.compile.expired || !variant.run)
       return ' The page could not build its changed copy of main.c, so it could not check ' + what + '.';
     if (!variant.run.status && !variant.run.expired && compareOutput(variant.run.out, spec.variant.target).startsWith('Your output matches'))
-      return ' The page also ran it with ' + change + ', and it printed the right ' + (spec.task ? 'numbers' : 'output') + ' for that too.';
+      return ' The page also ran your program with ' + change + ', and the ' + (spec.task ? 'numbers were' : 'output was') + ' right again.';
     return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
-      'Work out every number from the variables instead of typing it.' :
+      'Work out every number from the variables instead of typing the number.' :
       ' But with ' + change + ', your program did not print the right output.';
   }
 
@@ -729,7 +729,7 @@ export function mount(main, {runner, environment, built}) {
     // In steps the result of a check stands with the fix, and the status line does not repeat it.
     lesson.status.textContent = !lesson.stepped ? ended + verdict : spec && !result.status ? '' : ended;
     lesson.compared = verdict.trim();
-    if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran it with ')))
+    if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran your program with ')))
       complete(lesson);
   }
 
@@ -1151,7 +1151,7 @@ export function mount(main, {runner, environment, built}) {
       const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
-        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps it running.' : hint.content.cloneNode(true));
+        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
       if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, spec));
     }
@@ -1281,13 +1281,13 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.busy) {
       // Beside its button, so the status line still says what Linux is doing. A
       // first start can stall, and Stop run is the way out.
-      lesson.wait.textContent = 'Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.';
+      lesson.wait.textContent = 'Wait for the build to finish, then start again. To stop the build, use Code runner at the top of the page.';
       return;
     }
     // Work saved from another tab counts too, though this tab does not show it.
     if ((worthKeeping(lesson) || workSaved(lesson)) && !confirm(!lesson.form ?
-      'Start this task again? This clears your code, its output and the tick on the contents page. Other lessons stay as they are.' :
-      'Start this lesson again? This clears your guess, your code, its output and the tick on the contents page. Other lessons stay as they are.')) return;
+      'Start this task again? Your code, its output and the tick on the contents page will be cleared. Other lessons stay as they are.' :
+      'Start this lesson again? Your guess, your code, its output and the tick on the contents page will be cleared. Other lessons stay as they are.')) return;
     toStart(lesson);
     calm(lesson, (lesson.form ? 'This lesson' : 'This task') + ' is back at the start.' + (lesson.stepped ? '' : ' Not built yet.'));
     try {

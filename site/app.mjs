@@ -48,16 +48,16 @@ export const shell = defineShell({
     text: {
       memoryLabel: 'Emulator memory allocated',
       timeLabel: 'Last build and run',
-      measureNote: 'Memory is the emulator’s WebAssembly memory, which holds the guest’s 256 MiB. It excludes the rest of the browser. Time is wall time on this device from Build and run to the result, including any start of Linux.',
+      measureNote: 'Memory is the emulator’s WebAssembly memory, which holds the guest’s 256 MiB. The memory figure excludes the rest of the browser. Time is wall time on this device from Build and run to the result, including any start of Linux.',
       keepReady: 'Keep Linux ready between builds',
       timeoutHelp: 'Linux stops and frees its memory after this time without a build. Saved in this browser.',
       introPolicy: label => `Linux stops after <span data-intro-minutes></span> minutes without a build. Use <strong>${label}</strong> in the header to change the time or free memory sooner. Your code and results are kept.`,
       busyRestart: label => `Wait for the build to finish, or use Stop run in ${label}, then try again.`,
-      introPurpose: 'Linux and the C compiler run in this browser tab, on your device’s processor and memory. Keeping Linux ready means later builds, in every lesson and chapter, do not start it again.',
+      introPurpose: 'Linux and the C compiler run in this browser tab, on your device’s processor and memory. Keeping Linux ready means later builds, in every lesson and chapter, do not start Linux again.',
       // What the first start is doing, and how the first run really ended
       // (each reply's outcome, machine.mjs).
       introStatus: {
-        preparing: () => 'Linux and the C compiler are starting. This does not run your program.',
+        preparing: () => 'Linux and the C compiler are starting. Your program is not running yet.',
         starting: 'Linux is starting. The first start can take a few minutes.',
         done: 'Done. Go back to the lesson to see the output.',
         'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
@@ -68,17 +68,17 @@ export const shell = defineShell({
       recoveryPlace: 'lesson',
     },
     messages: {
-      idle: 'Linux starts on your first Build and run. It can take a few minutes.',
+      idle: 'Linux starts on your first Build and run. The first start can take a few minutes.',
       startFailed: error => 'Linux could not start. ' + String(error).slice(0, 400) + ' Choose Build and run to try again.',
       waiting: 'Waiting for Linux and the C compiler…',
       busy: 'Another build is running. Wait for it to finish, then try again.',
       idleStopped: minutes => `Linux stopped after ${minutes} minutes without a build. Your code and results are kept.`,
-      released: 'Linux stopped and its memory is free. Build and run starts it again.',
+      released: 'Linux stopped and its memory is free. Build and run starts Linux again.',
       runStopped: 'Build stopped and Linux stopped. Your code and earlier results are kept.',
-      failed: 'Linux stopped. Build and run starts it again.',
+      failed: 'Linux stopped. Build and run starts Linux again.',
       prepared: () => 'Linux and the C compiler are ready.',
       ready: 'Ready for another build.',
-      crashed: 'Linux stopped unexpectedly. Build and run starts it again.',
+      crashed: 'Linux stopped unexpectedly. Build and run starts Linux again.',
       crashError: 'Linux stopped unexpectedly.',
       timeLimit: 'Linux stopped after 6 minutes without a response.',
       timedOut: () => 'Linux stopped after 6 minutes without a response. Your code is kept. Choose Build and run to try again.',
@@ -172,8 +172,8 @@ let linux = null;
 // start it again, and anyone can save it in Settings (owner, 2026-12-22). The
 // shell keeps the answer.
 const OFFER = {
-  offer: missing => 'This course now uses a newer version of Linux than the one on this device. Save the new one? ' +
-    `About ${roundMegabytes(missing)} MB more. Then you can remove the old one in Settings.`,
+  offer: missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
+    `About ${roundMegabytes(missing)} MB more. Then you can remove the old version in Settings.`,
   offerAddons: () => '',
   offerSave: 'Save Linux',
   offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
@@ -258,7 +258,7 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
 });
 function showCompiler() {
   const fixed = lessonNeedsGcc();
-  compiler?.note(fixed ? 'This lesson always uses GCC, for its messages. Your choice is for the other lessons.'
+  compiler?.note(fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
     : 'GCC 12.2 or TinyCC builds your code, and Linux runs it in this browser.');
   // A learner who chose TinyCC also reads it in the lesson, under the status line.
   document.querySelector('[data-uses-gcc]')?.remove();
@@ -266,7 +266,7 @@ function showCompiler() {
   const line = document.createElement('p');
   line.className = 'pilot-note';
   line.dataset.usesGcc = '';
-  line.textContent = 'This lesson uses GCC, not TinyCC, for its messages.';
+  line.textContent = 'This lesson uses GCC, not TinyCC, because the lesson needs GCC’s messages.';
   document.querySelector('.pilot-lesson [data-status]')?.after(line);
 }
 // After three slow builds with GCC in a row, one offer to use TinyCC, after the

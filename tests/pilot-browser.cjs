@@ -120,7 +120,7 @@ const assert = require('node:assert/strict');
     await step('run');
     assert.equal(await page.getByRole('heading', {name:'Output of lesson 1.1'}).count(), 1);
     await page.locator('#lesson-1 [data-build]').click();
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make main.c shorter, then build again.');
     assert.equal(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join()), 'stopped,0');
     await step('read');
     await page.fill('#lesson-1 [data-code]', starter);
@@ -205,7 +205,7 @@ const assert = require('node:assert/strict');
     await seed('first-program', 'lesson-1', ran('C', {done:true, step:'fix', fix:myFix, fixed:true}));
     assert.equal(await visible('#lesson-1 [data-donebar]'), true);
     assert.equal((await page.locator('#lesson-1 [data-donebar]').innerText()).replace(/\s+/g, ' ').trim(),
-      '✓Lesson 1.1 done. It is now ticked on the contents page. Next: 1.2 Statements in main run in order');
+      '✓Lesson 1.1 done. The contents page now shows this lesson as done. Next: 1.2 Statements in main run in order');
     assert.equal(await page.locator('#lesson-1 [data-donebar] a').getAttribute('href'), '../lesson-2/');
     await fits('lesson 1.1 done');
 
@@ -315,7 +315,7 @@ const assert = require('node:assert/strict');
     assert.equal(await visible('#lesson-2 [data-explain]'), true);
     // The earlier output is shown and marked as such.
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
-    assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');
     assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('pilot-stale')), true);
     // Reset shows once the example is changed.
     assert.equal(await visible('#lesson-2 [data-reset]'), false);

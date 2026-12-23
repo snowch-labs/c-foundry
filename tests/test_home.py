@@ -41,7 +41,7 @@ class HomeContents(unittest.TestCase):
                     self.assertRegex(title, r'^Chapter \d task: ' + re.escape(name[0].lower() + name[1:]) + '$')
                 else:
                     self.assertEqual(title, f'{number} {name}')
-        self.assertIn('<li>12 short lessons so far</li>', main)
+        self.assertIn('<li>10 short lessons and 2 tasks so far</li>', main)
         # Without scripts the card starts the course at Lesson 1.1.
         self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)

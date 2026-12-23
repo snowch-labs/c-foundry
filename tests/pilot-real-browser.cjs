@@ -316,7 +316,7 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
     await open('lesson-4');
     assert.equal(await output('lesson-4'), 'Hello\nBye');
-    assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');
     // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
@@ -341,7 +341,7 @@ const {openStep} = require('./runtime-browser.cjs');
       '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n    printf("%d are left over.\\n", biscuits % children);\n' +
       '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n';
     await fill('chapter-task', biscuits);
-    await build('chapter-task', 'Your output matches the target. The page also ran it with 14 biscuits, and it printed the right numbers for that too.');
+    await build('chapter-task', 'Your output matches the target. The page also ran your program with 14 biscuits, and the numbers were right again.');
     await fill('chapter-task', '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
       '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n    printf("Exact share: 2.5\\n");\n    return 0;\n}\n');
     await build('chapter-task', 'But with 14 biscuits, your program did not print the right numbers.');
@@ -369,7 +369,7 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
     await open('lesson-3', 'first-program');
     assert.equal(await output('lesson-3'), kept);
-    assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
+    assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');
     await open('lesson-1');
     await step('lesson-1', 'fix');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
