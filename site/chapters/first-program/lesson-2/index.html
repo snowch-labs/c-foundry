@@ -112,11 +112,11 @@ int main(void) {
 }</code></pre>
 <template data-fix-hint data-phase="output" data-when-output="Ready.*Set.*Go">All three words stand on one line. Each word needs a line of its own. What ends a line in Output?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?=[\s\S]*Ready)(?=[\s\S]*Set)(?=[\s\S]*Go)">All three words print now. Compare the order of the words, and the text of each line, with the expected output.</template>
+<template data-fix-hint data-phase="output" data-when-code="(?&lt;![\s\S])(?![\s\S]*return[\s\S]*return)(?:(?![\s\S]*return)|[\s\S]*return[^;]*;\s*\}\s*(?![\s\S]))">Your program reaches all its messages now, because no return line stands above a message. Compare the messages with the expected output: at least one message is missing or different.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Ready\nGo(?![\s\S])">Still two lines. What does <code>return</code> do to the statements below it?</template>
 <template data-fix-hint data-phase="output" data-when-output="^Ready(?![\s\S])">Now two messages are missing. Which messages stand below the return line?</template>
 <template data-fix-hint data-phase="status" data-when-output="^Ready\nSet(?![\s\S])">The number after <code>return</code> does not decide which lines print. A return line ends <code>main</code> wherever it stands.</template>
 <template data-fix-hint data-phase="output" data-when-output="^(?![\s\S])">Nothing printed: the return line now runs before all three messages. Which line should run last?</template>
-<template data-fix-hint data-phase="output" data-when-code="(?&lt;![\s\S])(?![\s\S]*return[\s\S]*return)[\s\S]*return[^;]*;\s*\}\s*(?![\s\S])">Your program reaches all its messages now, because the return line stands last. Compare the messages with the expected output: at least one message is missing or different.</template>
 <template data-hint-general>Read <code>main</code> from the top: which statement stops the program before the last message?</template>
 <template data-fix-pass>The return line ends the program at once, so nothing below it runs. The return line belongs last.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;

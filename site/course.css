@@ -363,6 +363,7 @@ footer{margin:1.5rem 0}
 .is-asking [data-build]{display:none}
 .is-asking .pilot-primary{background:var(--card);color:inherit;border-color:var(--line)}
 /* The lines to type, above the field. */
+.lesson-form pre.program-output{min-height:clamp(4.5rem,calc(var(--seen,100vh) - 24rem),9rem)}
 .program-input .program-lines{margin:0 0 .75rem}
 /* The typing area is between Output and this note. */
 .program-input+.pilot-scroll-note{margin-top:.45rem}

@@ -547,8 +547,8 @@ export function mountSteps(lesson, {bring, moved}) {
     if (!turned) root.style.minHeight = root.offsetHeight + 'px';
     root.style.setProperty('--seen', Math.round(height()) + 'px');
     if (turned) reserve();
-    // The block beside the steps is lower now, so the field in it has moved.
-    if (wide.matches && asking() && lesson.input.form.contains(document.activeElement)) lesson.input.reveal();
+    // Output, and the block beside the steps, have another height now, so the field has moved.
+    if (asking() && lesson.input.form.contains(document.activeElement)) lesson.input.reveal();
   };
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 

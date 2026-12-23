@@ -1021,7 +1021,7 @@ console.log(JSON.stringify({
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
-        self.assertEqual(len(tries), 126)
+        self.assertEqual(len(tries), 139)
         for item in tries:
             with self.subTest(lesson=item['lesson'], name=item['name']):
                 spec = fix_spec(item['lesson'])
