@@ -273,13 +273,13 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.match(await page.textContent('#lesson-4 [data-status]'), /^Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\. Your code and output are kept\.$/);
     assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
-    // Start in the header says the same reason, once, and with one next step.
+    // Start in the header loads the frame again, which fails too. It says why once, with one next step.
     await page.locator('#code-runner-open').click();
     await page.locator('[data-runner-start]').click();
     await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'stopped' && !window.cFoundryCodeRunner.busy);
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.reason),
-      'Linux could not start, because a file it needs did not arrive. Check your connection, then try again.');
-    assert.match(await page.textContent('[data-runner-status]'), /Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\.$/);
+      'Linux could not be loaded. Check your connection, then try again.');
+    assert.match(await page.textContent('[data-runner-status]'), /^Linux could not be loaded\. Check your connection, then try again\.$/);
     await stay();
     if (await page.locator('#code-runner-dialog').isVisible()) await page.keyboard.press('Escape');
     failRuntime = false;
