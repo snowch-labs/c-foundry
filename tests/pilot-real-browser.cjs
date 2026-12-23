@@ -392,7 +392,9 @@ const PART = process.env.PART || 'all';
     await open('lesson-3', 'first-program');
     const kept = await output('lesson-3');
     await open('chapter-task', 'values');
-    await free();
+    // Without the chapters' own checks, Linux has already stopped here.
+    if (PART === 'all') await free();
+    assert.equal((await runner()).state, 'stopped');
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
     // page leads to its chapter's list): the done marks, the answer and the
     // last output (marked as earlier) are kept.
