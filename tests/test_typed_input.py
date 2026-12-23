@@ -91,8 +91,8 @@ class InputVerdict(unittest.TestCase):
 
     def test_the_words_for_a_wrong_output(self):
         shown = [(('Tickets: ', 'You have 5.\n'), 1, 'The page typed 4, and your program printed “You have 5.”, not “You have 4.”.'),
-                 (('', 'You have 4.\n'), 0, 'Before the page typed anything, your program printed nothing. It should print “Tickets:”.'),
-                 (('Tickets: ', ''), 1, 'The page typed 4, and your program printed nothing. It should print “You have 4.”.'),
+                 (('', 'You have 4.\n'), 0, 'Before the page typed anything, your program printed nothing, and should print “Tickets:”.'),
+                 (('Tickets: ', ''), 1, 'The page typed 4, and your program printed nothing, and should print “You have 4.”.'),
                  # Two lines, or a difference that the page would not show.
                  (('Tickets: ', 'You\nhave 4.\n'), 1, 'The page typed 4, and your program printed something else.'),
                  (('Tickets: ', 'You  have 4.\n'), 1, 'The page typed 4, and your program printed something else.')]

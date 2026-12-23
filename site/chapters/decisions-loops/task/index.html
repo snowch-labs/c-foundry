@@ -78,7 +78,7 @@ printf("Total: %d\n", total);</pre>
 <p data-storage></p>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["4"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\nTotal: 9\n"]}, {"lines": ["7"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\nTotal: 15\n"]}, {"lines": ["9"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\n8: pay 3\n9: free\nTotal: 18\n"]}, {"lines": ["1"], "turns": ["How many coffees? ", "1: pay 3\nTotal: 3\n"]}, {"lines": ["-2", "0", "3"], "turns": ["How many coffees? ", "How many coffees? ", "How many coffees? ", "1: pay 3\n2: pay 3\n3: free\nTotal: 6\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. When you divide its number by 3, the remainder is 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. When you divide the number of the coffee by 3, the remainder is 0.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you for every number whether the coffee is free.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 in this task, not at 0.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^\d+: .*\nTotal: .*\n\d+: "><span>The total prints between the lines. The total should print once, at the end.</span></template>

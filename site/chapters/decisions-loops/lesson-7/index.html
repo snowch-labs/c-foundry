@@ -126,14 +126,14 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["4"], "turns": ["Up to 3 times what? ", "3\n6\n9\n12\n"]}, {"lines": ["6"], "turns": ["Up to 3 times what? ", "3\n6\n9\n12\n15\n18\n"]}, {"lines": ["1"], "turns": ["Up to 3 times what? ", "3\n"]}]</script>
-<template data-fix-hint data-phase="build" data-when-code="for\s*\([^)]*\)\s*;">A semicolon straight after the closing parenthesis ends the loop there. Take the semicolon out.</template>
+<template data-fix-hint data-phase="build" data-when-code="for\s*\([^)]*\)\s*;">With a semicolon straight after the closing parenthesis, the lines between the braces are not part of the loop. Take the semicolon out.</template>
 <template data-fix-hint data-phase="build" data-when-code="for\s*\((?![^)]*;[^)]*;)[^)]*,">The three parts of a <code>for</code> line have semicolons between them, not commas.</template>
 <template data-fix-hint data-phase="output" data-when-output="^0\n" data-when-code="int\s+i\s*=\s*0\s*;">Your program prints a 0. The table begins with 3 times 1, so the start at 1 was right. Look at where the loop ends.</template>
 <template data-fix-hint data-phase="output" data-when-code="\bi\s*&lt;=?\s*\d+\s*;">The limit in your loop is always the same. The limit must follow the number that you type.</template>
 <template data-fix-hint data-phase="output" data-when-code="int\s+i\s*=\s*[01]\s*;\s*i\s*(?:&gt;=?|==)\s*top\s*;">Your condition is false at the start already, so the loop makes no pass.</template>
 <template data-fix-hint data-phase="flood" data-when-code=";\s*i\s*=\s*\w+\s*;">One equals sign stores a value, so <code>i</code> gets the limit again before each pass. The condition must compare.</template>
 <template data-fix-hint data-phase="flood" data-when-code="int\s+i\s*=\s*[01]\s*;\s*i\s*&lt;=?[^;]*;\s*(?:i\s*--|--\s*i|i\s*-=|i\s*=\s*i\s*-)">The loop went on and on. The counter goes down in each pass, away from the limit. The last part of the <code>for</code> line must bring the counter closer.</template>
-<template data-fix-hint data-phase="flood">The loop went on and on. What would make its condition false?</template>
+<template data-fix-hint data-phase="flood">The loop went on and on. What would make the condition of the loop false?</template>
 <template data-hint-general>The middle part of the <code>for</code> line says how long the loop goes on. If you type 4, the last line should be 3 times 4. What is <code>i</code> in the last pass of your loop?</template>
 <template data-fix-pass>The condition is now true for the last number too, so the table ends where it should.</template>
 <template data-answer data-answer-lines="7"><p>The for line should be:</p>

@@ -116,7 +116,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["40", "12"], "turns": ["Which day? ", "1 to 31, please: ", "Day 12\n"]}, {"lines": ["0", "32", "1"], "turns": ["Which day? ", "1 to 31, please: ", "1 to 31, please: ", "Day 1\n"]}, {"lines": ["31"], "turns": ["Which day? ", "Day 31\n"]}]</script>
-<template data-fix-hint data-phase="time" data-when-code="while\s*\([^;{]*\)\s*;\s*\{">A semicolon straight after the condition ends the loop there. Take the semicolon out.</template>
+<template data-fix-hint data-phase="time" data-when-code="while\s*\([^;{]*\)\s*;\s*\{">With a semicolon straight after the condition, the lines between the braces are not part of the loop. Take the semicolon out.</template>
 <template data-fix-hint data-phase="flood" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\}[\s\S]*scanf">Your new line stands below the loop, and the program never gets there. Put the new line between the braces of the loop.</template>
 <template data-fix-hint data-phase="output" data-when-code="while[^{]*\{\s*scanf[^}]*printf">The program now waits before it prints its line. Print the line first, and read the answer afterwards.</template>
 <template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>

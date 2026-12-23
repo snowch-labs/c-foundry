@@ -210,7 +210,7 @@ export function inputFailure(set, result, {phase, turn}) {
 // What it printed and what it should print, when each is one short line that looks different on the page.
 function difference(got, want) {
   const [mine, right] = [got, want].map(text => text.trim().replace(/[^\S\n]+/g, ' ')), short = text => /^.{1,40}$/.test(text);
-  if (!mine) return 'printed nothing.' + (short(right) ? ' It should print “' + right + '”.' : '');
+  if (!mine) return 'printed nothing' + (short(right) ? ', and should print “' + right + '”.' : '.');
   return short(mine) && short(right) && mine !== right ? 'printed “' + mine + '”, not “' + right + '”.' : 'printed something else.';
 }
 // What the page typed in all its runs, for a pass. With several lines in a run, the runs stand apart.
@@ -220,8 +220,8 @@ export const list = words => words.length < 2 ? words.join('') : words.slice(0, 
 
 // What the status line says when a program that asks for input has ended.
 export function endMessage(turn, timeout) {
-  if (turn.state === 'time') return 'The program was stopped. It ran for ' + timeout + ' seconds without ending or waiting for you. Look for a loop that never ends.';
-  if (turn.state === 'output') return 'The program was stopped. It kept printing and never waited for you. Look for a loop that never ends.';
+  if (turn.state === 'time') return 'The program ran for ' + timeout + ' seconds without ending or waiting for you, so the page stopped the program. Look for a loop that never ends.';
+  if (turn.state === 'output') return 'The program kept printing and never waited for you, so the page stopped the program. Look for a loop that never ends.';
   if (turn.state === 'stop') return 'You stopped the program.';
   if (turn.state === 'gone') return 'The program is no longer running. Choose Build and run to run the program again.';
   return turn.status ? exitMessage(turn.status) : 'The program ended.';
