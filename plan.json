@@ -139,6 +139,7 @@
     {
       "title": "C on every system",
       "summary": "Write C that other systems and other people can use.",
+      "optional": true,
       "chapters": [
         {"folder": "promises", "title": "What C promises",
          "summary": "Tell what every C compiler must do from what only happened to work."},
@@ -157,6 +158,7 @@
     {
       "title": "Programs and Linux",
       "summary": "Start other programs, wait for events, and send messages.",
+      "optional": true,
       "chapters": [
         {"folder": "processes", "title": "Processes",
          "summary": "Start a second program, send bytes to it, and read how that program ended."},
@@ -171,6 +173,7 @@
     {
       "title": "Threads",
       "summary": "Run several parts of a program at the same time without losing data.",
+      "optional": true,
       "chapters": [
         {"folder": "threads", "title": "Threads",
          "summary": "Run two parts of a program at once, and see how an update can get lost."},
@@ -185,6 +188,7 @@
     {
       "title": "Fast programs",
       "summary": "Measure a program, find the slow part, and make the program faster.",
+      "optional": true,
       "chapters": [
         {"folder": "measuring", "title": "Measuring fairly",
          "summary": "Compare two programs by the same work, and tell a real difference from chance."},
@@ -199,6 +203,7 @@
     {
       "title": "A larger database",
       "summary": "Give the database faster queries, many users and a safe history.",
+      "optional": true,
       "chapters": [
         {"folder": "richer-queries", "title": "Richer queries",
          "summary": "Use two conditions, and check the condition that removes more rows first."},
