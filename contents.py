@@ -148,9 +148,9 @@ def part_html(number, part, live, opened):
     """A part of the course. The first one with a live chapter is open."""
     ready = [live[chapter['folder']] for chapter in part['chapters'] if chapter['folder'] in live]
     planned = [chapter for chapter in part['chapters'] if chapter['folder'] not in live]
-    total = len(part['chapters'])
-    count = (f'{total} chapter' + 's' * (total != 1) + (f', {len(planned)} planned' if planned else '') if ready else
-             f'{total} planned chapter' + 's' * (total != 1))
+    many = lambda chapters: 'chapter' + 's' * (len(chapters) != 1)
+    count = (f'{len(ready)} {many(ready)} ready' + (f', {len(planned)} planned' if planned else '') if ready else
+             f'{len(planned)} planned {many(planned)}')
     out = [f'<details class="home-part"{" open" if opened else ""}>',
            f'<summary><span class="home-eyebrow">Part {number}{" · Optional" if part["optional"] else ""}</span>',
            f'<h3>{escape(part["title"])}</h3>', f'<span class="home-summary">{escape(part["summary"])}</span>',
@@ -168,7 +168,7 @@ def notes(plan, live):
     main = sum(len(part['chapters']) for part in plan if not part['optional'])
     out = []
     if main < len(every):
-        out.append(f'Chapters 1 to {main} are the main course. The chapters after Chapter {main} are optional.')
+        out.append(f'Chapters 1 to {main} are the main course. You can leave out every part marked “Optional”.')
     if any(chapter['folder'] not in live for chapter in every):
         out.append('Chapters marked “Planned” do not exist yet. The plan can change.')
     return [f'<p class="home-notes">{" ".join(out)}</p>'] if out else []

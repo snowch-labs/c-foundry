@@ -96,9 +96,9 @@ class HomeContents(unittest.TestCase):
         live = [chapter['folder'] for chapter in found]
         text = page(part('Main', *live, 'pointers'), part('More', 'atomics', optional=True))
         last = len(live) + 1
-        self.assertIn(f'Chapters 1 to {last} are the main course. The chapters after Chapter {last} are optional.', text)
+        self.assertIn(f'Chapters 1 to {last} are the main course. You can leave out every part marked “Optional”.', text)
         self.assertIn('<span class="home-eyebrow">Part 2 · Optional</span>', text)
-        self.assertIn(f'{last} chapters, 1 planned', text)
+        self.assertIn(f'>{len(live)} chapters ready, 1 planned<', text)
         self.assertIn('>1 planned chapter<', text)
         # With every chapter live there is nothing to explain and nothing marked.
         text = page(part('Main', *live))

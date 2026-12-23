@@ -222,8 +222,12 @@ async function verify(browser) {
   {
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.map(id => [id, {done: true}]))});
     const done = await state(page);
-    assert.equal(done.label, 'Every lesson done');
+    // It names the next planned chapter, and the last chapter's part is open.
+    assert.equal(done.label, 'Every lesson so far is done');
+    assert.equal(done.title, 'Chapter 3 is planned');
+    assert.equal(done.action, 'Review Chapter 2 | Review Chapter 2: Values, types, and expressions');
     assert.equal(done.href, 'chapters/values/');
+    assert.ok(await page.locator('main h4 a[href="chapters/values/"]').isVisible());
     assert.equal(done.progress, '12 of 12 lessons and chapter tasks done · your progress is kept in this browser');
     assert.equal(done.done.length, 12);
     assert.equal(done.marks, 12);

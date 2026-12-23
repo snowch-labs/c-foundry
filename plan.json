@@ -106,14 +106,14 @@
     },
     {
       "title": "The database with SIMD",
-      "summary": "Give one instruction several values, and answer a query of your own database in fewer steps.",
+      "summary": "SIMD means that one instruction works on several values at once. Answer a query of your own database in fewer steps.",
       "chapters": [
         {"folder": "lanes", "title": "Several values at once",
          "summary": "Add several numbers with one instruction, and handle the numbers left over."},
         {"folder": "processor-choice", "title": "One program, several processors",
-         "summary": "Choose the fast version when the processor has it, and keep a plain version for the others."},
+         "summary": "Run the fast version on a processor that has the instructions, and keep a plain version for every other processor."},
         {"folder": "columns", "title": "Columns side by side",
-         "summary": "Keep each column of your table together in memory, so that one instruction reads several scores."},
+         "summary": "Keep each column of your table together in memory, so that one instruction reads several values."},
         {"folder": "row-masks", "title": "Choosing rows with a mask",
          "summary": "Compare several rows at once, and turn the marked places into row numbers."},
         {"folder": "column-totals", "title": "Adding up a column",
