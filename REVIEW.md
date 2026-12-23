@@ -252,7 +252,7 @@ passes do not transfer automatically.
 | Linux | runtime-linux v0.2.0-rc.3, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
 | Shared project | `72e949299177d11a487361849eed2b695e6c7c79`, pinned in `.github/workflows/verify.yml` |
-| Browser checks | `tests/check-browser.sh`, run by the required `course` check in Chrome on Linux. The summary of each run names the Chrome version |
+| Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
