@@ -505,8 +505,8 @@ show when one line has a mistake?
 - **30:** an independent automated agent checked at `eea9636` whether anything
   about licences changed since `777a642`. The runtime pin, the shell, the
   licence texts, the source blocks and the two warnings are the same, and no
-  outside file, link or library came in. Its result: "Pull request 30 changes
-  nothing for the licences." It did not check the new lesson texts for copied
+  outside file, link or library came in. Its result: "Pull request 30
+  (`777a642` to `eea9636`) changes nothing for the licences." It did not check the new lesson texts for copied
   text. No public comment was made. It is a careful reading by a machine, not
   legal advice.
 
