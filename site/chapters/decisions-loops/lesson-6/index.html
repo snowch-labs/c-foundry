@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.6 Asking again · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 6 of 8</span></p>
+<article class="pilot-lesson" id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="number" data-lines="9, then 0, then 5" data-fix-lines="40, then 12">
+<h1 aria-describedby="lesson-place">3.6 Asking again</h1>
+<p>People do not always type what a program needs. A loop can ask again until the answer is right.</p>
+<p>The question and the <code>scanf</code> line both stand in the loop here.</p>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-decisions-loops-6">main.c<span class="visually-hidden"> for lesson 3.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<textarea id="code-decisions-loops-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-decisions-loops-6">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int stars = 0;
+    while (stars &lt; 1 || stars &gt; 5) {
+        printf(&quot;Stars, 1 to 5? &quot;);
+        scanf(&quot;%d&quot;, &amp;stars);
+    }
+    printf(&quot;%d stars\n&quot;, stars);
+    return 0;
+}
+</textarea>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-decisions-loops-6" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-predict" id="predict-decisions-loops-6" data-predict data-answer="B" data-answer-text="three times">
+<p><span class="lesson-question" id="question-decisions-loops-6">You type 9, then 0, then 5. How often does the program ask?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-6">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Once</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Three times</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Four times</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The question stands in the program once, but it is in the loop. So the program asks again in each pass, until the condition is false.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer for 9, 0 and 5.</strong> The condition is true for 9 and for 0, so the program asks again. For 5 the condition is false, and the loop ends.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The condition asks for more than 5, and 5 is not more than 5. So the third answer already ends the loop.</template>
+<template data-feedback=""><strong>Answer: three times.</strong> The condition is true for 9 and for 0, so the program asks again. For 5 the condition is false, and the loop ends.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. Type 9, then 0, then 5. Choose Enter after each number.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="pilot-output-heading" id="output-decisions-loops-6">Output<span class="visually-hidden"> of lesson 3.6</span></h3>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-6">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The condition says which answers are wrong: less than 1, or more than 5. The loop goes on as long as the answer is wrong.</p>
+<p>The variable starts at 0, which is a wrong answer too, so the first pass always runs.</p>
+<p>If you type a word, <code>scanf</code> reads nothing and leaves the word where it is. In the next pass <code>scanf</code> finds the same word again. The loop then asks on and on without waiting, until the page stops the program.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> To ask until an answer is right, read the answer in the loop. The condition of the loop says what is wrong.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again and type 3 at once. How often does the program ask now?</li><li>Change the 0 in the line that creates <code>stars</code> to 3. Predict what the program does, then build and run.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-decisions-loops-6" data-fix aria-label="Fix this code">
+<p data-fix-goal>This program should ask again until the day is from 1 to 31. If you type 40, the program prints its line on and on, because one line is missing.</p>
+<div data-fix-wanted>
+<p>If you type 40 and then 12, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Which day? <b class="program-typed">40</b>
+1 to 31, please: <b class="program-typed">12</b>
+Day 12</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 40, and when the program asks again, type 12. When the program ends, the page tries other numbers.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int day = 0;
+    printf(&quot;Which day? &quot;);
+    scanf(&quot;%d&quot;, &amp;day);
+    while (day &lt; 1 || day &gt; 31) {
+        printf(&quot;1 to 31, please: &quot;);
+    }
+    printf(&quot;Day %d\n&quot;, day);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["40", "12"], "turns": ["Which day? ", "1 to 31, please: ", "Day 12\n"]}, {"lines": ["0", "32", "1"], "turns": ["Which day? ", "1 to 31, please: ", "1 to 31, please: ", "Day 1\n"]}, {"lines": ["31"], "turns": ["Which day? ", "Day 31\n"]}]</script>
+<template data-fix-hint data-phase="time" data-when-code="while\s*\([^;{]*\)\s*;\s*\{">With a semicolon straight after the condition, the lines between the braces are not part of the loop. Take the semicolon out.</template>
+<template data-fix-hint data-phase="flood" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\}[\s\S]*scanf">Your new line stands below the loop, and the program never gets there. Put the new line between the braces of the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{\s*scanf[^}]*printf">The program now waits before it prints its line. Print the line first, and read the answer afterwards.</template>
+<template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>
+<template data-fix-hint data-phase="early" data-when-code="int main(?![\s\S]*\b(?:while|for)\b)[\s\S]*\bif\s*\([^{]*\{[^}]*scanf">An <code>if</code> asks again only once. The second answer can be wrong too.</template>
+<template data-fix-hint data-phase="early" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\bday\s*=\s*\d(?![\s\S]*scanf)">The program puts a day in <code>day</code> itself. The program should read the new answer.</template>
+<template data-hint-general>The new line belongs between the braces of the loop. If the day is wrong, the program asks for another day. What must the program do next?</template>
+<template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
+<template data-answer data-answer-lines="8"><p>The lines between the braces of the loop should be:</p>
+<pre class="pilot-snippet">printf("1 to 31, please: ");
+scanf("%d", &amp;day);</pre>
+<p>Each pass reads a new day, so the condition can become false.</p></template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.6 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-7/">Next: 3.7 for</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 3.5 while</a><a rel="next" href="../lesson-7/"><span>Next</span> 3.7 for</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

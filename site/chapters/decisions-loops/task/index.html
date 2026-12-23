@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 3 task: the coffee card · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Chapter task</span></p>
+<p class="pilot-next" data-progress data-lessons="decisions-loops-1 decisions-loops-2 decisions-loops-3 decisions-loops-4 decisions-loops-5 decisions-loops-6 decisions-loops-7 decisions-loops-8 decisions-loops-task" data-finished="You have finished Chapter 3, the last chapter in this version." hidden></p>
+<article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-timeout="10" data-typed="number">
+<h1 aria-describedby="lesson-place">Chapter 3 task: the coffee card</h1>
+<p>In a café every coffee costs 3, and every third coffee is free. Write a program that asks how many coffees you drink. The program prints one line for each coffee, and then the total to pay. If the number is less than 1, the program asks again.</p>
+<h2>What your program should show</h2>
+<p>In this example you typed 0 first, and then 4.</p>
+<pre class="pilot-output has-output" data-task-shown>How many coffees? <b class="program-typed">0</b>
+How many coffees? <b class="program-typed">4</b>
+1: pay 3
+2: pay 3
+3: free
+4: pay 3
+Total: 9</pre>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Ask for the number, as in <a href="../lesson-1/">Lesson 3.1</a>. Then print only the number and the colon of each line, with a loop. <a href="../lesson-7/">Lesson 3.7</a> has a loop that counts.</li>
+<li>Choose between the two kinds of line, as in <a href="../lesson-2/">Lesson 3.2</a>. A coffee is free when its number divided by 3 leaves nothing over. <a href="../../values/lesson-3/">Lesson 2.3</a> has the remainder.</li>
+<li>Add the total, as in <a href="../lesson-8/">Lesson 3.8</a>.</li>
+<li>Ask again when the number is less than 1, as in <a href="../lesson-6/">Lesson 3.6</a>.</li>
+</ol><p>Build and run after each part. When your program ends, the page types other numbers into it and says what is still missing.</p></section>
+<div class="pilot-editor">
+<div class="bar"><label for="code-decisions-loops-task">main.c<span class="visually-hidden"> for the Chapter 3 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 3 task</span></button></div>
+<textarea id="code-decisions-loops-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="18" aria-describedby="position-decisions-loops-task">#include &lt;stdio.h&gt;
+
+int main(void) {
+    // Ask how many coffees.
+    // Print a line for each one.
+    // Then print the total.
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-decisions-loops-task" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for the Chapter 3 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 3 task</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-decisions-loops-task">Output<span class="visually-hidden"> of the Chapter 3 task</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-task">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<div class="lesson-fix-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="4-6"><p>These lines replace all your lines between the opening brace and the return line:</p>
+<pre class="pilot-snippet">int coffees = 0;
+int total = 0;
+while (coffees &lt; 1) {
+    printf("How many coffees? ");
+    scanf("%d", &amp;coffees);
+}
+for (int i = 1; i &lt;= coffees; i++) {
+    if (i % 3 == 0) {
+        printf("%d: free\n", i);
+    } else {
+        printf("%d: pay 3\n", i);
+        total = total + 3;
+    }
+}
+printf("Total: %d\n", total);</pre>
+<p>The first loop asks until the number is 1 or more, and the second loop prints a line for each coffee and adds up the total.</p></template>
+<p data-storage></p>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["4"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\nTotal: 9\n"]}, {"lines": ["7"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\nTotal: 15\n"]}, {"lines": ["9"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\n8: pay 3\n9: free\nTotal: 18\n"]}, {"lines": ["1"], "turns": ["How many coffees? ", "1: pay 3\nTotal: 3\n"]}, {"lines": ["-2", "0", "3"], "turns": ["How many coffees? ", "How many coffees? ", "How many coffees? ", "1: pay 3\n2: pay 3\n3: free\nTotal: 6\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. When you divide the number of the coffee by 3, the remainder is 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you for every number whether the coffee is free.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 in this task, not at 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^\d+: .*\nTotal: .*\n\d+: "><span>The total prints between the lines. The total should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Total: .*\n\d+: "><span>The total prints before the lines. The total should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:4: pay 3\nTotal: 12|7: pay 3\nTotal: 21|9: free\nTotal: 27)$"><span>The total is as high as if no coffee were free. Which coffees should the total include?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Total: 0$"><span>The total is still 0 at the end. Which line in your loop changes the total?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^4: pay 3\nTotal: 3$"><span>The total is only 3. Each coffee that you pay for must add its price to the total so far.</span></template>
+<template data-task-hint data-phase="early" data-when-turn="^0$"><span>Your program ended and never waited for a number. Your program should always ask at least once.</span></template>
+<template data-task-hint data-phase="early"><span>If the number is less than 1, the program should ask again. A loop around the question asks again.</span></template>
+<template data-task-hint data-phase="more"><span>Your program waited for another number after a number of 1 or more. One number of 1 or more is enough.</span></template>
+<template data-task-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*\w+\s*\)"><span>The <code>scanf</code> line needs the place of the variable. Which sign gives the place?</span></template>
+<template data-task-hint data-phase="flood"><span>A loop in your program went on and on. What would make the condition of that loop false?</span></template>
+<template data-task-hint data-phase="time"><span>A loop in your program went on and on. What would make the condition of that loop false?</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>Your program asks, repeats, decides and adds up.</span></template>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-8/"><span>Previous</span> 3.8 A running total</a><a href="../"><span>Back to</span> Chapter 3 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

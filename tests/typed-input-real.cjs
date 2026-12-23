@@ -1,0 +1,215 @@
+// Lessons whose program asks for input, through their pages on real Linux. It
+// needs runtime-linux v0.2.0-rc.3 or later. tests/browser_parts.py runs it for
+// each lesson and task on its own.
+//
+// Usage: ROOT=http://127.0.0.1:8156/c-foundry/ CHROMIUM=... node tests/typed-input-real.cjs
+// COMPILER=tinycc runs them with TinyCC, whose own messages have no hints. LESSON=id runs one.
+// WIDTH=820 runs them at a tablet's width, 390 without it.
+//   ROOT is a served course (tests/serve-runtime.cjs). Needs playwright (NODE_PATH).
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const playwright = require('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
+const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
+const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
+const COMPILER = process.env.COMPILER || 'gcc';
+const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
+const COUNT = /^You have (done|finished)/;
+const WAIT = {timeout: 240_000};
+
+async function main() {
+  const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'} : {});
+  try {
+    const page = await browser.newPage({viewport: VIEW, reducedMotion: 'reduce', hasTouch: true});
+    const errors = [], rest = () => page.waitForTimeout(450);
+    page.on('pageerror', error => errors.push(String(error)));
+    page.on('dialog', dialog => dialog.accept());
+    await page.addInitScript(compiler => {
+      localStorage.setItem('c-foundry:code-runner-intro:2', '1');
+      localStorage.setItem('c-foundry:compiler', compiler);
+    }, COMPILER);
+    const text = selector => page.textContent(selector), code = () => page.inputValue('[data-code]');
+    const step = async id => { await page.click('#step-' + id); await rest(); };
+    const waits = () => page.waitForSelector('.program-input.is-waiting', WAIT);
+    const ended = () => page.waitForFunction(() => document.querySelector('.program-input').hidden &&
+      document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
+    // Until the program has answered the line: each answer writes the status line anew.
+    const say = async line => {
+      await page.evaluate(() => { window.before = document.querySelector('[data-status]').firstChild; });
+      await page.fill('.program-row input', line);
+      await page.click('.program-enter');
+      await page.waitForFunction(() => {
+        const {firstChild} = document.querySelector('[data-status]');
+        return document.querySelector('.program-input').hidden || firstChild && firstChild !== window.before && firstChild.textContent !== 'The program is running.';
+      }, null, WAIT);
+    };
+    const inView = selector => page.locator(selector).evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return box.top >= -1 && box.bottom <= innerHeight + 1;
+    });
+    // The one main button: the accent colour, in view on the page.
+    const main = () => page.evaluate(() => {
+      const accent = getComputedStyle(document.querySelector('.program-enter')).backgroundColor;
+      return [...document.querySelectorAll('.lesson-form :is(button, .lesson-done a)')].filter(node => node.checkVisibility() &&
+        getComputedStyle(node).backgroundColor === accent).map(node => node.textContent.replace(/ for lesson .*/, ''));
+    });
+
+    for (const {lesson, example, fixes, attempts} of lessons) {
+      if (process.env.LESSON && process.env.LESSON !== lesson) continue;
+      const [, chapter, number] = /^(.*)-(\d+)$/.exec(lesson);
+      const open = async () => {
+        await page.goto(`${ROOT}chapters/${chapter}/lesson-${number}/`);
+        await page.waitForSelector('.step-title button');
+        await rest();
+      };
+      await open();
+      await page.click('[data-next=run]');
+      await rest();
+      assert.deepEqual(await main(), ['Build and run']);
+      // The program waits: field, question and Enter in view, the field has the focus, and nothing else is a main button.
+      await page.click('[data-build]');
+      await waits();
+      await rest();
+      assert.deepEqual(await main(), ['Enter']);
+      assert.ok(await inView('.program-enter') && await inView('.program-row input'));
+      assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('.program-row input')));
+      assert.equal(await page.isVisible('[data-build]'), false);
+      // With half of the screen under a phone's keyboard, the question, the field and Enter are in view.
+      await page.setViewportSize({...VIEW, height: Math.round(VIEW.height * .54)});
+      await rest();
+      assert.ok(await inView('.program-enter') && await inView('.program-row input'), 'above the keyboard');
+      assert.ok(await page.locator('[data-output]').evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const line = [...range.getClientRects()].at(-1), box = node.getBoundingClientRect();
+        return line.top >= Math.max(0, box.top) && line.bottom <= Math.min(innerHeight, box.bottom) + 1;
+      }), 'the last line of Output above the keyboard');
+      await page.setViewportSize(VIEW);
+      await rest();
+      // Early in step 3: the way back leads to the field. On a wide screen the field is still beside the step.
+      await step(3);
+      assert.deepEqual(await main(), [VIEW.width < 768 ? 'Go to step 2: Type your answer' : 'Enter']);
+      if (VIEW.width < 768) await page.click('.step-need:not([hidden]) button');
+      await rest();
+      assert.ok(await inView('.program-enter'));
+      if (VIEW.width >= 768) await step(2);
+      // Stop leaves Linux running, and the next run starts anew.
+      await page.click('[data-stop]');
+      await ended();
+      assert.equal(await text('[data-status]'), 'You stopped the program.');
+      assert.deepEqual(await main(), ['Build and run']);
+      const named = await page.getAttribute('.pilot-lesson', 'data-lines');
+      assert.equal(named !== null, example[0].lines.length > 1);
+      for (const {lines, out} of example) {
+        await page.click('[data-build]');
+        for (const line of lines) {
+          await waits();
+          // Every question wants a number. Several lines to type stand beside the field.
+          assert.equal(await page.getAttribute('.program-row input', 'inputmode'), 'numeric');
+          if (named) assert.ok(await inView('.program-lines') && await inView('.program-row input'));
+          await say(line);
+        }
+        await ended();
+        const shown = await page.evaluate(() => [...document.querySelector('[data-output]').childNodes]
+          .map(node => node.nodeType === 3 ? node.data : '').join(''));
+        assert.equal(shown, out, lines.join());
+      }
+      await rest();
+      assert.deepEqual(await main(), ['Next: what happened']);
+      // Another step's program stops one that waits, and says so.
+      await page.click('[data-build]');
+      await waits();
+      await step(4);
+      assert.match(await text('[data-status]'), /^The program in step 2 was still waiting for you/);
+
+      const faulty = await code(), {lines} = await page.evaluate(() => JSON.parse(document.querySelector('[data-fix-inputs]').textContent)[0]);
+      // The faulty program, run as it was given, gets the general hint.
+      const general = await page.evaluate(() => document.querySelector('template[data-hint-general]').content.textContent);
+      for (const item of [{name: 'the program as given', replace: [], phase: 'given', hint: general}, ...attempts, ...fixes]) {
+        const changed = item.replace.reduce((source, [old, now]) => { assert.ok(source.includes(old)); return source.replace(old, () => now); }, faulty);
+        await page.evaluate(() => {
+          const status = document.querySelector('[data-status]');
+          window.running = false;
+          window.watch ??= new MutationObserver(() => { window.running ||= status.textContent === 'The program is running.'; });
+          window.watch.observe(status, {childList: true, characterData: true, subtree: true});
+        });
+        await page.fill('[data-code]', changed);
+        await page.click('[data-build]');
+        await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
+        // Until it ends the learner answers whatever it asks.
+        for (let turn = 0; ; turn += 1) {
+          assert.ok(turn < 8, item.name);
+          await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') ||
+            document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
+          if (!await page.locator('.program-input.is-waiting').count()) break;
+          await say(lines[turn] ?? '1');
+        }
+        // While it works on a line, a screen reader does not read that it waits.
+        if (item.phase === 'time') assert.equal(await page.evaluate(() => window.running), true, item.name);
+        if (named) assert.match(await text('.program-lines'), /^Type 40, then 12\.$|^Type 4, then 6, then 8\.$/);
+        const verdict = await text('[data-fix-feedback]');
+        assert.match(verdict, item.phase ? /^Not fixed yet\. / : /^Fixed\. /, item.name);
+        if (item.hint && (COMPILER === 'gcc' || item.phase !== 'build')) assert.ok(verdict.includes(item.hint), item.name + ': ' + verdict);
+        if (!item.phase) assert.ok((await main())[0].startsWith('Next: '), item.name);
+      }
+      // The lesson is done, and stays so.
+      await open();
+      assert.equal(await text('#step-4 .step-result'), 'Fixed');
+      console.log(`${lesson}: ${example.length} examples, ${fixes.length} fixes, ${attempts.length} wrong attempts`);
+    }
+    // A chapter task: no steps. The page checks after each run that ends by itself.
+    for (const {lesson, solutions, attempts} of tasks) {
+      if (process.env.LESSON && process.env.LESSON !== lesson) continue;
+      await page.goto(`${ROOT}chapters/${lesson.replace(/-task$/, '')}/task/`);
+      await page.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
+      const verdict = () => page.evaluate(() => { const box = document.querySelector('[data-task-feedback]'); return box.hidden ? '' : box.textContent; });
+      const run = async (source, lines) => {
+        await page.fill('[data-code]', source);
+        await page.click('[data-build]');
+        await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
+        for (let turn = 0; ; turn += 1) {
+          assert.ok(turn < 8);
+          await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') ||
+            document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
+          if (!await page.locator('.program-input.is-waiting').count()) break;
+          assert.equal(await page.isVisible('[data-build]'), false);
+          await say(lines[turn] ?? '4');
+        }
+      };
+      const starter = await code(), done = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + lesson);
+      await run(starter, []);
+      assert.match(await verdict(), /^Not finished yet\. /);
+      for (const item of attempts) {
+        await run(item.replace.reduce((source, [old, now]) => source.replaceAll(old, () => now), solutions[0]), ['4']);
+        const said = await verdict();
+        assert.ok(said.startsWith('Not finished yet. ' + item.hint), item.name + ': ' + said);
+        assert.ok(said.includes('Compare with the expected output'), item.name);
+      }
+      assert.equal(await done(), false);
+      // Stop, and a program that does not build, leave no old result.
+      await page.fill('[data-code]', solutions[0]);
+      await page.click('[data-build]');
+      await waits();
+      assert.equal(await verdict(), '');
+      await page.click('[data-stop]');
+      await ended();
+      assert.equal(await text('[data-status]'), 'You stopped the program. To check your program, let the program end.');
+      await run(solutions[0].replace('return 0;', 'return 0'), []);
+      assert.equal(await verdict(), '');
+      assert.match(await text('[data-output]'), /errors:\n/);
+      for (const source of solutions) {
+        await run(source, ['0', '4']);
+        assert.match(await verdict(), /^Task done\. .* The page typed 4; then 7; then 9; then 1; then -2, 0, 3, and your program was right each time\.$/);
+        assert.ok(await done());
+        assert.ok(await inView('[data-task-feedback]'));
+      }
+      assert.match(await text('[data-progress]'), COUNT);
+      console.log(`${lesson}: ${solutions.length} solutions, ${attempts.length} wrong attempts`);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+main().catch(error => { console.error(error); process.exit(1); });

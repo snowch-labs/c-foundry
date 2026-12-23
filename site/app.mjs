@@ -1,8 +1,8 @@
 // The course application: one reading document with the shared header. The
 // header's Code runner owns one Linux guest for the whole course. Links between
 // the course's pages swap the page content in place (router.mjs), so the guest
-// keeps running across every lesson of Chapter 1 and Chapter 2 and the home
-// page's contents. Each lesson and each chapter task has its own page.
+// keeps running across every lesson of every chapter and the home page's
+// contents. Each lesson and each chapter task has its own page.
 import { defineShell } from './shell/config.mjs';
 import { mountCodeRunner } from './shell/code-runner-host.mjs';
 import { machineBackend } from './shell/backends.mjs';
@@ -22,6 +22,7 @@ const ROOT = new URL('./', import.meta.url);
 const LESSONS = {
   'chapters/first-program/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/values/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/decisions-loops/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'lesson-8/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
 // leads here without scripts; links to it move in place.

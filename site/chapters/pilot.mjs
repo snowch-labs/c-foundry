@@ -1,4 +1,5 @@
-import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, failedRun, fixVerdict, sizeMessage } from './messages.mjs';
+import { asGiven, buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
+import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
@@ -102,7 +103,9 @@ function fixSpec(section, hints, variantTarget) {
     // The page shows the program without its final newline; the editor holds it with one.
     faulty: section.querySelector('[data-fix-source]').textContent + '\n',
     version: data.fixVersion,
-    target: section.querySelector('[data-fix-target]').textContent,
+    target: section.querySelector('[data-fix-target]')?.textContent ?? '',
+    // A program that asks for input: the lines that the page types, and what it should show.
+    inputs: JSON.parse(section.querySelector('[data-fix-inputs]')?.textContent ?? 'null'),
     noun: EXPECTED,
     noWarnings: 'fixNoWarnings' in data,
     // The changed-value re-run. It may change a second line too (data-fix-variant-also-*).
@@ -110,10 +113,25 @@ function fixSpec(section, hints, variantTarget) {
       target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange,
       also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
         find: data.fixVariantAlsoFind} : null} : null,
-    // Each hint applies when its phase and its data-when-* patterns match.
-    hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
+    hints: hintRules(hints),
   };
+}
+
+// Each hint applies when its phase and its data-when-* patterns match.
+function hintRules(hints) {
+  return hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
+    warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, turn: item.dataset.whenTurn, sourceNot: item.dataset.whenSourceNot}));
+}
+
+// A chapter task whose program asks for input. It has no steps: after each run the
+// page types its own lines, and the result stands below Output. Null for any other page.
+function taskOf(article) {
+  const inputs = article.querySelector('[data-task-inputs]');
+  if (!inputs) return null;
+  const hints = [...article.querySelectorAll('template[data-task-hint]')];
+  return {hints, feedback: article.querySelector('[data-task-feedback]'), general: article.querySelector('template[data-hint-general]'),
+    pass: article.querySelector('template[data-task-pass]'),
+    check: {inputs: JSON.parse(inputs.textContent), faulty: article.querySelector('[data-code]').defaultValue, hints: hintRules(hints)}};
 }
 
 // Mounts a lesson page, or a chapter's list of lessons, on the course's code
@@ -149,6 +167,7 @@ export function mount(main, {runner, environment, built}) {
   const lessons = [...main.querySelectorAll('.pilot-lesson')].map(article => ({
     article,
     form: formOf(article),
+    task: taskOf(article),
     // A lesson in steps: where the learner is, from its record, then the steps
     // themselves, and what each program last showed, kept while the other is in the editor.
     stepped: article.querySelector('.steps') !== null,
@@ -176,6 +195,10 @@ export function mount(main, {runner, environment, built}) {
     busy: false,
     // The last build, if it ended without a result, as when Linux stopped: of which program, and why.
     missed: null,
+    // A lesson whose program asks for input: the shared typing area, and the program that runs or waits.
+    input: null,
+    lines: null,
+    session: null,
     // Started again in another tab during a build: the reply is dropped.
     dropped: false,
     compiled: false,
@@ -378,7 +401,8 @@ export function mount(main, {runner, environment, built}) {
       if (theirs.marked !== was.marked) {
         lesson.steps?.answered(placeOf(now).ran);
         delete lesson.parked.example;
-        if (lesson.mode === 'example') {
+        // The output of a program that waits for the learner stays.
+        if (lesson.mode === 'example' && !lesson.session) {
           forget(lesson);
           show(lesson, EMPTY, undefined);
           putBack(lesson, answer(lesson, 'example'));
@@ -536,7 +560,7 @@ export function mount(main, {runner, environment, built}) {
     const count = chapterIds.filter(isDone).length;
     progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
-      'A lesson is done when you fix the program in its last step, and the task when your output matches the target.';
+      'A lesson is done when you fix the program in its last step, and the task when your program passes its check.';
     progressText.hidden = false;
   }
 
@@ -586,7 +610,8 @@ export function mount(main, {runner, environment, built}) {
       note = document.createElement('p');
       note.className = 'pilot-scroll-note';
       note.textContent = 'This block is wider than the screen. Scroll it sideways to see the ends of the lines.';
-      block.after(note);
+      // The field for typed input stays right under its output.
+      (block.nextElementSibling?.classList.contains('program-input') ? block.nextElementSibling : block).after(note);
       notes.set(block, note);
     }
     note.hidden = !wide;
@@ -599,7 +624,10 @@ export function mount(main, {runner, environment, built}) {
   main.querySelectorAll('pre.pilot-snippet, pre.pilot-output').forEach(block => resized.observe(block));
   cleanup.push(() => resized.disconnect());
 
-  function markStale(lesson, stale, message = 'You have edited main.c since this output. Choose Build and run to update the output.') {
+  // While a program runs, Stop program stands in the place of Build and run.
+  const edited = lesson => lesson.session ? 'You have edited main.c, but the program from before your edit is still running. To run your new program, stop the running program first.' :
+    'You have edited main.c since this output. Choose Build and run to update the output.';
+  function markStale(lesson, stale, message = edited(lesson)) {
     lesson.isStale = stale;
     lesson.output.classList.toggle('pilot-stale', stale);
     if (!lesson.stale) return;
@@ -618,6 +646,10 @@ export function mount(main, {runner, environment, built}) {
   function stopped() {
     builds.clear();
     for (const lesson of lessons) {
+      if (lesson.session) {
+        endSession(lesson);
+        lesson.missed = {mode: lesson.mode, why: 'Linux stopped. Build again to run this program.'};
+      }
       if (!lesson.compiled && lesson.shown === undefined) continue;
       if (lesson.compiled && !lesson.busy) lesson.status.textContent = 'Linux stopped. Build again to run this example.';
       if (lesson.shown !== undefined) {
@@ -690,6 +722,156 @@ export function mount(main, {runner, environment, built}) {
     return {source: changed, target: spec.target, pattern, replacement, change: spec.variant.change};
   }
 
+  // The compiler accepted this program.
+  function accepted(lesson, text, compile, compiler) {
+    setHint(lesson, '');
+    lesson.warnings = compile.err.trimEnd();
+    lesson.tinycc = compiler === 'tinycc';
+    lesson.compiled = true;
+    lesson.source = text;
+    builds.set(lesson.id, {worker: runner.worker, source: text, warnings: lesson.warnings});
+  }
+
+  // A program that asks for input (data-typed). It runs on a terminal in Linux.
+  // While it waits nothing is busy, and no time limit runs. The learner may type,
+  // edit, open another step or build again. lesson.session is the program that
+  // runs or waits. Each line is a short job of its own for the runner.
+  function openSession(lesson, data, text, timeout) {
+    const session = lesson.session = {text, timeout, mode: lesson.mode, compiler: data.compiler, from: document.activeElement,
+      begun: false, waiting: false, turning: false, stopping: false};
+    data.typed = true;
+    data.built = compile => { session.compile = compile; };
+    data.heard = session.heard = (out, running) => {
+      if (left || lesson.session !== session) return;
+      begin(lesson, session);
+      lesson.input.wrote(out);
+      if (!running) return;
+      lesson.input.running();
+      if (!lesson.status.textContent) spoken(lesson, 'The program is running.');
+    };
+    data.stopping = () => session.stopping;
+    return session;
+  }
+  // The check of a program that asks for input, with the lines that the page types.
+  // Null for a program that the page does not check.
+  function typedCheck(lesson, mode) {
+    if (lesson.form) return mode === 'fix' ? lesson.form.fix : null;
+    return lesson.task?.check ?? null;
+  }
+  // In a task the page itself shows Stop program in the place of Build and run. In steps, steps.mjs does.
+  function asking(lesson) {
+    if (lesson.task) lesson.article.classList.toggle('is-asking', Boolean(lesson.session?.begun));
+  }
+  function begin(lesson, session) {
+    if (session.begun) return;
+    session.begun = true;
+    accepted(lesson, session.text, session.compile, session.compiler);
+    setOutput(lesson, '');
+    lesson.input.begin(session.from);
+    if (lesson.lines) lesson.lines.textContent = 'Type ' + lesson.article.dataset[session.mode === 'fix' ? 'fixLines' : 'lines'] + '.';
+    if (lesson.warnings) lesson.input.note((lesson.tinycc ? 'TinyCC warnings:\n' : 'Compiler warnings:\n') + lesson.warnings + '\n\n');
+    // What it prints is kept when it ends.
+    lesson.saved = undefined;
+    lesson.shown = session.text;
+    markStale(lesson, lesson.code.value !== lesson.shown);
+    lesson.status.textContent = '';
+    // The last check was about another build.
+    if (session.mode === 'fix') clearFixResult(lesson);
+    asking(lesson);
+    controls(lesson);
+  }
+  // The program ended, or the page has no use for it now. One that still runs is
+  // stopped at its next answer. One that waits takes no time, and goes when the
+  // next program starts.
+  function endSession(lesson) {
+    lesson.session.stopping = true;
+    lesson.session = null;
+    if (lesson.isStale) markStale(lesson, true);
+    // Build and run is back before it takes the focus from the field.
+    lesson.steps?.render();
+    asking(lesson);
+    lesson.input.ended(lesson.build);
+  }
+  // The words stand on the page beside the field, so in the status line a screen reader alone gets them.
+  function spoken(lesson, words) {
+    const line = document.createElement('span');
+    line.className = 'visually-hidden';
+    line.textContent = words;
+    lesson.status.replaceChildren(line);
+  }
+  // The program's answer: it waits for a line, or it ended.
+  function turned(lesson, session, turn) {
+    session.waiting = turn.state === 'wait';
+    // Stop program was used while the program worked on the last line.
+    if (session.waiting && session.stopping) return act(lesson, 'close');
+    if (session.waiting) {
+      const asked = lesson.input.ask();
+      if (!asked) return;
+      spoken(lesson, asked.words + (asked.question ? ' It says: ' + asked.question : ''));
+      return;
+    }
+    const {text, timeout, mode} = session;
+    endSession(lesson);
+    if (!lesson.input.text) lesson.input.note('(no output)');
+    lesson.lastOutput = lesson.input.text.trimEnd();
+    lesson.saved = {text: lesson.lastOutput, source: text, last: lesson.lastOutput};
+    save(lesson);
+    const message = endMessage(turn, timeout);
+    if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
+    lesson.status.textContent = message;
+    if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
+    else afterRun(lesson, mode, text, {compile: session.compile, run: {status: turn.status, out: turn.out, err: ''}});
+  }
+  // Type a line, end the input, or stop the program.
+  function act(lesson, action, line) {
+    const {session} = lesson;
+    if (!session) return;
+    if (lesson.busy || session.turning) {
+      if (action === 'close') session.stopping = true;
+      return;
+    }
+    session.turning = true;
+    // It no longer waits.
+    if (action !== 'close') lesson.status.textContent = '';
+    job(lesson, {task: 'turn', action, line, heard: session.heard, stopping: () => session.stopping}, reply => {
+      session.turning = false;
+      // Linux stopped, or the learner left this program: that was said there.
+      if (lesson.session !== session) return;
+      if (reply.turn) turned(lesson, session, reply.turn);
+      else {
+        endSession(lesson);
+        ended(lesson, reply.cancelled ? reply.stage : stopMessage(reply.error));
+      }
+      controls(lesson);
+    });
+  }
+  // The learner's own run has ended. Now the page types its lines into the same program.
+  function checkInputs(lesson, session, turn) {
+    const sets = typedCheck(lesson, session.mode).inputs;
+    lesson.busy = true;
+    lesson.status.textContent = 'Checking your program with other input…';
+    job(lesson, {task: 'inputs', timeout: session.timeout, sets: sets.map(({lines, end}) => ({lines, end: Boolean(end)}))}, reply => {
+      lesson.busy = false;
+      if (!dropped(lesson)) {
+        lesson.status.textContent = turn.state === 'exit' && !turn.status ? '' : endMessage(turn, session.timeout);
+        const checked = {compile: session.compile, results: reply.results};
+        if (reply.results && lesson.task) afterTask(lesson, session.text, checked);
+        else if (reply.results) afterRun(lesson, 'fix', session.text, checked);
+        else ended(lesson, reply.cancelled ? reply.stage : stopMessage(reply.error));
+      }
+      controls(lesson);
+    });
+  }
+  // A short job for the Linux that already runs.
+  function job(lesson, data, done) {
+    let settled = false;
+    runner.execute(client, '', {type: 'run', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, ...data}, reply => {
+      if (settled || left || (reply.stage && !reply.cancelled)) return;
+      settled = true;
+      done(reply);
+    });
+  }
+
   // The runner's final reply. TinyCC is not the usual compiler, so Output and the
   // status line name it.
   function finish(lesson, text, timeout, reply) {
@@ -714,12 +896,7 @@ export function mount(main, {runner, environment, built}) {
         'Build failed. Fix the first error and build again.';
       return;
     }
-    setHint(lesson, '');
-    lesson.warnings = compile.err.trimEnd();
-    lesson.tinycc = reply.compiler === 'tinycc';
-    lesson.compiled = true;
-    lesson.source = text;
-    builds.set(lesson.id, {worker: runner.worker, source: text, warnings: lesson.warnings});
+    accepted(lesson, text, compile, reply.compiler);
     const result = reply.run;
     if (result.expired || result.status === 124) {
       const output = programOutput(lesson, result);
@@ -806,6 +983,11 @@ export function mount(main, {runner, environment, built}) {
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, source: text,
       timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
+    // The last check of a task was about another build.
+    if (lesson.task) lesson.task.feedback.hidden = true;
+    // A program that still waits goes when the next one starts.
+    if (lesson.session) endSession(lesson);
+    const session = lesson.input ? openSession(lesson, data, text, timeout) : null;
     let settled = false, done, compiling = null, took = null;
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
@@ -817,7 +999,7 @@ export function mount(main, {runner, environment, built}) {
         compiling = null;
       }
       if (reply.stage && !reply.cancelled) {
-        if (!left) lesson.status.textContent = reply.stage;
+        if (!left && !session?.begun) lesson.status.textContent = reply.stage;
         return;
       }
       settled = true;
@@ -825,6 +1007,7 @@ export function mount(main, {runner, environment, built}) {
       done(reply);
       if (left) return;
       lesson.busy = false;
+      if (session && lesson.session === session && !reply.turn) endSession(lesson);
       if (dropped(lesson)) {
         controls(lesson);
         return;
@@ -836,7 +1019,9 @@ export function mount(main, {runner, environment, built}) {
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
       else if (reply.error) ended(lesson, stopMessage(reply.error));
-      else {
+      else if (reply.turn) {
+        if (lesson.session === session) turned(lesson, session, reply.turn);
+      } else {
         finish(lesson, text, timeout, reply);
         if (lesson.form) afterRun(lesson, mode, text, reply, timeout);
         else if (!lesson.done) wrongTry(lesson, reply);
@@ -860,6 +1045,7 @@ export function mount(main, {runner, environment, built}) {
 
   // The build in Linux and the output belong to the program that made them.
   function forget(lesson) {
+    if (lesson.session) endSession(lesson);
     lesson.compiled = false;
     lesson.source = undefined;
     builds.delete(lesson.id);
@@ -867,6 +1053,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.warnings = '';
     lesson.saved = undefined;
     lesson.missed = null;
+    if (lesson.task) lesson.task.feedback.hidden = true;
     setHint(lesson, '');
   }
 
@@ -1043,7 +1230,12 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.mode === mode) return;
     const {form} = lesson;
     keepDraft(lesson);
-    lesson.parked[lesson.mode] = {code: lesson.code.value, text: lesson.output.textContent, saved: lesson.saved, last: lesson.lastOutput,
+    // A program that waits for the learner belongs to the step that was left.
+    if (lesson.session) {
+      endSession(lesson);
+      lesson.missed = {mode: lesson.mode, why: 'The program in step ' + (lesson.mode === 'fix' ? 4 : 2) + ' was still waiting for you, so the page stopped it.'};
+    }
+    lesson.parked[lesson.mode] = {code: lesson.code.value, text: lesson.output.textContent, nodes: [...lesson.output.childNodes], saved: lesson.saved, last: lesson.lastOutput,
       warnings: lesson.warnings, shown: lesson.shown, stale: lesson.isStale && lesson.stale.textContent, hint: lesson.hint.textContent,
       result: [...form.fixFeedback.childNodes], hidden: form.fixFeedback.hidden, wrong: form.fixFeedback.classList.contains('is-wrong')};
     const text = mode === 'fix' ? lesson.fix ?? form.fix.faulty : lesson.example;
@@ -1068,6 +1260,8 @@ export function mount(main, {runner, environment, built}) {
     lesson.warnings = back.warnings;
     lesson.shown = back.shown;
     setOutput(lesson, back.text);
+    // With what the learner typed marked as such.
+    if (back.nodes) lesson.output.replaceChildren(...back.nodes);
     markStale(lesson, Boolean(back.stale), back.stale || '');
     setHint(lesson, back.hint);
     return true;
@@ -1141,7 +1335,7 @@ export function mount(main, {runner, environment, built}) {
     }
     const spec = form.fix;
     const verdict = fixVerdict({compile, run: reply.run ?? null, variant: reply.variant,
-      warnings: lesson.warnings, source: text}, spec);
+      warnings: lesson.warnings, source: text, results: reply.results}, spec);
     const box = form.fixFeedback;
     box.hidden = false;
     box.classList.toggle('is-wrong', !verdict.pass);
@@ -1150,6 +1344,7 @@ export function mount(main, {runner, environment, built}) {
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
       box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
+      if (verdict.judged) box.append(' ', typedSets(spec.inputs));
       lesson.steps?.passed(text);
       // A later change to the right program gets three tries of its own.
       lesson.tries = 0;
@@ -1165,17 +1360,57 @@ export function mount(main, {runner, environment, built}) {
       // Output is below the code, out of sight on a phone. When none of the
       // lesson's hints knows the mistake, the box itself says why the build failed.
       // Curly quotation marks cause errors that a hint would take for another mistake.
-      const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
+      const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && !asGiven(text, spec) || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
       // The general hint is about the output. A program that crashed has another problem first.
-      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0;
+      // The faulty program as given crashes in lesson 3.1, and there the general hint is about the crash.
+      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && !asGiven(text, spec);
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
-        failed ? failedRun(reply.run.status) : hint.content.cloneNode(true));
+        failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
-      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
+      if (verdict.judged && !verdict.judged.pass) box.append(' ', ...failedInput(spec, reply.results, verdict.judged, verdict.hint < 0));
+      else if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
       wrongTry(lesson, reply);
     }
+  }
+
+  // After the page has typed its lines into a task's program.
+  function afterTask(lesson, text, reply) {
+    const {check, feedback, general, hints, pass} = lesson.task;
+    const verdict = fixVerdict({...reply, warnings: lesson.warnings, source: text}, check);
+    const heading = document.createElement('strong');
+    heading.textContent = verdict.pass ? 'Task done.' : 'Not finished yet.';
+    feedback.classList.toggle('is-wrong', !verdict.pass);
+    feedback.hidden = false;
+    feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
+      ...verdict.pass ? [typedSets(check.inputs)] : failedInput(check, reply.results, verdict.judged, verdict.hint < 0));
+    if (verdict.pass) complete(lesson);
+    else if (!lesson.done) wrongTry(lesson, reply);
+    // Below Output, which a phone may show alone.
+    feedback.scrollIntoView?.({block: 'nearest'});
+  }
+
+  // The lines that the page typed when the program went wrong, and one tap away
+  // what it showed beside what it should show.
+  function failedInput(spec, results, judged, open) {
+    const set = spec.inputs[judged.first], result = results[judged.first] ?? {turns: ['']};
+    const [more, name, views] = ['details', 'summary', 'div'].map(tag => document.createElement(tag));
+    more.className = 'step-more';
+    more.open = open;
+    views.className = 'check-views';
+    name.textContent = 'Compare with the expected output';
+    for (const [title, turns] of [['Your program', result.turns], ['Expected output', set.turns]]) {
+      const view = document.createElement('div'), words = document.createElement('p'), pre = document.createElement('pre');
+      words.textContent = title;
+      pre.className = 'pilot-output has-output';
+      pre.append(...transcript(turns.flatMap((text, turn) => [{kind: 'out', text: clip(text, 600)},
+        {kind: 'in', text: turn < turns.length - 1 ? (set.lines[turn] ?? '(end of input)') + '\n' : ''}])));
+      view.append(words, pre);
+      views.append(view);
+    }
+    more.append(name, views);
+    return [inputFailure(set, result, judged), more];
   }
 
   // A try is a build of the learner's program that came back not fixed, also when it
@@ -1287,6 +1522,7 @@ export function mount(main, {runner, environment, built}) {
   function toStart(lesson) {
     lesson.newer.textContent = '';
     forget(lesson);
+    lesson.input?.reset();
     lesson.done = false;
     lesson.mode = 'example';
     lesson.choice = '';
@@ -1474,6 +1710,24 @@ export function mount(main, {runner, environment, built}) {
       showReset(lesson);
     });
     lesson.build.addEventListener('click', () => request(lesson));
+    if (lesson.article.dataset.typed !== undefined) {
+      const stop = lesson.article.querySelector('[data-stop]');
+      lesson.input = mountProgramInput(lesson.output, {name: lesson.task ? 'the task' : 'lesson ' + lesson.article.querySelector('h1').textContent.split(' ')[0],
+        keyboard: lesson.article.dataset.typed || 'text', stop,
+        onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'), onStop: () => act(lesson, 'close')});
+      // Several lines to type: the step that names them is out of sight on a phone, so they stand above the field too.
+      if (lesson.article.dataset.lines) {
+        lesson.lines = document.createElement('p');
+        lesson.lines.className = 'program-lines';
+        lesson.lines.id = 'lines-' + lesson.id;
+        lesson.input.form.querySelector('.program-waiting').after(lesson.lines);
+        lesson.input.field.setAttribute('aria-describedby', lesson.lines.id + ' ' + lesson.input.field.getAttribute('aria-describedby'));
+      }
+      cleanup.push(() => {
+        if (lesson.session) lesson.session.stopping = true;
+        lesson.input.remove();
+      });
+    }
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
       // What another tab saved shows first: the question is about that program.
@@ -1509,7 +1763,7 @@ export function mount(main, {runner, environment, built}) {
       position(lesson);
     });
     if (lesson.form) mountForm(lesson);
-    else if (lesson.answer) lesson.hint.after(lesson.answer);
+    else if (lesson.answer) (lesson.task?.feedback ?? lesson.hint).after(lesson.answer);
     const last = againLine(quietButton(lesson.form ? 'Start this lesson again' : 'Start this task again', '', () => startAgain(lesson)));
     last.classList.add('lesson-restart');
     lesson.wait = document.createElement('p');
@@ -1521,8 +1775,9 @@ export function mount(main, {runner, environment, built}) {
   }
   progress();
   // A lesson worked on, finished or started again in another tab shows here too.
-  // The editor never changes during a build: then the next save takes it in.
-  const refresh = list => list.filter(lesson => !lesson.busy || restarted(lesson)).forEach(catchUp);
+  // The editor never changes during a build or while a program waits: then the next
+  // save takes it in.
+  const refresh = list => list.filter(lesson => !lesson.busy && !lesson.session || restarted(lesson)).forEach(catchUp);
   listen(window, 'storage', event => {
     refresh(lessons.filter(lesson => event.key === lesson.key));
     if (event.key === null || event.key.startsWith('c-foundry:pilot:')) progress();
