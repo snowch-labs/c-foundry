@@ -408,7 +408,7 @@ class PilotContent(unittest.TestCase):
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
@@ -920,6 +920,9 @@ console.log(JSON.stringify({
             task = page.parent.name == 'task'
             if not fix and not task:
                 self.assertNotIn('data-answer ', raw)
+                continue
+            # A program that asks for input is run with input in tests/test_typed_input.py.
+            if 'data-typed="' in raw:
                 continue
             with self.subTest(page=str(page.parent.relative_to(ROOT))):
                 given = fix or re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)
