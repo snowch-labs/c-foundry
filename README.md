@@ -10,7 +10,8 @@ A course for learning C through small experiments in the browser.
 The home page lists the course by part, with one row for each chapter. A chapter
 that is ready is a link, with how much of it the learner has done. Its lessons and
 its task are on the chapter's page. A chapter that is not written yet is plain text,
-marked Planned. The parts with nothing to read yet share one closed row. A
+marked Planned. Every part is in the same list, in the same form, and the optional
+parts stand last. A
 lesson is done when its fix step passes, and a task when its
 output matches the target. One link starts the course at Lesson 1.1, or continues
 at the first lesson not done. The counts come from the work each lesson keeps
@@ -25,7 +26,7 @@ its name. Nothing in the plan needs to change for that.
 
 - To move, split or rename a chapter that is not written, change `plan.json`.
 - To make a part optional, give it `"optional": true`. The main course ends before
-  the first optional part, and the page marks the part Optional.
+  the first optional part, and the page puts the part under Optional.
 
 After changing the plan or a chapter's lessons, run `python3 -B contents.py`, then
 update `course.sha256` and `pages.sha256`. `tests/test_home.py` fails if the page is

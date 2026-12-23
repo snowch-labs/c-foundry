@@ -1160,7 +1160,7 @@ const assert = require('node:assert/strict');
         await live.waitForFunction(key => JSON.parse(localStorage.getItem(key)).fix, key);
         const now = await live.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
         assert.deepEqual([now.fix, now.done, now.fixed], [mine, done, done]);
-        assert.equal(await live.locator('main [data-chapter=values] [data-state]').textContent(), done ? '1 of 6 done' : '5 lessons', 'the count on the home page');
+        assert.equal(await live.locator('main [data-chapter=values] [data-state]').textContent(), done ? '1 of 6 done' : '', 'the count on the home page');
         assert.equal(await code(page), mine);
         assert.equal(await page.getByText(NEWER).count(), 0);
         assert.deepEqual(me.errors, []);

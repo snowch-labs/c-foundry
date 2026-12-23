@@ -56,7 +56,7 @@ async function state(page) {
 }
 
 const fresh = {label: 'Start', title: '1.1 Run your first C program', action: 'Start | Start: 1.1 Run your first C program',
-  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, rows: ['5 lessons', '5 lessons', '8 lessons'], done: []};
+  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, rows: ['', '', ''], done: []};
 
 async function noOverflow(page) {
   for (const width of WIDTHS) {
@@ -102,11 +102,10 @@ async function verify(browser) {
     // a screen reader too, nothing in it takes the focus, and Tab goes past it.
     const parts = page.locator('main details.home-part');
     assert.deepEqual(await parts.evaluateAll(all => all.map(part => part.open)), [true, ...Array(await parts.count() - 1).fill(false)]);
-    assert.match(await parts.first().ariaSnapshot(), /link "Chapter 1 Your first C program 5 lessons"[^]*Chapter 4[^]*Functions[^]*Planned/);
-    // The parts with nothing to read yet are together in the last row.
-    const outer = page.locator('main > details.home-part');
-    assert.match(await outer.last().locator('> summary').innerText(), /^Planned parts\s+\d+ parts with \d+ chapters\. The plan can change\.$/);
-    assert.ok(await outer.count() < await parts.count());
+    assert.match(await parts.first().ariaSnapshot(), /link "Chapter 1 Your first C program"[^]*Chapter 4[^]*Functions[^]*Planned/);
+    // Every part is in one list. Opened, the last one says what its chapters are.
+    assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
+    assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
     const planned = page.locator('.home-chapters li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
@@ -169,7 +168,7 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.2 Statements in main run in order',
       action: 'Continue | Continue: Lesson 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
       progress: `1 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(1),
-      rows: ['1 of 6 done', '5 lessons', '8 lessons'], done: []});
+      rows: ['1 of 6 done', '', ''], done: []});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
     await context.close();
@@ -188,7 +187,7 @@ async function verify(browser) {
     await page.goto(root);
     await page.locator('main > details.home-part').nth(1).locator('[data-chapter]').waitFor();
     assert.equal((await state(page)).href, `chapters/${last}/lesson-1/`);
-    assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(part => part.open)), [false, true, false]);
+    assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(part => part.open)), [false, true, ...Array(await page.locator('main > details.home-part').count() - 2).fill(false)]);
     assert.ok(await page.locator(`[data-chapter="${last}"]`).isVisible());
     assert.deepEqual(errors, []);
     await context.close();
@@ -200,7 +199,7 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.3 Printing with printf',
       action: 'Continue | Continue: Lesson 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
       progress: `2 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(2),
-      rows: ['2 of 6 done', '5 lessons', '8 lessons'], done: []});
+      rows: ['2 of 6 done', '', ''], done: []});
     // The count is read out with the chapter's link.
     assert.equal(await page.getByRole('link', {name: 'Chapter 1 Your first C program 2 of 6 done'}).count(), 1);
     await noOverflow(page);

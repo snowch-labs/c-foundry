@@ -45,11 +45,10 @@ class HomeContents(unittest.TestCase):
             with self.subTest(lesson=lesson['id']):
                 page = (ROOT/'site'/lesson['href']/'index.html').read_text()
                 self.assertEqual(unescape(re.search(r'<h1[^>]*>(.*?)</h1>', page).group(1)), lesson['text'])
-        # Only the card leads to a lesson. One row leads to each chapter, and says how many lessons it has.
+        # Only the card leads to a lesson. One row leads to each chapter. home.mjs says how much of it is done.
         self.assertEqual(re.findall(r'<a [^>]*href="(chapters/[^"]+/[^"]+/)"', main), ['chapters/first-program/lesson-1/'])
-        self.assertEqual(re.findall(r'data-chapter="([^"]+)">.*?<span class="home-state" data-state>([^<]+)</span></a></li>', main),
-                         [('first-program', '5 lessons'), ('values', '5 lessons'), ('decisions-loops', '8 lessons')])
-        self.assertIn('<li>18 short lessons and 3 tasks so far</li>', main)
+        self.assertEqual(re.findall(r'data-chapter="([^"]+)">.*?<span class="home-state" data-state>([^<]*)</span></a></li>', main),
+                         [(chapter, '') for chapter in CHAPTERS])
         # Without scripts the card starts the course at Lesson 1.1.
         self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)
@@ -79,14 +78,17 @@ class HomeContents(unittest.TestCase):
                            r'<span class="home-name">([^<]+)</span> <span class="home-state">Planned</span></li>', main)
         waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
         self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
-        # The parts with nothing to read yet are together, in one closed row at the end.
-        later = [part for part in plan if not any(chapter['folder'] in pages for chapter in part['chapters'])]
-        self.assertEqual(re.findall(r'<h3>([^<]+)</h3>', main), [escape(part['title']) for part in plan if part not in later] + ['Planned parts'])
-        self.assertEqual(re.findall(r'<h4>([^<]+)</h4>', main), [escape(part['title']) for part in later])
-        self.assertIn(f'>{len(later)} parts with {sum(len(part["chapters"]) for part in later)} chapters. The plan can change.<', main)
+        # Every part is in one list and has the same form, whether its chapters are ready or not.
+        self.assertEqual(re.findall(r'<summary><span class="home-n"><span class="visually-hidden">Part </span>(\d+)</span> <h3>([^<]+)</h3></summary>\n'
+                                    r'<p class="home-summary">([^<]+)</p>\n<ul class="home-chapters">', main),
+                         [(str(number), escape(part['title']), escape(part['summary'])) for number, part in enumerate(plan, 1)])
+        # The optional parts stand last, under one word.
+        before, after = main.split('<p class="home-eyebrow home-extra">Optional</p>')
+        self.assertEqual([text.count('<details') for text in (before, after)],
+                         [sum(not part['optional'] for part in plan), sum(part['optional'] for part in plan)])
         # The first part with a live chapter is open.
         self.assertEqual(main.count('<details class="home-part" open>'), 1)
-        self.assertEqual(main.count('<details class="home-part'), len(plan) + 1)
+        self.assertEqual(main.count('<details class="home-part'), len(plan))
 
     def test_the_plan_alone_changes_the_page(self):
         found = contents.chapters(ROOT/'site')
@@ -100,13 +102,8 @@ class HomeContents(unittest.TestCase):
                 return contents.main_html(found, contents.read_plan(path))
         live = [chapter['folder'] for chapter in found]
         text = page(part('Main', *live, 'pointers'), part('More', 'atomics', optional=True))
-        # One part with nothing to read yet stands by itself.
-        self.assertNotIn('Planned parts', text)
-        self.assertIn('<span class="home-eyebrow">Part 2 · Optional</span>', text)
-        self.assertIn(f'>{len(live)} chapters ready, 1 planned<', text)
-        self.assertIn('>1 planned chapter<', text)
-        # Two of them share a row.
-        self.assertIn('>2 parts with 3 chapters. The plan can change.<', page(part('Main', *live), part('Next', 'pointers'), part('More', 'atomics', 'threads', optional=True)))
+        self.assertEqual(text.count('>Planned<'), 2)
+        self.assertEqual(text.count('>Optional<'), 1)
         # With every chapter live nothing is marked.
         text = page(part('Main', *live))
         self.assertNotIn('lanned', text)
