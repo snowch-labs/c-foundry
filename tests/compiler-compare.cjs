@@ -19,7 +19,8 @@ const steps = require('./fix-steps.json').lessons;
 
 const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-program/lesson-3', 'first-program/lesson-4',
   'first-program/lesson-5', 'first-program/task', 'values/lesson-1', 'values/lesson-2', 'values/lesson-3',
-  'values/lesson-4', 'values/lesson-5', 'values/task'];
+  'values/lesson-4', 'values/lesson-5', 'values/task', 'functions/lesson-1', 'functions/lesson-2',
+  'functions/lesson-3', 'functions/lesson-4', 'functions/lesson-5', 'functions/lesson-7'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs

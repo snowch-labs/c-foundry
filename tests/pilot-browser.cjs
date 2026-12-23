@@ -388,7 +388,7 @@ const assert = require('node:assert/strict');
         if (width >= 360) await unwrapped(`${label} at ${width}`);
       }
     };
-    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n])]) {
+    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n]), ...[1, 2, 3, 4, 5, 7].map(n => ['functions', n])]) {
       await seed(chapter, 'lesson-' + number, null);
       await widths(`${chapter} ${number} example`);
       await step('fix');
@@ -396,7 +396,7 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width:360, height:800});
     }
     // The chapter tasks' starters too.
-    for (const chapter of ['first-program', 'values', 'decisions-loops']) {
+    for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions']) {
       await page.goto(lesson(chapter, 'task'));
       await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
       await page.reload();

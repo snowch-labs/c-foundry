@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 4 task: the parking ticket · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a><a href="../../functions/" aria-current="true">4. Functions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 4: Functions</a> ·</span> <span>Chapter task</span></p>
+<p class="pilot-next" data-progress data-lessons="functions-1 functions-2 functions-3 functions-4 functions-5 functions-6 functions-7 functions-task" data-finished="You have finished Chapter 4, the last chapter in this version." hidden></p>
+<article class="pilot-lesson" id="chapter-task" data-lesson="functions-task" data-timeout="10" data-typed="number">
+<h1 aria-describedby="lesson-place">Chapter 4 task: the parking ticket</h1>
+<p>Parking is free for up to 2 hours. A longer stay costs 2 euros for each hour, and the first 2 hours then count too. Nobody pays more than 10 euros. Write the two functions that this program needs.</p>
+<h2>What your program should show</h2>
+<p>In this example you typed 3.</p>
+<pre class="pilot-output has-output" data-task-shown>How many hours? <b class="program-typed">3</b>
+Hours: 3
+Price: 6</pre>
+<section class="pilot-try"><h2>Try it</h2><ol>
+<li>Write the lines of <code>price</code> first. The function takes the hours and hands back the price. <a href="../lesson-6/">Lesson 4.6</a> deals with the special cases first.</li>
+<li>Write the lines of <code>show</code> below. The function takes the hours too and prints both lines of the ticket. For the price, <code>show</code> calls <code>price</code> and uses the value that comes back, as in <a href="../lesson-3/">Lesson 4.3</a>.</li>
+</ol><p>Build and run after each part. When your program ends, the page types other numbers into it and says what is still missing.</p></section>
+<div class="pilot-editor">
+<div class="bar"><label for="code-functions-task">main.c<span class="visually-hidden"> for the Chapter 4 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 4 task</span></button></div>
+<textarea id="code-functions-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="26" aria-describedby="position-functions-task">#include &lt;stdio.h&gt;
+
+int price(int hours) {
+    // Work out the price.
+    return 0;
+}
+
+void show(int hours) {
+    // Print hours and price.
+}
+
+int main(void) {
+    int hours = 0;
+    printf(&quot;How many hours? &quot;);
+    scanf(&quot;%d&quot;, &amp;hours);
+    show(hours);
+    return 0;
+}
+</textarea>
+<p class="pilot-position" id="position-functions-task" data-position>Line 1, column 1</p>
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for the Chapter 4 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 4 task</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="pilot-output-heading" id="output-functions-task">Output<span class="visually-hidden"> of the Chapter 4 task</span></h2>
+<p class="pilot-predicted" data-predicted hidden></p>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-functions-task">Waiting for your first build.</pre>
+<p class="pilot-note" data-hint hidden></p>
+<div class="lesson-fix-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="3-10"><p>The two functions should be:</p>
+<pre class="pilot-snippet">int price(int hours) {
+    if (hours &lt;= 2) {
+        return 0;
+    }
+    if (hours &gt; 5) {
+        return 10;
+    }
+    return 2 * hours;
+}
+
+void show(int hours) {
+    int euros = price(hours);
+    printf(&quot;Hours: %d\n&quot;, hours);
+    printf(&quot;Price: %d\n&quot;, euros);
+}</pre>
+<p>The function <code>price</code> ends as soon as the answer is known, and the function <code>show</code> stores and prints the value that comes back.</p></template>
+<p data-storage></p>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["3"], "turns": ["How many hours? ", "Hours: 3\nPrice: 6\n"]}, {"lines": ["2"], "turns": ["How many hours? ", "Hours: 2\nPrice: 0\n"]}, {"lines": ["1"], "turns": ["How many hours? ", "Hours: 1\nPrice: 0\n"]}, {"lines": ["4"], "turns": ["How many hours? ", "Hours: 4\nPrice: 8\n"]}, {"lines": ["5"], "turns": ["How many hours? ", "Hours: 5\nPrice: 10\n"]}, {"lines": ["6"], "turns": ["How many hours? ", "Hours: 6\nPrice: 10\n"]}, {"lines": ["10"], "turns": ["How many hours? ", "Hours: 10\nPrice: 10\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^Hours: [12]\nPrice: [24]$"><span>Up to 2 hours are free, and exactly 2 hours are still free.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Hours: 3\nPrice: 2$"><span>The price is as high as if only the third hour counted. After more than 2 hours, all the hours count.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Hours: \d+\nPrice: (?:1[1-9]|[2-9]\d)$"><span>Nobody pays more than 10 euros. Which case is still missing in <code>price</code> now?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Hours: \d+\nPrice: 0$"><span>Your ticket shows a price of 0. Does <code>price</code> hand back 0 for these hours, or does <code>show</code> not use the value?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The function <code>show</code> prints nothing yet. The function needs two <code>printf</code> lines.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code> at the end. Compare that function with the first program on this page.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. This task needs no loop, and no function should call itself.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. This task needs no loop, and no function should call itself.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a second number. The question in <code>main</code> is enough.</span></template>
+<template data-hint-general><span>Do one function at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>One function works out the price, and the other uses that price on the ticket.</span></template>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/"><span>Previous</span> 4.7 Letting the program check</a><a href="../"><span>Back to</span> Chapter 4 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

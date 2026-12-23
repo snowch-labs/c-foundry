@@ -9,7 +9,8 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
 const PREFIX = 'c-foundry:pilot:';
 const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task',
   'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task',
-  'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-task'];
+  'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-task',
+  'functions-1', 'functions-2', 'functions-3', 'functions-4', 'functions-5', 'functions-6', 'functions-7', 'functions-task'];
 const meter = done => Number((100 * done / LESSONS.length).toPrecision(6)) + '%';
 const WIDTHS = [320, 360, 390, 820, 1280];
 const KEPT = 'Your progress is kept in this browser.';
@@ -100,7 +101,7 @@ async function verify(browser) {
     // a screen reader too, nothing in it takes the focus, and Tab goes past it.
     const parts = page.locator('main details.home-part');
     assert.deepEqual(await parts.evaluateAll(all => all.map(part => part.open)), [true, ...Array(await parts.count() - 1).fill(false)]);
-    assert.match(await parts.first().ariaSnapshot(), /Chapter 4[^]*Functions[^]*Planned/);
+    assert.match(await parts.first().ariaSnapshot(), /Chapter 5[^]*Arrays and text[^]*Planned/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
     assert.equal(await page.locator('.home-planned').locator('a, button, input, [tabindex], [role], [data-lesson]').count(), 0);
     assert.equal(await page.locator('.home-planned li').count(), await page.locator('.home-planned li', {hasText: 'Planned'}).count());
@@ -227,10 +228,10 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 4 is planned');
-    assert.equal(done.action, 'Review Chapter 3 | Review Chapter 3: Decisions and loops');
-    assert.equal(done.href, 'chapters/decisions-loops/');
-    assert.ok(await page.locator('main h4 a[href="chapters/decisions-loops/"]').isVisible());
+    assert.equal(done.title, 'Chapter 5 is planned');
+    assert.equal(done.action, 'Review Chapter 4 | Review Chapter 4: Functions');
+    assert.equal(done.href, 'chapters/functions/');
+    assert.ok(await page.locator('main h4 a[href="chapters/functions/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.equal(done.done.length, LESSONS.length);
     assert.equal(done.marks, LESSONS.length);

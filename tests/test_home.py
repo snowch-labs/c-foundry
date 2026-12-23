@@ -13,8 +13,8 @@ import contents
 
 ROOT = Path(__file__).resolve().parents[1]
 # The chapters in course order, and the lessons and tasks in all of them.
-CHAPTERS = ['first-program', 'values', 'decisions-loops']
-TOTAL = 6 + 6 + 9
+CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions']
+TOTAL = 6 + 6 + 9 + 8
 
 
 class HomeContents(unittest.TestCase):
@@ -46,7 +46,7 @@ class HomeContents(unittest.TestCase):
                     self.assertRegex(title, r'^Chapter \d task: ' + re.escape(name[0].lower() + name[1:]) + '$')
                 else:
                     self.assertEqual(title, f'{number} {name}')
-        self.assertIn('<li>18 short lessons and 3 tasks so far</li>', main)
+        self.assertIn('<li>25 short lessons and 4 tasks so far</li>', main)
         # Without scripts the card starts the course at Lesson 1.1.
         self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)

@@ -232,8 +232,10 @@ export function endMessage(turn, timeout) {
 // A comment counts as a change: one that never ends stops the build.
 function bare(text) {
   let out = '', gap = false, word = false;
-  for (const part of text.match(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|\s+|\w+|[^]/g) ?? []) {
+  for (const part of text.match(/#.*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|\s+|\w+|[^]/g) ?? []) {
     if (/^\s/.test(part)) { gap = true; continue; }
+    // A line that starts with # ends with its line: the next line cannot move up to it.
+    if (part[0] === '#') { out += part.replace(/\s+/g, '') + '\n'; [gap, word] = [false, false]; continue; }
     const now = /^\w/.test(part);
     out += (gap && out && now === word ? ' ' : '') + part;
     [gap, word] = [false, now];

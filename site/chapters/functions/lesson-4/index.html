@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.4 Several values, in order · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a><a href="../../functions/" aria-current="true">4. Functions</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 4: Functions</a> ·</span> <span>Lesson 4 of 7</span></p>
+<article class="pilot-lesson" id="lesson-4" data-lesson="functions-4">
+<h1 aria-describedby="lesson-place">4.4 Several values, in order</h1>
+<p>A function can have more than one parameter. The values in the call and the parameters both have commas between them.</p>
+<p>The function in this program works out how many seats are left. The variables in <code>main</code> have the same two names as the parameters.</p>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-functions-4">main.c<span class="visually-hidden"> for lesson 4.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.4</span></button></div>
+<textarea id="code-functions-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-functions-4">#include &lt;stdio.h&gt;
+
+int left(int total, int sold) {
+    return total - sold;
+}
+
+int main(void) {
+    int sold = 30;
+    int total = 100;
+    int n = left(sold, total);
+    printf(&quot;%d\n&quot;, n);
+    return 0;
+}
+</textarea>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-functions-4" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-predict" id="predict-functions-4" data-predict data-answer="B" data-answer-text="-70">
+<p><span class="lesson-question" id="question-functions-4">Compare the order of the names in the call with the order in the function. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-4">
+<label class="lesson-choice"><input type="radio" name="predict-functions-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">70</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">-70</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Nothing, because the names do not match and GCC refuses the program</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> C does not compare the names. The first value in the call is 30, so inside the function <code>total</code> is 30.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> C goes by place and not by name. The first value in the call is 30, so the function works out 30 minus 100.</template>
+<template data-feedback="C"><strong>You chose C.</strong> GCC builds the program without a warning, because the names do not have to match. The function works out 30 minus 100.</template>
+<template data-feedback=""><strong>Answer: -70.</strong> C goes by place and not by name. The first value in the call is 30, so the function works out 30 minus 100.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. Look at the sign in front of the number.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 4.4</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="pilot-output-heading" id="output-functions-4">Output<span class="visually-hidden"> of lesson 4.4</span></h3>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-functions-4">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>C copies the first value to the first parameter and the second value to the second parameter. The names in <code>main</code> do not matter.</p>
+<table class="pilot-table"><caption>What the call copies</caption><thead><tr><th scope="col">Place</th><th scope="col">Value in the call</th><th scope="col">Parameter</th></tr></thead><tbody><tr><td>first</td><td>30, from sold</td><td>total</td></tr>
+<tr><td>second</td><td>100, from total</td><td>sold</td></tr></tbody></table>
+<p>GCC checks how many values you give and whether the types fit. GCC cannot know that two whole numbers have changed places.</p>
+<h3>Watch for</h3>
+<p>Every parameter needs its own type. The line below does not build, because the second parameter has no type.</p>
+<pre class="pilot-snippet"><code>int left(int total, sold) {</code></pre>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> The first value goes to the first parameter, the second value to the second. The place decides, not the name.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Repair the call so that Output shows 70.</li><li>Take one of the two values out of the call. What does the first error from GCC say?</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-functions-4" data-fix data-fix-variant-pattern="\bbill\s*=\s*50\b" data-fix-variant-replacement="bill = 90" data-fix-variant-find="the line that sets the bill to 50" data-fix-variant-change="a bill of 90" aria-label="Fix this code">
+<p data-fix-goal>Five friends share a restaurant bill of 50 euros, and a voucher takes 10 euros off the bill first. Each friend should pay 8 euros, but the program shows 0. The program has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>Each pays 8</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int each(int bill, int off, int n) {
+    return (bill - off) / n;
+}
+
+int main(void) {
+    int bill = 50;
+    int off = 10;
+    int n = 5;
+    int pay = each(off, n, bill);
+    printf(&quot;Each pays %d\n&quot;, pay);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Each pays 16</pre>
+<template data-fix-hint data-phase="build" data-when-error="too (?:few|many) arguments">The function has three parameters, so the call needs exactly three values.</template>
+<template data-fix-hint data-phase="output" data-when-output="pays -">The amount is below zero. The function takes its second value away from its first value. Which value should be the first?</template>
+<template data-fix-hint data-phase="output" data-when-code="\beach\s*\(\s*bill\s*,\s*n\s*,\s*off\s*\)">The bill stands in the right place now. The function divides by its third value. Which value should that be?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the bill of 50 as it was given. The fault is not in the numbers.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the bill to 90, and the amount did not follow. The function should get the bill from the call and work out the amount.</template>
+<template data-hint-general>Which value does the call give to the first parameter of <code>each</code> and which value should that parameter have? Go through the three places one by one.</template>
+<template data-fix-pass>Each value now stands in the place of its parameter, so the function takes the voucher off the bill and divides by the number of friends.</template>
+<template data-answer data-answer-lines="11"><p>The line that calls <code>each</code> should be:</p>
+<pre class="pilot-snippet">int pay = each(bill, off, n);</pre>
+<p>The bill comes first, then the voucher, then the number of friends, as in the first line of the function.</p></template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 4.4 done.</strong></p><a href="../lesson-5/">Next: 4.5 A function works on copies</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 4.3 Handing back a result</a><a rel="next" href="../lesson-5/"><span>Next</span> 4.5 A function works on copies</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
