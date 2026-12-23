@@ -4,8 +4,8 @@ The home page (site/index.html) lists every part and chapter in plan.json, in
 order, one row for each chapter. A chapter with pages in site/chapters/ is a
 link; its lessons are on the chapter page. Their titles and addresses come from
 there, and stand here as data for home.mjs. Any other chapter is plain text,
-marked Planned. Parts with no chapter to read yet share one closed row. A part with "optional": true is marked Optional,
-and the main course ends before the first of these. Run this after changing
+marked Planned. Every part is in the same list, in the same form, so the page shows
+the whole course. The parts with "optional": true stand last, under Optional. Run this after changing
 plan.json or a chapter's lessons:
 
     python3 -B contents.py          # rewrite <main> in site/index.html
@@ -30,10 +30,8 @@ END = '</main>'
 # Every chapter in order, by part, with one line on what the learner can do after it.
 PLAN = Path(__file__).parent/'plan.json'
 HEADING = 'Learn C by running it'
-LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '
-        'change and run again, here in your browser.')
-# Where the course goes, while it is not all there.
-END_PRODUCT = 'You will build your own database in C, step by step. It keeps its data in a file, finds rows fast, and answers questions on a GPU.'
+LEAD = ('Start with your first program, and go on until you have built your own database. '
+        'In every lesson you run a short program, change it and run it again, here in your browser.')
 FACTS = ('New to C? Start here', 'Nothing to install', 'No sign-up')
 
 
@@ -133,55 +131,35 @@ def many(count, word):
 
 def live_html(chapter):
     """A chapter with pages: one row that leads to its page, where the lessons are."""
-    lessons = sum(lesson['number'] != 'Task' for lesson in chapter['lessons'])
     return (f'<li><a href="chapters/{chapter["folder"]}/" data-chapter="{chapter["folder"]}">'
             f'<span class="home-n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
             f'<span class="home-name">{escape(chapter["title"])}</span> '
-            f'<span class="home-state" data-state>{many(lessons, "lesson")}</span></a></li>')
+            f'<span class="home-state" data-state></span></a></li>')
 
 
 def planned_html(chapter):
-    """A chapter without pages: plain text, with the word Planned in it."""
+    """A chapter without pages: the same row as plain text, marked Planned."""
     return (f'<li><span class="home-n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
             f'<span class="home-name">{escape(chapter["title"])}</span> <span class="home-state">Planned</span></li>')
 
 
-def coming_html(number, part):
-    """A part with nothing to read yet: one line. Opened, it says what each chapter gives."""
-    out = ['<details class="home-coming">', f'<summary><span class="home-n"><span class="visually-hidden">Part </span>{number}</span> '
-           f'<span class="home-name">{escape(part["title"])}</span></summary>', f'<p class="home-summary">{escape(part["summary"])}</p>', '<ul>']
-    out += [f'<li><strong>{escape(chapter["title"])}</strong> <span>{escape(chapter["summary"])}</span></li>' for chapter in part['chapters']]
-    return out + ['</ul>', '</details>']
-
-
-def part_html(number, part, live, opened, level=3):
-    """A part of the course. The first one with a live chapter is open."""
-    ready = sum(chapter['folder'] in live for chapter in part['chapters'])
-    planned = len(part['chapters']) - ready
-    count = many(ready, 'chapter') + ' ready' + (f', {planned} planned' if planned else '') if ready else many(planned, 'planned chapter')
+def part_html(number, part, live, opened):
+    """A part of the course: one line. Opened, it has a row for each chapter."""
     return [f'<details class="home-part"{" open" if opened else ""}>',
-            f'<summary><span class="home-eyebrow">Part {number}{" · Optional" if part["optional"] else ""}</span>',
-            f'<h{level}>{escape(part["title"])}</h{level}>', f'<span class="home-summary">{escape(part["summary"])}</span>',
-            f'<span class="home-small">{count}</span></summary>', '<ul class="home-chapters">',
+            f'<summary><span class="home-n"><span class="visually-hidden">Part </span>{number}</span> <h3>{escape(part["title"])}</h3></summary>',
+            f'<p class="home-summary">{escape(part["summary"])}</p>', '<ul class="home-chapters">',
             *(live_html(live[chapter['folder']]) if chapter['folder'] in live else planned_html(chapter) for chapter in part['chapters']),
             '</ul>', '</details>']
 
 
 def parts_html(plan, live):
-    """Every part. Two or more with nothing to read yet share one closed row at the end."""
-    numbered = list(enumerate(plan, 1))
-    later = [(number, part) for number, part in numbered if not any(chapter['folder'] in live for chapter in part['chapters'])]
-    together = later if len(later) > 1 else []
-    first = next(number for number, part in numbered if (number, part) not in later)
-    out = [line for number, part in numbered if (number, part) not in together
-           for line in part_html(number, part, live, number == first)]
-    if together:
-        out += ['<section class="home-later" aria-labelledby="home-later-title">', '<h3 id="home-later-title">Still to come</h3>', f'<p>{escape(END_PRODUCT)}</p>']
-        out += [line for number, part in together if not part['optional'] for line in coming_html(number, part)]
-        extra = [item for item in together if item[1]['optional']]
-        if extra:
-            out += ['<p class="home-eyebrow">Optional</p>'] + [line for number, part in extra for line in coming_html(number, part)]
-        out += ['</section>']
+    """Every part in the same form, as the finished course has them. The first is open."""
+    out, extra = [], False
+    for number, part in enumerate(plan, 1):
+        if part['optional'] and not extra:
+            out.append('<p class="home-eyebrow home-extra">Optional</p>')
+            extra = True
+        out += part_html(number, part, live, number == 1)
     return out
 
 
@@ -199,13 +177,11 @@ def main_html(found, plan=None):
     plan = plan or read_plan()
     live = {chapter['folder']: chapter for chapter in found}
     lessons = [lesson for chapter in found for lesson in chapter['lessons']]
-    first, total = lessons[0], len(lessons)
-    tasks = sum(lesson['number'] == 'Task' for lesson in lessons)
+    first = lessons[0]
     waiting = [chapter['number'] for part in plan for chapter in part['chapters'] if chapter['folder'] not in live]
     later = f' data-planned="Chapter {waiting[0]}"' if waiting else ''
     out = [START, '<div class="home-intro">', f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
-           '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) +
-           f'<li>{total - tasks} short lessons and {tasks} tasks so far</li></ul>', '</div>',
+           '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) + '</ul>', '</div>',
            # home.mjs changes this card for a returning learner. Without scripts it starts the course.
            f'<section class="home-next" aria-labelledby="home-next-label"{later}>',
            '<div class="home-next-where">',

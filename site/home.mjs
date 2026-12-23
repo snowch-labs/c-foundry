@@ -32,11 +32,11 @@ function read(storage, id) {
   }
 }
 
-// What a chapter's row says: how much is done, or how many lessons there are.
-export function progress(done, lessons) {
+// What a chapter's row says once the learner has done some of it.
+export function progress(done) {
   const count = done.filter(Boolean).length;
   if (count === done.length) return 'Done';
-  return count ? count + ' of ' + done.length + ' done' : lessons + (lessons === 1 ? ' lesson' : ' lessons');
+  return count ? count + ' of ' + done.length + ' done' : '';
 }
 
 export function mount(main) {
@@ -69,7 +69,7 @@ export function mount(main) {
     for (const chapter of chapters) {
       const row = main.querySelector('[data-chapter="' + chapter.folder + '"]'), done = chapter.lessons.map(isDone);
       row.classList.toggle('is-done', done.every(Boolean));
-      row.querySelector('[data-state]').textContent = progress(done, chapter.lessons.filter(lesson => !isTask(lesson)).length);
+      row.querySelector('[data-state]').textContent = progress(done);
     }
     const total = lessons.length;
     parts.meter.hidden = state === 'start';

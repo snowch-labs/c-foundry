@@ -59,10 +59,6 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-button:hover{text-decoration:underline}
 .home-contents-title{font-size:1.02rem;margin:0 0 .6rem}
 .home-summary{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
-.home-part:not([open])>summary .home-summary{display:none}
-.home-part .home-part{margin-left:.8rem}
-.home-part h4{font-size:1.1rem;line-height:1.3;margin:0}
-.home-part>summary:hover h4{text-decoration:underline}
 /* One row for each chapter: its number, its title, and how much is done. */
 .home-chapters{container-type:inline-size;list-style:none;margin:0 0 .9rem;padding:0;max-width:46rem}
 .home-chapters li{margin:0;padding:0;border-top:1px solid var(--line)}
@@ -75,24 +71,18 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-chapters .is-done .home-state::before{content:"\2713";content:"\2713" / "";margin-right:.3rem}
 /* With very large text the count stands under the title, so that words stay whole. */
 @container (max-width:16rem){.home-chapters a,.home-chapters li:not(:has(a)){grid-template-columns:1.7rem minmax(0,1fr)}.home-chapters .home-state{grid-column:2;white-space:normal}}
-.home-part{border-top:1px solid var(--line)}
+.home-part{border-top:1px solid var(--line);max-width:46rem}
 .home-main>.home-part:last-of-type{border-bottom:1px solid var(--line)}
-.home-part h3{font-size:1.2rem;line-height:1.3;margin:0}
-.home-part>summary{list-style:none;position:relative;display:grid;gap:.15rem;padding:.9rem 2rem .9rem 0;color:var(--ink);font-weight:400}
+.home-part>summary{list-style:none;display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:48px;color:var(--ink);font-weight:400}
+.home-part>summary .home-n{color:var(--muted);font-variant-numeric:tabular-nums}
+.home-part h3{font-size:1.06rem;line-height:1.3;margin:0;overflow-wrap:anywhere}
 .home-part>summary::-webkit-details-marker{display:none}
-.home-part>summary::after{content:"\25BE";content:"\25BE" / "";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);font-size:1.1rem;color:var(--muted)}
+.home-part>summary::after{content:"\25BE";content:"\25BE" / "";padding-right:.2rem;color:var(--muted)}
 .home-part[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
 .home-part>summary:hover{text-decoration:none}
 .home-part>summary:hover h3{text-decoration:underline}
-.home-part>summary :is(.home-eyebrow,.home-summary){margin:0}
-.home-main .home-later{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:.9rem 0 .4rem}
-.home-later h3{font-size:1.2rem;line-height:1.3;margin:0}.home-later>p{margin:.25rem 0 .7rem}.home-later>.home-eyebrow{margin:1.1rem 0 .35rem}
-.home-coming{border-top:1px solid var(--line);max-width:46rem}
-.home-coming>summary{list-style:none;display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:44px;color:var(--ink);font-weight:400}
-.home-coming>summary::-webkit-details-marker{display:none}
-.home-coming>summary::after{content:"\25BE";content:"\25BE" / "";padding-right:.2rem;color:var(--muted)}.home-coming[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
-.home-coming .home-n{color:var(--muted)}.home-coming :is(.home-summary,ul){margin:0 0 .7rem 2.2rem;padding:0;list-style:none}
-.home-coming li{padding:0;margin:0 0 .5rem}.home-coming li strong{display:block}.home-coming li span{color:var(--muted);font-size:.92rem}
+.home-part>:not(summary){margin-left:2.2rem}
+.home-extra{margin:1.3rem 0 .4rem}
 .home-all{margin:.6rem 0 0}
 .home-all a{display:inline-flex;align-items:center;min-height:44px}
 section,article{min-width:0}
