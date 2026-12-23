@@ -621,7 +621,7 @@
     },
     "CDG-61": {
       "verdict": "does-not-meet",
-      "evidence": "Settings says \"Lesson pages need a connection, even with Linux saved.\" (site/app.mjs:201). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, Next in lesson 1.2 left the course for the browser's own error page and ended the running Linux (seen in Chromium).",
+      "evidence": "Settings says \"Lesson pages need a connection, even with Linux saved.\" (site/app.mjs:201). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, a lesson that does not load leaves the open lesson, its address and the running Linux as they are, and a message says so (tests/stay-browser.cjs, tests/document-browser.cjs).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-62": {
@@ -643,7 +643,7 @@
     },
     "CDG-66": {
       "verdict": "partly",
-      "evidence": "Links swap the content in one document and Linux goes on, also during a start (document-browser.cjs; own measurement). The known limit applies: leaving during a build or run stops Linux, and code and progress are kept. Without a connection the router falls back to a full page load (router.mjs:138), which ends Linux and shows the browser's error page.",
+      "evidence": "Links swap the content in one document and Linux goes on, also during a start (document-browser.cjs; own measurement). A page that does not load leaves the open page and Linux as they are (tests/stay-browser.cjs). The known limit applies: leaving during a build or run stops Linux, and code and progress are kept. Back to an address of the course with a query, such as ?utm=1, is still a full page load, which ends Linux.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-67": {
