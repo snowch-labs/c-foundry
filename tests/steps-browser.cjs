@@ -12,9 +12,9 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
   const CHAPTER = root + 'chapters/first-program/', LESSON = CHAPTER + 'lesson-2/', KEY = 'c-foundry:pilot:first-program-2';
   const EMPTY = 'Output appears here after you build and run.';
-  const HEIGHTS = {320: 640, 390: 844, 767: 1024, 768: 1024, 820: 1180, 844: 390, 1280: 800};
+  const HEIGHTS = {320: 640, 360: 740, 390: 844, 767: 1024, 768: 1024, 820: 1180, 844: 390, 1280: 800};
   const ok = {status: 0, err: ''};
-  const good = {compile: ok, run: {...ok, out: 'First\nSecond\n'}}, short = {compile: ok, run: {...ok, out: 'First\n'}};
+  const good = {compile: ok, run: {...ok, out: 'First\nSecond\n'}}, short = {compile: ok, run: {...ok, out: 'Ready\nSet\n'}};
   const unbuilt = {compile: {status: 1, err: 'main.c:4:20: error: expected \u2018;\u2019'}};
   const learners = [];
 
@@ -55,7 +55,9 @@ const assert = require('node:assert/strict');
     });
   };
   const rest = page => page.waitForTimeout(450);
+  // A good run prints what the program in the editor should print.
   const build = async (page, reply) => {
+    if (reply === good && (await code(page)).includes('Ready')) reply = {compile: ok, run: {...ok, out: 'Ready\nSet\nGo\n'}};
     await page.evaluate(value => { window.reply = value; }, reply);
     await page.locator('[data-build]').click();
   };
@@ -111,11 +113,45 @@ const assert = require('node:assert/strict');
   const named = async (page, where) => assert.deepEqual(await page.evaluate(() => {
     const seen = selector => [...document.querySelectorAll(selector)].filter(node => node.checkVisibility({visibilityProperty: true}));
     const buttons = seen('.lesson-form :is(button, summary)').map(node => node.textContent).join('\n');
-    return seen('.lesson-form :is(p, [data-status], .step-wait, .step-need p)').filter(node => !node.closest('.lesson-explain, .lesson-feedback')).map(node => node.textContent)
+    return seen('.lesson-form :is(p, [data-status], .step-wait, .step-need p)').filter(node => !node.closest('.lesson-explain, .lesson-feedback') && !node.querySelector('.lesson-question')).map(node => node.textContent)
       .flatMap(words => ['Build and run', 'Reset example', 'Reset faulty program', 'Show main.c', 'Try again', 'Next:'].filter(name => words.includes(name) && !buttons.includes(name)).map(name => name + ' in: ' + words));
   }), [], where);
   const where = (width, words) => `${width} px: ${words}`;
   const shown = (page, selector) => page.locator(selector).first().isVisible();
+  // Every lesson, from its own page and from tests/fix-steps.json.
+  const lessons = async function* (page) {
+    for (const {lesson: id, starter, starterBuildFails, fixes, attempts} of require('./fix-steps.json').lessons) {
+      const [, chapter, number] = id.match(/^(.*)-(\d+)$/), address = `${root}chapters/${chapter}/lesson-${number}/`;
+      if (process.env.LESSON && process.env.LESSON !== id) continue;
+      await page.goto(address);
+      await ready(page);
+      const given = await page.evaluate(() => {
+        const flat = node => node.textContent.replace(/\s+/g, ' ').trim(), box = document.querySelector('[data-predict]');
+        const said = [...document.querySelectorAll('template[data-feedback]')].map(node => [node.dataset.feedback, flat(node.content)]);
+        return {
+          starter: document.querySelector('[data-code]').defaultValue, faulty: document.querySelector('[data-fix-source]').textContent + '\n',
+          gcc: document.querySelector('[data-compiler=gcc]') !== null, version: document.querySelector('[data-fix]').dataset.fixVersion, question: box.dataset.questionVersion,
+          goal: flat(document.querySelector('[data-fix-goal]')), how: flat(document.querySelector('.step-how')),
+          target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
+          general: flat(document.querySelector('template[data-hint-general]').content),
+          answer: box.dataset.answer, answerText: box.dataset.answerText, typed: box.querySelector('[data-guess]') !== null, said: Object.fromEntries(said),
+          old: [...document.querySelectorAll('template[data-old-starter]')].map(node => node.content.textContent),
+          oldFaulty: [...document.querySelectorAll('template[data-old-faulty]')].map(node => node.content.textContent),
+        };
+      });
+      const edit = list => list.reduce((code, [from, to]) => { assert.equal(code.split(from).length, 2, id); return code.replace(from, to); }, given.faulty);
+      const out = text => ({compile: ok, run: {...ok, out: text + '\n'}});
+      const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:5:20: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
+      yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
+        shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starter, first: starterBuildFails ? error : out(starter), builds: !starterBuildFails,
+        fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : (chapter === 'values' ? 2 : 1) + '.' + (Number(number) + 1)}`};
+    }
+  };
+  const guess = async (page, one, value) => {
+    if (one.typed) await page.fill('[data-guess]', value);
+    else await page.check(`input[value="${value}"]`);
+  };
   const FIXED = source => source.replace('    return 0;\n', '').replace(/}\n$/, '    return 0;\n}\n');
 
   const groups = {
@@ -155,12 +191,12 @@ const assert = require('node:assert/strict');
                 const [a, b] = [light(rgb(getComputedStyle(node).color)), light(rgb(getComputedStyle(back).backgroundColor))].sort((x, y) => y - x);
                 return [node.textContent.trim().slice(0, 40), (a + .05) / (b + .05)];
               }).filter(([, ratio]) => ratio < 4.5);
-            // One main button at a time.
+            // One main button at a time, and none before a guess.
             const accent = getComputedStyle(document.querySelector('.lesson-done a')).backgroundColor;
             const main = [...document.querySelectorAll('.lesson-form :is(button, a)')].filter(node => seen(node) && getComputedStyle(node).backgroundColor === accent).length;
             return {small, faint, main};
           });
-          assert.deepEqual(bad, {small: [], faint: [], main: 1}, `${label} at ${where}`);
+          assert.deepEqual(bad, {small: [], faint: [], main: label === 'step 1' ? 0 : 1}, `${label} at ${where}`);
           // Every line of the program fits from 360 px.
           if (width >= 360 && await shown(page, '[data-code]')) assert.equal(await page.locator('[data-code]').evaluate(node => node.scrollWidth > node.clientWidth), false, `${label} at ${where}`);
         };
@@ -219,7 +255,7 @@ const assert = require('node:assert/strict');
         await fits('step 4');
         await build(page, short);
         await rest(page);
-        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be First, then Second\./);
+        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be Ready, then Set, then Go\./);
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
         if (wide) assert.ok(await top() >= 0, `${where}: and still is beside the hint`);
         assert.equal(await text(page, '[data-status]'), '', 'the status line does not repeat the result');
@@ -256,6 +292,151 @@ const assert = require('node:assert/strict');
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }
+    },
+
+    // Every lesson from its first step to its last, with each choice, by a learner on a phone and on a tablet.
+    async ten() {
+      const look = await learner(), titles = new Set();
+      for await (const one of lessons(look.page)) for (const width of [390, 820]) {
+        const guesses = one.typed ? ['4', '5', '3', '0', '12', ''] : [...Object.keys(one.said)];
+        // Each guess on a phone. The tablet needs only the layout, once.
+        for (const value of width === 390 ? guesses : guesses.slice(0, 1)) {
+          // TinyCC is chosen, so a lesson that always uses GCC has one line more under Build and run.
+          const me = await learner({width, at: one.address, kept: {'c-foundry:compiler': 'tinycc'}}), {page} = me, place = `${one.id}, ${value || 'no guess'}, ${width} px`;
+          const usesGcc = async () => assert.equal(await shown(page, '.lesson-run [data-uses-gcc]'), one.gcc, place + ': the line about GCC');
+          titles.add(await text(page, 'h1'));
+          if (value) await guess(page, one, value);
+          // The page asks for a guess, so the way past it is not the main button.
+          assert.equal(await main(page), value ? 'Next: run it' : '', place);
+          assert.equal(await text(page, '[data-next=run]'), value ? 'Next: run it' : 'Skip the guess, and run it', place);
+          // The tap on Next ends the typing. The button keeps its words, or WebKit drops the tap.
+          assert.equal(await page.evaluate(() => {
+            const words = document.querySelector('[data-next=run]').firstChild;
+            document.querySelector('[data-choices]').dispatchEvent(new Event('change', {bubbles: true}));
+            return document.querySelector('[data-next=run]').firstChild === words;
+          }), true, place);
+          await next(page, 'run');
+          await named(page, place);
+          await usesGcc();
+          assert.equal(await inView(page, '[data-build]'), true, place);
+          assert.match(await text(page, '[data-step=run] .step-body > p'), /^Choose Build and run\. /);
+          await build(page, one.first);
+          await rest(page);
+          // Nothing calls a build that this lesson means to fail the learner's mistake.
+          assert.equal(await text(page, '[data-status]'), one.builds ? 'Built and ran the current source.' : 'The build failed, as this lesson planned. Step 3 says why.', place);
+          assert.equal((await page.textContent('[data-output]')).trimEnd(), one.shown.trimEnd(), place);
+          let now = await at(page, 'run', 'BUTTON');
+          assert.equal(now.results[1], one.builds ? 'It ended with: ' + one.shown.split('\n').at(-1) : 'It did not build', place);
+          assert.equal(await inView(page, '[data-next=why]'), true, place + ': Next is in view after the run');
+          assert.equal(await main(page), 'Next: what happened', place);
+          await next(page, 'why');
+          const slot = one.said[value] ? value : Object.keys(one.said).find(item => item.split(' ').includes(value)) ?? '*';
+          const right = !value || value === one.answer;
+          assert.equal(await text(page, '[data-predict-feedback]'), one.said[slot].replace('You typed .', `You typed ${value}.`), place);
+          assert.equal(await page.locator('[data-predict-feedback]').evaluate(node => node.classList.contains('is-wrong')), !right, place);
+          assert.equal(await inView(page, '[data-predict-feedback]'), true, place);
+          for (const part of ['[data-code]', '[data-explain]', '.pilot-takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
+          assert.equal(await main(page), 'Next: fix a program', place);
+          await next(page, 'fix');
+          now = await at(page, 'fix');
+          assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + one.answer, place);
+          if (value !== guesses[0]) {
+            await me.context.close();
+            continue;
+          }
+          // The fix: its goal, a wrong attempt with its hint, and the fix that marks the lesson done.
+          assert.equal(await code(page), one.faulty, place);
+          await usesGcc();
+          assert.equal(await text(page, '[data-fix-goal]'), one.goal);
+          await named(page, place);
+          await build(page, unbuilt);
+          await rest(page);
+          assert.equal(await text(page, '[data-fix-feedback]'), 'Not fixed yet. ' + one.general, place);
+          assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
+          // When no hint knows the mistake, the box says why the build failed, in view above the code.
+          for (const [compiler, err, words] of [
+            ['gcc', 'main.c: In function \u2018main\u2019:\nmain.c:9:2: error: expected \u2018;\u2019 before \u2018}\u2019\nmain.c:9:3: error: another\n', 'The first error names line 9: expected \u2018;\u2019 before \u2018}\u2019'],
+            ['tinycc', "main.c:9: error: ';' expected (got \"}\")\n", "The first error names line 9: ';' expected (got \"}\")"],
+            ['gcc', "ld: undefined reference to `main'\n", 'GCC found no function called main.']]) {
+            await page.fill('[data-code]', one.faulty + '// ' + words.length + '\n');
+            await build(page, {compiler, compile: {status: 1, err}});
+            await rest(page);
+            assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. The program did not build. ' + words), `${place}: ${await text(page, '[data-fix-feedback]')}`);
+            assert.equal(await inView(page, '[data-fix-feedback]'), true, `${place}: the reason is in view`);
+            assert.equal(await text(page, '[data-hint]'), '', place + ': and is said once');
+          }
+          // The line under the editor counts as the compiler does, on the empty last line too.
+          const lines = one.faulty.split('\n').length;
+          for (const [spot, words] of [[one.faulty.length, `Line ${lines}, column 1`], [one.faulty.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
+            await page.fill('[data-code]', one.faulty);
+            await page.locator('[data-code]').evaluate((node, at) => { node.focus(); node.setSelectionRange(at, at); node.dispatchEvent(new Event('keyup')); }, spot);
+            assert.equal(await text(page, '[data-position]'), words, place);
+          }
+          await page.fill('[data-code]', one.fixed);
+          await build(page, one.pass);
+          await rest(page);
+          assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. /, place);
+          assert.equal(await inView(page, '[data-donebar] a'), true, place);
+          assert.ok((await main(page)).startsWith(one.next), `${place}: ${await main(page)}`);
+          const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+          assert.deepEqual([saved.done, saved.fixed, saved.choice, saved.fix], [true, true, value, one.fixed], place);
+          await page.reload();
+          await ready(page);
+          await at(page, 'fix', null);
+          assert.equal(await shown(page, '[data-fix-goal]') || await shown(page, '.step-how'), false, place + ': nothing says that a fixed program has a fault');
+          assert.ok((await main(page)).startsWith(one.next), place);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+      }
+      if (!process.env.LESSON) assert.equal(titles.size, 10);
+    },
+
+    // Every step of every lesson fits, also with text at twice its size.
+    async fits() {
+      const look = await learner(), bad = [];
+      for await (const one of lessons(look.page)) for (const width of [320, 360, 390, 820, 1280]) {
+        const me = await learner({width, at: one.address}), {page} = me;
+        const check = async (id, name) => {
+          for (const size of ['', '212%']) {
+            const place = `${one.id}, ${name}, ${width} px${size && ', text at 200%'}`;
+            const wrong = await page.evaluate(([size, width]) => {
+              const page = document.documentElement, seen = node => node.checkVisibility({visibilityProperty: true}) && !node.closest('.visually-hidden');
+              page.style.fontSize = size;
+              // Code, output and tables scroll inside their own box. The lesson around them does not.
+              const own = node => node.closest('pre, textarea, .lesson-out, table');
+              const list = [...document.querySelectorAll('.lesson-form *')].filter(node => seen(node) && !(own(node) && own(node) !== node));
+              const wide = list.filter(node => node.getBoundingClientRect().right > innerWidth + .5).map(node => node.className || node.tagName);
+              const cut = list.filter(node => node.matches('button, summary, label, p, h3') && !node.matches('.pilot-position') && node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName);
+              const small = size ? [] : list.filter(node => node.matches('button, summary, .lesson-choice, .lesson-done a, input[data-guess]')).map(node => node.getBoundingClientRect())
+                .filter(box => box.width < 44 || box.height < 44).map(box => `${box.width}x${box.height}`);
+              const editor = document.querySelector('[data-code]');
+              // From 360 px no line of a program is cut. At 320 px a long one wraps.
+              const code = !size && width >= 360 && seen(editor) && editor.scrollWidth > editor.clientWidth;
+              const sideways = !size && page.scrollWidth > innerWidth;
+              page.style.fontSize = '';
+              return {wide, cut, small, code, sideways};
+            }, [size, width]);
+            if (wrong.code || wrong.sideways || wrong.wide.length + wrong.cut.length + wrong.small.length) bad.push([place, wrong]);
+          }
+        };
+        await check('read', 'step 1');
+        await next(page, 'run');
+        await build(page, one.first);
+        await rest(page);
+        await check('run', 'step 2');
+        await next(page, 'why');
+        if (await page.locator('.lesson-try').count()) await page.locator('.lesson-try > summary').click();
+        await check('why', 'step 3');
+        await next(page, 'fix');
+        await check('fix', 'step 4');
+        await page.fill('[data-code]', one.fixed);
+        await build(page, one.pass);
+        await rest(page);
+        await check('fix', 'fixed');
+        await me.context.close();
+      }
+      assert.deepEqual(bad, []);
     },
 
     // Nothing is locked. Back, a reload, and the lessons beside it.
@@ -323,7 +504,7 @@ const assert = require('node:assert/strict');
       await step(page, 'fix');
       assert.equal(await code(page), mine);
       assert.equal(await text(page, '[data-fix-feedback]'), hint);
-      assert.equal(await text(page, '[data-output]'), 'First');
+      assert.equal(await text(page, '[data-output]'), 'Ready Set');
       // A reload stays at the step and keeps the work.
       await page.reload();
       await ready(page);
@@ -395,11 +576,12 @@ const assert = require('node:assert/strict');
 
     // Work saved by the long form that this lesson had, and the way back to it.
     async saved() {
+      const VERSION = '2';
       const empty = await learner(), starter = await code(empty.page);
       await step(empty.page, 'fix');
       const faulty = await code(empty.page), output = {text: 'First\nSecond', source: starter, last: 'First\nSecond'};
       await empty.context.close();
-      const long = {form: 2, mode: 'example', code: starter, fix: null, choice: '', marked: false, opened: false, done: false};
+      const long = {form: 2, mode: 'example', code: starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: VERSION};
       const cases = [
         ['a choice', {...long, choice: 'Yes'}, 'read', ['Your guess: Yes', '', '', '']],
         ['a changed example', {...long, code: starter + '// mine\n'}, 'read', ['', '', '', '']],
@@ -408,9 +590,9 @@ const assert = require('node:assert/strict');
         ['a question asked again', {...long, opened: true, fix: faulty + '// mine\n'}, 'read', ['', '', '', 'Not fixed yet']],
         ['a fix while the question is open again', {...long, mode: 'fix', opened: true, fix: faulty + '// mine\n'}, 'fix', ['', '', '', 'Not fixed yet']],
         ['a fix not finished', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: faulty + '// mine\n',
-          output: {text: 'First', source: faulty, last: 'First'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
+          output: {text: 'Ready\nSet', source: faulty, last: 'Ready\nSet'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
         ['a finished lesson', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true,
-          output: {text: 'First\nSecond', source: FIXED(faulty), last: 'First\nSecond'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Fixed']],
+          output: {text: 'Ready\nSet\nGo', source: FIXED(faulty), last: 'Ready\nSet\nGo'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Fixed']],
         ['a finished lesson at the example', {...long, choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true}, 'why',
           ['Your guess: No', '', 'Your guess was right', 'Fixed']],
         ['a record without the form', {code: starter + '// old\n', done: true}, 'read', ['', '', '', 'Fixed']],
@@ -449,6 +631,156 @@ const assert = require('node:assert/strict');
       await step(page, 'why');
       assert.equal(await page.textContent('[data-output]'), 'First\nSecond');
       assert.equal((await state(page)).results[1], 'It ended with: Second');
+    },
+
+    // Work that every lesson's long form saved, in each of its states, opens at the
+    // right step, keeps everything, and is not written until the learner does something.
+    async kept() {
+      const look = await learner();
+      for await (const one of lessons(look.page)) {
+        const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version, questionVersion: one.question};
+        const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
+        const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
+        const ended = !one.builds ? '' : 'It ended with: ' + one.shown.split('\n').at(-1);
+        const right = ['Your guess: ' + answer, '', 'Your guess was right'];
+        const cases = [
+          ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + wrong, '', '', '']],
+          ['a changed example', {...long, code: one.starter + '// mine\n'}, 'read', ['', '', '', '']],
+          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', '']],
+          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + wrong, ended, 'The answer was ' + answer, '']],
+          ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', ended, 'Answer: ' + one.answerText, '']],
+          ['a question asked again', {...long, opened: true, fix: mine}, 'read', ['', '', '', 'Not fixed yet']],
+          ['a fix not finished', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: mine, output: {text: 'x', source: mine, last: 'x'}}, 'fix', [...right, 'Not fixed yet']],
+          ['the faulty program loaded', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty}, 'fix', [...right, '']],
+          ['a finished lesson', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix', [...right, 'Fixed']],
+          ['a finished lesson with the fault back', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty, done: true}, 'fix', [...right, 'Fixed']],
+          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', 'Fixed']],
+          ['a restart', {started: 'x'}, 'read', ['', '', '', '']],
+          ...one.old.map(old => ['an untouched old starter', {...long, code: old, done: true}, 'read', ['', '', '', 'Fixed']]),
+        ];
+        for (const [name, value, id, results] of cases) {
+          const saved = JSON.stringify(value), me = await learner({width: 390, at: one.address, kept: {[one.key]: saved}}), {page} = me, place = `${one.id}, ${name}`;
+          const now = await at(page, id, null), example = !value.code || one.old.includes(value.code) ? one.starter : value.code;
+          assert.deepEqual(now.results, results, place);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), one.key), saved, place + ': reading it changes nothing');
+          assert.equal(await code(page), id === 'fix' ? value.fix : example, place);
+          await named(page, place);
+          // A fixed program has no fault to look for. One with the fault back has.
+          if (id === 'fix') assert.equal(await shown(page, '[data-fix-goal]'), value.fix !== one.fixed, place);
+          if (id !== 'fix') await step(page, 'fix');
+          assert.equal(await code(page), value.fix ?? one.faulty, place);
+          assert.equal((await main(page)).startsWith(one.next), value.fix === one.fixed, place);
+          await step(page, 'read');
+          assert.equal(await code(page), example, place);
+          const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+          for (const part of ['choice', 'marked', 'done', 'fix', 'started']) if (value[part]) assert.deepEqual(after[part], value[part], `${place}: ${part}`);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+        // A fix step whose program changed since: the new program takes the place of the
+        // old one and of work on it, the page says so, and a finished lesson stays finished.
+        const news = 'This step has a new program since your last visit.', mineWas = ' Your fix was for the old one, so it is no longer in the editor. You can read and copy it at the end of this step.';
+        if (one.version) for (const [name, done, value] of [
+          ['old work not finished, from the long form', false, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* half way */\n', output: {text: 'x', source: 'y', last: 'x'}}],
+          ['the old faulty program', false, {...long, choice: answer, marked: true, opened: true, fix: one.oldFaulty[0], output}],
+          ['old work not finished, left at the example', false, {...long, choice: answer, marked: true, opened: true, fix: '/* half way */\n', output}],
+          ['a lesson finished in the long form', true, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* old fix */\n', done: true, output: {text: 'x', source: 'y', last: 'x'}}],
+          ['a lesson finished in steps', true, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* old fix */\n', done: true, step: 'fix', ran: '', told: true, fixed: true}],
+        ]) {
+          delete value.fixVersion;
+          const saved = JSON.stringify(value), me = await learner({at: one.address, kept: {[one.key]: saved}}), {page} = me, place = `${one.id}, ${name}`;
+          const now = await at(page, value.mode === 'fix' ? 'fix' : 'why', null);
+          assert.equal(now.results[3], done ? 'Fixed' : '', place);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), one.key), saved, place + ': reading it changes nothing');
+          const work = value.fix === one.oldFaulty[0] ? '' : value.fix, kept = page.locator('[data-step=fix] .step-more', {hasText: 'Your old program'});
+          const words = news + (work && mineWas) + (done ? ' The lesson stays done.' : '');
+          const now_ = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+          if (value.mode !== 'fix') {
+            // The news waits for the learner, also after other steps and a reload.
+            await step(page, 'read');
+            assert.equal((await now_()).newFix, true, place);
+            await page.reload();
+            await ready(page);
+            await step(page, 'fix');
+          }
+          assert.equal(await code(page), one.faulty, place);
+          assert.equal(await text(page, '[data-step=fix] .step-news'), words, place);
+          assert.equal(await kept.isVisible(), Boolean(work), place);
+          if (work) assert.equal(await kept.locator('pre').textContent(), work, place);
+          // The old program's output went with it, and does not pass for the example's.
+          await step(page, 'run');
+          if (value.mode === 'fix') {
+            assert.equal(await page.textContent('[data-output]'), EMPTY, place);
+            assert.equal((await now_()).output, undefined, place);
+          } else assert.equal(await page.textContent('[data-output]'), one.shown, place);
+          // It is news once. The old work stays in reach until the new program is fixed.
+          await step(page, 'fix');
+          assert.equal((await now_()).newFix, undefined, place);
+          assert.equal((await now_()).oldFix, work || undefined, place);
+          for (const part of ['.step-news', '[data-fix-goal]']) assert.equal(await page.locator('[data-step=fix] ' + part).first().isVisible(), true, place + part);
+          assert.equal(await shown(page, '[data-donebar]'), done, place);
+          await named(page, place);
+          await build(page, unbuilt);
+          await rest(page);
+          assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. /, place);
+          assert.equal((await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key)).done, done, place);
+          await page.fill('[data-code]', one.fixed);
+          await build(page, one.pass);
+          await rest(page);
+          assert.equal(await page.locator('[data-step=fix] .step-news').first().isVisible(), false, place);
+          assert.equal(await kept.isVisible(), false, place);
+          const after = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+          assert.deepEqual([after.done, after.fixed, after.fix, after.fixVersion, after.choice], [true, true, one.fixed, one.version, answer], place);
+          await page.reload();
+          await ready(page);
+          assert.equal(await code(page), one.fixed, place);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+        // A question that changed with its program: the guess was about the old one, so the
+        // question is asked again. The done mark, the fix and a changed example stay.
+        if (one.question) for (const [name, value, id] of [
+          ['a finished lesson, from the long form', {mode: 'fix', fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix'],
+          ['a finished lesson, in steps', {fix: one.fixed, done: true, fixed: true, step: 'why', ran: 'x', told: true, output: {text: 'x', source: 'y', last: 'x'}}, 'read'],
+          ['a guess and no run', {marked: false, opened: false}, 'read'],
+          ['a changed example', {code: '/* mine */\n', output: {text: 'x', source: '/* mine */\n', last: 'x'}}, 'read'],
+        ]) {
+          const old = {...long, code: one.old.at(-1), choice: 'B', marked: true, opened: true, ...value};
+          delete old.questionVersion;
+          const saved = JSON.stringify(old), me = await learner({at: one.address, kept: {[one.key]: saved}}), {page} = me, place = `${one.id}, ${name}`;
+          const now_ = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key), done = old.done;
+          let now = await at(page, id, null);
+          assert.deepEqual(now.results, ['', '', '', done ? 'Fixed' : ''], place);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), one.key), saved, place + ': reading it changes nothing');
+          if (id === 'fix') {
+            assert.equal(await code(page), one.fixed, place);
+            await step(page, 'why');
+            assert.equal((await now_()).newQuestion, true, place);
+            await page.reload();
+            await ready(page);
+            await step(page, 'read');
+          }
+          assert.equal(await text(page, '[data-step=read] .step-news'), 'This program and its question are new since your last visit, so your guess is cleared.' + (done ? ' The lesson stays done.' : ''), place);
+          assert.equal(await page.locator('[data-step=read] .step-news').isVisible(), true, place);
+          assert.equal(await code(page), value.code ?? one.starter, place);
+          assert.equal(await page.locator('[data-predict] input:checked').count(), 0, place);
+          await guess(page, one, one.answer);
+          assert.equal(await page.locator('[data-step=read] .step-news').isVisible(), false, place);
+          await next(page, 'run');
+          assert.equal(await page.textContent('[data-output]'), EMPTY, place);
+          now = await now_();
+          assert.deepEqual([now.choice, now.done, now.fix, now.newQuestion, now.questionVersion], [one.answer, done, old.fix, undefined, one.question], place);
+          assert.deepEqual(me.errors, []);
+          await me.context.close();
+        }
+        // From before the lesson form: the done mark and the draft stay. A typed prediction and a quiz answer go.
+        const me = await learner({at: one.address, kept: {[one.key]: JSON.stringify({code: '/* draft */\n', prediction: '5', quiz: {selected: '1'}, done: true})}});
+        await at(me.page, 'read', null);
+        assert.equal(await code(me.page), '/* draft */\n', one.id);
+        const after = await me.page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key);
+        assert.deepEqual([after.done, 'prediction' in after, 'quiz' in after], [true, false, false], one.id);
+        await me.context.close();
+      }
     },
 
     // Try again, Start this lesson again, Reset, and two tabs.
@@ -536,7 +868,7 @@ const assert = require('node:assert/strict');
         // A walk through the steps there writes nothing.
         for (const id of ['fix', 'why', 'read']) await step(other, id);
         assert.match(await other.evaluate(key => localStorage.getItem(key), KEY), /^\{"started":"[^"]+"\}$/);
-        // Work in the first tab: a tab that shows none of it does not write over it by moving on.
+        // Work in the first tab stays when the learner moves on in the other one.
         await page.bringToFront();
         await step(page, 'fix');
         await page.fill('[data-code]', FIXED(faulty));
@@ -545,16 +877,16 @@ const assert = require('node:assert/strict');
         await other.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY, work]);
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
-        assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), work);
-        // The same when that tab has older work of its own, which its next steps would save.
+        const both = ({done, fixed, fix}) => [done, fixed, fix];
+        assert.deepEqual(both(await record(other)), [true, true, FIXED(faulty)]);
+        // The same when that tab has work of its own.
         await other.check('input[value=Yes]');
         await page.bringToFront();
         await page.fill('[data-code]', FIXED(faulty) + '// newer\n');
-        const newer = await page.evaluate(key => localStorage.getItem(key), KEY);
-        assert.match(newer, /newer/);
+        await other.waitForFunction(key => localStorage.getItem(key).includes('newer'), KEY);
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
-        assert.equal(await other.evaluate(key => localStorage.getItem(key), KEY), newer, 'moving on never saves over newer work');
+        assert.deepEqual([...both(await record(other)), (await record(other)).choice], [true, false, FIXED(faulty) + '// newer\n', 'Yes'], 'moving on never saves over newer work');
         await other.close();
 
         // During a build nothing is cleared. The step can change, and the editor follows when the build ends.
@@ -572,6 +904,184 @@ const assert = require('node:assert/strict');
         assert.equal(await text(page, '[data-wait]'), '');
         assert.equal((await record(page)).marked, true, 'the run that ended still counts');
         assert.deepEqual(me.asked, []);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+    },
+
+    // One lesson in two tabs: no tab takes away the done mark or writes an older copy
+    // over newer work. A tab may miss the message about a change, as on a phone that
+    // had put it to sleep, so it looks again before it writes.
+    async tabs() {
+      const NEWER = 'You changed this program in another tab. This is the newer one.';
+      for (const width of [390, 820]) for (const deaf of [false, true]) {
+        const place = `${width} px${deaf ? ', message missed' : ''}`;
+        const pair = async (kept = {}) => {
+          const me = await learner({width, kept}), old = await me.context.newPage();
+          old.on('pageerror', error => me.errors.push(error.message));
+          if (deaf) await old.addInitScript(() => addEventListener('storage', event => event.stopImmediatePropagation(), true));
+          await old.goto(LESSON);
+          await ready(old);
+          return {me, old, page: me.page};
+        };
+        // What one tab wrote reaches the other a moment later.
+        const same = async (from, to) => {
+          const want = await from.evaluate(key => localStorage.getItem(key), KEY);
+          await to.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY, want]);
+          await to.bringToFront();
+          await rest(to);
+        };
+        const finish = async page => {
+          await page.bringToFront();
+          await page.check('input[value=No]');
+          await next(page, 'run');
+          await build(page, good);
+          await step(page, 'fix');
+          const faulty = await code(page);
+          await page.fill('[data-code]', FIXED(faulty));
+          await build(page, good);
+          await rest(page);
+          assert.equal((await record(page)).done, true);
+          return faulty;
+        };
+        // Finished in one, a guess in the other.
+        let {me, old, page} = await pair();
+        const faulty = await finish(page), fixed = FIXED(faulty);
+        await same(page, old);
+        if (!deaf) {
+          const now = await state(old);
+          assert.deepEqual([now.open, now.results], [['read'], ['Your guess: No', 'It ended with: Second', 'Answer', 'Fixed'].map((words, index) => index === 2 ? now.results[2] : words)], place);
+          assert.equal(await shown(old, 'input[value=Yes]'), false, 'the question is answered there too');
+        } else await old.check('input[value=Yes]');
+        await next(old, 'run');
+        let now = await record(old);
+        assert.deepEqual([now.done, now.fixed, now.fix, now.choice], [true, true, fixed, deaf ? 'Yes' : 'No'], place);
+        await step(old, 'fix');
+        assert.equal(await code(old), fixed, place);
+        assert.equal(await shown(old, '[data-donebar]'), true, place);
+        // And the first tab follows.
+        await same(old, page);
+        assert.equal(await shown(page, '[data-donebar]'), true, place);
+        assert.equal(await code(page), fixed, place);
+        // A key in an older copy brings the newer one, and says so.
+        await page.fill('[data-code]', fixed + '// one\n');
+        await same(page, old);
+        if (deaf) {
+          assert.equal(await code(old), fixed);
+          await old.locator('[data-code]').press('Control+End');
+          await old.keyboard.type('x');
+        }
+        assert.equal(await code(old), fixed + '// one\n', place);
+        assert.equal(await old.locator('.code-news').evaluateAll((list, words) => list.filter(node => {
+          const box = node.getBoundingClientRect();
+          return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+        }).length, NEWER), 1, place + ': said once, in view');
+        assert.equal((await record(old)).fix, fixed + '// one\n', place);
+        await old.locator('[data-code]').press('Control+End');
+        await old.keyboard.type('// two');
+        assert.equal((await record(old)).fix, fixed + '// one\n// two', place);
+        assert.equal(await old.getByText(NEWER).count(), 0, place + ': it goes with the next key');
+        // A tab that was asleep looks when the learner comes back to it.
+        await same(old, page);
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await page.fill('[data-code]', fixed + '// three\n');
+        await same(page, old);
+        await old.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        assert.equal(await code(old), fixed + '// three\n', place);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+
+        // The example changed in one and the fix in the other: both stay. A reset in one leaves the other's work.
+        ({me, old, page} = await pair());
+        await step(old, 'fix');
+        await old.fill('[data-code]', faulty + '// mine\n');
+        await same(old, page);
+        const starter = await code(page);
+        await page.fill('[data-code]', starter + '// mine\n');
+        now = await record(page);
+        assert.deepEqual([now.code, now.fix], [starter + '// mine\n', faulty + '// mine\n'], place);
+        await page.locator('[data-reset]').click();
+        now = await record(page);
+        assert.deepEqual([now.code, now.fix], [starter, faulty + '// mine\n'], place);
+        // During a build the editor stays as it is. A pass of the older copy counts, and the newer copy is kept.
+        await same(page, old);
+        await old.fill('[data-code]', fixed);
+        await same(old, page);
+        await step(page, 'fix');
+        assert.deepEqual([await code(page), await code(old)], [fixed, fixed], place);
+        await old.evaluate(() => { window.hold = true; });
+        await build(old, good);
+        await page.bringToFront();
+        await page.fill('[data-code]', fixed + '// newer\n');
+        await same(page, old);
+        assert.equal(await code(old), fixed, place);
+        await old.evaluate(() => { window.hold = false; window.held(); });
+        await rest(old);
+        now = await record(old);
+        assert.deepEqual([now.done, now.fix, await code(old)], [true, fixed + '// newer\n', fixed + '// newer\n'], place);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+
+        // Started again in one, and then finished in the other: the first tab holds nothing newer.
+        ({me, old, page} = await pair());
+        await finish(page);
+        await same(page, old);
+        await page.bringToFront();
+        await page.locator('.lesson-restart button').click();
+        await rest(page);
+        await same(page, old);
+        await old.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await step(old, 'fix');
+        assert.equal(await code(old), faulty, place);
+        await old.fill('[data-code]', fixed);
+        await build(old, good);
+        await rest(old);
+        await same(old, page);
+        await step(page, 'fix');
+        await same(page, old);
+        now = await record(old);
+        assert.deepEqual([now.done, now.fixed, now.fix], [true, true, fixed], place + ': the work after a restart stays');
+        assert.deepEqual([await code(page), await code(old)], [fixed, fixed], place);
+        assert.equal(await old.getByText(NEWER).count(), 0, place);
+
+        // A guess in one while the other builds the example: the build's output stays, also on the next visit.
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+        ({me, old, page} = await pair());
+        await next(page, 'run').catch(() => step(page, 'run'));
+        await page.evaluate(() => { window.hold = true; });
+        await build(page, good);
+        await old.bringToFront();
+        await old.check('input[value=Yes]');
+        await same(old, page);
+        await page.evaluate(() => { window.hold = false; window.held(); });
+        await rest(page);
+        assert.match(await page.textContent('[data-output]'), /^First\nSecond/, place);
+        assert.equal((await state(page)).results[1], 'It ended with: Second', place);
+        await page.reload();
+        await ready(page);
+        assert.match(await page.textContent('[data-output]'), /^First\nSecond/, place);
+        assert.equal((await state(page)).results[1], 'It ended with: Second', place);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+
+      // A tab still open on the course as it was before the steps knows no other tab, and writes
+      // its own copy: a guess, with no fix and no done mark. The finished lesson here puts them back.
+      for (const done of [true, false]) {
+        const at = new URL('../../values/lesson-3/', LESSON).href, key = 'c-foundry:pilot:values-3', mine = '// my work\n';
+        const me = await learner({at, kept: {[key]: JSON.stringify({form: 2, mode: 'fix', code: null, fix: mine, choice: 'A', marked: true, opened: true, done, step: 'fix',
+          ran: '4 1', told: true, fixed: done})}}), {page} = me, live = await me.context.newPage();
+        await live.goto(new URL('../../../', LESSON).href);
+        assert.equal(await code(page), mine);
+        await live.evaluate(([key, value]) => localStorage.setItem(key, value), [key,
+          JSON.stringify({form: 2, mode: 'example', code: await page.evaluate(() => document.querySelector('[data-code]').defaultValue), fix: null, choice: 'B', marked: false, opened: false, done: false})]);
+        await live.waitForFunction(key => JSON.parse(localStorage.getItem(key)).fix, key);
+        const now = await live.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+        assert.deepEqual([now.fix, now.done, now.fixed], [mine, done, done]);
+        assert.equal(await live.locator('li[data-lesson="values-3"].is-done').count(), Number(done), 'the tick on the home page');
+        assert.equal(await code(page), mine);
+        assert.equal(await page.getByText(NEWER).count(), 0);
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }
@@ -644,7 +1154,7 @@ const assert = require('node:assert/strict');
         // Start this lesson again puts each step back to its first state.
         await page.locator('.lesson-restart button').click();
         await rest(page);
-        await is('after Start again', 'read', 'Skip the guess, and run it', '');
+        await is('after Start again', 'read', '', '');
         await step(page, 'why');
         await is('step 3 after Start again', 'why', 'Go to step 2: Run it', 'Run the program first. Then the answer is here.');
 
@@ -742,11 +1252,30 @@ const assert = require('node:assert/strict');
         await page.fill('[data-code]', FIXED(faulty));
         await build(page, good);
         await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
+        assert.equal((await record(page)).fixed, true);
+        // On a later visit nothing says that the program has a fault, also not to a screen reader.
+        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(), document.querySelector('.step-how').checkVisibility(),
+          document.querySelector('[data-code]').getAttribute('aria-describedby').includes('goal-')]);
+        assert.deepEqual(await goal(), [true, false, true]);
         await page.reload();
         await ready(page);
-        await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', GOAL);
-        await page.fill('[data-code]', faulty);
-        await is('the fix again', 'fix', 'Build and run', GOAL);
+        await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', '');
+        assert.deepEqual(await goal(), [false, false, false]);
+        for (const part of ['[data-donebar]', '[data-step=fix] [data-again]']) assert.equal(await shown(page, part), true, part);
+        // While the learner types nothing above the code moves. Only the main button changes.
+        const line = () => page.locator('[data-code]').evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), steady = await line();
+        await page.fill('[data-code]', faulty + ' ');
+        await is('the fix again', 'fix', 'Build and run', '');
+        assert.equal(await line(), steady);
+        await page.fill('[data-code]', FIXED(faulty));
+        // Try again brings the fault back, and with it the goal, also after a reload.
+        await page.locator('[data-step=fix] [data-again]:visible').click();
+        assert.equal(await code(page), faulty);
+        await is('Try again', 'fix', 'Build and run', GOAL);
+        await page.reload();
+        await ready(page);
+        await is('a finished lesson with the fault back', 'fix', 'Build and run', GOAL);
+        assert.deepEqual(await goal(), [true, true, true]);
         if (width === 844) {
           // Build and run at the lower edge of the left side: Output still comes into it.
           await page.evaluate(() => {
@@ -766,8 +1295,25 @@ const assert = require('node:assert/strict');
         assert.equal(await main(other.page), 'Build and run');
         await named(other.page, 'step 4 first');
         assert.equal(await shown(other.page, '[data-code]'), true);
+        // A program that never ends: the result says so, not a hint about something else.
+        await other.page.fill('[data-code]', '/* never ends */\n');
+        await build(other.page, {compile: ok, run: {expired: true, status: 124, out: '', err: ''}});
+        assert.equal(await text(other.page, '[data-fix-feedback]'), 'Not fixed yet. Your program did not end, so the page stopped it after 30 seconds. Look for what keeps it running.');
         await other.context.close();
       }
+      // Lesson 1.4: curly quotation marks give errors that its hints would take for another mistake.
+      const curly = await learner({at: CHAPTER + 'lesson-4/'});
+      await step(curly.page, 'fix');
+      const wrong = {compile: {status: 1, err: "main.c:4:12: error: stray '\\342' in program\nmain.c:4:22: error: stray '\\' in program\n"}};
+      for (const [from, to, words] of [['"Goodbye\\n);', '\u201cGoodbye\\n\u201d);', /^Not fixed yet\. The program did not build\. main\.c contains curly quotation marks/],
+        ['\u201cGoodbye\\n\u201d);', '"Goodbye"\\n); // it\u2019s', /^Not fixed yet\. The \\n is part of the text/]]) {
+        const before = await code(curly.page);
+        assert.ok(before.includes(from));
+        await curly.page.fill('[data-code]', before.replace(from, to));
+        await build(curly.page, wrong);
+        assert.match(await text(curly.page, '[data-fix-feedback]'), words);
+      }
+      await curly.context.close();
       // Work that the long form saved, before the question was answered.
       const start = {form: 2, mode: 'example', fix: null, choice: 'Yes', marked: false, opened: false, done: false};
       for (const [name, value, words, button] of [
@@ -870,6 +1416,22 @@ const assert = require('node:assert/strict');
             watch();
           }));
           assert.ok(Math.max(...tops) - Math.min(...tops) <= 16, `the code stays where it was: ${tops.map(Math.round)}`);
+          // The check changes the text beside the code. The code and Output stay where they are.
+          await page.waitForTimeout(600);
+          const top = () => page.locator('.steps-bench').evaluate(node => node.getBoundingClientRect().top);
+          for (const [source, reply] of [[value => value, short], [FIXED, good]]) {
+            const from = await top();
+            // By script, because a click by the test's browser may move the page first.
+            await page.evaluate(([value, answer]) => {
+              const box = document.querySelector('[data-code]');
+              box.value = value;
+              box.dispatchEvent(new Event('input', {bubbles: true}));
+              window.reply = answer;
+              document.querySelector('[data-build]').click();
+            }, [source(await code(page)), reply]);
+            await page.waitForTimeout(1200);
+            assert.ok(Math.abs(await top() - from) <= 1, `the left side does not slip when a check ends: ${from} to ${await top()}`);
+          }
           await page.setViewportSize({width, height: HEIGHTS[width]});
           await step(page, 'read');
           await page.waitForTimeout(900);

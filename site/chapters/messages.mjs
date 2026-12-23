@@ -51,13 +51,17 @@ export function fileMissing(errors) {
 }
 
 // Curly quotation marks, often pasted from a document. C needs straight ones.
+// Inside a comment or a text in straight ones they are no mistake.
 export const CURLY_QUOTES = /[\u2018\u2019\u201C\u201D]/;
+export function curlyQuotes(source) {
+  return CURLY_QUOTES.test(source.replace(/\/\/.*|\/\*[\s\S]*?\*\/|(["'])(?:(?!\1)[^\\\n]|\\.)*\1/g, ' '));
+}
 // GCC's linker, then TinyCC's.
 const NO_MAIN = /undefined reference to `main'|undefined symbol 'main'/;
 
 // A plain hint for a failed build, or '' when there is none.
 export function buildHint(source, errors, compiler = 'gcc') {
-  if (CURLY_QUOTES.test(source))
+  if (curlyQuotes(source))
     return 'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. ' +
       'C needs straight quotation marks: retype them in the editor.';
   if (NO_MAIN.test(errors))
@@ -65,6 +69,13 @@ export function buildHint(source, errors, compiler = 'gcc') {
       'This message comes from the linker, the last step of a build, so it has no line number. ' +
       'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
   return '';
+}
+
+// The compiler's first error, in a sentence. A build can also fail without one
+// that names a line, as when there is no main or when it takes too long.
+export function firstError(compile) {
+  const [, line, words] = /^main\.c:(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(compile.err ?? '') ?? [];
+  return line ? 'The first error names line ' + line + ': ' + words : 'The reason is below Build and run.';
 }
 
 // Compares a program's output with a chapter task's target, or with the

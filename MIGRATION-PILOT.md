@@ -90,32 +90,49 @@ Changes after an independent review of the lesson form on 2026-12-21:
 
 ## A lesson in steps
 
-From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 is the first one. The other nine lessons and the two chapter tasks have the long form, and work as before.
+From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 was the first one. All ten lessons of chapters 1 and 2 are in steps now. The two chapter tasks have no steps, and work as before. Where a list above describes the long form, such as the box that opens and closes, or the "Back to the example" button, the steps replace that part.
 
 - The steps are: Read the program and guess, Run it, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
 - A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
-- A step is a heading with a button, not a `<details>`: the two safety warnings are in the step Run it, and the page rules want them outside every `<details>` (`runtime_pin.py`). A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
+- A step is a heading with a button, not a `<details>`, so that a list of headings has the steps. A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
 - Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
 - A learner may be early, late or out of order in any step. One rule holds for all of them: the text names only what is on the page at that moment, and the one main button does what is needed next. "Early and out of order", below, lists the states.
 - Below 768 px the program, and the part with Build and run, move into the open step. From 768 px they stay on the left, and the steps are on the right.
 - Each step has an address, `#step-1` to `#step-4`. Back goes to the step before. A visit without one opens the step where the learner was.
 - The page moves only as far as a first look at the step needs. It glides, or moves at once when the device asks for less motion.
-- The record has three more fields: `step`, `ran` and `told`. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
+- The record has five more fields: `step`, `ran`, `told`, `fixed` and, in a lesson whose fix program changed, `fixVersion`. `fixed` says that the kept fix has passed, so a finished lesson never says again that its program has a fault. Everything else is as in the long form. So work from the long form opens at its step, and the long form reads a record from the steps as its own.
 - Each program keeps its output and its hint while the learner looks at another step.
 - Less is said. No Run last build, no "Not built yet", and no second copy of a check's result in the status line. The line and column show only while the editor has the focus. "Edits are saved in this browser." shows once in a browser (`c-foundry:edits-said`). A problem with saving always shows. The reset button shows when there is something to reset.
 
+The program to fix is not the example. The learner can open the example in step 4, so a fix that is the example word for word can be passed by copying it. Six fix programs of the approved draft changed for that reason:
+
+| Lesson | Was | Now |
+| --- | --- | --- |
+| 1.1 | Hello, C! on two lines | Good morning! on two lines |
+| 1.2 | First, Second, with `return` between | Ready, Set, Go, with `return` before Go |
+| 1.3 | `Count: %%d` with 3 | `Loaded: %%d%%` with 65, so one of the two `%%` is right |
+| 1.5 | Hi! and count=4 | Welcome and count=8 |
+| 2.1 | distance 2.5 to one digit | price 4.75 to two digits |
+| 2.5 | 0 minus 1 | 3 minus 5 |
+
+- `test_copying_the_example_does_not_pass` tries the whole example, and each of its lines in place of each line of the faulty program, in every lesson.
+- `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." The record keeps that news (`newFix`) until the learner has opened step 4. A learner who had changed the old program also reads that this work is not in the editor. It is kept (`oldFix`), and stands under "Your old program" at the end of the step, with a button to copy it, until the new program is fixed. `<template data-old-faulty>` holds each earlier program as given, so an untouched one is not taken for work. A finished lesson stays finished.
+- `data-question-version` does the same for a question whose program changed. A guess about the old one is cleared, the question is asked again, and step 1 says "This program and its question are new since your last visit, so your guess is cleared." (`newQuestion`) The done mark, the fix and a changed example stay.
+- When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
+
 Changed for every lesson at the same time:
 
-- Resetting in a tab that shows no work asks first when another tab has saved work, because the reset clears it.
+- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the line above it says "You changed this program in another tab. This is the newer one." Only "Start this lesson again" takes a done mark away. A reset example is followed too: Reset example leaves a record, not nothing. A guess alone clears no Output in the other tab.
+- A tab that still shows the course from before the steps takes nothing in, and writes its own copy. The new page keeps the fix and the done mark that it knows, and writes them back at once. It cannot do that when no new tab is open.
 - "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
 ### Early and out of order
 
-The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
+The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and at most one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
 
 | Step | State | Text | Main button |
 | --- | --- | --- | --- |
-| 1 | No guess yet | The question | Skip the guess, and run it |
+| 1 | No guess yet | The question | None. "Skip the guess, and run it" is a plain button. |
 | 1 | A guess, or an answered question | The question, or the answer | Next: run it |
 | 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: run it |
 | 2 | Before a run | The step's own line | Build and run. There is no Next yet. |
@@ -123,6 +140,7 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 2 | The run ended | Output | Next: what happened |
 | 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
 | 2 | Changed code ran | This was the changed program. The question is about the program as given. | Reset example |
+| 2 | The program as given did not build, as planned (lesson 1.4) | The build failed, as this lesson planned. Step 3 says why. | Next: what happened |
 | 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
 | 2 | Stopped, or Linux failed | The status line says why | Build and run |
 | 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
@@ -134,9 +152,11 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
 | 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
-| 4 | Not fixed yet | The hint | Build and run |
-| 4 | Fixed, also on a later visit | Fixed, or that the lesson is done | Next: the next lesson |
-| 4 | The fix is changed again | The goal | Build and run |
+| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits, or that the program did not end | Build and run |
+| 4 | The program to fix changed since the last visit | That there is a new program, where the work on the old one is, and that a finished lesson stays done. Then the goal. | Build and run |
+| 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
+| 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
+| 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |
 
 - "As given" is the program that Reset example brings back.
 - Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.
@@ -146,7 +166,15 @@ The first owner test on a phone found a dead end: What happened, opened before a
 - The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
 - On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
-`lesson_steps.py` turns the other lessons into steps. It stops at a page that lacks a part it expects, and prints the sentences that a person must read again. `tests/test_pilot.py` converts every lesson in memory, so the script cannot fall behind the pages. `tests/steps-browser.cjs` tests the steps.
+`lesson_steps.py` turns a lesson in the long form into steps. It needs the lesson's own sentence for Run it, stops at a page that lacks a part it expects, and prints the sentences that a person must read again. Chapters 3 to 5 are still drafts in the long form and need it once each. `tests/long-form-lesson.html` is lesson 2.4 as it was, and `tests/test_pilot.py` converts it, so the script cannot fall behind the pages. When no lesson is in the long form, remove the script, that file and the long form's code in `pilot.mjs`.
+
+`tests/steps-browser.cjs` tests the steps. Its groups `ten`, `fits` and `kept` go through every lesson: each choice, five widths and 200% text, and work saved by the long form in each state.
+
+Wording changed in the nine lessons, because the parts of a lesson are now apart:
+
+- Each lesson's Run it says what to look for in Output.
+- Lesson 1.4: the mistake is on line 5, after a line that is right, and the question is what Output will show. It tests a common belief: that the lines before a mistake still run. The owner approved this in place of the draft's question. The first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
+- Lesson 2.5: the program is not beside the explanation, so it says which lines and numbers it means. It no longer gives away the answer to the second optional step.
 
 ### The warnings line, the TinyCC box and the GCC line are gone
 

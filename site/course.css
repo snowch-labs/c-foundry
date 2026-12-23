@@ -206,7 +206,7 @@ footer{margin:1.5rem 0}
 .lesson-predict.is-opened>summary{cursor:pointer;min-height:48px;padding-right:2rem;position:relative}
 .lesson-predict.is-opened>summary::after{content:"\25BE";position:absolute;right:.2rem;top:.6rem;font-size:1.1rem;color:var(--muted)}
 .lesson-predict.is-opened[open]>summary::after{content:"\25B4"}
-.lesson-choices{display:grid;gap:.5rem;margin:.6rem 0 0}
+.lesson-choices{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:.6rem 0 0}
 .lesson-choices[hidden]{display:none}
 .pilot-lesson .lesson-choice{display:flex;gap:.7rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:.6rem;padding:.65rem .8rem;min-height:48px;background:var(--bg);font-weight:400}
 .lesson-choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -215,7 +215,7 @@ footer{margin:1.5rem 0}
 .lesson-letter{font-weight:700;margin-right:.3rem}
 .lesson-out{display:inline-block;width:auto;max-width:100%;margin:.3rem 0 0;padding:.3rem .55rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top;font-size:.92rem}
 .lesson-guess{display:block;margin:.3rem 0 0}
-.pilot-lesson input[data-guess]{display:block;min-height:48px;width:8rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink);font:inherit}
+.pilot-lesson input[data-guess]{display:block;min-height:48px;width:8rem;max-width:100%;box-sizing:border-box;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--ink);font:inherit}
 .lesson-skip{font-size:.88rem;color:var(--muted);margin:.5rem 0 0}
 .lesson-skip[hidden]{display:none}
 .lesson-feedback,.lesson-fix-feedback{border-left:5px solid var(--done);background:var(--good-bg);color:var(--ink);border-radius:.5rem;padding:.6rem .8rem;margin-top:.7rem}
@@ -277,7 +277,7 @@ footer{margin:1.5rem 0}
 /* A lesson in steps (steps.mjs): the parts of the lesson form in four steps.
    Without scripts and on paper every step is open. With scripts one is, and the
    others are rows with their results. */
-.lesson-form.is-steps{display:block;scroll-margin-top:.5rem}
+.lesson-form.is-steps{display:block;overflow-wrap:break-word;scroll-margin-top:.5rem}
 .steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:.6rem;min-width:0}
 .pilot-lesson .step{counter-increment:step;margin:0;padding:0;min-width:0;border:1px solid var(--line);border-radius:.75rem;background:var(--card)}
 .step-title{margin:0;font-size:1rem;line-height:1.35}
@@ -295,7 +295,10 @@ footer{margin:1.5rem 0}
 .step-body>:first-child,.step-body>.lesson-fix>:first-child{margin-top:.2rem}
 .step-next{margin:1rem 0 0}
 .step-next button{min-height:48px}
-.step-notice,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
+.step-next button,.step-need button{padding-inline:min(.8rem,4vw);max-width:100%}
+.is-steps button,.is-steps summary{overflow-wrap:anywhere}
+.step-notice,.step-news,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
+.pilot-lesson .step-news{font-weight:400}
 .step-need{margin:1rem 0 0}
 .step-need p{margin:0 0 .7rem}
 .step-need button{min-height:48px}
@@ -306,6 +309,8 @@ footer{margin:1.5rem 0}
 }
 .step-more,.pilot-lesson .lesson-try{margin-top:.6rem}
 .step-more[hidden]{display:none}
+.step-copy{margin:.4rem 0 .6rem}
+.step-copy button{min-height:44px}
 .step-more>summary,.lesson-try>summary{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.95rem}
 .step-more>summary::before,.lesson-try>summary::before{content:"\25B8";content:"\25B8" / ""}
 .step-more[open]>summary::before,.lesson-try[open]>summary::before{content:"\25BE";content:"\25BE" / ""}
@@ -331,6 +336,8 @@ footer{margin:1.5rem 0}
 .is-steps textarea:focus~.pilot-position{visibility:visible}
 .is-steps .edit-note{left:.3rem;color:var(--muted)}
 .is-steps .edit-note.is-problem{position:static;color:inherit;font-weight:650}
+.code-news{margin:0;font-weight:650}
+.code-news:not(:empty){margin:.2rem 0 .5rem}
 .is-steps .bar{min-height:44px;flex-wrap:nowrap}
 .is-steps .bar button{min-width:0;overflow-wrap:anywhere}
 .pilot-lesson .is-steps .lesson-code textarea{min-height:0}
@@ -345,6 +352,7 @@ footer{margin:1.5rem 0}
 .is-wide .steps-bench .lesson-run{margin-top:.8rem}
 .is-wide .step-slot,.is-wide .step-more:has(.step-slot){display:none}
 /* One main button at a time: here it is Next. */
+.is-steps .lesson-done a{border:1px solid var(--accent);max-width:100%;padding-inline:min(1.1rem,4vw);overflow-wrap:anywhere}
 .is-steps:not(.is-onward) .lesson-done a{background:var(--card);color:inherit;border:1px solid var(--line)}
 .is-steps.is-onward [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
 @media(min-width:48rem) and (max-width:64rem){.is-wide .lesson-code textarea{font-size:14px;padding:.6rem}}

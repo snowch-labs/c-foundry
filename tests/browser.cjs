@@ -128,11 +128,12 @@ async function verify(browser) {
     assert.equal(await block.isVisible(), false);
 
     // Lesson 1.1 from the contents, in place, after its fix step passed: the
-    // lesson shows its done bar, and the home page then marks it done and
+    // lesson shows it as fixed, and the home page then marks it done and
     // continues at 1.2. tests/lesson-form-real.cjs passes the fix steps in Linux.
     await page.evaluate(() => localStorage.setItem('c-foundry:pilot:first-program-1', JSON.stringify({done: true})));
     await page.locator('li[data-lesson="first-program-1"] a').click();
     await page.waitForURL(root + 'chapters/first-program/lesson-1/');
+    await page.locator('#lesson-1 [data-step=fix] .step-title button').click();
     await page.locator('#lesson-1 [data-donebar]').waitFor();
     assert.match(await page.textContent('#lesson-1 [data-donebar]'), /Lesson 1\.1 done\./);
     await page.locator('header [data-home]').click();

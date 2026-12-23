@@ -21,9 +21,12 @@
 <h1 aria-describedby="lesson-place">1.3 Printing with printf</h1>
 <p>So far <code>printf</code> has printed fixed text. How can a call print a number? And how do you print a percent sign, which <code>printf</code> treats specially?</p>
 <p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside it, the compiler turns <code>\n</code> into a newline before the program runs. A sequence that starts with a percent sign is different. The compiler leaves it alone, and <code>printf</code> reads it as a conversion when the program runs.</p>
-<div class="lesson-form">
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
 <div class="lesson-card lesson-code">
-<p class="lesson-step">Read this program</p>
 <div class="bar"><label for="code-first-program-3">main.c<span class="visually-hidden"> for lesson 1.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.3</span></button></div>
 <textarea id="code-first-program-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-3">#include &lt;stdio.h&gt;
 
@@ -33,67 +36,91 @@ int main(void) {
     return 0;
 }
 </textarea>
+<p class="edit-note" data-storage role="status"></p>
 <p class="pilot-position" id="position-first-program-3" data-position>Line 1, column 1</p>
 </div>
-<details class="lesson-card lesson-predict" id="predict-first-program-3" data-predict data-answer="C" data-answer-text="C" open>
-<summary><span class="lesson-step" data-predict-step>Before you run it</span><span class="lesson-question" id="question-first-program-3">What does line 5, the <code>printf</code> line for Progress, print?</span><span class="lesson-result" data-predict-result></span></summary>
+<div class="lesson-predict" id="predict-first-program-3" data-predict data-answer="C" data-answer-text="C">
+<p><span class="lesson-question" id="question-first-program-3">What does line 5, the <code>printf</code> line for Progress, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-3">
 <label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Progress: 100%%</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Progress: 100</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Progress: 100%</code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>Not sure? Build and run anyway. A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> In a format string, <code>%%</code> asks for one percent sign, so only one is printed.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The <code>%%</code> does print something: one percent sign. It takes no argument.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The <code>%%</code> prints one percent sign and takes no argument.</template>
 <template data-feedback=""><strong>Answer: C.</strong> The <code>%%</code> prints one percent sign and takes no argument.</template>
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-</details>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run it</h2>
+<div class="step-body">
+<p>Choose Build and run. Then read the second line of Output, which line 5 printed.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-first-program-3">Output<span class="visually-hidden"> of lesson 1.3</span></h2>
+<h3 class="pilot-output-heading" id="output-first-program-3">Output<span class="visually-hidden"> of lesson 1.3</span></h3>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-3">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
 </div>
-<details class="lesson-card lesson-explain" data-explain open>
-<summary><h2>Walkthrough<span class="visually-hidden"> for lesson 1.3</span></h2></summary>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
 <p>Ordinary text in the format string goes to Output as it is. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument. <a href="../../values/lesson-1/">Chapter 2 introduces more types and their conversions</a>.</p>
-<h3>Try it (optional)</h3>
-<p>These steps are optional. The lesson is done when you fix the program in Fix this code.</p>
-<ol><li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="pilot-snippet"><code>printf("Count: %d\n", 7);
-printf("Progress: 75%%\n");</code></pre></li></ol>
 <h3>Watch for</h3>
 <p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. GCC warns about most of these mistakes, and this page shows its warnings at the top of Output.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="pilot-snippet"><code>printf("Count: %d\n", 7);
+printf("Progress: 75%%\n");</code></pre></li></ol>
 </details>
-<section class="lesson-card lesson-fix" id="fix-first-program-3" data-fix aria-labelledby="fix-title-first-program-3" data-fix-no-warnings data-fix-variant-pattern=",\s*3\s*\)" data-fix-variant-replacement=", 7)" data-fix-variant-find="the argument 3" data-fix-variant-change="the argument 7">
-<p class="lesson-step">Now you</p>
-<h2 id="fix-title-first-program-3">Fix this code<span class="visually-hidden"> for lesson 1.3</span></h2>
-<p data-fix-goal>This program should print Count: 3, then Progress: 100%. It has one fault.</p>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-first-program-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern=",\s*65(?=\s*[,)])" data-fix-variant-replacement=", 40" data-fix-variant-find="the argument 65" data-fix-variant-change="the argument 40" aria-label="Fix this code">
+<p data-fix-goal>This program should print Loaded: 65%, but it does not print the number. It has one fault.</p>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Loaded: %%d%%\n&quot;, 65);
+    return 0;
+}</code></pre>
+<pre data-fix-target hidden>Loaded: 65%</pre>
+<pre data-fix-variant-target hidden>Loaded: 40%</pre>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. To print the number 65, the format needs a conversion that takes the argument.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. Print it with a conversion.</template>
+<template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep it after the format string and print it with a conversion.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about the last percent sign. One percent sign alone starts a conversion. The end of the text was right with two.</template>
+<template data-hint-general>Output should show the number 65 with one percent sign after it. Which part of the format string takes the argument?</template>
+<template data-fix-pass>The conversion <code>%d</code> takes the argument 65 and prints it as a number.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Count: %%d\n&quot;, 3);
     printf(&quot;Progress: 100%%\n&quot;);
     return 0;
-}</code></pre>
-<pre data-fix-target hidden>Count: 3
-Progress: 100%</pre>
-<pre data-fix-variant-target hidden>Count: 7
-Progress: 100%</pre>
-<div class="controls"><button type="button" class="pilot-primary" data-fix-load>Load the faulty program<span class="visually-hidden"> for lesson 1.3</span></button><button type="button" data-fix-back hidden>Back to the example<span class="visually-hidden"> for lesson 1.3</span></button></div>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Count: %d$" data-when-source-not=",\s*3\s*\)">In a format string, <code>%%</code> always prints a percent sign. To print the number 3, the format needs a conversion that takes the argument.</template>
-<template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 3 after the format string is not used. Print it with a conversion.</template>
-<template data-fix-hint data-phase="variant-missing">The page could not find the argument 3. Keep it after the format string and print it with a conversion.</template>
-<template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about line 5. One percent sign there starts a conversion. Line 5 was right with two percent signs.</template>
-<template data-hint-general>The first line should show the number 3. Which part of the format string takes the argument?</template>
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>
+</div>
+</li>
+</ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>

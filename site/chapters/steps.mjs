@@ -13,8 +13,8 @@
 // There is one editor and one Output. On a phone they go into the step that
 // needs them. From 48rem they stay on the left, and the steps change beside them.
 //
-// The titles are headings with buttons, not <summary> elements: the two safety
-// warnings beside Build and run must be in no <details> (runtime_pin.py, check 5).
+// The titles are headings with buttons, not <summary> elements, so that a list of
+// headings has the steps.
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
@@ -27,10 +27,13 @@ const REST_MS = 350;
 // guess was read there, so it goes on at what happened.
 export function placeOf(draft) {
   const ran = typeof draft?.ran === 'string' ? draft.ran : '';
-  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true};
+  // Whether the fix in the record passed. The long form did not say. There, work
+  // on the fix of a finished lesson counts as the fix that passed.
+  const fixed = draft?.done === true && (draft.fixed ?? typeof draft.fix === 'string') === true;
+  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true, fixed};
   const marked = draft?.form === 2 && draft.marked === true;
   const step = draft?.form === 2 && draft.mode === 'fix' ? 'fix' : marked ? 'why' : 'read';
-  return {step, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
+  return {step, fixed, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
 }
 
 function make(tag, className = '', text = '') {
@@ -38,6 +41,13 @@ function make(tag, className = '', text = '') {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+// Only new words are written. A tap on a button takes the focus from the number
+// that the learner typed, which draws the steps again in the middle of the tap.
+// WebKit drops a tap whose words were replaced meanwhile.
+function write(node, words) {
+  if (node.textContent !== words) node.textContent = words;
 }
 
 // Not in a closed step or a closed list. An empty line has no size, but it counts.
@@ -132,9 +142,39 @@ export function mountSteps(lesson, {bring, moved}) {
   end.append(form.fixFeedback, form.redo.parentNode, form.donebar);
   how.after(end);
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
+  // The fix step's program changed since the learner's last visit.
+  const news = make('p', 'pilot-note step-news');
+  form.goal.before(news);
+  // The question changed since then, and with it the program.
+  const asked = make('p', 'pilot-note step-news');
+  row('read').body.prepend(asked);
+  // Work on the old program, at the end of the step. A tap copies it.
+  const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy it'), copied = make('span');
+  oldCode.tabIndex = 0;
+  oldCode.setAttribute('aria-label', 'Your old program');
+  copy.type = 'button';
+  copied.setAttribute('role', 'status');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(oldCode.textContent);
+      write(copied, ' Copied.');
+    } catch {
+      getSelection().selectAllChildren(oldCode);
+      write(copied, ' Selected. Copy it from here.');
+    }
+  });
+  const copyLine = make('p', 'step-copy');
+  copyLine.append(copy, copied);
+  old.append(oldCode, copyLine);
+  row('fix').body.append(old);
   const notice = make('p', 'pilot-note step-notice'), wait = make('p', 'pilot-note step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
+  const finished = () => lesson.done && passed !== null && lesson.fix === passed;
+  const arrive = place => {
+    ({ran, told} = place);
+    passed = place.fixed && lesson.fix !== form.fix.faulty ? lesson.fix : null;
+  };
   // The program of the step, and whether a build of the other one still holds the editor.
   const program = () => current === 'fix' ? 'fix' : 'example';
   const waiting = () => lesson.busy && lesson.mode !== program();
@@ -173,26 +213,30 @@ export function mountSteps(lesson, {bring, moved}) {
     const result = {
       read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
       run: running('example') ? 'Still running' : !marked && missed('example') ? 'It did not finish' :
-        !marked || !ran ? '' : /^Compiler errors:/.test(ran) ? 'It did not build' : 'It ended with: ' + ended,
+        !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'It did not build' : 'It ended with: ' + ended,
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
       fix: running('fix') ? 'Still running' : missed('fix') ? 'It did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
-      word.textContent = seen[id] ? ', done' : '';
-      line.textContent = result[id];
+      write(word, seen[id] ? ', done' : '');
+      write(line, result[id]);
     }
     // A result line that comes in a step above moves the open step down. Not
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;
     if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    row('read').body.querySelector('[data-next]').textContent = choice || marked ? ONWARD.run : 'Skip the guess, and run it';
+    asked.hidden = !lesson.newQuestion || Boolean(choice) || marked;
+    write(asked, 'This program and its question are new since your last visit, so your guess is cleared.' + (done ? ' The lesson stays done.' : ''));
+    if (current === 'read' && !asked.hidden) lesson.unasked = false;
+    // Without a guess it is there, but it is not what the page asks for.
+    const onwardToRun = row('read').body.querySelector('[data-next]');
+    write(onwardToRun, choice || marked ? ONWARD.run : 'Skip the guess, and run it');
+    onwardToRun.classList.toggle('pilot-primary', Boolean(choice || marked));
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
-    const finished = done && lesson.fix === passed;
-    root.classList.toggle('is-onward', current === 'fix' ? finished : current !== 'run' || marked || changedRun());
-    how.hidden = finished && !form.fixFeedback.hidden;
+    root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
     last.firstChild.classList.toggle('pilot-primary', marked);
     onward.hidden = !marked;
     again.lastChild.classList.toggle('pilot-primary', changedRun());
@@ -205,8 +249,8 @@ export function mountSteps(lesson, {bring, moved}) {
       running('example') ? ['The program has not finished. The answer comes here after that.', 'See it run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run it again'] :
       ['Run the program first. Then the answer is here.', 'Run it'];
-    first.firstChild.textContent = words;
-    first.lastChild.textContent = 'Go to step 2: ' + name;
+    write(first.firstChild, words);
+    write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
     // out what is about a program that is not there yet.
     root.classList.toggle('is-waiting', waiting());
@@ -237,6 +281,23 @@ export function mountSteps(lesson, {bring, moved}) {
     again.firstChild.textContent = (changedRun() ? 'This was the changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
   }
 
+  // A program that is fixed has no fault to look for. On a later visit even the goal,
+  // which names the fault, is no longer true: Lesson done and Try again are enough.
+  // The lines are above the code, so they change with a step or a build, not while the learner types.
+  function tidyFix() {
+    how.hidden = finished();
+    form.goal.hidden = finished() && form.fixFeedback.hidden;
+    news.hidden = !lesson.renewed || finished();
+    old.hidden = !lesson.oldFix || finished();
+    write(oldCode, lesson.oldFix ?? '');
+    write(news, 'This step has a new program since your last visit.' +
+      (lesson.oldFix ? ' Your fix was for the old one, so it is no longer in the editor. You can read and copy it at the end of this step.' : '') +
+      (lesson.done ? ' The lesson stays done.' : ''));
+    if (current === 'fix' && !news.hidden) lesson.unread = false;
+    if (finished()) form.redo.parentNode.hidden = false;
+    lesson.describe(lesson.mode === 'fix' && !form.goal.hidden);
+  }
+
   // The steps before the fix are about the example, and the fix has its own
   // program. While a build runs the editor stays as it is, and changes after it.
   const rightProgram = () => { if (!lesson.busy) bring(program()); };
@@ -249,11 +310,13 @@ export function mountSteps(lesson, {bring, moved}) {
     // A build that failed needs the code beside its messages.
     if (ended && current === 'run' && lesson.mode === 'example' && failed()) listing.open = true;
     const checked = ended && current === 'fix' && lesson.mode === 'fix' && !form.fixFeedback.hidden;
-    if (checked && !form.fixFeedback.classList.contains('is-wrong')) passed = lesson.fix;
+    // The page keeps its height until it is clear where the result stands.
+    if (checked) root.style.minHeight = root.offsetHeight + 'px';
     rightProgram();
     arrange();
     render();
     offerReset();
+    tidyFix();
     if (came && form.announce) form.announce.textContent = (current === 'fix' ? 'The program to fix' : 'The example') + ' is in the editor now.';
     if (ended) showOutput();
     if (checked) showResult();
@@ -284,13 +347,20 @@ export function mountSteps(lesson, {bring, moved}) {
     root.style.minHeight = more > 0 ? natural + more + 'px' : '';
   }
 
+  // Below Build and run: room for a short Output and for the button that comes
+  // after it. A page whose Output is long, as with compiler errors, says so.
+  // A lesson that always uses GCC says so there when the learner chose TinyCC.
+  const room = run.hasAttribute('data-long-output') ? 470 : 296;
+  const note = () => {
+    const line = run.querySelector('[data-uses-gcc]');
+    return line ? line.offsetHeight + 12 : 0;
+  };
   // The part of a step to see first: what to do, with the start of what comes of it.
   function look({item}) {
     const all = item.getBoundingClientRect();
     const part = {read: form.choices, run: run.querySelector('.controls'), why: code, fix: run.querySelector('.controls')}[current];
     const box = item.contains(part) && part.getClientRects().length ? part.getBoundingClientRect() : all;
-    // Room for a short Output and for the button that comes after it.
-    if (current === 'run') return Math.max(box.bottom + 296, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
+    if (current === 'run') return Math.max(box.bottom + room + note(), again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
     return Math.min(all.bottom, box.bottom + 8);
   }
   // Keeps the title where the learner tapped. Then the page glides only as far
@@ -301,7 +371,7 @@ export function mountSteps(lesson, {bring, moved}) {
     if (wide.matches) {
       // The code and Output line up with the screen once, and then stay.
       const place = bench.getBoundingClientRect();
-      const line = place.top > 9 && place.bottom > height() || place.top < 0 ? place.top - 8 : 0;
+      const line = place.top > 9 && place.bottom + room - 296 > height() || place.top < 0 ? place.top - 8 : 0;
       by = top() - line < 8 ? top() - 8 : line;
     } else {
       const kept = top() - before;
@@ -318,7 +388,9 @@ export function mountSteps(lesson, {bring, moved}) {
     const box = form.fixFeedback.getBoundingClientRect();
     const part = form.donebar.hidden ? wide.matches ? form.fixFeedback : code : form.donebar;
     const over = part.getBoundingClientRect().bottom - height() + 8;
-    glide(box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0);
+    const by = box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0;
+    reserve(by);
+    glide(by);
   }
   function glide(by) {
     if (Math.abs(by) <= 1) return;
@@ -368,6 +440,7 @@ export function mountSteps(lesson, {bring, moved}) {
     rightProgram();
     render();
     offerReset();
+    tidyFix();
     bench.scrollTop = 0;
     if (id === 'run') showOutput(true);
     if (push) history.pushState({step: id}, '', '#' + step.button.id);
@@ -383,8 +456,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // The step as the lesson's record has it, without moving the page.
   function restart(place) {
     const inside = root.contains(document.activeElement);
-    ({ran, told} = place);
-    passed = lesson.done ? lesson.fix : null;
+    arrive(place);
     open(place.step, {push: false, focus: false, place: false, keep: false});
     history.replaceState({...history.state, step: place.step}, '', location.pathname);
     // What had the focus may have gone with its step.
@@ -454,8 +526,7 @@ export function mountSteps(lesson, {bring, moved}) {
     changed, render, restart, reserve,
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
-      ({ran, told} = place);
-      passed = lesson.done ? lesson.fix : null;
+      arrive(place);
       root.style.setProperty('--seen', Math.round(height()) + 'px');
       const id = named() ?? place.step;
       open(id, {push: false, focus: false, place: false, keep: false});
@@ -471,11 +542,13 @@ export function mountSteps(lesson, {bring, moved}) {
       told = false;
       open('read', {push: current !== 'read', focus: false});
     },
+    // The program that passed the check, or null.
+    passed(program) { passed = program; },
     // The output of the program as given, kept with the learner's place.
     answered(output) { ran = output; },
     get ran() { return ran; },
     get current() { return current; },
-    record: () => ({step: current, ran, told}),
+    record: () => ({step: current, ran, told, fixed: finished()}),
     // News for the learner when the status line is not in the open step.
     say(words) {
       if (visible(lesson.status)) return;

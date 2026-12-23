@@ -1,7 +1,7 @@
 // The home page's contents: a done mark beside each lesson and a card that
 // starts the course or continues it. Each lesson keeps its own work in this
 // browser under c-foundry:pilot:<lesson> (chapters/pilot.mjs). A lesson is
-// done when its Fix this code step passes, and a chapter task when its output
+// done when its fix step passes, and a chapter task when its output
 // matches the target. Every lesson has a check, so none is marked done by
 // opening the next one. This page only reads those records. Without scripts,
 // or with storage blocked, the page is the new visitor's page: no marks, and

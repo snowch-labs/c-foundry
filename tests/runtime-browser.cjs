@@ -98,7 +98,7 @@ async function build(page, lesson) {
   const before = Date.now();
   await page.locator(lesson + ' [data-build]').click();
   // In steps, a checked fix has its result in its step, and the status line is empty.
-  await page.waitForFunction(selector => /^(Built and ran|Built with TinyCC|Build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
+  await page.waitForFunction(selector => /^(Built and ran|Built with TinyCC|Build failed|The build failed|Linux stopped|Linux could not|Program exited|Compilation timed out|TinyCC is not available|This version of Linux)/
     .test(document.querySelector(selector)?.textContent ?? '') || (document.querySelector('.steps') && document.querySelector(selector)?.textContent === '' &&
       document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false'), status, {timeout: 600_000});
   return {ms: Date.now() - before, status: await page.textContent(status),

@@ -10,7 +10,7 @@ const {openStep} = require('./runtime-browser.cjs');
   const runtimeRoot = new URL('/runtime-linux/', root).href;
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
-    const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true});
+    const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
     // The first-start introduction has its own test (tests/document-browser.cjs).
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
@@ -35,9 +35,10 @@ const {openStep} = require('./runtime-browser.cjs');
       const selector = `article#${id}[data-lesson^="${name}-"]`;
       if (await page.locator(selector).count()) return;
       await arrive(id, name);
-      // A lesson in steps shows its program and Build and run together in Run it.
+      // A lesson shows its program and Build and run together in Run it. A task has no steps.
       await openStep(page, selector, 'run');
     };
+    const step = (id, name) => openStep(page, '#' + id, name);
     const arrive = async (id, name) => {
       const selector = `article#${id}[data-lesson^="${name}-"]`;
       await page.evaluate(href => {
@@ -108,6 +109,7 @@ const {openStep} = require('./runtime-browser.cjs');
     };
     // The runtime cannot be reached: the frame never loads.
     await page.goto(root + 'chapters/first-program/lesson-1/');
+    await step('lesson-1', 'run');
     failRuntime = true;
     await page.locator('#lesson-1 [data-build]').click();
     await wait('lesson-1', 'Linux stopped');
@@ -121,14 +123,16 @@ const {openStep} = require('./runtime-browser.cjs');
     // The next click tries again, with no reload, as the status says.
     failRuntime = false;
     // The first run of the unchanged example marks the choice.
+    await step('lesson-1', 'read');
     await page.check('#lesson-1 input[value="C"]');
+    await step('lesson-1', 'run');
     await build('lesson-1', 'Built and ran');
     assert.equal(await output('lesson-1'), 'Hello, C!');
     const marked = await page.textContent('#lesson-1 [data-predict-result]');
     assert.match(marked, /^You chose C\. Answer: /);
     assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), false);
-    // An edit marks the output stale once; further typing does not rewrite the status.
-    await page.locator('#lesson-1 [data-status]').evaluate(node => {
+    // An edit marks the output stale once; further typing does not say it again.
+    await page.locator('#lesson-1 [data-announce]').evaluate(node => {
       window.statusChanges = 0;
       new MutationObserver(() => { window.statusChanges += 1; }).observe(node, {childList:true, characterData:true, subtree:true});
     });
@@ -136,7 +140,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.keyboard.press('End');
     await page.keyboard.type('// note');
     assert.equal(await page.locator('#lesson-1 [data-stale]').isVisible(), true);
-    assert.match(await page.textContent('#lesson-1 [data-status]'), /changed since this output/);
+    assert.match(await page.textContent('#lesson-1 [data-announce]'), /changed since this output/);
     assert.equal(await page.evaluate(() => window.statusChanges), 1);
     // A build started from the keyboard keeps focus on its button throughout.
     await page.locator('#lesson-1 [data-build]').focus();
@@ -166,7 +170,7 @@ const {openStep} = require('./runtime-browser.cjs');
       assert.equal(await output(id), expected);
     }
     // Lesson 1.4 starts with a program that does not build, on purpose.
-    await build('lesson-4', 'Build failed');
+    await build('lesson-4', 'The build failed, as this lesson planned.');
     assert.equal(await ended(), 'build-failed');
     assert.equal((await runner()).boots, booted);
     assert.equal(await badge(), 'ready');
@@ -242,21 +246,20 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await page.locator('#lesson-2 [data-hint]').isVisible(), false);
     await page.locator('#lesson-2').evaluate(article => { delete article.dataset.timeout; });
     const fourth = await code('lesson-4');
-    const fixedFourth = fourth.replace('printf("Hello\\n")\n', 'printf("Hello\\n");\n');
+    const fixedFourth = fourth.replace('printf("Bye\\n")\n', 'printf("Bye\\n");\n');
     assert.notEqual(fixedFourth, fourth);
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
     await fill('lesson-4', fourth);
-    await build('lesson-4', 'Build failed');
+    await build('lesson-4', 'The build failed, as this lesson planned.');
     assert.match(await output('lesson-4'), /Earlier output:[\s\S]*Hello[\s\S]*Compiler errors:[\s\S]*error:/);
     // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
     const trim = text => text.split('\n').map(line => line.trimEnd()).join('\n').trim();
     const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
-    const quoted = async (id, index) => trim(await page.locator(`#${id} .pilot-snippet`).nth(index).textContent());
-    assert.equal(await diagnostic('lesson-4'), await quoted('lesson-4', 1));
+    assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .pilot-snippet').first().textContent()));
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     await free();
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     // A failed start keeps the last real output. The runtime keeps the files it
@@ -267,17 +270,18 @@ const {openStep} = require('./runtime-browser.cjs');
     await wait('lesson-4', 'Linux stopped');
     // The runtime names the cause, so there is no reload dialog to close.
     assert.match(await page.textContent('#lesson-4 [data-status]'), /needs a file that is not saved on this device/);
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
     failRuntime = false;
     // Fix Lesson 1.1's faulty program, then leave and come back.
     // tests/lesson-form-real.cjs builds every fix and wrong attempt.
     await open('lesson-1');
-    await page.locator('#lesson-1 [data-fix-load]').click();
+    await step('lesson-1', 'fix');
     let fixed = await code('lesson-1');
     for (const [from, to] of steps[0].fixes[0].replace) fixed = fixed.replace(from, to);
     await fill('lesson-1', fixed);
-    await build('lesson-1', 'Built and ran');
+    // The result of a check stands with the fix, and the status line is empty.
+    await build('lesson-1', '');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
     // The fix and the question can be repeated on the same Linux, and the lesson
     // stays done. tests/repeat-browser.cjs checks every part of this.
@@ -285,33 +289,33 @@ const {openStep} = require('./runtime-browser.cjs');
     const linux = await boots();
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#lesson-1 [data-fix-feedback] + .lesson-again [data-again]').click();
-    await build('lesson-1', 'Built and ran');
+    await build('lesson-1', '');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Not fixed yet\. /);
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     await fill('lesson-1', fixed);
-    await build('lesson-1', 'Built and ran');
+    // The result of a check stands with the fix, and the status line is empty.
+    await build('lesson-1', '');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
-    await page.locator('#lesson-1 [data-predict] > summary').click();
+    await step('lesson-1', 'why');
     // The example was edited above, so this asks first.
     page.once('dialog', dialog => dialog.accept());
-    await page.locator('#lesson-1 [data-predict] [data-again]').click();
+    await page.locator('#lesson-1 [data-predict-feedback] + .lesson-again [data-again]').click();
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), '');
     // A tap on a choice just after Try again is ignored, as part of a double tap.
     await page.waitForTimeout(600);
     await page.check(`#lesson-1 input[value="${/^You chose (\w)/.exec(marked)[1]}"]`);
+    await step('lesson-1', 'run');
     await build('lesson-1', 'Built and ran');
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
-    await page.locator('#lesson-1 [data-fix-load]').click();
+    await step('lesson-1', 'fix');
     assert.equal(await code('lesson-1'), fixed);
     assert.equal(await boots(), linux);
     await page.reload();
-    assert.equal(page.url(), root + 'chapters/first-program/lesson-1/');
-    assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
+    assert.equal(page.url(), root + 'chapters/first-program/lesson-1/#step-4');
+    await page.locator('#lesson-1 [data-donebar]').waitFor();
     assert.equal(await page.textContent('#lesson-1 [data-predict-result]'), marked);
-    await page.locator('#lesson-1 [data-fix-back]').click();
     await open('lesson-4');
-    await page.waitForFunction(() => document.querySelector('#lesson-4 [data-status]').textContent === 'Not built on this visit.');
-    assert.equal(await output('lesson-4'), 'Hello');
+    assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
     await page.locator('.lesson-place a').click();
@@ -364,10 +368,10 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.waitForURL(root + 'chapters/first-program/');
     assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
     await open('lesson-3', 'first-program');
-    await page.waitForFunction(() => document.querySelector('#lesson-3 [data-status]').textContent === 'Not built on this visit.');
     assert.equal(await output('lesson-3'), kept);
     assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update it.');
     await open('lesson-1');
+    await step('lesson-1', 'fix');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     assert.deepEqual(errors, []);
     console.log('PASS real runtime-linux: all ten examples, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');

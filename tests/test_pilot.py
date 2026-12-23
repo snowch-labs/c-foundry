@@ -248,7 +248,7 @@ class PilotContent(unittest.TestCase):
             'values': ['values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task']
         }
         # The answers the approved draft gives (docs/lesson-form-draft.md).
-        expected_answers = {'first-program': ['C', 'No', 'C', 'B', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
+        expected_answers = {'first-program': ['C', 'No', 'C', 'C', '4'], 'values': ['B', 'B', 'C', 'B', 'C']}
         for chapter, ids in expected.items():
             with self.subTest(chapter=chapter):
                 raw, lessons = parse_chapter(chapter)
@@ -392,12 +392,12 @@ class PilotContent(unittest.TestCase):
         already use. A saved typed prediction or quiz answer is not written back."""
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
-        self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, '
-                      'marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, '
-                      '...lesson.steps?.record()};', pilot)
+        self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
+                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
+                      'questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
-        self.assertIn('record: () => ({step: current, ran, told}),', steps)
+        self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
         self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
@@ -436,8 +436,8 @@ class PilotContent(unittest.TestCase):
     def test_lessons_in_steps(self):
         """A page opts into steps with <ol class="steps">, and steps.mjs does the rest. The page
         itself has four steps in order, all open, each a heading and its parts, so it is whole
-        without scripts. What the script makes is in no page. A step holds no <details> around
-        the two safety warnings (runtime_pin.py, check 5) and no control that steps do not have."""
+        without scripts. What the script makes is in no page, and neither is a control that steps
+        do not have."""
         found = []
         for path in all_pages():
             raw = path.read_text()
@@ -448,22 +448,23 @@ class PilotContent(unittest.TestCase):
             found.append(name)
             with self.subTest(page=name):
                 self.check_steps(raw)
-        self.assertEqual(found, ['first-program/lesson-2'])
+        self.assertEqual(found, [f'{chapter}/lesson-{number}' for chapter in ('first-program', 'values') for number in range(1, 6)])
 
-    def test_the_other_lessons_convert_to_steps(self):
-        """lesson_steps.py turns every lesson that is still in the long form into steps, and leaves
-        one that is in steps as it is. Nothing is written here."""
-        for name, run in lesson_steps.RUN.items():
-            with self.subTest(page=name):
-                raw = (ROOT/'site/chapters'/name/'index.html').read_text()
-                steps = lesson_steps.convert(raw, run)
-                self.check_steps(steps)
-                self.assertEqual(lesson_steps.convert(steps, run), steps)
-                before, after = PilotParser(), PilotParser()
-                before.feed(raw)
-                after.feed(steps)
-                for key in ('starter', 'answer'):
-                    self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
+    def test_a_lesson_in_the_long_form_converts_to_steps(self):
+        """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
+        that is in steps as it is, and stops at a page that lacks a part."""
+        raw = (ROOT/'tests/long-form-lesson.html').read_text()
+        run = 'Choose Build and run. Then read every line of Output.'
+        steps = lesson_steps.convert(raw, run)
+        self.check_steps(steps)
+        self.assertEqual(lesson_steps.convert(steps, run), steps)
+        with self.assertRaises(ValueError):
+            lesson_steps.convert(raw.replace('data-fix-goal', 'data-other'), run)
+        before, after = PilotParser(), PilotParser()
+        before.feed(raw)
+        after.feed(steps)
+        for key in ('code', 'starter', 'answer'):
+            self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
 
     def check_steps(self, raw):
         self.assertEqual(raw.count('<div class="lesson-form is-steps">\n<ol class="steps">\n'), 1)
@@ -480,7 +481,7 @@ class PilotContent(unittest.TestCase):
             places = [body.index(part) for part in parts]
             self.assertEqual(places, sorted(places), parts)
         # Run it says what to do before the button.
-        self.assertRegex(steps[1][3], r'^<p>[^<]*Build and run[^<]*</p>\n<div class="lesson-card lesson-run">')
+        self.assertRegex(steps[1][3], r'^<p>Choose Build and run\. .+</p>\n<div class="lesson-card lesson-run"( data-long-output)?>')
         for gone in ('data-run ', 'data-fix-load', 'data-fix-back', 'data-skip', 'data-predict-step', 'lesson-step',
                      'data-next', 'step-slot', 'steps-bench', 'aria-expanded', 'Fix this code</', 'the buttons'):
             self.assertNotIn(gone, raw)
@@ -563,7 +564,7 @@ class PilotContent(unittest.TestCase):
         values, lessons = parse_chapter('values')
         # GCC 12.2 in the guest names the printf line, not the next one.
         self.assertNotIn('error on the following line', first)
-        self.assertIn("main.c:4:22: error: expected ';' before 'return'", first)
+        self.assertIn("main.c:5:20: error: expected ';' before 'return'", first)
         # 0 - 1 is int arithmetic. Only unsigned operands wrap, and there is no UINT_MIN.
         self.assertNotIn('0 − 1 gives UINT_MAX', values)
         self.assertIn('there is no <code>UINT_MIN</code>', values)
@@ -579,7 +580,8 @@ class PilotContent(unittest.TestCase):
         blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
-            raw = re.sub(r'<pre\b.*?</pre>', '', raw, flags=re.S)
+            # A step is a list item too, but it holds a whole part of the page.
+            raw = re.sub(r'<pre\b.*?</pre>|<li class="step"[^>]*>', '', raw, flags=re.S)
             for tag, inner in blocks.findall(raw):
                 text = re.sub(r'<input[^>]*>', '', inner).strip()
                 spans = re.findall(r'<code>(.*?)</code>', text, re.S)
@@ -735,6 +737,29 @@ console.log(JSON.stringify({
         })
         self.assertIn('  moveRenamedWork();\n', (ROOT/'site/chapters/pilot.mjs').read_text())
 
+    def test_little_to_read_before_the_question(self):
+        """At most two short things stand before a lesson's question. A snippet belongs to the
+        paragraph beside it."""
+        for path in [path for name in LESSON_PAGES for path in lesson_paths(name) if 'data-fix-source' in path.read_text()]:
+            page = path.read_text()
+            before = page[page.index('</h1>'):page.index('<div class="lesson-form')]
+            with self.subTest(page=path.relative_to(ROOT).as_posix()):
+                self.assertLessEqual(before.count('<p>') + before.count('<ul>') + before.count('<table'), 2)
+
+    def test_a_changed_fix_program_has_a_version(self):
+        """A record with work on an earlier program of the fix step gets the new program. The
+        page names the earlier programs, so an untouched one is not taken for work."""
+        for path in [path for name in LESSON_PAGES for path in lesson_paths(name) if 'data-fix-source' in path.read_text()]:
+            page = path.read_text()
+            old = [html.unescape(text) for text in re.findall(r'<template data-old-faulty>(.*?)</template>', page, re.S)]
+            version = int((re.search(r'data-fix-version="(\d+)"', page) or [0, 1])[1])
+            faulty = html.unescape(re.search(r'data-fix-source><code>(.*?)</code>', page, re.S)[1]) + '\n'
+            with self.subTest(page=path.relative_to(ROOT).as_posix()):
+                # Every lesson says why its fix works.
+                self.assertEqual(page.count('<template data-fix-pass>'), 1)
+                self.assertEqual(len(old), version - 1)
+                self.assertNotIn(faulty, old)
+
     def test_local_links_and_anchors(self):
         for page in all_pages():
             with self.subTest(page=page.relative_to(ROOT).as_posix()):
@@ -799,6 +824,8 @@ console.log(JSON.stringify({
   curly: m.CURLY_QUOTES.test('printf(\u201cHi\u201d);'),
   straight: m.CURLY_QUOTES.test('printf("Hi");'),
   curlyHint: m.buildHint('printf(\u201cHi\u201d);', ''),
+  curlyIn: ['printf("it\u2019s");', '// it\u2019s', "char c = '\\''; /* \u201c */"].map(m.curlyQuotes),
+  curlyOut: ['printf("Hi\u201d);', 'printf(\u201cHi");', 'printf("a" \u201cHi\u201d);'].map(m.curlyQuotes),
   noMain: m.buildHint('', "(.text+0x17): undefined reference to `main'"),
   noMainTinycc: m.buildHint('', "tcc: error: undefined symbol 'main'", 'tinycc'),
   noHint: m.buildHint('int main(void) { return 0 }', "main.c:1:26: error: expected ';' before '}' token"),
@@ -825,6 +852,9 @@ console.log(JSON.stringify({
         self.assertTrue(values['curly'])
         self.assertFalse(values['straight'])
         self.assertIn('curly quotation marks', values['curlyHint'])
+        # In a comment or between straight marks they are only text.
+        self.assertEqual(values['curlyIn'], [False] * 3)
+        self.assertEqual(values['curlyOut'], [True] * 3)
         self.assertTrue(values['noMain'].startswith('GCC found no function called main.'))
         self.assertTrue(values['noMainTinycc'].startswith('TinyCC found no function called main.'))
         self.assertEqual(values['noHint'], '')
@@ -918,6 +948,27 @@ console.log(JSON.stringify({
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
         self.assertEqual(typed, 7)
+
+    def test_copying_the_example_does_not_pass(self):
+        """The learner sees the example again in step 4. Neither the whole example nor any
+        one of its lines, put over a line of the faulty program, passes the check: the
+        learner must use the idea in a new place."""
+        gcc, node = shutil.which('gcc'), shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        for step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']:
+            chapter, number = step['lesson'].rsplit('-', 1)
+            page = (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+            example = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S).group(1))
+            spec = fix_spec(step['lesson'])
+            lines = spec['faulty'].split('\n')
+            tries = {example}
+            for line in example.split('\n'):
+                if line.startswith('    ') and not line.strip().startswith('//'):
+                    tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
+            for source in sorted(tries - {spec['faulty']}):
+                with self.subTest(lesson=step['lesson'], source=source):
+                    self.assertFalse(fix_verdict(node, gcc_result(gcc, source, spec), spec)['pass'])
 
 
 if __name__ == '__main__':

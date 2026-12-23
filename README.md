@@ -9,7 +9,7 @@ A course for learning C through small experiments in the browser.
 
 The home page lists the course: each chapter with a one-line summary, its
 lessons and its task, and a mark beside each one the learner has done. A
-lesson is done when its Fix this code step passes, and a task when its
+lesson is done when its fix step passes, and a task when its
 output matches the target. One link starts the course at Lesson 1.1, or continues
 at the first lesson not done. The marks come from the work each lesson keeps
 in this browser. Without scripts the page still lists every lesson.

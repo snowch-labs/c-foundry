@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
-    const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true});
+    const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true, reducedMotion:'reduce'});
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -22,17 +22,27 @@ const assert = require('node:assert/strict');
       await page.goto(lesson(chapter, folder));
       await ready(folder);
     };
+    // Opens a step by its title. The page takes no second tap for a moment.
+    const step = async name => {
+      await page.locator(`[data-step=${name}] .step-title button[aria-expanded=false]`).click();
+      await page.waitForTimeout(420);
+    };
     const visible = selector => page.locator(selector).isVisible();
     const text = async selector => (await page.textContent(selector)).replace(/\s+/g, ' ').trim();
+    // The steps change their layout with the width a moment after the window does.
+    const resize = async (width, height) => {
+      await page.setViewportSize({width, height});
+      await page.waitForFunction(() => document.querySelector('.is-steps')?.classList.contains('is-wide') !== !matchMedia('(min-width: 48rem)').matches);
+    };
     // No sideways scrolling, and every target in the lesson form at least 44 px each way (CDG-86).
     const fits = async label => {
       for (const width of [320, 360, 390, 820, 1280]) {
-        await page.setViewportSize({width, height:800});
+        await resize(width, 800);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${label} at ${width}`);
         const small = await page.evaluate(() => [...document.querySelectorAll(
-          '.lesson-form button, .lesson-form .lesson-choice, .lesson-predict.is-opened > summary, .lesson-explain > summary, ' +
+          '.lesson-form button, .lesson-form .lesson-choice, .lesson-form summary, ' +
           '.lesson-form input[data-guess], .lesson-done a')]
-          .filter(node => node.getClientRects().length)
+          .filter(node => node.checkVisibility())
           .map(node => [node.textContent.trim().slice(0, 30) || node.outerHTML.slice(0, 60), node.getBoundingClientRect()])
           .filter(([, box]) => box.width < 44 || box.height < 44).map(([name, box]) => `${name} ${box.width}x${box.height}`));
         assert.deepEqual(small, [], `${label} at ${width}`);
@@ -88,13 +98,11 @@ const assert = require('node:assert/strict');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source and licences');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#source-and-licences');
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
-    for (const name of ['Build and run', 'Reset example', 'Load the faulty program']) {
+    for (const name of ['Build and run', 'Reset example']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
       assert.equal(new Set(names).size, names.length, name);
     }
     assert.equal(await page.locator('#lesson-1 [data-output]').getAttribute('aria-live'), null);
-    assert.equal(await page.locator('#lesson-1 .pilot-output-heading').isVisible(), true);
-    assert.equal(await page.getByRole('heading', {name:'Output of lesson 1.1'}).count(), 1);
     // The editor does not wrap or cap its length, and it shows the caret's line and column.
     assert.equal(await page.locator('[data-code][maxlength]').count(), 0);
     assert.equal(await page.locator('#lesson-1 [data-code]').getAttribute('wrap'), 'off');
@@ -109,30 +117,23 @@ const assert = require('node:assert/strict');
     // A file over the limit is refused with a clear message, before Linux starts.
     const starter = await page.inputValue('#lesson-1 [data-code]');
     await page.fill('#lesson-1 [data-code]', starter + '//' + 'x'.repeat(70000) + '\n');
+    await step('run');
+    assert.equal(await page.getByRole('heading', {name:'Output of lesson 1.1'}).count(), 1);
     await page.locator('#lesson-1 [data-build]').click();
     assert.equal(await page.textContent('#lesson-1 [data-status]'), 'main.c is 69 KB. This page builds files up to 48 KB. Make it shorter, then build again.');
     assert.equal(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join()), 'stopped,0');
+    await step('read');
     await page.fill('#lesson-1 [data-code]', starter);
-    await page.locator('#lesson-1 [data-code]').evaluate(node => node.dispatchEvent(new Event('input', {bubbles:true})));
-    await page.waitForFunction(() => document.querySelector('#lesson-1 [data-storage]').textContent !== '');
 
-    // The lesson form before the first run (the shared guide, CDG-76 to CDG-86).
-    // One question as a labelled radio group, nothing to mark yet, and the
-    // walkthrough, the fix step and the done bar wait for the first run.
+    // One question as a labelled radio group, and nothing marked yet. tests/steps-browser.cjs
+    // tests the steps themselves.
     const question = await text('#lesson-1 .lesson-question');
     assert.equal(question, 'What will Output show when line 4, the printf line, runs?');
     assert.equal(await page.getByRole('group', {name:question}).locator('input[type=radio]').count(), 3);
     assert.deepEqual(await page.locator('#lesson-1 input[type=radio]').evaluateAll(nodes => nodes.map(node => node.labels[0].textContent.trim().slice(0, 1))),
       ['A', 'B', 'C']);
-    assert.equal(await text('#lesson-1 [data-skip]'), 'Not sure? Build and run anyway. A guess is optional.');
-    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Before you run it');
     for (const part of ['[data-explain]', '[data-fix]', '[data-donebar]', '[data-predict-feedback]', '[data-fix-source]'])
       assert.equal(await visible('#lesson-1 ' + part), false, part);
-    // The question box cannot be closed before the first run.
-    const box = page.locator('#lesson-1 [data-predict]');
-    assert.equal(await box.locator('summary').getAttribute('aria-disabled'), 'true');
-    await box.locator('summary').click();
-    assert.equal(await box.evaluate(node => node.open), true);
     // Choosing by keyboard or by touch marks nothing and reveals nothing; the choice is kept.
     await page.locator('#lesson-1 input[value="A"]').focus();
     await page.keyboard.press('Space');
@@ -147,8 +148,8 @@ const assert = require('node:assert/strict');
     await fits('lesson 1.1 before the first run');
 
     // After the first run (seeded here: tests/lesson-form-real.cjs runs it in
-    // the guest). Each choice gets its own feedback and the answer; the choices
-    // and the skip note go; the walkthrough and Fix this code appear.
+    // the guest). Each choice gets its own feedback and the answer, and the choices go.
+    const box = page.locator('#lesson-1 [data-predict]');
     const answerText = await box.getAttribute('data-answer-text');
     const answer = await box.getAttribute('data-answer');
     const feedbacks = Object.fromEntries(await page.locator('#lesson-1 template[data-feedback]').evaluateAll(nodes =>
@@ -159,81 +160,49 @@ const assert = require('node:assert/strict');
     for (const choice of ['A', 'B', 'C', '']) {
       await seed('first-program', 'lesson-1', ran(choice));
       assert.equal(await text('#lesson-1 [data-predict-feedback]'), feedbacks[choice], choice);
+      assert.equal(await visible('#lesson-1 [data-predict-feedback]'), true);
       assert.equal(await text('#lesson-1 [data-predict-result]'), (choice ? `You chose ${choice}. ` : '') + `Answer: ${answerText}.`);
       assert.equal(await page.locator('#lesson-1 [data-predict-feedback]').evaluate(node => node.classList.contains('is-wrong')),
         Boolean(choice) && choice !== answer, choice);
-      assert.equal(await text('#lesson-1 [data-predict-step]'), 'Your guess');
-      for (const [part, shown] of [['[data-choices]', false], ['[data-skip]', false], ['[data-explain]', true], ['[data-fix]', true],
-        ['[data-donebar]', false], ['[data-fix-back]', false]])
-        assert.equal(await visible('#lesson-1 ' + part), shown, `${choice} ${part}`);
-      assert.equal(await text('#lesson-1 [data-fix-load]'), 'Load the faulty program for lesson 1.1');
       // Output from an earlier visit shows once the choice is marked, marked as earlier.
+      await step('run');
       assert.equal(await page.textContent('#lesson-1 [data-output]'), starterOutput);
       assert.equal(await visible('#lesson-1 [data-stale]'), true);
+      await step('read');
+      assert.equal(await visible('#lesson-1 [data-choices]'), false);
+      assert.equal(await visible('#lesson-1 [data-predict-result]'), true);
     }
-    // Collapse and reopen, by touch and by keyboard.
-    const summary = box.locator('summary');
-    assert.equal(await summary.getAttribute('aria-disabled'), null);
-    await summary.tap();
-    assert.equal(await box.evaluate(node => node.open), false);
-    assert.equal(await visible('#lesson-1 [data-predict-feedback]'), false);
-    assert.equal(await visible('#lesson-1 [data-predict-result]'), true);
-    await summary.focus();
-    await page.keyboard.press('Enter');
-    assert.equal(await box.evaluate(node => node.open), true);
-    assert.equal(await visible('#lesson-1 [data-predict-feedback]'), true);
     await fits('lesson 1.1 after the first run');
     // Output from an earlier visit stays hidden while the choice is not marked (CDG-83).
     await seed('first-program', 'lesson-1', {...ran('B'), marked:false});
+    assert.equal(await page.isChecked('#lesson-1 input[value="B"]'), true);
+    await step('run');
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
     assert.equal(await visible('#lesson-1 [data-stale]'), false);
-    assert.equal(await page.isChecked('#lesson-1 input[value="B"]'), true);
-    assert.equal(await visible('#lesson-1 [data-explain]'), false);
 
-    // Fix this code: the faulty program loads into the editor and the question
-    // and the walkthrough close to their summaries. Back to the example keeps the fix.
+    // The fix step: the faulty program is in the editor there, and the work on it is kept across visits.
     await seed('first-program', 'lesson-1', ran('C'));
     const faulty = await page.locator('#lesson-1 [data-fix-source]').textContent() + '\n';
-    await page.locator('#lesson-1 [data-fix-load]').tap();
+    await step('fix');
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), faulty);
-    assert.equal(await box.evaluate(node => node.open), false);
-    assert.equal(await page.locator('#lesson-1 [data-explain]').evaluate(node => node.open), false);
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Faulty program loaded. Not built yet.');
-    // The closed box says the guess was about the example, and keeps the question and the result.
-    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Earlier: your guess');
-    assert.equal(await text('#lesson-1 .lesson-question'), question);
-    assert.equal(await text('#lesson-1 [data-predict-result]'), `You chose C. Answer: ${answerText}.`);
-    assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
-    assert.equal(await text('#lesson-1 [data-reset]'), 'Reset faulty program for lesson 1.1');
-    assert.equal(await visible('#lesson-1 [data-fix-back]'), true);
-    assert.equal(await page.evaluate(() => document.activeElement.matches('#lesson-1 [data-code]')), true);
     await fits('lesson 1.1 while fixing');
-    const myFix = faulty.replace('Hello,', 'Hello, ');
+    const myFix = faulty.replace('Good\\n', 'Good ');
     await page.fill('#lesson-1 [data-code]', myFix);
-    await page.locator('#lesson-1 [data-fix-back]').tap();
-    assert.equal(await page.inputValue('#lesson-1 [data-code]'), starter);
-    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Your guess');
-    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Back to your fix for lesson 1.1');
-    await page.locator('#lesson-1 [data-fix-load]').tap();
-    assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Your work on the faulty program is back. Not built yet.');
-    // The fix draft and the mode are kept across visits.
+    assert.equal(await text('#lesson-1 [data-reset]'), 'Reset faulty program for lesson 1.1');
     await page.reload();
     await ready('lesson-1');
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
-    assert.equal(await text('#lesson-1 [data-fix-load]'), 'Load the faulty program again for lesson 1.1');
-    assert.equal(await text('#lesson-1 [data-predict-step]'), 'Earlier: your guess');
     assert.deepEqual([(await stored('first-program-1')).mode, (await stored('first-program-1')).fix], ['fix', myFix]);
     // Loading it again asks first, then clears the changes.
     page.removeAllListeners('dialog');
     page.once('dialog', dialog => dialog.dismiss());
-    await page.locator('#lesson-1 [data-fix-load]').tap();
+    await page.locator('#lesson-1 [data-reset]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), myFix);
     page.on('dialog', dialog => dialog.accept());
-    await page.locator('#lesson-1 [data-fix-load]').tap();
+    await page.locator('#lesson-1 [data-reset]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), faulty);
     // A done lesson shows the done bar, with the next lesson.
-    await seed('first-program', 'lesson-1', ran('C', {done:true}));
+    await seed('first-program', 'lesson-1', ran('C', {done:true, step:'fix', fix:myFix, fixed:true}));
     assert.equal(await visible('#lesson-1 [data-donebar]'), true);
     assert.equal((await page.locator('#lesson-1 [data-donebar]').innerText()).replace(/\s+/g, ' ').trim(),
       '✓Lesson 1.1 done. It is now ticked on the contents page. Next: 1.2 Statements in main run in order');
@@ -270,8 +239,7 @@ const assert = require('node:assert/strict');
     const fourth = await page.locator('#lesson-4 [data-code]').evaluate(node => node.defaultValue);
     assert.notEqual(fourth, oldStarter);
     assert.equal(await page.inputValue('#lesson-4 [data-code]'), fourth);
-    assert.equal(await visible('#lesson-4 [data-donebar]'), true);
-    assert.equal(await visible('#lesson-4 [data-explain]'), false);
+    assert.equal(await page.textContent('[data-step=fix] .step-result'), 'Fixed');
     let record = await stored('first-program-4');
     assert.equal(record.done, true);
     assert.equal('prediction' in record || 'quiz' in record, false);
@@ -281,20 +249,15 @@ const assert = require('node:assert/strict');
     assert.equal(record.code, '/* my draft */\n');
     assert.equal('prediction' in record, false);
     // Code wider than a phone screen scrolls sideways, with a note and keyboard access.
-    await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'B', marked:true, done:false});
+    await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'C', marked:true, questionVersion:'2', done:false});
     assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
     const wide = page.locator('#lesson-4 [data-explain] pre.pilot-snippet').nth(0);
     assert.equal(await wide.evaluate(node => node.scrollWidth > node.clientWidth), true);
     assert.equal(await wide.getAttribute('tabindex'), '0');
     assert.match(await page.locator('#lesson-4 [data-explain] .pilot-scroll-note').first().textContent(), /Scroll it sideways/);
-    // On a tablet the walkthrough spans the page and the block fits.
-    await page.setViewportSize({width:820, height:800});
-    await page.waitForFunction(() => document.querySelector('#lesson-4 [data-explain] .pilot-scroll-note').hidden);
-    assert.equal(await wide.getAttribute('tabindex'), null);
     await fits('lesson 1.4 after the first run');
     // Lesson 1.1 is done for the rest of this test.
     await seed('first-program', 'lesson-1', ran('C', {done:true}));
-    await page.setViewportSize({width:360, height:800});
     await open('first-program', 'lesson-1');
     await ready('lesson-1');
     const original = await page.inputValue('#lesson-1 [data-code]');
@@ -341,7 +304,7 @@ const assert = require('node:assert/strict');
     // The marked choice and the walkthrough already earned.
     assert.equal(await text('#lesson-1 [data-predict-result]'), `You chose C. Answer: ${answerText}.`);
     assert.equal(await visible('#lesson-1 [data-explain]'), true);
-    assert.equal(await visible('#lesson-1 [data-donebar]'), true);
+    assert.equal(await page.textContent('[data-step=fix] .step-result'), 'Fixed');
     // Next leads to Lesson 1.2, in the same document.
     await page.locator('.lesson-pager a[rel=next]').click();
     await page.waitForURL(lesson('first-program', 'lesson-2'));
@@ -371,11 +334,11 @@ const assert = require('node:assert/strict');
     await ready('lesson-1');
     await page.locator('#lesson-1 [data-reset]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
-    assert.equal(await visible('#lesson-1 [data-donebar]'), true);
+    assert.equal(await page.textContent('[data-step=fix] .step-result'), 'Fixed');
     // A reload lands on the same lesson.
     await page.reload();
     await ready('lesson-1');
-    assert.equal(page.url(), lesson('first-program', 'lesson-1'));
+    assert.equal(page.url().split('#')[0], lesson('first-program', 'lesson-1'));
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
     assert.equal(await visible('#lesson-1 [data-explain]'), true);
     await open('first-program', 'lesson-2');
@@ -384,7 +347,7 @@ const assert = require('node:assert/strict');
     await page.goto(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
     for (const width of [320, 360, 390, 820, 1280]) {
-      await page.setViewportSize({width, height:800});
+      await resize(width, 800);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
     await page.goto(lesson('values', 'lesson-1'));
@@ -393,16 +356,6 @@ const assert = require('node:assert/strict');
     await page.check('#lesson-1 input[value="B"]');
     assert.equal((await stored('values-1')).choice, 'B');
     await fits('lesson 2.1 before the first run');
-    // Chapter 2's lessons after the first run and while fixing, with the longest choices and code.
-    for (const number of [1, 2, 3, 4, 5]) {
-      await seed('values', 'lesson-' + number, null);
-      const code = await page.inputValue(`#lesson-${number} [data-code]`);
-      const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
-      await seed('values', 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
-      await fits(`lesson 2.${number} after the first run`);
-      await page.locator(`#lesson-${number} [data-fix-load]`).click();
-      await fits(`lesson 2.${number} while fixing`);
-    }
     await seed('values', 'lesson-1', null);
     // On a phone every line of the program, example and faulty, shows in full in
     // the editor: nothing is hidden off the side or below (CDG-81).
@@ -430,41 +383,17 @@ const assert = require('node:assert/strict');
     }), [], label);
     const widths = async label => {
       for (const width of [320, 360, 390, 480]) {
-        await page.setViewportSize({width, height:800});
+        await resize(width, 800);
         await shown(`${label} at ${width}`);
         if (width >= 360) await unwrapped(`${label} at ${width}`);
       }
     };
     for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n])]) {
       await seed(chapter, 'lesson-' + number, null);
-      const code = await page.inputValue(`#lesson-${number} [data-code]`);
-      const choice = await page.locator(`#lesson-${number} [data-predict]`).getAttribute('data-answer');
-      await seed(chapter, 'lesson-' + number, {form:2, mode:'example', code, fix:null, choice, marked:true, done:false});
-      // A lesson in steps has its own layout: tests/steps-browser.cjs.
-      if (await page.locator('.steps').count()) continue;
       await widths(`${chapter} ${number} example`);
-      // On a phone the order is the program, the question, then Build and run.
-      await page.setViewportSize({width:360, height:800});
-      const stack = await Promise.all(['.lesson-code', '[data-predict]', '.controls:has([data-build])']
-        .map(selector => page.locator(`#lesson-${number} ${selector}`).boundingBox()));
-      stack.slice(1).forEach((box, index) => assert.ok(stack[index].y + stack[index].height <= box.y + 1, `${chapter} ${number} order at 360, part ${index + 2}`));
-      // On wide screens the program is on the left and the question on the right (CDG-81).
-      await page.setViewportSize({width:1280, height:800});
-      const [card, question] = await Promise.all([`#lesson-${number} .lesson-code`, `#lesson-${number} [data-predict]`]
-        .map(selector => page.locator(selector).boundingBox()));
-      assert.ok(card.x + card.width <= question.x && Math.abs(card.y - question.y) < 2, `${chapter} ${number} wide layout`);
-      await page.locator(`#lesson-${number} [data-fix-load]`).click();
-      // In fix mode the editor's card names the task and shows the fix instruction above the program.
-      assert.equal(await page.textContent(`#lesson-${number} .lesson-code .lesson-step`), 'Fix this program');
-      assert.equal(await page.textContent(`#lesson-${number} .lesson-goal`), await page.textContent(`#lesson-${number} [data-fix-goal]`));
-      assert.ok(await page.isVisible(`#lesson-${number} .lesson-goal`));
-      assert.match(await page.getAttribute(`#lesson-${number} [data-code]`, 'aria-describedby'), /^goal-\S+ position-/);
+      await step('fix');
       await widths(`${chapter} ${number} faulty program`);
-      await page.locator(`#lesson-${number} [data-fix-back]`).click();
-      assert.equal(await page.textContent(`#lesson-${number} .lesson-code .lesson-step`), 'Read this program');
-      assert.ok(!await page.isVisible(`#lesson-${number} .lesson-goal`));
       await page.setViewportSize({width:360, height:800});
-      await seed(chapter, 'lesson-' + number, null);
     }
     // The chapter tasks' starters too.
     for (const chapter of ['first-program', 'values']) {
@@ -519,8 +448,7 @@ const assert = require('node:assert/strict');
       await plain.goto(lesson('first-program', 'lesson-2'));
       for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-explain]', '[data-fix] p', '[data-fix-source]'])
         assert.equal(await plain.locator('#lesson-2 ' + part).first().isVisible(), true, 'without scripts ' + part);
-      assert.match(await plain.textContent('#lesson-2 [data-fix-source]'), /return 0;\s+printf\("Second\\n"\);/);
-      assert.equal(await plain.locator('#lesson-2 [data-fix-load]').isVisible(), false);
+      assert.match(await plain.textContent('#lesson-2 [data-fix-source]'), /return 0;\s+printf\("Go\\n"\);/);
       assert.equal(await plain.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       await context.close();
     }
@@ -533,7 +461,7 @@ const assert = require('node:assert/strict');
     await page.check('#lesson-1 input[value="A"]');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, collapse and reopen, earlier output hidden until marked, Fix this code load and back, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, earlier output hidden until marked, the fix kept and reset, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

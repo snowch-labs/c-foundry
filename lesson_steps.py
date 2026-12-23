@@ -1,35 +1,23 @@
 #!/usr/bin/env python3
 """Turn a lesson from the long form into steps (site/chapters/steps.mjs).
 
-    python3 lesson_steps.py first-program/lesson-1 values/lesson-5
-    python3 lesson_steps.py --all
+    python3 lesson_steps.py arrays/lesson-1 "Choose Build and run. Then read the last line of Output."
 
-It moves the parts of each page into four steps and writes the page back. It
-stops, and changes nothing, when a page does not have the parts it expects. It
+The second part is what to do in "Run it": one plain sentence or two, which say
+where in Output the answer to the question is. It must not give the answer.
+
+It moves the parts of the page into four steps and writes the page back. It
+stops, and changes nothing, when the page does not have the parts it expects. It
 prints the sentences that need a person to read them. After it, run the pins
-(README.md) and the tests. Lesson 1.2 was the first one in steps. Remove this
-file when no lesson is left in the long form.
+(README.md) and the tests. Every lesson of chapters 1 and 2 is in steps. Lessons
+that are still in the long form, as in an open pull request, need this once.
+Remove this file after that, with tests/long-form-lesson.html.
 """
 import re
 import sys
 from pathlib import Path
 
 CHAPTERS = Path(__file__).resolve().parent / 'site/chapters'
-
-# What to do in "Run it". One plain sentence or two for each lesson, before the
-# button. Each names the part of Output that the question was about.
-RUN = {
-    'first-program/lesson-1': 'Choose Build and run. Then look at Output: it is what line 4 printed.',
-    'first-program/lesson-2': 'Choose Build and run. Then read every line of Output.',
-    'first-program/lesson-3': 'Choose Build and run. Then read every line of Output.',
-    'first-program/lesson-4': 'Choose Build and run. Then read the first message in Output, and find its line number.',
-    'first-program/lesson-5': 'Choose Build and run. Then read the number after count= in Output.',
-    'values/lesson-1': 'Choose Build and run. Then compare each line of Output with the line that printed it.',
-    'values/lesson-2': 'Choose Build and run. Then read every line of Output.',
-    'values/lesson-3': 'Choose Build and run. Then read every line of Output.',
-    'values/lesson-4': 'Choose Build and run. Then read every line of Output.',
-    'values/lesson-5': 'Choose Build and run. Then read the first line of Output.',
-}
 
 # What to do in the last step. The goal before it says what the program should print.
 HOW = '<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>\n'
@@ -114,26 +102,21 @@ def convert(text, run):
     return text.replace(form, steps)
 
 
-def main(names):
-    every = [f'{chapter}/lesson-{n}' for chapter in ('first-program', 'values') for n in range(1, 6)]
-    names = every if names == ['--all'] else names
-    if not names or set(names) - set(every):
+def main(args):
+    if len(args) != 2 or not (CHAPTERS / args[0] / 'index.html').is_file():
         sys.exit(__doc__)
-    pages = {}
-    for name in names:
-        path = CHAPTERS / name / 'index.html'
-        try:
-            pages[path] = convert(path.read_text(), RUN[name])
-        except ValueError as problem:
-            sys.exit(f'{name}: {problem}. Nothing was changed.')
-    for path, text in pages.items():
-        path.write_text(text)
-        name = path.parent.relative_to(CHAPTERS).as_posix()
-        print(f'{name}: in steps')
-        article = text[text.index('<h1'):text.index('</article>')]
-        for line in re.split(r'(?<=[.?!]) |</?(?:p|li|h\d|summary|section|label)\b[^>]*>|\n', article):
-            if re.search(LOOK, line) and 'when you fix the program in step 4' not in line:
-                print(f'  read this again: {re.sub("<[^>]+>", "", line).strip()}')
+    name, run = args
+    path = CHAPTERS / name / 'index.html'
+    try:
+        text = convert(path.read_text(), run)
+    except ValueError as problem:
+        sys.exit(f'{name}: {problem}. Nothing was changed.')
+    path.write_text(text)
+    print(f'{name}: in steps')
+    article = text[text.index('<h1'):text.index('</article>')]
+    for line in re.split(r'(?<=[.?!]) |</?(?:p|li|h\d|summary|section|label)\b[^>]*>|\n', article):
+        if re.search(LOOK, line) and 'when you fix the program in step 4' not in line:
+            print(f'  read this again: {re.sub("<[^>]+>", "", line).strip()}')
 
 
 if __name__ == '__main__':
