@@ -60,9 +60,9 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-contents-title{font-size:1.02rem;margin:0 0 .6rem}
 .home-chapters{display:grid;gap:1.25rem}
 @media(min-width:40rem){.home-chapters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
-.home-chapter h3{font-size:1.12rem;line-height:1.3;margin:0}
-.home-chapter h3 a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
-.home-chapter h3 a:hover{text-decoration:underline}
+.home-chapter h4{font-size:1.12rem;line-height:1.3;margin:0}
+.home-chapter h4 a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
+.home-chapter h4 a:hover{text-decoration:underline}
 .home-summary{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
 .home-lessons{container-type:inline-size;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .home-lessons li{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;min-height:48px;margin:0;padding:0;border-bottom:1px solid var(--line)}
@@ -76,8 +76,24 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-lessons .is-next a{color:var(--accent);font-weight:700}
 .home-lessons .is-next .home-tick{border-color:var(--accent)}
 .home-state{flex:none;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:0 .5rem;color:var(--muted)}
-.home-main .home-soon{border-style:dashed;color:var(--muted)}
-.home-soon h3{color:var(--muted)}
+.home-notes{font-size:.92rem;color:var(--muted);margin:0 0 1rem}
+.home-part{border-top:1px solid var(--line)}
+.home-part:last-child{border-bottom:1px solid var(--line)}
+.home-part h3{font-size:1.2rem;line-height:1.3;margin:0}
+.home-part>summary{list-style:none;position:relative;display:grid;gap:.15rem;padding:.9rem 2rem .9rem 0;color:var(--ink);font-weight:400}
+.home-part>summary::-webkit-details-marker{display:none}
+.home-part>summary::after{content:"\25BE";content:"\25BE" / "";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);font-size:1.1rem;color:var(--muted)}
+.home-part[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
+.home-part>summary:hover{text-decoration:none}
+.home-part>summary:hover h3{text-decoration:underline}
+.home-part>summary :is(.home-eyebrow,.home-summary){margin:0}
+.home-planned{list-style:none;margin:0;padding:0 0 .7rem}
+.home-planned li{display:flex;gap:.6rem;margin:0;padding:.55rem 0}
+.home-planned div{flex:1;min-width:0}
+.home-planned p{margin:0}
+.home-chapters+.home-planned{margin-top:1rem}
+.home-planned-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .6rem}
+.home-tag{font-size:.8rem;color:var(--muted)}
 section,article{min-width:0}
 h2{font-size:1rem;margin:.5rem 0}
 ol{padding-left:1.4rem}

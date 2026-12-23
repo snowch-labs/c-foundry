@@ -1,8 +1,11 @@
-"""Write the home page's contents from the chapter pages.
+"""Write the home page's contents from plan.json and the chapter pages.
 
-The home page (site/index.html) lists every chapter and lesson. The titles
-and addresses come from each chapter page's list of lessons, so they are
-never typed twice. Run this after changing a chapter's lessons:
+The home page (site/index.html) lists every part and chapter in plan.json, in
+order. A chapter with pages in site/chapters/ is a link, with its lessons:
+their titles and addresses come from the chapter page. Any other chapter is
+plain text, marked Planned. A part with "optional": true is marked Optional,
+and the main course ends before the first of these. Run this after changing
+plan.json or a chapter's lessons:
 
     python3 -B contents.py          # rewrite <main> in site/index.html
     python3 -B contents.py --check  # fail if site/index.html is out of date
@@ -13,6 +16,7 @@ site/ byte for byte, so the result is committed, not made at build time.
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -20,12 +24,8 @@ SITE = Path('site')
 HOME = SITE/'index.html'
 START = '<main class="home-main" data-course-contents>'
 END = '</main>'
-# One line per chapter for the home page. A new chapter needs one here.
-SUMMARIES = {
-    'first-program': 'Run a program, read its output and fix its first errors.',
-    'decisions-loops': 'Ask for values, choose which lines run, and repeat them.',
-    'values': 'Store numbers and characters, and predict what arithmetic gives.',
-}
+# Every chapter in order, by part, with one line on what the learner can do after it.
+PLAN = Path(__file__).parent/'plan.json'
 HEADING = 'Learn C by running it'
 LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '
         'change and run again, here in your browser.')
@@ -74,15 +74,34 @@ class ChapterPage(HTMLParser):
             self.text.append(data)
 
 
-def chapters(site=SITE):
-    """Every chapter in course order, from its own page."""
+def read_plan(path=PLAN):
+    """The parts, each with its chapters. A chapter's number is its place in the plan."""
+    parts, folders, optional = json.loads(path.read_text())['parts'], set(), False
+    for part in parts:
+        require(part['title'] and part['summary'] and part['chapters'], 'A part without a title, summary or chapters')
+        require(part.get('optional', False) or not optional, f'The part {part["title"]} is not optional, but a part before it is')
+        optional = part.setdefault('optional', False)
+        for chapter in part['chapters']:
+            folder = chapter['folder']
+            require(re.fullmatch(r'[a-z]+(-[a-z]+)*', folder) and folder not in folders, f'Unusable or repeated folder {folder} in the plan')
+            require(chapter['title'] and chapter['summary'], f'No title or summary for {folder} in the plan')
+            folders.add(folder)
+            chapter['number'] = len(folders)
+    return parts
+
+
+def chapters(site=SITE, plan=None):
+    """Every chapter that has pages, in course order. Each must be in the plan."""
+    planned = {chapter['folder']: chapter for part in plan or read_plan() for chapter in part['chapters']}
     found = []
     for page in sorted((site/'chapters').glob('*/index.html')):
         folder = page.parent.name
         parsed = ChapterPage(page.read_text())
         match = re.fullmatch(r'Chapter (\d+): (.+)', parsed.title or '')
         require(match, f'No "Chapter N: title" heading in {page}')
-        require(folder in SUMMARIES, f'No home page summary for chapter {folder} in contents.py')
+        require(folder in planned, f'Chapter {folder} is not in plan.json')
+        require((int(match[1]), match[2]) == (planned[folder]['number'], planned[folder]['title']),
+                f'{page} is "{parsed.title}", but plan.json has Chapter {planned[folder]["number"]}: {planned[folder]["title"]}')
         lessons = []
         for lesson in parsed.lessons:
             href, text = lesson['href'], lesson['text']
@@ -97,14 +116,68 @@ def chapters(site=SITE):
                             'number': number, 'title': title, 'text': text})
         require(lessons, f'No lessons listed in {page}')
         found.append({'number': int(match[1]), 'title': match[2], 'folder': folder,
-                      'summary': SUMMARIES[folder], 'lessons': lessons})
+                      'summary': planned[folder]['summary'], 'lessons': lessons})
     found.sort(key=lambda chapter: chapter['number'])
     require([c['number'] for c in found] == list(range(1, len(found) + 1)), 'Chapters are not numbered 1 to N')
     return found
 
 
-def main_html(found):
+def live_html(chapter):
+    """A chapter with pages: a card with links to its lessons."""
+    label = f'chapter-{chapter["folder"]}'
+    out = [f'<section class="home-chapter" aria-labelledby="{label}">',
+           f'<p class="home-eyebrow">Chapter {chapter["number"]}</p>',
+           f'<h4 id="{label}"><a href="chapters/{chapter["folder"]}/">{escape(chapter["title"])}</a></h4>',
+           f'<p class="home-summary">{escape(chapter["summary"])}</p>',
+           '<ol class="home-lessons">']
+    for lesson in chapter['lessons']:
+        out.append(f'<li data-lesson="{lesson["id"]}"><span class="home-tick" aria-hidden="true">✓</span>'
+                   f'<a href="{lesson["href"]}"><span class="home-n">{escape(lesson["number"])}</span> '
+                   f'{escape(lesson["title"])}</a><span class="home-state" data-state hidden></span></li>')
+    return out + ['</ol>', '</section>']
+
+
+def planned_html(chapter):
+    """A chapter without pages: plain text, with the word Planned in it."""
+    return (f'<li><span class="home-n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
+            f'<div><p class="home-planned-title"><strong>{escape(chapter["title"])}</strong> <span class="home-tag">Planned</span></p>\n'
+            f'<p class="home-summary">{escape(chapter["summary"])}</p></div></li>')
+
+
+def part_html(number, part, live, opened):
+    """A part of the course. The first one with a live chapter is open."""
+    ready = [live[chapter['folder']] for chapter in part['chapters'] if chapter['folder'] in live]
+    planned = [chapter for chapter in part['chapters'] if chapter['folder'] not in live]
+    many = lambda chapters: 'chapter' + 's' * (len(chapters) != 1)
+    count = (f'{len(ready)} {many(ready)} ready' + (f', {len(planned)} planned' if planned else '') if ready else
+             f'{len(planned)} planned {many(planned)}')
+    out = [f'<details class="home-part"{" open" if opened else ""}>',
+           f'<summary><span class="home-eyebrow">Part {number}{" · Optional" if part["optional"] else ""}</span>',
+           f'<h3>{escape(part["title"])}</h3>', f'<span class="home-summary">{escape(part["summary"])}</span>',
+           f'<span class="home-small">{count}</span></summary>']
+    if ready:
+        out += ['<div class="home-chapters">'] + [line for chapter in ready for line in live_html(chapter)] + ['</div>']
+    if planned:
+        out += ['<ul class="home-planned">'] + [planned_html(chapter) for chapter in planned] + ['</ul>']
+    return out + ['</details>']
+
+
+def notes(plan, live):
+    """What the marks in the contents mean, as far as the plan has them."""
+    every = [chapter for part in plan for chapter in part['chapters']]
+    main = sum(len(part['chapters']) for part in plan if not part['optional'])
+    out = []
+    if main < len(every):
+        out.append(f'Chapters 1 to {main} are the main course. You can leave out every part marked “Optional”.')
+    if any(chapter['folder'] not in live for chapter in every):
+        out.append('Chapters marked “Planned” do not exist yet. The plan can change.')
+    return [f'<p class="home-notes">{" ".join(out)}</p>'] if out else []
+
+
+def main_html(found, plan=None):
     """The home page's <main>: the scripts-off page is the one a new visitor sees."""
+    plan = plan or read_plan()
+    live = {chapter['folder']: chapter for chapter in found}
     lessons = [lesson for chapter in found for lesson in chapter['lessons']]
     first, total = lessons[0], len(lessons)
     tasks = sum(lesson['number'] == 'Task' for lesson in lessons)
@@ -121,25 +194,11 @@ def main_html(found):
            '</div>',
            f'<a class="home-button" href="{first["href"]}" aria-label="Start: {escape(first["text"])}" data-next-link>Start</a>',
            '</section>',
-           '<h2 class="home-contents-title" id="contents">Contents</h2>',
-           '<div class="home-chapters">']
-    for chapter in found:
-        label = f'chapter-{chapter["folder"]}'
-        out += [f'<section class="home-chapter" aria-labelledby="{label}">',
-                f'<p class="home-eyebrow">Chapter {chapter["number"]}</p>',
-                f'<h3 id="{label}"><a href="chapters/{chapter["folder"]}/">{escape(chapter["title"])}</a></h3>',
-                f'<p class="home-summary">{escape(chapter["summary"])}</p>',
-                '<ol class="home-lessons">']
-        for lesson in chapter['lessons']:
-            out.append(f'<li data-lesson="{lesson["id"]}"><span class="home-tick" aria-hidden="true">✓</span>'
-                       f'<a href="{lesson["href"]}"><span class="home-n">{escape(lesson["number"])}</span> '
-                       f'{escape(lesson["title"])}</a><span class="home-state" data-state hidden></span></li>')
-        out += ['</ol>', '</section>']
-    out += [f'<section class="home-chapter home-soon" aria-labelledby="chapter-next">',
-            f'<p class="home-eyebrow">Chapter {len(found) + 1}</p>',
-            '<h3 id="chapter-next">Coming next</h3>',
-            '<p class="home-summary">More chapters are on the way.</p>',
-            '</section>', '</div>', END]
+           '<h2 class="home-contents-title" id="contents">Contents</h2>'] + notes(plan, live)
+    first = next(part for part in plan if any(chapter['folder'] in live for chapter in part['chapters']))
+    for number, part in enumerate(plan, 1):
+        out += part_html(number, part, live, part is first)
+    out.append(END)
     return '\n'.join(out)
 
 

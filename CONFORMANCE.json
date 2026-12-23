@@ -234,7 +234,7 @@
     },
     "SE-14": {
       "verdict": "partly",
-      "evidence": "The only text is in the closed \"Source and licences\" block: \"Stopping Linux clears its programs and files.\" (site/index.html:84 and every page). Nothing says what stays between two runs. Each lesson has a folder in Linux that stays until Linux stops (machine.mjs:74). Own test: a file that one run wrote was there at the next run.",
+      "evidence": "The only text is in the closed \"Source and licences\" block: \"Stopping Linux clears its programs and files.\" (site/index.html and every page). Nothing says what stays between two runs. Each lesson has a folder in Linux that stays until Linux stops (machine.mjs:74). Own test: a file that one run wrote was there at the next run.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/37"
     },
     "SE-15": {
@@ -352,7 +352,7 @@
     },
     "CDG-2": {
       "verdict": "meets",
-      "evidence": "Every lesson page has Previous and Next and the place line (first-program/lesson-2/index.html, nav.lesson-pager). site/index.html:38-58 lists every lesson as a plain link, and nothing is locked. Seen in Chromium at 390 and 1280 px."
+      "evidence": "Every lesson page has Previous and Next and the place line (first-program/lesson-2/index.html, nav.lesson-pager). The contents in site/index.html list every lesson as a plain link, and nothing is locked. Seen in Chromium at 390 and 1280 px."
     },
     "CDG-3": {
       "verdict": "partly",
@@ -657,7 +657,7 @@
     },
     "CDG-70": {
       "verdict": "meets",
-      "evidence": "site/index.html:34-59: three chapters with a one-line summary, 18 lessons and three tasks as links with marks. tests/test_home.py:16 and :22 compare them with the pages."
+      "evidence": "The main element of site/index.html: three chapters with a one-line summary, 18 lessons and three tasks as links with marks. The chapters that are not written yet are plain text, marked Planned, by part. tests/test_home.py compares all of them with plan.json and the pages."
     },
     "CDG-71": {
       "verdict": "meets",

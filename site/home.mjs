@@ -78,12 +78,13 @@ export function mount(main) {
     parts.progress.textContent = state === 'start' ? 'Your progress is kept in this browser.' :
       count + ' of ' + total + ' lessons and chapter tasks done · your progress is kept in this browser';
     if (state === 'finished') {
-      // Every lesson so far is done. The card leads back to the last chapter's list.
-      const chapter = items.at(-1).closest('section').querySelector('h3 a');
-      parts.label.textContent = 'Every lesson done';
-      parts.title.textContent = main.querySelector('.home-soon h3') ? 'The next chapter is coming' : 'Well done';
-      link.textContent = 'Review';
-      link.setAttribute('aria-label', 'Review: ' + chapter.textContent);
+      // The card names the next planned chapter, and leads back to the last chapter's list.
+      const chapter = items.at(-1).closest('.home-chapter').querySelector('h4 a');
+      const planned = main.querySelector('.home-planned .home-n'), number = chapter.closest('section').querySelector('.home-eyebrow').textContent;
+      parts.label.textContent = planned ? 'Every lesson so far is done' : 'Every lesson is done';
+      parts.title.textContent = planned ? planned.textContent + ' is planned' : 'Well done';
+      link.textContent = 'Review ' + number;
+      link.setAttribute('aria-label', 'Review ' + number + ': ' + chapter.textContent);
       link.setAttribute('href', chapter.getAttribute('href'));
       return;
     }
@@ -98,6 +99,10 @@ export function mount(main) {
 
   moveRenamedWork();
   show();
+  // The part that the card leads to is open, once, when the page opens.
+  const last = items.every(item => item.classList.contains('is-done')) && items.at(-1);
+  const here = (last || items.find(item => item.classList.contains('is-next')))?.closest('details');
+  if (here) for (const part of main.querySelectorAll('details.home-part')) part.open = part === here;
   // Work saved in another tab shows here too.
   const changed = event => { if (event.key === null || event.key?.startsWith(PREFIX)) show(); };
   addEventListener('storage', changed);

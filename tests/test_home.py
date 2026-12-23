@@ -1,9 +1,11 @@
-"""The home page: its contents come from the chapter pages, and its card and
-done marks follow the work each lesson keeps in this browser."""
+"""The home page: its contents come from plan.json and the chapter pages, and its
+card and done marks follow the work each lesson keeps in this browser."""
+from html import escape
 import json
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -50,7 +52,6 @@ class HomeContents(unittest.TestCase):
                       'data-next-link>Start</a>', main)
         for chapter in CHAPTERS:
             self.assertIn(f'<a href="chapters/{chapter}/">', main)
-        self.assertIn(f'<p class="home-eyebrow">Chapter {len(CHAPTERS) + 1}</p>\n<h3 id="chapter-next">Coming next</h3>', main)
         # No marks in the page itself: home.mjs adds them from saved work.
         self.assertNotIn('is-done', main)
         self.assertEqual(main.count('data-state hidden'), TOTAL)
@@ -63,6 +64,64 @@ class HomeContents(unittest.TestCase):
         found = contents.chapters(ROOT/'site')
         self.assertEqual([chapter['folder'] for chapter in found], CHAPTERS)
         self.assertEqual([lesson['number'] for lesson in found[1]['lessons']], ['2.1', '2.2', '2.3', '2.4', '2.5', 'Task'])
+
+    def test_the_plan_is_the_contents(self):
+        """Every chapter of the plan is on the page in order, and is a link only if its pages exist."""
+        home = (ROOT/'site/index.html').read_text()
+        main = home[home.index(contents.START):home.index(contents.END)]
+        plan = contents.read_plan()
+        planned = [chapter for part in plan for chapter in part['chapters']]
+        pages = {page.parent.name for page in (ROOT/'site/chapters').glob('*/index.html')}
+        self.assertLessEqual(pages, {chapter['folder'] for chapter in planned}, 'A live chapter is not in plan.json')
+        linked = re.findall(r'<a href="chapters/([^/"]+)/">', main)
+        self.assertEqual(linked, [chapter['folder'] for chapter in planned if chapter['folder'] in pages])
+        shown = re.findall(r'<li><span class="home-n"><span class="visually-hidden">Chapter </span>(\d+)</span> <div>'
+                           r'<p class="home-planned-title"><strong>([^<]+)</strong> <span class="home-tag">Planned</span></p>', main)
+        waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
+        self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
+        for part in re.findall(r'<ul class="home-planned">.*?</ul>', main, re.S):
+            self.assertNotRegex(part, r'<a\b|<button|tabindex|href|data-lesson|role=')
+        self.assertEqual(re.findall(r'<h3>([^<]+)</h3>', main), [escape(part['title']) for part in plan])
+        # The first part with a live chapter is open.
+        self.assertEqual(main.count('<details class="home-part" open>'), 1)
+        self.assertEqual(main.count('<details class="home-part'), len(plan))
+
+    def test_the_plan_alone_changes_the_page(self):
+        found = contents.chapters(ROOT/'site')
+        def part(title, *folders, **more):
+            return {'title': title, 'summary': 'One line.', **more,
+                    'chapters': [{'folder': folder, 'title': 'A title', 'summary': 'One line.'} for folder in folders]}
+        def page(*parts):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder)/'plan.json'
+                path.write_text(json.dumps({'parts': list(parts)}))
+                return contents.main_html(found, contents.read_plan(path))
+        live = [chapter['folder'] for chapter in found]
+        text = page(part('Main', *live, 'pointers'), part('More', 'atomics', optional=True))
+        last = len(live) + 1
+        self.assertIn(f'Chapters 1 to {last} are the main course. You can leave out every part marked “Optional”.', text)
+        self.assertIn('<span class="home-eyebrow">Part 2 · Optional</span>', text)
+        self.assertIn(f'>{len(live)} chapters ready, 1 planned<', text)
+        self.assertIn('>1 planned chapter<', text)
+        # With every chapter live there is nothing to explain and nothing marked.
+        text = page(part('Main', *live))
+        self.assertNotIn('lanned', text)
+        self.assertNotIn('ptional', text)
+        # A later part with live chapters is closed: home.mjs opens it for a learner who is there.
+        text = page(part('One', *live[:1]), part('Two', *live[1:]))
+        self.assertEqual(re.findall(r'<details class="home-part"( open)?>', text), [' open', ''])
+        for wrong, parts in (
+            ('repeated folder', [part('Main', 'pointers', 'pointers')]),
+            ('is not optional', [part('More', 'atomics', optional=True), part('Main', 'pointers')]),
+        ):
+            with self.assertRaisesRegex(ValueError, wrong):
+                page(*parts)
+        with self.assertRaisesRegex(ValueError, 'is not in plan.json'):
+            contents.chapters(ROOT/'site', [part('Main', 'pointers')])
+        plan = contents.read_plan()
+        plan[0]['chapters'][0]['number'] = 9
+        with self.assertRaisesRegex(ValueError, 'but plan.json has Chapter 9'):
+            contents.chapters(ROOT/'site', plan)
 
     def test_where_to_continue(self):
         node = shutil.which('node')
