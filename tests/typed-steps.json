@@ -28,6 +28,20 @@
        {"name": "a semicolon after the condition", "replace": [["(people < 8) {", "(people <= 8); {"]], "phase": "build", "hint": "A semicolon straight after"},
        {"name": "no else", "replace": [["    } else {\n", ""], ["Going up\\n\");\n", "Going up\\n\");\n    }\n    {\n"], ["< 8", "<= 8"]], "phase": "output", "hint": "Both messages print now."},
        {"name": "the sign turned round", "replace": [["< 8", "> 8"]], "phase": "output", "hint": ""},
-       {"name": "the limit taken from the example", "replace": [["people < 8", "age < 12"]], "phase": "build", "hint": ""}]}
+       {"name": "the limit taken from the example", "replace": [["people < 8", "age < 12"]], "phase": "build", "hint": ""}]},
+    {"lesson": "decisions-loops-3",
+     "example": [{"lines": ["30"], "out": "How many degrees? Mild\n"}, {"lines": ["5"], "out": "How many degrees? Cold\n"}],
+     "fixes": [
+       {"name": "joined on one line", "replace": [["    }\n    if (marks >= 50)", "    } else if (marks >= 50)"]]},
+       {"name": "else in front of the second if", "replace": [["    if (marks >= 50)", "    else if (marks >= 50)"]]},
+       {"name": "a second if inside the else part", "replace": [["    }\n    if (marks >= 50)", "    } else {\n    if (marks >= 50)"], ["Bronze\\n\");\n    }", "Bronze\\n\");\n    }\n    }"]]}],
+     "attempts": [
+       {"name": "one word", "replace": [["    if (marks >= 50)", "    elseif (marks >= 50)"]], "phase": "build", "hint": "C has no such word."},
+       {"name": "else without if", "replace": [["    }\n    if (marks >= 50)", "    } else (marks >= 50)"]], "phase": "build", "hint": "An else with a condition"},
+       {"name": "else after another line", "replace": [["    if (marks >= 50)", "    marks = marks + 0;\n    else if (marks >= 50)"]], "phase": "build", "hint": "Nothing may stand between"},
+       {"name": "a limit at the top of Silver only", "replace": [["marks >= 50", "marks == 79"]], "phase": "output", "hint": "The last else belongs"},
+       {"name": "the numbers swapped", "replace": [[">= 80", ">= 5O"], [">= 50", ">= 80"], [">= 5O", ">= 50"]], "phase": "output", "hint": ""},
+       {"name": "the last else with a condition", "replace": [["} else {", "} else if (marks < 50) {"]], "phase": "output", "hint": ""},
+       {"name": "joined, with the smaller limit first", "replace": [[">= 80", ">= 5O"], ["    }\n    if (marks >= 50)", "    } else if (marks >= 80)"], [">= 5O", ">= 50"]], "phase": "output", "hint": ""}]}
   ]
 }

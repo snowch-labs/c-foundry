@@ -140,6 +140,7 @@ The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each gu
 | --- | --- | --- | --- |
 | 3.1 A program that asks | The cost of tickets | What Output shows before you type | `scanf` gets the value, not the place |
 | 3.2 if and else | A ticket by age, under 12 | Exactly 12: one part, and not the first | A lift for 8 or fewer that refuses 8 |
+| 3.3 else if | Mild, Hot or Cold | 30, which two conditions let through: the first one wins | Medals by marks, with two separate `if` lines |
 
 ### Early and out of order
 

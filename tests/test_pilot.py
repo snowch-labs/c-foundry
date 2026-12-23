@@ -106,7 +106,7 @@ LESSON_PAGES = {
     'first-program': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     # Its other lessons and its task follow. tests/test_typed_input.py has more for lessons that ask for input.
-    'decisions-loops': ['lesson-1', 'lesson-2'],
+    'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
