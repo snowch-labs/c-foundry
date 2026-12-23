@@ -5,6 +5,7 @@
 // header, and every lesson on every page reuses it until it is stopped. The
 // lessons keep their own saved work; this file keeps none.
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
+import { followProgram } from './shell/program-input.mjs';
 import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
 
 const ROOT = new URL('./', import.meta.url);
@@ -108,6 +109,11 @@ const tasks = {
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
     if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
+    if (request.typed) {
+      request.built?.(result.compile);
+      result.turn = await followProgram(guest, guest.console.open({directory: '/tmp/c-foundry-pilot/' + lesson, program: './program', seconds: timeout}), request);
+      return {...result, outcome: 'done'};
+    }
     stage('Running the new build. The program is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
     result.run = await guest.run(runCommand(lesson, timeout));
     result.outcome = outcomeOf(result.run);
@@ -126,6 +132,19 @@ const tasks = {
         result.variant.run = await guest.run(runCommand(id, 30));
     }
     return result;
+  },
+  // One turn of the program that waits: type a line, end the input, or stop it.
+  async turn(guest, request) {
+    if (!['type', 'end', 'close'].includes(request.action)) throw Error('Invalid turn.');
+    return {turn: await followProgram(guest, guest.console[request.action](request.action === 'type' ? {line: request.line} : {}), request)};
+  },
+  // The check of a fix whose program asks for input. The page types its own lines
+  // into the program that was just built, once for each set. What the learner
+  // typed never decides the result.
+  async inputs(guest, request) {
+    const {lesson, timeout, sets} = request;
+    if (!LESSON.test(lesson)) throw Error('Invalid check request.');
+    return {results: await guest.console.check({directory: '/tmp/c-foundry-pilot/' + lesson, program: './program', seconds: timeout, sets})};
   },
 };
 

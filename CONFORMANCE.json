@@ -14,7 +14,7 @@
     "pinned-runtime": true,
     "release-pipeline": false,
     "rc4-guest": false,
-    "typed-input": false
+    "typed-input": true
   },
   "answers": {
     "HC-1": {
@@ -347,7 +347,7 @@
     },
     "CDG-1": {
       "verdict": "partly",
-      "evidence": "Read all ten programs. Each is small: 6 to 14 lines. The order is right with one exception: lesson 1.5 creates and uses an int variable, and variables and int come in 2.1 and 2.2. The page says that Chapter 2 explains them (second reading, 2026-12-23).",
+      "evidence": "Read all ten programs. Each is small: 6 to 14 lines. The order is right with one exception: lesson 1.5 creates and uses an int variable, and variables and int come in 2.1 and 2.2. The page says that Chapter 2 explains them (second reading, 2026-12-23). The eight programs of chapter 3 have 9 to 17 lines, and each adds one thing.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-2": {
@@ -356,7 +356,7 @@
     },
     "CDG-3": {
       "verdict": "partly",
-      "evidence": "In all ten lessons the question comes before the run, and What happened says \"Run the program first. The answer comes here when the program ends.\" (site/chapters/steps.mjs). But one page title answers in part: lesson 1.2 is headed \"Statements in main run in order\". Lesson 2.5 no longer says in its title or before the question that the value wraps (pull request 46).",
+      "evidence": "In all ten lessons the question comes before the run, and What happened says \"Run the program first. The answer comes here when the program ends.\" (site/chapters/steps.mjs). But one page title answers in part: lesson 1.2 is headed \"Statements in main run in order\". Lesson 2.5 no longer says in its title or before the question that the value wraps (pull request 46). The same holds for the eight lessons of chapter 3.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-4": {
@@ -388,7 +388,7 @@
     },
     "CDG-10": {
       "verdict": "meets",
-      "evidence": "Each lesson has four steps: one question, a run, one explanation and one checked fix. tests/steps-browser.cjs group \"ten\" walked all ten lessons and passed on 2026-12-23. Try it is marked optional (for example lesson-2:85)."
+      "evidence": "Each lesson has four steps: one question, a run, one explanation and one checked fix. tests/steps-browser.cjs group \"ten\" walked all ten lessons and passed on 2026-12-23. Try it is marked optional (for example lesson-2:85). The eight lessons of chapter 3 have the same four steps."
     },
     "CDG-11": {
       "verdict": "partly",
@@ -410,7 +410,7 @@
     },
     "CDG-15": {
       "verdict": "does-not-meet",
-      "evidence": "Only lesson 1.2 (lesson-2/index.html:34) and the starter of the Chapter 2 task have a purpose comment. The programs of 1.1, 1.3, 1.4, 1.5 and 2.1 to 2.5 have none. Searched all program texts for // on 2026-12-23.",
+      "evidence": "Only lesson 1.2 (lesson-2/index.html:34) and the starter of the Chapter 2 task have a purpose comment. The programs of 1.1, 1.3, 1.4, 1.5, 2.1 to 2.5 and 3.1 to 3.8 have none. Searched all program texts for // on 2026-12-23.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/36"
     },
     "CDG-16": {
@@ -649,7 +649,7 @@
     },
     "CDG-68": {
       "verdict": "meets",
-      "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use. Since pull request 32 it counts \"10 short lessons and 2 tasks so far\", as the contents do."
+      "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use. Since pull request 31 it counts \"18 short lessons and 3 tasks so far\", as the contents do."
     },
     "CDG-69": {
       "verdict": "meets",
@@ -657,7 +657,7 @@
     },
     "CDG-70": {
       "verdict": "meets",
-      "evidence": "site/index.html:34-59: two chapters with a one-line summary, ten lessons and two tasks as links with marks. tests/test_home.py:16 and :22 compare them with the pages."
+      "evidence": "site/index.html:34-59: three chapters with a one-line summary, 18 lessons and three tasks as links with marks. tests/test_home.py:16 and :22 compare them with the pages."
     },
     "CDG-71": {
       "verdict": "meets",
@@ -682,11 +682,11 @@
     },
     "CDG-76": {
       "verdict": "meets",
-      "evidence": "One question in each of the ten lessons. Since pull request 46 the questions of 1.4, 2.4 and 2.5 no longer have their answer above them. An independent automated learner found that only the title of 1.4, \"Reading compiler errors\", still leans towards the answer, and that a choice between A and B is a real one there."
+      "evidence": "One question in each of the ten lessons. Since pull request 46 the questions of 1.4, 2.4 and 2.5 no longer have their answer above them. An independent automated learner found that only the title of 1.4, \"Reading compiler errors\", still leans towards the answer, and that a choice between A and B is a real one there. The eight lessons of chapter 3 have one question each."
     },
     "CDG-77": {
       "verdict": "meets",
-      "evidence": "Nine lessons offer two or three choices, and 1.5 asks for one number that the page checks. Choices that are outputs are shown as output in every lesson, since pull request 46 in 1.4 too."
+      "evidence": "Nine lessons offer two or three choices, and 1.5 asks for one number that the page checks. Choices that are outputs are shown as output in every lesson, since pull request 46 in 1.4 too. The lessons of chapter 3 offer three choices each."
     },
     "CDG-78": {
       "verdict": "meets",
@@ -694,7 +694,7 @@
     },
     "CDG-79": {
       "verdict": "meets",
-      "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows no line numbers, so the learner counts (second reading, 2026-12-23)."
+      "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows no line numbers, so the learner counts (second reading, 2026-12-23). The questions of chapter 3 name no line numbers."
     },
     "CDG-80": {
       "verdict": "meets",
@@ -715,7 +715,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 111 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:104, 2.3:91), and opening the step loads the program where the guide asks for a button.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 111 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:104, 2.3:91), and opening the step loads the program where the guide asks for a button. Chapter 3 has the same step, with tests/typed-steps.json for its eight lessons.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {
@@ -730,9 +730,91 @@
       "verdict": "not-applicable",
       "evidence": "The course teaches C on x86-64 Linux, which v64 runs. The exception is not used."
     },
+    "CDG-88": {
+      "verdict": "meets",
+      "evidence": "All 18 lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
+    },
+    "CDG-89": {
+      "verdict": "meets",
+      "evidence": "MIGRATION-PILOT.md, \"Early and out of order\", lists each state with its text and its one main button. The group \"early\" of tests/steps-browser.cjs tries each one."
+    },
+    "CDG-90": {
+      "verdict": "meets",
+      "evidence": "Any step opens at any time, and none opens or closes by itself. Step 3 opened before a run says \"Run the program first.\" and its main button leads to step 2 (tests/steps-browser.cjs, group \"early\")."
+    },
+    "CDG-91": {
+      "verdict": "partly",
+      "evidence": "Seven lessons have two short paragraphs before the program. In 1.4, 2.2 and 2.4 there is also a line or two of example code, so there are three things.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+    },
+    "CDG-92": {
+      "verdict": "meets",
+      "evidence": "test_copying_the_example_does_not_pass in tests/test_pilot.py builds the whole example, and each of its lines in place of each line of the program to fix, in every lesson. None passes."
+    },
+    "CDG-93": {
+      "verdict": "partly",
+      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box above the code. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+    },
+    "CDG-94": {
+      "verdict": "meets",
+      "evidence": "Start this lesson again, or Start this task again, is the last control of each lesson and task, and shows only when there is something to clear. It asks once. Then the page is as on a first visit, on twelve pages (tests/repeat-browser.cjs)."
+    },
+    "CDG-95": {
+      "verdict": "meets",
+      "evidence": "tests/repeat-browser.cjs compares every other key byte for byte, and tests/pilot-real-browser.cjs builds on the same Linux after parts are repeated."
+    },
+    "CDG-96": {
+      "verdict": "meets",
+      "evidence": "Try again, Reset example and Reset faulty program repeat one part each. Try again at the question hides the answer until the next run, and the done mark stays (tests/repeat-browser.cjs, tests/pilot-real-browser.cjs)."
+    },
+    "CDG-97": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: the program runs, prints its question and waits, and the learner types then. No page has a box to fill in before the run (site/shell/program-input.mjs; tests/typed-input-real.cjs, on real Linux)."
+    },
+    "CDG-98": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: the field stands under Output in a block of its own, labelled \"Your answer\", with only Enter beside it. Typed text shows in Output in bold. tests/typed-input-real.cjs checks the focus, the field and Enter. The program stands above Build and run in step 2 and step 4."
+    },
+    "CDG-99": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: Output has room for five lines and grows to a limit (site/shell/program-input.css). tests/typed-input-real.cjs makes the window as low as a phone with its keyboard open, and checks that the field, Enter and the last line of Output are in view. A real phone keyboard was not tried with this version."
+    },
+    "CDG-100": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: \"The program is waiting for you.\" stands above the field, larger than the text around it, and the question is announced once to a screen reader (site/shell/program-input.mjs). The questions have no newline and the programs have no fflush. A stop of Linux takes the field away with a sentence. No screen reader was tried."
+    },
+    "CDG-101": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: the runtime counts only the time that the program runs. Stop program stands where Build and run stood, shows only while a program runs, and leaves Linux and the last build (tests/typed-input-real.cjs)."
+    },
+    "CDG-102": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: every question asks for a number, so the pages open the number keyboard (data-typed=\"number\"). The Letters keyboard switch stands under the field, and its choice stays for the visit."
+    },
+    "CDG-103": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: the chapter teaches scanf, if and loops, so typing is the point. Each question from 3.2 on says what is typed (\"You type 12.\"), and 3.1 asks what shows before anything is typed. Each has one answer."
+    },
+    "CDG-104": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: after the learner's own run the page types its own sets (data-fix-inputs), with the last value on each side of every limit in the goal, for example 80, 79, 50 and 49 in 3.3. No set types a word or ends the input."
+    },
+    "CDG-105": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: judgeInputs in site/chapters/messages.mjs compares every turn, and one set that differs fails the fix. The result names what the page typed and what the program printed. The whole comparison is one tap away (tests/test_typed_input.py)."
+    },
+    "CDG-106": {
+      "verdict": "meets",
+      "evidence": "Chapter 3, pull request 31: tests/typed-steps.json has three or more correct fixes for each of the eight lessons, and wrong ones that pass some sets. They run with the host GCC in tests/test_typed_input.py and on real Linux in tests/typed-input-real.cjs."
+    },
+    "CDG-107": {
+      "verdict": "meets",
+      "evidence": "The course pins runtime-linux v0.2.0-rc.3, which takes typed input. With an older one the shared shell says that this version of Linux cannot do that and that trying again will not help, and keeps Linux and the code (site/shell/runtime-frame.mjs, no-typing)."
+    },
     "LR-1": {
       "verdict": "meets",
-      "evidence": "REVIEW.md, \"Learning review worksheet\", has the four sentences, and \"Scope\" now describes the ten lessons in steps."
+      "evidence": "REVIEW.md, \"Learning review worksheet\", has the four sentences, and \"Scope\" now describes the 18 lessons in steps."
     },
     "LR-2": {
       "verdict": "needs-person",
@@ -799,7 +881,7 @@
     },
     "LA-9": {
       "verdict": "meets",
-      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: \"This version of the course has two chapters.\""
+      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: \"This version of the course has three chapters.\""
     },
     "LA-10": {
       "verdict": "meets",
@@ -860,7 +942,7 @@
     },
     "MIG-8": {
       "verdict": "partly",
-      "evidence": "Chapters 3, 4 and 5 are being written (PRs 24, 25, 26 and 31) while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
+      "evidence": "Chapter 3 is written (PR 31) and chapters 4 and 5 are being written (PRs 25 and 26) while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/44"
     },
     "MIG-9": {
@@ -993,44 +1075,6 @@
     "RRC-18": {
       "verdict": "meets",
       "evidence": "LICENSE.txt is the one match and is allowed only as a licence row, printed with its path (runtime_pin.py:301-335, tests/test_runtime_pin.py:461, 478)."
-    },
-    "CDG-88": {
-      "verdict": "meets",
-      "evidence": "All ten lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
-    },
-    "CDG-89": {
-      "verdict": "meets",
-      "evidence": "MIGRATION-PILOT.md, \"Early and out of order\", lists each state with its text and its one main button. The group \"early\" of tests/steps-browser.cjs tries each one."
-    },
-    "CDG-90": {
-      "verdict": "meets",
-      "evidence": "Any step opens at any time, and none opens or closes by itself. Step 3 opened before a run says \"Run the program first.\" and its main button leads to step 2 (tests/steps-browser.cjs, group \"early\")."
-    },
-    "CDG-91": {
-      "verdict": "partly",
-      "evidence": "Seven lessons have two short paragraphs before the program. In 1.4, 2.2 and 2.4 there is also a line or two of example code, so there are three things.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
-    },
-    "CDG-92": {
-      "verdict": "meets",
-      "evidence": "test_copying_the_example_does_not_pass in tests/test_pilot.py builds the whole example, and each of its lines in place of each line of the program to fix, in every lesson. None passes."
-    },
-    "CDG-93": {
-      "verdict": "partly",
-      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box above the code. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
-    },
-    "CDG-94": {
-      "verdict": "meets",
-      "evidence": "Start this lesson again, or Start this task again, is the last control of each lesson and task, and shows only when there is something to clear. It asks once. Then the page is as on a first visit, on twelve pages (tests/repeat-browser.cjs)."
-    },
-    "CDG-95": {
-      "verdict": "meets",
-      "evidence": "tests/repeat-browser.cjs compares every other key byte for byte, and tests/pilot-real-browser.cjs builds on the same Linux after parts are repeated."
-    },
-    "CDG-96": {
-      "verdict": "meets",
-      "evidence": "Try again, Reset example and Reset faulty program repeat one part each. Try again at the question hides the answer until the next run, and the done mark stays (tests/repeat-browser.cjs, tests/pilot-real-browser.cjs)."
     }
   }
 }

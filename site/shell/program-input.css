@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: MIT */
+/* A program that asks for input. The output has room for several lines from the
+   start, so the typing area does not jump at the first answers. It grows with
+   its content, then scrolls inside, and the page keeps its last line in view. */
+pre.program-output { box-sizing:border-box; min-height:9rem; max-height:min(22rem,60vh); overflow:auto; margin-bottom:0 }
+/* The typing area is a block of its own, with clear space around it. */
+.program-input { display:grid; grid-template-columns:minmax(0,1fr); margin:1rem 0 1.2rem; padding:1rem 1.1rem; border:1px solid var(--line);
+  border-left:5px solid var(--line); border-radius:.75rem; background:var(--paper,var(--card)) }
+.program-input[hidden] { display:none }
+.program-input .visually-hidden { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.program-input.is-waiting { border-color:var(--accent) }
+/* The most useful sentence on the screen while the program waits. */
+.program-input .program-waiting { margin:0 0 .75rem; font-size:1.15rem; line-height:1.35; font-weight:700; text-wrap:balance; color:var(--muted) }
+.program-input.is-waiting .program-waiting { color:var(--accent) }
+.program-input label { margin:0 0 .3rem; font-size:.92rem; font-weight:600 }
+.program-row { display:flex; gap:.75rem }
+/* 16px or more: a phone's browser zooms in on a smaller field. */
+.program-row input { flex:1 1 0; min-width:0; min-height:52px; padding:.5rem .8rem; font:max(1.1rem,16px)/1.4 ui-monospace,monospace;
+  color:var(--ink); background:var(--page,var(--bg)); border:1.5px solid var(--line); border-radius:.5rem; cursor:text }
+.is-waiting .program-row input { border-color:var(--accent) }
+/* Weak on purpose: a course's own button style wins. */
+:where(.program-input button) { padding:.5rem .8rem; font:inherit; font-weight:600; color:inherit; background:var(--paper,var(--card)); border:1px solid var(--line); border-radius:.5rem }
+.program-row button { min-height:52px; touch-action:manipulation }
+.program-enter { min-width:5.5rem; color:var(--on-accent,var(--card)); background:var(--accent); border-color:var(--accent) }
+.program-more { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; margin-top:.75rem }
+.program-more:not(:has(> :not([hidden]))) { display:none }
+.program-more button { min-height:48px; touch-action:manipulation }
+.program-more button[hidden] { display:none }
+/* A quiet switch, not a third button beside Enter. Its knob moves, so its
+   state does not depend on colour. */
+.program-more [data-keys] { display:inline-flex; align-items:center; gap:.6rem; padding:0 .5rem 0 0; font-size:.92rem; font-weight:500;
+  color:var(--muted); background:none; border-color:transparent }
+.program-more [data-keys][hidden] { display:none }
+.program-switch { flex:none; box-sizing:border-box; width:2.4rem; height:1.35rem; padding:2px; border:1.5px solid var(--muted); border-radius:999px }
+.program-switch::before { content:""; display:block; height:100%; aspect-ratio:1; border-radius:50%; background:var(--muted) }
+[aria-checked=true] > .program-switch { background:var(--accent); border-color:var(--accent) }
+[aria-checked=true] > .program-switch::before { margin-left:auto; background:var(--paper,var(--card)) }
+@media (forced-colors:active) { .program-switch::before { background:ButtonText } }
+@media(max-width:26rem) { .program-input { padding-left:1rem; padding-right:.9rem } .program-input .program-waiting { font-size:1.08rem } }
+@media(max-width:22.5rem) { .program-input { padding:.9rem } .program-row { gap:.6rem } .program-enter { min-width:4rem; padding:.5rem .7rem } }
+/* What the learner typed: weight and an underline, not colour alone. */
+.program-typed { font-weight:750; color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em }

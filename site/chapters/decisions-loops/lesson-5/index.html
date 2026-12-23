@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.5 while · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 5 of 8</span></p>
+<article class="pilot-lesson" id="lesson-5" data-lesson="decisions-loops-5" data-timeout="10" data-typed="number">
+<h1 aria-describedby="lesson-place">3.5 while</h1>
+<p>An <code>if</code> part runs once at most. A <code>while</code> part runs again and again, as long as its condition is true. A part that repeats is a loop, and each time through the loop is one pass.</p>
+<p>The first line in this loop takes 1 from <code>left</code> and stores the result back in <code>left</code> itself.</p>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-decisions-loops-5">main.c<span class="visually-hidden"> for lesson 3.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.5</span></button></div>
+<textarea id="code-decisions-loops-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="13" aria-describedby="position-decisions-loops-5">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int left = 0;
+    printf(&quot;How many biscuits? &quot;);
+    scanf(&quot;%d&quot;, &amp;left);
+    while (left &gt; 0) {
+        left = left - 1;
+        printf(&quot;%d left\n&quot;, left);
+    }
+    return 0;
+}
+</textarea>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-decisions-loops-5" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-predict" id="predict-decisions-loops-5" data-predict data-answer="B" data-answer-text="2 left, 1 left, 0 left">
+<p><span class="lesson-question" id="question-decisions-loops-5">You type 3. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-5">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-5" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">2 left
+1 left</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-5" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">2 left
+1 left
+0 left</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-5" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">3 left
+2 left
+1 left</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The loop does not stop the moment <code>left</code> becomes 0. The program tests the condition only at the start of a pass, so the last pass goes on and prints 0 left.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer for 3.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints the 0.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The loop takes 1 away first and prints afterwards. So <code>left</code> is already 2 when the first pass prints.</template>
+<template data-feedback=""><strong>Answer: 2 left, 1 left, 0 left.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints the 0.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. When the program asks, type 3 and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.5</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.5</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="pilot-output-heading" id="output-decisions-loops-5">Output<span class="visually-hidden"> of lesson 3.5</span></h3>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-5">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program tests the condition, runs the whole part in braces, and goes back to test again. When the condition is false, the program goes on below the loop.</p>
+<table class="pilot-table"><caption>What happens when you type 3</caption><thead><tr><th scope="col">Pass</th><th scope="col">At the start</th><th scope="col">Over 0?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>true</td><td>2 left</td></tr>
+<tr><td>2</td><td>2</td><td>true</td><td>1 left</td></tr>
+<tr><td>3</td><td>1</td><td>true</td><td>0 left</td></tr>
+<tr><td>none</td><td>0</td><td>false</td><td>nothing</td></tr></tbody></table>
+<p>If nothing in a loop can make its condition false, the loop never ends. On this page you can choose Stop program, and after 10 seconds the page stops the program.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>while</code> loop tests its condition at the start of each pass. Something in the loop must make the condition false in the end.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again and type 0. Predict what Output shows.</li><li>Swap the two lines in the loop, so that the program prints first. Predict every line for 3, then build and run.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-decisions-loops-5" data-fix aria-label="Fix this code">
+<p data-fix-goal>You save 10 coins a week until you have 50 or more. This program should print how many weeks you save. The program never ends, because one line is missing.</p>
+<div data-fix-wanted>
+<p>If you type 20, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>How many coins now? <b class="program-typed">20</b>
+Weeks: 3</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 20. When the program ends, the page tries other numbers.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int coins = 0;
+    int weeks = 0;
+    printf(&quot;How many coins now? &quot;);
+    scanf(&quot;%d&quot;, &amp;coins);
+    while (coins &lt; 50) {
+        weeks = weeks + 1;
+    }
+    printf(&quot;Weeks: %d\n&quot;, weeks);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "Weeks: 3\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "Weeks: 5\n"]}, {"lines": ["49"], "turns": ["How many coins now? ", "Weeks: 1\n"]}, {"lines": ["50"], "turns": ["How many coins now? ", "Weeks: 0\n"]}]</script>
+<template data-fix-hint data-phase="time" data-when-code="while\s*\([^;{]*\)\s*;\s*\{">A semicolon straight after the condition ends the loop there. Take the semicolon out.</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bint\s+coins\b">With <code>int</code> your new line creates a new <code>coins</code> in each pass. The first <code>coins</code> never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bcoins\s*=\s*\+?\s*10\s*;">Your new line stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
+<template data-fix-hint data-phase="time" data-when-code="^\s*coins\s*\+\s*10\s*;">Your new line works out a sum and does not store it. Store the sum back in <code>coins</code> itself.</template>
+<template data-fix-hint data-phase="time" data-when-code="int main(?![\s\S]*while[^{]*\{[^}]*\bcoins\s*(?:=|\+=|\+\+))[\s\S]*\bcoins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change in the loop. Put the new line between the braces of the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{[^}]*\bcoins\s*(?:\+\+|\+=\s*1\s*;|=\s*coins\s*\+\s*1\s*;)">Your new line saves 1 coin a week. You save 10 coins.</template>
+<template data-fix-hint data-phase="output" data-when-code="while\s*\(\s*weeks\s*(?:&lt;=?|!=)\s*\d+\s*\)">Your loop always goes on to the same number of weeks. Let the loop go on until there are 50 coins.</template>
+<template data-hint-general>The new line belongs between the braces of the loop. Each week adds 10 coins. What should happen to <code>coins</code> in each pass?</template>
+<template data-fix-pass>Each pass now adds 10 coins, so the condition becomes false and the loop ends.</template>
+<template data-answer data-answer-lines="9"><p>The loop needs a second line between its braces:</p>
+<pre class="pilot-snippet">weeks = weeks + 1;
+coins = coins + 10;</pre>
+<p>Each pass adds 10 coins, so in the end <code>coins</code> is 50 or more and the loop stops.</p></template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.5 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-6/">Next: 3.6 Asking again</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 3.4 Combining conditions</a><a rel="next" href="../lesson-6/"><span>Next</span> 3.6 Asking again</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

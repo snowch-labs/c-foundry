@@ -23,6 +23,7 @@ END = '</main>'
 # One line per chapter for the home page. A new chapter needs one here.
 SUMMARIES = {
     'first-program': 'Run a program, read its output and fix its first errors.',
+    'decisions-loops': 'Ask for values, choose which lines run, and repeat them.',
     'values': 'Store numbers and characters, and predict what arithmetic gives.',
 }
 HEADING = 'Learn C by running it'

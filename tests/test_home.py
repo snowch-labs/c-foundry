@@ -10,6 +10,9 @@ from pathlib import Path
 import contents
 
 ROOT = Path(__file__).resolve().parents[1]
+# The chapters in course order, and the lessons and tasks in all of them.
+CHAPTERS = ['first-program', 'values', 'decisions-loops']
+TOTAL = 6 + 6 + 9
 
 
 class HomeContents(unittest.TestCase):
@@ -24,12 +27,12 @@ class HomeContents(unittest.TestCase):
         main = home[home.index(contents.START):home.index(contents.END)]
         links = re.findall(r'<li data-lesson="([^"]+)">.*?<a href="([^"]+)">', main)
         expected = []
-        for chapter in ('first-program', 'values'):
+        for chapter in CHAPTERS:
             listing = (ROOT/'site/chapters'/chapter/'index.html').read_text()
             for href, lesson in re.findall(r'<a href="([^"]+)">[^<]*</a><span class="pilot-done" data-done="([^"]+)"', listing):
                 expected.append((lesson, f'chapters/{chapter}/{href}'))
         self.assertEqual(links, expected)
-        self.assertEqual(len(links), 12)
+        self.assertEqual(len(links), TOTAL)
         for lesson, href in links:
             with self.subTest(lesson=lesson):
                 page = (ROOT/'site'/href/'index.html').read_text()
@@ -41,16 +44,16 @@ class HomeContents(unittest.TestCase):
                     self.assertRegex(title, r'^Chapter \d task: ' + re.escape(name[0].lower() + name[1:]) + '$')
                 else:
                     self.assertEqual(title, f'{number} {name}')
-        self.assertIn('<li>10 short lessons and 2 tasks so far</li>', main)
+        self.assertIn('<li>18 short lessons and 3 tasks so far</li>', main)
         # Without scripts the card starts the course at Lesson 1.1.
         self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)
-        for chapter in ('first-program', 'values'):
+        for chapter in CHAPTERS:
             self.assertIn(f'<a href="chapters/{chapter}/">', main)
-        self.assertIn('<p class="home-eyebrow">Chapter 3</p>\n<h3 id="chapter-next">Coming next</h3>', main)
+        self.assertIn(f'<p class="home-eyebrow">Chapter {len(CHAPTERS) + 1}</p>\n<h3 id="chapter-next">Coming next</h3>', main)
         # No marks in the page itself: home.mjs adds them from saved work.
         self.assertNotIn('is-done', main)
-        self.assertEqual(main.count('data-state hidden'), 12)
+        self.assertEqual(main.count('data-state hidden'), TOTAL)
         # CDG-71: the page says where progress is kept.
         self.assertIn('<p class="home-small" data-next-progress>Your progress is kept in this browser.</p>', main)
 
@@ -58,7 +61,7 @@ class HomeContents(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no single home <main>'):
             contents.render('<main>', contents.chapters(ROOT/'site'))
         found = contents.chapters(ROOT/'site')
-        self.assertEqual([chapter['folder'] for chapter in found], ['first-program', 'values'])
+        self.assertEqual([chapter['folder'] for chapter in found], CHAPTERS)
         self.assertEqual([lesson['number'] for lesson in found[1]['lessons']], ['2.1', '2.2', '2.3', '2.4', '2.5', 'Task'])
 
     def test_where_to_continue(self):

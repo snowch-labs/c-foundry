@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.8 A running total · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
+<main class="pilot-main pilot-lesson-page">
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 8 of 8</span></p>
+<article class="pilot-lesson" id="lesson-8" data-lesson="decisions-loops-8" data-timeout="10" data-typed="number" data-lines="5, then 8, then 0" data-fix-lines="4, then 6, then 8">
+<h1 aria-describedby="lesson-place">3.8 A running total</h1>
+<p>A loop can build up one answer, a little in each pass. The variable that holds the answer so far is a running total.</p>
+<p>This program asks for prices until you type 0.</p>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-decisions-loops-8">main.c<span class="visually-hidden"> for lesson 3.8</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.8</span></button></div>
+<textarea id="code-decisions-loops-8" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-decisions-loops-8">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int total = 0;
+    int price = 1;
+    while (price != 0) {
+        printf(&quot;Price, 0 to end? &quot;);
+        scanf(&quot;%d&quot;, &amp;price);
+        total = total + price;
+    }
+    printf(&quot;Total: %d\n&quot;, total);
+    return 0;
+}
+</textarea>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-decisions-loops-8" data-position>Line 1, column 1</p>
+</div>
+<div class="lesson-predict" id="predict-decisions-loops-8" data-predict data-answer="A" data-answer-text="Total: 13">
+<p><span class="lesson-question" id="question-decisions-loops-8">You type 5, then 8, then 0. What is the last line of Output?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-8">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-8" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Total: 13</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-8" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Total: 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-8" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Total: 0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. A is the right answer for 5, 8 and 0.</strong> Each pass adds the price to the total so far. The last pass adds 0, which changes nothing.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The new price does not take the place of the old total. The program adds the new price to the 5 that is already in the total.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The 0 ends the loop, but it does not clear the total. The last pass adds 0 to 13, which changes nothing.</template>
+<template data-feedback=""><strong>Answer: Total: 13.</strong> Each pass adds the price to the total so far. The last pass adds 0, which changes nothing.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. Type 5, then 8, then 0. Choose Enter after each number.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.8</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.8</span></button></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="pilot-output-heading" id="output-decisions-loops-8">Output<span class="visually-hidden"> of lesson 3.8</span></h3>
+<p class="pilot-note" data-stale hidden></p>
+<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-8">Output appears here after you build and run.</pre>
+<p class="pilot-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<table class="pilot-table"><caption>The total with 5, 8 and 0</caption><thead><tr><th scope="col">You type</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><td>5</td><td>0</td><td>5</td></tr>
+<tr><td>8</td><td>5</td><td>13</td></tr>
+<tr><td>0</td><td>13</td><td>13</td></tr></tbody></table>
+<p>The line that adds works out the right side first, with the old total. Then it stores the result as the new total.</p>
+<p>The total starts at 0 above the loop. In the loop the total would start at 0 again in each pass. The price starts at 1 only so that the first pass runs.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Start the total before the loop, add to it in each pass, and print it after the loop.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again with three prices of your own. Add the three prices up first.</li><li>Move the last <code>printf</code> line into the loop, below the line that adds. Predict what Output shows for 5, 8 and 0, then build and run.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-decisions-loops-8" data-fix aria-label="Fix this code">
+<p data-fix-goal>This program asks for the kilometres of three days and should print the total, but the program prints only the last day. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 4, then 6, then 8, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Day 1, km? <b class="program-typed">4</b>
+Day 2, km? <b class="program-typed">6</b>
+Day 3, km? <b class="program-typed">8</b>
+18 km</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 4, then 6, then 8. When the program ends, the page tries other numbers.</p>
+<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int total = 0;
+    for (int i = 1; i &lt;= 3; i++) {
+        int km = 0;
+        printf(&quot;Day %d, km? &quot;, i);
+        scanf(&quot;%d&quot;, &amp;km);
+        total = km;
+    }
+    printf(&quot;%d km\n&quot;, total);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["4", "6", "8"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "18 km\n"]}, {"lines": ["0", "0", "7"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "7 km\n"]}, {"lines": ["10", "1", "2"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "13 km\n"]}]</script>
+<template data-fix-hint data-phase="build" data-when-error="&#x27;total&#x27; undeclared">The total must be there before the loop starts. Create <code>total</code> above the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="for[^{]*\{[^}]*\bint\s+total\b">With <code>int</code> the line in the loop creates a new <code>total</code> in each pass. The first <code>total</code> never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*=\s*\+\s*km\s*;">Your line still stores only the last number. To add, write <code>total</code> on the right side too.</template>
+<template data-fix-hint data-phase="output" data-when-code="^\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">Your line works out a sum and does not store it. Store the sum back in <code>total</code> itself.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bkm\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">The sum goes into <code>km</code> in your line, and the next answer replaces the sum. Store the sum in <code>total</code> instead.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*(?:\+|\+=)\s*i\s*;">Your line adds the number of the day. Add the kilometres that you typed.</template>
+<template data-fix-hint data-phase="output" data-when-source="&quot;%d km\\n&quot;\s*,\s*total\s*\)\s*;\s*\}\s*return">Now the program prints in each pass. The last <code>printf</code> line belongs below the loop.</template>
+<template data-hint-general>Look at the line in the loop that stores the total. What does <code>total</code> hold after the second day? What should <code>total</code> hold after that day?</template>
+<template data-fix-pass>Each pass now adds its kilometres to the total so far.</template>
+<template data-answer data-answer-lines="9"><p>The last line in the loop should be:</p>
+<pre class="pilot-snippet">total = total + km;</pre>
+<p>Each pass adds the new kilometres to the total so far.</p></template>
+<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.8 done.</strong> The contents page now shows this lesson as done.</p><a href="../task/">Next: Chapter 3 task: the coffee card</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/"><span>Previous</span> 3.7 for</a><a rel="next" href="../task/"><span>Next</span> Chapter 3 task: the coffee card</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

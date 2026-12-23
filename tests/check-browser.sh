@@ -29,3 +29,9 @@ node tests/pilot-real-browser.cjs
 node tests/document-browser.cjs
 node tests/header-check.cjs http://127.0.0.1:8156/c-foundry/ http://127.0.0.1:8156/c-foundry/chapters/first-program/ http://127.0.0.1:8156/c-foundry/chapters/first-program/lesson-1/ http://127.0.0.1:8156/c-foundry/chapters/values/ http://127.0.0.1:8156/c-foundry/chapters/values/task/
 node tests/runtime-browser.cjs "$RUNTIME_ROOT"
+# Programs that ask for input need the terminal of runtime-linux v0.2.0-rc.3.
+if grep -qE '"tag": "runtime-linux-v0\.2\.0-rc\.[12]"' runtime.json; then
+  echo 'Typed input is not tested: the pinned runtime cannot take it.'
+else
+  ROOT=http://127.0.0.1:8156/c-foundry/ node tests/typed-input-real.cjs
+fi
