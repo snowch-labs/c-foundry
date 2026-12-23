@@ -141,7 +141,7 @@ export function mountSteps(lesson, {bring, moved}) {
   source.setAttribute('aria-label', 'The example');
   example.append(source);
   const how = form.section.querySelector('.step-how'), end = make('div');
-  end.append(form.fixFeedback, form.redo.parentNode, form.donebar);
+  end.append(form.fixFeedback, ...lesson.answer ? [lesson.answer] : [], form.redo.parentNode, form.donebar);
   how.after(end);
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
   // The fix step's program changed since the learner's last visit.
@@ -538,7 +538,7 @@ export function mountSteps(lesson, {bring, moved}) {
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 
   return {
-    changed, render, restart, reserve,
+    changed, render, restart, reserve, finished,
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
       arrive(place);

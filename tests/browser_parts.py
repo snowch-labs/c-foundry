@@ -47,6 +47,7 @@ SHARED = {
     'pages': [
         steps('tabs', 'early', 'motion'),
         steps('lesson', 'whole', 'saved', 'repeat', 'places', 'quiet'),
+        steps('answer'),
         [check('browser'), check('pilot-browser'), check('repeat-browser'), check('stay-browser')],
     ],
     'linux': [

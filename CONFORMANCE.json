@@ -499,7 +499,7 @@
     },
     "CDG-34": {
       "verdict": "partly",
-      "evidence": "TinyCC is explained and no lesson requires it. Settings also offers four add-on tools of up to about 200 MB behind one closed line. Nothing says what they are for or that no lesson uses them (second reading, 2026-12-23).",
+      "evidence": "TinyCC is explained and no lesson requires it. Settings also offers four add-on tools of up to about 230 MB behind one closed line, which says that no lesson needs them. Nothing says what they are for.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-35": {
@@ -573,14 +573,12 @@
       "evidence": "Code runner, Source and licences, Manuals and Settings are in the header on all 15 pages at every width measured."
     },
     "CDG-51": {
-      "verdict": "partly",
-      "evidence": "On lesson pages and the home page the best place is for learning: sources are one closed line at the end, and settings are in Settings. On the two chapter pages a note about the version and one about GCC 12.2 stand above the list, so on a phone the first lesson link starts 890 px down (second reading, 2026-12-23).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+      "verdict": "meets",
+      "evidence": "Sources are one closed line at the end of every page, and settings are in Settings. The chapter pages start with their lessons; the notes about the version and about GCC 12.2 stand under the list."
     },
     "CDG-52": {
-      "verdict": "partly",
-      "evidence": "No sideways scroll in any step at 320, 360, 390, 820 and 1440 px. All 315 stops of the Tab key have a name and a visible outline. With text at 200% the home page is 407 px wide on a 390 px screen; at 170% it fits (second reading, 2026-12-23).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+      "verdict": "meets",
+      "evidence": "No sideways scroll in any step at 320, 360, 390, 820 and 1440 px. All 315 stops of the Tab key have a name and a visible outline. With text at 200% the home page fits a 390, 360 and 320 px screen too (tests/browser.cjs)."
     },
     "CDG-53": {
       "verdict": "partly",
@@ -654,9 +652,8 @@
       "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use. Since pull request 32 it counts \"10 short lessons and 2 tasks so far\", as the contents do."
     },
     "CDG-69": {
-      "verdict": "partly",
-      "evidence": "One link near the top leads to the first lesson not done. After progress the card says \"Continue where you left off\", which is not true for a learner who skipped a lesson, and the button says only \"Continue\", not \"Continue: Lesson X\" (second reading, 2026-12-23).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+      "verdict": "meets",
+      "evidence": "One link near the top leads to the first lesson not done. After progress it says \"Continue:\" with the number and name of that lesson (site/home.mjs, tests/browser.cjs)."
     },
     "CDG-70": {
       "verdict": "meets",
@@ -718,7 +715,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. The goal is one to three sentences, not one line (2.1:105, 2.3:92), and opening the step loads the program where the guide asks for a button.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The rule asks for a hint and not the answer, so this meets it for the first three tries only.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {

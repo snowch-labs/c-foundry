@@ -46,7 +46,7 @@ class Parts(unittest.TestCase):
         entries = [line for line in table.splitlines()[1:] if re.match(r'    [^ /}]', line)]
         groups = [match[1] for match in (re.fullmatch(r'    async (\w+)\(\) \{', line) for line in entries) if match]
         self.assertEqual(len(groups), len(entries), entries)
-        self.assertEqual(len(groups), 12)
+        self.assertEqual(len(groups), 13)
         self.assertLessEqual(EVERY_LESSON, set(groups))
         found = Counter((item['env']['ONLY'], item['env'].get('CHAPTER')) for _, item in self.items if item['file'] == 'steps-browser.cjs')
         self.assertEqual(found, Counter([(group, None) for group in groups if group not in EVERY_LESSON] +
