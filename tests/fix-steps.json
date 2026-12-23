@@ -23,7 +23,7 @@
        {"name": "last two messages swapped", "replace": [["printf(\"Set\\n\");\n    return 0;\n    printf(\"Go\\n\");", "printf(\"Go\\n\");\n    return 0;\n    printf(\"Set\\n\");"]], "phase": "output", "hint": "Still two lines."},
        {"name": "number after return changed", "replace": [["return 0;", "return 1;"]], "phase": "status", "hint": "The number after return"},
        {"name": "return moved up one line", "replace": [["    printf(\"Set\\n\");\n    return 0;\n", "    return 0;\n    printf(\"Set\\n\");\n"]], "phase": "output", "hint": "Now two messages are missing."},
-       {"name": "last message deleted", "replace": [["    printf(\"Go\\n\");\n", ""]], "phase": "output", "hint": ""},
+       {"name": "last message deleted", "replace": [["    printf(\"Go\\n\");\n", ""]], "phase": "output", "hint": "Your program reaches all its messages now"},
        {"name": "texts of the example", "replace": [["Ready", "First"], ["Set", "Second"]], "phase": "output", "hint": ""},
        {"name": "return moved to the top", "replace": [["    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n    return 0;\n", "    return 0;\n    printf(\"Ready\\n\");\n    printf(\"Set\\n\");\n"]], "phase": "output", "hint": "Nothing printed"},
        {"name": "all three words in one line, with then", "replace": [["\"Ready\\n\"", "\"Ready, then Set, then Go\\n\""]], "phase": "output", "hint": "All three words stand on one line."},
@@ -160,7 +160,7 @@
        {"name": "seats starts at -2 and %u", "replace": [["unsigned int seats = 3;\n    seats = seats - 5;", "unsigned int seats = -2;"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "variant-missing", "hint": "Keep the line that creates seats with 3."},
        {"name": "the conversion of a double", "replace": [["%d", "%f"]], "phase": "output", "hint": ""},
        {"name": "unsigned removed and %u", "replace": [["unsigned int seats", "int seats"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "source", "hint": "With a plain int nothing wraps"},
-       {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction was right"},
-       {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction was right"}]}
+       {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction in the given program is right"},
+       {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction in the given program is right"}]}
   ]
 }

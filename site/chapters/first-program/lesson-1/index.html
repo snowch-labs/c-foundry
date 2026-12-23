@@ -106,8 +106,9 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^Goodmorning!$">Nearly. The space between the words is part of the text too. Put a space where the <code>\n</code> was.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Goodnmorning!$">The <code>\n</code> is two characters that together make one newline. Remove both characters, not only the backslash.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Good\nmorning!$">The line breaks after the word Good. Which <code>\n</code> is just after that word?</template>
-<template data-fix-hint data-phase="output" data-when-output="/n">Your program prints a slash and an n. A space should stand there.</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S]).+(?![\s\S])">The greeting is on one line now. Compare each word, space and sign with the wanted output.</template>
+<template data-fix-hint data-phase="output" data-when-output="Good\s*/n">Your program prints a slash and an n between the words. A space should stand there.</template>
+<template data-fix-hint data-phase="output" data-when-output="/n">Your program prints a slash and an n. The sign before the n must be a backslash.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S]).+(?![\s\S])">The greeting is on one line now. Compare each word, space and sign with the expected output.</template>
 <template data-hint-general>Each <code>\n</code> inside the quotation marks ends a line. Which <code>\n</code> stands between the two words?</template>
 <template data-fix-pass>The <code>\n</code> after Good is gone, so Good morning! stays on one line.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;

@@ -120,8 +120,10 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^(4\.8|5)$">Right conversion, but it prints too few digits. The number after the point in the conversion says how many digits to print.</template>
 <template data-fix-hint data-phase="output" data-when-output="^4\.750+$">Right conversion, but it prints too many digits. This program needs two digits after the point.</template>
 <template data-fix-hint data-phase="output" data-when-output="^4$">Your program prints the whole-number part only. Keep the double and use a conversion for doubles.</template>
+<template data-fix-hint data-phase="output" data-when-warning="expects a matching">A conversion in the format string has no value to print. Each conversion needs one value after the format string.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unused variable">Print <code>price</code> itself, with a conversion that matches a double.</template>
 <template data-fix-hint data-phase="output" data-when-output="^price$">Inside the quotation marks, price is only a text. How does the faulty program hand the variable to <code>printf</code>?</template>
+<template data-fix-hint data-phase="output" data-when-output="4\.75(?!\d)">The number is right now. Compare each sign and space of the line with the expected output.</template>
 <template data-hint-general>Look at the conversion between the quotation marks. The conversion should match a double and print two digits after the point.</template>
 <template data-fix-pass>The conversion is now the one for a double, so <code>printf</code> reads the value of <code>price</code> correctly.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;

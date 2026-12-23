@@ -355,7 +355,7 @@
     },
     "CDG-3": {
       "verdict": "partly",
-      "evidence": "In all ten lessons the question comes before the run, and What happened says \"Run the program first. The answer comes here when the program ends.\" (site/chapters/steps.mjs). But one page title answers in part: lesson 1.2 is headed \"Statements in main run in order\". Lesson 2.5 no longer says in its title or before the question that the value wraps (pull request 46).",
+      "evidence": "In all ten lessons the question comes before the run, and What happened says \"Run the program first. The answer comes here when the program ends.\" (site/chapters/steps.mjs). But one title leans towards its answer: lesson 1.4 is headed \"Reading compiler errors\". Lesson 1.2 no longer says that a missing semicolon stops the build, which answered the question of 1.4 (pull request 46). Lesson 2.5 no longer says in its title or before the question that the value wraps (pull request 46).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-4": {
@@ -681,7 +681,7 @@
     },
     "CDG-76": {
       "verdict": "meets",
-      "evidence": "One question in each of the ten lessons. Since pull request 46 the questions of 1.4, 2.4 and 2.5 no longer have their answer above them. An independent automated learner found that only the title of 1.4, \"Reading compiler errors\", still leans towards the answer, and that a choice between A and B is a real one there."
+      "evidence": "One question in each of the ten lessons. Since pull request 46 the questions of 1.4, 2.4 and 2.5 no longer have their answer above them, and lesson 1.2 no longer says that a missing semicolon stops the build. An independent automated learner found that only the title of 1.4, \"Reading compiler errors\", still leans towards the answer, and that A or B is now a choice that a learner could really make there."
     },
     "CDG-77": {
       "verdict": "meets",
@@ -716,7 +716,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 111 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:104, 2.3:91), and opening the step loads the program where the guide asks for a button.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 126 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. The goal is one to three sentences, not one line (2.1:105, 2.3:92), and opening the step loads the program where the guide asks for a button.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {
