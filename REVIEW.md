@@ -495,3 +495,23 @@ at commit `9adc10fe8e81e3110ad99b2734fcdfc21a08597c`:
 
 All three are careful readings by a machine, not legal opinions. The two of
 this change did not cover Firefox, Safari or a real phone.
+
+Three later commits, `bb43440`, `839e07a` and `46aa00c`, change the course's
+sentences. They name the thing that "it" or "them" stood for. After a run,
+the main button of step 1 now leads to what happened. Automated looks by
+independent agents read these commits before the merge:
+
+- texts and the button of step 1:
+  [up to 839e07a](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988163606),
+  change ten sentences, and the code needs nothing. `46aa00c` changes them, and
+  [the second look](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988490724)
+  finds that commit good to merge;
+- licensing: [bb43440](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7987608850)
+  and [839e07a and 46aa00c](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988311902),
+  nothing new from outside and no text that looks copied. The looks stop at
+  `46aa00c`. They did not compare the full text of C textbooks or of the GNU C
+  Library manual, and a search cannot prove that a text is original.
+
+The page also moved by a line at the first edit in step 3, first because of a
+longer note and then, in a wider font, because of a longer button name. Both
+are short again.
