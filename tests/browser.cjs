@@ -166,18 +166,19 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. Here Chapter 2 is put in the second part.
+  // The part with the lesson to continue with is open. Here the last chapter is put in the second part.
   {
-    const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.slice(0, 6).map(id => [id, {done: true}]))});
+    const last = LESSONS.at(-1).replace('-task', '');
+    const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.route(root, async route => {
       const reply = await route.fetch(), html = await reply.text();
-      const chapter = /<section class="home-chapter" aria-labelledby="chapter-values">[^]*?<\/section>\n/.exec(html)[0];
+      const chapter = new RegExp(`<section class="home-chapter" aria-labelledby="chapter-${last}">[^]*?</section>\n`).exec(html)[0];
       const [before, after] = html.replace(chapter, '').split(/(?<=<details class="home-part">\n<summary>[^]*?<\/summary>\n)([^]*)/);
       await route.fulfill({response: reply, body: before + chapter + after});
     });
     await page.goto(root);
     await page.locator('li.is-next').waitFor();
-    assert.equal((await state(page)).href, 'chapters/values/lesson-1/');
+    assert.equal((await state(page)).href, `chapters/${last}/lesson-1/`);
     assert.deepEqual((await page.locator('main details.home-part').evaluateAll(all => all.map(part => part.open))).slice(0, 3), [false, true, false]);
     assert.ok(await page.locator('li.is-next a').isVisible());
     assert.deepEqual(errors, []);

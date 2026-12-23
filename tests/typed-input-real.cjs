@@ -124,7 +124,9 @@ async function main() {
       assert.match(await text('[data-status]'), /^The program in step 2 was still waiting for you/);
 
       const faulty = await code(), {lines} = await page.evaluate(() => JSON.parse(document.querySelector('[data-fix-inputs]').textContent)[0]);
-      for (const item of [...attempts, ...fixes]) {
+      // The faulty program, run as it was given, gets the general hint.
+      const general = await page.evaluate(() => document.querySelector('template[data-hint-general]').content.textContent);
+      for (const item of [{name: 'the program as given', replace: [], phase: 'given', hint: general}, ...attempts, ...fixes]) {
         const changed = item.replace.reduce((source, [old, now]) => { assert.ok(source.includes(old)); return source.replace(old, () => now); }, faulty);
         await page.evaluate(() => {
           const status = document.querySelector('[data-status]');

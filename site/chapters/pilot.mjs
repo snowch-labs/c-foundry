@@ -1363,7 +1363,8 @@ export function mount(main, {runner, environment, built}) {
       const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
       // The general hint is about the output. A program that crashed has another problem first.
-      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0;
+      // The faulty program as given crashes in lesson 3.1, and there the general hint is about the crash.
+      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && text !== spec.faulty;
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));
