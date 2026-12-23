@@ -30,7 +30,7 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
     const context = await browser.newContext({viewport: {width: 1000, height: 800}, reducedMotion: 'reduce'});
     context.on('console', message => { if (message.text().startsWith('early ')) heard.push(message.text().slice(6)); });
     if (saved) {
-      await context.addInitScript(key => localStorage.setItem(key, '1'), INTRO);
+      await context.addInitScript(key => { try { localStorage.setItem(key, '1'); } catch { /* about:blank */ } }, INTRO);
       const page = await open(context);
       await build(page);
       // The worker keeps the files after the build.
@@ -102,7 +102,7 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       const context = await learner({saved: false}), asked = [];
       context.on('request', request => { if (request.url().includes(version)) asked.push(request.url()); });
       for (const read of [false, true]) {
-        if (read) await context.addInitScript(key => localStorage.setItem(key, '1'), INTRO);
+        if (read) await context.addInitScript(key => { try { localStorage.setItem(key, '1'); } catch { /* about:blank */ } }, INTRO);
         const page = await open(context);
         await seconds(3);
         assert.equal(await state(page), 'stopped,0,neutral');
