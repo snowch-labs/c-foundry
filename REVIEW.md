@@ -680,3 +680,36 @@ lessons in steps, and 16 that are worded in another way. The answers that the ne
 version changes are written again too. Opening Settings before any start now
 fetches 75 KB, not 6.2 MB. There are 153 "meets" answers now. The agent that made
 the change wrote the new ones, and nobody has read them a second time.
+
+## 2026-12-23 · Linux starts early on a later visit
+
+For [issue 54](https://github.com/snowch-labs/c-foundry/issues/54). The first
+build of a visit is slow because the emulator meets the compiler's code for the
+first time. When a lesson opens and the runtime's files are already on the
+device, Linux now starts and builds a tiny program of its own (`site/early.mjs`).
+
+- Nothing is downloaded except the small status file that says whether this
+  version may still run.
+- It does not start before the learner has closed the introduction, with data
+  saving, with a low battery that the browser tells of, or beside another tab
+  that has Linux.
+- It has its own folder in Linux. The learner's folder, history and Output stay
+  as they are.
+- The learner's build stops the tiny one and uses the same Linux.
+- It opens no dialog and says nothing when it fails. Then Linux starts on Build
+  and run, as before. While it works, the header and Settings say so.
+
+`tests/early-browser.cjs` checks this with real Linux. It passed in Chrome,
+Firefox and WebKit on GitHub's machines. `TIMES=5` measures the time from the
+click to the result, here as medians of five:
+
+| Build chosen after the page opened | Chrome | Firefox | WebKit |
+| --- | --- | --- | --- |
+| No early start | 5.2 s | 5.1 s | 8.8 s |
+| At once | 5.5 s | 5.1 s | 8.7 s |
+| 3 seconds | 3.6 s | 3.3 s | 7.2 s |
+| 8 seconds | 1.7 s | 1.7 s | 4.1 s |
+| 20 seconds | 1.7 s | 1.7 s | 2.9 s |
+
+Not measured: a real phone, its warmth and battery, and the memory for a learner
+who only reads.
