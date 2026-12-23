@@ -340,7 +340,7 @@ export function mount(main, {runner, environment, built}) {
     }
     const {form} = lesson, was = partsOf(lesson, before), theirs = partsOf(lesson, now), mine = partsOf(lesson, record(lesson));
     const theirsIsNew = (...names) => names.some(name => theirs[name] !== was[name]) && names.every(name => mine[name] === was[name]);
-    const shown = lesson.code.value;
+    const shown = lesson.code.value, {top, bottom} = lesson.code.getBoundingClientRect(), seen = bottom > 0 && top < innerHeight;
     // Records from before the steps have no field "fixed".
     const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
@@ -388,10 +388,11 @@ export function mount(main, {runner, environment, built}) {
     if (form) renderFix(lesson);
     progress();
     controls(lesson);
-    // At the editor, where the learner looks when the program changes.
+    // At the editor, where the learner looks when the program changes. A done step
+    // opens again above it, which can push the editor and these words off the screen.
     if (changed) {
       lesson.newer.textContent = NEWER;
-      if (document.activeElement === lesson.code) lesson.newer.scrollIntoView({block: 'nearest'});
+      if (seen || document.activeElement === lesson.code) lesson.newer.scrollIntoView({block: 'nearest', behavior: 'instant'});
     }
     if (lost || lesson.done && now.done !== true) {
       try {
@@ -1166,7 +1167,7 @@ export function mount(main, {runner, environment, built}) {
 
   // In steps the hint stands alone, and how the output differs is one tap away.
   // The general hint knows nothing about this output, so the comparison is open.
-  // The wanted output stands at the top of the step, and Output may be a screen
+  // The expected output stands at the top of the step, and Output may be a screen
   // away, so the comparison shows what the program printed, unless that is long.
   function comparison(lesson, out, open) {
     const more = document.createElement('details');

@@ -160,7 +160,7 @@
        {"name": "seats starts at -2 and %u", "replace": [["unsigned int seats = 3;\n    seats = seats - 5;", "unsigned int seats = -2;"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "variant-missing", "hint": "Keep the line that creates seats with 3."},
        {"name": "the conversion of a double", "replace": [["%d", "%f"]], "phase": "output", "hint": ""},
        {"name": "unsigned removed and %u", "replace": [["unsigned int seats", "int seats"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "source", "hint": "With a plain int nothing wraps"},
-       {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction was right"},
-       {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction was right"}]}
+       {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction in the given program is right"},
+       {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction in the given program is right"}]}
   ]
 }
