@@ -381,10 +381,11 @@ const assert = require('node:assert/strict');
           }
           // Another output that no hint knows: the general hint, with the comparison open.
           await page.fill('[data-code]', one.faulty + '// other\n');
-          await build(page, {compile: ok, run: {...ok, out: 'Something else\n'}});
+          await build(page, {compile: ok, run: {...ok, out: 'Something\nelse\n'}});
           await rest(page);
           if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + one.general), place);
           assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4', place);
+          assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');
           // The line under the editor counts as the compiler does, on the empty last line too.
           const lines = one.faulty.split('\n').length;
           for (const [spot, words] of [[one.faulty.length, `Line ${lines}, column 1`], [one.faulty.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
