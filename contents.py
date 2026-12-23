@@ -125,10 +125,6 @@ def chapters(site=SITE, plan=None):
     return found
 
 
-def many(count, word):
-    return f'{count} {word}' + 's' * (count != 1)
-
-
 def live_html(chapter):
     """A chapter with pages: one row that leads to its page, where the lessons are."""
     return (f'<li><a href="chapters/{chapter["folder"]}/" data-chapter="{chapter["folder"]}">'
