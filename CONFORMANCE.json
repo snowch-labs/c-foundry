@@ -31,7 +31,7 @@
     },
     "HC-4": {
       "verdict": "meets",
-      "evidence": "Manuals with a book icon in the header (site/app.mjs:89-94). Seen."
+      "evidence": "Manuals with a book icon in the header (site/app.mjs:90-95). Seen."
     },
     "HC-5": {
       "verdict": "meets",
@@ -164,7 +164,7 @@
     },
     "HC-38": {
       "verdict": "meets",
-      "evidence": "The Code runner panel has \"Linux and GCC: Source and licences\" (seen, site/app.mjs:147-150). It closes the panel and opens the block (document-browser.cjs)."
+      "evidence": "The Code runner panel has \"Linux and GCC: Source and licences\" (seen, site/app.mjs:152-155). It closes the panel and opens the block (document-browser.cjs)."
     },
     "HC-39": {
       "verdict": "meets",
@@ -196,7 +196,7 @@
     },
     "SE-5": {
       "verdict": "meets",
-      "evidence": "The button is busy during a build and the runner refuses a second one with \"Another build is running.\" (site/app.mjs:74). Seen: aria-disabled true while running."
+      "evidence": "The button is busy during a build and the runner refuses a second one with \"Another build is running.\" (site/app.mjs:75). Seen: aria-disabled true while running."
     },
     "SE-6": {
       "verdict": "meets",
@@ -243,7 +243,7 @@
     },
     "SE-16": {
       "verdict": "meets",
-      "evidence": "Seen: \"Program timed out after 30 seconds.\" The whole-job limit says \"6 minutes\" (app.mjs:83-85)."
+      "evidence": "Seen: \"Program timed out after 30 seconds.\" The whole-job limit says \"6 minutes\" (app.mjs:84-86)."
     },
     "SE-17": {
       "verdict": "meets",
@@ -280,7 +280,7 @@
     },
     "SE-26": {
       "verdict": "partly",
-      "evidence": "The course gives app id, machine, save hook, run label and texts (site/app.mjs:34-103) and the router sends c-foundry:lesson-changed. The text on what is fresh for each run is only half there (SE-14).",
+      "evidence": "The course gives app id, machine, save hook, run label and texts (site/app.mjs:35-104) and the router sends c-foundry:lesson-changed. The text on what is fresh for each run is only half there (SE-14).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/37"
     },
     "SE-27": {
@@ -297,7 +297,7 @@
     },
     "SE-30": {
       "verdict": "partly",
-      "evidence": "Program: 30 s, named, but shown only while it runs (\"It is stopped after 30 seconds\"), not beside the button before that. Build: 120 s (machine.mjs:83), but the message says only \"Compilation timed out.\" (pilot.mjs:687). Start, build and run share one limit of 6 minutes (app.mjs:42), so a slow start counts against the program. Six minutes is less than ten times the slowest start: PR 28 measured 122 s at 5 Mbit/s, and an own clean boot took 75.7 s.",
+      "evidence": "Program: 30 s, named, but shown only while it runs (\"It is stopped after 30 seconds\"), not beside the button before that. Build: 120 s (machine.mjs:83), but the message says only \"Compilation timed out.\" (pilot.mjs:700). Start, build and run share one limit of 6 minutes (app.mjs:43), so a slow start counts against the program. Six minutes is less than ten times the slowest start: PR 28 measured 122 s at 5 Mbit/s, and an own clean boot took 75.7 s.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/38"
     },
     "SE-31": {
@@ -338,7 +338,7 @@
     },
     "OU-18": {
       "verdict": "meets",
-      "evidence": "No lesson uses a command from an add-on set: GCC, TinyCC and the C library are in the main set (site/app.mjs:158; runtime-browser.cjs builds with both from the saved copy with the network refused)."
+      "evidence": "No lesson uses a command from an add-on set: GCC, TinyCC and the C library are in the main set (site/app.mjs:159; runtime-browser.cjs builds with both from the saved copy with the network refused)."
     },
     "OU-19": {
       "verdict": "meets",
@@ -360,7 +360,7 @@
     },
     "CDG-4": {
       "verdict": "partly",
-      "evidence": "Terms are explained where they are used: compiler in lesson 1.1, statement, comment and int in 1.2, conversion and GCC in 1.3. Lesson 1.1 leaves void to a later chapter, which is planned. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:51), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
+      "evidence": "Terms are explained where they are used: compiler in lesson 1.1, statement, comment and int in 1.2, conversion and GCC in 1.3. Lesson 1.1 leaves void to a later chapter, which is planned. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:52), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/34"
     },
     "CDG-5": {
@@ -453,7 +453,7 @@
     },
     "CDG-24": {
       "verdict": "meets",
-      "evidence": "Measured at 320, 360, 390, 820, 1280 and 1440 px in both themes on all 15 pages: no page is wider than the screen. Program lines are at most 36 characters (tests/test_pilot.py:599), and wider output scrolls in its box with a note (pilot.mjs:575)."
+      "evidence": "Measured at 320, 360, 390, 820, 1280 and 1440 px in both themes on all 15 pages: no page is wider than the screen. Program lines are at most 36 characters (tests/test_pilot.py:599), and wider output scrolls in its box with a note (pilot.mjs:588)."
     },
     "CDG-25": {
       "verdict": "partly",
@@ -557,7 +557,7 @@
     },
     "CDG-47": {
       "verdict": "meets",
-      "evidence": "No manual text is shipped or quoted; the course links to gcc.gnu.org and man7.org (site/app.mjs:31-32). REVIEW.md, \"Provenance inventory\" states it."
+      "evidence": "No manual text is shipped or quoted; the course links to gcc.gnu.org and man7.org (site/app.mjs:32-33). REVIEW.md, \"Provenance inventory\" states it."
     },
     "CDG-48": {
       "verdict": "meets",
@@ -617,7 +617,7 @@
     },
     "CDG-61": {
       "verdict": "does-not-meet",
-      "evidence": "Settings says \"Lessons still need a connection.\" (site/app.mjs:201). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, a lesson that does not load leaves the open lesson, its address and the running Linux as they are, and a message says so (tests/stay-browser.cjs, tests/document-browser.cjs).",
+      "evidence": "Settings says \"Lessons still need a connection.\" (site/app.mjs:219). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, a lesson that does not load leaves the open lesson, its address and the running Linux as they are, and a message says so (tests/stay-browser.cjs, tests/document-browser.cjs).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-62": {
@@ -731,7 +731,7 @@
     },
     "CDG-88": {
       "verdict": "meets",
-      "evidence": "All ten lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
+      "evidence": "All 18 lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
     },
     "CDG-89": {
       "verdict": "meets",
@@ -1029,7 +1029,7 @@
     },
     "RRC-7": {
       "verdict": "meets",
-      "evidence": "machine.mjs:67-68 and app.mjs:206-214 read runtime_url. app.mjs:160 names the release's offline archive, which is not the runtime's address; tests/test_runtime_pin.py ties it to the tag."
+      "evidence": "machine.mjs:67-68 and app.mjs:210-215 read runtime_url. app.mjs:161 names the release's offline archive, which is not the runtime's address; tests/test_runtime_pin.py ties it to the tag."
     },
     "RRC-8": {
       "verdict": "meets",

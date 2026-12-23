@@ -39,6 +39,11 @@ export function isLessonWork(key, value) {
 // apart under a backup key, not deleted. If storage fails, the old key stays
 // for the next visit.
 const RENAMED = [['first-program-6', 'first-program-5']];
+// How many lessons these entries are of. A record kept apart counts with its lesson.
+export function lessonsOf(keys) {
+  const now = new Map(RENAMED);
+  return new Set(keys.map(key => key.replace('c-foundry:pilot:', '').replace(/:kept$/, '')).map(id => now.get(id) ?? id)).size;
+}
 export function moveRenamedWork(store) {
   const prefix = 'c-foundry:pilot:';
   for (const [from, to] of RENAMED) {
@@ -497,6 +502,9 @@ export function mount(main, {runner, environment, built}) {
     try {
       const saved = localStorage.getItem(lesson.key);
       lesson.known = saved;
+      // The record has the learner's text. On Back the browser would fill in what
+      // stood here before, also after a restart.
+      lesson.code.autocomplete = 'off';
       const draft = asked(lesson, renewed(lesson, JSON.parse(saved)));
       lesson.started = draft?.started;
       lesson.place = placeOf(draft);

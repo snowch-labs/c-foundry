@@ -264,11 +264,19 @@ async function verify(browser) {
     await page.locator('.course-reset-notice').waitFor();
     assert.equal(page.url(), root);
     assert.equal(await page.textContent('[data-next-label]'), 'Start');
+    // Back shows the lesson as new, not the text that the browser filled in.
+    await page.goBack();
+    await page.locator('[data-build]').first().waitFor({state: 'attached'});
+    await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => { const code = document.querySelector('[data-code]'); return code.value === code.defaultValue; }), true);
+    await page.goto(root);
+    await page.locator('#app-status-open:enabled').click();
+    assert.equal(await page.textContent('#course-reset-start'), 'Bring my work back');
     await other.bringToFront();
     await other.waitForTimeout(500);
     await other.close();
     assert.deepEqual((await read()).map(record => Object.keys(record)), [['started'], ['started']], 'no tab writes the old work back');
-    await page.locator('.course-reset-notice button').click();
+    await page.locator('#course-reset-start').click();
     await page.waitForFunction(() => document.querySelector('[data-next-label]')?.textContent === 'Continue:');
     assert.deepEqual(await read(), work);
     assert.deepEqual(errors, []);

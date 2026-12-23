@@ -716,8 +716,9 @@ The owner found the panel hard to read and agreed what to change.
 - One part on Linux, with one button. It says that lessons still need a
   connection. The heading "Offline copy", the add-on tools that no lesson needs,
   the box for keeping files and a second line on licences are gone. The block
-  "Source and licences" at the foot of every page has the same links, and the
-  header leads to it.
+  "Source and licences" at the foot of every page has the links, and the header
+  leads to it. The runtime's licence texts are one step further, on its page of
+  notices.
 - Files that an older version of Linux left in the browser are removed after a
   program has run with the version of now. A version that a learner saved in any
   course stays until the new one is saved.
@@ -728,5 +729,9 @@ The owner found the panel hard to read and agreed what to change.
 
 `CONFORMANCE.json` answers the rules that changed with the new shared version.
 The agent that made the change wrote the answers.
+
+Two older faults are mended too. With a lesson open in two tabs on a phone, a
+restart in one tab could leave the other without its Build and run button. And
+the lesson that Back brings after a restart showed the cleared code again.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.

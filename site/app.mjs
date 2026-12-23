@@ -180,7 +180,7 @@ let linux = null;
 const newer = missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
   `About ${roundMegabytes(missing)} MB more. The old version is then removed.`;
 const LINUX = {
-  canSave: 'Saving Linux lets it start without downloading again. Lessons still need a connection.',
+  canSave: 'Saving Linux lets it start without downloading again.',
   lookSave: 'Save Linux',
   save: 'Save now',
   clearing: 'Clearing this site’s data in the browser removes your work and every downloaded file, in every course.',
@@ -213,6 +213,11 @@ if (actions) {
     missing.hidden = true;
     linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '[data-status-missing]', addons: false,
       offerAfter: afterOutput, text: LINUX, storage, stop: () => runner.release()});
+    // Always there, also once Linux is saved.
+    const lessons = document.createElement('p');
+    lessons.className = 'runtime-state';
+    lessons.textContent = 'Lessons still need a connection.';
+    dialog.querySelector('.runtime-look').before(lessons);
   }, () => {
     shown = null;
     missing.hidden = false;
@@ -224,8 +229,7 @@ if (actions) {
     name: 'C Foundry',
     home: ROOT.href,
     isWork: chapter.isLessonWork,
-    // A lesson's record from before it was renamed is of the same lesson.
-    count: keys => new Set(keys.map(key => key.replace(/:kept$/, ''))).size,
+    count: chapter.lessonsOf,
     // The mark by which another tab knows a restart (chapters/pilot.mjs).
     mark: key => key.endsWith(':kept') ? null : chapter.restartMark(),
   });
