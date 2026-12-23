@@ -34,4 +34,5 @@ if grep -qE '"tag": "runtime-linux-v0\.2\.0-rc\.[12]"' runtime.json; then
   echo 'Typed input is not tested: the pinned runtime cannot take it.'
 else
   ROOT=http://127.0.0.1:8156/c-foundry/ node tests/typed-input-real.cjs
+  WIDTH=820 LESSON=decisions-loops-6 ROOT=http://127.0.0.1:8156/c-foundry/ node tests/typed-input-real.cjs
 fi

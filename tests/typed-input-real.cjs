@@ -86,12 +86,13 @@ async function main() {
       }), 'the last line of Output above the keyboard');
       await page.setViewportSize(VIEW);
       await rest();
-      // Early in step 3: the way back leads to the field.
+      // Early in step 3: the way back leads to the field. On a wide screen the field is still beside the step.
       await step(3);
-      assert.deepEqual(await main(), ['Go to step 2: Type your answer']);
-      await page.click('.step-need:not([hidden]) button');
+      assert.deepEqual(await main(), [VIEW.width < 768 ? 'Go to step 2: Type your answer' : 'Enter']);
+      if (VIEW.width < 768) await page.click('.step-need:not([hidden]) button');
       await rest();
       assert.ok(await inView('.program-enter'));
+      if (VIEW.width >= 768) await step(2);
       // Stop leaves Linux running, and the next run starts anew.
       await page.click('[data-stop]');
       await ended();

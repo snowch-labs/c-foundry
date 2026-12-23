@@ -688,7 +688,10 @@ the change wrote the new ones, and nobody has read them a second time.
 [Pull request 31](https://github.com/snowch-labs/c-foundry/pull/31) adds eight
 lessons and a task. The owner agreed the form of lesson 3.1 and the order of the
 chapter. The programs, the questions, the hints and the texts are project work
-under the MIT terms. An independent licensing look is still to come.
+under the MIT terms. An independent automated agent made
+[a licensing look](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7995204355)
+at `bbba55f` and found nothing to fix. It did not compare the full text of C
+textbooks or of the GNU C Library manual, and it is not legal advice.
 
 - The shared shell's field for typed input, `program-input.mjs` and
   `program-input.css`, is copied from the same shared commit as the rest of the
