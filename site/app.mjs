@@ -182,7 +182,7 @@ const OFFER = {
   offerSave: 'Save Linux',
   offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
   offerDeclined: 'Nothing was saved. You can save Linux in Settings.',
-  // The closed line over the add-ons: a download of up to 200 MB that no lesson uses.
+  // The closed line over the add-ons: a download of up to 230 MB that no lesson uses.
   setsLine: names => 'Add-on tools that no lesson needs: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? `, and ${names.length - 3} more` : ''),
 };
 async function olderSaved() {

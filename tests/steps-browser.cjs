@@ -1438,6 +1438,22 @@ const assert = require('node:assert/strict');
         await ready(page);
         await rest(page);
         assert.equal(await shown(page, box), false, place('a finished step'));
+        // The pass cleared the count, and it stays cleared after a reload with an edit that was not built.
+        assert.equal(await tries(page, KEY), undefined);
+        await page.fill('[data-code]', FIXED(faulty) + '// more\n');
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await tries(page, KEY), undefined);
+        assert.equal(await shown(page, box), false, place('an edit that was not built'));
+        // One wrong try after a pass does not bring the answer at once.
+        await build(page, bad);
+        await rest(page);
+        assert.equal(await tries(page, KEY), 1);
+        assert.equal(await shown(page, box), false, place('one wrong try after a pass'));
+        await page.fill('[data-code]', FIXED(faulty));
+        await build(page, good);
+        await rest(page);
         // Try again starts the count again, and so does Start this lesson again.
         await page.locator('[data-again]:visible', {hasText: 'Try again with this program'}).click();
         await rest(page);
@@ -1467,6 +1483,7 @@ const assert = require('node:assert/strict');
         await page.locator(box + ' > summary').click();
         await rest(page);
         assert.ok((await page.locator(box + ' pre').textContent()).length > 9, path);
+        assert.equal(await page.locator(box + ' pre').evaluate(node => node.scrollWidth > node.clientWidth), false, `${path}: no line of the answer is cut off at ${width}`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path} at ${width}`);
         assert.equal(await code(page), given, path);
         if (task) {
