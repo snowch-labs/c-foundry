@@ -936,7 +936,7 @@ const assert = require('node:assert/strict');
           await old.keyboard.type('x');
         }
         assert.equal(await code(old), fixed + '// one\n', place);
-        assert.equal(await old.locator('.step-notice, [data-status]').evaluateAll((list, words) => list.filter(node => {
+        assert.equal(await old.locator('.code-news').evaluateAll((list, words) => list.filter(node => {
           const box = node.getBoundingClientRect();
           return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
         }).length, NEWER), 1, place + ': said once, in view');
@@ -944,6 +944,7 @@ const assert = require('node:assert/strict');
         await old.locator('[data-code]').press('Control+End');
         await old.keyboard.type('// two');
         assert.equal((await record(old)).fix, fixed + '// one\n// two', place);
+        assert.equal(await old.getByText(NEWER).count(), 0, place + ': it goes with the next key');
         // A tab that was asleep looks when the learner comes back to it.
         await same(old, page);
         await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

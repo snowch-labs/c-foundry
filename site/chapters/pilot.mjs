@@ -376,7 +376,8 @@ export function mount(main, {runner, environment, built}) {
     if (form) renderFix(lesson);
     progress();
     controls(lesson);
-    if (changed && !lesson.steps?.say(NEWER)) lesson.status.textContent = NEWER;
+    // At the editor, where the learner looks when the program changes.
+    if (changed) lesson.newer.textContent = NEWER;
     return changed;
   }
 
@@ -979,6 +980,7 @@ export function mount(main, {runner, environment, built}) {
   // Puts a program in the editor: the faulty program, or back to the example.
   function switchTo(lesson, mode, text, status) {
     keepDraft(lesson);
+    lesson.newer.textContent = '';
     lesson.mode = mode;
     lesson.code.value = text;
     keepDraft(lesson);
@@ -1192,6 +1194,7 @@ export function mount(main, {runner, environment, built}) {
   // Puts the page as on a first visit: this lesson's answer, code, output, fix
   // and done mark. Linux, the compiler choice and every other lesson stay as they are.
   function toStart(lesson) {
+    lesson.newer.textContent = '';
     forget(lesson);
     lesson.done = false;
     lesson.mode = 'example';
@@ -1355,7 +1358,12 @@ export function mount(main, {runner, environment, built}) {
     lesson.code.addEventListener('beforeinput', event => {
       if (catchUp(lesson)) event.preventDefault();
     });
+    lesson.newer = document.createElement('p');
+    lesson.newer.className = 'code-news';
+    lesson.newer.setAttribute('role', 'status');
+    lesson.code.before(lesson.newer);
     lesson.code.addEventListener('input', () => {
+      lesson.newer.textContent = '';
       position(lesson);
       // Announce only a change of state, not every keystroke.
       if (lesson.shown !== undefined) {

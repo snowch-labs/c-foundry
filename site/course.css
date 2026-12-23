@@ -336,6 +336,8 @@ footer{margin:1.5rem 0}
 .is-steps textarea:focus~.pilot-position{visibility:visible}
 .is-steps .edit-note{left:.3rem;color:var(--muted)}
 .is-steps .edit-note.is-problem{position:static;color:inherit;font-weight:650}
+.code-news{margin:0;font-weight:650}
+.code-news:not(:empty){margin:.2rem 0 .5rem}
 .is-steps .bar{min-height:44px;flex-wrap:nowrap}
 .is-steps .bar button{min-width:0;overflow-wrap:anywhere}
 .pilot-lesson .is-steps .lesson-code textarea{min-height:0}

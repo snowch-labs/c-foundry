@@ -543,14 +543,12 @@ export function mountSteps(lesson, {bring, moved}) {
     get ran() { return ran; },
     get current() { return current; },
     record: () => ({step: current, ran, told, fixed: finished()}),
-    // News for the learner when the status line is out of sight. Returns whether it is said here.
+    // News for the learner when the status line is not in the open step.
     say(words) {
-      const {top, bottom} = lesson.status.getBoundingClientRect();
-      if (visible(lesson.status) && top >= 0 && bottom <= height()) return false;
+      if (visible(lesson.status)) return;
       notice.textContent = words;
       row(current).body.prepend(notice);
       if (form.announce) form.announce.textContent = words;
-      return true;
     },
     focus: () => row(current).button.focus({preventScroll: true}),
     remove() {
