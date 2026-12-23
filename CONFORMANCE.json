@@ -983,7 +983,7 @@
     },
     "RRC-14": {
       "verdict": "meets",
-      "evidence": "Own test: the offline manifest and every notice and licence file came before runtime.mjs and the disk files, and the browser's store then held 274 files. That a failed notice stops keeping rests on runtime-linux's own tests."
+      "evidence": "With v0.2.0-rc.3 the browser kept no runtime file before every notice and licence text was kept, also when a notice failed or the browser closed in between. After a first build it held 276 files (licensing look at pull request 50, in Chrome)."
     },
     "RRC-15": {
       "verdict": "meets",

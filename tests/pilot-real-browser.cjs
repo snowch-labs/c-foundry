@@ -268,7 +268,8 @@ const {openStep} = require('./runtime-browser.cjs');
     failRuntime = true;
     await page.locator('#lesson-4 [data-build]').click();
     await wait('lesson-4', 'Linux could not');
-    // The runtime names the cause, so there is no reload dialog to close.
+    // A file that did not arrive may come on the next try, so the dialog offers that, and a reload.
+    await stay();
     assert.match(await page.textContent('#lesson-4 [data-status]'), /^Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\. Your code and output are kept\.$/);
     assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
@@ -279,7 +280,8 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.reason),
       'Linux could not start, because a file it needs did not arrive. Check your connection, then try again.');
     assert.match(await page.textContent('[data-runner-status]'), /Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\.$/);
-    await page.keyboard.press('Escape');
+    await stay();
+    if (await page.locator('#code-runner-dialog').isVisible()) await page.keyboard.press('Escape');
     failRuntime = false;
     // Fix Lesson 1.1's faulty program, then leave and come back.
     // tests/lesson-form-real.cjs builds every fix and wrong attempt.
