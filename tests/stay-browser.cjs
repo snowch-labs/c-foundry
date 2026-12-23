@@ -10,18 +10,24 @@ const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const ch1 = root + 'chapters/first-program/', L2 = ch1 + 'lesson-2/', L3 = ch1 + 'lesson-3/';
 const ENGINE = process.env.BROWSER || 'chromium';
 const TRY = 'The page you chose did not load, so this page stays open. Your work is still here. Check your connection, then try again.';
+const LATER = TRY.replace('Check your connection, then try again.', 'Try again in a minute.');
 const GONE = 'The page you chose was not found, so this page stays open. Your work is still here. The page may have moved.';
+const OTHER = 'Something else came in place of the page you chose, so this page stays open. Your work is still here. Your network may want you to sign in first.';
+const ANYWAY = ' A link in the message opens the page anyway.';
+const LOADING = 'Loading the page you chose. This page stays open until then.';
 const html = {status: 200, contentType: 'text/html'};
 
 // What the learner's network or the site does with the next page.
 const FAULTS = {
   'no connection': [route => route.abort('internetdisconnected'), TRY],
-  'an error of the site': [route => route.fulfill({...html, status: 500, body: 'Error'}), TRY],
+  'an error of the site': [route => route.fulfill({...html, status: 500, body: 'Error'}), LATER],
   'nothing for 8 seconds': [() => {}, TRY],
   'a sign-in page elsewhere': [route => route.fulfill({status: 302, headers: {location: 'http://sign-in.invalid/'}}), TRY],
   'no such page': [route => route.fulfill({...html, status: 404, body: 'Not found'}), GONE],
-  'another page in its place': [route => route.fulfill({...html, body: '<!doctype html><title>Sign in</title><p>Sign in'}), GONE],
+  'another page in its place': [route => route.fulfill({...html, body: '<!doctype html><title>Sign in</title><p>Sign in'}), OTHER],
 };
+// Playwright's WebKit cannot answer a request with a redirect.
+if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
 
 (async () => {
   const browser = await playwright[ENGINE].launch({headless: true, ...(ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM} : {})});
@@ -62,23 +68,31 @@ const FAULTS = {
       const length = await page.evaluate(() => history.length), start = Date.now();
       await next.focus();
       await page.keyboard.press('Enter');
+      if (name.startsWith('nothing')) {
+        await page.locator('[data-loading]').waitFor();
+        assert.equal(await page.textContent('[data-loading]'), LOADING);
+        assert.ok(Date.now() - start >= 900, 'a quick page shows no such line');
+      }
       await box(page).waitFor();
+      assert.equal(await page.locator('[data-loading]').count(), 0);
       if (name.startsWith('nothing')) assert.ok(Date.now() - start >= 7900, 'waits 8 seconds');
       await same(page, name);
       assert.equal(await page.evaluate(() => history.length), length, name + ': no new entry');
       assert.equal(await box(page).locator('p').first().textContent(), words, name);
       assert.equal(await next.evaluate(node => node === document.activeElement), true, name + ': the focus stays on the link');
-      await page.waitForFunction(text => document.querySelector('[data-route-announcer]').textContent === text, words);
+      await page.waitForFunction(text => document.querySelector('[data-route-announcer]').textContent === text, words + (words === GONE || words === OTHER ? ANYWAY : ''));
       // Right under the link, in view, and no wider than the page.
       assert.equal(await box(page).evaluate(node => node.previousElementSibling.matches('.lesson-pager')), true, name);
       const seen = await box(page).boundingBox();
       assert.ok(seen.x >= 0 && seen.x + seen.width <= 390 && seen.y >= 0 && seen.y + seen.height <= 845, name + ': in view');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
-      assert.equal(await box(page).locator('a').count(), words === GONE ? 1 : 0, name);
+      assert.equal(await box(page).locator('a').count(), words === GONE || words === OTHER ? 1 : 0, name);
       if (process.env.SHOTS) await page.screenshot({path: path.join(process.env.SHOTS, `${ENGINE}-${name.replaceAll(' ', '-')}.png`)});
-      // A second failure has one message. Then the page is there again.
-      await next.click();
-      await page.waitForTimeout(name.startsWith('nothing') ? 8500 : 300);
+      // A second try takes the old message away, and fails with one message. Then
+      // the page is there again.
+      await next.evaluate(node => { node.click(); window.left = document.querySelectorAll('[data-not-loaded]').length; });
+      assert.equal(await page.evaluate(() => window.left), 0, name + ': a new try looks new');
+      await box(page).waitFor();
       assert.equal(await box(page).count(), 1, name);
       await page.unroute(L3);
       await next.click();
@@ -168,17 +182,140 @@ const FAULTS = {
       let answer;
       await page.route(L2, route => { answer = () => route.continue(); });
       await page.evaluate(() => history.back());
-      await page.waitForURL(L2);
-      await page.waitForFunction(() => true);
-      await page.evaluate(() => history.forward());
-      await page.waitForURL(L3);
       while (!answer) await page.waitForTimeout(20);
+      // The address is that of the open page while the other one is on its way.
+      await page.waitForURL(L3);
+      await page.locator('[data-next]:visible').first().click();
+      await page.waitForFunction(() => location.hash);
+      const at = page.url();
       await answer();
       await page.waitForTimeout(500);
-      await same(page, 'changed mind', L3);
+      await same(page, 'changed mind', at);
       assert.match(await page.textContent('main h1'), /^1\.3/);
-      assert.equal(await box(page).count(), 0);
+      assert.equal(await box(page).count() + await page.locator('[data-loading]').count(), 0);
+      // The history is whole: Back to the first step of 1.3, then to 1.2.
+      await page.goBack();
+      await page.waitForURL(L3);
+      await page.unroute(L2);
+      await page.goBack();
+      await arrives(page, L2, '1.2');
       await page.context().close();
+    }
+
+    // A link or a step that is chosen while Back is on its way (code look at 2f4ec18).
+    for (const fails of [false, true]) {
+      const page = await open();
+      await page.locator('header [data-home]').click();
+      await arrives(page, root, 'Learn C');
+      await page.reload();
+      await page.locator('[data-next-link]').waitFor();
+      await page.evaluate(() => { window.mark = 'same'; });
+      await page.route(L2, async route => {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await (fails ? route.abort('internetdisconnected') : route.continue()).catch(() => {});
+      });
+      // At once, before the browser has come back to the open page's entry.
+      await page.evaluate(() => {
+        addEventListener('popstate', () => document.querySelector('main li a[href$="lesson-3/"]').click(), {once: true});
+        history.back();
+      });
+      await arrives(page, L3, '1.3');
+      await page.waitForTimeout(2000);
+      assert.equal(page.url(), L3);
+      assert.equal(await page.evaluate(() => window.mark), 'same', 'a link during Back keeps the document');
+      assert.equal(await box(page).count(), 0);
+      await page.goBack();
+      await arrives(page, root, 'Learn C');
+      await page.context().close();
+    }
+    {
+      const page = await open();
+      await page.locator('.lesson-pager a[rel=next]').click();
+      await arrives(page, L3, '1.3');
+      await page.locator('.lesson-pager a[rel=next]').click();
+      await arrives(page, ch1 + 'lesson-4/', '1.4');
+      await page.reload();
+      await page.locator('.is-steps').waitFor();
+      await page.evaluate(() => { window.mark = 'same'; });
+      let tries = 0;
+      await page.route(L3, async route => {
+        tries += 1;
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await route.abort('internetdisconnected').catch(() => {});
+      });
+      await page.evaluate(() => {
+        addEventListener('popstate', () => document.querySelector('[data-step=run] .step-title button').click(), {once: true});
+        history.back();
+      });
+      await page.waitForTimeout(2500);
+      assert.equal(tries, 1);
+      assert.equal(new URL(page.url()).pathname, new URL(ch1 + 'lesson-4/').pathname, 'the address is that of the open page');
+      assert.match(page.url(), /#step-2$/);
+      assert.match(await page.textContent('main h1'), /^1\.4/);
+      await page.goBack();
+      await page.waitForURL(ch1 + 'lesson-4/');
+      await page.unroute(L3);
+      await page.goBack();
+      await arrives(page, L3, '1.3');
+      await page.goBack();
+      await arrives(page, L2, '1.2');
+      await page.context().close();
+    }
+
+    // A slow page that keeps sending loads, however long it takes.
+    {
+      const page = await open();
+      const body = await (await page.request.get(L3)).text(), parts = 5, size = Math.ceil(body.length / parts);
+      await page.evaluate(({url, body, parts, size}) => {
+        const before = window.fetch;
+        window.fetch = (input, options) => String(input) !== url ? before(input, options) : Promise.resolve(new Response(new ReadableStream({
+          async start(stream) {
+            for (let i = 0; i < parts; i += 1) {
+              await new Promise(resolve => setTimeout(resolve, 2500));
+              if (options.signal.aborted) return stream.error(Error('Aborted'));
+              stream.enqueue(new TextEncoder().encode(body.slice(i * size, (i + 1) * size)));
+            }
+            stream.close();
+          },
+        }), {headers: {'content-type': 'text/html'}}));
+      }, {url: L3, body, parts, size});
+      await page.locator('.lesson-pager a[rel=next]').click();
+      await arrives(page, L3, '1.3');
+      await page.context().close();
+    }
+
+    // At the foot of a phone's window: the end of the page is free, the button is
+    // in view with large text, and Escape closes the message.
+    for (const [width, height] of [[390, 740], [320, 740], [740, 360]]) {
+      const page = await open(width);
+      await page.setViewportSize({width, height});
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.route(root, FAULTS['no such page'][0]);
+      await page.locator('header [data-home]').click();
+      await box(page).waitFor();
+      const button = await box(page).getByRole('button').boundingBox(), whole = await box(page).boundingBox();
+      assert.ok(button.y >= whole.y && button.y + button.height <= whole.y + whole.height && button.y + button.height <= height, `the button at ${width}`);
+      await page.evaluate(() => scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'}));
+      const end = await page.locator('body > footer').boundingBox(), foot = await box(page).boundingBox();
+      assert.ok(end.y + end.height <= foot.y, `the end of the page is free at ${width}`);
+      if (process.env.SHOTS) await page.screenshot({path: path.join(process.env.SHOTS, `${ENGINE}-large-${width}.png`)});
+      await page.keyboard.press('Escape');
+      assert.equal(await box(page).count(), 0);
+      assert.equal(await page.evaluate(() => document.body.style.paddingBottom), '');
+      await page.context().close();
+    }
+
+    // With storage blocked, the message does not say that the work is kept.
+    {
+      const context = await browser.newContext({viewport: {width: 390, height: 844}});
+      const page = await context.newPage();
+      await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
+      await page.goto(L2);
+      await page.locator('.is-steps').waitFor();
+      await page.route(L3, FAULTS['no such page'][0]);
+      await page.locator('.lesson-pager a[rel=next]').click();
+      assert.equal(await box(page).locator('p').nth(1).textContent(), 'Open the page anyway. Copy your code first: this browser does not keep your code.');
+      await context.close();
     }
 
     // A link in the header, which stays when the page changes: the message is at the foot.
@@ -203,7 +340,7 @@ const FAULTS = {
       await page.context().close();
     }
     assert.deepEqual(errors, []);
-    console.log(`PASS a page that does not load, in ${ENGINE}: ${Object.keys(FAULTS).join(', ')}; the document, the code, the address, the history and the focus stay, the message is said once and goes when a page loads; Back and Forward; a changed mind; the header`);
+    console.log(`PASS a page that does not load, in ${ENGINE}: ${Object.keys(FAULTS).join(', ')}; the document, the code, the address, the history and the focus stay, the message is said once and goes when a page loads; Back and Forward; a link or a step during Back; a slow page; large text; blocked storage; the header`);
   } finally {
     await browser.close();
   }

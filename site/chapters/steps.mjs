@@ -16,7 +16,7 @@
 // The titles are headings with buttons, not <summary> elements, so that a list of
 // headings has the steps.
 
-import { push as pushEntry } from '../entries.mjs';
+import { push as pushEntry, revise as reviseEntry } from '../entries.mjs';
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
@@ -463,7 +463,7 @@ export function mountSteps(lesson, {bring, moved}) {
     const inside = root.contains(document.activeElement);
     arrive(place);
     open(place.step, {push: false, focus: false, place: false, keep: false});
-    history.replaceState({...history.state, step: place.step}, '', location.pathname);
+    reviseEntry({step: place.step}, path);
     // What had the focus may have gone with its step.
     if (inside && !document.activeElement?.getClientRects().length || inside && document.activeElement === document.body)
       row(current).button.focus({preventScroll: true});
@@ -535,7 +535,7 @@ export function mountSteps(lesson, {bring, moved}) {
       root.style.setProperty('--seen', Math.round(height()) + 'px');
       const id = named() ?? place.step;
       open(id, {push: false, focus: false, place: false, keep: false});
-      history.replaceState({...history.state, step: id}, '');
+      reviseEntry({step: id});
       if (named() && document.documentElement.scrollTop) row(id).button.scrollIntoView({block: 'nearest', behavior: 'instant'});
       // Nothing has gone from under a finger yet.
       quiet = -Infinity;
