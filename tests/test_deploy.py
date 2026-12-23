@@ -205,26 +205,22 @@ class Workflow(unittest.TestCase):
                    if 'deploy-pages@' in path.read_text() or 'pages: write' in path.read_text()]
         self.assertEqual(writers, ['deploy.yml'])
 
-    def test_course_job_runs_the_browser_checks_on_the_pinned_runtime(self):
+    def test_the_parts_run_the_browser_checks_on_the_pinned_runtime(self):
         flow = yaml.safe_load((ROOT / '.github/workflows/verify.yml').read_text())
-        steps = flow['jobs']['course']['steps']
+        steps = flow['jobs']['parts']['steps']
         names = [step.get('name') for step in steps]
         download = steps[names.index("Download the pinned runtime's offline archive")]
         browser = steps[names.index('Exercise the course over HTTP with real Linux and GCC')]
-        self.assertLess(names.index('Build the course site (lessons, shell copies and runtime.json)'), names.index(browser['name']))
         self.assertLess(names.index(download['name']), names.index(browser['name']))
         tag = json.loads((ROOT / 'runtime.json').read_text())['runtimes'][0]['tag']
         self.assertTrue(download['env']['ARCHIVE'].endswith('/releases/download/' + tag + '/' + tag + '-offline.tar'))
         self.assertRegex(download['env']['SHA256'], r'^[0-9a-f]{64}$')
         self.assertIn('sha256sum --strict -c -', download['run'])
         self.assertIn('RUNTIME_ROOT="$PWD/.work/runtime/' + tag + '"', browser['run'])
-        self.assertEqual(browser['run'].splitlines()[-1], 'bash tests/check-browser.sh')
+        self.assertEqual(browser['run'].splitlines()[-1], 'bash tests/check-browser.sh "$PART"')
         script = (ROOT / 'tests/check-browser.sh').read_text()
         self.assertIn('node tests/serve-runtime.cjs "$RUNTIME_ROOT" .work/web/c-foundry', script)
-        self.assertIn('node tests/runtime-browser.cjs "$RUNTIME_ROOT"', script)
-        self.assertIn('node tests/browser.cjs', script.splitlines())
-        self.assertIn('node tests/repeat-browser.cjs', script.splitlines())
-        self.assertIn('node tests/stay-browser.cjs', script.splitlines())
+        self.assertEqual(script.splitlines()[-1], 'python3 -B tests/browser_parts.py run "$@"')
 
 
 if __name__ == '__main__':

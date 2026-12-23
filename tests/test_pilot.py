@@ -141,7 +141,7 @@ def host_build(gcc, source, werror=False):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+        executed = subprocess.run([str(root/'program')], capture_output=True, encoding='utf-8', errors='replace', timeout=10)
         return compiled, executed
 
 
@@ -170,7 +170,7 @@ class FixParser(HTMLParser):
         if tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
-                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
+                    ('warning', 'warning'), ('source', 'source'), ('code', 'code'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
         elif self.capture == 'hint':
             self.buffer.append(self.get_starttag_text())
@@ -303,6 +303,15 @@ class PilotContent(unittest.TestCase):
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
 
+    def test_every_page_has_the_tab_icon(self):
+        icon = (ROOT/'site/icon.svg').read_text()
+        self.assertIn('MIT licence: see LICENSE.txt', icon)
+        self.assertNotIn('<text', icon, 'the letter is a drawing, not a font')
+        for page in (ROOT/'site').rglob('*.html'):
+            with self.subTest(page=str(page.relative_to(ROOT))):
+                href = re.findall(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)">', page.read_text())
+                self.assertEqual([(page.parent/item).resolve() for item in href], [(ROOT/'site/icon.svg').resolve()])
+
     def test_one_source_block_per_page(self):
         """Shared rules HC-35, HC-36, SD-1, RRC-2 and RRC-10 (source link placement of
         2026-12-20, collapsed on 2026-12-21, contract decision 47): each page has one
@@ -394,12 +403,12 @@ class PilotContent(unittest.TestCase):
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
                       'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
-                      'questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
+                      'tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
@@ -532,7 +541,9 @@ class PilotContent(unittest.TestCase):
             raw, lessons = parse_chapter(chapter)
             task = lessons[-1]
             # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
-            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', raw, flags=re.S)
+            # The answer that the page offers after three wrong tries is a template, which the page does not show.
+            page = re.sub(r'<template data-answer .*?</template>', '', raw, flags=re.S)
+            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', page, flags=re.S)
             for line in task['target'].split('\n'):
                 self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
@@ -895,6 +906,120 @@ console.log(JSON.stringify({
                     self.assertEqual(executed.returncode, 0, executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
 
+    def test_every_answer_works_in_the_learners_own_program(self):
+        """The answer, followed as its words say in a program that a learner has changed: the
+        named line of tests/fix-tries.json's programs gives way to the answer, or the new line
+        goes below the named one. The words also say to keep the other lines as given, so a
+        program with other lines is not counted. A task's answer replaces the learner's lines."""
+        gcc = shutil.which('gcc')
+        node = shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        whole = r'^.*\bprintf\b.*\n'
+        # The words above the answer, and the line of the learner's program that they name.
+        named = {
+            'first-program-1': ('The printf line should be:', whole),
+            'first-program-2': ('The last two lines in the braces should be:', r'^.*\n.*\n(?=\}\s*(?![\s\S]))'),
+            'first-program-3': ('The printf line should be:', whole),
+            'first-program-4': ('The printf line should be:', whole),
+            'first-program-5': ('The line with Welcome should be:', r'^.*Welcome.*\n'),
+            'values-1': ('The printf line should be:', whole),
+            'values-2': ('Add this line below the line that gives bonus the value 4:', r'(?<=^    bonus = 4;\n)'),
+            'values-3': ('The line that prints the minutes should be:', r'^.*\bmin\b.*\n'),
+            'values-4': ('The line that creates mean should be:', r'^.*\bmean *=.*\n'),
+            'values-5': ('The printf line should be:', whole),
+        }
+        tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
+        plain = lambda text: html.unescape(re.sub(r'<[^>]+>', '', text))
+        for lesson, (words, line) in named.items():
+            chapter, number = lesson.rsplit('-', 1)
+            raw = (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+            lead, answer = re.search(r'<template data-answer [^>]*><p>(.*?)</p>\n<pre[^>]*>(.*?)</pre>', raw, re.S).groups()
+            self.assertEqual(plain(lead), words)
+            spec = fix_spec(lesson)
+            others = lambda text: re.sub(line, '', text, flags=re.M)
+            followed = 0
+            for item in (item for item in tries if item['lesson'] == lesson):
+                source = spec['faulty']
+                for old, new in item['replace']:
+                    source = source.replace(old, new)
+                # The learner takes a line of their own out again when it is not one of the page's.
+                if len(re.findall(line, source, re.M)) != 1:
+                    continue
+                if lesson == 'values-2':
+                    source = ''.join(row for row in source.splitlines(True) if row in spec['faulty'].splitlines(True))
+                if others(source) != others(spec['faulty']):
+                    continue
+                followed += 1
+                right = re.sub(line, lambda _: html.unescape(answer) + '\n', source, flags=re.M)
+                with self.subTest(lesson=lesson, name=item['name']):
+                    self.assertEqual(fix_verdict(node, gcc_result(gcc, right, spec), spec)['phase'], 'pass', right)
+            self.assertGreaterEqual(followed, 3, lesson)
+        # Chapter 2's task: the learner's own lines go, and the answer stands in their place.
+        raw = (ROOT/'site/chapters/values/task/index.html').read_text()
+        lead, answer = re.search(r'<template data-answer [^>]*><p>(.*?)</p>\n<pre[^>]*>(.*?)</pre>', raw, re.S).groups()
+        self.assertEqual(lead, 'These lines replace all your lines between the opening brace and the return line:')
+        target = re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', raw, re.S)[1]
+        starter = html.unescape(re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)[1])
+        for mine in ('', '    int biscuits = 10;\n', '    int biscuits = 10;\n    int children = 4;\n    double share = biscuits / children;\n    printf("%f\\n", share);\n'):
+            source = starter.replace('    return 0;', mine + '    return 0;')
+            right = re.sub(r'(?<=\{\n)[\s\S]*(?=^    return 0;)', lambda _: html.unescape(answer) + '\n', source, flags=re.M)
+            compiled, executed = host_build(gcc, right)
+            self.assertEqual((compiled.returncode, compiled.stderr, executed.stdout), (0, '', target + '\n'))
+
+    def test_every_answer_is_right(self):
+        """The answer that a page offers after three wrong tries: put in place of the lines
+        that it names, it passes the page's own check, without a warning."""
+        gcc = shutil.which('gcc')
+        node = shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        found = 0
+        for page in sorted((ROOT/'site/chapters').glob('*/*/index.html')):
+            raw = page.read_text()
+            fix = re.search(r'<pre class="pilot-snippet" data-fix-source><code>(.*?)</code></pre>', raw, re.S)
+            task = page.parent.name == 'task'
+            if not fix and not task:
+                self.assertNotIn('data-answer ', raw)
+                continue
+            # A program that asks for input is run with input in tests/test_typed_input.py.
+            if 'data-typed="' in raw:
+                continue
+            with self.subTest(page=str(page.parent.relative_to(ROOT))):
+                given = fix or re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)
+                lines, answer = re.fullmatch(
+                    r'<p>[^<]*(?:<code>[^<]*</code>[^<]*)*:</p>\n<pre class="pilot-snippet">(?:.*?)</pre>\n<p>.*?\.</p>',
+                    re.search(r'<template data-answer [^>]*>(.*?)</template>', raw, re.S)[1], re.S) and (
+                    re.search(r'<template data-answer data-answer-lines="([^"]+)">', raw)[1],
+                    html.unescape(re.search(r'<template data-answer [^>]*>.*?<pre[^>]*>(.*?)</pre>', raw, re.S)[1]))
+                source = html.unescape(given[1]).rstrip('\n').split('\n')
+                if lines == 'all':
+                    first, last = 1, len(source)
+                elif lines.startswith('after '):
+                    last = int(lines.removeprefix('after '))
+                    first = last + 1
+                else:
+                    first, last = [int(n) for n in (lines.split('-') * 2)[:2]]
+                source[first - 1:last] = answer.split('\n')
+                source = '\n'.join(source) + '\n'
+                found += 1
+                compiled, executed = host_build(gcc, source)
+                self.assertEqual((compiled.returncode, compiled.stderr), (0, ''))
+                self.assertEqual(executed.returncode, 0)
+                if fix:
+                    chapter, number = page.parent.parent.name, page.parent.name.removeprefix('lesson-')
+                    spec = fix_spec(chapter + '-' + number)
+                    self.assertEqual(fix_verdict(node, gcc_result(gcc, source, spec), spec)['phase'], 'pass')
+                    continue
+                target = re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', raw, re.S)[1]
+                self.assertEqual(executed.stdout, target + '\n')
+                variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
+                if variant:
+                    pattern, replacement = (html.unescape(part) for part in variant.groups())
+                    want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
+                    self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
+        self.assertEqual(found, 12)
+
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
         page's own check, every wrong attempt fails at its phase with its hint, and a
@@ -912,6 +1037,10 @@ console.log(JSON.stringify({
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
+            # The page shows the wanted output as Output shows it, not only in words.
+            chapter, number = step['lesson'].rsplit('-', 1)
+            self.assertIn('<p>Output should show:</p>\n<pre class="pilot-output has-output" data-fix-target>',
+                          (ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text())
             cases = [(fix, 'pass', None) for fix in step['fixes']] + \
                     [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]
             self.assertTrue(step['fixes'])
@@ -948,6 +1077,26 @@ console.log(JSON.stringify({
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
         self.assertEqual(typed, 7)
+
+    def test_each_try_gets_the_reply_that_fits(self):
+        """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
+        true for the program that gets it, so each program names its reply."""
+        gcc, node = shutil.which('gcc'), shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
+        self.assertEqual(len(tries), 139)
+        for item in tries:
+            with self.subTest(lesson=item['lesson'], name=item['name']):
+                spec = fix_spec(item['lesson'])
+                source = spec['faulty']
+                for old, new in item['replace']:
+                    self.assertEqual(source.count(old), 1, old)
+                    source = source.replace(old, new)
+                verdict = fix_verdict(node, gcc_result(gcc, source, spec), spec)
+                text = html.unescape(re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])) if verdict['hint'] >= 0 else ''
+                self.assertEqual(verdict['phase'], item['phase'], text)
+                self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
 
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any

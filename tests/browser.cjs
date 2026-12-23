@@ -155,8 +155,8 @@ async function verify(browser) {
     await page.locator('header [data-home]').click();
     await page.waitForURL(root);
     await page.locator('.home-next').waitFor();
-    assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.2 Statements in main run in order',
-      action: 'Continue | Continue: 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
+    assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.2 Statements in main run in order',
+      action: 'Continue | Continue: Lesson 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
       progress: '1 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '8.33333%',
       done: ['first-program-1'], next: [['first-program-2', 'next', 'step']], marks: 2});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
@@ -185,20 +185,24 @@ async function verify(browser) {
   // A returning learner, as in the design: 1.1 and 1.2 done.
   {
     const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}, 'first-program-2': {done: true}}});
-    assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.3 Printing with printf',
-      action: 'Continue | Continue: 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
+    assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.3 Printing with printf',
+      action: 'Continue | Continue: Lesson 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
       progress: '2 of 12 lessons and chapter tasks done · your progress is kept in this browser', meter: '16.6667%',
       done: ['first-program-1', 'first-program-2'], next: [['first-program-3', 'next', 'step']], marks: 3});
     // The done mark is read out with its link's row.
     assert.equal(await page.locator('li[data-lesson="first-program-1"] [data-state]').textContent(), 'done');
     await noOverflow(page);
+    // Very large text wraps, also in the longest names on a phone.
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await noOverflow(page);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
     // Work saved in another tab shows here too. Continue goes to the first lesson not done.
     await page.evaluate(prefix => {
       localStorage.setItem(prefix + 'first-program-4', JSON.stringify({done: true}));
       dispatchEvent(new StorageEvent('storage', {key: prefix + 'first-program-4'}));
     }, PREFIX);
     const later = await state(page);
-    assert.equal(later.title, '1.3 Printing with printf');
+    assert.equal(later.title, 'Lesson 1.3 Printing with printf');
     assert.deepEqual(later.done, ['first-program-1', 'first-program-2', 'first-program-4']);
     assert.deepEqual(errors, []);
     await context.close();
@@ -208,7 +212,7 @@ async function verify(browser) {
   {
     const {context, page, errors} = await open(browser, {records: {'first-program-6': {code: 'x', done: true}}});
     assert.deepEqual((await state(page)).done, ['first-program-5']);
-    assert.equal((await state(page)).title, '1.1 Run your first C program');
+    assert.equal((await state(page)).title, 'Lesson 1.1 Run your first C program');
     assert.equal(await page.evaluate(prefix => localStorage.getItem(prefix + 'first-program-6'), PREFIX), null);
     assert.deepEqual(errors, []);
     await context.close();

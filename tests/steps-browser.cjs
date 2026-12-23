@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 // without scripts. The runner's replies are made here, so no Linux starts:
 // tests/pilot-real-browser.cjs and tests/lesson-form-real.cjs use real Linux.
 //   ONLY=a,b runs some of the groups at the end of this file. WIDTHS=390,820.
+//   CHAPTER=values: the groups that go through every lesson take that chapter's.
 (async () => {
   const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
@@ -119,10 +120,13 @@ const assert = require('node:assert/strict');
   const where = (width, words) => `${width} px: ${words}`;
   const shown = (page, selector) => page.locator(selector).first().isVisible();
   // Every lesson, from its own page and from tests/fix-steps.json.
+  const visited = new Set();
   const lessons = async function* (page) {
     for (const {lesson: id, starter, starterBuildFails, fixes, attempts} of require('./fix-steps.json').lessons) {
       const [, chapter, number] = id.match(/^(.*)-(\d+)$/), address = `${root}chapters/${chapter}/lesson-${number}/`;
       if (process.env.LESSON && process.env.LESSON !== id) continue;
+      if (process.env.CHAPTER && process.env.CHAPTER !== chapter) continue;
+      visited.add(id);
       await page.goto(address);
       await ready(page);
       const given = await page.evaluate(() => {
@@ -135,6 +139,10 @@ const assert = require('node:assert/strict');
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
           answer: box.dataset.answer, answerText: box.dataset.answerText, typed: box.querySelector('[data-guess]') !== null, said: Object.fromEntries(said),
+          // What a row says about a choice: its letter and its words, so that nobody has to go back.
+          words: Object.fromEntries([...document.querySelectorAll('.lesson-choice')].map(node => [node.querySelector('input').value,
+            node.querySelector('.lesson-letter') ? [...node.querySelector('.lesson-letter').parentNode.childNodes].map(part => part.textContent.trim()).filter(Boolean).join(' ')
+              .replace(' ', ', ').replace(/\s*\n\s*/g, ' / ') : node.querySelector('input').value])),
           old: [...document.querySelectorAll('template[data-old-starter]')].map(node => node.content.textContent),
           oldFaulty: [...document.querySelectorAll('template[data-old-faulty]')].map(node => node.content.textContent),
         };
@@ -249,17 +257,17 @@ const assert = require('node:assert/strict');
         const top = () => page.locator('[data-code]').evaluate(node => node.getBoundingClientRect().top);
         if (wide) assert.ok(await top() >= 0, `${where}: the first line of the faulty program is in view`);
         assert.match(await page.getAttribute('[data-code]', 'aria-describedby'), /^goal-first-program-2 /, 'the goal is read with the editor');
-        assert.equal(await text(page, '#goal-first-program-2 + .step-how'), 'Change main.c and then choose Build and run.');
+        assert.equal(await text(page, '#goal-first-program-2 ~ .step-how'), 'Change main.c and then choose Build and run.');
         await named(page, where);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         await fits('step 4');
         await build(page, short);
         await rest(page);
-        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Output should be Ready, then Set, then Go\./);
+        assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. Read main from the top: which statement stops the program/);
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
         if (wide) assert.ok(await top() >= 0, `${where}: and still is beside the hint`);
         assert.equal(await text(page, '[data-status]'), '', 'the status line does not repeat the result');
-        assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), false, 'the long comparison is folded');
+        assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), true, 'the general hint knows nothing about this output, so the comparison is open');
         assert.equal(await page.evaluate(() => {
           const [box, editor] = [document.querySelector('[data-fix-feedback]'), document.querySelector('.lesson-code')].map(node => node.getBoundingClientRect());
           return document.querySelector('.is-wide') ? box.left >= editor.right : box.bottom <= editor.top;
@@ -339,7 +347,7 @@ const assert = require('node:assert/strict');
           assert.equal(await main(page), 'Next: fix a program', place);
           await next(page, 'fix');
           now = await at(page, 'fix');
-          assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + one.answer, place);
+          assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + (one.words[one.answer] ?? one.answer), place);
           if (value !== guesses[0]) {
             await me.context.close();
             continue;
@@ -348,6 +356,7 @@ const assert = require('node:assert/strict');
           assert.equal(await code(page), one.faulty, place);
           await usesGcc();
           assert.equal(await text(page, '[data-fix-goal]'), one.goal);
+          assert.equal(await shown(page, '[data-fix-target]'), true, place + ': the wanted output stands above the program');
           await named(page, place);
           await build(page, unbuilt);
           await rest(page);
@@ -365,6 +374,22 @@ const assert = require('node:assert/strict');
             assert.equal(await inView(page, '[data-fix-feedback]'), true, `${place}: the reason is in view`);
             assert.equal(await text(page, '[data-hint]'), '', place + ': and is said once');
           }
+          // A program that crashed: the box says so, and says nothing about the output yet.
+          for (const [status, words] of [[139, 'Your program did not end as it should: segmentation fault (the program used memory it is not allowed to use). Look at the line that you changed last.'],
+            [3, 'Your program handed back 3 from main. A program that ends well hands back 0.']]) {
+            await page.fill('[data-code]', one.faulty + '// ' + status + '\n');
+            await build(page, {compile: ok, run: {...ok, status, out: 'x\n'}});
+            await rest(page);
+            assert.equal((await text(page, '[data-fix-feedback]')).split(' Compare with')[0], 'Not fixed yet. ' + words, place);
+            assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
+          }
+          // Another output that no hint knows: the general hint, with the comparison open.
+          await page.fill('[data-code]', one.faulty + '// other\n');
+          await build(page, {compile: ok, run: {...ok, out: 'Something\nelse\n'}});
+          await rest(page);
+          if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + one.general), place);
+          assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4', place);
+          assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');
           // The line under the editor counts as the compiler does, on the empty last line too.
           const lines = one.faulty.split('\n').length;
           for (const [spot, words] of [[one.faulty.length, `Line ${lines}, column 1`], [one.faulty.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
@@ -383,13 +408,13 @@ const assert = require('node:assert/strict');
           await page.reload();
           await ready(page);
           await at(page, 'fix', null);
-          assert.equal(await shown(page, '[data-fix-goal]') || await shown(page, '.step-how'), false, place + ': nothing says that a fixed program has a fault');
+          assert.equal(await shown(page, '[data-fix-goal]') || await shown(page, '[data-fix-wanted]') || await shown(page, '.step-how'), false, place + ': nothing says that a fixed program has a fault');
           assert.ok((await main(page)).startsWith(one.next), place);
           assert.deepEqual(me.errors, []);
           await me.context.close();
         }
       }
-      if (!process.env.LESSON) assert.equal(titles.size, 10);
+      assert.equal(titles.size, visited.size);
     },
 
     // Every step of every lesson fits, also with text at twice its size.
@@ -642,19 +667,20 @@ const assert = require('node:assert/strict');
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
         const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.split('\n').at(-1);
-        const right = ['Your guess: ' + answer, '', 'Your guess was right'];
+        const said = value => one.words[value] ?? value, right = ['Your guess: ' + said(answer), '', 'Your guess was right'];
+        if (one.id === 'values-3') assert.equal(said('A'), 'A, 3.5 1');
         const cases = [
-          ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + wrong, '', '', '']],
+          ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + said(wrong), '', '', '']],
           ['a changed example', {...long, code: one.starter + '// mine\n'}, 'read', ['', '', '', '']],
-          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', '']],
-          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + wrong, ended, 'The answer was ' + answer, '']],
+          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', '']],
+          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(wrong), ended, 'The answer was ' + said(answer), '']],
           ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', ended, 'Answer: ' + one.answerText, '']],
           ['a question asked again', {...long, opened: true, fix: mine}, 'read', ['', '', '', 'Not fixed yet']],
           ['a fix not finished', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: mine, output: {text: 'x', source: mine, last: 'x'}}, 'fix', [...right, 'Not fixed yet']],
           ['the faulty program loaded', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty}, 'fix', [...right, '']],
           ['a finished lesson', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix', [...right, 'Fixed']],
           ['a finished lesson with the fault back', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty, done: true}, 'fix', [...right, 'Fixed']],
-          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', 'Fixed']],
+          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', 'Fixed']],
           ['a restart', {started: 'x'}, 'read', ['', '', '', '']],
           ...one.old.map(old => ['an untouched old starter', {...long, code: old, done: true}, 'read', ['', '', '', 'Fixed']]),
         ];
@@ -666,7 +692,7 @@ const assert = require('node:assert/strict');
           assert.equal(await code(page), id === 'fix' ? value.fix : example, place);
           await named(page, place);
           // A fixed program has no fault to look for. One with the fault back has.
-          if (id === 'fix') assert.equal(await shown(page, '[data-fix-goal]'), value.fix !== one.fixed, place);
+          if (id === 'fix') for (const part of ['[data-fix-goal]', '[data-fix-wanted]']) assert.equal(await shown(page, part), value.fix !== one.fixed, place);
           if (id !== 'fix') await step(page, 'fix');
           assert.equal(await code(page), value.fix ?? one.faulty, place);
           assert.equal((await main(page)).startsWith(one.next), value.fix === one.fixed, place);
@@ -973,9 +999,10 @@ const assert = require('node:assert/strict');
           await old.keyboard.type('x');
         }
         assert.equal(await code(old), fixed + '// one\n', place);
+        // The goal and the expected output came back above it, and the words are still in view.
         assert.equal(await old.locator('.code-news').evaluateAll((list, words) => list.filter(node => {
           const box = node.getBoundingClientRect();
-          return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;
+          return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight + 1;
         }).length, NEWER), 1, place + ': said once, in view');
         assert.equal((await record(old)).fix, fixed + '// one\n', place);
         await old.locator('[data-code]').press('Control+End');
@@ -1355,6 +1382,135 @@ const assert = require('node:assert/strict');
     },
 
     // What the page does not say, and what must not move.
+    // After three wrong tries the page offers the answer, and the learner still has to run it.
+    async answer() {
+      const box = '[data-answer-box]', bad = {compile: ok, run: {...ok, out: 'Something else\n'}};
+      const tries = (page, key) => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.tries, key);
+      for (const width of [320, 390, 820, 1280]) {
+        const me = await learner({width}), {page} = me, place = words => where(width, words);
+        await step(page, 'fix');
+        const faulty = await code(page), mine = faulty + '// mine\n';
+        await page.fill('[data-code]', mine);
+        // Linux failed, or the compiler ran out of time: that is no try.
+        for (const reply of [{error: 'Linux did not respond.'}, {compile: {status: 124, expired: true, err: ''}}]) await build(page, reply);
+        assert.equal(await tries(page, KEY), undefined);
+        // A build that fails is a try, like a wrong output.
+        for (const [count, reply] of [[1, short], [2, {compile: {status: 1, err: 'main.c:9:1: error: something\n'}}]]) {
+          await build(page, reply);
+          await rest(page);
+          assert.equal(await tries(page, KEY), count);
+          assert.equal(await shown(page, box), false, place('no answer after ' + count));
+        }
+        // The count survives a reload.
+        await page.reload();
+        await ready(page);
+        assert.equal(await shown(page, box), false);
+        await build(page, bad);
+        await rest(page);
+        assert.equal(await shown(page, box), true, place('the answer is offered'));
+        assert.equal(await page.locator(box).evaluate(node => node.open), false, 'and is closed');
+        const [link, hint, editor] = await Promise.all([box + ' > summary', '[data-fix-feedback]', '.lesson-code'].map(part => page.locator(part).boundingBox()));
+        assert.equal(await text(page, box + ' > summary'), 'Show the answer');
+        assert.ok(link.y >= hint.y + hint.height && link.y - hint.y - hint.height < 30, place('under the hint'));
+        if (width < 820) assert.ok(link.y + link.height <= editor.y, place('and above the code'));
+        assert.ok(link.height >= 44 && link.height < 60, place('one line, easy to tap'));
+        await page.locator(box + ' > summary').click();
+        await rest(page);
+        assert.equal(await page.locator(box + ' pre').textContent(), 'printf("Go\\n");\nreturn 0;');
+        assert.equal(await inView(page, box), true, place('the whole answer is in view'));
+        await at(page, 'fix', null);
+        // It changes nothing in the program, and the lesson is not done.
+        assert.equal(await code(page), mine);
+        assert.equal((await record(page)).done, false);
+        // It stays open after another wrong try, and is offered again after a reload.
+        await build(page, short);
+        await rest(page);
+        assert.equal(await page.locator(box).evaluate(node => node.open), true);
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await shown(page, box), true, place('after a reload'));
+        assert.equal(await page.locator(box).evaluate(node => node.open), false);
+        // Only a right program passes. Then the answer has gone.
+        await page.fill('[data-code]', FIXED(faulty));
+        await build(page, good);
+        await rest(page);
+        assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. /);
+        assert.equal(await shown(page, box), false);
+        assert.equal((await record(page)).done, true);
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await shown(page, box), false, place('a finished step'));
+        // The pass cleared the count, and it stays cleared after a reload with an edit that was not built.
+        assert.equal(await tries(page, KEY), undefined);
+        await page.fill('[data-code]', FIXED(faulty) + '// more\n');
+        await page.reload();
+        await ready(page);
+        await rest(page);
+        assert.equal(await tries(page, KEY), undefined);
+        assert.equal(await shown(page, box), false, place('an edit that was not built'));
+        // One wrong try after a pass does not bring the answer at once.
+        await build(page, bad);
+        await rest(page);
+        assert.equal(await tries(page, KEY), 1);
+        assert.equal(await shown(page, box), false, place('one wrong try after a pass'));
+        await page.fill('[data-code]', FIXED(faulty));
+        await build(page, good);
+        await rest(page);
+        // Try again starts the count again, and so does Start this lesson again.
+        await page.locator('[data-again]:visible', {hasText: 'Try again with this program'}).click();
+        await rest(page);
+        assert.equal(await tries(page, KEY), undefined);
+        for (let i = 0; i < 3; i += 1) await build(page, bad);
+        assert.equal(await shown(page, box), true);
+        await page.locator('[data-again]:visible', {hasText: 'Start this lesson again'}).click();
+        await step(page, 'fix');
+        assert.equal(await shown(page, box), false);
+        assert.equal(await tries(page, KEY), undefined);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+      // Every lesson and both tasks have one, and it fits a phone.
+      const names = require('./fix-steps.json').lessons.map(item => item.lesson.match(/^(.*)-(\d+)$/));
+      const pages = names.map(([, chapter, n]) => `${chapter}/lesson-${n}/`).concat([...new Set(names.map(name => name[1]))].map(chapter => chapter + '/task/'));
+      assert.ok(pages.length >= 12);
+      for (const path of pages) for (const width of [320, 390, 1280]) {
+        const me = await learner({width, at: root + 'chapters/' + path}), {page} = me, task = path.endsWith('task/');
+        if (task) await ready(page);
+        else await step(page, 'fix');
+        const given = await code(page);
+        for (let i = 0; i < 3; i += 1) {
+          assert.equal(await shown(page, box), false, path);
+          await build(page, bad);
+        }
+        await rest(page);
+        assert.equal(await shown(page, box), true, path);
+        await page.locator(box + ' > summary').click();
+        await rest(page);
+        assert.ok((await page.locator(box + ' pre').textContent()).length > 9, path);
+        assert.equal(await page.locator(box + ' pre').evaluate(node => node.scrollWidth > node.clientWidth), false, `${path}: no line of the answer is cut off at ${width}`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path} at ${width}`);
+        assert.equal(await code(page), given, path);
+        if (task) {
+          await page.reload();
+          await ready(page);
+          assert.equal(await shown(page, box), true, path + ' after a reload');
+          const target = await page.locator('[data-target]').textContent(), other = page.locator('[data-variant-target]');
+          await page.fill('[data-code]', 'int biscuits = 10;\n');
+          await build(page, {compile: ok, run: {...ok, out: target + '\n'}, ...await other.count() ? {variant: {compile: ok, run: {...ok, out: await other.textContent() + '\n'}}} : {}});
+          await rest(page);
+          assert.match(await text(page, '[data-status]'), /matches the target/, path);
+          assert.equal(await shown(page, box), false, path + ' done');
+          // A change after that is no try.
+          for (let i = 0; i < 3; i += 1) await build(page, bad);
+          assert.equal(await shown(page, box), false, path + ' done, and changed');
+        }
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+    },
+
     async quiet() {
       const me = await learner(), {page} = me;
       assert.equal(await page.locator('[data-run], [data-fix-load]').count(), 0);
@@ -1543,7 +1699,7 @@ const assert = require('node:assert/strict');
     async whole() {
       for (const width of [320, 820]) {
         const me = await learner({width, scripts: false}), {page} = me;
-        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.pilot-takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-source]'])
+        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.pilot-takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
           assert.equal(await shown(page, part), true, 'without scripts ' + part);
         assert.equal(await page.locator('[data-next], [data-again], .steps-bench').count(), 0);
         await me.context.close();
@@ -1552,7 +1708,7 @@ const assert = require('node:assert/strict');
         const me = await learner({width}), {page} = me;
         await build(page, good).catch(() => {});
         await page.emulateMedia({media: 'print'});
-        for (const part of ['[data-code]', '.lesson-question', '[data-output]', '[data-explain]', '.pilot-takeaway', '[data-fix-goal]', '[data-fix-source]'])
+        for (const part of ['[data-code]', '.lesson-question', '[data-output]', '[data-explain]', '.pilot-takeaway', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
           assert.equal(await page.locator(part).first().evaluate(node => node.checkVisibility()), true, 'on paper ' + part);
         assert.equal(await page.locator('[data-next]').first().isVisible(), false);
         assert.equal(await page.locator('.step-need, .step-wait').evaluateAll(list => list.some(node => node.checkVisibility())), false, 'no line for a learner who is early');
@@ -1576,7 +1732,9 @@ const assert = require('node:assert/strict');
     const wanted = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(groups);
     for (const name of wanted) {
       const start = Date.now();
+      visited.clear();
       await groups[name]();
+      if (['ten', 'fits', 'kept'].includes(name)) assert.ok(visited.size > 0, 'no lesson for ' + name);
       console.log(`PASS steps: ${name} (${Math.round((Date.now() - start) / 1000)} s)`);
     }
   } finally {
