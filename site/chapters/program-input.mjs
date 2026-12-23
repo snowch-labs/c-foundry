@@ -19,12 +19,22 @@ export function questionIn(text) {
   return text.replace(/\n$/, '').split('\n').at(-1).trim();
 }
 
+// What the program has printed since the last line was typed, on one line: its
+// question, and before it the reason when an answer was not right. If that is
+// long, only its last lines.
+function lastWords(text, most = 300) {
+  const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
+  while (lines.length > 1 && lines.join(' ').length > most) lines.shift();
+  return lines.join(' ').slice(-most);
+}
+
 // What the page says when the program waits, {words, question}. The words stand
-// above the field. The question is already on screen, so only a screen reader
-// is given it again. text: what the program has printed since the last
-// line was typed. typed: whether a line was typed before.
+// above the field. The question, with what the program printed before it, is
+// already on screen, so only a screen reader is given it again. text: what the
+// program has printed since the last line was typed. typed: whether a line was
+// typed before.
 export function waitingMessage(text, typed) {
-  const question = questionIn(text);
+  const question = lastWords(text);
   if (question) return {words: 'The program is waiting for you.', question};
   return {words: typed ? 'The program read that line, and is still waiting for input.' :
     'The program is waiting for input. It has not said what it wants.', question};
@@ -113,6 +123,17 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     if (parts.at(-1)?.kind === kind) parts.at(-1).text += text;
     else parts.push({kind, text});
   }
+  // The field's description is its question, for a learner who comes back to
+  // it. While the field has the focus it has none: the course announces the
+  // question then, and a screen reader would say it twice.
+  function describe() {
+    const text = waiting && doc.activeElement !== field ? questionIn(since) : '';
+    question.textContent = text && 'The program says: ' + text;
+  }
+  function refocus() {
+    question.textContent = '';
+    field.focus({preventScroll: true});
+  }
   function send(line) {
     waiting = false;
     since = '';
@@ -131,7 +152,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     const line = field.value;
     field.value = '';
     // Tapping Enter takes the focus from the field, and closes the keyboard.
-    field.focus({preventScroll: true});
+    refocus();
     enter(line);
   });
   field.addEventListener('keydown', event => {
@@ -160,7 +181,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
     keys.addEventListener('click', () => {
       chosen = true;
       setKeys(field.inputMode === 'numeric');
-      if (doc.activeElement === field) { field.blur(); field.focus({preventScroll: true}); }
+      if (doc.activeElement === field) { field.blur(); refocus(); }
     });
     setKeys(keyboard === 'auto');
   }
@@ -197,6 +218,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
   };
   view.visualViewport?.addEventListener('resize', resized);
   field.addEventListener('focus', reveal);
+  field.addEventListener('blur', describe);
 
   return {
     form, field, reveal,
@@ -236,15 +258,15 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
       if (stop) stop.hidden = false;
       waiting = true;
       form.classList.add('is-waiting');
-      question.textContent = questionIn(since) ? 'The program says: ' + questionIn(since) : '';
       const message = waitingMessage(since, typed);
       words.textContent = message.words;
       // No new question, such as after an empty line: the keyboard stays.
-      if (keyboard === 'auto' && !chosen && message.question) setKeys(keyboardFor(message.question) === 'text');
+      if (keyboard === 'auto' && !chosen && message.question) setKeys(keyboardFor(questionIn(since)) === 'text');
       if (first) {
         const active = doc.activeElement;
-        if (!active || active === doc.body || active === this.from) field.focus({preventScroll: true});
+        if (!active || active === doc.body || active === this.from) refocus();
       }
+      describe();
       if (first || doc.activeElement === field) reveal();
       if (!queued.length) return message;
       send(queued.shift());
