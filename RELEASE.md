@@ -43,7 +43,8 @@ A later pull request moves it to runtime-linux-v0.2.0-rc.3.
 
 The way back from runtime-linux-v0.2.0-rc.3 is to revert the pull request
 that moved to it. The course then runs on runtime-linux-v0.2.0-rc.2, with the
-shell that it had before. Do not go back further: runtime-linux hosts at most two versions,
+shell that it had before. This works only while runtime-linux still hosts
+v0.2.0-rc.2. Do not go back further: runtime-linux hosts at most two versions,
 and runtime-linux-v0.2.0-rc.1 came down when v0.2.0-rc.3 was published. The
 shell must not run on it either (REVIEW.md says why).
 

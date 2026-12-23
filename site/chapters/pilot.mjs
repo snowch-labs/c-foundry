@@ -739,7 +739,7 @@ export function mount(main, {runner, environment, built}) {
   function stopMessage(error) {
     const reason = String(error || 'Linux did not respond.').trim();
     const next = /reload|again|Settings|internet/i.test(reason) ? '' : ' Choose Build and run to try again.';
-    return (/^Linux stopped/.test(reason) ? '' : 'Linux stopped. ') + reason + (/[.!?]$/.test(reason) ? '' : '.') +
+    return (/^Linux (stopped|could not)/.test(reason) ? '' : 'Linux stopped. ') + reason + (/[.!?]$/.test(reason) ? '' : '.') +
       (/\bkept\b/.test(reason) ? '' : ' Your code and output are kept.') + next;
   }
 

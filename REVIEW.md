@@ -248,7 +248,7 @@ passes do not transfer automatically.
 
 | | |
 | --- | --- |
-| Linux | runtime-linux v0.2.0-rc.2, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
+| Linux | runtime-linux v0.2.0-rc.3, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
 | Shared project | `72e949299177d11a487361849eed2b695e6c7c79`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, run by the required `course` check in Chrome on Linux. The summary of each run names the Chrome version |
@@ -619,8 +619,8 @@ in another way, about the place of the link to the sources.
 A second automated reader then read 60 of the "meets" answers again, all 50 of
 the course design guide among them. It found 41 right, 18 only partly true and
 one wrong. Of those 19 answers, 17 are changed. The other two meet their rule now
-that this file has the missing records. `CONFORMANCE.json` has 142 "meets"
-answers, and 99 of them have not had a second reading. Two of the 99 are from the
+that this file has the missing records. `CONFORMANCE.json` had 142 "meets"
+answers then, and 99 of them had no second reading. Two of the 99 are from the
 course design guide: CDG-30 and CDG-68, which became "meets" with pull request
 32.
 
@@ -666,5 +666,5 @@ builds and runs.
 `CONFORMANCE.json` now answers the rules of that shared commit: 9 new ones for
 lessons in steps, and 16 that are worded in another way. The answers that the new
 version changes are written again too. Opening Settings before any start now
-fetches 75 KB, not 6.2 MB. This was the agent that made the change, not an
-independent reader.
+fetches 75 KB, not 6.2 MB. There are 153 "meets" answers now. The agent that made
+the change wrote the new ones, and nobody has read them a second time.

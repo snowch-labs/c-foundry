@@ -143,6 +143,20 @@ async function main() {
       : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   report.browser = browser.version();
   try {
+    // A new learner opens Settings before any start. That fetches no Linux: only
+    // the frame's page, its scripts, and the lists of files and of versions.
+    // This is the first visit, because the runtime keeps its notices after a visit.
+    const reader = await browser.newContext();
+    const looker = await reader.newPage();
+    await looker.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+    await looker.locator('#app-status-open:enabled').waitFor();
+    await looker.click('#app-status-open');
+    await looker.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
+    await looker.waitForTimeout(5000);
+    report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes};
+    assert.deepEqual([...new Set(report.settingsOnly.files)].sort(), ['frame.html', 'frame.mjs', 'offline-manifest.json', 'status.json', 'sw.js'], 'Settings downloads no Linux');
+    await reader.close();
+
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
@@ -354,21 +368,6 @@ async function main() {
     await update.locator('[data-offer-later]').click();
     assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
     await later.close();
-
-    // A new learner opens Settings before any start. That fetches no Linux: only
-    // the frame's page, its scripts, and the lists of files and of versions.
-    const reader = await browser.newContext();
-    const fourth = await reader.newPage();
-    await fourth.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
-    await fourth.locator('#app-status-open:enabled').waitFor();
-    state.asked.length = 0;
-    const read = state.runtimeBytes;
-    await fourth.click('#app-status-open');
-    await fourth.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
-    await fourth.waitForTimeout(5000);
-    report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes - read};
-    assert.deepEqual([...new Set(report.settingsOnly.files)].sort(), ['frame.html', 'frame.mjs', 'offline-manifest.json', 'status.json', 'sw.js'], 'Settings downloads no Linux');
-    await reader.close();
 
     // The browser blocks storage for the site: Linux works, and only saving does not.
     if (ENGINE === 'chromium') {

@@ -126,8 +126,9 @@
       "evidence": "Own test with the runtime out of reach: after 6 seconds the dialog \"Code runner files could not be loaded\" with Reload lesson and Stay on lesson."
     },
     "HC-29": {
-      "verdict": "meets",
-      "evidence": "One native modal (header check), theme, compiler and Linux in that order, one primary button \"Save Linux for offline use\". Opening it before any start downloads no part of Linux and no notice: only the runtime frame with its two scripts, the list of files and the status, 75 KB in seven requests as sent. With v0.2.0-rc.2 it was 6.2 MB in 264 (own measurement, 2026-12-23; tests/runtime-browser.cjs holds the list). Code runner and Manuals are in the header. Source and licences is still there too, which HC-35 allows for now."
+      "verdict": "partly",
+      "evidence": "One native modal (header check), theme, compiler and Linux in that order, one primary button \"Save Linux for offline use\". But opening it still downloads something. Before any start it is no part of Linux and no notice, but the runtime frame with its two scripts, the list of files and the status, 75 KB in seven requests as sent. With v0.2.0-rc.2 it was 6.2 MB in 264 (own measurement, 2026-12-23; tests/runtime-browser.cjs holds the list). Code runner and Manuals are in the header. Source and licences is still there too, which HC-35 allows for now.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "HC-30": {
       "verdict": "meets",
@@ -900,7 +901,7 @@
     },
     "CAL-1": {
       "verdict": "partly",
-      "evidence": "The course pins shared 3f47e37. tests/test_conformance.py fails when the pin moves until CONFORMANCE.json names the new commit, and README.md says to read the changed rules again. Shared's main is one commit ahead (b10f749, the link beside Run), which a later import brings. No file records earlier comparisons.",
+      "evidence": "The course pins shared 72e9492, which is shared's main on 2026-12-23. tests/test_conformance.py fails when the pin moves until CONFORMANCE.json names the new commit, and README.md says to read the changed rules again. No file records earlier comparisons.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "LC-1": {
@@ -1002,7 +1003,7 @@
     },
     "CDG-88": {
       "verdict": "meets",
-      "evidence": "All ten lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks and the practice page have their own forms."
+      "evidence": "All ten lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
     },
     "CDG-89": {
       "verdict": "meets",
@@ -1014,7 +1015,7 @@
     },
     "CDG-91": {
       "verdict": "partly",
-      "evidence": "Seven lessons have two short paragraphs before the program. In 1.4, 2.2 and 2.4 a line or two of example code stands between the two paragraphs, so there are three things.",
+      "evidence": "Seven lessons have two short paragraphs before the program. In 1.4, 2.2 and 2.4 there is also a line or two of example code, so there are three things.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-92": {

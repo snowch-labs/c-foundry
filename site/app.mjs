@@ -69,7 +69,11 @@ export const shell = defineShell({
     },
     messages: {
       idle: 'Linux starts on your first Build and run. The first start can take a few minutes.',
-      startFailed: error => 'Linux could not start. ' + String(error).slice(0, 400) + ' Choose Build and run to try again.',
+      // The runtime's own reason often says both already.
+      startFailed: error => {
+        const reason = String(error).slice(0, 400);
+        return (/^Linux could not/.test(reason) ? '' : 'Linux could not start. ') + reason + (/again/.test(reason) ? '' : ' Choose Build and run to try again.');
+      },
       waiting: 'Waiting for Linux and the C compiler…',
       busy: 'Another build is running. Wait for that build to finish, then try again.',
       idleStopped: minutes => `Linux stopped after ${minutes} minutes without a build. Your code and results are kept.`,
