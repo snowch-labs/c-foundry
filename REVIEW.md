@@ -496,19 +496,23 @@ The points to fix first were:
 On 2026-12-23 the owner decided the new question of lesson 1.4: what will Output
 show when one line has a mistake?
 
-**Licences.** Neither pull request had a licensing review of its own.
+**Licences.** Neither pull request had a full licensing look before its merge.
+For 30, an independent automated agent only checked at `eea9636` that nothing
+about licences had changed since `777a642`. It did not check the new lesson
+texts for copied text. An independent automated agent made a licensing look at
+each one on 2026-12-23, after the merge:
 
-- **29:** no licensing look is recorded. Its files do not include the runtime
-  pin, the shared shell or a licence text. Its merge is part of the commits of
-  pull request 28 that were reviewed for licences, but those reviews do not name
-  it.
-- **30:** an independent automated agent checked at `eea9636` whether anything
-  about licences changed since `777a642`. The runtime pin, the shell, the
-  licence texts, the source blocks and the two warnings are the same, and no
-  outside file, link or library came in. Its result: "Pull request 30
-  (`777a642` to `eea9636`) changes nothing for the licences." It did not check the new lesson texts for copied
-  text. No public comment was made. It is a careful reading by a machine, not
-  legal advice.
+- [29](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7987459286):
+  nothing new from outside, and no text in lesson 1.2 that looks copied;
+- [30](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7987459846):
+  nothing new from outside, and no lesson text, program, question or hint that
+  looks copied. Neither look found anything that needs a credit.
+
+These looks are careful readings by a machine, not legal advice. The agent read
+all the new text, compared it by program with the GNU C manual and the Linux
+manual pages, and made ten web searches. It did not have the full text of C
+textbooks or of the GNU C Library manual. A search cannot prove that a text is
+original.
 
 **Limits.** The reviews read the lessons, the fixes and the saved work. They had
 no list of wording rules, so unclear words passed: issue

@@ -517,7 +517,7 @@
     },
     "CDG-40": {
       "verdict": "partly",
-      "evidence": "REVIEW.md has an inventory of each input with its terms, and pull requests 28 and 32 had independent licensing reviews. Pull request 30 had only a check that nothing about licences changed, and pull request 29 had none. The new lesson texts were not checked for copied text.",
+      "evidence": "REVIEW.md has an inventory of each input with its terms, and pull requests 28 and 32 had independent licensing reviews. Independent looks at pull requests 29 and 30, made after the merge, found nothing new from outside and no text that looks copied. They did not have the full text of C textbooks or of the GNU C Library manual.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "CDG-41": {
@@ -901,7 +901,7 @@
     },
     "LC-3": {
       "verdict": "meets",
-      "evidence": "REVIEW.md records for pull request 28 the reviewer, scope, decision and evidence, with both last looks at c1373a8, and for pull request 32 the licensing review at 9adc10f. The entry for pull requests 29 and 30 says that neither had a licensing review, and what was checked for 30."
+      "evidence": "REVIEW.md records for pull request 28 the reviewer, scope, decision and evidence, with both last looks at c1373a8, and for pull request 32 the licensing review at 9adc10f. The entry for pull requests 29 and 30 links the licensing look at each one, made on 2026-12-23 after the merge, with its result and limits."
     },
     "LCR-1": {
       "verdict": "meets",
@@ -913,7 +913,7 @@
     },
     "LCR-3": {
       "verdict": "partly",
-      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review. Pull request 30 had a check at eea9636 that nothing about licences changed, not a review. Pull request 29 had neither (REVIEW.md).",
+      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review before the merge. Pull requests 29 and 30 had an independent automated licensing look on 2026-12-23, but only after they were merged and live. It found nothing from outside and nothing that needs a credit (REVIEW.md).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "RRC-1": {
