@@ -122,6 +122,15 @@ export class CodeRunner extends EventTarget {
     this.#submit(client,text,data,emit,requestedAt,this.lesson,false);
   }
   #failure(job) { return this.state==='starting'||job?.preparing?'start-failed':'failed'; }
+  #limit() {
+    const current=this.job;
+    this.cancel(this.runTimer);
+    this.runTimer=this.later(()=>{
+      if(this.job!==current)return;
+      const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
+      job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
+    },this.timeoutMs);
+  }
   #submit(client,text,data,emit,requestedAt,lesson,background) {
     if(this.job?.preparing&&!this.pending&&data.type!=='prepare') {
       this.pending={client,text,data,emit,requestedAt,lesson};this.followUp=false;emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
@@ -144,7 +153,11 @@ export class CodeRunner extends EventTarget {
           if(Object.hasOwn(reply,'wasmBytes'))this.measure(reply.wasmBytes);
           if(reply.stage) {
             const active=this.job,waiting=this.pending;
-            this.set(reply.phase??(reply.stage.startsWith('Loading')?'starting':reply.stage.startsWith('Running')?'running':'compiling'),this.job.lesson?reply.stage:'');
+            // While an earlier start is being stopped, this run has not begun:
+            // its time limit starts again after that, and the panel says so.
+            if(reply.waiting||active.waiting)this.#limit();
+            active.waiting=reply.waiting===true;
+            this.set(reply.phase??(reply.stage.startsWith('Loading')?'starting':reply.stage.startsWith('Running')?'running':'compiling'),this.job.lesson||reply.waiting?reply.stage:'');
             if(this.job===active)active.emit(reply);
             if(waiting&&this.pending===waiting)waiting.emit(reply);
             return;
@@ -189,11 +202,7 @@ export class CodeRunner extends EventTarget {
       }
       this.failed=false;this.outcome=null;this.set(this.state==='stopped'?'starting':'compiling');
       if(this.job!==current)return;
-      this.runTimer=this.later(()=>{
-        if(this.job!==current)return;
-        const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
-        job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
-      },this.timeoutMs);
+      this.#limit();
       if(lesson)this.worker.postLesson(data,lesson);
       else this.worker.postMessage(data);
     } catch(error) {

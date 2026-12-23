@@ -50,7 +50,9 @@ class MachinePort {
   get context() {
     return {
       signal: this.controller.signal,
-      stage: (stage, phase) => this.post({stage, phase: phase ?? 'running', wasmBytes: this.memory()}),
+      // waiting: an earlier start is being stopped, so this run has not begun.
+      stage: (stage, phase, {waiting = false} = {}) => this.post({stage, phase: phase ?? 'running',
+        ...(waiting ? {waiting: true} : {}), wasmBytes: this.memory()}),
       telemetry: () => this.post({telemetry: {wasmBytes: this.memory()}}),
       crash: error => { if (!this.controller.signal.aborted) this.onerror?.({message: String(error?.message ?? error)}); },
     };

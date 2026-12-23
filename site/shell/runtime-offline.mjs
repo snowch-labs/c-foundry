@@ -17,7 +17,7 @@
 // and needSet(), the add-on offer and offline guard (OU-18).
 
 import {sourceText} from './code-runner-host.mjs';
-import {capabilities, plainError, within} from './runtime-frame.mjs';
+import {capabilities, plainError, storageBlocked, within} from './runtime-frame.mjs';
 
 // A status note without its closing full stop, to sit inside a sentence.
 const sentence = note => String(note).trim().replace(/\.+$/, '');
@@ -338,8 +338,12 @@ export async function otherNotices({base}, storage = globalThis.caches) {
 
 // The release page of another version of the runtime, from the page's own link
 // to the release of the version it uses: .../releases/tag/<name>-<version>.
-export function otherRelease(hrefs, current, version) {
-  const own = current && hrefs.find(href => /\/releases\/tag\/[^/?#]+$/.test(href) && href.endsWith('-' + current));
+// base: the used version's folder, .../<name>/<version>/. The whole tag must
+// match, because a page may link two runtimes that share a version number.
+export function otherRelease(hrefs, base, version) {
+  let name, current;
+  try { [name, current] = new URL(base).pathname.split('/').slice(-3); } catch { return null; }
+  const own = name && current && hrefs.find(href => href.endsWith(`/releases/tag/${name}-${current}`));
   return own ? own.slice(0, -current.length) + version : null;
 }
 
@@ -489,8 +493,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // 'failed'); site: whether the site says this version may be saved
   // ('reading', 'ok', 'unlisted', 'unreachable' or 'failed'). message: what
   // the last action said, until App status opens again. damaged: a start
-  // refused the files; bad: a check found some missing or damaged.
-  const state = {read: 'reading', readError: null, site: 'reading', message: null, saved: 'none', busy: false,
+  // refused the files; bad: a check found some missing or damaged. outdated:
+  // trying again cannot help (an old runtime, or storage that is blocked).
+  const state = {read: 'reading', readError: null, outdated: false, site: 'reading', message: null, saved: 'none', busy: false,
     capabilities: capabilities(null), warning: null, damaged: false, bad: false, usage: null, version: null, base: null,
     persisted: null, saving: null, paused: null, again: [], free: null};
   const status = $('runtime-offline-status');
@@ -542,6 +547,20 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     event.target.disabled = true;
   });
   const write = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+  // The choices show once it is known which of them there are, so that none
+  // moves under a finger. A slow site holds them up for two seconds at most.
+  let settled = false;
+  section.dataset.settling = '';
+  const keepRoom = on => {
+    const line = $('runtime-save-note');
+    line.style.minHeight = on ? line.offsetHeight + 'px' : '';
+    line.style.marginBottom = on ? getComputedStyle(line).marginBottom : '';
+  };
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    delete section.dataset.settling;
+  };
   // What a screen reader hears. The line on screen may change with every file,
   // so it is not a live region itself. This one is emptied after a while, so
   // that nobody reads the same words twice.
@@ -561,6 +580,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   function render() {
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
     const ready = state.read === 'ok';
+    if (state.busy || state.read === 'failed') settle();
     const saving = state.saving !== null, complete = ready && state.saved === 'complete' && !saving &&
       // An add-on paused beside a saved core set still has its Resume.
       !(state.paused && unfinished().length);
@@ -583,12 +603,17 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const siteNote = {reading: text.siteReading, unreachable: text.siteUnreachable}[state.site] ?? text.siteUnread;
     const note = !ready || state.warning || complete || saving ? '' : !planned ? sizeNote() : state.site === 'ok' ? '' : siteNote;
     write($('runtime-save-note'), note);
-    $('runtime-save-note').hidden = !note;
-    // Every failed reading can be tried again: its words say so.
-    $('runtime-retry').hidden = state.busy || !(state.read === 'failed' || Boolean(note) && !unsized() && state.site !== 'reading');
+    // Its room stays when "Checking…" goes, for the same reason.
+    const noteLine = $('runtime-save-note');
+    if (state.site === 'reading' && note) keepRoom(settled && panel.open);
+    else if (note || state.site !== 'ok' || !panel.open || saving) keepRoom(false);
+    noteLine.hidden = !note && !noteLine.style.minHeight;
+    // Every failed reading can be tried again, and its words say so, except
+    // where only an update of the course can help.
+    $('runtime-retry').hidden = state.busy || state.outdated || !(state.read === 'failed' || Boolean(note) && !unsized() && state.site !== 'reading');
     // One main action at a time: Save, Pause or Try again. A complete copy
-    // needs none, and a withdrawn version has none.
-    $('runtime-save').hidden = saving || complete || Boolean(state.warning) || !$('runtime-retry').hidden;
+    // needs none, and a withdrawn or refused version has none.
+    $('runtime-save').hidden = saving || complete || state.outdated || Boolean(state.warning) || !$('runtime-retry').hidden;
     $('runtime-pause').hidden = !state.saving?.stop;
     $('runtime-progress-bar').hidden = !saving;
     const kept = state.usage?.kept.files ?? 0, keptOnly = state.saved === 'none';
@@ -783,7 +808,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         for (const other of usage.others) {
           other.bytes ??= await within(otherSize(other), waitMs).catch(() => null);
           other.notices = await within(otherNotices(other), waitMs).catch(() => null);
-          other.release = otherRelease(links.map(link => link.href), state.version, other.version);
+          other.release = otherRelease(links.map(link => link.href), state.base, other.version);
         }
         opened.setTitles = Object.fromEntries(usage.sets.map(set => [set.name, set.title]));
       }
@@ -808,7 +833,13 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     try {
       await readDevice(await frame());
     } catch (error) {
-      unread(!error?.code ? plainError('frame-load').message : error.code === 'no-answer' ? text.unread : error.message);
+      // The runtime's own words for an unknown failure speak of a Linux that
+      // stopped. Here none was started: only the reading failed.
+      const known = error?.code && !['failed', 'no-answer', 'frame-load'].includes(error.code);
+      const blocked = !known && storageBlocked();
+      state.outdated = blocked || error?.code === 'outdated';
+      unread(blocked ? plainError('storage-blocked').message : known ? error.message
+        : !error?.code || error.code === 'frame-load' ? plainError('frame-load').message : text.unread);
     }
     renderUsage();
   });
@@ -826,12 +857,16 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     state.message = null;
     if (state.read === 'failed') state.read = 'reading';
     if (state.site !== 'ok') state.site = 'reading';
+    keepRoom(false);
     render();
     await readFiles();
     if (state.read !== 'ok') return;
     await storageLine(await frame());
     render();
+    const slow = setTimeout(() => { settle(); render(); }, 2000);
     await readSite();
+    clearTimeout(slow);
+    settle();
   }
   // One action at a time: work(opened) gives the message to show.
   async function act(work) {
@@ -972,6 +1007,11 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         remember('saving', {version: state.version, sets: now.sets, bytes: now.missing});
       }
       if (saving.paused) throw plainError('stopped');
+      // A save carried on without a click names no add-ons. The frame would take
+      // any click on the page at that moment as a new request for every file, so
+      // there clicks do not count until this save ends. Without that, not now:
+      // the yes stays for the next visit.
+      if (resume && !own?.ignoreClicks(true)) return outcome;
       outcome.started = true;
       saving.bytes = now.bytes;
       sent = true;
@@ -999,7 +1039,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         write(status, state.message);
         if (announce(here, total) || stalled) tell(state.message);
       });
-      const result = outcome.result = await (resume ? carryOn(send, now) : send(now.args));
+      const result = outcome.result = await send(resume ? {resume: true} : now.args);
       clearTimeout(stall);
       if (typeof result?.persisted === 'boolean') state.persisted = result.persisted;
       outcome.message = saveSummary(result, text);
@@ -1038,6 +1078,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       clearTimeout(stall);
       clearInterval(recount);
       for (const name of ['online', 'offline']) view?.removeEventListener(name, connection);
+      if (resume) own?.ignoreClicks(false);
       release?.();
       state.busy = false;
       state.saving = null;
@@ -1045,23 +1086,6 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       renderUsage();
     }
     return outcome;
-  }
-  // Carry on a save without a click. The frame takes any recent click on the
-  // page as a new request, and a bare resume would then save every file. So
-  // name the agreed add-ons first: with a click that saves those and no more,
-  // and without one the frame refuses it, and the resume that follows can
-  // only carry on what was asked for before.
-  async function carryOn(send, plan) {
-    const clicked = () => globalThis.navigator?.userActivation?.isActive === true;
-    for (let tries = 0; tries < 3 && plan.args.sets && plan.sets !== 'all'; tries++) {
-      try {
-        return await send({sets: plan.sets});
-      } catch (error) {
-        if (error?.code !== 'needs-user-action') throw error;
-        if (!clicked()) break;
-      }
-    }
-    return send({resume: true});
   }
   const verify = () => act(async opened => {
     const keptOnly = state.saved === 'none';
@@ -1341,7 +1365,11 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       await release?.();
       done();
     }
-    return plan ? (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started : false;
+    if (!plan) return false;
+    // It runs in the frame for saves alone, however long that takes to load.
+    await prepare();
+    await within(saver?.ready ?? Promise.reject(), frameMs).catch(() => {});
+    return saver?.isReady ? (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started : false;
   }
   // What the remembered save downloads now, or null when it no longer fits
   // what was agreed to. forget: it is then forgotten.

@@ -11,7 +11,7 @@ import shutil
 import sys
 
 SHARED = Path('.work/shared')
-REV = '682856fd5362c3d8d09e753295efc7065baa5f60'
+REV = '3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615'
 SITE = Path('.work/web/c-foundry')
 COURSE = Path('site')
 # The runtime pin, copied to the site root unchanged.
