@@ -131,9 +131,16 @@ function lines(count) {
 export function fixVerdict(result, spec) {
   const {compile = null, run = null, variant, warnings = '', source = ''} = result;
   const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
-  let phase;
+  let phase, judged = null;
   if (compile && (compile.expired || compile.status)) phase = 'build';
-  else if (!run || run.expired || run.status === 124) phase = 'timeout';
+  else if (spec.inputs) {
+    judged = judgeInputs(spec.inputs, result.results ?? []);
+    if (!judged.pass) phase = judged.phase;
+    // After the output here, so its hint can say that the output is right.
+    else if (sourceRule(spec, source) >= 0) phase = 'source';
+    else if (spec.noWarnings && warnings.trim()) phase = 'warning';
+    else return {phase: 'pass', pass: true, hint: -1, judged};
+  } else if (!run || run.expired || run.status === 124) phase = 'timeout';
   else if (run.status) phase = 'status';
   // A source rule: a hint with phase "source" names a construct the fix must not
   // use, such as a conversion for another type that prints the right value only
@@ -146,16 +153,94 @@ export function fixVerdict(result, spec) {
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
   else return {phase: 'pass', pass: true, hint: -1};
   // The faulty program as given gets the general hint.
-  if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1};
-  const output = run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
-  const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code};
+  if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
+  const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
+  const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code, turn: String(judged?.turn ?? '')};
   const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
-    ['error', 'output', 'warning', 'source', 'code'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
+    ['error', 'output', 'warning', 'source', 'code', 'turn'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
-  return {phase, pass: false, hint};
+  return {phase, pass: false, hint, judged};
 }
 
-const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+// The check of a fix whose program asks for input. sets: what the page typed, and
+// what the program should show, {lines, turns, end}. turns[0] is what it prints
+// before the first line, and turns[n] what it prints after line n. results: the
+// runtime's result for each set. Every turn of every set must match. The page
+// types a line only when the program waits, so the turns do not depend on speed.
+// As in compareOutput, spaces at the ends of lines and one last newline are not
+// compared. first and turn say where the first difference is, and phase what it is:
+//   time, flood  it ran on without asking or ending, or kept printing
+//   status       it crashed, or ended with an exit status other than 0
+//   early        it ended while the set had more to type
+//   more         it asked for more after the last line
+//   output       it printed something else
+// passed holds null for a set that was not run, because an earlier one ran out of time.
+export function judgeInputs(sets, results) {
+  const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
+  const judge = (set, result) => {
+    const last = result.turns.length - 1;
+    for (let turn = 0; turn < last; turn += 1)
+      if (shown(result.turns[turn]) !== shown(set.turns[turn] ?? '')) return {phase: 'output', turn};
+    const phase = result.state === 'time' ? 'time' : result.state === 'output' ? 'flood' : result.state === 'wait' ? 'more' :
+      result.state !== 'exit' || result.status ? 'status' : last < set.turns.length - 1 ? 'early' :
+      shown(result.turns[last]) !== shown(set.turns[last] ?? '') || result.err ? 'output' : null;
+    return phase && {phase, turn: last};
+  };
+  if (!sets.length || results.length !== sets.length) return {pass: false, passed: sets.map(() => false), first: 0, phase: 'status', turn: 0};
+  const verdicts = sets.map((set, index) => judge(set, results[index]));
+  const first = verdicts.findIndex(Boolean);
+  return {pass: first < 0, passed: verdicts.map((item, index) => results[index].state === 'skip' ? null : !item), first, ...(first < 0 ? {} : verdicts[first])};
+}
+
+// What the page typed and what the program did, in one sentence: the learner can
+// type the same and see it.
+export function inputFailure(set, result, {phase, turn}) {
+  const before = !turn ? 'Before the page typed anything, your program ' :
+    'The page typed ' + list(set.lines.slice(0, turn).map(line => line || 'an empty line')) + ', and your program ';
+  return before + {
+    time: 'ran on without ending or asking for more input.',
+    flood: 'kept printing and never stopped.',
+    status: EXIT_MEANINGS[result?.status] ? 'stopped with an error: ' + EXIT_MEANINGS[result.status] + '.' :
+      result?.status ? 'handed back ' + result.status + ' from main. A program that ends well hands back 0.' : 'stopped with an error.',
+    early: 'ended too soon.',
+    more: 'asked for more input.',
+    output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
+  }[phase];
+}
+// What it printed and what it should print, when each is one short line that looks different on the page.
+function difference(got, want) {
+  const [mine, right] = [got, want].map(text => text.trim().replace(/[^\S\n]+/g, ' ')), short = text => /^.{1,40}$/.test(text);
+  if (!mine) return 'printed nothing' + (short(right) ? ', and should print “' + right + '”.' : '.');
+  return short(mine) && short(right) && mine !== right ? 'printed “' + mine + '”, not “' + right + '”.' : 'printed something else.';
+}
+// What the page typed in all its runs, for a pass. With several lines in a run, the runs stand apart.
+export const typedSets = sets => 'The page typed ' + (sets.some(set => set.lines.length > 1) ?
+  sets.map(set => set.lines.join(', ')).join('; then ') : list(sets.map(set => set.lines[0]))) + ', and your program was right each time.';
+export const list = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1);
+
+// What the status line says when a program that asks for input has ended.
+export function endMessage(turn, timeout) {
+  if (turn.state === 'time') return 'The program ran for ' + timeout + ' seconds without ending or waiting for you, so the page stopped the program. Look for a loop that never ends.';
+  if (turn.state === 'output') return 'The program kept printing and never waited for you, so the page stopped the program. Look for a loop that never ends.';
+  if (turn.state === 'stop') return 'You stopped the program.';
+  if (turn.state === 'gone') return 'The program is no longer running. Choose Build and run to run the program again.';
+  return turn.status ? exitMessage(turn.status) : 'The program ended.';
+}
+
+// Is this the faulty program as the page gave it? Empty lines and spaces
+// change nothing, except for spaces inside quotation marks, a word or a sign like <=.
+// A comment counts as a change: one that never ends stops the build.
+function bare(text) {
+  let out = '', gap = false, word = false;
+  for (const part of text.match(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|\s+|\w+|[^]/g) ?? []) {
+    if (/^\s/.test(part)) { gap = true; continue; }
+    const now = /^\w/.test(part);
+    out += (gap && out && now === word ? ' ' : '') + part;
+    [gap, word] = [false, now];
+  }
+  return out;
+}
+export const asGiven = (source, spec) => bare(source) === bare(spec.faulty ?? '');
 // A source rule reads the program with its comments dropped. Its "source" pattern
 // reads only the text of the string literals, one per line, with each %% (a literal
 // percent sign) removed, so a rule about printf conversions never fires on the %

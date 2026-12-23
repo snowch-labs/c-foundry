@@ -30,7 +30,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 ## Adaptations
 
 - “Console” and “Run code” now refer to the pilot's “Output” and “Build and run” controls.
-- Old lesson links within these two chapters point to the new lesson pages.
+- Old lesson links within chapters 1 and 2 point to the new lesson pages.
 - The first build starts shared Linux lazily. One guest serves both chapters, and it runs one build at a time.
 
 ## The lesson form
@@ -44,7 +44,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Lesson 1.4 starts with a program that does not build, on purpose: the lesson is about reading compiler errors.
 - Without scripts every part is shown as text: the program, the question and its choices, the walkthrough, and the faulty program with its instruction.
 - Work saved before the lesson form is kept: a done lesson stays done, and a saved draft stays in the editor. An untouched copy of an old starter (lessons 1.4, 2.1, 2.2 and 2.4 changed theirs) gives way to the new one. A saved typed prediction or quiz answer is dropped without a message, and the record is rewritten without it on the first visit.
-- A fix step can also hold a source rule: a hint with the phase `source` and a `data-when-source` pattern. When the learner's program matches it, the step does not pass, whatever the output, that hint is shown, and the status line says why. It is checked after the program builds and runs, before the output. The rule reads only the text of the program's string literals, with comments dropped and each `%%` removed, so the `%` operator or a comment such as "100% loaded" never matches it.
+- A fix step can also hold a source rule: a hint with the phase `source` and a `data-when-source` pattern. When the learner's program matches it, the step does not pass, whatever the output, that hint is shown, and the status line says why. It is checked after the program builds and runs, before the output. The rule reads only the text of the program's string literals, with comments dropped and each `%%` removed, so the `%` operator or a comment such as "100% loaded" never matches it. A `data-when-code` pattern reads the rest of the program, without strings and comments. Lesson 3.4 refuses a single `&` or `|` with it. One sign alone gives the right answer here, but it is another operator, which the course has not taught. In a program that asks for input the rule comes after the output, so the hint says first that the output is right.
 - A changed-value re-run can change a second line as well (`data-fix-variant-also-*`). Lesson 2.2 uses this. If the re-run cannot find a line it changes, the step does not pass, the status line names the line it could not find, and a hint says to keep it. It is never a silent refusal.
 - Each lesson's content is data in its page: the choices with their feedback, the faulty program, the expected output, the changed-value re-run and the hints. `site/chapters/pilot.mjs` holds the one implementation.
 - The task pages mark their last step, which comes after the task is done, as optional.
@@ -134,6 +134,48 @@ Changed for every lesson at the same time:
 - A tab that still shows the course from before the steps takes nothing in, and writes its own copy. The new page keeps the fix and the done mark that it knows, and writes them back at once. It cannot do that when no new tab is open.
 - "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop the build, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
+### Programs that ask for input
+
+Chapter 3 is made of them, with lesson 3.1 as the pattern. They need runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this version of Linux cannot do that, and that trying again will not help.
+
+- The page says so with `data-typed` on its article: the phone keyboard. Every question of chapter 3 wants a number, so it is `number`, with the switch to letters (`auto` would read the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
+- The typing area is the shared shell's `program-input.mjs` and `.css`, copied by `shell_import.py`. `machine.mjs` drives the program with the shell's `guest.console`.
+- In step 2 the program stands above Build and run, not folded below it, so the learner sees the line that waits.
+- The learner's own run comes first. When it ends, the page types the lines of `[data-fix-inputs]` into the same build, one run for each set, and compares every turn. What the learner typed never decides the result.
+- Where the learner types several lines, `data-lines` and `data-fix-lines` name them for step 2 and step 4. They stand above the field too, because on a phone the step's text is then out of sight.
+- A hint says only what is sure. Its pattern must fit that cause alone, and each cause has a wrong attempt in the tests. When the page cannot be sure, the hint asks a question about the goal, and the page says what it typed, what the program printed and what it should print. `data-when-turn` tells a program that never asked (`^0$`) from one that ended later.
+- Step 4 shows the wanted output under the goal, `[data-fix-wanted]`, as Output shows it: the question, the typed number in bold, and the rest. It is the first set of `[data-fix-inputs]`, and a test compares the two. The goal does not spell the output out in a sentence.
+- After three wrong tries a page offers "Show the answer", a closed line under the hint: the line or lines that change, and one sentence on why, from `<template data-answer>`. It never changes the learner's program. The chapter task has it too. A stopped program is no try. The count, `tries`, is in the lesson's record.
+- When a program crashes and no hint knows the mistake, the box says so in plain words, not the general hint about the output.
+- `tests/typed-steps.json` lists the fixes and the wrong attempts. `tests/test_typed_input.py` checks them with the host GCC, and `tests/typed-input-real.cjs` runs the lesson on real Linux. The group `asks` of `tests/steps-browser.cjs` checks each answer and its text, five widths and 200% text without Linux.
+
+The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each guess says which value the learner types, and its answer is about that value, so it stays true when the learner types another one:
+
+| Lesson | Program | Guess | Fault to fix |
+| --- | --- | --- | --- |
+| 3.1 A program that asks | The cost of tickets | What Output shows before you type | `scanf` gets the value, not the place |
+| 3.2 if and else | A ticket by age, under 12 | Exactly 12: one part, and not the first | A lift for 8 or fewer that refuses 8 |
+| 3.3 else if | Mild, Hot or Cold | 30, which two conditions let through: the first one wins | Medals by marks, with two separate `if` lines |
+| 3.4 Combining conditions | Half price by age, with “or”, and a club, with “and” | 70, which one side of each lets through | Opening hours joined with “or” |
+| 3.5 while | Biscuits, one taken in each pass | 3: the last pass still prints 0 | Saving coins, with no line that adds them |
+| 3.6 Asking again | Stars from 1 to 5 | 9, 0 and 5: how often it asks | A day from 1 to 31, with no second `scanf` |
+| 3.7 for | Rows, counted from 0 | 3: the count ends before 3 | The 3 times table, which leaves out its last line |
+| 3.8 A running total | Prices until 0 | 5, 8 and 0: the 0 ends the loop and keeps the total | Kilometres of three days, where each replaces the last |
+
+The chapter ends with a task, the coffee card. It asks how many coffees, asks again below 1, prints a line for each one, every third one free, and then the total.
+
+### A chapter task that asks
+
+The task has no steps. The learner writes the program and runs it. When it ends by itself, the page types its own lines into it, as in a fix step:
+
+- `[data-task-inputs]` holds the lines and turns, in the form of `[data-fix-inputs]`.
+- `template[data-task-hint]` holds a hint, with the phases and patterns of a fix hint. `data-hint-general` and `data-task-pass` hold the other two texts.
+- The result stands in `[data-task-feedback]`, below Output. A pass marks the task done.
+
+The programs that must pass or fail are under `tasks` in `tests/typed-steps.json`. The other two tasks keep their target output.
+
+For each limit that a goal names, `[data-fix-inputs]` has the last value on each side of it, so a moved limit does not pass.
+
 ### Early and out of order
 
 The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and at most one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
@@ -166,6 +208,20 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
 | 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
 | 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |
+
+A program that asks for input adds these. While it runs, Stop program stands in the place of Build and run:
+
+| Step | State | Text | Main button |
+| --- | --- | --- | --- |
+| 2 and 4 | The program waits | The program is waiting for you. | Enter, beside the field |
+| 2 and 4 | The program works on a line, or never ends | The program is running. What you enter now waits until it asks. | Enter, with Stop program as a second button |
+| 2 and 4 | Changed code, while the program from before runs | You have edited main.c, but the program from before your edit is still running. To run your new program, stop the running program first. | Enter, with Stop program as a second button |
+| 2 | Stopped with Stop program | You stopped the program. | Build and run |
+| 4 | Stopped with Stop program | You stopped the program. To check your fix, let the program end. | Build and run |
+| 2 or 4 | The learner opened the step of the other program | The program in step 2 (or 4) was still waiting for you, so the page stopped it. | As without that program |
+| 3 | The example waits | The program is waiting for you to type. The answer comes here when the program ends. | Go to step 2: Type your answer (Enter, on a wide screen: the field is beside it) |
+| 4 | The program ended, and the page types its own lines | Checking your program with other input… | Build and run, dimmed |
+| 4 | Not fixed yet | The hint, what the page typed, and how the program went wrong. One tap away: its output beside the expected output. | Build and run |
 
 - "As given" is the program that Reset example brings back.
 - Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.

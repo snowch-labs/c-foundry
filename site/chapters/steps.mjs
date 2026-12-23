@@ -98,8 +98,12 @@ export function mountSteps(lesson, {bring, moved}) {
   code.before(slots.read.code);
   row('read').body.append(next('run'));
   run.before(slots.run.run);
-  const listing = fold('Show main.c');
+  // A program that asks (data-typed) stands above its question, so the learner
+  // sees the line that waits. Other programs fold away below their output.
+  const typed = article.dataset.typed !== undefined;
+  const listing = typed ? make('div') : fold('Show main.c');
   listing.append(slots.run.code);
+  if (typed) slots.run.run.before(listing);
   // What a step needs before it can go on: a line, and the button that does it.
   const need = act => {
     const box = make('div', 'step-need'), button = make('button');
@@ -117,7 +121,7 @@ export function mountSteps(lesson, {bring, moved}) {
   });
   again.lastChild.textContent = 'Reset example';
   const onward = next('why');
-  row('run').body.append(again, onward, listing);
+  row('run').body.append(again, onward, ...typed ? [] : [listing]);
   const why = row('why').body, trial = why.querySelector('.lesson-try');
   const first = need(() => { if (!tooSoon()) open('run'); });
   first.lastChild.className = 'pilot-primary';
@@ -180,6 +184,8 @@ export function mountSteps(lesson, {bring, moved}) {
   // The program of the step, and whether a build of the other one still holds the editor.
   const program = () => current === 'fix' ? 'fix' : 'example';
   const waiting = () => lesson.busy && lesson.mode !== program();
+  // Whether the program of the open step runs or waits for the learner, beside its field.
+  const asking = () => Boolean(lesson.session?.begun) && lesson.session.mode === program() && here().run !== undefined;
   const edited = () => (lesson.mode === 'fix' ? lesson.example : code.querySelector('textarea').value) !== lesson.code.defaultValue;
 
   const wide = matchMedia(WIDE), path = location.pathname;
@@ -196,13 +202,14 @@ export function mountSteps(lesson, {bring, moved}) {
     if (place.moveBefore && node.contains(document.activeElement)) place.moveBefore(node, null);
     else place.append(node);
   }
+  const here = () => wide.matches ? {code: bench, run: bench} : current === 'why' && !lesson.marked ? slots.read :
+    current === 'why' && trial?.open ? trying : slots[current];
   function arrange() {
     root.classList.toggle('is-wide', wide.matches);
-    const answered = current !== 'why' || lesson.marked;
-    const here = wide.matches ? {code: bench, run: bench} : !answered ? slots.read : current === 'why' && trial?.open ? trying : slots[current];
-    put(here.code, code);
+    const places = here();
+    put(places.code, code);
     // Where the open step has no use for it, Build and run waits in its own.
-    put(here.run ?? slots.run.run, run);
+    put(places.run ?? slots.run.run, run);
   }
 
   // A lettered choice with its words, so that nobody has to go back to read it.
@@ -219,14 +226,15 @@ export function mountSteps(lesson, {bring, moved}) {
     // What happened gives the answer, so its row shows it only once it was read.
     told = marked && (told || current === 'why');
     const ended = ran.trimEnd().split('\n').at(-1).slice(0, 60);
-    const running = mode => lesson.busy && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
+    const asks = mode => lesson.session?.waiting && lesson.mode === mode;
+    const running = mode => (lesson.busy || lesson.session) && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
     const seen = {read: Boolean(choice) || marked, run: marked, why: told && current !== 'why', fix: done};
     const result = {
       read: choice ? 'Your guess: ' + spelled(choice) : marked ? 'No guess' : '',
-      run: running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
+      run: asks('example') ? 'Waiting for you' : running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
         !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'The program did not build' : 'Output ended with: ' + ended,
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + spelled(form.answer),
-      fix: running('fix') ? 'Still running' : missed('fix') ? 'The program did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
+      fix: asks('fix') ? 'Waiting for you' : running('fix') ? 'Still running' : missed('fix') ? 'The program did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
@@ -251,6 +259,8 @@ export function mountSteps(lesson, {bring, moved}) {
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
+    // While a program runs, Enter or Stop program is what it needs, beside it.
+    root.classList.toggle('is-asking', asking());
     last.firstChild.classList.toggle('pilot-primary', marked);
     onward.hidden = !marked;
     again.lastChild.classList.toggle('pilot-primary', changedRun());
@@ -260,6 +270,7 @@ export function mountSteps(lesson, {bring, moved}) {
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
     const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run'] :
+      asks('example') ? ['The program is waiting for you to type. The answer comes here when the program ends.', 'Type your answer'] :
       running('example') ? ['The program has not finished. The answer comes here when the program ends.', 'See the program run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
       ['Run the program first. The answer comes here when the program ends.', 'Run the program'];
@@ -283,7 +294,7 @@ export function mountSteps(lesson, {bring, moved}) {
   }
 
   // The output is of a changed example, which does not answer the question.
-  const changedRun = () => !lesson.marked && !lesson.busy && lesson.mode === 'example' && edited() && lesson.source !== undefined &&
+  const changedRun = () => !lesson.marked && !lesson.busy && !lesson.session && lesson.mode === 'example' && edited() && lesson.source !== undefined &&
     lesson.source === lesson.shown && lesson.source !== lesson.code.defaultValue;
   // Output has what the compiler said, not what a program printed.
   const failed = () => lesson.shown !== undefined && lesson.source !== lesson.shown;
@@ -291,7 +302,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // opens or a build ends, not while the learner types. After a failed build
   // the code opens beside its messages, with its own Reset.
   function offerReset() {
-    again.hidden = lesson.marked || lesson.busy || lesson.mode !== 'example' || !edited() || failed();
+    again.hidden = lesson.marked || lesson.busy || lesson.session !== null || lesson.mode !== 'example' || !edited() || failed();
     again.firstChild.textContent = (changedRun() ? 'Output is from the changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
   }
 
@@ -323,7 +334,7 @@ export function mountSteps(lesson, {bring, moved}) {
     if (!wasBusy && lesson.busy) notice.remove();
     wasBusy = lesson.busy;
     // A build that failed needs the code beside its messages.
-    if (ended && current === 'run' && lesson.mode === 'example' && failed()) listing.open = true;
+    if (ended && !typed && current === 'run' && lesson.mode === 'example' && failed()) listing.open = true;
     const checked = ended && current === 'fix' && lesson.mode === 'fix' && !form.fixFeedback.hidden;
     // The page keeps its height until it is clear where the result stands.
     if (checked) root.style.minHeight = root.offsetHeight + 'px';
@@ -373,6 +384,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // The part of a step to see first: what to do, with the start of what comes of it.
   function look({item}) {
     const all = item.getBoundingClientRect();
+    if (asking()) return lesson.input.form.getBoundingClientRect().bottom + 8;
     const part = {read: form.choices, run: run.querySelector('.controls'), why: code, fix: run.querySelector('.controls')}[current];
     const box = item.contains(part) && part.getClientRects().length ? part.getBoundingClientRect() : all;
     if (current === 'run') return Math.max(box.bottom + room + note(), again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
@@ -392,8 +404,9 @@ export function mountSteps(lesson, {bring, moved}) {
       const kept = top() - before;
       if (Math.abs(kept) > 1) scrollBy({top: kept, behavior: 'instant'});
       const over = look(step) - height() + 8;
-      by = over > 0 ? Math.min(over, top() - 8) : 0;
-      if (top() - by < 8) by = top() - 8;
+      // The field of a program that waits matters more than the title.
+      by = over <= 0 ? 0 : asking() ? over : Math.min(over, top() - 8);
+      if (top() - by < 8 && !asking()) by = top() - 8;
     }
     reserve(by);
     glide(by);
@@ -458,6 +471,8 @@ export function mountSteps(lesson, {bring, moved}) {
     tidyFix();
     bench.scrollTop = 0;
     if (id === 'run') showOutput(true);
+    // On a wide screen the field stays in sight in every step of its program.
+    if (wide.matches && asking()) lesson.input.reveal();
     if (push) pushEntry({step: id}, '#' + step.button.id);
     // The button that was tapped is gone. The title of the step is the next
     // thing to read, for a keyboard and for a screen reader. No phone keyboard opens.
@@ -534,6 +549,8 @@ export function mountSteps(lesson, {bring, moved}) {
     if (!turned) root.style.minHeight = root.offsetHeight + 'px';
     root.style.setProperty('--seen', Math.round(height()) + 'px');
     if (turned) reserve();
+    // Output, and the block beside the steps, have another height now, so the field has moved.
+    if (asking() && lesson.input.form.contains(document.activeElement)) lesson.input.reveal();
   };
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 

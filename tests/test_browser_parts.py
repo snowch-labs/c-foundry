@@ -20,12 +20,18 @@ import contents
 NOT_A_CHECK = {'serve-runtime.cjs', 'compiler-compare.cjs', 'lesson-form-real.cjs'}
 # The groups of steps-browser.cjs that go through every lesson.
 EVERY_LESSON = {'ten', 'fits', 'kept'}
+# The group for the lessons whose programs ask for input (tests/typed-steps.json).
+ASKING = 'asks'
 
 
 class Parts(unittest.TestCase):
     def setUp(self):
         self.course = contents.chapters(ROOT / 'site')
         self.folders = [chapter['folder'] for chapter in self.course]
+        read = lambda name, key: [item['lesson'] for item in json.loads((ROOT / 'tests' / name).read_text())[key]]
+        self.given, self.asking, self.tasks = read('fix-steps.json', 'lessons'), read('typed-steps.json', 'lessons'), read('typed-steps.json', 'tasks')
+        self.kinds = [[folder for folder in self.folders if any(lesson.rsplit('-', 1)[0] == folder for lesson in kind)]
+                      for kind in (self.given, self.asking)]
         self.items = [(part, item) for part, lanes in parts.parts().items() for lane in lanes for item in lane]
 
     def test_every_check_is_in_one_part(self):
@@ -33,7 +39,7 @@ class Parts(unittest.TestCase):
                  if path.suffix in ('.cjs', '.mjs', '.js', '.ts')}
         self.assertEqual({item['file'] for _, item in self.items}, files - NOT_A_CHECK)
         for part, item in self.items:
-            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}}.get(item['file'], set())
+            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}, 'typed-input-real.cjs': {'LESSON', 'WIDTH'}}.get(item['file'], set())
             self.assertLessEqual(item['env'].keys(), allowed)
         whole = Counter(item['file'] for _, item in self.items if not item['env'])
         self.assertEqual(set(whole.values()), {1}, whole)
@@ -46,14 +52,16 @@ class Parts(unittest.TestCase):
         entries = [line for line in table.splitlines()[1:] if re.match(r'    [^ /}]', line)]
         groups = [match[1] for match in (re.fullmatch(r'    async (\w+)\(\) \{', line) for line in entries) if match]
         self.assertEqual(len(groups), len(entries), entries)
-        self.assertEqual(len(groups), 13)
+        self.assertEqual(len(groups), 14)
         self.assertLessEqual(EVERY_LESSON, set(groups))
         found = Counter((item['env']['ONLY'], item['env'].get('CHAPTER')) for _, item in self.items if item['file'] == 'steps-browser.cjs')
-        self.assertEqual(found, Counter([(group, None) for group in groups if group not in EVERY_LESSON] +
-                                        [(group, folder) for group in EVERY_LESSON for folder in self.folders]))
+        self.assertEqual(found, Counter([(group, None) for group in groups if group not in EVERY_LESSON | {ASKING}] +
+                                        [(group, folder) for group in EVERY_LESSON for folder in self.kinds[0]] +
+                                        [(ASKING, folder) for folder in self.kinds[1]]))
         # A group goes through every lesson exactly if it is in the list above, and so has a chapter.
         bodies = re.split(r'^    async (\w+)\(\) \{$', text, flags=re.M)[1:]
         self.assertEqual({name for name, body in zip(bodies[::2], bodies[1::2]) if 'lessons(' in body}, EVERY_LESSON)
+        self.assertEqual({name for name, body in zip(bodies[::2], bodies[1::2]) if 'typed-steps.json' in body}, {ASKING})
 
     def test_the_header_is_checked_on_five_pages(self):
         [item] = [item for _, item in self.items if item['file'] == 'header-check.cjs']
@@ -64,21 +72,29 @@ class Parts(unittest.TestCase):
     def test_every_lesson_and_task_belongs_to_a_part(self):
         lessons = [lesson['id'] for chapter in self.course for lesson in chapter['lessons']]
         self.assertEqual(len(lessons), len(set(lessons)))
-        steps = [item['lesson'] for item in json.loads((ROOT / 'tests/fix-steps.json').read_text())['lessons']]
-        # The groups above read their lessons from this file, by chapter.
-        self.assertEqual(sorted(steps), sorted(lesson for lesson in lessons if not lesson.endswith('-task')))
+        # The groups above read their lessons from these two files, by chapter.
+        self.assertEqual(sorted(self.given + self.asking), sorted(lesson for lesson in lessons if not lesson.endswith('-task')))
+        self.assertEqual(self.tasks, [lesson for lesson in lessons if lesson.endswith('-task') and lesson.rsplit('-', 1)[0] in self.kinds[1]])
         for lesson in lessons:
             self.assertEqual([folder for folder in self.folders if re.fullmatch(re.escape(folder) + r'-(\d+|task)', lesson)],
                              [next(chapter['folder'] for chapter in self.course if lesson in [item['id'] for item in chapter['lessons']])])
         edits = {item['lesson'] for item in json.loads((ROOT / 'tests/try-it-edits.json').read_text())['edits']}
         self.assertLessEqual(edits, set(lessons))
 
+    def test_every_program_that_asks_runs_once_on_real_linux(self):
+        found = [(part, item['env']) for part, item in self.items if item['file'] == 'typed-input-real.cjs']
+        phone = [env['LESSON'] for _, env in found if 'WIDTH' not in env]
+        self.assertEqual(sorted(phone), sorted(self.asking + self.tasks))
+        self.assertEqual([env for _, env in found if 'WIDTH' in env], [{'LESSON': 'decisions-loops-6', 'WIDTH': '820'}])
+        for part, env in found:
+            self.assertEqual(env['LESSON'].rsplit('-', 1)[0], part)
+
     def test_the_real_linux_check_has_every_chapter_and_the_shared_rest(self):
         found = [item['env'].get('PART') for _, item in self.items if item['file'] == 'pilot-real-browser.cjs']
-        self.assertEqual(sorted(found), sorted([*self.folders, 'shared']))
+        self.assertEqual(sorted(found), sorted([*self.kinds[0], 'shared']))
         text = (ROOT / 'tests/pilot-real-browser.cjs').read_text()
         table = text[text.index('    const chapters = {\n'):text.index('    const chapterChecks')]
-        self.assertEqual(re.findall(r"^      '?([a-z0-9-]+)'?: async", table, re.M), self.folders)
+        self.assertEqual(re.findall(r"^      '?([a-z0-9-]+)'?: async", table, re.M), self.kinds[0])
 
     def test_a_failed_check_fails_its_part_and_ends_its_lane(self):
         with tempfile.TemporaryDirectory() as folder:

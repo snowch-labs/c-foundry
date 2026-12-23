@@ -2,9 +2,10 @@
 
 ## Scope
 
-Chapters 1 and 2: ten lessons in four steps (read and guess, run the program,
-what happened, fix a program and check it) and two chapter tasks. Each lesson
-runs real GCC on Linux in the browser.
+Chapters 1, 2 and 3: 18 lessons in four steps (read and guess, run the program,
+what happened, fix a program and check it) and three chapter tasks. Each lesson
+runs real GCC on Linux in the browser. In chapter 3 the programs ask for input,
+and the learner types while the program runs.
 
 The learner reads a program, predicts what Output shows, builds and runs it,
 compares, and then repairs one fault in another program. A correct guess alone
@@ -665,7 +666,8 @@ The shared shell moves to
 the merged commit of
 [shared pull request 72](https://github.com/snowch-labs/course-and-lab-shared/pull/72).
 It has words for the new version's reasons. Its field for typed input is not
-copied, because no lesson in chapters 1 and 2 asks for input.
+copied, because no lesson in chapters 1 and 2 asks for input. The entry about
+chapter 3 below changes that.
 
 Two new checks in `tests/runtime-browser.cjs` hold what a learner gets: opening
 Settings before any start downloads no Linux, and with storage blocked a program
@@ -680,3 +682,29 @@ lessons in steps, and 16 that are worded in another way. The answers that the ne
 version changes are written again too. Opening Settings before any start now
 fetches 75 KB, not 6.2 MB. There are 153 "meets" answers now. The agent that made
 the change wrote the new ones, and nobody has read them a second time.
+
+## 2026-12-23 · Chapter 3, programs that ask for input
+
+[Pull request 31](https://github.com/snowch-labs/c-foundry/pull/31) adds eight
+lessons and a task. The owner agreed the form of lesson 3.1 and the order of the
+chapter. The programs, the questions, the hints and the texts are project work
+under the MIT terms. An independent automated agent made
+[a licensing look](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7995204355)
+at `bbba55f` and found nothing to fix. It did not compare the full text of C
+textbooks or of the GNU C Library manual, and it is not legal advice.
+
+- The shared shell's field for typed input, `program-input.mjs` and
+  `program-input.css`, is copied from the same shared commit as the rest of the
+  shell. The runtime pin does not change.
+- `CONFORMANCE.json` answers the 11 rules for programs that ask for input. The
+  agent that wrote the chapter gave these answers, and nobody has read them a
+  second time.
+- `tests/typed-input-real.cjs` runs every lesson through its page on real Linux.
+
+Automated reviews by independent agents read the chapter: the
+[first review](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7983453228)
+found two points to fix first, and
+[the recheck](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7986768038)
+found both fixed. Both are careful readings by a machine.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.

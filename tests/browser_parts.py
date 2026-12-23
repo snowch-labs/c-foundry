@@ -26,6 +26,10 @@ URL = 'http://127.0.0.1:8156/c-foundry/'
 HEADERS = ['', 'chapters/first-program/', 'chapters/first-program/lesson-1/', 'chapters/values/', 'chapters/values/task/']
 
 
+# The lesson that also runs at a tablet's width: its lines to type stand above the field.
+WIDE = 'decisions-loops-6'
+
+
 def check(name, *args, **env):
     return {'file': name + '.cjs', 'args': list(args), 'env': env}
 
@@ -34,13 +38,27 @@ def steps(*groups, **env):
     return [check('steps-browser', ONLY=group, **env) for group in groups]
 
 
+def listed(name, folder, *keys):
+    found = json.loads((ROOT / 'tests' / name).read_text())
+    return [item['lesson'] for key in keys for item in found[key] if item['lesson'].rsplit('-', 1)[0] == folder]
+
+
 # A part is a list of lanes. The lanes run side by side, the checks of a lane one after another.
 def chapter(folder):
-    return [
-        steps('kept', CHAPTER=folder),
-        steps('ten', CHAPTER=folder),
-        [*steps('fits', CHAPTER=folder), check('pilot-real-browser', PART=folder)],
-    ]
+    lanes = []
+    if listed('fix-steps.json', folder, 'lessons'):
+        lanes += [
+            steps('kept', CHAPTER=folder),
+            steps('ten', CHAPTER=folder),
+            [*steps('fits', CHAPTER=folder), check('pilot-real-browser', PART=folder)],
+        ]
+    # The lessons and tasks whose programs ask for input answer only on real Linux.
+    # One of them runs at a tablet's width too, for the place of the field beside the steps.
+    asking = listed('typed-steps.json', folder, 'lessons', 'tasks')
+    if asking:
+        real = [check('typed-input-real', LESSON=lesson) for lesson in asking] + [check('typed-input-real', LESSON=WIDE, WIDTH='820')] * (WIDE in asking)
+        lanes += [steps('asks', CHAPTER=folder), *(real[start::5] for start in range(5))]
+    return lanes
 
 
 SHARED = {
