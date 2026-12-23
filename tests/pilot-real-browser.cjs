@@ -14,6 +14,9 @@ const PART = process.env.PART || 'all';
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}, hasTouch:true, reducedMotion:'reduce'});
+    // The early start of Linux has its own test (tests/early-browser.cjs). Without locks
+    // it stays away, so here Linux starts only when a build asks for it.
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'locks', {value: undefined}));
     // The first-start introduction has its own test (tests/document-browser.cjs).
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
