@@ -66,7 +66,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then read the last line of Output, which line 12 printed.</p>
+<p>Read the last line of Output, which line 12 printed.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -82,8 +82,8 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0. The second line includes the header <code>&lt;stdbool.h&gt;</code> in the program. A header is a file with names that programs can use, here bool, true and false.</p>
-<p>A char is written in single quotes. C stores a char as a number, the code of the character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character, and <code>%d</code> prints its code.</p>
+<p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. The second line includes the header <code>&lt;stdbool.h&gt;</code> in the program. A header is a file with names that programs can use, here bool, true and false.</p>
+<p>A char is written in single quotes. C stores a char as a number, the code of the character. The code for A is 65. The conversion <code>%c</code> prints the character, and <code>%d</code> prints its code.</p>
 <table class="pilot-table"><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
@@ -94,7 +94,6 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li></ol>
 </details>
 </div>
@@ -108,7 +107,6 @@ int main(void) {
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>4.75</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -140,7 +138,7 @@ int main(void) {
 <p>The variable <code>price</code> is a double, and <code>%.2f</code> prints a double with two digits after the decimal point.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong></p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
 </div>
 </li>
 </ol>

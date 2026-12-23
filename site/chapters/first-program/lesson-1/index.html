@@ -22,7 +22,7 @@
 <article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
 <h1 aria-describedby="lesson-place">1.1 Run your first C program</h1>
 <p>The editor below holds a complete C program, in a file named <code>main.c</code> that you can change. Before the program can run, it has to be built: another program, called a compiler, turns the text into instructions that the computer can follow.</p>
-<p>The program uses <code>printf</code> to write text. The name <code>printf</code> is short for print formatted. What a program writes when it runs is its output.</p>
+<p>The program uses <code>printf</code> to write text. The name <code>printf</code> is short for print formatted, because <code>printf</code> can also put numbers into the text. What a program writes when it runs is its output.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -74,15 +74,15 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. The two characters together mean newline, so they end the line.</p>
-<p>The line with <code>main</code> is where every C program starts. The word <code>int</code> on that line says that <code>main</code> hands back a whole number. The word <code>void</code> says that <code>main</code> needs no values to start. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p>
+<p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> together mean newline, so they end the line.</p>
+<p>The line with <code>main</code> is where every C program starts. Lesson 1.2 explains the other lines in <code>main</code> and the word <code>int</code> too. A later chapter explains the word <code>void</code> on that line.</p>
 <h3>Watch for</h3>
 <p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change the <code>printf</code> line to the line below, keeping the quotation marks and the semicolon. Build and run again. Which part of <code>main.c</code> decides what Output shows?<pre class="pilot-snippet"><code>printf("Hello, Ada!\n");</code></pre></li></ol>
 </details>
 </div>

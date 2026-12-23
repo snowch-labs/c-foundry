@@ -466,7 +466,7 @@ class PilotContent(unittest.TestCase):
         """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
         that is in steps as it is, and stops at a page that lacks a part."""
         raw = (ROOT/'tests/long-form-lesson.html').read_text()
-        run = 'Choose Build and run. Then read every line of Output.'
+        run = 'Read every line of Output.'
         steps = lesson_steps.convert(raw, run)
         self.check_steps(steps)
         self.assertEqual(lesson_steps.convert(steps, run), steps)
@@ -492,8 +492,8 @@ class PilotContent(unittest.TestCase):
                 ('data-fix ', 'data-fix-goal', 'data-fix-source', 'data-fix-feedback', 'data-donebar'))):
             places = [body.index(part) for part in parts]
             self.assertEqual(places, sorted(places), parts)
-        # Run it says what to do before the button.
-        self.assertRegex(steps[1][3], r'^<p>Choose Build and run\. .+</p>\n<div class="lesson-card lesson-run"( data-long-output)?>')
+        # Run it says what to type or what to read before the button.
+        self.assertRegex(steps[1][3], r'^<p>[A-Z].+</p>\n<div class="lesson-card lesson-run"( data-long-output)?>')
         for gone in ('data-run ', 'data-fix-load', 'data-fix-back', 'data-skip', 'data-predict-step', 'lesson-step',
                      'data-next', 'step-slot', 'steps-bench', 'aria-expanded', 'Fix this code</', 'the buttons'):
             self.assertNotIn(gone, raw)

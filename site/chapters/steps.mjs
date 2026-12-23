@@ -146,7 +146,7 @@ export function mountSteps(lesson, {bring, moved}) {
   example.append(source);
   const how = form.section.querySelector('.step-how'), end = make('div');
   end.append(form.fixFeedback, ...lesson.answer ? [lesson.answer] : [], form.redo.parentNode, form.donebar);
-  how.after(end);
+  form.section.querySelector('[data-fix-source]').before(end);
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
   // The fix step's program changed since the learner's last visit.
   const news = make('p', 'pilot-note step-news');
@@ -310,7 +310,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // which names the fault, is no longer true: Lesson done and Try again are enough.
   // The lines are above the code, so they change with a step or a build, not while the learner types.
   function tidyFix() {
-    how.hidden = finished();
+    if (how) how.hidden = finished();
     form.goal.hidden = finished() && form.fixFeedback.hidden;
     if (form.wanted) form.wanted.hidden = form.goal.hidden;
     news.hidden = !lesson.renewed || finished();

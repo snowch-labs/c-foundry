@@ -72,7 +72,7 @@ export function buildHint(source, errors, compiler = 'gcc') {
       'C needs straight quotation marks, so retype the curly ones in the editor.';
   if (NO_MAIN.test(errors))
     return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
-      'The error message comes from the linker, the last step of a build, so the message has no line number. ' +
+      'The error message in Output has no line number. ' +
       'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
   return '';
 }

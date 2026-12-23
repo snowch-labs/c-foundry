@@ -62,7 +62,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Output shows the value of <code>total</code> and then the value of <code>count</code> on one line.</p>
+<p>Output shows the value of <code>total</code> and then the value of <code>count</code> on one line.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -99,7 +99,6 @@ int main(void) {
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>score=9</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -111,7 +110,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>score=16</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: the line assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-fix-hint data-phase="output" data-when-code="^\s*(?:points\s*\+\s*bonus|bonus\s*\+\s*points)\s*;">The new line works out a sum, but does not store the sum. Which variable should get the new value?</template>
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. The new score should start from the points and not from the old score.</template>
@@ -129,7 +128,7 @@ int main(void) {
 <p>The variable <code>score</code> keeps its old number until the program stores a new one.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong></p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
 </div>
 </li>
 </ol>

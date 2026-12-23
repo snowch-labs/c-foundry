@@ -135,7 +135,7 @@ const assert = require('node:assert/strict');
         return {
           starter: document.querySelector('[data-code]').defaultValue, faulty: document.querySelector('[data-fix-source]').textContent + '\n',
           gcc: document.querySelector('[data-compiler=gcc]') !== null, version: document.querySelector('[data-fix]').dataset.fixVersion, question: box.dataset.questionVersion,
-          goal: flat(document.querySelector('[data-fix-goal]')), how: flat(document.querySelector('.step-how')),
+          goal: flat(document.querySelector('[data-fix-goal]')),
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
           answer: box.dataset.answer, answerText: box.dataset.answerText, typed: box.querySelector('[data-guess]') !== null, said: Object.fromEntries(said),
@@ -281,7 +281,7 @@ const assert = require('node:assert/strict');
         const top = () => page.locator('[data-code]').evaluate(node => node.getBoundingClientRect().top);
         if (wide) assert.ok(await top() >= 0, `${where}: the first line of the faulty program is in view`);
         assert.match(await page.getAttribute('[data-code]', 'aria-describedby'), /^goal-first-program-2 /, 'the goal is read with the editor');
-        assert.equal(await text(page, '#goal-first-program-2 ~ .step-how'), 'Change main.c and then choose Build and run.');
+        assert.equal(await page.locator('.step-how').count(), 0, 'the title and the button say what to do');
         await named(page, where);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         await fits('step 4');
@@ -351,7 +351,7 @@ const assert = require('node:assert/strict');
           await named(page, place);
           await usesGcc();
           assert.equal(await inView(page, '[data-build]'), true, place);
-          assert.match(await text(page, '[data-step=run] .step-body > p'), /^Choose Build and run\. /);
+          assert.match(await text(page, '[data-step=run] .step-body > p'), /^[A-Z].*[.?]$/);
           await build(page, one.first);
           await rest(page);
           // Nothing calls a build that this lesson means to fail the learner's mistake.
@@ -1341,13 +1341,13 @@ const assert = require('node:assert/strict');
         await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
         assert.equal((await record(page)).fixed, true);
         // On a later visit nothing says that the program has a fault, also not to a screen reader.
-        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(), document.querySelector('.step-how').checkVisibility(),
+        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(),
           document.querySelector('[data-code]').getAttribute('aria-describedby').includes('goal-')]);
-        assert.deepEqual(await goal(), [true, false, true]);
+        assert.deepEqual(await goal(), [true, true]);
         await page.reload();
         await ready(page);
         await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', '');
-        assert.deepEqual(await goal(), [false, false, false]);
+        assert.deepEqual(await goal(), [false, false]);
         for (const part of ['[data-donebar]', '[data-step=fix] [data-again]']) assert.equal(await shown(page, part), true, part);
         // While the learner types nothing above the code moves. Only the main button changes.
         const line = () => page.locator('[data-code]').evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), steady = await line();
@@ -1362,7 +1362,7 @@ const assert = require('node:assert/strict');
         await page.reload();
         await ready(page);
         await is('a finished lesson with the fault back', 'fix', 'Build and run', GOAL);
-        assert.deepEqual(await goal(), [true, true, true]);
+        assert.deepEqual(await goal(), [true, true]);
         if (width === 844) {
           // Build and run at the lower edge of the left side: Output still comes into it.
           await page.evaluate(() => {

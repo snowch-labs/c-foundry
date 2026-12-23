@@ -22,7 +22,7 @@
 <article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.3 Printing with printf</h1>
 <p>So far <code>printf</code> has printed fixed text. How can a call print a number? And how do you print a percent sign, which <code>printf</code> treats specially?</p>
-<p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside the format string, the compiler turns <code>\n</code> into a newline before the program runs. A sequence that starts with a percent sign is different. The compiler leaves that sequence alone, and <code>printf</code> reads the sequence as a conversion when the program runs.</p>
+<p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside the format string, <code>printf</code> reads a sequence that starts with a percent sign as a conversion.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -59,7 +59,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then read the second line of Output, which line 5 printed.</p>
+<p>Read the second line of Output, which line 5 printed.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -75,14 +75,13 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>Ordinary text in the format string goes to Output as it is. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument. <a href="../../values/lesson-1/">Chapter 2 introduces more types and their conversions</a>.</p>
+<p>Ordinary text in the format string goes to Output as it is. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument.</p>
 <h3>Watch for</h3>
 <p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. The compiler, GCC, warns about most missing or wrong arguments, and this page shows GCC’s warnings at the top of Output.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="pilot-snippet"><code>printf("Count: %d\n", 7);
 printf("Progress: 75%%\n");</code></pre></li></ol>
 </details>
@@ -97,7 +96,6 @@ printf("Progress: 75%%\n");</code></pre></li></ol>
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>Loaded: 65%</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -105,7 +103,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Loaded: 40%</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. Straight after the space, the format string needs a conversion that takes the argument 65.</template>
 <template data-fix-hint data-phase="output" data-when-source=",\s*&quot;65&quot;">Inside quotation marks, 65 is a text and not a number. The conversion needs a number.</template>
 <template data-fix-hint data-phase="output" data-when-source="%d" data-when-source-not=",\s*65\s*[,)]">The conversion needs a value to print. Your program no longer gives 65 as the argument after the format string. Put the argument back.</template>
@@ -128,7 +126,7 @@ int main(void) {
 <p>One percent sign and the letter d print the number, and two percent signs print one percent sign.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.3 done.</strong></p><a href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>
 </div>
 </li>
 </ol>

@@ -22,7 +22,7 @@
 <article class="pilot-lesson" id="lesson-3" data-lesson="values-3">
 <h1 aria-describedby="lesson-place">2.3 Integer division and remainder</h1>
 <p>Lesson 2.2 multiplied two ints. This lesson divides two ints, and 7 divided by 2 does not come out even.</p>
-<p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion. The number you divide by must not be zero. If that number is zero, the C standard does not say what happens.</p>
+<p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -58,7 +58,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first number in Output is from the division, and the second is the remainder.</p>
+<p>The first number in Output is from the division, and the second is the remainder.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -77,11 +77,11 @@ int main(void) {
 <p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. Multiply the result by the number you divided by, then add the remainder, and you always get the original number back. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
 <h3>Watch for</h3>
 <p>With a negative number, C drops the fraction toward zero. So -7 divided by 2 gives -3, not -4, and the remainder is -1. The same calculation still gives back the original number: -3 × 2 + (-1) is -7.</p>
+<p>The number you divide by must not be zero. If that number is zero, the C standard does not say what happens.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change the <code>printf</code> line to the line below. Predict both numbers, then build and run. Multiply the first number by 4 and add the second: do you get 9?<pre class="pilot-snippet"><code>printf("%d %d\n", 9 / 4, 9 % 4);</code></pre></li><li>Change both 9s to -9. Predict both numbers, then build and run.</li></ol>
 </details>
 </div>
@@ -96,7 +96,6 @@ int main(void) {
 <pre class="pilot-output has-output" data-fix-target>2 h
 15 min</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -107,7 +106,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>3 h
 20 min</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 min$">Your program takes away one hour, but 135 minutes holds two whole hours. What is left over after taking away both hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 h$">The hours line was right. Only the minutes line needs what is left over.</template>
@@ -120,7 +119,7 @@ int main(void) {
 <p>The operator <code>%</code> gives what is left after the whole hours are taken out.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong></p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
 </div>
 </li>
 </ol>

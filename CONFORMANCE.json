@@ -361,7 +361,7 @@
     },
     "CDG-4": {
       "verdict": "partly",
-      "evidence": "Terms are explained where they are used: compiler, int and void in lesson 1.1, statement and comment in 1.2, conversion and GCC in 1.3. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:51), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
+      "evidence": "Terms are explained where they are used: compiler in lesson 1.1, statement, comment and int in 1.2, conversion and GCC in 1.3. Lesson 1.1 leaves void to a later chapter, which is planned. Shared parts still use terms that the course never explains: \"WebAssembly memory\" and \"wall time\" in the Code runner panel (site/app.mjs:51), and \"guest\" there and in the warning \"Keep secrets out of the guest.\"",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/34"
     },
     "CDG-5": {
@@ -458,7 +458,7 @@
     },
     "CDG-25": {
       "verdict": "partly",
-      "evidence": "Explanations sit beside the source from 768 px, and name the line. On a phone step 3 shows main.c above the explanation (seen at 390 px). Since pull request 32, lesson 1.1 explains int and void. Lesson 1.3 introduces GCC as the compiler, without its full name. stdio.h is not explained as a name. The editor has no line numbers, so a learner counts to find \"line 12\" in lesson 2.1.",
+      "evidence": "Explanations sit beside the source from 768 px, and name the line. On a phone step 3 shows main.c above the explanation (seen at 390 px). Lesson 1.2 explains int. Lesson 1.1 leaves void to a later chapter, which is planned. Lesson 1.3 introduces GCC as the compiler, without its full name. stdio.h is not explained as a name. The editor has no line numbers, so a learner counts to find \"line 12\" in lesson 2.1.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/34"
     },
     "CDG-26": {
@@ -574,7 +574,7 @@
     },
     "CDG-51": {
       "verdict": "meets",
-      "evidence": "Sources are one closed line at the end of every page, and settings are in Settings. The chapter pages start with their lessons; the notes about the version and about GCC 12.2 stand under the list."
+      "evidence": "Sources are one closed line at the end of every page, and settings are in Settings. The chapter pages start with their lessons; the note about GCC 12.2 stands under the list."
     },
     "CDG-52": {
       "verdict": "meets",
@@ -881,7 +881,7 @@
     },
     "LA-9": {
       "verdict": "meets",
-      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: \"This version of the course has three chapters.\""
+      "evidence": "REVIEW.md, \"Shared acceptance gates\" keeps missing gates as Pending or Partial, and no page calls the course finished: the home page says \"Chapters marked “Planned” do not exist yet.\""
     },
     "LA-10": {
       "verdict": "meets",
