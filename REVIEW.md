@@ -478,9 +478,20 @@ learner:
   working Linux. The shell does this now, so `site/machine.mjs` no longer has
   its own wait;
 - when the browser blocks storage, the lesson and Settings give that reason;
-- Settings stays still while it opens, so a quick tap does not miss.
+- the theme and compiler choices in Settings stay still while it opens, so a
+  quick tap on them does not miss. Save can still move: by 45 px at 390 px
+  wide, when Settings opens again after more Linux files were kept.
 
 An automated review found the shell
 [ready to merge](https://github.com/snowch-labs/course-and-lab-shared/pull/70#issuecomment-7974372144).
-It is a careful reading by a machine, not a legal opinion. No independent
-review of this course change is recorded here yet.
+Two more automated reviews by independent agents then read this course change
+at commit `9adc10fe8e81e3110ad99b2734fcdfc21a08597c`:
+
+- licensing: nothing blocks it. The import, the changed save code and the 16
+  pages are right. Every notice and licence file was there before the first
+  runtime file, also after a pause and after a reload during a save;
+- code: ready, with nothing to fix first. Its three points for later are the
+  move of Save above, and two for a later move to runtime-linux v0.2.0-rc.3.
+
+All three are careful readings by a machine, not legal opinions. The two of
+this change did not cover Firefox, Safari or a real phone.

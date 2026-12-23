@@ -291,7 +291,7 @@ async function main() {
     assert.match(report.noSnapshotTinycc.status, /^TinyCC is not available: Linux started without its fast start/);
     assert.match(report.noSnapshotTinycc.status, /Choose GCC in Settings/);
     assert.equal(await outcome(other), 'no-compiler');
-    // Settings stays still while its Linux part loads, so a quick tap on a choice does not miss.
+    // The choices in Settings stay still while its Linux part loads, so a quick tap on a choice does not miss.
     const moved = await other.evaluate(async () => {
       const top = () => document.querySelector('#settings-compiler input[value=gcc]').getBoundingClientRect().top;
       document.getElementById('app-status-open').click();
