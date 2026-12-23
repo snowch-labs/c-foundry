@@ -324,8 +324,9 @@ async function main() {
       window.slower = 9000;
       performance.now = () => now() + (extra += window.slower);
     });
-    // Stop while Linux starts, then build at once. The shell ends the first start
-    // before the next, so this build keeps its Linux and nothing is downloaded twice.
+    // Stop while Linux starts, then build at once. runtime-linux v0.2.0-rc.3 ends
+    // the first start, so the second asks for the start file again. No late stop
+    // reaches the second start: this build and the next ones keep its Linux.
     state.slow = '/prepared.gz';
     state.asked.length = 0;
     await third.locator(L11 + ' [data-build]').click();
@@ -333,7 +334,8 @@ async function main() {
     await third.evaluate(() => window.cFoundryCodeRunner.release());
     report.stopInStart = await build(third, L11);
     assert.match(report.stopInStart.output, /Hello, C!/, report.stopInStart.status);
-    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one download');
+    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 2, 'the first start ended');
+    assert.equal(await frameCount(third), 1);
     state.slow = null;
     const update = third.locator(L11 + ' [data-hint] + .runtime-offer:not(.slow-build-offer)');
     await update.waitFor();
