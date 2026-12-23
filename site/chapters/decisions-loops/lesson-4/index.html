@@ -101,7 +101,12 @@ Teen club</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-4" data-fix aria-label="Fix this code">
-<p data-fix-goal>A shop opens at 9 and closes at 17. For hour 20 this program should print “Closed”, but it prints “Open”. The program has one fault.</p>
+<p data-fix-goal>A shop opens at 9 and closes at 17, but for hour 20 this program prints “Open”. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 20, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Which hour? <b class="program-typed">20</b>
+Closed</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 20. When the program ends, the page tries other hours.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -117,13 +122,16 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["17"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["16"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["9"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["8"], "turns": ["Which hour? ", "Closed\n"]}]</script>
-<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one sign alone is another operator, which works on the bits of numbers. With other conditions the single sign can go wrong. For “and” and for “or”, write the sign twice.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one sign alone means something else in C, and with other conditions the answer can be wrong. For “and” and for “or”, write the sign twice.</template>
 <template data-fix-hint data-phase="build" data-when-code="\band\b">C has no word for “and”. Use the sign that means “and” in the example.</template>
 <template data-fix-hint data-phase="build" data-when-code="(?:&amp;&amp;|\|\|)\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
 <template data-fix-hint data-phase="output" data-when-code="9\s*&lt;=?\s*hour\s*&lt;">C does not read your condition as a range. C needs two whole conditions, with a sign between them.</template>
 <template data-fix-hint data-phase="output" data-when-code="hour\s*(?:&gt;\s*9|&lt;=\s*17)|hour\s*(?:&gt;=|&lt;)\s*(?!9\b|17\b)\d+[^;{]*&amp;&amp;|&amp;&amp;[^;{]*hour\s*(?:&gt;=|&lt;)\s*(?!9\b|17\b)\d+">Look at the limits. The shop is open at 9 and closed at 17.</template>
 <template data-hint-general>Take hour 20. Is 20 at least 9? Is 20 less than 17? Should one true condition be enough to open the shop?</template>
 <template data-fix-pass>The shop is now open only when both conditions are true: 9 or later, and before 17.</template>
+<template data-answer data-answer-lines="7"><p>The if line should be:</p>
+<pre class="pilot-snippet">if (hour &gt;= 9 &amp;&amp; hour &lt; 17) {</pre>
+<p>Both conditions must be true, and with <code>&amp;&amp;</code> the whole condition is true only then.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 3.5 while</a></div>

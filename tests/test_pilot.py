@@ -397,12 +397,12 @@ class PilotContent(unittest.TestCase):
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
                       'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
-                      'questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
+                      'tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.

@@ -135,6 +135,10 @@ const assert = require('node:assert/strict');
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
           answer: box.dataset.answer, answerText: box.dataset.answerText, typed: box.querySelector('[data-guess]') !== null, said: Object.fromEntries(said),
+          // What a row says about a choice: its letter and its words, so that nobody has to go back.
+          words: Object.fromEntries([...document.querySelectorAll('.lesson-choice')].map(node => [node.querySelector('input').value,
+            node.querySelector('.lesson-letter') ? [...node.querySelector('.lesson-letter').parentNode.childNodes].map(part => part.textContent.trim()).filter(Boolean).join(' ')
+              .replace(' ', ', ').replace(/\s*\n\s*/g, ' / ') : node.querySelector('input').value])),
           old: [...document.querySelectorAll('template[data-old-starter]')].map(node => node.content.textContent),
           oldFaulty: [...document.querySelectorAll('template[data-old-faulty]')].map(node => node.content.textContent),
         };
@@ -273,7 +277,7 @@ const assert = require('node:assert/strict');
         const top = () => page.locator('[data-code]').evaluate(node => node.getBoundingClientRect().top);
         if (wide) assert.ok(await top() >= 0, `${where}: the first line of the faulty program is in view`);
         assert.match(await page.getAttribute('[data-code]', 'aria-describedby'), /^goal-first-program-2 /, 'the goal is read with the editor');
-        assert.equal(await text(page, '#goal-first-program-2 + .step-how'), 'Change main.c and then choose Build and run.');
+        assert.equal(await text(page, '#goal-first-program-2 ~ .step-how'), 'Change main.c and then choose Build and run.');
         await named(page, where);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         await fits('step 4');
@@ -283,7 +287,7 @@ const assert = require('node:assert/strict');
         assert.equal(await inView(page, '[data-fix-feedback]'), true, where);
         if (wide) assert.ok(await top() >= 0, `${where}: and still is beside the hint`);
         assert.equal(await text(page, '[data-status]'), '', 'the status line does not repeat the result');
-        assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), false, 'the long comparison is folded');
+        assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), true, 'the general hint knows nothing about this output, so the comparison is open');
         assert.equal(await page.evaluate(() => {
           const [box, editor] = [document.querySelector('[data-fix-feedback]'), document.querySelector('.lesson-code')].map(node => node.getBoundingClientRect());
           return document.querySelector('.is-wide') ? box.left >= editor.right : box.bottom <= editor.top;
@@ -363,7 +367,7 @@ const assert = require('node:assert/strict');
           assert.equal(await main(page), 'Next: fix a program', place);
           await next(page, 'fix');
           now = await at(page, 'fix');
-          assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + one.answer, place);
+          assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + (one.words[one.answer] ?? one.answer), place);
           if (value !== guesses[0]) {
             await me.context.close();
             continue;
@@ -449,6 +453,18 @@ const assert = require('node:assert/strict');
         await fits(page, width, `${id}, step 2`, bad);
         await step(page, 'fix');
         await fits(page, width, `${id}, step 4`, bad);
+        assert.equal(await shown(page, '[data-fix-shown]'), true, id + ': the wanted output stands above the program');
+        // After three wrong tries the page offers the answer, and changes nothing in the program.
+        const given = await code(page), answer = page.locator('[data-answer-box]');
+        for (let i = 0; i < 3; i += 1) {
+          assert.equal(await answer.isVisible(), false, id);
+          await build(page, {compile: {status: 1, err: 'main.c:9:1: error: something\n'}});
+        }
+        await rest(page);
+        assert.equal(await answer.isVisible(), true, id);
+        await answer.locator('summary').click();
+        await fits(page, width, `${id}, the answer`, bad);
+        assert.equal(await code(page), given, id);
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }
@@ -682,19 +698,20 @@ const assert = require('node:assert/strict');
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
         const ended = !one.builds ? '' : 'It ended with: ' + one.shown.split('\n').at(-1);
-        const right = ['Your guess: ' + answer, '', 'Your guess was right'];
+        const said = value => one.words[value] ?? value, right = ['Your guess: ' + said(answer), '', 'Your guess was right'];
+        if (one.id === 'values-3') assert.equal(said('A'), 'A, 3.5 1');
         const cases = [
-          ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + wrong, '', '', '']],
+          ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + said(wrong), '', '', '']],
           ['a changed example', {...long, code: one.starter + '// mine\n'}, 'read', ['', '', '', '']],
-          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', '']],
-          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + wrong, ended, 'The answer was ' + answer, '']],
+          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', '']],
+          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(wrong), ended, 'The answer was ' + said(answer), '']],
           ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', ended, 'Answer: ' + one.answerText, '']],
           ['a question asked again', {...long, opened: true, fix: mine}, 'read', ['', '', '', 'Not fixed yet']],
           ['a fix not finished', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: mine, output: {text: 'x', source: mine, last: 'x'}}, 'fix', [...right, 'Not fixed yet']],
           ['the faulty program loaded', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty}, 'fix', [...right, '']],
           ['a finished lesson', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix', [...right, 'Fixed']],
           ['a finished lesson with the fault back', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty, done: true}, 'fix', [...right, 'Fixed']],
-          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + answer, ended, 'Your guess was right', 'Fixed']],
+          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', 'Fixed']],
           ['a restart', {started: 'x'}, 'read', ['', '', '', '']],
           ...one.old.map(old => ['an untouched old starter', {...long, code: old, done: true}, 'read', ['', '', '', 'Fixed']]),
         ];

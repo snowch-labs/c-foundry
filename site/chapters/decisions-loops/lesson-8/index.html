@@ -98,7 +98,14 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-8" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program asks for three days and should print the kilometres of all three together. For 4, 6 and 8 the total is 18 km, but the program prints 8 km. The program has one fault.</p>
+<p data-fix-goal>This program asks for the kilometres of three days and should print the total, but the program prints only the last day. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 4, then 6, then 8, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Day 1, km? <b class="program-typed">4</b>
+Day 2, km? <b class="program-typed">6</b>
+Day 3, km? <b class="program-typed">8</b>
+18 km</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 4, then 6, then 8. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -121,8 +128,11 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-code="\bkm\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">The sum goes into <code>km</code> in your line, and the next answer replaces the sum. Store the sum in <code>total</code> instead.</template>
 <template data-fix-hint data-phase="output" data-when-code="total\s*(?:\+|\+=)\s*i\s*;">Your line adds the number of the day. Add the kilometres that you typed.</template>
 <template data-fix-hint data-phase="output" data-when-source="&quot;%d km\\n&quot;\s*,\s*total\s*\)\s*;\s*\}\s*return">Now the program prints in each pass. The last <code>printf</code> line belongs below the loop.</template>
-<template data-hint-general>What does <code>total</code> hold after the second day? What should <code>total</code> hold after that day?</template>
+<template data-hint-general>Look at the line in the loop that stores the total. What does <code>total</code> hold after the second day? What should <code>total</code> hold after that day?</template>
 <template data-fix-pass>Each pass now adds its kilometres to the total so far.</template>
+<template data-answer data-answer-lines="9"><p>The last line in the loop should be:</p>
+<pre class="pilot-snippet">total = total + km;</pre>
+<p>Each pass adds the new kilometres to the total so far.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.8 done.</strong> The contents page now shows this lesson as done.</p><a href="../task/">Next: Chapter 3 task: the coffee card</a></div>

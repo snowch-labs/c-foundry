@@ -101,6 +101,11 @@ Hot</code></span></label>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-3" data-fix aria-label="Fix this code">
 <p data-fix-goal>80 marks or more wins Gold, 50 to 79 wins Silver, and fewer than 50 wins Bronze. With 80 marks this program prints two words. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 80, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>How many marks? <b class="program-typed">80</b>
+Gold</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 80. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -128,6 +133,9 @@ int main(void) {
 <template data-fix-hint data-phase="output">Only one word should print. Go through your program from the top with the number that the page typed. Which conditions are true?</template>
 <template data-hint-general>Only one word should print. How do you join the second <code>if</code> to the first, so that only one part runs?</template>
 <template data-fix-pass>The two conditions are now joined, so only the first true one runs its part.</template>
+<template data-answer data-answer-lines="9-10"><p>These two lines become one line:</p>
+<pre class="pilot-snippet">} else if (marks &gt;= 50) {</pre>
+<p>The program tests the second condition only when the first one is false, so one word prints.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 3.4 Combining conditions</a></div>

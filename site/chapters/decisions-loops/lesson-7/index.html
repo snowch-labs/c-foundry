@@ -59,7 +59,7 @@ Row 1
 Row 2</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> There are three rows, but the counter starts at 0. The first pass prints the 0 before 1 is added.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The counter starts at 0. But when it reaches 3 it is no longer less than 3, so there is no pass for Row 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The counter starts at 0. When the counter reaches 3, it is no longer less than 3, so there is no pass for Row 3.</template>
 <template data-feedback="C"><strong>You chose C. C is the right answer for 3.</strong> The counter starts at 0, and the loop ends when the counter reaches 3, after three passes.</template>
 <template data-feedback=""><strong>Answer: Row 0, Row 1, Row 2.</strong> The counter starts at 0, and the loop ends when the counter reaches 3, after three passes.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -103,7 +103,15 @@ Row 2</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-7" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should print the 3 times table, up to 3 times the number that you type. For 4 the table is 3, 6, 9 and 12, but the program leaves out the 12. The program has one fault.</p>
+<p data-fix-goal>This program should print the 3 times table, up to 3 times the number that you type, but the program leaves out the last line. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 4, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Up to 3 times what? <b class="program-typed">4</b>
+3
+6
+9
+12</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 4. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -125,8 +133,11 @@ int main(void) {
 <template data-fix-hint data-phase="flood" data-when-code=";\s*i\s*=\s*\w+\s*;">One equals sign stores a value, so <code>i</code> gets the limit again before each pass. The condition must compare.</template>
 <template data-fix-hint data-phase="flood" data-when-code="int\s+i\s*=\s*[01]\s*;\s*i\s*&lt;=?[^;]*;\s*(?:i\s*--|--\s*i|i\s*-=|i\s*=\s*i\s*-)">The loop went on and on. The counter goes down in each pass, away from the limit. The last part of the <code>for</code> line must bring the counter closer.</template>
 <template data-fix-hint data-phase="flood">The loop went on and on. What would make its condition false?</template>
-<template data-hint-general>If you type 4, the last line should be 3 times 4. What is <code>i</code> in the last pass of your loop?</template>
+<template data-hint-general>The middle part of the <code>for</code> line says how long the loop goes on. If you type 4, the last line should be 3 times 4. What is <code>i</code> in the last pass of your loop?</template>
 <template data-fix-pass>The condition is now true for the last number too, so the table ends where it should.</template>
+<template data-answer data-answer-lines="7"><p>The for line should be:</p>
+<pre class="pilot-snippet">for (int i = 1; i &lt;= top; i++) {</pre>
+<p>With the equals sign the loop also makes a pass for the last number.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.7 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-8/">Next: 3.8 A running total</a></div>

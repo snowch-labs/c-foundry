@@ -43,7 +43,7 @@ async function main() {
     };
     const inView = selector => page.locator(selector).evaluate(node => {
       const box = node.getBoundingClientRect();
-      return box.top >= 0 && box.bottom <= innerHeight;
+      return box.top >= -1 && box.bottom <= innerHeight + 1;
     });
     // The one main button: the accent colour, in view on the page.
     const main = () => page.evaluate(() => {

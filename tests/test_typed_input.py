@@ -121,6 +121,13 @@ def task_spec(text):
     return check_spec(text, 'task', r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', '')
 
 
+def dialogue(text, name):
+    """The lines typed and the turns of a dialogue that a page shows."""
+    shown = html.unescape(re.search(name + r'>(.*?)</pre>', text, re.S).group(1))
+    return (re.findall(r'<b class="program-typed">(.*?)</b>', shown),
+            [turn.lstrip('\n') if at else turn for at, turn in enumerate(re.split(r'<b class="program-typed">.*?</b>', shown))])
+
+
 def check_spec(section, kind, faulty, end):
     names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'code': 'code', 'turn': 'turn', 'sourceNot': 'source-not'}
     hints, words = [], []
@@ -235,6 +242,9 @@ class TypedLessons(unittest.TestCase):
     def test_fixes_and_attempts(self):
         for lesson in LESSONS:
             spec, words = fix_spec(page(lesson['lesson']))
+            # The page shows the wanted output, and it is what the page checks first.
+            lines, turns = dialogue(page(lesson['lesson']), 'data-fix-shown')
+            self.assertEqual((lines, turns), (spec['inputs'][0]['lines'], [turn.rstrip('\n') for turn in spec['inputs'][0]['turns']]))
             verdict = self.verdict(spec['faulty'], spec)
             self.assertEqual((verdict['pass'], verdict['hint']), (False, -1))
             for case in [*lesson['fixes'], *lesson['attempts']]:
@@ -259,9 +269,7 @@ class TypedLessons(unittest.TestCase):
                 self.assertEqual(checked(source, [])['warnings'], '')
                 self.assertTrue(self.verdict(source, spec)['pass'])
             # The dialogue on the page is one that a right program has.
-            shown = re.search(r'data-task-shown>(.*?)</pre>', text, re.S).group(1)
-            lines = re.findall(r'<b class="program-typed">(.*?)</b>', shown)
-            turns = [turn.lstrip('\n') if at else turn for at, turn in enumerate(re.split(r'<b class="program-typed">.*?</b>', shown))]
+            lines, turns = dialogue(text, 'data-task-shown')
             self.assertEqual([turn.rstrip('\n') for turn in checked(task['solutions'][0], [{'lines': lines}])['results'][0]['turns']], turns)
             for case in task['attempts']:
                 source = task['solutions'][0]
@@ -273,6 +281,22 @@ class TypedLessons(unittest.TestCase):
                     self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
                     hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
                     self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
+
+    def test_every_answer_is_right(self):
+        """The answer that a page offers after three wrong tries: put in place of the lines
+        that it names, it passes the page's own check, without a warning."""
+        for item in [*LESSONS, *TASKS]:
+            with self.subTest(lesson=item['lesson']):
+                text = page(item['lesson'])
+                spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
+                (lines, lead, answer, why), = re.findall(r'<template data-answer data-answer-lines="([\d-]+)"><p>([^\n]*):</p>\n'
+                                                         r'<pre class="pilot-snippet">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
+                source = spec['faulty'].split('\n')
+                first, last = [int(line) for line in (lines.split('-') * 2)[:2]]
+                source[first - 1:last] = html.unescape(answer).split('\n')
+                source = '\n'.join(source)
+                self.assertEqual(checked(source, [])['warnings'], '')
+                self.assertTrue(self.verdict(source, spec)['pass'])
 
     def test_copying_the_example_does_not_pass(self):
         """As in test_pilot.py: the whole example, and each of its lines over each line of the program."""

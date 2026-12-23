@@ -24,6 +24,12 @@ export function exitMessage(status) {
   return 'Program exited with status ' + status + (meaning ? ': ' + meaning + '.' : '.');
 }
 
+// For the fix step: what happened, before any word about the output.
+export function failedRun(status) {
+  return EXIT_MEANINGS[status] ? 'Your program did not end as it should: ' + EXIT_MEANINGS[status] + '. Look at the line that you changed last.' :
+    'Your program handed back ' + status + ' from main. A program that ends well hands back 0.';
+}
+
 export function sizeMessage(text) {
   const bytes = encoder.encode(text + '\n').length;
   if (bytes <= MAX_SOURCE_BYTES) return '';
@@ -194,7 +200,8 @@ export function inputFailure(set, result, {phase, turn}) {
   return before + {
     time: 'ran on without ending or asking for more input.',
     flood: 'kept printing and never stopped.',
-    status: 'stopped with an error.',
+    status: EXIT_MEANINGS[result?.status] ? 'stopped with an error: ' + EXIT_MEANINGS[result.status] + '.' :
+      result?.status ? 'handed back ' + result.status + ' from main. A program that ends well hands back 0.' : 'stopped with an error.',
     early: 'ended too soon.',
     more: 'asked for more input.',
     output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),

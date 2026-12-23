@@ -94,7 +94,13 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-6" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should ask again until the day is from 1 to 31. If you type 40, it prints its line on and on. One line is missing.</p>
+<p data-fix-goal>This program should ask again until the day is from 1 to 31. If you type 40, the program prints its line on and on, because one line is missing.</p>
+<div data-fix-wanted>
+<p>If you type 40 and then 12, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>Which day? <b class="program-typed">40</b>
+1 to 31, please: <b class="program-typed">12</b>
+Day 12</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 40, and when the program asks again, type 12. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -115,8 +121,12 @@ int main(void) {
 <template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>
 <template data-fix-hint data-phase="early" data-when-code="int main(?![\s\S]*\b(?:while|for)\b)[\s\S]*\bif\s*\([^{]*\{[^}]*scanf">An <code>if</code> asks again only once. The second answer can be wrong too.</template>
 <template data-fix-hint data-phase="early" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\bday\s*=\s*\d(?![\s\S]*scanf)">The program puts a day in <code>day</code> itself. The program should read the new answer.</template>
-<template data-hint-general>If the day is wrong, the program prints its line. What must the program do next, and for how long?</template>
+<template data-hint-general>The new line belongs between the braces of the loop. If the day is wrong, the program asks for another day. What must the program do next?</template>
 <template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
+<template data-answer data-answer-lines="8"><p>The loop needs a second line between its braces:</p>
+<pre class="pilot-snippet">printf("1 to 31, please: ");
+scanf("%d", &amp;day);</pre>
+<p>Each pass reads a new day, so the condition can become false.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.6 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-7/">Next: 3.7 for</a></div>

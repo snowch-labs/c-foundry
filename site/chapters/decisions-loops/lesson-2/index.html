@@ -106,7 +106,12 @@ Enjoy the film</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-2" data-fix aria-label="Fix this code">
-<p data-fix-goal>A lift takes 8 people or fewer. With 8 people this program should print “Going up”, but it prints “Too many”. The program has one fault.</p>
+<p data-fix-goal>A lift takes 8 people or fewer, but this program refuses 8 people. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 8, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>How many people? <b class="program-typed">8</b>
+Going up</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 8. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -129,6 +134,9 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^(?:Going up\nToo many|Too many\nGoing up)$">Both messages print now. Only one message is right.</template>
 <template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is the condition true? Which comparison is also true when the two numbers are equal?</template>
 <template data-fix-pass>The condition now includes the limit itself, so 8 people can go up and 9 cannot.</template>
+<template data-answer data-answer-lines="7"><p>The if line should be:</p>
+<pre class="pilot-snippet">if (people &lt;= 8) {</pre>
+<p>With the equals sign the comparison is also true when the two numbers are equal.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 3.3 else if</a></div>

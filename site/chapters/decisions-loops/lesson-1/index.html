@@ -51,7 +51,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Nothing, until you type a number</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. A is the right answer.</strong> The program printed its question. Then it stopped at the <code>scanf</code> line and waited for you.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The program printed only its question. It stopped at the <code>scanf</code> line and waited, so the cost came after your number.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The program printed only its question. The program stopped at the <code>scanf</code> line and waited, so the cost came after your number.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The program printed its question first, because the line with the question stands above the <code>scanf</code> line. Then it waited for you.</template>
 <template data-feedback=""><strong>Answer: only the question.</strong> The program printed the question, and then waited for you at the <code>scanf</code> line.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -94,8 +94,13 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-1" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should ask for minutes and print them in seconds, but it stops with an error after you type a number. The program has one fault.</p>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type a number. When the program ends, the page tries other numbers.</p>
+<p data-fix-goal>This program should turn minutes into seconds, but it stops with an error after you type a number. The program has one fault.</p>
+<div data-fix-wanted>
+<p>If you type 3, Output should show:</p>
+<pre class="pilot-output has-output" data-fix-shown>How many minutes? <b class="program-typed">3</b>
+180 seconds</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 3. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -109,8 +114,12 @@ int main(void) {
 <script type="application/json" data-fix-inputs>[{"lines": ["3"], "turns": ["How many minutes? ", "180 seconds\n"]}, {"lines": ["0"], "turns": ["How many minutes? ", "0 seconds\n"]}, {"lines": ["45"], "turns": ["How many minutes? ", "2700 seconds\n"]}]</script>
 <template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. That line gives <code>scanf</code> the value in <code>minutes</code> now. What does <code>scanf</code> need instead?</template>
 <template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. The answer says how many values <code>scanf</code> read.</template>
+<template data-fix-hint data-phase="status">Look at the <code>scanf</code> line. The line must say what to read, and the place to store the number.</template>
 <template data-hint-general>Look at the <code>scanf</code> line. The line must say what to read, and the place to store the number.</template>
 <template data-fix-pass>The program now stores your number before it works out the seconds.</template>
+<template data-answer data-answer-lines="6"><p>The scanf line should be:</p>
+<pre class="pilot-snippet">scanf("%d", &amp;minutes);</pre>
+<p>The &amp; sign gives <code>scanf</code> the place where <code>minutes</code> is stored, so your number can be stored there.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.1 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-2/">Next: 3.2 if and else</a></div>
