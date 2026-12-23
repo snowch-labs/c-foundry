@@ -1047,11 +1047,11 @@ const assert = require('node:assert/strict');
           await old.keyboard.type('x');
         }
         assert.equal(await code(old), fixed + '// one\n', place);
-        // The goal and the wanted output came back above it. In a tab that nobody types in, its first line is in view.
-        assert.equal(await old.locator('.code-news').evaluateAll((list, [words, typed]) => list.filter(node => {
+        // The goal and the expected output came back above it, and the words are still in view.
+        assert.equal(await old.locator('.code-news').evaluateAll((list, words) => list.filter(node => {
           const box = node.getBoundingClientRect();
-          return node.textContent === words && box.height > 0 && box.top >= 0 && (box.bottom <= innerHeight + 1 || !typed && box.top <= innerHeight - 40);
-        }).length, [NEWER, deaf]), 1, place + ': said once, in view');
+          return node.textContent === words && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight + 1;
+        }).length, NEWER), 1, place + ': said once, in view');
         assert.equal((await record(old)).fix, fixed + '// one\n', place);
         await old.locator('[data-code]').press('Control+End');
         await old.keyboard.type('// two');

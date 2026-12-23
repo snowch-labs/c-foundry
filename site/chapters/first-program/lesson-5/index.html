@@ -107,7 +107,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>Good evening
 count=13</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="source" data-when-code="(?:\bwritten\b|\))\s*\+\s*\d|\d\s*\+\s*(?:written|printf)\b|\bwritten\s*(?:\+\+|\+=)|\+\+\s*written\b">Your program adds a number to the count. The count is right without an extra number once the first <code>printf</code> call prints the newline.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?:\bwritten\b|\))\s*\+\s*\d|\d\s*\+\s*(?:written|printf)\b|\bwritten\s*(?:\+\+|\+=)|\+\+\s*written\b">Your program adds a number to the count. The count should be right without the extra number, because <code>printf</code> counts every character that it writes. Compare Output with the expected output, line by line.</template>
 <template data-fix-hint data-phase="output" data-when-output="/n">Your program prints a slash and an n. The sign before the n must be a backslash.</template>
 <template data-fix-hint data-phase="output" data-when-output="^\nWelcome">The line now breaks before Welcome. Where in the text should the line break?</template>
 <template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7(?![\s\S])">The lines are apart now, but the count is still 7. The count is the number of characters that the first <code>printf</code> call writes. Which call should end the Welcome line?</template>
