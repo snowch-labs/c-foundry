@@ -57,7 +57,7 @@ def chapter(folder):
     asking = listed('typed-steps.json', folder, 'lessons', 'tasks')
     if asking:
         real = [check('typed-input-real', LESSON=lesson) for lesson in asking] + [check('typed-input-real', LESSON=WIDE, WIDTH='820')] * (WIDE in asking)
-        lanes += [steps('asks', CHAPTER=folder), *(real[start::4] for start in range(4))]
+        lanes += [steps('asks', CHAPTER=folder), *(real[start::5] for start in range(5))]
     return lanes
 
 

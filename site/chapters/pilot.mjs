@@ -1,4 +1,4 @@
-import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
+import { asGiven, buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
@@ -1360,11 +1360,11 @@ export function mount(main, {runner, environment, built}) {
       // Output is below the code, out of sight on a phone. When none of the
       // lesson's hints knows the mistake, the box itself says why the build failed.
       // Curly quotation marks cause errors that a hint would take for another mistake.
-      const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
+      const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && !asGiven(text, spec) || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
       // The general hint is about the output. A program that crashed has another problem first.
       // The faulty program as given crashes in lesson 3.1, and there the general hint is about the crash.
-      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && text !== spec.faulty;
+      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && !asGiven(text, spec);
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));

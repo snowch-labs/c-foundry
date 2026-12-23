@@ -239,6 +239,19 @@ class TypedLessons(unittest.TestCase):
                 with self.subTest(lesson=lesson['lesson'], lines=item['lines']):
                     self.assertEqual((shown['state'], shown['status'], ''.join(shown['turns'])), ('exit', 0, item['out']))
 
+    def test_the_faulty_program_as_given(self):
+        """Empty lines, spaces and comments leave the program as given, so its general hint stays."""
+        for lesson in LESSONS:
+            spec, _ = fix_spec(page(lesson['lesson']))
+            text = spec['faulty']
+            same = [text, text + '\n\n', text.rstrip(), text.replace('\n', '\r\n'), text.replace(';\n', ';\n\n'), re.sub('(?m)^ +', '', text),
+                    text.replace(' < ', '<').replace(' = ', '  =  '), text.replace(';\n', '; // a note\n', 1), '/* a note */\n' + text]
+            other = [text.replace('int main', 'intmain'), text.replace('return 0', 'return 1'), text.replace('%d', '%d ', 1),
+                     re.sub(r'printf\("(\w+) ?', r'printf("\1  ', text, count=1), text.replace(' = ', ' = = ', 1), text.replace(';', ';;', 1)]
+            other = [source for source in other if source != text]
+            self.assertEqual(javascript('input.map(item => m.asGiven(...item))', [[source, spec] for source in same + other]),
+                             [True] * len(same) + [False] * len(other), lesson['lesson'])
+
     def test_fixes_and_attempts(self):
         for lesson in LESSONS:
             spec, words = fix_spec(page(lesson['lesson']))

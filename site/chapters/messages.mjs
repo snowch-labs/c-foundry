@@ -153,7 +153,7 @@ export function fixVerdict(result, spec) {
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
   else return {phase: 'pass', pass: true, hint: -1};
   // The faulty program as given gets the general hint.
-  if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1, judged};
+  if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
   const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
   const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code, turn: String(judged?.turn ?? '')};
   const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
@@ -227,7 +227,19 @@ export function endMessage(turn, timeout) {
   return turn.status ? exitMessage(turn.status) : 'The program ended.';
 }
 
-const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+// Is this the faulty program as the page gave it? Empty lines, spaces and comments
+// change nothing, except for spaces inside quotation marks, a word or a sign like <=.
+function bare(text) {
+  let out = '', gap = false, word = false;
+  for (const part of text.match(/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\/\/.*|\/\*[^]*?(?:\*\/|$)|\s+|\w+|[^]/g) ?? []) {
+    if (/^(?:\s|\/[/*])/.test(part)) { gap = true; continue; }
+    const now = /^\w/.test(part);
+    out += (gap && out && now === word ? ' ' : '') + part;
+    [gap, word] = [false, now];
+  }
+  return out;
+}
+export const asGiven = (source, spec) => bare(source) === bare(spec.faulty ?? '');
 // A source rule reads the program with its comments dropped. Its "source" pattern
 // reads only the text of the string literals, one per line, with each %% (a literal
 // percent sign) removed, so a rule about printf conversions never fires on the %
