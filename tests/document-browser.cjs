@@ -196,7 +196,8 @@ const BOOT = 370000;
       assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
       open();
       await page.waitForFunction(() => document.querySelector('#lesson-2 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: 60000});
-      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Your code and output are kept\.$/);
+      assert.equal(await page.textContent('#lesson-2 [data-status]'),
+        'Linux could not be loaded. Check your connection, then try again. Your code and output are kept.');
       await page.waitForTimeout(1500);
       assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
       await context.close();
@@ -361,6 +362,18 @@ const BOOT = 370000;
     assert.equal(await page.textContent('#lesson-1 [data-output]'), 'Hello, C!');
     await page.evaluate(() => { window.cFoundryCodeRunner.worker.mark = 'guest one'; });
     assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
+
+    // Without a connection, Next does not load (issue 33). The lesson and its
+    // running Linux stay, and the program builds again.
+    await context.setOffline(true);
+    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('[data-not-loaded]').waitFor();
+    assert.equal(await page.textContent('[data-not-loaded]'), 'The page you chose did not load, so this page stays open. ' +
+      'Your work is still here, and Linux is still running. Check your connection, then try again.');
+    assert.equal(page.url(), ch1 + 'lesson-1/');
+    await build('lesson-1');
+    assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
+    await context.setOffline(false);
 
     // Next leads to Lesson 1.2 in the same document. Its first build needs no new boot.
     await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-2/');

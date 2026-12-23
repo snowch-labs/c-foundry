@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615",
+  "shared_revision": "72e949299177d11a487361849eed2b695e6c7c79",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -13,7 +13,8 @@
     "migration": true,
     "pinned-runtime": true,
     "release-pipeline": false,
-    "rc4-guest": false
+    "rc4-guest": false,
+    "typed-input": false
   },
   "answers": {
     "HC-1": {
@@ -126,7 +127,7 @@
     },
     "HC-29": {
       "verdict": "partly",
-      "evidence": "One native modal (header check), theme, compiler and Linux in that order, one primary button \"Save Linux for offline use\". But opening it downloads: in a new Chromium profile, before any start, opening Settings made the page fetch 260 files, 7.0 MB, of the runtime. Almost all are notices and licence texts, which the runtime keeps before other files (own test on 2026-12-23, site/app.mjs:206-225 and site/shell/runtime-offline.mjs). A learner on a phone's data plan who only wants the dark theme pays for them, once.",
+      "evidence": "One native modal (header check), theme, compiler and Linux in that order, one primary button \"Save Linux for offline use\". But opening it still downloads something. Before any start it is no part of Linux and no notice, but the runtime frame with its two scripts, the list of files and the status, 75 KB in seven requests as sent. With v0.2.0-rc.2 it was 6.2 MB in 264 (own measurement, 2026-12-23; tests/runtime-browser.cjs holds the list). Code runner and Manuals are in the header. Source and licences is still there too, which HC-35 allows for now.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "HC-30": {
@@ -152,7 +153,7 @@
     },
     "HC-35": {
       "verdict": "meets",
-      "evidence": "The header link is on every page at every width and at least 48 px high, and it opens the block also while a program runs (tests/document-browser.cjs). Read again at shared 3f47e37, whose rule still puts the link in the header."
+      "evidence": "The header link is on every page at every width and at least 48 px high, and it opens the block also while a program runs (tests/document-browser.cjs). There is no link beside Build and run yet. The rule lets the header link pass until the release that moves it."
     },
     "HC-36": {
       "verdict": "meets",
@@ -238,7 +239,7 @@
     },
     "SE-15": {
       "verdict": "partly",
-      "evidence": "Program errors keep Linux; stop, crash and a failed start end it, and the failed start shows the recovery dialog (seen). Since pull request 32, Stop during a start always gives the next build a working Linux (tests/runtime-browser.cjs), and a start that fails because the browser blocks storage says so. A program that runs too long is stopped inside Linux after 30 seconds and Linux stays. That is kinder than the table, which says Terminated.",
+      "evidence": "Program errors keep Linux; stop, crash and a failed start end it, and the failed start shows the recovery dialog (seen). Since pull request 32, Stop during a start always gives the next build a working Linux (tests/runtime-browser.cjs), and Linux starts when the browser blocks storage. A file that does not arrive ends Linux with its own sentence. A program that runs too long is stopped inside Linux after 30 seconds and Linux stays. That is kinder than the table, which says Terminated.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/37"
     },
     "SE-16": {
@@ -306,7 +307,7 @@
     },
     "OU-8": {
       "verdict": "does-not-meet",
-      "evidence": "Lessons cannot be saved. The pinned runtime-linux v0.2.0-rc.2 can save itself, so the time for honest text only is over. Settings: \"Lesson pages need a connection, even with Linux saved.\" There is no service worker in site/.",
+      "evidence": "Lessons cannot be saved. The pinned runtime-linux v0.2.0-rc.3 can save itself, so the time for honest text only is over. Settings: \"Lesson pages need a connection, even with Linux saved.\" There is no service worker in site/.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "OU-12": {
@@ -315,7 +316,7 @@
     },
     "OU-13": {
       "verdict": "partly",
-      "evidence": "An older saved version stays, and the lesson offers the new one once (runtime-browser.cjs, v0.2.0-rc.1 to v0.2.0-rc.2). The course opens only the version it pins, so an older saved version does not start here; it helps only other courses. Answered as an extra, as OU-12.",
+      "evidence": "An older saved version stays, and the lesson offers the new one once (runtime-browser.cjs, from a made-up copy of v0.2.0-rc.1). The course opens only the version it pins, so an older saved version does not start here; it helps only other courses. Answered as an extra, as OU-12.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "OU-14": {
@@ -516,7 +517,7 @@
     },
     "CDG-38": {
       "verdict": "meets",
-      "evidence": "The pinned runtime-linux v0.2.0-rc.2 runs v64 (its notices page, linked from every page). The course ships no emulator: build.py's inventory lists 46 files, none of them wasm."
+      "evidence": "The pinned runtime-linux v0.2.0-rc.3 runs v64 (its notices page, linked from every page). The course ships no emulator: build.py's inventory lists 46 files, none of them wasm."
     },
     "CDG-39": {
       "verdict": "meets",
@@ -617,7 +618,7 @@
     },
     "CDG-61": {
       "verdict": "does-not-meet",
-      "evidence": "Settings says \"Lesson pages need a connection, even with Linux saved.\" (site/app.mjs:201). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, Next in lesson 1.2 left the course for the browser's own error page and ended the running Linux (seen in Chromium).",
+      "evidence": "Settings says \"Lesson pages need a connection, even with Linux saved.\" (site/app.mjs:201). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, a lesson that does not load leaves the open lesson, its address and the running Linux as they are, and a message says so (tests/stay-browser.cjs, tests/document-browser.cjs).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-62": {
@@ -639,7 +640,7 @@
     },
     "CDG-66": {
       "verdict": "partly",
-      "evidence": "Links swap the content in one document and Linux goes on, also during a start (document-browser.cjs; own measurement). The known limit applies: leaving during a build or run stops Linux, and code and progress are kept. Without a connection the router falls back to a full page load (router.mjs:138), which ends Linux and shows the browser's error page.",
+      "evidence": "Links swap the content in one document and Linux goes on, also during a start (document-browser.cjs; own measurement). A page that does not load leaves the open page and Linux as they are (tests/stay-browser.cjs). The known limit applies: leaving during a build or run stops Linux, and code and progress are kept. Back to an address of the course with a query, such as ?utm=1, is still a full page load, which ends Linux.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-67": {
@@ -664,7 +665,7 @@
     },
     "CDG-72": {
       "verdict": "meets",
-      "evidence": "The home page has the closed block with \"Use trusted code only. Keep secrets out of the guest.\" as its first line and the header link to it (site/index.html:16; runtime_pin.py html)."
+      "evidence": "The home page has the closed block with \"Use trusted code only. Keep secrets out of the guest.\" as its first line and the header link to it, which is always visible (site/index.html:16; runtime_pin.py html)."
     },
     "CDG-73": {
       "verdict": "meets",
@@ -696,18 +697,16 @@
       "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows no line numbers, so the learner counts (second reading, 2026-12-23)."
     },
     "CDG-80": {
-      "verdict": "partly",
-      "evidence": "Build and run works without a guess (seen). In step 1 the way on is \"Go to step 2 without a guess\". The words \"Not sure? Build and run anyway.\" or the like do not stand beside the choices.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
+      "verdict": "meets",
+      "evidence": "Build and run works without a guess (seen). In step 1 the way on without a guess is \"Go to step 2 without a guess\", a plain button (tests/steps-browser.cjs, group \"early\")."
     },
     "CDG-81": {
       "verdict": "meets",
       "evidence": "Program first at every width. At 390 by 844 px program and question take 428 to 733 px and the header scrolls away, so each fits. From 768 px the program stays on the left (tests/steps-browser.cjs group \"fits\")."
     },
     "CDG-82": {
-      "verdict": "partly",
-      "evidence": "After the run the answer stands in step 3 with a reason of one or two sentences, and step 1 closes to a row with the result. But step 1 can be closed before the first run (seen: aria-expanded went from true to false), and the choice is marked in another step than the question. The guide does not describe lessons in steps yet.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
+      "verdict": "meets",
+      "evidence": "After the run the answer stands in step 3, What happened, with the choice marked and a reason of one or two sentences. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
     },
     "CDG-83": {
       "verdict": "partly",
@@ -721,12 +720,11 @@
     },
     "CDG-85": {
       "verdict": "meets",
-      "evidence": "Seen: \"Fixed.\", then the done box, and \"Reset faulty program\" and \"Try again\" load the program again."
+      "evidence": "Seen: \"Fixed.\", then the done box. The home page and the chapter page show the mark."
     },
     "CDG-86": {
-      "verdict": "partly",
-      "evidence": "Choices are a group named by the question (accessibility tree), and rows, buttons and choices are at least 44 px. The steps close with a heading button and hidden=\"until-found\", not a native disclosure (MIGRATION-PILOT.md gives the reason). That the answer is spoken once was checked only by its live region, not with a screen reader.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
+      "verdict": "meets",
+      "evidence": "Choices are a group named by the question (accessibility tree). Each step title is a heading with a button. Rows, buttons and choices are at least 44 px. That the answer is spoken once was checked by its live region, not with a screen reader."
     },
     "CDG-87": {
       "verdict": "not-applicable",
@@ -809,7 +807,7 @@
     },
     "RP-1": {
       "verdict": "meets",
-      "evidence": "v64 only, through runtime-linux v0.2.0-rc.2. The combination is tested in CI with the real release files."
+      "evidence": "v64 only, through runtime-linux v0.2.0-rc.3. The combination is tested in CI with the real release files."
     },
     "RP-2": {
       "verdict": "meets",
@@ -892,11 +890,11 @@
     },
     "PLT-4": {
       "verdict": "meets",
-      "evidence": "The snapshot comes with each runtime version. PR 28 records that runtime-linux v0.2.0-rc.2 has a new one. If it does not fit, Linux boots normally (runtime-browser.cjs)."
+      "evidence": "The snapshot comes with each runtime version. The one of runtime-linux v0.2.0-rc.3 is in its inventory. If it does not fit, Linux boots normally (runtime-browser.cjs)."
     },
     "CAL-1": {
       "verdict": "partly",
-      "evidence": "The course pins shared 3f47e37. tests/test_conformance.py fails when the pin moves until CONFORMANCE.json names the new commit, and README.md says to read the changed rules again. Shared's main is one commit ahead (b10f749, the link beside Run), which a later import brings. No file records earlier comparisons.",
+      "evidence": "The course pins shared 72e9492, which is shared's main on 2026-12-23. tests/test_conformance.py fails when the pin moves until CONFORMANCE.json names the new commit, and README.md says to read the changed rules again. No file records earlier comparisons.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "LC-1": {
@@ -962,7 +960,7 @@
     },
     "RRC-10": {
       "verdict": "meets",
-      "evidence": "No link beside Build and run yet; the header link is on every page at every width, and the Code runner panel has its own. See HC-35 and HC-38."
+      "evidence": "No link beside Build and run yet, and the rule lets the header link pass until the release that moves it. The header link is on every page at every width, and the Code runner panel has its own. See HC-35 and HC-38."
     },
     "RRC-11": {
       "verdict": "meets",
@@ -973,13 +971,12 @@
       "evidence": "No page lacks the block or the link (Check 5 on every page), and the check stops a deploy. The course's own documents do not mention the 24 hours or how to turn the launch off."
     },
     "RRC-13": {
-      "verdict": "partly",
-      "evidence": "A start keeps only what it fetched, and the box in Settings turns keeping off. But opening Settings in a new browser, without any start, made the runtime fetch 7.0 MB in 260 files, mostly notices, only to keep them (own test, see HC-29). The cause is in the runtime's frame and the shell, not in a lesson.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+      "verdict": "meets",
+      "evidence": "A start keeps only what it fetched, and the box in Settings turns keeping off. Opening Settings without a start keeps nothing (HC-29)."
     },
     "RRC-14": {
       "verdict": "meets",
-      "evidence": "Own test: the offline manifest and every notice and licence file came before runtime.mjs and the disk files, and the browser's store then held 274 files. That a failed notice stops keeping rests on runtime-linux's own tests."
+      "evidence": "With v0.2.0-rc.3 the browser kept no runtime file before every notice and licence text was kept, also when a notice failed or the browser closed in between. After a first build it held 276 files (licensing look at pull request 50, in Chrome)."
     },
     "RRC-15": {
       "verdict": "meets",
@@ -996,6 +993,44 @@
     "RRC-18": {
       "verdict": "meets",
       "evidence": "LICENSE.txt is the one match and is allowed only as a licence row, printed with its path (runtime_pin.py:301-335, tests/test_runtime_pin.py:461, 478)."
+    },
+    "CDG-88": {
+      "verdict": "meets",
+      "evidence": "All ten lessons have the four steps of the rule, in this order. One is open, and the others are rows with a tick and a result. Without scripts and on paper all four are open (site/chapters/steps.mjs; tests/steps-browser.cjs). The chapter tasks have their own form."
+    },
+    "CDG-89": {
+      "verdict": "meets",
+      "evidence": "MIGRATION-PILOT.md, \"Early and out of order\", lists each state with its text and its one main button. The group \"early\" of tests/steps-browser.cjs tries each one."
+    },
+    "CDG-90": {
+      "verdict": "meets",
+      "evidence": "Any step opens at any time, and none opens or closes by itself. Step 3 opened before a run says \"Run the program first.\" and its main button leads to step 2 (tests/steps-browser.cjs, group \"early\")."
+    },
+    "CDG-91": {
+      "verdict": "partly",
+      "evidence": "Seven lessons have two short paragraphs before the program. In 1.4, 2.2 and 2.4 there is also a line or two of example code, so there are three things.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+    },
+    "CDG-92": {
+      "verdict": "meets",
+      "evidence": "test_copying_the_example_does_not_pass in tests/test_pilot.py builds the whole example, and each of its lines in place of each line of the program to fix, in every lesson. None passes."
+    },
+    "CDG-93": {
+      "verdict": "partly",
+      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box above the code. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+    },
+    "CDG-94": {
+      "verdict": "meets",
+      "evidence": "Start this lesson again, or Start this task again, is the last control of each lesson and task, and shows only when there is something to clear. It asks once. Then the page is as on a first visit, on twelve pages (tests/repeat-browser.cjs)."
+    },
+    "CDG-95": {
+      "verdict": "meets",
+      "evidence": "tests/repeat-browser.cjs compares every other key byte for byte, and tests/pilot-real-browser.cjs builds on the same Linux after parts are repeated."
+    },
+    "CDG-96": {
+      "verdict": "meets",
+      "evidence": "Try again, Reset example and Reset faulty program repeat one part each. Try again at the question hides the answer until the next run, and the done mark stays (tests/repeat-browser.cjs, tests/pilot-real-browser.cjs)."
     }
   }
 }

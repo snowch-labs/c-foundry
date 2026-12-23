@@ -119,6 +119,15 @@ nav{column-gap:1.1rem}
 .lesson-pager a[rel=next],.lesson-pager a:last-child:not([rel=prev]){margin-left:auto;align-items:flex-end;text-align:right}
 .lesson-pager span{font-size:.85rem;font-weight:650}
 @media(max-width:36rem){.lesson-pager a{max-width:100%}.lesson-pager a[rel=next],.lesson-pager a:last-child:not([rel=prev]){margin-left:0;align-items:flex-start;text-align:left}}
+/* A page that did not load (router.mjs): under the link, or at the foot of the window. */
+.not-loaded{border:1px solid var(--line);border-left:.3rem solid var(--accent);border-radius:.5rem;background:var(--card);padding:.7rem .9rem;margin:.6rem 0 1rem}
+.not-loaded p{margin:0}
+.not-loaded p+p,.not-loaded button{margin-top:.5rem}
+.not-loaded.at-foot{position:fixed;left:.7rem;right:.7rem;bottom:.7rem;z-index:5;max-width:44rem;max-height:60vh;display:flex;flex-direction:column;margin:0 auto;box-shadow:0 .2rem 1rem #0004}
+/* Only the words scroll, so the button stays in view with large text. */
+.not-loaded.at-foot>div{overflow:auto;min-height:0}
+.not-loaded.at-foot>button{flex:none;align-self:flex-start}
+@media print{.not-loaded{display:none}}
 .pilot-contents li>a{font-weight:650}
 .pilot-contents li>p{margin:0 0 .2rem}
 .pilot-start a{font-weight:650}

@@ -112,12 +112,12 @@ const {openStep} = require('./runtime-browser.cjs');
     await step('lesson-1', 'run');
     failRuntime = true;
     await page.locator('#lesson-1 [data-build]').click();
-    await wait('lesson-1', 'Linux stopped');
+    await wait('lesson-1', 'Linux could not');
     await stay();
     assert.equal((await runner()).state, 'stopped');
     assert.equal(await badge(), 'unavailable');
     // The failure is reported in the status line, not as program output.
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Linux stopped. Linux could not be loaded. ' +
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Linux could not be loaded. ' +
       'Check your connection, then try again. Your code and output are kept.');
     assert.equal(await output('lesson-1'), 'Output appears here after you build and run.');
     // The next click tries again, with no reload, as the status says.
@@ -267,11 +267,21 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.evaluate(async () => { for (const name of await caches.keys()) await caches.delete(name); });
     failRuntime = true;
     await page.locator('#lesson-4 [data-build]').click();
-    await wait('lesson-4', 'Linux stopped');
-    // The runtime names the cause, so there is no reload dialog to close.
-    assert.match(await page.textContent('#lesson-4 [data-status]'), /needs a file that is not saved on this device/);
+    await wait('lesson-4', 'Linux could not');
+    // A file that did not arrive may come on the next try, so the dialog offers that, and a reload.
+    await stay();
+    assert.match(await page.textContent('#lesson-4 [data-status]'), /^Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\. Your code and output are kept\.$/);
     assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.match(await page.textContent('#lesson-4 [data-stale]'), /Linux has stopped since this output/);
+    // Start in the header loads the frame again, which fails too. It says why once, with one next step.
+    await page.locator('#code-runner-open').click();
+    await page.locator('[data-runner-start]').click();
+    await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'stopped' && !window.cFoundryCodeRunner.busy);
+    assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.reason),
+      'Linux could not be loaded. Check your connection, then try again.');
+    assert.match(await page.textContent('[data-runner-status]'), /^Linux could not be loaded\. Check your connection, then try again\.$/);
+    await stay();
+    if (await page.locator('#code-runner-dialog').isVisible()) await page.keyboard.press('Escape');
     failRuntime = false;
     // Fix Lesson 1.1's faulty program, then leave and come back.
     // tests/lesson-form-real.cjs builds every fix and wrong attempt.

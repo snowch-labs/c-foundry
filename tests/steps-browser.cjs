@@ -1547,6 +1547,7 @@ const assert = require('node:assert/strict');
       await tab.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
       await tab.goto(LESSON);
       await ready(tab);
+      assert.equal(await text(tab, '[data-status]'), '');
       await step(tab, 'fix');
       await tab.fill('[data-code]', FIXED(await code(tab)));
       await build(tab, good);
