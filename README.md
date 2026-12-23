@@ -53,7 +53,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -105,7 +105,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach 3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615
+git -C .work/shared checkout --detach 72e949299177d11a487361849eed2b695e6c7c79
 python3 -B build.py preflight
 python3 -B -m unittest discover -s tests
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
@@ -114,7 +114,7 @@ export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
 # The pinned runtime release's offline archive, as verify.yml fetches it:
 # SHA256SUMS and runtime-linux/<version>/ from its tar.
-export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.2
+export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.3
 bash tests/check-browser.sh
 python3 -B build.py verify
 ~~~
