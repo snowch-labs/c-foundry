@@ -17,7 +17,7 @@
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 5</span></p>
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 6</span></p>
 <article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="auto">
 <h1 aria-describedby="lesson-place">3.3 else if</h1>
 <p>A program can choose from more than two parts. Put another <code>if</code> straight after <code>else</code> with its own condition.</p>
@@ -118,7 +118,7 @@ int main(void) {
     }
     return 0;
 }</code></pre>
-<script type="application/json" data-fix-inputs>[{"lines": ["80"], "turns": ["How many marks? ", "Gold\n"]}, {"lines": ["60"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["50"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["30"], "turns": ["How many marks? ", "Bronze\n"]}]</script>
+<script type="application/json" data-fix-inputs>[{"lines": ["80"], "turns": ["How many marks? ", "Gold\n"]}, {"lines": ["79"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["50"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["49"], "turns": ["How many marks? ", "Bronze\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-source="\b(?:elseif|elsif|elif)\b">C has no such word. Write <code>else</code> and <code>if</code> as two words.</template>
 <template data-fix-hint data-phase="build" data-when-source="else\s*\(">An <code>else</code> with a condition also needs the word <code>if</code> before the condition.</template>
 <template data-fix-hint data-phase="build" data-when-error="&#x27;else&#x27; without a previous &#x27;if&#x27;">Nothing may stand between the closing brace and <code>else</code> here. Look for a line or a semicolon that is in the way.</template>

@@ -17,7 +17,7 @@
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 5 of 5</span></p>
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 5 of 6</span></p>
 <article class="pilot-lesson" id="lesson-5" data-lesson="decisions-loops-5" data-timeout="10" data-typed="auto">
 <h1 aria-describedby="lesson-place">3.5 while</h1>
 <p>An <code>if</code> part runs once at most. A <code>while</code> part runs again and again, as long as its condition is true. That is a loop, and each time through it is one pass.</p>
@@ -103,7 +103,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-5" data-fix aria-label="Fix this code">
-<p data-fix-goal>You save 10 coins a week until you have 50 or more. This program should print how many weeks that takes. For 20 coins that is 3 weeks. It never ends, because one line is missing.</p>
+<p data-fix-goal>You save 10 coins a week until you have 50 or more. This program should print how many weeks that takes. For 20 coins it should print “Weeks: 3”. It never ends, because one line is missing.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 20. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -115,27 +115,27 @@ int main(void) {
     while (coins &lt; 50) {
         weeks = weeks + 1;
     }
-    printf(&quot;%d weeks\n&quot;, weeks);
+    printf(&quot;Weeks: %d\n&quot;, weeks);
     return 0;
 }</code></pre>
-<script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "3 weeks\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "5 weeks\n"]}, {"lines": ["60"], "turns": ["How many coins now? ", "0 weeks\n"]}]</script>
+<script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "Weeks: 3\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "Weeks: 5\n"]}, {"lines": ["49"], "turns": ["How many coins now? ", "Weeks: 1\n"]}, {"lines": ["50"], "turns": ["How many coins now? ", "Weeks: 0\n"]}]</script>
 <template data-fix-hint data-phase="time" data-when-source="coins\s*=\s*\+?\s*10\s*;">That stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
 <template data-fix-hint data-phase="time" data-when-source="^\s*coins\s*\+\s*10\s*;">That works out a sum and does not store it. Store the result back in <code>coins</code> itself.</template>
 <template data-fix-hint data-phase="time" data-when-source="coins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change there. Put it between the braces of the loop.</template>
-<template data-fix-hint data-phase="output" data-when-output="^30 weeks$">That saves 1 coin a week. You save 10.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Weeks: 30$">That saves 1 coin a week. You save 10.</template>
 <template data-fix-hint data-phase="output" data-when-source="weeks\s*(?:&lt;=?|!=)\s*\d">That is right for 20 coins only. Let the loop count the weeks from the number you type.</template>
 <template data-hint-general>The loop goes on as long as there are fewer than 50 coins. What should happen to <code>coins</code> in each pass?</template>
 <template data-fix-pass>Each pass now adds 10 coins, so the condition becomes false and the loop ends.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.5 done.</strong> It is now ticked on the contents page.</p><a href="../">Next: Chapter 3 lessons</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.5 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-6/">Next: 3.6 Asking again</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 3.4 Combining conditions</a><a href="../"><span>Back to</span> Chapter 3 lessons</a></nav>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 3.4 Combining conditions</a><a rel="next" href="../lesson-6/"><span>Next</span> 3.6 Asking again</a></nav>
 </main>
 <footer>
 <details class="source-details">
