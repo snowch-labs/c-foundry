@@ -373,7 +373,7 @@ export function mount(main, {runner, environment, built}) {
     const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
     lesson.done ||= now.done === true;
-    if (!form || now.fixVersion === form.fix.version) lesson.tries = Math.max(lesson.tries, triesOf(now));
+    if ((!form || now.fixVersion === form.fix.version) && triesOf(now) !== triesOf(before)) lesson.tries = triesOf(now);
     if (form && now.questionVersion === form.question) lesson.unasked &&= now.newQuestion === true;
     if (form && now.fixVersion === form.fix.version) {
       lesson.unread &&= now.newFix === true;
@@ -1346,6 +1346,8 @@ export function mount(main, {runner, environment, built}) {
       box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
       if (verdict.judged) box.append(' ', typedSets(spec.inputs));
       lesson.steps?.passed(text);
+      // A later change to the right program gets three tries of its own.
+      lesson.tries = 0;
       if (lesson.done && lesson.steps) save(lesson);
       complete(lesson);
       renderDone(lesson);
@@ -1435,6 +1437,11 @@ export function mount(main, {runner, environment, built}) {
     box.hidden = true;
     name.textContent = 'Show the answer';
     box.append(name, answer.content.cloneNode(true));
+    if (article.querySelector('[data-fix-source]')) {
+      const rest = document.createElement('p');
+      rest.textContent = 'Keep the other lines as the page gave them. “Reset faulty program” brings all of them back.';
+      box.append(rest);
+    }
     // Its end is in view when it opens, as far as the box fits.
     box.addEventListener('toggle', () => { if (box.open) box.scrollIntoView({block: 'nearest'}); });
     return box;

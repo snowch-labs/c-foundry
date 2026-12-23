@@ -124,10 +124,9 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-code="\bbonus\s*=\s*4\s*;[\s\S]*\bscore\s*=(?!=)">Your program stores a new score after the bonus has changed, but Output is still different. The score is the points and the new bonus together.</template>
 <template data-hint-general>The line that creates <code>score</code> stores a number once. Which value does that line use for <code>bonus</code>? The fix belongs below the line that gives <code>bonus</code> the value 4.</template>
 <template data-fix-pass>The score is now worked out after the bonus has changed, so the score uses the new bonus.</template>
-<template data-answer data-answer-lines="6-7"><p>These two lines should change places:</p>
-<pre class="pilot-snippet">bonus = 4;
-int score = points + bonus;</pre>
-<p>The program works out the score once, so the bonus must change before that line.</p></template>
+<template data-answer data-answer-lines="after 7"><p>Add this line below the line that gives <code>bonus</code> the value 4:</p>
+<pre class="pilot-snippet">score = points + bonus;</pre>
+<p>The variable <code>score</code> keeps its old number until the program stores a new one.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
