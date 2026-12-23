@@ -2,10 +2,17 @@
 
 ## Scope
 
-The learner distinguishes edited source from the executable produced by
-the last successful compilation. Check for a prediction before running,
-a revised answer after rebuilding and transfer to a third direction.
-A correct click alone cannot establish understanding.
+Chapters 1 and 2: ten lessons in four steps (read and guess, run the program,
+what happened, fix a program and check it) and two chapter tasks. Each lesson
+runs real GCC on Linux in the browser.
+
+The learner reads a program, predicts what Output shows, builds and runs it,
+compares, and then repairs one fault in another program. A correct guess alone
+does not show understanding. The page marks a lesson as done when the repaired
+program passes its check.
+
+The entries below are in the order in which they were made. The first ones
+describe a single lesson that the course no longer has.
 
 ## Dependency record
 
@@ -237,6 +244,22 @@ in tracked files. This avoids documentation-only commits invalidating their own
 evidence. Every new head requires fresh CI and independent review; earlier
 passes do not transfer automatically.
 
+### The machine and the checks
+
+| | |
+| --- | --- |
+| Linux | runtime-linux v0.2.0-rc.2, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
+| Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
+| Shared project | `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`, pinned in `.github/workflows/verify.yml` |
+| Browser checks | `tests/check-browser.sh`, run by the required `course` check in Chrome on Linux. The summary of each run names the Chrome version |
+
+### Review instructions
+
+Review this course against the shared project's
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/lab-acceptance.md), at the commit that this course pins.
+
 ### Shared acceptance gates
 
 The gate structure follows shared `docs/lab-acceptance.md` at the pinned
@@ -463,6 +486,55 @@ and [runtime release contract](https://github.com/snowch-labs/course-and-lab-sha
 now record the same decision. It is a project rule, not a licence condition:
 the licensing review says that no licence asks for the offer.
 
+## 2026-12-22 and 2026-12-23 · The ten lessons in steps
+
+[Pull request 29](https://github.com/snowch-labs/c-foundry/pull/29) put lesson
+1.2 in four steps. [Pull request
+30](https://github.com/snowch-labs/c-foundry/pull/30) did the same for the other
+nine lessons. It also gave six of the ten lessons a new program to fix. In those
+six, a learner could pass by copying the example or a line of it.
+
+Automated reviews by independent agents read each one, and read the final state
+again after the corrections:
+
+| Pull request | First review | Final look | Live as |
+| --- | --- | --- | --- |
+| 29 | [b17cbe3](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7958401233): two points to fix first | [8560475](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7963087420): ready | [4bf84b2](https://github.com/snowch-labs/c-foundry/commit/4bf84b2885b6a36ceebc2f6c6b57de92a18f50c3) |
+| 30 | [d8cd5c4](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7972569324) and [a52b1da](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7977290177): one point to fix first in each | [eea9636](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7979283316): good to merge | [2b1bec5](https://github.com/snowch-labs/c-foundry/commit/2b1bec56170f5532a041e51b7ede79f2d40d8bf0) |
+
+The points to fix first were:
+
+- a page that named a button out of view on a phone, and a step that showed the
+  wrong program during a build (29);
+- a message that did not say that an old fix had been removed, and a tab that
+  could delete newer work from another tab (30).
+
+On 2026-12-23 the owner decided the new question of lesson 1.4: what will Output
+show when one line has a mistake?
+
+**Licences.** Neither pull request had a full licensing look before its merge.
+For 30, an independent automated agent only checked at `eea9636` that nothing
+about licences had changed since `777a642`, and that check was not published. It
+did not check the new lesson texts for copied text. An independent automated
+agent made a licensing look at each one on 2026-12-23, after the merge:
+
+- [29](https://github.com/snowch-labs/c-foundry/pull/29#issuecomment-7987459286):
+  nothing new from outside, and no text in lesson 1.2 that looks copied;
+- [30](https://github.com/snowch-labs/c-foundry/pull/30#issuecomment-7987459846):
+  nothing new from outside, and no lesson text, program, question or hint that
+  looks copied. Neither look found anything that needs a credit.
+
+These looks are careful readings by a machine, not legal advice. The agent read
+all the new text, compared it by program with the GNU C manual and the Linux
+manual pages, and made ten web searches. It did not have the full text of C
+textbooks or of the GNU C Library manual. A search cannot prove that a text is
+original.
+
+**Limits.** The reviews read the lessons, the fixes and the saved work. They had
+no list of wording rules, so unclear words passed: issue
+[43](https://github.com/snowch-labs/c-foundry/issues/43). A screen reader, a
+printer and a real on-screen keyboard were not tried.
+
 ## 2026-12-23 · The shared shell's follow-up
 
 The shared shell moves to
@@ -519,3 +591,44 @@ are short again.
 One commit after these looks changes the old words of the offer of a newer Linux
 in `tests/runtime-browser.cjs`, and this record. It changes nothing that a
 learner gets, so it had no look of its own.
+
+## 2026-12-23 · Conformance review
+
+**Worst for a learner:** the lessons cannot be opened without a connection, even
+with Linux saved
+([issue 33](https://github.com/snowch-labs/c-foundry/issues/33)).
+
+An automated review by an independent agent answered every shared rule that
+applies to the course. The answers are in [CONFORMANCE.json](CONFORMANCE.json).
+
+| | |
+| --- | --- |
+| Commit | `2b1bec56170f5532a041e51b7ede79f2d40d8bf0` |
+| Rules | shared `b10f749790b037921320fab78b28a74d84688f7d` |
+| Profile | in `CONFORMANCE.json` |
+| Tried in | Chromium on Linux, with the released files of runtime-linux v0.2.0-rc.2 |
+| Reviewer | an independent automated agent |
+
+The answers name files and lines at that commit. The agent that wrote pull
+request 32 then answered again the rules that it changes, and set the file to
+the rules of shared
+[3f47e37](https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615),
+which the course pinned then. Both lists have the same 247 rules; ten are worded
+in another way, about the place of the link to the sources.
+
+A second automated reader then read 60 of the "meets" answers again, all 50 of
+the course design guide among them. It found 41 right, 18 only partly true and
+one wrong. Of those 19 answers, 17 are changed. The other two meet their rule now
+that this file has the missing records. `CONFORMANCE.json` has 142 "meets"
+answers, and 99 of them have not had a second reading. Two of the 99 are from the
+course design guide: CDG-30 and CDG-68, which became "meets" with pull request
+32.
+
+Each finding that nobody was working on has an issue, 33 to 45.
+[Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the
+second reading left, and smaller points of the first one.
+
+Not tried: Firefox, Safari, a real phone, a screen reader, a printer and the
+live site. The review is a careful reading by a machine. It is not a legal
+opinion, and it does not replace the people that
+[issue 45](https://github.com/snowch-labs/c-foundry/issues/45) asks for.

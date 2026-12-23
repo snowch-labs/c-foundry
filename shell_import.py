@@ -78,6 +78,15 @@ def notice(text):
     return head + '\n'.join([*lines, line]) + '\n'
 
 
+def current_review(text, old, new):
+    """Names the new commit in the current record: between backticks, and in the
+    links under Review instructions."""
+    text = text.replace('`' + old + '`', '`' + new + '`')
+    head, title, rest = text.partition('### Review instructions\n')
+    links, line, rest = rest.partition('\n### ')
+    return head + title + links.replace('/' + old + '/', '/' + new + '/') + line + rest
+
+
 def sums(names, root, prefix=''):
     return ''.join(f'{build.digest(root/name)}  {prefix}{name}\n' for name in names)
 
@@ -104,7 +113,7 @@ def main(argv):
         build.require(old in text, f'{path} does not name {old}')
         path.write_text(text.replace(old, new))
     review = Path('REVIEW.md')
-    review.write_text(review.read_text().replace('`' + old + '`', '`' + new + '`'))
+    review.write_text(current_review(review.read_text(), old, new))
     readme = copies/build.SHELL_NOTICE
     readme.write_text(notice(readme.read_text()))
     Path('shell.sha256').write_text(sums(names, build.SHARED/SOURCE, SOURCE))
