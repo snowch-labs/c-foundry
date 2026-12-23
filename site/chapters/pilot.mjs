@@ -451,6 +451,8 @@ export function mount(main, {runner, environment, built}) {
   }
 
   function restore(lesson) {
+    // First, because reading storage throws when the browser blocks it.
+    calm(lesson, 'Not built yet.', false);
     try {
       const saved = localStorage.getItem(lesson.key);
       lesson.known = saved;
@@ -458,14 +460,12 @@ export function mount(main, {runner, environment, built}) {
       lesson.started = draft?.started;
       lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
-        calm(lesson, 'Not built yet.', false);
         kept(lesson, EDITS);
         return;
       }
       if (lesson.form) restoreForm(lesson, draft);
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
-      calm(lesson, 'Not built yet.', false);
       // The same Linux made this lesson's last build, so its output is current.
       const held = builds.get(lesson.id);
       if (held && runner.worker && held.worker === runner.worker) {

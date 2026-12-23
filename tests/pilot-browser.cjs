@@ -456,6 +456,7 @@ const assert = require('node:assert/strict');
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
     await page.reload();
     await ready('lesson-1');
+    assert.equal(await page.textContent('#lesson-1 [data-status]'), '');
     await page.fill('#lesson-1 [data-code]', valuesOriginal + '\n// storage check\n');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     await page.check('#lesson-1 input[value="A"]');
