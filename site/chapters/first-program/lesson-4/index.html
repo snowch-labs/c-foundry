@@ -111,7 +111,9 @@ int main(void) {
 <template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;;&#x27;">The quotation marks hold only the text to print. The closing parenthesis after the text closes the call, so it goes outside them.</template>
 <template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the text. The text should end straight after <code>\n</code> and before the closing parenthesis.</template>
 <template data-fix-hint data-phase="build" data-when-error="stray &#x27;\\&#x27; in program">The <code>\n</code> is part of the text, so it belongs inside the quotation marks.</template>
+<template data-fix-hint data-phase="output">It builds now, but it should print Goodbye.</template>
 <template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should it end?</template>
+<template data-fix-pass>The text now ends at the second quotation mark, so GCC reads the rest of the line as code.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>

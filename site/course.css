@@ -298,6 +298,7 @@ footer{margin:1.5rem 0}
 .step-next button,.step-need button{padding-inline:min(.8rem,4vw);max-width:100%}
 .is-steps button,.is-steps summary{overflow-wrap:anywhere}
 .step-notice,.step-news,.step-wait,.is-steps .step-body>.edit-note{margin:.2rem 0 .8rem}
+.pilot-lesson .step-news{font-weight:400}
 .step-need{margin:1rem 0 0}
 .step-need p{margin:0 0 .7rem}
 .step-need button{min-height:48px}
@@ -308,6 +309,8 @@ footer{margin:1.5rem 0}
 }
 .step-more,.pilot-lesson .lesson-try{margin-top:.6rem}
 .step-more[hidden]{display:none}
+.step-copy{margin:.4rem 0 .6rem}
+.step-copy button{min-height:44px}
 .step-more>summary,.lesson-try>summary{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.95rem}
 .step-more>summary::before,.lesson-try>summary::before{content:"\25B8";content:"\25B8" / ""}
 .step-more[open]>summary::before,.lesson-try[open]>summary::before{content:"\25BE";content:"\25BE" / ""}

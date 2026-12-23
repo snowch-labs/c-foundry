@@ -116,7 +116,7 @@ The program to fix is not the example. The learner can open the example in step 
 | 2.5 | 0 minus 1 | 3 minus 5 |
 
 - `test_copying_the_example_does_not_pass` tries the whole example, and each of its lines in place of each line of the faulty program, in every lesson.
-- `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." A finished lesson stays finished.
+- `data-fix-version` goes up when a fix program changes. A record with work on another version gets the new program, and the step says "This step has a new program since your last visit." The record keeps that news (`newFix`) until the learner has opened step 4. A learner who had changed the old program also reads that this work is not in the editor. It is kept (`oldFix`), and stands under "Your old program" at the end of the step, with a button to copy it, until the new program is fixed. `<template data-old-faulty>` holds each earlier program as given, so an untouched one is not taken for work. A finished lesson stays finished.
 - When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
 
 Changed for every lesson at the same time:
@@ -126,11 +126,11 @@ Changed for every lesson at the same time:
 
 ### Early and out of order
 
-The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
+The first owner test on a phone found a dead end: What happened, opened before any run, said to run the program, had no button for it, and had "Next: fix a program" as its main button. Each state below has its own text and at most one main button, and a test in the group `early` of `tests/steps-browser.cjs`. All of it is in `steps.mjs`, so a converted lesson has it too.
 
 | Step | State | Text | Main button |
 | --- | --- | --- | --- |
-| 1 | No guess yet | The question | Skip the guess, and run it |
+| 1 | No guess yet | The question | None. "Skip the guess, and run it" is a plain button. |
 | 1 | A guess, or an answered question | The question, or the answer | Next: run it |
 | 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: run it |
 | 2 | Before a run | The step's own line | Build and run. There is no Next yet. |
@@ -150,8 +150,8 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
 | 4 | That build stopped, or Linux failed | The goal, and the status line says why | Build and run |
-| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits | Build and run |
-| 4 | The program to fix changed since the last visit | That there is a new program, and that a finished lesson stays done. Then the goal. | Build and run |
+| 4 | Not fixed yet | The hint, or the first error when the build failed and no hint fits, or that the program did not end | Build and run |
+| 4 | The program to fix changed since the last visit | That there is a new program, where the work on the old one is, and that a finished lesson stays done. Then the goal. | Build and run |
 | 4 | Fixed | The goal, Fixed, and that the lesson is done | Next: the next lesson |
 | 4 | Fixed, on a later visit | That the lesson is done, and Try again. No goal, because this program has no fault now. | Next: the next lesson |
 | 4 | The fix is changed again, or the faulty program is back | The goal | Build and run |

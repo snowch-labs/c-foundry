@@ -145,6 +145,25 @@ export function mountSteps(lesson, {bring, moved}) {
   // The fix step's program changed since the learner's last visit.
   const news = make('p', 'pilot-note step-news');
   form.goal.before(news);
+  // Work on the old program, at the end of the step. A tap copies it.
+  const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy it'), copied = make('span');
+  oldCode.tabIndex = 0;
+  oldCode.setAttribute('aria-label', 'Your old program');
+  copy.type = 'button';
+  copied.setAttribute('role', 'status');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(oldCode.textContent);
+      write(copied, ' Copied.');
+    } catch {
+      getSelection().selectAllChildren(oldCode);
+      write(copied, ' Selected. Copy it from here.');
+    }
+  });
+  const copyLine = make('p', 'step-copy');
+  copyLine.append(copy, copied);
+  old.append(oldCode, copyLine);
+  row('fix').body.append(old);
   const notice = make('p', 'pilot-note step-notice'), wait = make('p', 'pilot-note step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
@@ -205,7 +224,10 @@ export function mountSteps(lesson, {bring, moved}) {
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;
     if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    write(row('read').body.querySelector('[data-next]'), choice || marked ? ONWARD.run : 'Skip the guess, and run it');
+    // Without a guess it is there, but it is not what the page asks for.
+    const onwardToRun = row('read').body.querySelector('[data-next]');
+    write(onwardToRun, choice || marked ? ONWARD.run : 'Skip the guess, and run it');
+    onwardToRun.classList.toggle('pilot-primary', Boolean(choice || marked));
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
@@ -260,7 +282,12 @@ export function mountSteps(lesson, {bring, moved}) {
     how.hidden = finished();
     form.goal.hidden = finished() && form.fixFeedback.hidden;
     news.hidden = !lesson.renewed || finished();
-    write(news, 'This step has a new program since your last visit.' + (lesson.done ? ' The lesson stays done.' : ''));
+    old.hidden = !lesson.oldFix || finished();
+    write(oldCode, lesson.oldFix ?? '');
+    write(news, 'This step has a new program since your last visit.' +
+      (lesson.oldFix ? ' Your fix was for the old one, so it is no longer in the editor. You can read and copy it at the end of this step.' : '') +
+      (lesson.done ? ' The lesson stays done.' : ''));
+    if (current === 'fix' && !news.hidden) lesson.unread = false;
     if (finished()) form.redo.parentNode.hidden = false;
     lesson.describe(lesson.mode === 'fix' && !form.goal.hidden);
   }

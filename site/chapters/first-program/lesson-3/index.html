@@ -89,7 +89,7 @@ printf("Progress: 75%%\n");</code></pre></li></ol>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-first-program-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern=",\s*65\s*\)" data-fix-variant-replacement=", 40)" data-fix-variant-find="the argument 65" data-fix-variant-change="the argument 40" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-first-program-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern=",\s*65(?=\s*[,)])" data-fix-variant-replacement=", 40" data-fix-variant-find="the argument 65" data-fix-variant-change="the argument 40" aria-label="Fix this code">
 <p data-fix-goal>This program should print Loaded: 65%, but it does not print the number. It has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -101,11 +101,20 @@ int main(void) {
 <pre data-fix-target hidden>Loaded: 65%</pre>
 <pre data-fix-variant-target hidden>Loaded: 40%</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*\)">In a format string, <code>%%</code> always prints a percent sign. To print the number 65, the format needs a conversion that takes the argument.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. To print the number 65, the format needs a conversion that takes the argument.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. Print it with a conversion.</template>
 <template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep it after the format string and print it with a conversion.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about the last percent sign. One percent sign alone starts a conversion. The end of the text was right with two.</template>
 <template data-hint-general>Output should show the number 65 with one percent sign after it. Which part of the format string takes the argument?</template>
+<template data-fix-pass>The conversion <code>%d</code> takes the argument 65 and prints it as a number.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Count: %%d\n&quot;, 3);
+    printf(&quot;Progress: 100%%\n&quot;);
+    return 0;
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>

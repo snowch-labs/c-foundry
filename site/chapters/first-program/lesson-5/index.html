@@ -105,6 +105,15 @@ count=13</pre>
 <template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7$">The lines are apart now, but the count is still 7. It counts what line 4 writes. Which call should end the Welcome line?</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Welcome to Good evening and count= did not change. Print the number that <code>written</code> holds.</template>
 <template data-hint-general>Welcome should end with a newline. Watch what that does to the count.</template>
+<template data-fix-pass>The newline is a character too. Welcome has seven letters, so with the newline <code>printf</code> returns 8.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int written = printf(&quot;Hi!&quot;);
+    printf(&quot;count=%d\n&quot;, written);
+    return 0;
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.5 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 1 task: write a program</a></div>

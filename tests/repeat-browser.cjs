@@ -301,7 +301,7 @@ const assert = require('node:assert/strict');
     const redo = page.getByRole('button', {name:'Try again with this program', exact:true});
     accept = false;
     // The feedback is read out when it changes, and the button is not part of it.
-    assert.equal(await text('[data-fix-feedback]'), 'Fixed. Your program prints the expected output.');
+    assert.equal(await text('[data-fix-feedback]'), 'Fixed. The operator % gives what is left after the whole hours are taken out.');
     await redo.click();
     assert.deepEqual(questions(), ['Load the faulty program again and clear your changes to it? The lesson stays done.']);
     assert.equal(await code(), fixed);
