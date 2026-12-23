@@ -1,0 +1,227 @@
+{
+  "parts": [
+    {
+      "title": "Start with C",
+      "summary": "Write small programs that decide, repeat, and work with lists and text.",
+      "chapters": [
+        {"folder": "first-program", "title": "Your first C program",
+         "summary": "Run a program, read its output and fix its first errors."},
+        {"folder": "values", "title": "Values, types, and expressions",
+         "summary": "Store numbers and characters, and predict what arithmetic gives."},
+        {"folder": "decisions-loops", "title": "Decisions and loops",
+         "summary": "Ask for values, choose which lines run, and repeat lines."},
+        {"folder": "functions", "title": "Functions",
+         "summary": "Write your own functions, use the results, and check each function."},
+        {"folder": "arrays-text", "title": "Arrays and text",
+         "summary": "Keep lists of values, search a list, and see how C stores text."},
+        {"folder": "lines-text", "title": "Lines of text",
+         "summary": "Read a line that someone types, copy text safely, and turn digits into a number."}
+      ]
+    },
+    {
+      "title": "Memory and files",
+      "summary": "Work with memory directly, group values, and keep data in a file.",
+      "chapters": [
+        {"folder": "pointers", "title": "Pointers",
+         "summary": "Change a value through its address, and walk through an array with a pointer."},
+        {"folder": "number-limits", "title": "Numbers at their limits",
+         "summary": "Check a calculation before the result gets too large for its type."},
+        {"folder": "heap-memory", "title": "Memory you ask for",
+         "summary": "Ask for memory while the program runs, make the room larger, and give the memory back."},
+        {"folder": "structs", "title": "Structs",
+         "summary": "Group values that belong together, and find one record among many."},
+        {"folder": "bits-bytes", "title": "Bits and bytes",
+         "summary": "Read and change single bits, and store a number in an agreed order of bytes."},
+        {"folder": "files", "title": "Files",
+         "summary": "Write data to a file, read the data back, and notice when a file is damaged."},
+        {"folder": "several-files", "title": "Programs in several files",
+         "summary": "Split a program into files, and choose which names each file shares."},
+        {"folder": "find-faults", "title": "Finding faults",
+         "summary": "Test the edges of a function, and find a fault with a debugger."}
+      ]
+    },
+    {
+      "title": "Solving problems",
+      "summary": "Choose a way to solve a problem, and know how the work grows.",
+      "chapters": [
+        {"folder": "counting-work", "title": "Counting work",
+         "summary": "Predict how much more work a program does when its input doubles."},
+        {"folder": "searching", "title": "Searching",
+         "summary": "Find a value in a sorted list in a few steps, and explain why the search is correct."},
+        {"folder": "recursion", "title": "Recursion",
+         "summary": "Write a function that calls itself, and draw the calls that are still open."},
+        {"folder": "sorting", "title": "Sorting",
+         "summary": "Sort a list in several ways, and choose the way that fits the data."},
+        {"folder": "strategies", "title": "Trying, choosing, remembering",
+         "summary": "Solve a puzzle by trying choices, and avoid doing the same work twice."}
+      ]
+    },
+    {
+      "title": "Data structures",
+      "summary": "Build the structures that keep data in order and find a value fast.",
+      "chapters": [
+        {"folder": "lists", "title": "Growing arrays and linked lists",
+         "summary": "Build a list that grows, and remove an item from the middle."},
+        {"folder": "stacks-queues", "title": "Stacks and queues",
+         "summary": "Keep work in the order you need, and check that brackets match."},
+        {"folder": "hash-tables", "title": "Hash tables",
+         "summary": "Find a word among thousands with only a few comparisons."},
+        {"folder": "search-trees", "title": "Search trees",
+         "summary": "Keep values sorted while you add more, and keep the tree balanced."},
+        {"folder": "heaps", "title": "Heaps",
+         "summary": "Always take the most urgent job first."},
+        {"folder": "graphs", "title": "Graphs",
+         "summary": "Store a map of places and roads, and find the shortest way."}
+      ]
+    },
+    {
+      "title": "Build a small database",
+      "summary": "Write a database that stores rows, answers questions, and keeps its data.",
+      "chapters": [
+        {"folder": "table", "title": "A table in memory",
+         "summary": "Add, find, change and remove rows, and refuse a row that is wrong."},
+        {"folder": "parsing", "title": "Understanding a command",
+         "summary": "Turn typed text into a command that your program can follow."},
+        {"folder": "queries", "title": "Answering questions",
+         "summary": "Choose rows and columns, sort the rows, and add up a column."},
+        {"folder": "saving", "title": "Keeping the data",
+         "summary": "Save the table in a file, and load only a file that is complete."}
+      ]
+    },
+    {
+      "title": "A faster, safer database",
+      "summary": "Find rows without reading every one, and survive a sudden stop.",
+      "chapters": [
+        {"folder": "pages", "title": "Pages",
+         "summary": "Pack rows of different lengths into blocks of a fixed size."},
+        {"folder": "index", "title": "An index",
+         "summary": "Find one row, or a range of rows, without reading the whole table."},
+        {"folder": "query-plans", "title": "Choosing the fast way",
+         "summary": "Let the database choose how to answer, and show the choice."},
+        {"folder": "recovery", "title": "All or nothing",
+         "summary": "Make several changes count together, also when the program stops in the middle."},
+        {"folder": "finish-database", "title": "Testing and finishing",
+         "summary": "Test the database at every point where it can stop, and describe the database file for others."}
+      ]
+    },
+    {
+      "title": "The database with SIMD",
+      "summary": "SIMD means that one instruction works on several values at once. Answer a query of your own database in fewer steps.",
+      "chapters": [
+        {"folder": "lanes", "title": "Several values at once",
+         "summary": "Add several numbers with one instruction, and handle the numbers left over."},
+        {"folder": "processor-choice", "title": "One program, several processors",
+         "summary": "Run the fast version on a processor that has the instructions, and keep a plain version for every other processor."},
+        {"folder": "columns", "title": "Columns side by side",
+         "summary": "Keep each column of your table together in memory, so that one instruction reads several values."},
+        {"folder": "row-masks", "title": "Choosing rows with a mask",
+         "summary": "Compare several rows at once, and turn the marked places into row numbers."},
+        {"folder": "column-totals", "title": "Adding up a column",
+         "summary": "Answer one query with a plain loop and with SIMD, and compare the results and the steps."}
+      ]
+    },
+    {
+      "title": "The database on a GPU",
+      "summary": "Write GPU programs in C, and let the GPU choose, group and join your rows.",
+      "chapters": [
+        {"folder": "first-gpu", "title": "Your first GPU program",
+         "summary": "Start many threads on a GPU, let each thread write its own value, and copy the values back."},
+        {"folder": "gpu-filter", "title": "Choosing rows on a GPU",
+         "summary": "Choose rows and add up a column on a GPU, and check the answer with your plain C program."},
+        {"folder": "gpu-groups", "title": "Groups of rows",
+         "summary": "Count and add up each group of rows on a GPU."},
+        {"folder": "gpu-join", "title": "Joining two tables on a GPU",
+         "summary": "Find every pair of rows that match, first in plain C and then on a GPU."},
+        {"folder": "choose-engine", "title": "Plain C, SIMD or GPU",
+         "summary": "Choose where a query runs, by its number of rows and the bytes that must be copied."}
+      ]
+    },
+    {
+      "title": "C on every system",
+      "summary": "Write C that other systems and other people can use.",
+      "optional": true,
+      "chapters": [
+        {"folder": "promises", "title": "What C promises",
+         "summary": "Tell what every C compiler must do from what only happened to work."},
+        {"folder": "fractions", "title": "Numbers with a fraction",
+         "summary": "Compare numbers with fractions safely, and recognise results that are not numbers."},
+        {"folder": "other-systems", "title": "Programs for more than one system",
+         "summary": "Keep the parts that depend on the system apart from the rest."},
+        {"folder": "declarations", "title": "Flexible declarations",
+         "summary": "Read a difficult declaration, and write functions that accept more than one type."},
+        {"folder": "libraries", "title": "Build a library",
+         "summary": "Hide the inside of your code, and give other programs a small set of functions."},
+        {"folder": "share-libraries", "title": "Share a library",
+         "summary": "Build only what changed, and install a library that others can find."}
+      ]
+    },
+    {
+      "title": "Programs and Linux",
+      "summary": "Start other programs, wait for events, and send messages.",
+      "optional": true,
+      "chapters": [
+        {"folder": "processes", "title": "Processes",
+         "summary": "Start a second program, send bytes to it, and read how that program ended."},
+        {"folder": "descriptors", "title": "Files as Linux sees them",
+         "summary": "Read and write until all bytes are done, and use a file like memory."},
+        {"folder": "waiting", "title": "Waiting and signals",
+         "summary": "Wait for the first of several inputs, and end cleanly when asked to stop."},
+        {"folder": "messages", "title": "Messages between programs",
+         "summary": "Send whole messages through a connection, and close the connection cleanly."}
+      ]
+    },
+    {
+      "title": "Threads",
+      "summary": "Run several parts of a program at the same time without losing data.",
+      "optional": true,
+      "chapters": [
+        {"folder": "threads", "title": "Threads",
+         "summary": "Run two parts of a program at once, and see how an update can get lost."},
+        {"folder": "locks", "title": "Waiting and locks",
+         "summary": "Let threads share data safely, and avoid two threads that wait for each other forever."},
+        {"folder": "atomics", "title": "Atomics",
+         "summary": "Share a single value between threads without a lock."},
+        {"folder": "storage-service", "title": "A storage service",
+         "summary": "Let several threads use one database through a queue of requests."}
+      ]
+    },
+    {
+      "title": "Fast programs",
+      "summary": "Measure a program, find the slow part, and make the program faster.",
+      "optional": true,
+      "chapters": [
+        {"folder": "measuring", "title": "Measuring fairly",
+         "summary": "Compare two programs by the same work, and tell a real difference from chance."},
+        {"folder": "compiler", "title": "What the compiler does",
+         "summary": "See how the compiler changes a loop, and keep the work you want to measure."},
+        {"folder": "memory-speed", "title": "Memory and speed",
+         "summary": "Change the order of a loop so that a program waits less for memory."},
+        {"folder": "sharing-work", "title": "Sharing work between threads",
+         "summary": "Split work so that every item is done once, and predict the gain."}
+      ]
+    },
+    {
+      "title": "A larger database",
+      "summary": "Give the database faster queries, many users and a safe history.",
+      "optional": true,
+      "chapters": [
+        {"folder": "richer-queries", "title": "Richer queries",
+         "summary": "Use two conditions, and check the condition that removes more rows first."},
+        {"folder": "joins", "title": "Faster joins",
+         "summary": "Combine rows from two tables in three ways, and compare the work."},
+        {"folder": "many-clients", "title": "Many clients",
+         "summary": "Let several clients read and write, and say what each client may see."},
+        {"folder": "one-writer", "title": "One writer, many requests",
+         "summary": "Take many requests, make the changes in one order, and answer each request."},
+        {"folder": "versions", "title": "Old and new versions",
+         "summary": "Let a long query see one unchanged version while others write."},
+        {"folder": "checkpoints", "title": "A shorter log",
+         "summary": "Rebuild the data from the log, and cut the log at a safe point."},
+        {"folder": "reliability", "title": "When something fails",
+         "summary": "Cause faults on purpose, and show that the data stays correct."},
+        {"folder": "service", "title": "A database service",
+         "summary": "Answer queries from other programs, and know when a change is safe."}
+      ]
+    }
+  ]
+}

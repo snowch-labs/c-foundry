@@ -93,8 +93,24 @@ async function verify(browser) {
         href + ': ' + heading);
     }
     for (const href of ['chapters/first-program/', 'chapters/values/'])
-      assert.equal(await page.locator(`main h3 a[href="${href}"]`).count(), 1);
-    assert.equal(await page.textContent('.home-soon h3'), 'Coming next');
+      assert.equal(await page.locator(`main h4 a[href="${href}"]`).count(), 1);
+    // The first part is open, the others are closed. A planned chapter is text: it says so to
+    // a screen reader too, nothing in it takes the focus, and Tab goes past it.
+    const parts = page.locator('main details.home-part');
+    assert.deepEqual(await parts.evaluateAll(all => all.map(part => part.open)), [true, ...Array(await parts.count() - 1).fill(false)]);
+    assert.match(await parts.first().ariaSnapshot(), /Chapter 3[^]*Decisions and loops[^]*Planned/);
+    await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
+    assert.equal(await page.locator('.home-planned').locator('a, button, input, [tabindex], [role], [data-lesson]').count(), 0);
+    assert.equal(await page.locator('.home-planned li').count(), await page.locator('.home-planned li', {hasText: 'Planned'}).count());
+    const summaries = await parts.locator('> summary').count();
+    await parts.first().locator('.home-lessons a').last().focus();
+    for (let n = 1; n < summaries; n++) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('main details.home-part')].indexOf(document.activeElement.closest('details'))), n);
+      assert.equal(await page.evaluate(() => document.activeElement.localName), 'summary');
+    }
+    await noOverflow(page);
+    await parts.evaluateAll(all => all.forEach((part, index) => { part.open = !index; }));
     await noOverflow(page);
 
     // The page's one Source and licences block is a closed line in the footer, as
@@ -148,6 +164,24 @@ async function verify(browser) {
     await context.close();
   }
 
+  // The part with the lesson to continue with is open. Here Chapter 2 is put in the second part.
+  {
+    const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.slice(0, 6).map(id => [id, {done: true}]))});
+    await page.route(root, async route => {
+      const reply = await route.fetch(), html = await reply.text();
+      const chapter = /<section class="home-chapter" aria-labelledby="chapter-values">[^]*?<\/section>\n/.exec(html)[0];
+      const [before, after] = html.replace(chapter, '').split(/(?<=<details class="home-part">\n<summary>[^]*?<\/summary>\n)([^]*)/);
+      await route.fulfill({response: reply, body: before + chapter + after});
+    });
+    await page.goto(root);
+    await page.locator('li.is-next').waitFor();
+    assert.equal((await state(page)).href, 'chapters/values/lesson-1/');
+    assert.deepEqual((await page.locator('main details.home-part').evaluateAll(all => all.map(part => part.open))).slice(0, 3), [false, true, false]);
+    assert.ok(await page.locator('li.is-next a').isVisible());
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // A returning learner, as in the design: 1.1 and 1.2 done.
   {
     const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}, 'first-program-2': {done: true}}});
@@ -188,8 +222,12 @@ async function verify(browser) {
   {
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.map(id => [id, {done: true}]))});
     const done = await state(page);
-    assert.equal(done.label, 'Every lesson done');
+    // It names the next planned chapter, and the last chapter's part is open.
+    assert.equal(done.label, 'Every lesson so far is done');
+    assert.equal(done.title, 'Chapter 3 is planned');
+    assert.equal(done.action, 'Review Chapter 2 | Review Chapter 2: Values, types, and expressions');
     assert.equal(done.href, 'chapters/values/');
+    assert.ok(await page.locator('main h4 a[href="chapters/values/"]').isVisible());
     assert.equal(done.progress, '12 of 12 lessons and chapter tasks done · your progress is kept in this browser');
     assert.equal(done.done.length, 12);
     assert.equal(done.marks, 12);
