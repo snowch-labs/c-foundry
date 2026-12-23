@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>1.4 Reading compiler errors · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -19,9 +20,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 4 of 5</span></p>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.4 Reading compiler errors</h1>
-<p>Every program so far built first time. The program in this lesson has a mistake on line 5. The lesson shows how to read what the compiler GCC says about the mistake.</p>
-<p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
-<pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
+<p>One character is missing in the program below. This lesson shows what one missing character changes.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -43,8 +42,9 @@ int main(void) {
 <div class="lesson-predict" id="predict-first-program-4" data-predict data-question-version="2" data-answer="C" data-answer-text="C">
 <p><span class="lesson-question" id="question-first-program-4">Line 5, the second <code>printf</code> line, has no semicolon at its end. What will Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-4">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Hello, because line 4 is right</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Hello and Bye</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Hello</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Hello
+Bye</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Only messages from GCC</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 never ran.</template>
@@ -58,7 +58,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then find the first location in Output. Which line does the location name?</p>
+<p>Choose Build and run. Output then names <code>main.c</code> with a line number straight after it. Which line of the program does the number name?</p>
 <div class="lesson-card lesson-run" data-long-output>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -74,7 +74,9 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>Without the semicolon on line 5, GCC 12.2 on this page prints the message below.</p>
+<p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
+<pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
+<p>Without the semicolon on line 5, GCC 12.2 prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
 main.c:5:20: error: expected ';' before 'return'
     5 |     printf("Bye\n")
@@ -100,7 +102,11 @@ main.c:5:20: error: expected ';' before 'return'
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-4" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should print Goodbye, but it does not build. The first message from GCC shows where to look.</p>
+<p data-fix-goal>This program does not build. The first message from GCC shows where to look.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>Goodbye</pre>
+</div>
 <p class="step-how">Choose Build and run to see the message. Then change <code>main.c</code> and choose Build and run again.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -108,11 +114,13 @@ int main(void) {
     printf(&quot;Goodbye\n);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>Goodbye</pre>
+<template data-fix-hint data-phase="build" data-when-source="'\s*Goodbye|Goodbye[^&quot;\n]*'">C has two kinds of quotation mark. Text needs the double one at each end, as the example shows.</template>
+<template data-fix-hint data-phase="status" data-when-source="'\s*Goodbye|Goodbye[^&quot;\n]*'">C has two kinds of quotation mark. Text needs the double one at each end, as the example shows.</template>
+<template data-fix-hint data-phase="build" data-when-source="printf\(\s*Goodbye">The quotation mark before Goodbye is gone. The text needs a quotation mark at each end.</template>
 <template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;;&#x27;">The quotation marks hold only the text to print. The closing parenthesis after the text closes the call, so it goes outside the quotation marks.</template>
-<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the text. The text should end straight after <code>\n</code> and before the closing parenthesis.</template>
+<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the quotation marks, so GCC reads both as text. What is the last character that the program should print?</template>
 <template data-fix-hint data-phase="build" data-when-error="stray &#x27;\\&#x27; in program">The <code>\n</code> is part of the text, so it belongs inside the quotation marks.</template>
-<template data-fix-hint data-phase="output">Your program builds now, but it should print Goodbye.</template>
+<template data-fix-hint data-phase="output">Your program builds now, but the text between the quotation marks is not right yet.</template>
 <template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should the text end?</template>
 <template data-fix-pass>The text now ends at the second quotation mark, so GCC reads the rest of the line as code.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

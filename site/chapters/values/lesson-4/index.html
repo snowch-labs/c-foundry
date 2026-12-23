@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2.4 Keeping the fraction with a cast · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -19,7 +20,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 4 of 5</span></p>
 <article class="pilot-lesson" id="lesson-4" data-lesson="values-4">
 <h1 aria-describedby="lesson-place">2.4 Keeping the fraction with a cast</h1>
-<p>Lesson 2.3 showed that dividing two ints drops the fraction. This program divides 7 by 2 twice and stores both results in double variables.</p>
+<p>This program divides 7 by 2 twice and stores both results in double variables.</p>
 <p>When a calculation mixes an int and a double, C converts the int to a double first. A cast lets you ask for a conversion yourself. A cast is a type name in parentheses, and it converts the value written straight after the parentheses. The cast below turns the int 7 into the double 7.0:</p>
 <pre class="pilot-snippet"><code>(double)7</code></pre>
 <div class="lesson-form is-steps">
@@ -32,10 +33,10 @@
 <textarea id="code-values-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-values-4">#include &lt;stdio.h&gt;
 
 int main(void) {
-    double exact = (double)7 / 2;
-    double truncated = 7 / 2;
-    printf(&quot;%.1f\n&quot;, exact);
-    printf(&quot;%.1f\n&quot;, truncated);
+    double first = (double)7 / 2;
+    double second = 7 / 2;
+    printf(&quot;%.1f\n&quot;, first);
+    printf(&quot;%.1f\n&quot;, second);
     return 0;
 }
 </textarea>
@@ -43,7 +44,7 @@ int main(void) {
 <p class="pilot-position" id="position-values-4" data-position>Line 1, column 1</p>
 </div>
 <div class="lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0">
-<p><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in <code>truncated</code> as a double. What does the last <code>printf</code> line, line 7, print?</span></p>
+<p><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in <code>second</code> as a double. What does the last <code>printf</code> line, line 7, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-4">
 <label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">3.0</code></span></label>
@@ -58,7 +59,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Output shows the value of <code>exact</code> first, and the value of <code>truncated</code> on the next line.</p>
+<p>Choose Build and run. Then compare the two lines of Output. Both divisions use 7 and 2.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -74,7 +75,7 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The cast in the line that creates <code>exact</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>truncated</code> divides two ints, so the division gives 3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
+<p>The cast in the line that creates <code>first</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>second</code> divides two ints, so the division gives 3, as in Lesson 2.3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
 <table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
 <tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table>
 <h3>Watch for</h3>
@@ -85,7 +86,7 @@ int main(void) {
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
 <p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Change the line that creates <code>exact</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double exact = (double)(7 / 2);</code></pre></li><li>Change the line that creates <code>exact</code> again, to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double exact = 7.0 / 2;</code></pre></li></ol>
+<ol><li>Change the line that creates <code>first</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = (double)(7 / 2);</code></pre></li><li>Change the line that creates <code>first</code> again, to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = 7.0 / 2;</code></pre></li></ol>
 </details>
 </div>
 </li>
@@ -93,7 +94,11 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-4" data-fix data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8" aria-label="Fix this code">
-<p data-fix-goal>This program should print the exact mean, 3.5, but it prints 3.0. The program has one fault.</p>
+<p data-fix-goal>This program should print the exact mean, but it prints 3.0. The program has one fault.</p>
+<div data-fix-wanted>
+<p>Output should show:</p>
+<pre class="pilot-output has-output" data-fix-target>3.5</pre>
+</div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -104,21 +109,34 @@ int main(void) {
     printf(&quot;%.1f\n&quot;, mean);
     return 0;
 }</code></pre>
-<pre data-fix-target hidden>3.5</pre>
 <pre data-fix-variant-target hidden>4.0</pre>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="\(\s*double\s*\)\s*\(\s*total\s*/\s*count\s*\)">The parentheses make the int division happen first, so the cast gets 3. Convert a number before dividing.</template>
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="total\s*/\s*count\s*\*\s*1\.0">The division runs first and gives 3. Multiplying by 1.0 afterwards is too late.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed total to 8, and your program did not print 4.0, the new mean. Work the mean out from <code>total</code> and <code>count</code> alone.</template>
-<template data-hint-general>A double on the left of the equals sign does not keep the fraction. Make one of the two numbers a double before dividing.</template>
+<template data-fix-hint data-phase="output" data-when-output="^(?:3\.50+|4)(?![\s\S])">The division keeps the fraction now. The <code>printf</code> line should print one digit after the decimal point.</template>
+<template data-fix-hint data-phase="build" data-when-code="\(\s*double\s+\w">The parentheses of a cast hold only the type. Look at the line that creates <code>first</code> in the example.</template>
+<template data-fix-hint data-phase="build" data-when-code="[=/]\s*double\b">A cast has parentheses around the type. Look at the line that creates <code>first</code> in the example.</template>
+<template data-fix-hint data-phase="output" data-when-code="\(\s*double\s*\)">Your program has a cast now, but Output is still different. Which number should become a double before the division? Which conversion prints a double?</template>
+<template data-hint-general>A double on the left of the equals sign does not keep the fraction. The line that creates <code>mean</code> divides two ints. Make one of the two numbers a double before dividing.</template>
 <template data-fix-pass>One of the two numbers is a double before the division, so the fraction is kept.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 2.5 Unsigned numbers wrap around</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
+<template data-old-starter>#include &lt;stdio.h&gt;
+
+int main(void) {
+    double exact = (double)7 / 2;
+    double truncated = 7 / 2;
+    printf(&quot;%.1f\n&quot;, exact);
+    printf(&quot;%.1f\n&quot;, truncated);
+    return 0;
+}
+</template>
 <template data-old-starter>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -139,7 +157,7 @@ int main(void) {
 }
 </template>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 2.3 Integer division and remainder</a><a rel="next" href="../lesson-5/"><span>Next</span> 2.5 Unsigned numbers wrap around</a></nav>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 2.3 Integer division and remainder</a><a rel="next" href="../lesson-5/"><span>Next</span> 2.5 The range of an unsigned int</a></nav>
 </main>
 <footer>
 <details class="source-details">

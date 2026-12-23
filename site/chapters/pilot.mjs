@@ -1,4 +1,4 @@
-import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
+import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, failedRun, fixVerdict, sizeMessage } from './messages.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
@@ -79,6 +79,7 @@ function formOf(article) {
     oldFaulty: [...article.querySelectorAll('template[data-old-faulty]')].map(item => item.content.textContent),
     codeStep: article.querySelector('.lesson-code .lesson-step'),
     goal: section.querySelector('[data-fix-goal]'),
+    wanted: section.querySelector('[data-fix-wanted]'),
     load: section.querySelector('[data-fix-load]'),
     back: section.querySelector('[data-fix-back]'),
     source: section.querySelector('[data-fix-source]'),
@@ -109,7 +110,7 @@ function fixSpec(section, hints, variantTarget) {
         find: data.fixVariantAlsoFind} : null} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 
@@ -339,7 +340,7 @@ export function mount(main, {runner, environment, built}) {
     }
     const {form} = lesson, was = partsOf(lesson, before), theirs = partsOf(lesson, now), mine = partsOf(lesson, record(lesson));
     const theirsIsNew = (...names) => names.some(name => theirs[name] !== was[name]) && names.every(name => mine[name] === was[name]);
-    const shown = lesson.code.value;
+    const shown = lesson.code.value, {top, bottom} = lesson.code.getBoundingClientRect(), seen = bottom > 0 && top < innerHeight;
     // Records from before the steps have no field "fixed".
     const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
@@ -387,8 +388,12 @@ export function mount(main, {runner, environment, built}) {
     if (form) renderFix(lesson);
     progress();
     controls(lesson);
-    // At the editor, where the learner looks when the program changes.
-    if (changed) lesson.newer.textContent = NEWER;
+    // At the editor, where the learner looks when the program changes. A done step
+    // opens again above it, which can push the editor and these words off the screen.
+    if (changed) {
+      lesson.newer.textContent = NEWER;
+      if (seen || document.activeElement === lesson.code) lesson.newer.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
     if (lost || lesson.done && now.done !== true) {
       try {
         write(lesson);
@@ -1150,22 +1155,31 @@ export function mount(main, {runner, environment, built}) {
       // Curly quotation marks cause errors that a hint would take for another mistake.
       const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
+      // The general hint is about the output. A program that crashed has another problem first.
+      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0;
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
-        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' : hint.content.cloneNode(true));
+        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
+        failed ? failedRun(reply.run.status) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
-      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, spec));
+      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
     }
   }
 
-  // In steps the hint stands alone. How the output differs is one tap away.
-  function comparison(lesson, spec) {
+  // In steps the hint stands alone, and how the output differs is one tap away.
+  // The general hint knows nothing about this output, so the comparison is open.
+  // The expected output stands at the top of the step, and Output may be a screen
+  // away, so the comparison shows what the program printed, unless that is long.
+  function comparison(lesson, out, open) {
     const more = document.createElement('details');
+    more.open = open;
     more.className = 'step-more';
-    const [name, words, target] = ['summary', 'p', 'pre'].map(tag => document.createElement(tag));
+    const [name, words, lead, printed] = ['summary', 'p', 'p', 'pre'].map(tag => document.createElement(tag));
     name.textContent = 'Compare with the expected output';
     words.textContent = lesson.compared;
-    target.textContent = spec.target;
-    more.append(name, words, target);
+    lead.textContent = 'Your program printed:';
+    printed.textContent = out.trimEnd();
+    more.append(name, words);
+    if (out.trim() && out.length <= 400 && printed.textContent.split('\n').length <= 12) more.append(lead, printed);
     return more;
   }
 
@@ -1342,7 +1356,8 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.example === undefined) lesson.example = lesson.code.value;
     if (lesson.stepped) {
       form.goal.id = 'goal-' + lesson.id;
-      lesson.describe = fixing => describe(lesson, form.goal.id, fixing);
+      if (form.wanted) form.wanted.id = 'wanted-' + lesson.id;
+      lesson.describe = fixing => [form.wanted, form.goal].forEach(part => part && describe(lesson, part.id, fixing));
     }
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;

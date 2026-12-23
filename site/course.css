@@ -314,7 +314,7 @@ footer{margin:1.5rem 0}
 .step-paper{display:none}
 /* While a build of the other program holds the editor. Paper has it all. */
 @media not print{
-.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}
+.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting [data-fix-wanted],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}
 }
 .step-more,.pilot-lesson .lesson-try{margin-top:.6rem}
 .step-more[hidden]{display:none}
