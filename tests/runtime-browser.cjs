@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const playwright = require('playwright');
 // CI runs Chrome. BROWSER=firefox or webkit runs Playwright's own build of that engine.
@@ -353,6 +354,46 @@ async function main() {
     await update.locator('[data-offer-later]').click();
     assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
     await later.close();
+
+    // A new learner opens Settings before any start. That fetches no Linux: only
+    // the frame's page, its scripts, and the lists of files and of versions.
+    const reader = await browser.newContext();
+    const fourth = await reader.newPage();
+    await fourth.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+    await fourth.locator('#app-status-open:enabled').waitFor();
+    state.asked.length = 0;
+    const read = state.runtimeBytes;
+    await fourth.click('#app-status-open');
+    await fourth.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
+    await fourth.waitForTimeout(5000);
+    report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes - read};
+    assert.ok(state.asked.length <= 6 && report.settingsOnly.bytes < 500_000, 'Settings downloads no Linux: ' + JSON.stringify(report.settingsOnly));
+    await reader.close();
+
+    // The browser blocks storage for the site: Linux works, and only saving does not.
+    if (ENGINE === 'chromium') {
+      const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'c-foundry-blocked-'));
+      fs.mkdirSync(path.join(profile, 'Default'));
+      fs.writeFileSync(path.join(profile, 'Default/Preferences'), JSON.stringify({profile: {default_content_setting_values: {cookies: 2}}}));
+      const blocked = await playwright.chromium.launchPersistentContext(profile, {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'});
+      try {
+        const fifth = blocked.pages()[0];
+        await fifth.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+        await fifth.locator('#app-status-open:enabled').waitFor();
+        assert.equal(await fifth.evaluate(() => { try { return Boolean(localStorage); } catch { return false; } }), false);
+        await openStep(fifth, L11, 'run');
+        report.blocked = await build(fifth, L11);
+        assert.match(report.blocked.output, /Hello, C!/, report.blocked.status);
+        await fifth.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
+        await fifth.click('#app-status-open');
+        await fifth.waitForFunction(() => /^Your browser blocks storage for this site, so Linux cannot be saved\. It still works/
+          .test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
+        assert.equal(await fifth.locator('#runtime-save').isVisible(), false);
+      } finally {
+        await blocked.close();
+        fs.rmSync(profile, {recursive: true, force: true});
+      }
+    }
   } finally {
     await browser.close();
     server.close();

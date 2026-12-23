@@ -519,3 +519,33 @@ are short again.
 One commit after these looks changes the old words of the offer of a newer Linux
 in `tests/runtime-browser.cjs`, and this record. It changes nothing that a
 learner gets, so it had no look of its own.
+
+## 2026-12-23 · Move to runtime-linux v0.2.0-rc.3
+
+The pin changes from runtime-linux-v0.2.0-rc.2 to
+[runtime-linux-v0.2.0-rc.3](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3).
+For a learner:
+
+- a slow or broken network no longer gives "Input/output error" from the
+  compiler. A late file makes the build wait. A file that does not arrive ends
+  Linux with a sentence that says so;
+- Linux starts when the browser blocks storage. Nothing is kept then, and
+  Settings says that saving is off;
+- Stop while Linux starts ends that start;
+- everyone downloads Linux once more. Settings can remove the older copy.
+
+`complete-corresponding-source.tar.gz`, `supplement-source.tar` and
+`supplement-README.md` have the same SHA-256 as before.
+`runtime-linux-source.tar.gz` is new. Every page's block names the new version
+and its files.
+
+The shared shell moves to
+[72e9492](https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79),
+the merged commit of
+[shared pull request 72](https://github.com/snowch-labs/course-and-lab-shared/pull/72).
+It has words for the new version's reasons. Its field for typed input is not
+copied, because no lesson in chapters 1 and 2 asks for input.
+
+Two new checks in `tests/runtime-browser.cjs` hold what a learner gets: opening
+Settings before any start downloads no Linux, and with storage blocked a program
+builds and runs.
