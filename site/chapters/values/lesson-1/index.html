@@ -20,9 +20,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 1 of 5</span></p>
 <article class="pilot-lesson" id="lesson-1" data-lesson="values-1" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">2.1 Basic types and their printf formats</h1>
-<p>Chapter 1 printed whole numbers with <code>%d</code> only. Programs also need fractions, characters and true-or-false values. Each kind of value has a type, and the type decides which conversion prints it.</p>
-<p>Lines 5 to 8 each create a variable: a named place that holds one value of a stated type. For example, line 5 makes a variable called <code>count</code> that holds 7. Lines 9 to 12 print the four values, one on each line.</p>
-<p>The type <code>int</code> holds whole numbers. A <code>double</code> holds numbers with a fractional part. A <code>char</code> holds one character, written in single quotes. A <code>bool</code> holds true or false. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
+<p>Chapter 1 printed whole numbers with <code>%d</code> only. Every value has a type, and the type decides which conversion prints it.</p>
+<p>Lines 5 to 8 each create a variable: a named place that holds one value of a stated type. An int holds a whole number, a double a number with a fraction, a char one character, and a bool true or false.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -82,8 +81,8 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0.</p>
-<p>A char is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
+<p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
+<p>A char is written in single quotes. It is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
 <table class="pilot-table"><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
@@ -115,10 +114,20 @@ int main(void) {
 <pre data-fix-target hidden>4.75</pre>
 <pre data-fix-variant-target hidden>1.25</pre>
 <template data-fix-hint data-phase="output" data-when-output="^4\.750000$">Right conversion. The conversion <code>%f</code> prints six digits after the point. The example prints one digit with <code>%.1f</code> and this program needs two.</template>
-<template data-fix-hint data-phase="output" data-when-output="^4\.8$">Right conversion, but it rounds to one digit. The number after the point in the conversion says how many digits to print.</template>
+<template data-fix-hint data-phase="output" data-when-output="^(4\.8|5)$">Right conversion, but it prints too few digits. The number after the point in the conversion says how many digits to print.</template>
+<template data-fix-hint data-phase="output" data-when-output="^4\.750+$">Right conversion, but it prints too many digits. This program needs two after the point.</template>
 <template data-fix-hint data-phase="output" data-when-output="^4$">That prints the whole-number part only. Keep the double and use a conversion for doubles.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unused variable">Print <code>price</code> itself, with a conversion that matches a double.</template>
 <template data-hint-general>Use the conversion that matches a double. Check that GCC prints no warning.</template>
+<template data-fix-pass>The conversion is now the one for a double, so <code>printf</code> reads the value of <code>price</code> correctly.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+int main(void) {
+    double distance = 2.5;
+    printf(&quot;%d\n&quot;, distance);
+    return 0;
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>

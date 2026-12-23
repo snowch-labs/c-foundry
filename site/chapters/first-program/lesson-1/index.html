@@ -20,8 +20,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 1 of 5</span></p>
 <article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
 <h1 aria-describedby="lesson-place">1.1 Run your first C program</h1>
-<p>The editor below holds a complete C program in a file named <code>main.c</code> that you can change. Code is what you write in the editor. Output is what the program writes when it runs.</p>
-<p>The program uses <code>printf</code> to write text. The name is short for print formatted.</p>
+<p>The editor below holds a complete C program, in a file named <code>main.c</code> that you can change. Before it can run it has to be built: another program, called a compiler, turns the text into instructions that the computer can follow.</p>
+<p>The program uses <code>printf</code> to write text. The name is short for print formatted. What a program writes when it runs is its output.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -103,6 +103,14 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^Goodnmorning!$">The <code>\n</code> is two characters that together make one newline. Remove both, not only the backslash.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Good\nmorning!$">The line breaks after the word Good. Which <code>\n</code> is just after that word?</template>
 <template data-hint-general>Output should be Good morning! on one line. Each <code>\n</code> inside the quotation marks ends a line.</template>
+<template data-fix-pass>One <code>\n</code> is left, at the end of the text, so Good morning! stays on one line.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Hello,\nC!\n&quot;);
+    return 0;
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 1.2 Statements in main run in order</a></div>

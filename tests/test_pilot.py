@@ -396,8 +396,8 @@ class PilotContent(unittest.TestCase):
         pilot = (ROOT/'site/chapters/pilot.mjs').read_text()
         self.assertIn("key: 'c-foundry:pilot:' + article.dataset.lesson", pilot)
         self.assertIn('return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, '
-                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started, '
-                      '...lesson.steps?.record()};', pilot)
+                      'choice:lesson.choice, marked:lesson.marked,\n      opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,\n      '
+                      'newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
@@ -740,6 +740,29 @@ console.log(JSON.stringify({
         })
         self.assertIn('  moveRenamedWork();\n', (ROOT/'site/chapters/pilot.mjs').read_text())
 
+    def test_little_to_read_before_the_question(self):
+        """At most two short things stand before a lesson's question. A snippet belongs to the
+        paragraph beside it."""
+        for path in [path for name in LESSON_PAGES for path in lesson_paths(name) if 'data-fix-source' in path.read_text()]:
+            page = path.read_text()
+            before = page[page.index('</h1>'):page.index('<div class="lesson-form')]
+            with self.subTest(page=path.relative_to(ROOT).as_posix()):
+                self.assertLessEqual(before.count('<p>') + before.count('<ul>') + before.count('<table'), 2)
+
+    def test_a_changed_fix_program_has_a_version(self):
+        """A record with work on an earlier program of the fix step gets the new program. The
+        page names the earlier programs, so an untouched one is not taken for work."""
+        for path in [path for name in LESSON_PAGES for path in lesson_paths(name) if 'data-fix-source' in path.read_text()]:
+            page = path.read_text()
+            old = [html.unescape(text) for text in re.findall(r'<template data-old-faulty>(.*?)</template>', page, re.S)]
+            version = int((re.search(r'data-fix-version="(\d+)"', page) or [0, 1])[1])
+            faulty = html.unescape(re.search(r'data-fix-source><code>(.*?)</code>', page, re.S)[1]) + '\n'
+            with self.subTest(page=path.relative_to(ROOT).as_posix()):
+                # Every lesson says why its fix works.
+                self.assertEqual(page.count('<template data-fix-pass>'), 1)
+                self.assertEqual(len(old), version - 1)
+                self.assertNotIn(faulty, old)
+
     def test_local_links_and_anchors(self):
         for page in all_pages():
             with self.subTest(page=page.relative_to(ROOT).as_posix()):
@@ -804,6 +827,8 @@ console.log(JSON.stringify({
   curly: m.CURLY_QUOTES.test('printf(\u201cHi\u201d);'),
   straight: m.CURLY_QUOTES.test('printf("Hi");'),
   curlyHint: m.buildHint('printf(\u201cHi\u201d);', ''),
+  curlyIn: ['printf("it\u2019s");', '// it\u2019s', "char c = '\\''; /* \u201c */"].map(m.curlyQuotes),
+  curlyOut: ['printf("Hi\u201d);', 'printf(\u201cHi");', 'printf("a" \u201cHi\u201d);'].map(m.curlyQuotes),
   noMain: m.buildHint('', "(.text+0x17): undefined reference to `main'"),
   noMainTinycc: m.buildHint('', "tcc: error: undefined symbol 'main'", 'tinycc'),
   noHint: m.buildHint('int main(void) { return 0 }', "main.c:1:26: error: expected ';' before '}' token"),
@@ -830,6 +855,9 @@ console.log(JSON.stringify({
         self.assertTrue(values['curly'])
         self.assertFalse(values['straight'])
         self.assertIn('curly quotation marks', values['curlyHint'])
+        # In a comment or between straight marks they are only text.
+        self.assertEqual(values['curlyIn'], [False] * 3)
+        self.assertEqual(values['curlyOut'], [True] * 3)
         self.assertTrue(values['noMain'].startswith('GCC found no function called main.'))
         self.assertTrue(values['noMainTinycc'].startswith('TinyCC found no function called main.'))
         self.assertEqual(values['noHint'], '')

@@ -111,6 +111,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^3\.0$" data-when-source="total\s*/\s*count\s*\*\s*1\.0">The division runs first and gives 3. Multiplying by 1.0 afterwards is too late.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed total to 8, and your program did not print 4.0, the new mean. Work the mean out from <code>total</code> and <code>count</code> alone.</template>
 <template data-hint-general>A double on the left does not help. Make one of the two numbers a double before dividing.</template>
+<template data-fix-pass>One of the two numbers is a double before the division, so the fraction is kept.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-5/">Next: 2.5 Unsigned numbers wrap around</a></div>

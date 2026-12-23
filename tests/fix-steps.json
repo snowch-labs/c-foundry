@@ -25,7 +25,8 @@
     {"lesson": "first-program-3", "starter": "Count: 3\nProgress: 100%",
      "fixes": [
        {"name": "conversion for the argument", "replace": [["Loaded: %%d", "Loaded: %d"]]},
-       {"name": "a comment that says 100% loaded", "replace": [["Loaded: %%d", "Loaded: %d"], ["    return 0;", "    // Shows 100% at the end\n    return 0;"]]}],
+       {"name": "a comment that says 100% loaded", "replace": [["Loaded: %%d", "Loaded: %d"], ["    return 0;", "    // Shows 100% at the end\n    return 0;"]]},
+       {"name": "percent sign as a character", "replace": [["\"Loaded: %%d%%\\n\", 65", "\"Loaded: %d%c\\n\", 65, '%'"]]}],
      "attempts": [
        {"name": "argument removed", "replace": [["\"Loaded: %%d%%\\n\", 65", "\"Loaded: %%d%%\\n\""]], "phase": "output", "hint": "In a format string, %% always prints"},
        {"name": "number typed in, argument kept", "replace": [["Loaded: %%d", "Loaded: 65"]], "phase": "warning", "hint": "GCC warns that the 65"},
@@ -39,7 +40,8 @@
      "attempts": [
        {"name": "quotation mark after the parenthesis", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n)\";"]], "phase": "build", "hint": "The quotation marks hold only the text"},
        {"name": "quotation mark at the end of the line", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n);\""]], "phase": "build", "hint": "Now the closing parenthesis"},
-       {"name": "quotation mark before the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\"\\n);"]], "phase": "build", "hint": "The \\n is part of the text"}]},
+       {"name": "quotation mark before the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\"\\n);"]], "phase": "build", "hint": "The \\n is part of the text"},
+       {"name": "text of the example", "replace": [["\"Goodbye\\n);", "\"Hello\\n\");"]], "phase": "output", "hint": "It builds now, but it should print Goodbye."}]},
     {"lesson": "first-program-5", "starter": "Hi!\ncount=4",
      "fixes": [
        {"name": "newline after Welcome", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"]]},
@@ -56,7 +58,9 @@
        {"name": "%g", "replace": [["\"%d\\n\", price", "\"%g\\n\", price"]]}],
      "attempts": [
        {"name": "%f as GCC suggests", "replace": [["\"%d\\n\", price", "\"%f\\n\", price"]], "phase": "output", "hint": "Right conversion."},
-       {"name": "conversion of the example", "replace": [["\"%d\\n\", price", "\"%.1f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it rounds to one digit."},
+       {"name": "conversion of the example", "replace": [["\"%d\\n\", price", "\"%.1f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too few digits."},
+       {"name": "%.3f", "replace": [["\"%d\\n\", price", "\"%.3f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too many digits."},
+       {"name": "%.0f", "replace": [["\"%d\\n\", price", "\"%.0f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too few digits."},
        {"name": "cast to int", "replace": [["\"%d\\n\", price", "\"%d\\n\", (int)price"]], "phase": "output", "hint": "That prints the whole-number part only."},
        {"name": "number typed in", "replace": [["printf(\"%d\\n\", price);", "printf(\"4.75\\n\");"]], "phase": "warning", "hint": "Print price itself"},
        {"name": "number typed in, price kept out of sight", "replace": [["\"%d\\n\", price", "\"%.2f\\n\", 4.75 + 0 * price"]], "phase": "variant-fail", "hint": ""}]},

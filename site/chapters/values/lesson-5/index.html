@@ -114,6 +114,16 @@ int main(void) {
 <template data-fix-hint data-phase="variant-fail">The page started seats at 9 in place of 3, and your program did not print 4. Print <code>seats</code> itself.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that creates <code>seats</code> with 3. The fault is in how the <code>printf</code> line prints the value.</template>
 <template data-hint-general>The value has wrapped already. The conversion <code>%d</code> misreads an unsigned int. Which conversion reads it as unsigned?</template>
+<template data-fix-pass>The conversion <code>%u</code> reads the value as unsigned, so the output shows the number it wrapped to.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+int main(void) {
+    unsigned int value = 0;
+    value = value - 1;
+    printf(&quot;%d\n&quot;, value);
+    return 0;
+}
+</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.5 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 2 task: share the biscuits</a></div>
