@@ -54,6 +54,8 @@ export const environment = {
   // last reply, and a build on another page waits for it, not for a new start.
   cancelled: new Set(),
   draining: null,
+  // The early start of Linux (early.mjs), or null.
+  early: null,
   drop(runId, settled) {
     this.cancelled.add(runId);
     const wait = this.draining = settled.finally(() => {
@@ -71,11 +73,15 @@ export function runtime() {
   return opened;
 }
 
+// The compiler's own call: main.c in this folder, and the program is `next`.
+export const compilerCall = compiler => compiler === 'tinycc'
+  ? TINYCC.command + ' -o next main.c' + TINYCC.libraries
+  : 'gcc -std=c17 -Wall -Wextra main.c -o next';
+export { COMPILER_FILE_KB };
+
 export function compileCommand(id, compiler = 'gcc') {
   const directory = '/tmp/c-foundry-pilot/' + id;
-  const build = compiler === 'tinycc'
-    ? TINYCC.command + ' -o next main.c' + TINYCC.libraries
-    : 'gcc -std=c17 -Wall -Wextra main.c -o next';
+  const build = compilerCall(compiler);
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
     // main.c is written under the guest's 48 KB file limit. Only the compiler
@@ -156,13 +162,22 @@ export function createMachine() {
   const {boot, exec, destroy} = machine;
   machine.kind = null;
   machine.boot = async context => {
-    await boot(context);
+    // While nobody has asked for this Linux, its failure or crash stays quiet.
+    try {
+      await boot({...context, crash: error => { if (!environment.early?.fail()) context.crash(error); }});
+    } catch (error) {
+      environment.early?.fail();
+      throw error;
+    }
     machine.kind = 'gcc';
     environment.current = machine;
   };
   machine.exec = async (request, context) => {
     // A program error keeps Linux running and is not counted as a build.
     if (environment.cancelled.delete(request.runId)) return {error: 'Build cancelled, because you left its lesson page.', programError: true, outcome: 'stopped'};
+    const again = await environment.early?.giveWay(context);
+    context.signal.throwIfAborted();
+    if (again) machine.restored = again.restored === true;
     return exec(request, context);
   };
   machine.destroy = () => {
