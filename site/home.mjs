@@ -82,10 +82,11 @@ export function mount(main) {
       return;
     }
     const target = items[next];
-    parts.label.textContent = state === 'start' ? 'Start' : 'Continue where you left off';
-    parts.title.textContent = name(target);
+    parts.label.textContent = state === 'start' ? 'Start' : 'Continue:';
+    // "Continue: Lesson 1.3 …": the first one that is not done, which need not be where the learner was.
+    parts.title.textContent = (state === 'continue' && /^\d/.test(name(target)) ? 'Lesson ' : '') + name(target);
     link.textContent = state === 'start' ? 'Start' : 'Continue';
-    link.setAttribute('aria-label', link.textContent + ': ' + name(target));
+    link.setAttribute('aria-label', link.textContent + ': ' + parts.title.textContent);
     link.setAttribute('href', target.querySelector('a').getAttribute('href'));
   }
 
