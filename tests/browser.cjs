@@ -1,5 +1,5 @@
-// The home page: the course's contents, where to start or continue, done
-// marks from the work each lesson keeps in this browser, and the page's one
+// The home page: the course's contents, where to start or continue, how
+// much is done from the work each lesson keeps in this browser, and the page's one
 // Source and licences block. Nothing here starts Linux. Runs on the local build
 // (tests/check-browser.sh). ROOT names another address of the course.
 const { chromium } = require('playwright');
@@ -36,7 +36,7 @@ async function open(browser, {width = 390, records = null, javaScriptEnabled = t
   return {context, page, errors};
 }
 
-// The card and each lesson's mark, as a reader sees them.
+// The card and each chapter's row, as a reader sees them.
 async function state(page) {
   return page.evaluate(() => {
     const card = document.querySelector('.home-next');
@@ -49,16 +49,14 @@ async function state(page) {
       href: link.getAttribute('href'),
       progress: card.querySelector('[data-next-progress]').textContent,
       meter: visible(card.querySelector('[data-next-meter]')) ? card.querySelector('[data-next-meter] span').style.width : null,
-      done: [...document.querySelectorAll('li.is-done')].map(li => li.dataset.lesson),
-      next: [...document.querySelectorAll('li.is-next')].map(li => [li.dataset.lesson,
-        li.querySelector('[data-state]').textContent, li.querySelector('a').getAttribute('aria-current')]),
-      marks: [...document.querySelectorAll('li[data-lesson] [data-state]')].filter(visible).length,
+      rows: [...document.querySelectorAll('.home-chapters [data-state]')].map(node => node.textContent),
+      done: [...document.querySelectorAll('.home-chapters .is-done')].map(row => row.dataset.chapter),
     };
   });
 }
 
 const fresh = {label: 'Start', title: '1.1 Run your first C program', action: 'Start | Start: 1.1 Run your first C program',
-  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, done: [], next: [], marks: 0};
+  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, rows: ['5 lessons', '5 lessons', '8 lessons'], done: []};
 
 async function noOverflow(page) {
   for (const width of WIDTHS) {
@@ -79,33 +77,42 @@ async function verify(browser) {
     assert.equal(await page.textContent('main h1'), 'Learn C by running it');
     assert.deepEqual(await state(page), fresh);
     assert.equal(await page.getByRole('link', {name: 'Start: 1.1 Run your first C program'}).count(), 1);
-    // Every lesson and task, in order, links to its own page, whose heading matches the entry.
-    const entries = await page.locator('li[data-lesson]').evaluateAll(items => items.map(li => ({
-      id: li.dataset.lesson, href: li.querySelector('a').getAttribute('href'),
-      text: li.querySelector('a').textContent.replace(/\s+/g, ' ').trim()})));
+    // The page lists chapters and no lessons. It has them as data, in order, and each is
+    // a link on its chapter's page, to a page whose heading matches the entry.
+    assert.equal(await page.locator('main a[href*="/lesson-"]').count(), 1, 'Start');
+    const course = JSON.parse(await page.locator('main [data-course]').textContent());
+    const entries = course.flatMap(chapter => chapter.lessons);
     assert.deepEqual(entries.map(entry => entry.id), LESSONS);
+    for (const {folder, lessons} of course) {
+      const listed = await page.evaluate(async url => [...new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html')
+        .querySelectorAll('.pilot-contents li > a')].map(a => a.getAttribute('href')), `chapters/${folder}/`);
+      assert.deepEqual(lessons.map(lesson => lesson.href), listed.map(href => `chapters/${folder}/${href}`));
+    }
     for (const {href, text} of entries) {
       const html = await page.evaluate(async url => {
         const response = await fetch(url, {redirect: 'error'});
         return response.status === 200 ? response.text() : 'HTTP ' + response.status;
       }, href);
       const heading = /<h1[^>]*>(.*?)<\/h1>/.exec(html)?.[1];
-      const task = /^Task (.)(.*)$/.exec(text);
-      assert.ok(task ? new RegExp('^Chapter \\d task: ' + task[1].toLowerCase() + task[2] + '$').test(heading) : heading === text,
-        href + ': ' + heading);
+      assert.equal(heading, text, href);
     }
     for (const href of ['chapters/first-program/', 'chapters/values/'])
-      assert.equal(await page.locator(`main h4 a[href="${href}"]`).count(), 1);
+      assert.equal(await page.locator(`main .home-chapters a[href="${href}"]`).count(), 1);
     // The first part is open, the others are closed. A planned chapter is text: it says so to
     // a screen reader too, nothing in it takes the focus, and Tab goes past it.
     const parts = page.locator('main details.home-part');
     assert.deepEqual(await parts.evaluateAll(all => all.map(part => part.open)), [true, ...Array(await parts.count() - 1).fill(false)]);
-    assert.match(await parts.first().ariaSnapshot(), /Chapter 4[^]*Functions[^]*Planned/);
+    assert.match(await parts.first().ariaSnapshot(), /link "Chapter 1 Your first C program 5 lessons"[^]*Chapter 4[^]*Functions[^]*Planned/);
+    // The parts with nothing to read yet are together in the last row.
+    const outer = page.locator('main > details.home-part');
+    assert.match(await outer.last().locator('> summary').innerText(), /^Planned parts\s+\d+ parts with \d+ chapters\. The plan can change\.$/);
+    assert.ok(await outer.count() < await parts.count());
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    assert.equal(await page.locator('.home-planned').locator('a, button, input, [tabindex], [role], [data-lesson]').count(), 0);
-    assert.equal(await page.locator('.home-planned li').count(), await page.locator('.home-planned li', {hasText: 'Planned'}).count());
+    const planned = page.locator('.home-chapters li:not(:has(a))');
+    assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
+    assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
     const summaries = await parts.locator('> summary').count();
-    await parts.first().locator('.home-lessons a').last().focus();
+    await parts.first().locator('.home-chapters a').last().focus();
     for (let n = 1; n < summaries; n++) {
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('main details.home-part')].indexOf(document.activeElement.closest('details'))), n);
@@ -145,11 +152,13 @@ async function verify(browser) {
     await summary.click();
     assert.equal(await block.isVisible(), false);
 
-    // Lesson 1.1 from the contents, in place, after its fix step passed: the
-    // lesson shows it as fixed, and the home page then marks it done and
+    // Lesson 1.1 from the chapter's page, in place, after its fix step passed: the
+    // lesson shows it as fixed, and the home page then counts it and
     // continues at 1.2. tests/lesson-form-real.cjs passes the fix steps in Linux.
     await page.evaluate(() => localStorage.setItem('c-foundry:pilot:first-program-1', JSON.stringify({done: true})));
-    await page.locator('li[data-lesson="first-program-1"] a').click();
+    await page.locator('main .home-chapters a[href="chapters/first-program/"]').click();
+    await page.waitForURL(root + 'chapters/first-program/');
+    await page.locator('.pilot-contents a[href="lesson-1/"]').click();
     await page.waitForURL(root + 'chapters/first-program/lesson-1/');
     await page.locator('#lesson-1 [data-step=fix] .step-title button').click();
     await page.locator('#lesson-1 [data-donebar]').waitFor();
@@ -160,7 +169,7 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.2 Statements in main run in order',
       action: 'Continue | Continue: Lesson 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
       progress: `1 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(1),
-      done: ['first-program-1'], next: [['first-program-2', 'next', 'step']], marks: 2});
+      rows: ['1 of 6 done', '5 lessons', '8 lessons'], done: []});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
     await context.close();
@@ -172,15 +181,15 @@ async function verify(browser) {
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.route(root, async route => {
       const reply = await route.fetch(), html = await reply.text();
-      const chapter = new RegExp(`<section class="home-chapter" aria-labelledby="chapter-${last}">[^]*?</section>\n`).exec(html)[0];
-      const [before, after] = html.replace(chapter, '').split(/(?<=<details class="home-part">\n<summary>[^]*?<\/summary>\n)([^]*)/);
-      await route.fulfill({response: reply, body: before + chapter + after});
+      const row = new RegExp(`<li><a href="chapters/${last}/"[^\n]*\n`).exec(html)[0];
+      const part = `<details class="home-part"><summary><h3>Second</h3></summary><ul class="home-chapters">${row}</ul></details>\n`;
+      await route.fulfill({response: reply, body: html.replace(row, '').replace(/<\/details>\n/, found => found + part)});
     });
     await page.goto(root);
-    await page.locator('li.is-next').waitFor();
+    await page.locator('main > details.home-part').nth(1).locator('[data-chapter]').waitFor();
     assert.equal((await state(page)).href, `chapters/${last}/lesson-1/`);
-    assert.deepEqual((await page.locator('main details.home-part').evaluateAll(all => all.map(part => part.open))).slice(0, 3), [false, true, false]);
-    assert.ok(await page.locator('li.is-next a').isVisible());
+    assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(part => part.open)), [false, true, false]);
+    assert.ok(await page.locator(`[data-chapter="${last}"]`).isVisible());
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -191,9 +200,9 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.3 Printing with printf',
       action: 'Continue | Continue: Lesson 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
       progress: `2 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(2),
-      done: ['first-program-1', 'first-program-2'], next: [['first-program-3', 'next', 'step']], marks: 3});
-    // The done mark is read out with its link's row.
-    assert.equal(await page.locator('li[data-lesson="first-program-1"] [data-state]').textContent(), 'done');
+      rows: ['2 of 6 done', '5 lessons', '8 lessons'], done: []});
+    // The count is read out with the chapter's link.
+    assert.equal(await page.getByRole('link', {name: 'Chapter 1 Your first C program 2 of 6 done'}).count(), 1);
     await noOverflow(page);
     // Very large text wraps, also in the longest names on a phone.
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
@@ -206,7 +215,7 @@ async function verify(browser) {
     }, PREFIX);
     const later = await state(page);
     assert.equal(later.title, 'Lesson 1.3 Printing with printf');
-    assert.deepEqual(later.done, ['first-program-1', 'first-program-2', 'first-program-4']);
+    assert.equal(later.rows[0], '3 of 6 done');
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -214,7 +223,7 @@ async function verify(browser) {
   // Lesson 1.5's work saved under its old key counts, and moves to the new key.
   {
     const {context, page, errors} = await open(browser, {records: {'first-program-6': {code: 'x', done: true}}});
-    assert.deepEqual((await state(page)).done, ['first-program-5']);
+    assert.equal((await state(page)).rows[0], '1 of 6 done');
     assert.equal((await state(page)).title, 'Lesson 1.1 Run your first C program');
     assert.equal(await page.evaluate(prefix => localStorage.getItem(prefix + 'first-program-6'), PREFIX), null);
     assert.deepEqual(errors, []);
@@ -230,21 +239,20 @@ async function verify(browser) {
     assert.equal(done.title, 'Chapter 4 is planned');
     assert.equal(done.action, 'Review Chapter 3 | Review Chapter 3: Decisions and loops');
     assert.equal(done.href, 'chapters/decisions-loops/');
-    assert.ok(await page.locator('main h4 a[href="chapters/decisions-loops/"]').isVisible());
+    assert.ok(await page.locator('main .home-chapters a[href="chapters/decisions-loops/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
-    assert.equal(done.done.length, LESSONS.length);
-    assert.equal(done.marks, LESSONS.length);
+    assert.deepEqual([done.rows, done.done], [['Done', 'Done', 'Done'], ['first-program', 'values', 'decisions-loops']]);
     assert.deepEqual(errors, []);
     await context.close();
   }
 
-  // Without scripts the contents and Start still work, with no marks. Blocked storage reads as a new visitor.
+  // Without scripts the contents and Start still work, with no counts. Blocked storage reads as a new visitor.
   for (const options of [{javaScriptEnabled: false, records: {'first-program-1': {done: true}}}, {blocked: true}]) {
     const {context, page, errors} = await open(browser, options);
     // Settings still has the whole Linux part when the browser blocks storage.
     if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
-    assert.equal(await page.locator('li[data-lesson] a').count(), LESSONS.length);
+    assert.deepEqual(await page.locator('.home-chapters a').evaluateAll(all => all.map(a => a.getAttribute('href'))), ['chapters/first-program/', 'chapters/values/', 'chapters/decisions-loops/']);
     // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
     assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());
@@ -256,7 +264,7 @@ async function verify(browser) {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  console.log('PASS home page contents, Start and Continue, done marks from saved work, other tabs, renamed work, ' +
+  console.log('PASS home page contents, Start and Continue, what is done from saved work, other tabs, renamed work, ' +
     'no sideways scrolling from 320 px, without scripts, blocked storage and the Source and licences block');
 }
 

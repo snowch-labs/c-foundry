@@ -347,9 +347,9 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       await page.unroute(root);
       await page.locator('header [data-home]').click();
       await arrives(page, root, 'Learn C');
-      // And a lesson in the list of the home page.
-      await page.route(L3, FAULTS['no connection'][0]);
-      await page.locator('main li a[href$="lesson-3/"]').first().click();
+      // And a chapter in the list of the home page.
+      await page.route(root + 'chapters/values/', FAULTS['no connection'][0]);
+      await page.locator('main .home-chapters a[href="chapters/values/"]').click();
       await box(page).waitFor();
       assert.equal(await box(page).evaluate(node => getComputedStyle(node).position), 'fixed');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

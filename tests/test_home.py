@@ -1,6 +1,6 @@
 """The home page: its contents come from plan.json and the chapter pages, and its
-card and done marks follow the work each lesson keeps in this browser."""
-from html import escape
+card and counts follow the work each lesson keeps in this browser."""
+from html import escape, unescape
 import json
 import re
 import shutil
@@ -28,37 +28,33 @@ class HomeContents(unittest.TestCase):
                          'Run python3 -B contents.py')
         self.assertIn('<a href="/">All courses</a></p>\n</main>', home)
 
-    def test_every_lesson_page_is_listed_in_order(self):
+    def test_the_page_lists_chapters_and_has_the_lessons_as_data(self):
         home = (ROOT/'site/index.html').read_text()
         main = home[home.index(contents.START):home.index(contents.END)]
-        links = re.findall(r'<li data-lesson="([^"]+)">.*?<a href="([^"]+)">', main)
+        data = json.loads(re.search(r'<script type="application/json" data-course>([^<]*)</script>', main).group(1))
+        self.assertEqual([chapter['folder'] for chapter in data], CHAPTERS)
+        lessons = [(lesson['id'], lesson['href']) for chapter in data for lesson in chapter['lessons']]
         expected = []
         for chapter in CHAPTERS:
             listing = (ROOT/'site/chapters'/chapter/'index.html').read_text()
             for href, lesson in re.findall(r'<a href="([^"]+)">[^<]*</a><span class="pilot-done" data-done="([^"]+)"', listing):
                 expected.append((lesson, f'chapters/{chapter}/{href}'))
-        self.assertEqual(links, expected)
-        self.assertEqual(len(links), TOTAL)
-        for lesson, href in links:
-            with self.subTest(lesson=lesson):
-                page = (ROOT/'site'/href/'index.html').read_text()
-                title = re.search(r'<h1[^>]*>(.*?)</h1>', page).group(1)
-                # The home entry shows the number, or Task, then the lesson's own title.
-                entry = re.search(rf'<li data-lesson="{lesson}">.*?</li>', main).group(0)
-                number, name = re.search(r'<span class="home-n">([^<]+)</span> ([^<]+)</a>', entry).groups()
-                if number == 'Task':
-                    self.assertRegex(title, r'^Chapter \d task: ' + re.escape(name[0].lower() + name[1:]) + '$')
-                else:
-                    self.assertEqual(title, f'{number} {name}')
+        self.assertEqual(lessons, expected)
+        self.assertEqual(len(lessons), TOTAL)
+        for lesson in (lesson for chapter in data for lesson in chapter['lessons']):
+            with self.subTest(lesson=lesson['id']):
+                page = (ROOT/'site'/lesson['href']/'index.html').read_text()
+                self.assertEqual(unescape(re.search(r'<h1[^>]*>(.*?)</h1>', page).group(1)), lesson['text'])
+        # Only the card leads to a lesson. One row leads to each chapter, and says how many lessons it has.
+        self.assertEqual(re.findall(r'<a [^>]*href="(chapters/[^"]+/[^"]+/)"', main), ['chapters/first-program/lesson-1/'])
+        self.assertEqual(re.findall(r'data-chapter="([^"]+)">.*?<span class="home-state" data-state>([^<]+)</span></a></li>', main),
+                         [('first-program', '5 lessons'), ('values', '5 lessons'), ('decisions-loops', '8 lessons')])
         self.assertIn('<li>18 short lessons and 3 tasks so far</li>', main)
         # Without scripts the card starts the course at Lesson 1.1.
         self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)
-        for chapter in CHAPTERS:
-            self.assertIn(f'<a href="chapters/{chapter}/">', main)
-        # No marks in the page itself: home.mjs adds them from saved work.
+        # Nothing is done in the page itself: home.mjs counts saved work.
         self.assertNotIn('is-done', main)
-        self.assertEqual(main.count('data-state hidden'), TOTAL)
         # CDG-71: the page says where progress is kept.
         self.assertIn('<p class="home-small" data-next-progress>Your progress is kept in this browser.</p>', main)
 
@@ -77,18 +73,20 @@ class HomeContents(unittest.TestCase):
         planned = [chapter for part in plan for chapter in part['chapters']]
         pages = {page.parent.name for page in (ROOT/'site/chapters').glob('*/index.html')}
         self.assertLessEqual(pages, {chapter['folder'] for chapter in planned}, 'A live chapter is not in plan.json')
-        linked = re.findall(r'<a href="chapters/([^/"]+)/">', main)
+        linked = re.findall(r'<li><a href="chapters/([^/"]+)/" data-chapter="', main)
         self.assertEqual(linked, [chapter['folder'] for chapter in planned if chapter['folder'] in pages])
-        shown = re.findall(r'<li><span class="home-n"><span class="visually-hidden">Chapter </span>(\d+)</span> <div>'
-                           r'<p class="home-planned-title"><strong>([^<]+)</strong> <span class="home-tag">Planned</span></p>', main)
+        shown = re.findall(r'<li><span class="home-n"><span class="visually-hidden">Chapter </span>(\d+)</span> '
+                           r'<span class="home-name">([^<]+)</span> <span class="home-state">Planned</span></li>', main)
         waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
         self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
-        for part in re.findall(r'<ul class="home-planned">.*?</ul>', main, re.S):
-            self.assertNotRegex(part, r'<a\b|<button|tabindex|href|data-lesson|role=')
-        self.assertEqual(re.findall(r'<h3>([^<]+)</h3>', main), [escape(part['title']) for part in plan])
+        # The parts with nothing to read yet are together, in one closed row at the end.
+        later = [part for part in plan if not any(chapter['folder'] in pages for chapter in part['chapters'])]
+        self.assertEqual(re.findall(r'<h3>([^<]+)</h3>', main), [escape(part['title']) for part in plan if part not in later] + ['Planned parts'])
+        self.assertEqual(re.findall(r'<h4>([^<]+)</h4>', main), [escape(part['title']) for part in later])
+        self.assertIn(f'>{len(later)} parts with {sum(len(part["chapters"]) for part in later)} chapters. The plan can change.<', main)
         # The first part with a live chapter is open.
         self.assertEqual(main.count('<details class="home-part" open>'), 1)
-        self.assertEqual(main.count('<details class="home-part'), len(plan))
+        self.assertEqual(main.count('<details class="home-part'), len(plan) + 1)
 
     def test_the_plan_alone_changes_the_page(self):
         found = contents.chapters(ROOT/'site')
@@ -102,12 +100,14 @@ class HomeContents(unittest.TestCase):
                 return contents.main_html(found, contents.read_plan(path))
         live = [chapter['folder'] for chapter in found]
         text = page(part('Main', *live, 'pointers'), part('More', 'atomics', optional=True))
-        last = len(live) + 1
-        self.assertIn(f'Chapters 1 to {last} are the main course. You can leave out every part marked “Optional”.', text)
+        # One part with nothing to read yet stands by itself.
+        self.assertNotIn('Planned parts', text)
         self.assertIn('<span class="home-eyebrow">Part 2 · Optional</span>', text)
         self.assertIn(f'>{len(live)} chapters ready, 1 planned<', text)
         self.assertIn('>1 planned chapter<', text)
-        # With every chapter live there is nothing to explain and nothing marked.
+        # Two of them share a row.
+        self.assertIn('>2 parts with 3 chapters. The plan can change.<', page(part('Main', *live), part('Next', 'pointers'), part('More', 'atomics', 'threads', optional=True)))
+        # With every chapter live nothing is marked.
         text = page(part('Main', *live))
         self.assertNotIn('lanned', text)
         self.assertNotIn('ptional', text)

@@ -464,11 +464,11 @@ const BOOT = 370000;
     assert.equal(await page.evaluate(() => history.length), entries + 2);
     assert.deepEqual(await runner(), after);
 
-    // The home page keeps the same guest. Its contents mark the lessons whose
+    // The home page keeps the same guest. Its contents count the lessons whose
     // checks passed above, and Continue leads to the first one not done.
     await follow('header [data-home]', root);
     assert.match(await page.textContent('header [data-home]'), /^C\s+C Foundry$/);
-    assert.equal(await page.locator('li[data-lesson].is-done').count(), await page.evaluate(() =>
+    assert.equal(await page.locator('main .home-chapters [data-state]').evaluateAll(all => all.reduce((sum, node) => sum + (/^(\d+) of/.exec(node.textContent) ? parseInt(node.textContent) : 0), 0)), await page.evaluate(() =>
       Object.keys(localStorage).filter(key => key.startsWith('c-foundry:pilot:') && JSON.parse(localStorage.getItem(key)).done === true).length));
     assert.deepEqual(await runner(), after);
 
