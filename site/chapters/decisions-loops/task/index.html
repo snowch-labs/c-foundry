@@ -19,7 +19,7 @@
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Chapter task</span></p>
 <p class="pilot-next" data-progress data-lessons="decisions-loops-1 decisions-loops-2 decisions-loops-3 decisions-loops-4 decisions-loops-5 decisions-loops-6 decisions-loops-7 decisions-loops-8 decisions-loops-task" data-finished="You have finished Chapter 3, the last chapter in this version." hidden></p>
-<article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">Chapter 3 task: the coffee card</h1>
 <p>In a café every coffee costs 3, and every third coffee is free. Write a program that asks how many coffees you drink. It prints one line for each coffee, and then the total to pay. If the number is less than 1, the program asks again.</p>
 <h2>What it should show</h2>
@@ -59,15 +59,17 @@ int main(void) {
 <div class="lesson-fix-feedback" data-task-feedback role="status" hidden></div>
 <p data-storage></p>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["4"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\nTotal: 9\n"]}, {"lines": ["7"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\nTotal: 15\n"]}, {"lines": ["1"], "turns": ["How many coffees? ", "1: pay 3\nTotal: 3\n"]}, {"lines": ["-2", "0", "3"], "turns": ["How many coffees? ", "How many coffees? ", "How many coffees? ", "1: pay 3\n2: pay 3\n3: free\nTotal: 6\n"]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["4"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\nTotal: 9\n"]}, {"lines": ["7"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\nTotal: 15\n"]}, {"lines": ["9"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\n8: pay 3\n9: free\nTotal: 18\n"]}, {"lines": ["1"], "turns": ["How many coffees? ", "1: pay 3\nTotal: 3\n"]}, {"lines": ["-2", "0", "3"], "turns": ["How many coffees? ", "How many coffees? ", "How many coffees? ", "1: pay 3\n2: pay 3\n3: free\nTotal: 6\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. Its number divided by 3 leaves nothing over, and the remainder tells you that.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^6: pay"><span>The sixth coffee is free too, and so is every third one after it. Ask for the remainder, not for one number.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you that for every number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 here, not at 0.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Total: (?:12|21)$"><span>The total counts the free coffees too. Add the price only for a coffee that you pay for.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Total: 0$"><span>The total is still 0 at the end. Add the price to it in the loop.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Total: 3$"><span>The total holds one price only. Each paid coffee must add its price to the total so far.</span></template>
-<template data-task-hint data-phase="early" data-when-source="scanf"><span>If the number is less than 1, the program should ask again. A loop around the question does that.</span></template>
-<template data-task-hint data-phase="more"><span>After a number of 1 or more the program should not ask again. Look at the condition of the loop that asks.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Total: .*\n\d+: "><span>The total prints between the lines. It should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:4: pay 3\nTotal: 12|7: pay 3\nTotal: 21|9: free\nTotal: 27)$"><span>The total is as high as if no coffee were free. Which coffees should it add up?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Total: 0$"><span>The total is still 0 at the end. Which line in your loop changes it?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^4: pay 3\nTotal: 3$"><span>The total is only 3. Each coffee that you pay for must add its price to the total so far.</span></template>
+<template data-task-hint data-phase="early" data-when-turn="^0$"><span>Your program ended and never waited for a number. It should always ask at least once.</span></template>
+<template data-task-hint data-phase="early"><span>If the number is less than 1, the program should ask again. A loop around the question does that.</span></template>
+<template data-task-hint data-phase="more"><span>Your program waited for more after a number of 1 or more. One such number is enough.</span></template>
 <template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
 <template data-task-pass><span>Your program asks, repeats, decides and adds up.</span></template>
 </article>

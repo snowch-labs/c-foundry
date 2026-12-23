@@ -36,7 +36,10 @@ async function main() {
       await page.evaluate(() => { window.before = document.querySelector('[data-status]').firstChild; });
       await page.fill('.program-row input', line);
       await page.click('.program-enter');
-      await page.waitForFunction(() => document.querySelector('[data-status]').firstChild !== window.before, null, WAIT);
+      await page.waitForFunction(() => {
+        const {firstChild} = document.querySelector('[data-status]');
+        return document.querySelector('.program-input').hidden || firstChild && firstChild !== window.before && firstChild.textContent !== 'The program is running.';
+      }, null, WAIT);
     };
     const inView = selector => page.locator(selector).evaluate(node => {
       const box = node.getBoundingClientRect();
@@ -80,9 +83,17 @@ async function main() {
       await ended();
       assert.equal(await text('[data-status]'), 'You stopped the program.');
       assert.deepEqual(await main(), ['Build and run']);
+      const named = await page.getAttribute('.pilot-lesson', 'data-lines');
+      assert.equal(named !== null, example[0].lines.length > 1);
       for (const {lines, out} of example) {
         await page.click('[data-build]');
-        for (const line of lines) { await waits(); await say(line); }
+        for (const line of lines) {
+          await waits();
+          // Every question wants a number. Several lines to type stand beside the field.
+          assert.equal(await page.getAttribute('.program-row input', 'inputmode'), 'numeric');
+          if (named) assert.ok(await inView('.program-lines') && await inView('.program-row input'));
+          await say(line);
+        }
         await ended();
         const shown = await page.evaluate(() => [...document.querySelector('[data-output]').childNodes]
           .map(node => node.nodeType === 3 ? node.data : '').join(''));
@@ -99,6 +110,12 @@ async function main() {
       const faulty = await code(), {lines} = await page.evaluate(() => JSON.parse(document.querySelector('[data-fix-inputs]').textContent)[0]);
       for (const item of [...attempts, ...fixes]) {
         const changed = item.replace.reduce((source, [old, now]) => { assert.ok(source.includes(old)); return source.replace(old, () => now); }, faulty);
+        await page.evaluate(() => {
+          const status = document.querySelector('[data-status]');
+          window.running = false;
+          window.watch ??= new MutationObserver(() => { window.running ||= status.textContent === 'The program is running.'; });
+          window.watch.observe(status, {childList: true, characterData: true, subtree: true});
+        });
         await page.fill('[data-code]', changed);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
@@ -110,6 +127,9 @@ async function main() {
           if (!await page.locator('.program-input.is-waiting').count()) break;
           await say(lines[turn] ?? '1');
         }
+        // While it works on a line, a screen reader does not read that it waits.
+        if (item.phase === 'time') assert.equal(await page.evaluate(() => window.running), true, item.name);
+        if (named) assert.match(await text('.program-lines'), /^Type 40, then 12\.$|^Type 4, then 6, then 8\.$/);
         const verdict = await text('[data-fix-feedback]');
         assert.match(verdict, item.phase ? /^Not fixed yet\. / : /^Fixed\. /, item.name);
         if (item.hint && (COMPILER === 'gcc' || item.phase !== 'build')) assert.ok(verdict.includes(item.hint), item.name + ': ' + verdict);
@@ -162,7 +182,7 @@ async function main() {
       assert.match(await text('[data-output]'), /errors:\n/);
       for (const source of solutions) {
         await run(source, ['0', '4']);
-        assert.match(await verdict(), /^Task done\. .* The page typed 4; then 7; then 1; then -2, 0, 3, and your program was right each time\.$/);
+        assert.match(await verdict(), /^Task done\. .* The page typed 4; then 7; then 9; then 1; then -2, 0, 3, and your program was right each time\.$/);
         assert.ok(await done());
         assert.ok(await inView('[data-task-feedback]'));
       }

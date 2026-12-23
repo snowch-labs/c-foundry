@@ -130,10 +130,12 @@ Changed for every lesson at the same time:
 
 Chapter 3 is made of them, with lesson 3.1 as the pattern. They need runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this course's Linux cannot take what you type yet.
 
-- The page says so with `data-typed` on its article: the phone keyboard (`auto` reads the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
+- The page says so with `data-typed` on its article: the phone keyboard. Every question of chapter 3 wants a number, so it is `number`, with the switch to letters (`auto` would read the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
 - `site/chapters/program-input.mjs` and `.css` are the shared shell's typing area, unchanged. When the shell has them, `shell_import.py` brings them and these copies go. `machine.mjs` has a stand-in for the shell's `guest.console` until then.
 - In step 2 the program stands above Build and run, not folded below it, so the learner sees the line that waits.
 - The learner's own run comes first. When it ends, the page types the lines of `[data-fix-inputs]` into the same build, one run for each set, and compares every turn. What the learner typed never decides the result.
+- Where the learner types several lines, `data-lines` and `data-fix-lines` name them for step 2 and step 4. They stand above the field too, because on a phone the step's text is then out of sight.
+- A hint says only what is sure. Its pattern must fit that cause alone, and each cause has a wrong attempt in the tests. When the page cannot be sure, the hint asks a question about the goal, and the page says what it typed, what the program printed and what it should print. `data-when-turn` tells a program that never asked (`^0$`) from one that ended later.
 - `tests/typed-steps.json` lists the fixes and the wrong attempts. `tests/test_typed_input.py` checks them with the host GCC, and `tests/typed-input-real.cjs` runs the lesson on real Linux. The group `asks` of `tests/steps-browser.cjs` checks each answer and its text, five widths and 200% text without Linux.
 
 The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each guess says which value the learner types, and its answer is about that value, so it stays true when the learner types another one:

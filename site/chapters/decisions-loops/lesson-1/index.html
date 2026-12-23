@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 1 of 8</span></p>
-<article class="pilot-lesson" id="lesson-1" data-lesson="decisions-loops-1" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-1" data-lesson="decisions-loops-1" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.1 A program that asks</h1>
 <p>Until now, every value was written in the program. This one asks the person who runs it for a value.</p>
 <p>The line with <code>scanf</code> is new. It reads a number that you type, and the variable <code>tickets</code> stores it.</p>
@@ -107,8 +107,8 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["3"], "turns": ["How many minutes? ", "180 seconds\n"]}, {"lines": ["0"], "turns": ["How many minutes? ", "0 seconds\n"]}, {"lines": ["45"], "turns": ["How many minutes? ", "2700 seconds\n"]}]</script>
-<template data-fix-hint data-phase="status" data-when-source="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. It hands over the value in <code>minutes</code> there. What does <code>scanf</code> need?</template>
-<template data-fix-hint data-phase="output" data-when-source="=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. It says how many values it read.</template>
+<template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. It hands over the value in <code>minutes</code> there. What does <code>scanf</code> need?</template>
+<template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. It says how many values it read.</template>
 <template data-hint-general>Look at the <code>scanf</code> line. It must say what to read, and the place to store it.</template>
 <template data-fix-pass>The program now stores your number before it works out the seconds.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

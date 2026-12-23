@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 6 of 8</span></p>
-<article class="pilot-lesson" id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="number" data-lines="9, then 0, then 5" data-fix-lines="40, then 12">
 <h1 aria-describedby="lesson-place">3.6 Asking again</h1>
 <p>People do not always type what a program needs. A loop can ask again until the answer is right.</p>
 <p>The question and the <code>scanf</code> line both stand in the loop here.</p>
@@ -109,12 +109,12 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["40", "12"], "turns": ["Which day? ", "1 to 31, please: ", "Day 12\n"]}, {"lines": ["0", "32", "1"], "turns": ["Which day? ", "1 to 31, please: ", "1 to 31, please: ", "Day 1\n"]}, {"lines": ["31"], "turns": ["Which day? ", "Day 31\n"]}]</script>
-<template data-fix-hint data-phase="flood" data-when-source="\}\s*scanf">Your new line stands below the loop, and the program never gets there. Put it between the braces of the loop.</template>
-<template data-fix-hint data-phase="output" data-when-source="while[^{]*\{\s*scanf">The program now waits before it prints its line. Print the line first, and read the answer after that.</template>
-<template data-fix-hint data-phase="status" data-when-source="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>
-<template data-fix-hint data-phase="early" data-when-source="\bif\s*\(">An <code>if</code> asks again only once. The second answer can be wrong too.</template>
-<template data-fix-hint data-phase="early" data-when-output="please: Day">The program puts a day in <code>day</code> itself. It should read the new answer.</template>
-<template data-hint-general>The loop prints its line, but <code>day</code> never changes. What must the program do after it has printed the line?</template>
+<template data-fix-hint data-phase="flood" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\}[\s\S]*scanf">Your new line stands below the loop, and the program never gets there. Put it between the braces of the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{\s*scanf[^}]*printf">The program now waits before it prints its line. Print the line first, and read the answer after that.</template>
+<template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>
+<template data-fix-hint data-phase="early" data-when-code="int main(?![\s\S]*\b(?:while|for)\b)[\s\S]*\bif\s*\([^{]*\{[^}]*scanf">An <code>if</code> asks again only once. The second answer can be wrong too.</template>
+<template data-fix-hint data-phase="early" data-when-code="while[^{]*\{[^}]*\bday\s*=\s*\d">The program puts a day in <code>day</code> itself. It should read the new answer.</template>
+<template data-hint-general>If the day is wrong, the program prints its line. What must it do after that, and for how long?</template>
 <template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

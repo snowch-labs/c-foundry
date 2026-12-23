@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 8 of 8</span></p>
-<article class="pilot-lesson" id="lesson-8" data-lesson="decisions-loops-8" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-8" data-lesson="decisions-loops-8" data-timeout="10" data-typed="number" data-lines="5, then 8, then 0" data-fix-lines="4, then 6, then 8">
 <h1 aria-describedby="lesson-place">3.8 A running total</h1>
 <p>A loop can build up one answer, a little in each pass. The variable that holds the answer so far is a running total.</p>
 <p>This program asks for prices until you type 0.</p>
@@ -115,10 +115,11 @@ int main(void) {
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["4", "6", "8"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "18 km\n"]}, {"lines": ["0", "0", "7"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "7 km\n"]}, {"lines": ["10", "1", "2"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "13 km\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-error="&#x27;total&#x27; undeclared">The total must be there before the loop starts. Create it above the loop.</template>
-<template data-fix-hint data-phase="output" data-when-source="total\s*=\s*\+">That still stores only the last number. To add, write <code>total</code> on the right side too.</template>
-<template data-fix-hint data-phase="output" data-when-source="^\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">That works out a sum and does not store it. Store the result back in <code>total</code> itself.</template>
-<template data-fix-hint data-phase="output" data-when-source="km\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)">The sum goes into <code>km</code> there, and the next answer replaces it. Store it in <code>total</code> instead.</template>
-<template data-fix-hint data-phase="output" data-when-source="total\s*\+\s*i\b">That adds the number of the day. Add the kilometres that you typed.</template>
+<template data-fix-hint data-phase="output" data-when-code="for[^{]*\{[^}]*\bint\s+total\b">With <code>int</code> that line creates a second <code>total</code> in the loop. The first one never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*=\s*\+\s*km\s*;">That still stores only the last number. To add, write <code>total</code> on the right side too.</template>
+<template data-fix-hint data-phase="output" data-when-code="^\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">That works out a sum and does not store it. Store the result back in <code>total</code> itself.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bkm\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">The sum goes into <code>km</code> there, and the next answer replaces it. Store it in <code>total</code> instead.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*(?:\+|\+=)\s*i\s*;">That adds the number of the day. Add the kilometres that you typed.</template>
 <template data-fix-hint data-phase="output" data-when-source="&quot;%d km\\n&quot;\s*,\s*total\s*\)\s*;\s*\}\s*return">Now the program prints in each pass. The last <code>printf</code> line belongs below the loop.</template>
 <template data-hint-general>What does <code>total</code> hold after the second day? What should it hold then?</template>
 <template data-fix-pass>Each pass now adds its kilometres to the total so far.</template>

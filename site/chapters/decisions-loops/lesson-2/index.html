@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 2 of 8</span></p>
-<article class="pilot-lesson" id="lesson-2" data-lesson="decisions-loops-2" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-2" data-lesson="decisions-loops-2" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.2 if and else</h1>
 <p>Until now, a program ran its lines one after another. With <code>if</code> and <code>else</code> it can choose.</p>
 <p>The part in parentheses after <code>if</code> is a condition: it is true or false. The sign &lt; means “less than”.</p>
@@ -122,10 +122,10 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["8"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["9"], "turns": ["How many people? ", "Too many\n"]}, {"lines": ["3"], "turns": ["How many people? ", "Going up\n"]}]</script>
-<template data-fix-hint data-phase="build" data-when-source="people\s*=&lt;">In C the equals sign comes last here, after the sign for “less than”.</template>
-<template data-fix-hint data-phase="build" data-when-source="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take it out.</template>
-<template data-fix-hint data-phase="output" data-when-source="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Look at the table in step 3.</template>
-<template data-fix-hint data-phase="output" data-when-source="people\s*==\s*8">That is true for 8 only. With fewer people the lift may go up too.</template>
+<template data-fix-hint data-phase="build" data-when-code="people\s*=&lt;">In C the equals sign comes last here, after the sign for “less than”.</template>
+<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take it out.</template>
+<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Look at the table in step 3.</template>
+<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*==\s*8\s*\)">That is true for 8 only. With fewer people the lift may go up too.</template>
 <template data-fix-hint data-phase="output" data-when-output="^(?:Going up\nToo many|Too many\nGoing up)$">Both messages print now. Only one of them is right.</template>
 <template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is it true? Which comparison is also true when the two numbers are equal?</template>
 <template data-fix-pass>The condition now includes the limit itself, so 8 people can go up and 9 cannot.</template>

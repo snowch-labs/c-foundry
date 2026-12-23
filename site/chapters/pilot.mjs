@@ -117,7 +117,7 @@ function fixSpec(section, hints, variantTarget) {
 // Each hint applies when its phase and its data-when-* patterns match.
 function hintRules(hints) {
   return hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-    warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot}));
+    warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, turn: item.dataset.whenTurn, sourceNot: item.dataset.whenSourceNot}));
 }
 
 // A chapter task whose program asks for input. It has no steps: after each run the
@@ -192,6 +192,7 @@ export function mount(main, {runner, environment, built}) {
     missed: null,
     // A lesson whose program asks for input: the shared typing area, and the program that runs or waits.
     input: null,
+    lines: null,
     session: null,
     // Started again in another tab during a build: the reply is dropped.
     dropped: false,
@@ -731,7 +732,9 @@ export function mount(main, {runner, environment, built}) {
       if (left || lesson.session !== session) return;
       begin(lesson, session);
       lesson.input.wrote(out);
-      if (running) lesson.input.running();
+      if (!running) return;
+      lesson.input.running();
+      if (!lesson.status.textContent) spoken(lesson, 'The program is running.');
     };
     data.stopping = () => session.stopping;
     return session;
@@ -752,6 +755,7 @@ export function mount(main, {runner, environment, built}) {
     accepted(lesson, session.text, session.compile, session.compiler);
     setOutput(lesson, '');
     lesson.input.begin(session.from);
+    if (lesson.lines) lesson.lines.textContent = 'Type ' + lesson.article.dataset[session.mode === 'fix' ? 'fixLines' : 'lines'] + '.';
     if (lesson.warnings) lesson.input.note((lesson.tinycc ? 'TinyCC warnings:\n' : 'Compiler warnings:\n') + lesson.warnings + '\n\n');
     // What it prints is kept when it ends.
     lesson.saved = undefined;
@@ -775,6 +779,13 @@ export function mount(main, {runner, environment, built}) {
     asking(lesson);
     lesson.input.ended(lesson.build);
   }
+  // The words stand on the page beside the field, so in the status line a screen reader alone gets them.
+  function spoken(lesson, words) {
+    const line = document.createElement('span');
+    line.className = 'visually-hidden';
+    line.textContent = words;
+    lesson.status.replaceChildren(line);
+  }
   // The program's answer: it waits for a line, or it ended.
   function turned(lesson, session, turn) {
     session.waiting = turn.state === 'wait';
@@ -783,11 +794,7 @@ export function mount(main, {runner, environment, built}) {
     if (session.waiting) {
       const asked = lesson.input.ask();
       if (!asked) return;
-      // The words stand above the field, so here a screen reader alone gets them.
-      const spoken = document.createElement('span');
-      spoken.className = 'visually-hidden';
-      spoken.textContent = asked.words + (asked.question ? ' It says: ' + asked.question : '');
-      lesson.status.replaceChildren(spoken);
+      spoken(lesson, asked.words + (asked.question ? ' It says: ' + asked.question : ''));
       return;
     }
     const {text, timeout, mode} = session;
@@ -811,6 +818,8 @@ export function mount(main, {runner, environment, built}) {
       return;
     }
     session.turning = true;
+    // It no longer waits.
+    if (action !== 'close') lesson.status.textContent = '';
     job(lesson, {task: 'turn', action, line, heard: session.heard, stopping: () => session.stopping}, reply => {
       session.turning = false;
       // Linux stopped, or the learner left this program: that was said there.
@@ -1638,6 +1647,14 @@ export function mount(main, {runner, environment, built}) {
       lesson.input = mountProgramInput(lesson.output, {name: lesson.task ? 'the task' : 'lesson ' + lesson.article.querySelector('h1').textContent.split(' ')[0],
         keyboard: lesson.article.dataset.typed || 'text', stop,
         onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'), onStop: () => act(lesson, 'close')});
+      // Several lines to type: the step that names them is out of sight on a phone, so they stand above the field too.
+      if (lesson.article.dataset.lines) {
+        lesson.lines = document.createElement('p');
+        lesson.lines.className = 'program-lines';
+        lesson.lines.id = 'lines-' + lesson.id;
+        lesson.input.form.querySelector('.program-waiting').after(lesson.lines);
+        lesson.input.field.setAttribute('aria-describedby', lesson.lines.id + ' ' + lesson.input.field.getAttribute('aria-describedby'));
+      }
       cleanup.push(() => {
         if (lesson.session) lesson.session.stopping = true;
         lesson.input.remove();

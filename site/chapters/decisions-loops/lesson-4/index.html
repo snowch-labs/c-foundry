@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 4 of 8</span></p>
-<article class="pilot-lesson" id="lesson-4" data-lesson="decisions-loops-4" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-4" data-lesson="decisions-loops-4" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.4 Combining conditions</h1>
 <p>Some choices depend on two conditions at once. C has two signs that join them.</p>
 <p>The two bars in the first <code>if</code> line mean “or”. The two ampersands in the second <code>if</code> line mean “and”.</p>
@@ -118,10 +118,10 @@ int main(void) {
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["17"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["16"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["9"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["8"], "turns": ["Which hour? ", "Closed\n"]}]</script>
 <template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one sign alone is another operator, which works on the bits of numbers. With other conditions it can go wrong. For “and” and for “or”, write the sign twice.</template>
-<template data-fix-hint data-phase="build" data-when-source="\band\b">C has no word for this. Use the sign that means “and” in the example.</template>
-<template data-fix-hint data-phase="build" data-when-source="&amp;&amp;\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
-<template data-fix-hint data-phase="output" data-when-source="9\s*&lt;=?\s*hour\s*&lt;">C does not read that as a range. It needs two whole conditions, with a sign between them.</template>
-<template data-fix-hint data-phase="output" data-when-source="hour\s*(?:&gt;\s*9|&lt;=\s*17)">Look at the limits. The shop is open at 9 and closed at 17.</template>
+<template data-fix-hint data-phase="build" data-when-code="\band\b">C has no word for this. Use the sign that means “and” in the example.</template>
+<template data-fix-hint data-phase="build" data-when-code="(?:&amp;&amp;|\|\|)\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
+<template data-fix-hint data-phase="output" data-when-code="9\s*&lt;=?\s*hour\s*&lt;">C does not read that as a range. It needs two whole conditions, with a sign between them.</template>
+<template data-fix-hint data-phase="output" data-when-code="hour\s*(?:&gt;\s*9|&lt;=\s*17)">Look at the limits. The shop is open at 9 and closed at 17.</template>
 <template data-hint-general>Take 20. Is it 9 or later? Is it before 17? Should one true condition be enough to open the shop?</template>
 <template data-fix-pass>The shop is now open only when both conditions are true: 9 or later, and before 17.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

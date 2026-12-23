@@ -149,9 +149,9 @@ export function fixVerdict(result, spec) {
   // The faulty program as given gets the general hint.
   if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1, judged};
   const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
-  const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code};
+  const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code, turn: String(judged?.turn ?? '')};
   const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
-    ['error', 'output', 'warning', 'source', 'code'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
+    ['error', 'output', 'warning', 'source', 'code', 'turn'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
   return {phase, pass: false, hint, judged};
 }
@@ -189,17 +189,22 @@ export function judgeInputs(sets, results) {
 // What the page typed and what the program did, in one sentence: the learner can
 // type the same and see it.
 export function inputFailure(set, result, {phase, turn}) {
-  const typed = set.lines.slice(0, turn), more = result?.turns.length > 1 || turn;
-  const before = !more ? 'Before the page typed anything, your program ' :
-    'The page typed ' + (list(typed.map(line => line || 'an empty line')) || 'nothing') + ', and your program ';
+  const before = !turn ? 'Before the page typed anything, your program ' :
+    'The page typed ' + list(set.lines.slice(0, turn).map(line => line || 'an empty line')) + ', and your program ';
   return before + {
     time: 'ran on without ending or asking for more.',
     flood: 'kept printing and never stopped.',
     status: 'stopped with an error.',
     early: 'ended too soon.',
     more: 'asked for more.',
-    output: 'printed something else.',
+    output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
   }[phase];
+}
+// What it printed and what it should print, when each is one short line that looks different on the page.
+function difference(got, want) {
+  const [mine, right] = [got, want].map(text => text.trim().replace(/[^\S\n]+/g, ' ')), short = text => /^.{1,40}$/.test(text);
+  if (!mine) return 'printed nothing.' + (short(right) ? ' It should print “' + right + '”.' : '');
+  return short(mine) && short(right) && mine !== right ? 'printed “' + mine + '”, not “' + right + '”.' : 'printed something else.';
 }
 // What the page typed in all its runs, for a pass. With several lines in a run, the runs stand apart.
 export const typedSets = sets => 'The page typed ' + (sets.some(set => set.lines.length > 1) ?

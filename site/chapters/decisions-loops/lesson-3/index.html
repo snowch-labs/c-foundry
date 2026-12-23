@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 8</span></p>
-<article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.3 else if</h1>
 <p>A program can choose from more than two parts. Put another <code>if</code> straight after <code>else</code> with its own condition.</p>
 <p>The last <code>else</code> has no condition.</p>
@@ -119,11 +119,14 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["80"], "turns": ["How many marks? ", "Gold\n"]}, {"lines": ["79"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["50"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["49"], "turns": ["How many marks? ", "Bronze\n"]}]</script>
-<template data-fix-hint data-phase="build" data-when-source="\b(?:elseif|elsif|elif)\b">C has no such word. Write <code>else</code> and <code>if</code> as two words.</template>
-<template data-fix-hint data-phase="build" data-when-source="else\s*\(">An <code>else</code> with a condition also needs the word <code>if</code> before the condition.</template>
-<template data-fix-hint data-phase="build" data-when-error="&#x27;else&#x27; without a previous &#x27;if&#x27;">Nothing may stand between the closing brace and <code>else</code> here. Look for a line or a semicolon that is in the way.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Gold\nBronze$">The last <code>else</code> belongs to the second <code>if</code> alone, so Gold now gets Bronze as well. Join the second <code>if</code> to the first.</template>
-<template data-hint-general>There are two separate <code>if</code> lines, so the program looks at both. How do you join the second one to the first, so that only one part runs?</template>
+<template data-fix-hint data-phase="build" data-when-code="\b(?:elseif|elsif|elif)\b">C has no such word. Write <code>else</code> and <code>if</code> as two words.</template>
+<template data-fix-hint data-phase="build" data-when-code="else\s*\(">An <code>else</code> with a condition also needs the word <code>if</code> before the condition.</template>
+<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take it out.</template>
+<template data-fix-hint data-phase="build" data-when-code="else\s*\{[^{}]*\}\s*else">Only the last <code>else</code> can stand without a condition. The one before it needs <code>if</code> and its condition.</template>
+<template data-fix-hint data-phase="build" data-when-error="&#x27;else&#x27; without a previous &#x27;if&#x27;">There is an <code>else</code> with no <code>if</code> before it. It must come straight after the closing brace of an <code>if</code> part.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Gold\nBronze$" data-when-code="\}\s*if\s*\([^)]*\)\s*\{[^}]*\}\s*else\s*\{">The last <code>else</code> belongs to the second <code>if</code> alone, so Gold now gets Bronze as well. Join the second <code>if</code> to the first.</template>
+<template data-fix-hint data-phase="output">Only one word should print. Go through your program from the top with the number that the page typed. Which conditions are true?</template>
+<template data-hint-general>Only one word should print. How do you join the second <code>if</code> to the first, so that only one part runs?</template>
 <template data-fix-pass>The two conditions are now joined, so only the first true one runs its part.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>

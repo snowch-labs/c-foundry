@@ -89,6 +89,17 @@ class InputVerdict(unittest.TestCase):
         words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']])]
         self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31')])
 
+    def test_the_words_for_a_wrong_output(self):
+        shown = [(('Tickets: ', 'You have 5.\n'), 1, 'The page typed 4, and your program printed “You have 5.”, not “You have 4.”.'),
+                 (('', 'You have 4.\n'), 0, 'Before the page typed anything, your program printed nothing. It should print “Tickets:”.'),
+                 (('Tickets: ', ''), 1, 'The page typed 4, and your program printed nothing. It should print “You have 4.”.'),
+                 # Two lines, or a difference that the page would not show.
+                 (('Tickets: ', 'You\nhave 4.\n'), 1, 'The page typed 4, and your program printed something else.'),
+                 (('Tickets: ', 'You  have 4.\n'), 1, 'The page typed 4, and your program printed something else.')]
+        for turns, turn, words in shown:
+            self.assertEqual(javascript("m.inputFailure(input.set, input.result, {phase: 'output', turn: input.turn})",
+                                        {'set': SETS[0], 'result': result(*turns), 'turn': turn}), words)
+
     def test_missing_results_never_pass(self):
         self.assertFalse(self.judge(GOOD[:1])['pass'])
         self.assertFalse(self.judge([], [])['pass'])
@@ -111,7 +122,7 @@ def task_spec(text):
 
 
 def check_spec(section, kind, faulty, end):
-    names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'code': 'code', 'sourceNot': 'source-not'}
+    names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'code': 'code', 'turn': 'turn', 'sourceNot': 'source-not'}
     hints, words = [], []
     for attrs, inner in re.findall(rf'<template data-{kind}-hint ([^>]*)>(.*?)</template>', section, re.S):
         attrs = {name: html.unescape(value) for name, value in re.findall(r'([a-z-]+)="([^"]*)"', attrs)}

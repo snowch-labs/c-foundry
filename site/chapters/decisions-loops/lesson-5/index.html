@@ -18,7 +18,7 @@
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 5 of 8</span></p>
-<article class="pilot-lesson" id="lesson-5" data-lesson="decisions-loops-5" data-timeout="10" data-typed="auto">
+<article class="pilot-lesson" id="lesson-5" data-lesson="decisions-loops-5" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.5 while</h1>
 <p>An <code>if</code> part runs once at most. A <code>while</code> part runs again and again, as long as its condition is true. That is a loop, and each time through it is one pass.</p>
 <p>The first line in this loop takes 1 from <code>left</code> and stores the result back in <code>left</code> itself.</p>
@@ -119,12 +119,13 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "Weeks: 3\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "Weeks: 5\n"]}, {"lines": ["49"], "turns": ["How many coins now? ", "Weeks: 1\n"]}, {"lines": ["50"], "turns": ["How many coins now? ", "Weeks: 0\n"]}]</script>
-<template data-fix-hint data-phase="time" data-when-source="coins\s*=\s*\+?\s*10\s*;">That stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
-<template data-fix-hint data-phase="time" data-when-source="^\s*coins\s*\+\s*10\s*;">That works out a sum and does not store it. Store the result back in <code>coins</code> itself.</template>
-<template data-fix-hint data-phase="time" data-when-source="coins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change there. Put it between the braces of the loop.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Weeks: 30$">That saves 1 coin a week. You save 10.</template>
-<template data-fix-hint data-phase="output" data-when-source="weeks\s*(?:&lt;=?|!=)\s*\d">That is right for 20 coins only. Let the loop count the weeks from the number you type.</template>
-<template data-hint-general>The loop goes on as long as there are fewer than 50 coins. What should happen to <code>coins</code> in each pass?</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bint\s+coins\b">With <code>int</code> that line creates a second <code>coins</code> in the loop. The first one never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bcoins\s*=\s*\+?\s*10\s*;">That stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
+<template data-fix-hint data-phase="time" data-when-code="^\s*coins\s*\+\s*10\s*;">That works out a sum and does not store it. Store the result back in <code>coins</code> itself.</template>
+<template data-fix-hint data-phase="time" data-when-code="int main(?![\s\S]*while[^{]*\{[^}]*\bcoins\s*(?:=|\+=|\+\+))[\s\S]*\bcoins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change there. Put it between the braces of the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{[^}]*\bcoins\s*(?:\+\+|\+=\s*1\s*;|=\s*coins\s*\+\s*1\s*;)">That saves 1 coin a week. You save 10.</template>
+<template data-fix-hint data-phase="output" data-when-code="while\s*\(\s*weeks\s*(?:&lt;=?|!=)\s*\d+\s*\)">That loop always goes on to the same number of weeks. Let it go on until there are 50 coins.</template>
+<template data-hint-general>Each week adds 10 coins, until there are 50 or more. What should happen to <code>coins</code> in each pass?</template>
 <template data-fix-pass>Each pass now adds 10 coins, so the condition becomes false and the loop ends.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
