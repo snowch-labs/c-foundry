@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 // without scripts. The runner's replies are made here, so no Linux starts:
 // tests/pilot-real-browser.cjs and tests/lesson-form-real.cjs use real Linux.
 //   ONLY=a,b runs some of the groups at the end of this file. WIDTHS=390,820.
+//   CHAPTER=values: the groups that go through every lesson take that chapter's.
 (async () => {
   const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
@@ -119,10 +120,13 @@ const assert = require('node:assert/strict');
   const where = (width, words) => `${width} px: ${words}`;
   const shown = (page, selector) => page.locator(selector).first().isVisible();
   // Every lesson, from its own page and from tests/fix-steps.json.
+  const visited = new Set();
   const lessons = async function* (page) {
     for (const {lesson: id, starter, starterBuildFails, fixes, attempts} of require('./fix-steps.json').lessons) {
       const [, chapter, number] = id.match(/^(.*)-(\d+)$/), address = `${root}chapters/${chapter}/lesson-${number}/`;
       if (process.env.LESSON && process.env.LESSON !== id) continue;
+      if (process.env.CHAPTER && process.env.CHAPTER !== chapter) continue;
+      visited.add(id);
       await page.goto(address);
       await ready(page);
       const given = await page.evaluate(() => {
@@ -389,7 +393,7 @@ const assert = require('node:assert/strict');
           await me.context.close();
         }
       }
-      if (!process.env.LESSON) assert.equal(titles.size, 10);
+      assert.equal(titles.size, visited.size);
     },
 
     // Every step of every lesson fits, also with text at twice its size.
@@ -1576,7 +1580,9 @@ const assert = require('node:assert/strict');
     const wanted = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(groups);
     for (const name of wanted) {
       const start = Date.now();
+      visited.clear();
       await groups[name]();
+      if (['ten', 'fits', 'kept'].includes(name)) assert.ok(visited.size > 0, 'no lesson for ' + name);
       console.log(`PASS steps: ${name} (${Math.round((Date.now() - start) / 1000)} s)`);
     }
   } finally {
