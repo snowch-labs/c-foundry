@@ -7,7 +7,7 @@
 let at = 0;              // the browser's entry
 let home = 0;            // the entry of the open page
 let low = 0;             // the lowest number so far
-let open = {state: null, url: location.href};  // what the entry of the open page holds
+let open = {state: null, url: ''};  // what the entry of the open page holds
 let changes = 0;
 let trip = null;         // {entry, done, tries, timer}: on the way to an entry
 
