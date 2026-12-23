@@ -438,8 +438,8 @@ its final commit, `c1373a841088009e8a4746909cb3d1223864c0b8`:
   safe to go live, with nothing to fix before the merge;
 - [code](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7970683222):
   ready to merge. Both items that its first review asked to fix are fixed.
-  It leaves two small points for later. One is that Settings says "Start it
-  again" when the browser blocks storage, which does not help there.
+  It leaves two small points for later. One is that Settings said "Start it
+  again" when the browser blocks storage. The next entry fixes that.
 
 Both are careful readings by a machine, not legal opinions. The pull request
 was merged the same day as
@@ -457,9 +457,30 @@ TinyCC. On 2026-12-22 the owner decided:
 - a learner with an older version saved is still offered the new one;
 - the TinyCC offer no longer waits for the save offer.
 
-Shared's texts still ask for that offer, in decision 46 of the
-[runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/682856fd5362c3d8d09e753295efc7065baa5f60/docs/design/runtime-release-contract.md)
-and in its [offline design](https://github.com/snowch-labs/course-and-lab-shared/blob/682856fd5362c3d8d09e753295efc7065baa5f60/docs/offline-update-design.md).
-The course follows the owner's later decision until they are changed. This is
-a project rule, not a licence condition: the licensing review says that no
-licence asks for the offer.
+Shared's texts then still asked for that offer. Its
+[offline design](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/offline-update-design.md)
+and [runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/design/runtime-release-contract.md)
+now record the same decision. It is a project rule, not a licence condition:
+the licensing review says that no licence asks for the offer.
+
+## 2026-12-23 · The shared shell's follow-up
+
+The shared shell moves to
+[3f47e37](https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615),
+the merged commit of
+[shared pull request 70](https://github.com/snowch-labs/course-and-lab-shared/pull/70).
+The runtime pin, the source blocks and the warnings do not change. For a
+learner:
+
+- a save that carries on after a reload fetches only what the learner agreed
+  to. Before, a click at the wrong moment could make it fetch every file;
+- Stop while Linux starts, then Build and run, always gives the new build a
+  working Linux. The shell does this now, so `site/machine.mjs` no longer has
+  its own wait;
+- when the browser blocks storage, the lesson and Settings give that reason;
+- Settings stays still while it opens, so a quick tap does not miss.
+
+An automated review found the shell
+[ready to merge](https://github.com/snowch-labs/course-and-lab-shared/pull/70#issuecomment-7974372144).
+It is a careful reading by a machine, not a legal opinion. No independent
+review of this course change is recorded here yet.
