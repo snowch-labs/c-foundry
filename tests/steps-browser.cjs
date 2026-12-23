@@ -451,7 +451,7 @@ const assert = require('node:assert/strict');
       await at(page, 'why');
       assert.equal(await code(page), starter);
       assert.equal(await shown(page, '[data-explain]'), false);
-      assert.equal(await page.getByText('Run the program first. The answer to the question comes here when the program ends.').isVisible(), true);
+      assert.equal(await page.getByText('Run the program first. The answer comes here when the program ends.').isVisible(), true);
       // A look around is not work.
       assert.equal(await record(page), null);
       await page.goBack();
@@ -1109,7 +1109,7 @@ const assert = require('node:assert/strict');
 
         // Step 3 first. It leads to the run, and has nothing to explain yet.
         await step(page, 'why');
-        await is('step 3 first', 'why', 'Go to step 2: Run the program', 'Run the program first. The answer to the question comes here when the program ends.');
+        await is('step 3 first', 'why', 'Go to step 2: Run the program', 'Run the program first. The answer comes here when the program ends.');
         for (const part of ['.lesson-try', '[data-explain]', '[data-predict-feedback]']) assert.equal(await shown(page, part), false, part);
         assert.equal(await shown(page, '[data-code]'), wide, 'no code before there is something to explain');
         assert.equal(await shown(page, '[data-next=fix]'), true, 'and nothing is locked');
@@ -1126,7 +1126,7 @@ const assert = require('node:assert/strict');
         await build(page, good);
         await is('step 2 during a build', 'run', 'Build and run', '');
         await step(page, 'why');
-        await is('step 3 during a build', 'why', 'Go to step 2: See the program run', 'The program has not finished. The answer to the question comes here when the program ends.');
+        await is('step 3 during a build', 'why', 'Go to step 2: See the program run', 'The program has not finished. The answer comes here when the program ends.');
         assert.equal((await state(page)).results[1], 'Still running');
         await step(page, 'fix');
         await is('step 4 during a build', 'fix', 'Build and run', 'The program to fix comes when this build ends.');
@@ -1157,7 +1157,7 @@ const assert = require('node:assert/strict');
         await rest(page);
         await is('after Start again', 'read', '', '');
         await step(page, 'why');
-        await is('step 3 after Start again', 'why', 'Go to step 2: Run the program', 'Run the program first. The answer to the question comes here when the program ends.');
+        await is('step 3 after Start again', 'why', 'Go to step 2: Run the program', 'Run the program first. The answer comes here when the program ends.');
 
         // A build that Linux did not finish: the reason is in step 2, and in step 4.
         await hold(true);
@@ -1340,9 +1340,9 @@ const assert = require('node:assert/strict');
       // Work that the long form saved, before the question was answered.
       const start = {form: 2, mode: 'example', fix: null, choice: 'Yes', marked: false, opened: false, done: false};
       for (const [name, value, words, button] of [
-        ['a guess', {}, 'Run the program first. The answer to the question comes here when the program ends.', 'Go to step 2: Run the program'],
+        ['a guess', {}, 'Run the program first. The answer comes here when the program ends.', 'Go to step 2: Run the program'],
         ['a changed example', {code: 'int main(void) { return 0; }\n'}, 'The question is about the program as given. You have changed the program.', 'Go to step 2: Reset and run the program'],
-        ['a question asked again', {opened: true}, 'Run the program first. The answer to the question comes here when the program ends.', 'Go to step 2: Run the program'],
+        ['a question asked again', {opened: true}, 'Run the program first. The answer comes here when the program ends.', 'Go to step 2: Run the program'],
       ]) {
         const me = await learner(), given = await code(me.page);
         await me.context.close();

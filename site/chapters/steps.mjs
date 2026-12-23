@@ -249,9 +249,9 @@ export function mountSteps(lesson, {bring, moved}) {
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
     const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run the program'] :
-      running('example') ? ['The program has not finished. The answer to the question comes here when the program ends.', 'See the program run'] :
+      running('example') ? ['The program has not finished. The answer comes here when the program ends.', 'See the program run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
-      ['Run the program first. The answer to the question comes here when the program ends.', 'Run the program'];
+      ['Run the program first. The answer comes here when the program ends.', 'Run the program'];
     write(first.firstChild, words);
     write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves

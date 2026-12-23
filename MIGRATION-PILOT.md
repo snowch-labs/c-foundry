@@ -145,8 +145,8 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
 | 2 | Stopped, or Linux failed | The status line says why | Build and run |
 | 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
-| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. The answer to the question comes here when the program ends. | Go to step 2: Run the program |
-| 3 | A build runs | The program has not finished. The answer to the question comes here when the program ends. | Go to step 2: See the program run |
+| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. The answer comes here when the program ends. | Go to step 2: Run the program |
+| 3 | A build runs | The program has not finished. The answer comes here when the program ends. | Go to step 2: See the program run |
 | 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run the program again |
 | 3 | Changed code, not answered | The question is about the program as given. You have changed the program. | Go to step 2: Reset and run the program (See the program run, while it runs) |
 | 3 | Answered | The answer and why | Next: fix a program |
