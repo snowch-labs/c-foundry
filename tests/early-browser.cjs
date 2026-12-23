@@ -24,11 +24,16 @@ const assert = require('node:assert/strict');
       const page = await open(context);
       await build(page);
       // The worker keeps the files after the build.
-      await page.waitForFunction(async () => {
-        const {runtime_url} = (await (await fetch(new URL('runtime.json', document.querySelector('script[type=module]').src))).json()).runtimes[0];
-        const {savedFiles} = await import(new URL('early.mjs', document.querySelector('script[type=module]').src));
+      const whole = () => page.evaluate(async () => {
+        const app = document.querySelector('script[type=module]').src;
+        const {runtime_url} = (await (await fetch(new URL('runtime.json', app))).json()).runtimes[0];
+        const {savedFiles} = await import(new URL('early.mjs', app).href);
         return Boolean(await savedFiles(runtime_url));
-      }, null, {timeout: 120000, polling: 1000});
+      });
+      for (let tries = 0; !await whole(); tries += 1) {
+        assert.ok(tries < 120, 'the worker keeps the files');
+        await seconds(1);
+      }
       await page.close();
     }
     if (before) await context.addInitScript(before);
