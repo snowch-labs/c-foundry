@@ -96,7 +96,7 @@ const BOOT = 370000;
       assert.equal(await page.evaluate(() => document.querySelector(':target')?.closest('li')?.id), 'lesson-5');
       await page.goto(ch1 + '#lesson-3');
       assert.equal(await page.locator('.pilot-lesson').count(), 0);
-      assert.equal(await page.locator('.pilot-contents li > a').count(), 6);
+      assert.equal(await page.locator('.lessons li > a').count(), 6);
       await page.click('#lesson-3 > a');
       await page.waitForURL(ch1 + 'lesson-3/');
       assert.equal(await page.locator('.pilot-lesson').count(), 1);
@@ -318,7 +318,7 @@ const BOOT = 370000;
     await shot(page, 'ch1-390');
     await page.setViewportSize({width: 1280, height: 900});
     await shot(page, 'ch1-1280');
-    await follow('.pilot-start a', ch1 + 'lesson-1/');
+    await follow('.lessons a[href="lesson-1/"]', ch1 + 'lesson-1/');
     await arrived('1.1 Run your first C program');
     await shot(page, 'lesson-1280');
     await page.setViewportSize({width: 390, height: 844});
@@ -394,8 +394,10 @@ const BOOT = 370000;
     assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
     await oneBlock();
     assert.equal(await page.locator('#source-and-licences a[href="../../LICENSE.txt"]').count(), 1);
-    assert.equal(await page.getAttribute('.pilot-nav a[href="../values/"]', 'aria-current'), 'page');
-    await follow('.pilot-contents a[href="lesson-1/"]', ch2 + 'lesson-1/');
+    // The page has its own style sheets on, and the sheet of the lessons off.
+    assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.media.mediaText !== 'not all').map(sheet => sheet.href.split('/').at(-1)).filter(name => ['course.css', 'course-parts.css', 'pages.css'].includes(name))),
+      ['course-parts.css', 'pages.css']);
+    await follow('.lessons a[href="lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     assert.equal(await page.locator('#source-and-licences a[href="../../../LICENSE.txt"]').count(), 1);
     const secondMs = await build('lesson-1');
@@ -434,7 +436,7 @@ const BOOT = 370000;
     assert.deepEqual(await runner(), after);
     // A link from a chapter's last page to a lesson in another chapter opens that lesson's page.
     await follow('.pilot-nav a[href="../../first-program/"]', ch1);
-    await follow('.pilot-contents a[href="task/"]', ch1 + 'task/');
+    await follow('.lessons a[href="task/"]', ch1 + 'task/');
     await follow('.lesson-pager a[rel=next]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     // An old chapter link followed in the page also leads to the lesson, with one history entry.
@@ -468,14 +470,14 @@ const BOOT = 370000;
     // checks passed above, and Continue leads to the first one not done.
     await follow('header [data-home]', root);
     assert.match(await page.textContent('header [data-home]'), /^C\s+C Foundry$/);
-    assert.equal(await page.locator('main .home-chapters [data-state]').evaluateAll(all => all.reduce((sum, node) => sum + (/^(\d+) of/.exec(node.textContent) ? parseInt(node.textContent) : 0), 0)), await page.evaluate(() =>
+    assert.equal(await page.locator('main .home-rows [data-state]').evaluateAll(all => all.reduce((sum, node) => sum + (/^(\d+) of/.exec(node.textContent) ? parseInt(node.textContent) : 0), 0)), await page.evaluate(() =>
       Object.keys(localStorage).filter(key => key.startsWith('c-foundry:pilot:') && JSON.parse(localStorage.getItem(key)).done === true).length));
     assert.deepEqual(await runner(), after);
 
     // Leaving a lesson while its build runs stops that job and Linux, and
     // keeps the code. The next build starts Linux again.
     await follow('a[href="chapters/first-program/"]', ch1);
-    await follow('.pilot-contents a[href="lesson-1/"]', ch1 + 'lesson-1/');
+    await follow('.lessons a[href="lesson-1/"]', ch1 + 'lesson-1/');
     await page.fill('#lesson-1 [data-code]', LOOP);
     await page.locator('#lesson-1 [data-build]').click();
     await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'running', null, {timeout: 60000});

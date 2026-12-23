@@ -323,7 +323,7 @@ async function built({done, took}) {
 function mountPage() {
   showCompiler();
   const main = document.querySelector('body > main');
-  if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment, built});
+  if (main?.querySelector('.pilot-lesson') || main?.matches('[data-chapter-lessons]')) return chapter.mount(main, {runner, environment, built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
 }

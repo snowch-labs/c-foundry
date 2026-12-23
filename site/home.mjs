@@ -73,7 +73,7 @@ export function mount(main) {
     }
     const total = lessons.length;
     parts.meter.hidden = state === 'start';
-    parts.meter.firstElementChild.style.width = (100 * count / total) + '%';
+    parts.meter.style.setProperty('--part', Math.round(100 * count / total) + '%');
     parts.progress.textContent = state === 'start' ? 'Your progress is kept in this browser.' :
       count + ' of ' + total + ' lessons and chapter tasks done · your progress is kept in this browser';
     if (state === 'finished') {

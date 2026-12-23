@@ -636,14 +636,20 @@ class PilotContent(unittest.TestCase):
             # Lesson 1.5 was Lesson 1.6. Its old anchor is kept inside its entry.
             for old, new in RENAMED_ANCHORS.get(chapter, {}).items():
                 self.assertEqual(main.count(f'id="{old}"'), 1)
-                self.assertIn(f'<li id="{new}" data-moved><span id="{old}"></span><a href="{new}/">', main)
+                self.assertIn(f'<li id="{new}" data-moved data-lesson="', main)
+                self.assertIn(f'"><span id="{old}"></span><a href="{new}/">', main)
                 main = main.replace(f'<span id="{old}"></span>', '')
             with self.subTest(chapter=chapter):
                 self.assertNotIn('<article', main)
                 self.assertNotIn('data-code', main)
                 self.assertIn(f'<h1>{CHAPTER_TITLES[chapter]}</h1>', main)
-                items = re.findall(r'<li id="([^"]+)" data-moved><a href="([^"]+)">([^<]+)</a>'
-                                   r'<span class="pilot-done" data-done="([^"]+)" hidden> · done</span><p>(.+?)</p></li>', main)
+                rows = re.findall(r'<li id="([^"]+)" data-moved data-lesson="([^"]+)"><a href="([^"]+)"><span class="tick" aria-hidden="true"></span>'
+                                  r'<span class="n">([^<]+)</span> <span class="what"><span class="name">([^<]+)</span> <span class="objective">(.+?)</span></span>'
+                                  r'<span class="state" data-state></span></a></li>', main)
+                # A row shortens "Chapter 2 task: share the biscuits" to "Task" and "Share the biscuits".
+                task = f'Chapter {list(LESSON_PAGES).index(chapter) + 1} task: '
+                items = [(anchor, href, task + name[0].lower() + name[1:] if number == 'Task' else f'{number} {name}', done, objective)
+                         for anchor, done, href, number, name, objective in rows]
                 self.assertEqual([href for _, href, *_ in items], [folder + '/' for folder in folders])
                 self.assertEqual([anchor for anchor, *_ in items],
                                  [('chapter-task' if folder == 'task' else folder) for folder in folders])
@@ -651,8 +657,7 @@ class PilotContent(unittest.TestCase):
                 self.assertEqual([done for *_, done, _ in items], ids)
                 for *_, objective in items:
                     self.assertTrue(objective.endswith('.'), objective)
-                self.assertIn(f'data-progress data-lessons="{" ".join(ids)}"', main)
-                self.assertIn(f'<p class="pilot-start"><a href="{folders[0]}/">', main)
+                self.assertIn('<p class="place"><a href="../../">Contents</a></p>', main)
             numbered = [folder for folder in folders if folder != 'task']
             # Lessons are numbered without gaps, and each folder carries its number.
             number = list(LESSON_PAGES).index(chapter) + 1
