@@ -21,7 +21,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 4 of 5</span></p>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.4 Reading compiler errors</h1>
-<p>One character is missing in the program below. This lesson shows what one missing character changes.</p>
+<p>One character is missing in the program below.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -59,7 +59,7 @@ Bye</code></span></label>
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Output then names <code>main.c</code> with a line number straight after it. Which line of the program does the number name?</p>
+<p>Output names <code>main.c</code> with a line number straight after it. Which line of the program does the number name?</p>
 <div class="lesson-card lesson-run" data-long-output>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -77,7 +77,7 @@ Bye</code></span></label>
 <div class="lesson-explain" data-explain>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
-<p>Without the semicolon on line 5, GCC 12.2 prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
+<p>Without the semicolon on line 5, GCC prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
 main.c:5:20: error: expected ';' before 'return'
     5 |     printf("Bye\n")
@@ -94,7 +94,6 @@ main.c:5:20: error: expected ';' before 'return'
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Add the semicolon at the end of line 5, then build and run. Output shows Hello and then Bye.</li></ol>
 </details>
 </div>
@@ -129,7 +128,7 @@ int main(void) {
 <p>The text needs a quotation mark at its end as well as at its start.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong></p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>
 </div>
 </li>
 </ol>

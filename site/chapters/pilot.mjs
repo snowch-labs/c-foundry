@@ -878,7 +878,7 @@ export function mount(main, {runner, environment, built}) {
     const compile = reply.compile;
     const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
     if (compile.expired || compile.status === 124) {
-      show(lesson, earlier + 'Compilation timed out. Linux is still running; fix the code and build again.', text);
+      show(lesson, earlier + 'Compilation timed out. Fix the code and build again.', text);
       lesson.status.textContent = 'Compilation timed out. Fix the code and build again.';
       return;
     }
@@ -900,7 +900,7 @@ export function mount(main, {runner, environment, built}) {
     const result = reply.run;
     if (result.expired || result.status === 124) {
       const output = programOutput(lesson, result);
-      const message = 'Program timed out after ' + timeout + (timeout === 1 ? ' second' : ' seconds') + '. Linux is still running; edit the code and build again.';
+      const message = 'Program timed out after ' + timeout + (timeout === 1 ? ' second' : ' seconds') + '. Edit the code and build again.';
       lesson.lastOutput = output ? output + '\n\n' + message : message;
       show(lesson, lesson.lastOutput, lesson.source);
       lesson.status.textContent = message;

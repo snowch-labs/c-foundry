@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a lesson from the long form into steps (site/chapters/steps.mjs).
 
-    python3 lesson_steps.py arrays/lesson-1 "Choose Build and run. Then read the last line of Output."
+    python3 lesson_steps.py arrays/lesson-1 "Read the last line of Output."
 
 The second part is what to do in "Run the program": one plain sentence or two, which say
 where in Output the answer to the question is. It must not give the answer.
@@ -18,9 +18,6 @@ import sys
 from pathlib import Path
 
 CHAPTERS = Path(__file__).resolve().parent / 'site/chapters'
-
-# What to do in the last step. The goal before it says what the program should print.
-HOW = '<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>\n'
 
 # Words that can point at a place that has moved, or at the wrong kind of step.
 LOOK = r'(?i)\bwalkthrough\b|\bstep [0-9]|\bTry it, |\bthe buttons\b|\bon the (?:left|right)\b|\bFix this code\b|\bbuild again\b'
@@ -78,14 +75,13 @@ def convert(text, run):
         trial = why.part('<h3>Try it (optional)</h3>\n', '<h3>Watch for</h3>')[:-len('<h3>Watch for</h3>')]
         why = Page(why.replace(trial, ''))
         trial = Page(trial).swap(r'<h3>Try it \(optional\)</h3>\n', '<details class="lesson-try" open>\n<summary>Try it (optional)</summary>\n')
-        trial = trial.swap(r'These steps are optional\. The lesson is done when you fix the program in Fix this code\.',
-                           'The changes below are optional. The lesson is done when you fix the program in step 4.') + '</details>\n'
+        trial = trial.swap(r'<p>These steps are optional\. The lesson is done when you fix the program in Fix this code\.</p>\n', '') + '</details>\n'
 
     fix = form.part('<section class="lesson-card lesson-fix"', '</section>\n')
     fix = fix.swap(r'<section class="lesson-card lesson-fix" (id="[^"]+") data-fix(.*?) aria-labelledby="[^"]+"([^>]*)>\n'
                    r'<p class="lesson-step">.*?</p>\n<h2.*?</h2>\n', r'<section class="lesson-fix" \1 data-fix\2\3 aria-label="Fix this code">' + '\n')
     fix = fix.swap(r'<div class="controls"><button type="button" class="pilot-primary" data-fix-load>.*?</div>\n', '')
-    fix = fix.swap(r'(<p data-fix-goal>.*?</p>\n)', r'\1' + HOW)
+    fix.part('<p data-fix-goal>', '</p>\n')  # The step says what is wrong with the program.
     done = form.part('<div class="lesson-done"', '</a></div>\n')
 
     steps = ('<div class="lesson-form is-steps">\n<ol class="steps">\n'
@@ -115,7 +111,7 @@ def main(args):
     print(f'{name}: in steps')
     article = text[text.index('<h1'):text.index('</article>')]
     for line in re.split(r'(?<=[.?!]) |</?(?:p|li|h\d|summary|section|label)\b[^>]*>|\n', article):
-        if re.search(LOOK, line) and 'when you fix the program in step 4' not in line:
+        if re.search(LOOK, line):
             print(f'  read this again: {re.sub("<[^>]+>", "", line).strip()}')
 
 

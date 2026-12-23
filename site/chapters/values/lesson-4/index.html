@@ -60,7 +60,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then compare the two lines of Output. Both divisions use 7 and 2.</p>
+<p>Compare the two lines of Output. Both divisions use 7 and 2.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -80,13 +80,11 @@ int main(void) {
 <table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
 <tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table>
 <h3>Watch for</h3>
-<p>A double on the left of the equals sign does not keep the fraction. In the line below, the right side is int division, so <code>half</code> stores 3.0.</p>
-<pre class="pilot-snippet"><code>double half = 7 / 2;</code></pre>
+<p>A double on the left of the equals sign does not keep the fraction.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change the line that creates <code>first</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = (double)(7 / 2);</code></pre></li><li>Change the line that creates <code>first</code> again, to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = 7.0 / 2;</code></pre></li></ol>
 </details>
 </div>
@@ -100,7 +98,6 @@ int main(void) {
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>3.5</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -125,7 +122,7 @@ int main(void) {
 <p>With <code>total</code> turned into a double, the division keeps the fraction.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong></p><a href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
 </div>
 </li>
 </ol>

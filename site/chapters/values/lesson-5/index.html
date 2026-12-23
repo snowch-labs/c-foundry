@@ -62,7 +62,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then compare the two lines of Output: the value after the subtraction, and the largest unsigned int.</p>
+<p>Compare the two lines of Output: the value after the subtraction, and the largest unsigned int.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.5</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -78,9 +78,9 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>An unsigned int holds no negative numbers. The smallest unsigned int is always 0, so there is no <code>UINT_MIN</code> in the header. Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system the largest value is 4294967295, the number that <code>UINT_MAX</code> names. Both lines of Output showed 4294967295. C guarantees the wrap for unsigned arithmetic.</p>
-<p>The wrap needs unsigned numbers. The numbers 0 and 1 alone in a program are plain ints, which can go below 0 without wrapping. An int that goes past the ends of its range does not wrap by rule. The result is not defined, and this version of the course does not cover that case.</p>
-<table class="pilot-table"><caption>A small example: an unsigned type that holds only 0 to 15. The range of an unsigned int is much larger.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table>
+<p>An unsigned int holds no negative numbers. The smallest unsigned int is always 0, so there is no <code>UINT_MIN</code> in the header. Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system the largest value is 4294967295, the number that <code>UINT_MAX</code> names. C guarantees the wrap for unsigned arithmetic.</p>
+<p>The wrap needs unsigned numbers. The numbers 0 and 1 alone in a program are plain ints, which can go below 0 without wrapping. An int that goes past the ends of its range does not wrap by rule. The result is not defined.</p>
+<table class="pilot-table"><caption>A small example: an unsigned type that holds only 0 to 15.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table>
 <h3>Watch for</h3>
 <p>Match the conversion to the type. If you print 4294967295 with the conversion <code>%d</code> in place of <code>%u</code> you see -1. The -1 comes from <code>printf</code> misreading the value, not from a wrap, and GCC does not warn about the wrong conversion with this page’s settings.</p>
 <p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p>
@@ -88,7 +88,6 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change 1 to 2 in the subtraction. Predict the first line, then build and run. In the small example above, what would 0 minus 2 give?</li><li>Add the line below just before the return line. The new line subtracts plain int numbers. Predict what the new line prints, then build and run.<pre class="pilot-snippet"><code>printf("%d\n", 0 - 1);</code></pre></li></ol>
 </details>
 </div>
@@ -102,7 +101,6 @@ int main(void) {
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>4294967294</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -112,7 +110,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>4</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int, and the course has not yet taught the types that need a size letter. Use the conversion for an unsigned int, with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int. Use the conversion for an unsigned int, with no size letter.</template>
 <template data-fix-hint data-phase="source" data-when-code="#include(?![\s\S]*\bunsigned\b)">With a plain int nothing wraps, because an int can hold −2. Keep the unsigned int and fix how the <code>printf</code> line prints the value.</template>
 <template data-fix-hint data-phase="output" data-when-output="4294967294">The number is right now. Compare each sign and space of the line with the expected output.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?![\s\S]*(?:-2|fffffffe))" data-when-code="#include(?![\s\S]*\bseats\s*(?:-=\s*5|=\s*(?:seats|3)\s*-\s*5))">The subtraction in the given program is right, because 3 minus 5 should wrap. Put the subtraction back. The fault is in how the <code>printf</code> line prints the value.</template>
@@ -135,7 +133,7 @@ int main(void) {
 <p>The variable <code>seats</code> is an unsigned int, and <code>%u</code> prints an unsigned int.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.5 done.</strong> The contents page now shows this lesson as done.</p><a href="../task/">Next: Chapter 2 task: share the biscuits</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.5 done.</strong></p><a href="../task/">Next: Chapter 2 task: share the biscuits</a></div>
 </div>
 </li>
 </ol>

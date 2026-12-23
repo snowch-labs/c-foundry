@@ -121,7 +121,7 @@ nav{column-gap:1.1rem}
 .pilot-nav{margin:1rem 0}
 .pilot-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
 .pilot-main{max-width:90rem;margin:auto}
-.pilot-review,.pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
+.pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
 .pilot-outcomes,.pilot-contents{margin:1rem 0}
 .pilot-lesson{border-top:1px solid var(--line);padding:2rem 0;scroll-margin-top:1rem}
 /* One lesson per page: its place in the chapter, the lesson, then previous and next. */

@@ -21,7 +21,6 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 2 of 5</span></p>
 <article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
 <h1 aria-describedby="lesson-place">1.2 Statements in main run in order</h1>
-<p>Lesson 1.1 ran a program with one <code>printf</code> call. The program in this lesson has two calls, and a return line after the second.</p>
 <p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in the body is a statement, and each statement in this lesson ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people, which the compiler ignores.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -51,7 +50,7 @@ Second
 <label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="No" autocomplete="off"><span>No. Output is only<br><code class="lesson-out">First
 Second</code></span></label>
 </fieldset>
-<template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing. When the number is not 0, the status line under Build and run shows the number.</template>
+<template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
 <template data-feedback="No"><strong>You chose No. Output matches.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
 <template data-feedback=""><strong>Two lines, no third.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -61,7 +60,7 @@ Second</code></span></label>
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then read every line of Output.</p>
+<p>Read every line of Output.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -78,14 +77,13 @@ Second</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The first <code>printf</code> call finishes before the second call starts, so First appears before Second. Each text ends with <code>\n</code> so the two calls print two lines.</p>
-<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The number 0 means success. The number is a status, not something to print, so Output does not show it. When a program returns any other number, the status line under Build and run shows that number, for example Program exited with status 3.</p>
+<p>The return line ends <code>main</code> and hands a number back to the system that started the program. The word <code>int</code> before <code>main</code> says that this number is a whole number. The number 0 means success. The number is a status, not something to print, so Output does not show it. When a program returns any other number, the status line under Build and run shows that number, for example Program exited with status 3.</p>
 <h3>Watch for</h3>
 <p>Check that each statement has its semicolon and that each opening brace has a closing brace. <a href="../lesson-4/">Lesson 1.4 shows how to read what the compiler reports</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under Build and run.<pre class="pilot-snippet"><code>return 3;</code></pre></li></ol>
 </details>
 </div>
@@ -101,7 +99,6 @@ Second</code></span></label>
 Set
 Go</pre>
 </div>
-<p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -133,7 +130,7 @@ return 0;</pre>
 <p>The return line ends the program, so every message must stand above the return line.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong></p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
 </div>
 </li>
 </ol>
