@@ -32,6 +32,8 @@ PLAN = Path(__file__).parent/'plan.json'
 HEADING = 'Learn C by running it'
 LEAD = ('A hands-on course in C. Every lesson has a short program that you run, '
         'change and run again, here in your browser.')
+# Where the course goes, while it is not all there.
+END_PRODUCT = 'You will build your own database in C, step by step. It keeps its data in a file, finds rows fast, and answers questions on a GPU.'
 FACTS = ('New to C? Start here', 'Nothing to install', 'No sign-up')
 
 
@@ -144,6 +146,14 @@ def planned_html(chapter):
             f'<span class="home-name">{escape(chapter["title"])}</span> <span class="home-state">Planned</span></li>')
 
 
+def coming_html(number, part):
+    """A part with nothing to read yet: one line. Opened, it says what each chapter gives."""
+    out = ['<details class="home-coming">', f'<summary><span class="home-n"><span class="visually-hidden">Part </span>{number}</span> '
+           f'<span class="home-name">{escape(part["title"])}</span></summary>', f'<p class="home-summary">{escape(part["summary"])}</p>', '<ul>']
+    out += [f'<li><strong>{escape(chapter["title"])}</strong> <span>{escape(chapter["summary"])}</span></li>' for chapter in part['chapters']]
+    return out + ['</ul>', '</details>']
+
+
 def part_html(number, part, live, opened, level=3):
     """A part of the course. The first one with a live chapter is open."""
     ready = sum(chapter['folder'] in live for chapter in part['chapters'])
@@ -166,10 +176,12 @@ def parts_html(plan, live):
     out = [line for number, part in numbered if (number, part) not in together
            for line in part_html(number, part, live, number == first)]
     if together:
-        chapters = sum(len(part['chapters']) for _, part in together)
-        out += ['<details class="home-part">', '<summary><h3>Planned parts</h3>',
-                f'<span class="home-small">{many(len(together), "part")} with {many(chapters, "chapter")}. The plan can change.</span></summary>']
-        out += [line for number, part in together for line in part_html(number, part, live, False, 4)] + ['</details>']
+        out += ['<section class="home-later" aria-labelledby="home-later-title">', '<h3 id="home-later-title">Still to come</h3>', f'<p>{escape(END_PRODUCT)}</p>']
+        out += [line for number, part in together if not part['optional'] for line in coming_html(number, part)]
+        extra = [item for item in together if item[1]['optional']]
+        if extra:
+            out += ['<p class="home-eyebrow">Optional</p>'] + [line for number, part in extra for line in coming_html(number, part)]
+        out += ['</section>']
     return out
 
 

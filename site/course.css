@@ -85,6 +85,14 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-part>summary:hover{text-decoration:none}
 .home-part>summary:hover h3{text-decoration:underline}
 .home-part>summary :is(.home-eyebrow,.home-summary){margin:0}
+.home-main .home-later{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:.9rem 0 .4rem}
+.home-later h3{font-size:1.2rem;line-height:1.3;margin:0}.home-later>p{margin:.25rem 0 .7rem}.home-later>.home-eyebrow{margin:1.1rem 0 .35rem}
+.home-coming{border-top:1px solid var(--line);max-width:46rem}
+.home-coming>summary{list-style:none;display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:44px;color:var(--ink);font-weight:400}
+.home-coming>summary::-webkit-details-marker{display:none}
+.home-coming>summary::after{content:"\25BE";content:"\25BE" / "";padding-right:.2rem;color:var(--muted)}.home-coming[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
+.home-coming .home-n{color:var(--muted)}.home-coming :is(.home-summary,ul){margin:0 0 .7rem 2.2rem;padding:0;list-style:none}
+.home-coming li{padding:0;margin:0 0 .5rem}.home-coming li strong{display:block}.home-coming li span{color:var(--muted);font-size:.92rem}
 .home-all{margin:.6rem 0 0}
 .home-all a{display:inline-flex;align-items:center;min-height:44px}
 section,article{min-width:0}
