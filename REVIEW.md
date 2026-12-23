@@ -673,6 +673,10 @@ Two new checks in `tests/runtime-browser.cjs` hold what a learner gets: opening
 Settings before any start downloads no Linux, and with storage blocked a program
 builds and runs.
 
+runtime-linux v0.2.0-rc.3 fetches its notices and licence texts after the first
+build, not before it. It still keeps no runtime file on the device before all of
+them are kept.
+
 `CONFORMANCE.json` now answers the rules of that shared commit: 9 new ones for
 lessons in steps, and 16 that are worded in another way. The answers that the new
 version changes are written again too. Opening Settings before any start now

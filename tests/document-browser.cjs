@@ -196,7 +196,8 @@ const BOOT = 370000;
       assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
       open();
       await page.waitForFunction(() => document.querySelector('#lesson-2 [data-build]').getAttribute('aria-disabled') === 'false', null, {timeout: 60000});
-      assert.match(await page.textContent('#lesson-2 [data-status]'), /^Linux stopped\. .+ Your code and output are kept\.$/);
+      assert.equal(await page.textContent('#lesson-2 [data-status]'),
+        'Linux could not be loaded. Check your connection, then try again. Your code and output are kept.');
       await page.waitForTimeout(1500);
       assert.deepEqual(await page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots]), ['stopped', 1]);
       await context.close();
