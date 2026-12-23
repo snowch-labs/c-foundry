@@ -708,3 +708,19 @@ found two points to fix first, and
 found both fixed. Both are careful readings by a machine.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-23 · Chapter 4, Functions
+
+Seven lessons and a task replace the long form of
+[pull request 25](https://github.com/snowch-labs/c-foundry/pull/25). The ideas
+come from that draft. The programs, the questions, the hints and the texts are
+project work under the MIT terms.
+
+- Lesson 4.6 and the task ask for input, as chapter 3 does. The other lessons
+  have the form of chapters 1 and 2. The runtime pin does not change.
+- Lesson 4.7's example stops itself on purpose, with status 134.
+- Every lesson and every hint was read once against the rule that each sentence
+  earns its place. The list is in the pull request.
+
+Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
+tried the chapter yet, and nobody has read its licensing a second time.

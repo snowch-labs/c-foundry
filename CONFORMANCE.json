@@ -715,7 +715,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. Chapter 3 has the same step, with tests/typed-steps.json for its eight lessons. The rule asks for a hint and not the answer, so this meets it for the first three tries only.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten, and for six lessons of chapter 4. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. Chapter 3 and lesson 4.6 have the same step, with tests/typed-steps.json. The rule asks for a hint and not the answer, so this meets it for the first three tries only.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {
@@ -942,7 +942,7 @@
     },
     "MIG-8": {
       "verdict": "partly",
-      "evidence": "Chapter 3 is written (PR 31) and chapters 4 and 5 are being written (PRs 25 and 26) while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
+      "evidence": "Chapter 3 is live (PR 31), chapter 4 is written and chapter 5 is being written, while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/44"
     },
     "MIG-9": {
