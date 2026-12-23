@@ -112,11 +112,12 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>4</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int, and the course has not yet taught the types that need a size letter. Use the conversion for an unsigned int, with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^-2$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −2 is the true answer. Keep the unsigned int and fix how the <code>printf</code> line prints the value.</template>
+<template data-fix-hint data-phase="source" data-when-code="#include(?![\s\S]*\bunsigned\b)">With a plain int nothing wraps, because an int can hold −2. Keep the unsigned int and fix how the <code>printf</code> line prints the value.</template>
+<template data-fix-hint data-phase="output" data-when-code="#include(?![\s\S]*\bseats\s*-=?\s*5)">The subtraction was right, because 3 minus 5 should wrap. Only the <code>printf</code> line needs a change.</template>
 <template data-fix-hint data-phase="output" data-when-output="^fffffffe$">Your program prints the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
 <template data-fix-hint data-phase="variant-fail">The page started seats at 9 in place of 3, and your program did not print 4. Print <code>seats</code> itself.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that creates <code>seats</code> with 3. The fault is in how the <code>printf</code> line prints the value.</template>
-<template data-hint-general>The value has wrapped already. In the <code>printf</code> line, <code>%d</code> misreads an unsigned int. Which conversion reads the value as unsigned?</template>
+<template data-hint-general>The value has wrapped already. The conversion in the <code>printf</code> line misreads an unsigned int. Which conversion reads the value as unsigned?</template>
 <template data-fix-pass>The conversion <code>%u</code> reads the value as unsigned, so the output shows the number that 3 minus 5 wrapped to.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 

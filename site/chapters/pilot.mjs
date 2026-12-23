@@ -110,7 +110,7 @@ function fixSpec(section, hints, variantTarget) {
         find: data.fixVariantAlsoFind} : null} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 
@@ -1160,21 +1160,25 @@ export function mount(main, {runner, environment, built}) {
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? failedRun(reply.run.status) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
-      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, spec, verdict.hint < 0));
+      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
     }
   }
 
   // In steps the hint stands alone, and how the output differs is one tap away.
   // The general hint knows nothing about this output, so the comparison is open.
-  function comparison(lesson, spec, open) {
+  // The wanted output stands at the top of the step, and Output may be a screen
+  // away, so the comparison shows what the program printed, unless that is long.
+  function comparison(lesson, out, open) {
     const more = document.createElement('details');
     more.open = open;
     more.className = 'step-more';
-    const [name, words, target] = ['summary', 'p', 'pre'].map(tag => document.createElement(tag));
+    const [name, words, lead, printed] = ['summary', 'p', 'p', 'pre'].map(tag => document.createElement(tag));
     name.textContent = 'Compare with the expected output';
     words.textContent = lesson.compared;
-    target.textContent = spec.target;
-    more.append(name, words, target);
+    lead.textContent = 'Your program printed:';
+    printed.textContent = out.trimEnd();
+    more.append(name, words);
+    if (out.trim() && out.length <= 400 && printed.textContent.split('\n').length <= 12) more.append(lead, printed);
     return more;
   }
 

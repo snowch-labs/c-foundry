@@ -93,7 +93,7 @@ Second</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-2" data-fix data-fix-version="2" aria-label="Fix this code">
-<p data-fix-goal>This program leaves out its last line. The program builds, and has one fault.</p>
+<p data-fix-goal>This program prints only the first two lines. The program builds, and has one fault.</p>
 <div data-fix-wanted>
 <p>Output should show:</p>
 <pre class="pilot-output has-output" data-fix-target>Ready
@@ -109,10 +109,12 @@ int main(void) {
     return 0;
     printf(&quot;Go\n&quot;);
 }</code></pre>
-<template data-fix-hint data-phase="output" data-when-output="^Ready\nGo$">Still two lines. What does <code>return</code> do to the statements below it?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Ready$(?![\s\S])">Now two messages are missing. The return line belongs after all three messages.</template>
-<template data-fix-hint data-phase="status" data-when-output="^Ready\nSet$">The number after <code>return</code> does not decide which lines print. A return line ends <code>main</code> wherever it stands.</template>
-<template data-fix-hint data-phase="output" data-when-output="^$">Nothing printed: the return line now runs before all three messages. The return line belongs after the last message.</template>
+<template data-fix-hint data-phase="output" data-when-output="Ready.*Set.*Go">All three words stand on one line. Each word needs a line of its own, so give each word its own <code>printf</code> line.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?=[\s\S]*Ready)(?=[\s\S]*Set)(?=[\s\S]*Go)">All three words print now. Compare the order of the words, and the text of each line, with the wanted output.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Ready\nGo(?![\s\S])">Still two lines. What does <code>return</code> do to the statements below it?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Ready(?![\s\S])">Now two messages are missing. Which messages stand below the return line?</template>
+<template data-fix-hint data-phase="status" data-when-output="^Ready\nSet(?![\s\S])">The number after <code>return</code> does not decide which lines print. A return line ends <code>main</code> wherever it stands.</template>
+<template data-fix-hint data-phase="output" data-when-output="^(?![\s\S])">Nothing printed: the return line now runs before all three messages. Which line should run last?</template>
 <template data-hint-general>Read <code>main</code> from the top: which statement stops the program before the last message?</template>
 <template data-fix-pass>The return line ends the program at once, so nothing below it runs. The return line belongs last.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;

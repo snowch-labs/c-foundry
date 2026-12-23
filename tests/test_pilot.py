@@ -141,7 +141,7 @@ def host_build(gcc, source, werror=False):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+        executed = subprocess.run([str(root/'program')], capture_output=True, encoding='utf-8', errors='replace', timeout=10)
         return compiled, executed
 
 
@@ -170,7 +170,7 @@ class FixParser(HTMLParser):
         if tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
-                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
+                    ('warning', 'warning'), ('source', 'source'), ('code', 'code'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
         elif self.capture == 'hint':
             self.buffer.append(self.get_starttag_text())
@@ -961,6 +961,26 @@ console.log(JSON.stringify({
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
         self.assertEqual(typed, 7)
+
+    def test_each_try_gets_the_reply_that_fits(self):
+        """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
+        true for the program that gets it, so each program names its reply."""
+        gcc, node = shutil.which('gcc'), shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
+        self.assertEqual(len(tries), 111)
+        for item in tries:
+            with self.subTest(lesson=item['lesson'], name=item['name']):
+                spec = fix_spec(item['lesson'])
+                source = spec['faulty']
+                for old, new in item['replace']:
+                    self.assertEqual(source.count(old), 1, old)
+                    source = source.replace(old, new)
+                verdict = fix_verdict(node, gcc_result(gcc, source, spec), spec)
+                text = html.unescape(re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])) if verdict['hint'] >= 0 else ''
+                self.assertEqual(verdict['phase'], item['phase'], text)
+                self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
 
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any

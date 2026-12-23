@@ -83,7 +83,7 @@ int main(void) {
 <tr><td><code>int total = price * count;</code></td><td>7</td><td>3</td><td>21</td></tr>
 <tr><td><code>count = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table>
 <h3>Watch for</h3>
-<p>Never read a variable before the program has given it a value. A variable created without a value, as in the line below, has no defined value. If the program reads such a variable, GCC usually warns that it is used uninitialized, but GCC cannot catch every case.</p>
+<p>Never read a variable before the program has given it a value. A variable created without a value, as in the line below, has no defined value. If the program reads such a variable, GCC usually warns that the variable is used uninitialized, but GCC cannot catch every case.</p>
 <pre class="pilot-snippet"><code>int count;</code></pre>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> An assignment stores a value at the moment the assignment runs. Changing one variable later does not update another.</p>
 </div>
@@ -112,9 +112,11 @@ int main(void) {
 <pre data-fix-variant-target hidden>score=16</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: the line assigns to <code>bonus</code> with no <code>int</code> in front.</template>
-<template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work the score out again by adding <code>points</code> and <code>bonus</code> once more.</template>
+<template data-fix-hint data-phase="output" data-when-code="^\s*(?:points\s*\+\s*bonus|bonus\s*\+\s*points)\s*;">The new line works out a sum, but does not store the sum. Which variable should get the new value?</template>
+<template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. The new score should start from the points and not from the old score.</template>
 <template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep the line that gives <code>bonus</code> the value 4. The fix belongs after that line.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed points to 10 and the new bonus to 6, and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
+<template data-fix-hint data-phase="output" data-when-output="^score=4$">The number 4 is the bonus alone. The score needs the points too.</template>
 <template data-hint-general>The line that creates <code>score</code> stores a number once. Which value does that line use for <code>bonus</code>? The fix belongs below the line that gives <code>bonus</code> the value 4.</template>
 <template data-fix-pass>The score is now worked out after the bonus has changed, so the score uses the new bonus.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>

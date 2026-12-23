@@ -120,7 +120,8 @@ The program to fix is not the example. The learner can open the example in step 
 - `data-question-version` does the same for a question whose program changed. A guess about the old one is cleared, the question is asked again, and step 1 says "This program and its question are new since your last visit, so your guess is cleared." (`newQuestion`) The done mark, the fix and a changed example stay.
 - When a build fails in step 4 and no hint knows the mistake, the box above the code gives the compiler's first error and its line. Output is below the code, out of sight on a phone.
 - Step 4 shows the wanted output as a block, `[data-fix-wanted]`, under the goal and in the look of Output. The goal says what the program should do and what is wrong, and does not spell the output out in a sentence: a learner had typed the "and" of such a sentence into the program.
-- A hint says where in the program the change goes, not only what is missing. With the general hint, "Compare with the expected output" stands open.
+- A hint says where in the program the change goes, not only what is missing. With the general hint, "Compare with the expected output" stands open. It shows what the program printed, because Output may be a screen away.
+- A hint must be true for every program that gets it, and it does not give the answer. `tests/fix-tries.json` holds programs that a tester typed, each with the reply it should get.
 - When a program crashes or hands back a number other than 0, and no hint knows the mistake, the box says so in plain words instead of giving the general hint about the output.
 - A closed step gives the whole choice, "Your guess: B, 3.0" and "The answer was B, 3.0", so that nobody has to open step 1 again to see what B was. A long choice is cut at 40 characters.
 - `site/icon.svg` is the tab icon of every page: the C of the header mark, drawn as one stroke.

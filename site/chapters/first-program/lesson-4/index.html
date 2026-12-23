@@ -76,7 +76,7 @@ Bye</code></span></label>
 <div class="lesson-explain" data-explain>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
-<p>Without the semicolon on line 5, GCC 12.2 prints the message below.</p>
+<p>Without the semicolon on line 5, GCC 12.2 prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
 <pre class="pilot-snippet"><code>main.c: In function 'main':
 main.c:5:20: error: expected ';' before 'return'
     5 |     printf("Bye\n")
@@ -114,9 +114,11 @@ int main(void) {
     printf(&quot;Goodbye\n);
     return 0;
 }</code></pre>
+<template data-fix-hint data-phase="build" data-when-source="'\s*Goodbye|Goodbye[^&quot;\n]*'">C has two kinds of quotation mark. Text needs the double one at each end, as the example shows.</template>
+<template data-fix-hint data-phase="status" data-when-source="'\s*Goodbye|Goodbye[^&quot;\n]*'">C has two kinds of quotation mark. Text needs the double one at each end, as the example shows.</template>
 <template data-fix-hint data-phase="build" data-when-source="printf\(\s*Goodbye">The quotation mark before Goodbye is gone. The text needs a quotation mark at each end.</template>
 <template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;;&#x27;">The quotation marks hold only the text to print. The closing parenthesis after the text closes the call, so it goes outside the quotation marks.</template>
-<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the text. The text should end straight after <code>\n</code> and before the closing parenthesis.</template>
+<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the quotation marks, so GCC reads both as text. What is the last character that the program should print?</template>
 <template data-fix-hint data-phase="build" data-when-error="stray &#x27;\\&#x27; in program">The <code>\n</code> is part of the text, so it belongs inside the quotation marks.</template>
 <template data-fix-hint data-phase="output">Your program builds now, but the text between the quotation marks is not right yet.</template>
 <template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should the text end?</template>
