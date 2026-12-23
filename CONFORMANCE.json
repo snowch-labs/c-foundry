@@ -885,7 +885,7 @@
     },
     "LA-10": {
       "verdict": "meets",
-      "evidence": "This file. The review of 2026-12-23 answered every rule that applies. The course job of .github/workflows/verify.yml checks the file with the validator of the pinned shared commit, and tests/test_conformance.py fails when the pin moves and the answers were not read again."
+      "evidence": "This file. The review of 2026-12-23 answered every rule that applies. The inputs job of .github/workflows/verify.yml, which the check course needs, checks the file with the validator of the pinned shared commit, and tests/test_conformance.py fails when the pin moves and the answers were not read again."
     },
     "RP-1": {
       "verdict": "meets",

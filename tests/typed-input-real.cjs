@@ -1,6 +1,6 @@
 // Lessons whose program asks for input, through their pages on real Linux. It
-// needs runtime-linux v0.2.0-rc.3 or later, so tests/check-browser.sh runs it
-// only when runtime.json pins one.
+// needs runtime-linux v0.2.0-rc.3 or later. tests/browser_parts.py runs it for
+// each lesson and task on its own.
 //
 // Usage: ROOT=http://127.0.0.1:8156/c-foundry/ CHROMIUM=... node tests/typed-input-real.cjs
 // COMPILER=tinycc runs them with TinyCC, whose own messages have no hints. LESSON=id runs one.
@@ -12,6 +12,7 @@ const path = require('node:path');
 const playwright = require('playwright');
 const ENGINE = process.env.BROWSER || 'chromium';
 const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
+const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
@@ -58,7 +59,7 @@ async function main() {
       if (process.env.LESSON && process.env.LESSON !== lesson) continue;
       const [, chapter, number] = /^(.*)-(\d+)$/.exec(lesson);
       const open = async () => {
-        await page.goto(`${process.env.ROOT}chapters/${chapter}/lesson-${number}/`);
+        await page.goto(`${ROOT}chapters/${chapter}/lesson-${number}/`);
         await page.waitForSelector('.step-title button');
         await rest();
       };
@@ -158,7 +159,7 @@ async function main() {
     // A chapter task: no steps. The page checks after each run that ends by itself.
     for (const {lesson, solutions, attempts} of tasks) {
       if (process.env.LESSON && process.env.LESSON !== lesson) continue;
-      await page.goto(`${process.env.ROOT}chapters/${lesson.replace(/-task$/, '')}/task/`);
+      await page.goto(`${ROOT}chapters/${lesson.replace(/-task$/, '')}/task/`);
       await page.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
       const verdict = () => page.evaluate(() => { const box = document.querySelector('[data-task-feedback]'); return box.hidden ? '' : box.textContent; });
       const run = async (source, lines) => {

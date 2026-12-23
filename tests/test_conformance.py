@@ -19,20 +19,22 @@ class Conformance(unittest.TestCase):
     def setUp(self):
         self.answers = json.loads((ROOT / 'CONFORMANCE.json').read_text())
         flow = yaml.safe_load((ROOT / '.github/workflows/verify.yml').read_text())
-        self.job = flow['jobs']['course']
+        self.flow = flow
+        self.job = flow['jobs']['inputs']
         self.steps = self.job['steps']
 
     def test_answers_are_for_the_pinned_shared_commit(self):
-        pin = next(step['with']['ref'] for step in self.steps if step.get('with', {}).get('path') == '.work/shared')
-        self.assertEqual(self.answers['shared_revision'], pin,
+        pins = {step['with']['ref'] for job in self.flow['jobs'].values() for step in job['steps']
+                if step.get('with', {}).get('path') == '.work/shared'}
+        self.assertEqual({self.answers['shared_revision']}, pins,
                          'The shared pin moved. Answer the rules that changed again (README.md), then name the new commit')
 
-    def test_the_course_job_runs_the_validator(self):
+    def test_the_inputs_job_runs_the_validator(self):
         checks = [step for step in self.steps if 'conformance/validate.py' in step.get('run', '')]
         self.assertEqual([step['run'] for step in checks], [VALIDATE])
         self.assertNotIn('if', checks[0])
         self.assertNotIn('continue-on-error', checks[0])
-        # GitHub counts a skipped required job as passed.
+        # The check `course` needs this job to pass (tests/test_browser_parts.py).
         self.assertNotIn('if', self.job)
         self.assertNotIn('continue-on-error', self.job)
 

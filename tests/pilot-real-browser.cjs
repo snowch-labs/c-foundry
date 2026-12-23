@@ -4,6 +4,9 @@ const {edits} = require('./try-it-edits.json');
 const steps = require('./fix-steps.json').lessons;
 const {openStep} = require('./runtime-browser.cjs');
 
+// PART=values: what only that chapter has. PART=shared: the rest. Without it: everything.
+const PART = process.env.PART || 'all';
+
 (async () => {
   const root = process.argv.includes('--hosted') ? 'https://snowch-labs.github.io/c-foundry/' : process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   // The pinned runtime's version folder, on the same origin (runtime.json).
@@ -107,6 +110,59 @@ const {openStep} = require('./runtime-browser.cjs');
         await fill(id, original);
       }
     };
+    const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
+    // What only one chapter has, apart from its Try it edits. A new chapter needs its own entry.
+    const chapters = {
+      // Its examples and its task are part of the shared checks below.
+      'first-program': async () => {},
+      values: async () => {
+        for (const [id, expected] of [
+          ['lesson-1', '7\n2.5\nA\n1'],
+          ['lesson-2', '21 4'],
+          ['lesson-3', '3 1'],
+          ['lesson-4', '3.5\n3.0'],
+          ['lesson-5', '4294967295\n4294967295']
+        ]) {
+          await build(id, 'Built and ran');
+          assert.equal(await output(id), expected);
+        }
+        const biscuits = '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
+          '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n    printf("%d are left over.\\n", biscuits % children);\n' +
+          '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n';
+        await fill('chapter-task', biscuits);
+        await build('chapter-task', 'Your output matches the target. The page also ran your program with 14 biscuits, and the numbers were right again.');
+        await fill('chapter-task', '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
+          '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n    printf("Exact share: 2.5\\n");\n    return 0;\n}\n');
+        await build('chapter-task', 'But with 14 biscuits, your program did not print the right numbers.');
+        await fill('chapter-task', biscuits.replace('= 10;', '= 14;'));
+        await build('chapter-task', 'Line 1 of your output differs from the target.');
+        assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
+        // Starting the task again clears it and leaves Linux running: the next build needs no start.
+        const running = await boots();
+        assert.match(running, /^ready,/);
+        page.once('dialog', dialog => dialog.accept());
+        await page.locator('.lesson-restart button').click();
+        assert.match(await page.evaluate(() => localStorage.getItem('c-foundry:pilot:values-task')), /^\{"started":"[^"]+"\}$/);
+        assert.equal(await boots(), running);
+        await build('chapter-task', 'Built and ran');
+        assert.equal(await output('chapter-task'), '(no output)');
+        assert.equal(await boots(), running);
+      },
+    };
+    const chapterChecks = async name => {
+      chapter = name;
+      await tryEdits(name);
+      await chapters[name]();
+    };
+    if (PART !== 'all' && PART !== 'shared') {
+      assert.ok(Object.hasOwn(chapters, PART), 'no checks for chapter ' + PART);
+      await page.goto(root + 'chapters/' + PART + '/');
+      await page.locator('.pilot-contents').waitFor();
+      await chapterChecks(PART);
+      assert.deepEqual(errors, []);
+      console.log('PASS real runtime-linux, chapter ' + PART + ': every Try it edit, and its own checks');
+      return;
+    }
     // The runtime cannot be reached: the frame never loads.
     await page.goto(root + 'chapters/first-program/lesson-1/');
     await step('lesson-1', 'run');
@@ -295,7 +351,6 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
     // The fix and the question can be repeated on the same Linux, and the lesson
     // stays done. tests/repeat-browser.cjs checks every part of this.
-    const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
     const linux = await boots();
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#lesson-1 [data-fix-feedback] ~ .lesson-again [data-again]').click();
@@ -333,42 +388,13 @@ const {openStep} = require('./runtime-browser.cjs');
     for (const id of ['first-program-1', 'first-program-task'])
       assert.equal(await page.locator(`.pilot-contents [data-done="${id}"]`).isVisible(), true, id);
     assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts of this chapter\./);
-    await tryEdits('first-program');
+    if (PART === 'all') for (const name of Object.keys(chapters)) await chapterChecks(name);
+    await open('lesson-3', 'first-program');
     const kept = await output('lesson-3');
-    chapter = 'values';
-    await tryEdits('values');
-    for (const [id, expected] of [
-      ['lesson-1', '7\n2.5\nA\n1'],
-      ['lesson-2', '21 4'],
-      ['lesson-3', '3 1'],
-      ['lesson-4', '3.5\n3.0'],
-      ['lesson-5', '4294967295\n4294967295']
-    ]) {
-      await build(id, 'Built and ran');
-      assert.equal(await output(id), expected);
-    }
-    const biscuits = '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
-      '    printf("Each child gets %d biscuits.\\n", biscuits / children);\n    printf("%d are left over.\\n", biscuits % children);\n' +
-      '    printf("Exact share: %.1f\\n", (double)biscuits / children);\n    return 0;\n}\n';
-    await fill('chapter-task', biscuits);
-    await build('chapter-task', 'Your output matches the target. The page also ran your program with 14 biscuits, and the numbers were right again.');
-    await fill('chapter-task', '#include <stdio.h>\n\nint main(void) {\n    int biscuits = 10;\n    int children = 4;\n' +
-      '    printf("Each child gets 2 biscuits.\\n");\n    printf("2 are left over.\\n");\n    printf("Exact share: 2.5\\n");\n    return 0;\n}\n');
-    await build('chapter-task', 'But with 14 biscuits, your program did not print the right numbers.');
-    await fill('chapter-task', biscuits.replace('= 10;', '= 14;'));
-    await build('chapter-task', 'Line 1 of your output differs from the target.');
-    assert.equal(await output('chapter-task'), 'Each child gets 3 biscuits.\n2 are left over.\nExact share: 3.5');
-    // Starting the task again clears it and leaves Linux running: the next build needs no start.
-    const running = await boots();
-    assert.match(running, /^ready,/);
-    page.once('dialog', dialog => dialog.accept());
-    await page.locator('.lesson-restart button').click();
-    assert.match(await page.evaluate(() => localStorage.getItem('c-foundry:pilot:values-task')), /^\{"started":"[^"]+"\}$/);
-    assert.equal(await boots(), running);
-    await build('chapter-task', 'Built and ran');
-    assert.equal(await output('chapter-task'), '(no output)');
-    assert.equal(await boots(), running);
-    await free();
+    await open('chapter-task', 'values');
+    // Without the chapters' own checks, Linux has already stopped here.
+    if (PART === 'all') await free();
+    assert.equal((await runner()).state, 'stopped');
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
     // page leads to its chapter's list): the done marks, the answer and the
     // last output (marked as earlier) are kept.
@@ -384,7 +410,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await step('lesson-1', 'fix');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     assert.deepEqual(errors, []);
-    console.log('PASS real runtime-linux: all ten examples, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real runtime-linux: ' + (PART === 'all' ? 'all ten examples, every Try it edit, task variant check' : 'what the chapters share, the examples of Chapter 1') + ', the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }
