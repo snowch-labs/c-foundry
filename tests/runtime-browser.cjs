@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const playwright = require('playwright');
 // CI runs Chrome. BROWSER=firefox or webkit runs Playwright's own build of that engine.
@@ -26,8 +27,8 @@ const SITE = path.join(REPO, 'site');
 const PIN = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8')).runtimes[0];
 const RUNTIME_PATH = new URL(PIN.runtime_url).pathname;
 const VERSION = RUNTIME_PATH.split('/').at(-2);
-// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.2).
-const SUMS_SHA256 = 'a5094a956354e3b22fe6dc8ca1e9379020094350e1eafb61735e5a4edaf4141f';
+// The SHA256SUMS asset of the pinned release (runtime-linux-v0.2.0-rc.3).
+const SUMS_SHA256 = '9ecf7f8c662b3898bf092a24f8b3e9ebef479fed4881173207475d7d03904c91';
 const TYPES = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'};
@@ -37,7 +38,7 @@ const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function checkRelease(root) {
   const sums = fs.readFileSync(path.join(root, 'SHA256SUMS'));
-  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.2', 'update SUMS_SHA256 with the pin');
+  assert.equal(PIN.tag, 'runtime-linux-v0.2.0-rc.3', 'update SUMS_SHA256 with the pin');
   assert.equal(sha256(sums), SUMS_SHA256, 'SHA256SUMS is the release asset');
   let count = 0;
   for (const line of sums.toString().trim().split('\n')) {
@@ -142,6 +143,20 @@ async function main() {
       : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   report.browser = browser.version();
   try {
+    // A new learner opens Settings before any start. That fetches no Linux: only
+    // the frame's page, its scripts, and the lists of files and of versions.
+    // This is the first visit, because the runtime keeps its notices after a visit.
+    const reader = await browser.newContext();
+    const looker = await reader.newPage();
+    await looker.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+    await looker.locator('#app-status-open:enabled').waitFor();
+    await looker.click('#app-status-open');
+    await looker.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
+    await looker.waitForTimeout(5000);
+    report.settingsOnly = {files: state.asked.map(name => name.slice(name.lastIndexOf('/') + 1)), bytes: state.runtimeBytes};
+    assert.deepEqual([...new Set(report.settingsOnly.files)].sort(), ['frame.html', 'frame.mjs', 'offline-manifest.json', 'status.json', 'sw.js'], 'Settings downloads no Linux');
+    await reader.close();
+
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
@@ -324,8 +339,9 @@ async function main() {
       window.slower = 9000;
       performance.now = () => now() + (extra += window.slower);
     });
-    // Stop while Linux starts, then build at once. The shell ends the first start
-    // before the next, so this build keeps its Linux and nothing is downloaded twice.
+    // Stop while Linux starts, then build at once. runtime-linux v0.2.0-rc.3 ends
+    // the first start, so the second asks for the start file again. No late stop
+    // reaches the second start: this build and the next ones keep its Linux.
     state.slow = '/prepared.gz';
     state.asked.length = 0;
     await third.locator(L11 + ' [data-build]').click();
@@ -333,7 +349,8 @@ async function main() {
     await third.evaluate(() => window.cFoundryCodeRunner.release());
     report.stopInStart = await build(third, L11);
     assert.match(report.stopInStart.output, /Hello, C!/, report.stopInStart.status);
-    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 1, 'one download');
+    assert.equal(state.asked.filter(name => name.endsWith(state.slow)).length, 2, 'the first start ended');
+    assert.equal(await frameCount(third), 1);
     state.slow = null;
     const update = third.locator(L11 + ' [data-hint] + .runtime-offer:not(.slow-build-offer)');
     await update.waitFor();
@@ -351,6 +368,31 @@ async function main() {
     await update.locator('[data-offer-later]').click();
     assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
     await later.close();
+
+    // The browser blocks storage for the site: Linux works, and only saving does not.
+    if (ENGINE === 'chromium') {
+      const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'c-foundry-blocked-'));
+      fs.mkdirSync(path.join(profile, 'Default'));
+      fs.writeFileSync(path.join(profile, 'Default/Preferences'), JSON.stringify({profile: {default_content_setting_values: {cookies: 2}}}));
+      const blocked = await playwright.chromium.launchPersistentContext(profile, {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'});
+      try {
+        const fifth = blocked.pages()[0];
+        await fifth.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
+        await fifth.locator('#app-status-open:enabled').waitFor();
+        assert.equal(await fifth.evaluate(() => { try { return Boolean(localStorage); } catch { return false; } }), false);
+        await openStep(fifth, L11, 'run');
+        report.blocked = await build(fifth, L11);
+        assert.match(report.blocked.output, /Hello, C!/, report.blocked.status);
+        await fifth.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
+        await fifth.click('#app-status-open');
+        await fifth.waitForFunction(() => /^Your browser blocks storage for this site, so Linux cannot be saved\. It still works/
+          .test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
+        assert.equal(await fifth.locator('#runtime-save').isVisible(), false);
+      } finally {
+        await blocked.close();
+        fs.rmSync(profile, {recursive: true, force: true});
+      }
+    }
   } finally {
     await browser.close();
     server.close();

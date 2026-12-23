@@ -16,7 +16,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615` supplies the
+Shared revision `72e949299177d11a487361849eed2b695e6c7c79` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -220,7 +220,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `72e949299177d11a487361849eed2b695e6c7c79` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
@@ -249,17 +249,17 @@ passes do not transfer automatically.
 
 | | |
 | --- | --- |
-| Linux | runtime-linux v0.2.0-rc.2, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
+| Linux | runtime-linux v0.2.0-rc.3, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `72e949299177d11a487361849eed2b695e6c7c79`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, run by the required `course` check in Chrome on Linux. The summary of each run names the Chrome version |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/72e949299177d11a487361849eed2b695e6c7c79/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
@@ -620,8 +620,8 @@ in another way, about the place of the link to the sources.
 A second automated reader then read 60 of the "meets" answers again, all 50 of
 the course design guide among them. It found 41 right, 18 only partly true and
 one wrong. Of those 19 answers, 17 are changed. The other two meet their rule now
-that this file has the missing records. After that,
-`CONFORMANCE.json` had 142 "meets" answers, and 99 of them had not had a second reading. Two of the 99 are from the
+that this file has the missing records. `CONFORMANCE.json` had 142 "meets"
+answers then, and 99 of them had no second reading. Two of the 99 are from the
 course design guide: CDG-30 and CDG-68, which became "meets" with pull request
 32.
 
@@ -637,3 +637,43 @@ Not tried: Firefox, Safari, a real phone, a screen reader, a printer and the
 live site. The review is a careful reading by a machine. It is not a legal
 opinion, and it does not replace the people that
 [issue 45](https://github.com/snowch-labs/c-foundry/issues/45) asks for.
+
+## 2026-12-23 · Move to runtime-linux v0.2.0-rc.3
+
+The pin changes from runtime-linux-v0.2.0-rc.2 to
+[runtime-linux-v0.2.0-rc.3](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3).
+For a learner:
+
+- a slow or broken network no longer gives "Input/output error" from the
+  compiler. A late file makes the build wait. A file that does not arrive ends
+  Linux with a sentence that says so;
+- Linux starts when the browser blocks storage. Nothing is kept then, and
+  Settings says that saving is off;
+- Stop while Linux starts ends that start;
+- everyone downloads Linux once more. Settings can remove the older copy.
+
+`complete-corresponding-source.tar.gz`, `supplement-source.tar` and
+`supplement-README.md` have the same SHA-256 as before.
+`runtime-linux-source.tar.gz` is new. Every page's block names the new version
+and its files.
+
+The shared shell moves to
+[72e9492](https://github.com/snowch-labs/course-and-lab-shared/tree/72e949299177d11a487361849eed2b695e6c7c79),
+the merged commit of
+[shared pull request 72](https://github.com/snowch-labs/course-and-lab-shared/pull/72).
+It has words for the new version's reasons. Its field for typed input is not
+copied, because no lesson in chapters 1 and 2 asks for input.
+
+Two new checks in `tests/runtime-browser.cjs` hold what a learner gets: opening
+Settings before any start downloads no Linux, and with storage blocked a program
+builds and runs.
+
+runtime-linux v0.2.0-rc.3 fetches its notices and licence texts after the first
+build, not before it. It still keeps no runtime file on the device before all of
+them are kept.
+
+`CONFORMANCE.json` now answers the rules of that shared commit: 9 new ones for
+lessons in steps, and 16 that are worded in another way. The answers that the new
+version changes are written again too. Opening Settings before any start now
+fetches 75 KB, not 6.2 MB. There are 153 "meets" answers now. The agent that made
+the change wrote the new ones, and nobody has read them a second time.

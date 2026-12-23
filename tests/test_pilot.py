@@ -813,7 +813,7 @@ console.log(JSON.stringify({
         node = shutil.which('node')
         self.assertIsNotNone(node)
         for name in ('chapters/pilot.mjs', 'chapters/messages.mjs', 'home.mjs', 'app.mjs', 'machine.mjs',
-                     'router.mjs', 'status.mjs', 'theme.js'):
+                     'router.mjs', 'entries.mjs', 'status.mjs', 'theme.js'):
             result = subprocess.run([node, '--check', str(ROOT/'site'/name)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 

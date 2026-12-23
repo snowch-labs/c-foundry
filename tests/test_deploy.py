@@ -224,6 +224,7 @@ class Workflow(unittest.TestCase):
         self.assertIn('node tests/runtime-browser.cjs "$RUNTIME_ROOT"', script)
         self.assertIn('node tests/browser.cjs', script.splitlines())
         self.assertIn('node tests/repeat-browser.cjs', script.splitlines())
+        self.assertIn('node tests/stay-browser.cjs', script.splitlines())
 
 
 if __name__ == '__main__':
