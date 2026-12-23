@@ -126,13 +126,20 @@ Changed for every lesson at the same time:
 
 ### Programs that ask for input
 
-Lesson 3.1 is the pattern. It needs runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this course's Linux cannot take what you type yet.
+Chapter 3 is made of them, with lesson 3.1 as the pattern. They need runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this course's Linux cannot take what you type yet.
 
 - The page says so with `data-typed` on its article: the phone keyboard (`auto` reads the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
 - `site/chapters/program-input.mjs` and `.css` are the shared shell's typing area, unchanged. When the shell has them, `shell_import.py` brings them and these copies go. `machine.mjs` has a stand-in for the shell's `guest.console` until then.
 - In step 2 the program stands above Build and run, not folded below it, so the learner sees the line that waits.
 - The learner's own run comes first. When it ends, the page types the lines of `[data-fix-inputs]` into the same build, one run for each set, and compares every turn. What the learner typed never decides the result.
 - `tests/typed-steps.json` lists the fixes and the wrong attempts. `tests/test_typed_input.py` checks them with the host GCC, and `tests/typed-input-real.cjs` runs the lesson on real Linux.
+
+The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each guess says which value the learner types, and its answer is about that value, so it stays true when the learner types another one:
+
+| Lesson | Program | Guess | Fault to fix |
+| --- | --- | --- | --- |
+| 3.1 A program that asks | The cost of tickets | What Output shows before you type | `scanf` gets the value, not the place |
+| 3.2 if and else | A ticket by age, under 12 | Exactly 12: one part, and not the first | A lift for 8 or fewer that refuses 8 |
 
 ### Early and out of order
 

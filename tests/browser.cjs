@@ -9,7 +9,8 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
 const PREFIX = 'c-foundry:pilot:';
 const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task',
   'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task',
-  'decisions-loops-1'];
+  'decisions-loops-1', 'decisions-loops-2'];
+const meter = done => Number((100 * done / LESSONS.length).toPrecision(6)) + '%';
 const WIDTHS = [320, 360, 390, 820, 1280];
 const KEPT = 'Your progress is kept in this browser.';
 
@@ -142,7 +143,7 @@ async function verify(browser) {
     await page.locator('.home-next').waitFor();
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.2 Statements in main run in order',
       action: 'Continue | Continue: 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
-      progress: '1 of 13 lessons and chapter tasks done · your progress is kept in this browser', meter: '7.69231%',
+      progress: `1 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(1),
       done: ['first-program-1'], next: [['first-program-2', 'next', 'step']], marks: 2});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
@@ -154,7 +155,7 @@ async function verify(browser) {
     const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}, 'first-program-2': {done: true}}});
     assert.deepEqual(await state(page), {label: 'Continue where you left off', title: '1.3 Printing with printf',
       action: 'Continue | Continue: 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
-      progress: '2 of 13 lessons and chapter tasks done · your progress is kept in this browser', meter: '15.3846%',
+      progress: `2 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(2),
       done: ['first-program-1', 'first-program-2'], next: [['first-program-3', 'next', 'step']], marks: 3});
     // The done mark is read out with its link's row.
     assert.equal(await page.locator('li[data-lesson="first-program-1"] [data-state]').textContent(), 'done');
@@ -187,9 +188,9 @@ async function verify(browser) {
     const done = await state(page);
     assert.equal(done.label, 'Every lesson done');
     assert.equal(done.href, 'chapters/decisions-loops/');
-    assert.equal(done.progress, '13 of 13 lessons and chapter tasks done · your progress is kept in this browser');
-    assert.equal(done.done.length, 13);
-    assert.equal(done.marks, 13);
+    assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
+    assert.equal(done.done.length, LESSONS.length);
+    assert.equal(done.marks, LESSONS.length);
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -200,7 +201,7 @@ async function verify(browser) {
     // Settings still has the whole Linux part when the browser blocks storage.
     if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
-    assert.equal(await page.locator('li[data-lesson] a').count(), 13);
+    assert.equal(await page.locator('li[data-lesson] a').count(), LESSONS.length);
     // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
     assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());

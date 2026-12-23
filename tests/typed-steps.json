@@ -13,6 +13,21 @@
        {"name": "the answer of scanf", "replace": [["scanf(\"%d\", minutes)", "minutes = scanf(\"%d\", &minutes)"]], "phase": "output", "hint": "The answer of scanf itself"},
        {"name": "the first value in the program", "replace": [["int minutes = 0", "int minutes = 3"], ["    scanf(\"%d\", minutes);\n", ""]], "phase": "early", "hint": ""},
        {"name": "read twice", "replace": [["scanf(\"%d\", minutes)", "scanf(\"%d%d\", &minutes, &minutes)"]], "phase": "more", "hint": ""},
-       {"name": "the variable of the example", "replace": [["\"%d\", minutes", "\"%d\", &tickets"]], "phase": "build", "hint": ""}]}
+       {"name": "the variable of the example", "replace": [["\"%d\", minutes", "\"%d\", &tickets"]], "phase": "build", "hint": ""}]},
+    {"lesson": "decisions-loops-2",
+     "example": [{"lines": ["12"], "out": "How old are you? Full ticket\nEnjoy the film\n"}, {"lines": ["11"], "out": "How old are you? Child ticket\nEnjoy the film\n"}],
+     "fixes": [
+       {"name": "the limit included", "replace": [["< 8", "<= 8"]]},
+       {"name": "one more, and less than", "replace": [["< 8", "< 9"]]},
+       {"name": "the other way round, with the words swapped", "replace": [["people < 8", "people > 8"], ["Going up", "TOO"], ["Too many", "Going up"], ["TOO", "Too many"]]}],
+     "attempts": [
+       {"name": "the words swapped", "replace": [["Going up", "TOO"], ["Too many", "Going up"], ["TOO", "Too many"]], "phase": "output", "hint": ""},
+       {"name": "only the limit itself", "replace": [["< 8", "== 8"]], "phase": "output", "hint": "That is true for 8 only."},
+       {"name": "one equals sign", "replace": [["< 8", "= 8"]], "phase": "output", "hint": "One equals sign stores a value"},
+       {"name": "the equals sign first", "replace": [["< 8", "=< 8"]], "phase": "build", "hint": "In C the equals sign comes last"},
+       {"name": "a semicolon after the condition", "replace": [["(people < 8) {", "(people <= 8); {"]], "phase": "build", "hint": "A semicolon straight after"},
+       {"name": "no else", "replace": [["    } else {\n", ""], ["Going up\\n\");\n", "Going up\\n\");\n    }\n    {\n"], ["< 8", "<= 8"]], "phase": "output", "hint": "Both messages print now."},
+       {"name": "the sign turned round", "replace": [["< 8", "> 8"]], "phase": "output", "hint": ""},
+       {"name": "the limit taken from the example", "replace": [["people < 8", "age < 12"]], "phase": "build", "hint": ""}]}
   ]
 }
