@@ -312,7 +312,7 @@ const PART = process.env.PART || 'all';
     // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
     const trim = text => text.split('\n').map(line => line.trimEnd()).join('\n').trim();
     const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
-    assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .pilot-snippet').first().textContent()));
+    assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .pilot-snippet').nth(1).textContent()));
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
     assert.equal(await output('lesson-4'), 'Hello\nBye');

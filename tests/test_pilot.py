@@ -141,7 +141,7 @@ def host_build(gcc, source, werror=False):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+        executed = subprocess.run([str(root/'program')], capture_output=True, encoding='utf-8', errors='replace', timeout=10)
         return compiled, executed
 
 
@@ -170,7 +170,7 @@ class FixParser(HTMLParser):
         if tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
-                    ('warning', 'warning'), ('source', 'source'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
+                    ('warning', 'warning'), ('source', 'source'), ('code', 'code'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
         elif self.capture == 'hint':
             self.buffer.append(self.get_starttag_text())
@@ -302,6 +302,15 @@ class PilotContent(unittest.TestCase):
         index = (ROOT/'site/index.html').read_text()
         self.assertIn('chapters/first-program/', index)
         self.assertIn('href="LICENSE.txt"', index)
+
+    def test_every_page_has_the_tab_icon(self):
+        icon = (ROOT/'site/icon.svg').read_text()
+        self.assertIn('MIT licence: see LICENSE.txt', icon)
+        self.assertNotIn('<text', icon, 'the letter is a drawing, not a font')
+        for page in (ROOT/'site').rglob('*.html'):
+            with self.subTest(page=str(page.relative_to(ROOT))):
+                href = re.findall(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)">', page.read_text())
+                self.assertEqual([(page.parent/item).resolve() for item in href], [(ROOT/'site/icon.svg').resolve()])
 
     def test_one_source_block_per_page(self):
         """Shared rules HC-35, HC-36, SD-1, RRC-2 and RRC-10 (source link placement of
@@ -912,6 +921,10 @@ console.log(JSON.stringify({
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
+            # The page shows the wanted output as Output shows it, not only in words.
+            chapter, number = step['lesson'].rsplit('-', 1)
+            self.assertIn('<p>Output should show:</p>\n<pre class="pilot-output has-output" data-fix-target>',
+                          (ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text())
             cases = [(fix, 'pass', None) for fix in step['fixes']] + \
                     [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]
             self.assertTrue(step['fixes'])
@@ -948,6 +961,26 @@ console.log(JSON.stringify({
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
         self.assertEqual(typed, 7)
+
+    def test_each_try_gets_the_reply_that_fits(self):
+        """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
+        true for the program that gets it, so each program names its reply."""
+        gcc, node = shutil.which('gcc'), shutil.which('node')
+        if gcc is None or node is None:
+            self.skipTest('GCC or Node.js is unavailable')
+        tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
+        self.assertEqual(len(tries), 139)
+        for item in tries:
+            with self.subTest(lesson=item['lesson'], name=item['name']):
+                spec = fix_spec(item['lesson'])
+                source = spec['faulty']
+                for old, new in item['replace']:
+                    self.assertEqual(source.count(old), 1, old)
+                    source = source.replace(old, new)
+                verdict = fix_verdict(node, gcc_result(gcc, source, spec), spec)
+                text = html.unescape(re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])) if verdict['hint'] >= 0 else ''
+                self.assertEqual(verdict['phase'], item['phase'], text)
+                self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
 
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any

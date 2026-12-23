@@ -30,6 +30,9 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
   document.body.append(announcer);
   // The router restores scroll itself, after the page is swapped in.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // The tab icon's address is relative to the first page. Fixed here, it stays right on every other page.
+  const icon = document.querySelector('link[rel=icon]');
+  if (icon) icon.setAttribute('href', icon.href);
   begin();
   // The message or the line about a page that is on its way, and the watch on its height.
   let box = null, watch = null, loadingTimer;

@@ -24,6 +24,12 @@ export function exitMessage(status) {
   return 'Program exited with status ' + status + (meaning ? ': ' + meaning + '.' : '.');
 }
 
+// For the fix step: what happened, before any word about the output.
+export function failedRun(status) {
+  return EXIT_MEANINGS[status] ? 'Your program did not end as it should: ' + EXIT_MEANINGS[status] + '. Look at the line that you changed last.' :
+    'Your program handed back ' + status + ' from main. A program that ends well hands back 0.';
+}
+
 export function sizeMessage(text) {
   const bytes = encoder.encode(text + '\n').length;
   if (bytes <= MAX_SOURCE_BYTES) return '';
@@ -142,32 +148,43 @@ export function fixVerdict(result, spec) {
   // The faulty program as given gets the general hint.
   if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1};
   const output = run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
-  const tests = {error: compile?.err ?? '', output, warning: warnings, source};
+  const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code};
   const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
-    ['error', 'output', 'warning', 'source'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
+    ['error', 'output', 'warning', 'source', 'code'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
   return {phase, pass: false, hint};
 }
 
 const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
-// A source rule reads only the text of the program's string literals, one per
-// line, with comments dropped and each %% (a literal percent sign) removed. So a
-// rule about printf conversions never fires on the % operator or a comment.
+// A source rule reads the program with its comments dropped. Its "source" pattern
+// reads only the text of the string literals, one per line, with each %% (a literal
+// percent sign) removed, so a rule about printf conversions never fires on the %
+// operator. Its "code" pattern reads only the rest, so a rule about an operator
+// never fires on a text.
 const sourceRule = (spec, source) => {
-  const strings = stringText(source);
-  return (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
-    new RegExp(item.source, 'm').test(strings) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+  const {strings, code} = splitSource(source);
+  return (spec.hints ?? []).findIndex(item => item.phase === 'source' && (item.source !== undefined || item.code !== undefined) &&
+    (item.source === undefined || new RegExp(item.source, 'm').test(strings)) &&
+    (item.code === undefined || new RegExp(item.code, 'm').test(code)) &&
+    (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
 };
 
-export function stringText(source) {
+export const stringText = source => splitSource(source).strings;
+
+// The program's string literals, and its code with comments removed and the
+// text inside quotes left out.
+export function splitSource(source) {
   const strings = [];
+  let code = '';
   for (let index = 0; index < source.length; index += 1) {
     const char = source[index];
     if (char === '/' && source[index + 1] === '/') {
       while (index < source.length && source[index] !== '\n') index += 1;
+      code += '\n';
     } else if (char === '/' && source[index + 1] === '*') {
       const end = source.indexOf('*/', index + 2);
       index = end < 0 ? source.length : end + 1;
+      code += ' ';
     } else if (char === '"' || char === "'") {
       let text = '';
       for (index += 1; index < source.length && source[index] !== char && source[index] !== '\n'; index += 1) {
@@ -175,7 +192,8 @@ export function stringText(source) {
         text += source[index] ?? '';
       }
       if (char === '"') strings.push(text.replace(/%%/g, ''));
-    }
+      code += char + char + (source[index] === '\n' ? '\n' : '');
+    } else code += char;
   }
-  return strings.join('\n');
+  return {strings: strings.join('\n'), code};
 }
