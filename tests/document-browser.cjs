@@ -432,13 +432,10 @@ const BOOT = 370000;
     await page.locator('#lesson-1 [data-output]').waitFor();
     assert.notEqual(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
     assert.deepEqual(await runner(), after);
-    // A link from one lesson to a lesson in another chapter opens that lesson's page.
+    // A link from a chapter's last page to a lesson in another chapter opens that lesson's page.
     await follow('.pilot-nav a[href="../../first-program/"]', ch1);
-    await follow('.pilot-contents a[href="lesson-3/"]', ch1 + 'lesson-3/');
-    // The link is in step 3, What happened, which has it after the first run.
-    await build('lesson-3');
-    await page.locator('#lesson-3 [data-step=why] .step-title button').click();
-    await follow('a[href="../../values/lesson-1/"]', ch2 + 'lesson-1/');
+    await follow('.pilot-contents a[href="task/"]', ch1 + 'task/');
+    await follow('.lesson-pager a[rel=next]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     // An old chapter link followed in the page also leads to the lesson, with one history entry.
     const entries = await page.evaluate(() => history.length);

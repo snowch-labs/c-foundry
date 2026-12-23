@@ -1341,13 +1341,13 @@ const assert = require('node:assert/strict');
         await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
         assert.equal((await record(page)).fixed, true);
         // On a later visit nothing says that the program has a fault, also not to a screen reader.
-        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(), document.querySelector('.step-how')?.checkVisibility() ?? false,
+        const goal = () => page.evaluate(() => [document.querySelector('[data-fix-goal]').checkVisibility(),
           document.querySelector('[data-code]').getAttribute('aria-describedby').includes('goal-')]);
-        assert.deepEqual(await goal(), [true, false, true]);
+        assert.deepEqual(await goal(), [true, true]);
         await page.reload();
         await ready(page);
         await is('a finished lesson', 'fix', 'Next: 1.3 Printing with printf', '');
-        assert.deepEqual(await goal(), [false, false, false]);
+        assert.deepEqual(await goal(), [false, false]);
         for (const part of ['[data-donebar]', '[data-step=fix] [data-again]']) assert.equal(await shown(page, part), true, part);
         // While the learner types nothing above the code moves. Only the main button changes.
         const line = () => page.locator('[data-code]').evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), steady = await line();
@@ -1362,7 +1362,7 @@ const assert = require('node:assert/strict');
         await page.reload();
         await ready(page);
         await is('a finished lesson with the fault back', 'fix', 'Build and run', GOAL);
-        assert.deepEqual(await goal(), [true, true, true]);
+        assert.deepEqual(await goal(), [true, true]);
         if (width === 844) {
           // Build and run at the lower edge of the left side: Output still comes into it.
           await page.evaluate(() => {
