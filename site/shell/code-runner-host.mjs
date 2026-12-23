@@ -245,7 +245,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       if(button.dataset.runnerAvailability!==availability)button.dataset.runnerAvailability=availability;
       if(button.getAttribute('aria-label')!==text.label+': '+label)button.setAttribute('aria-label',text.label+': '+label);
       if(button.title!==text.label+': '+label)button.title=text.label+': '+label;
-      const progress=runner.job?.lesson && runner.reason;
+      const progress=(runner.job?.lesson||runner.job?.waiting) && runner.reason;
       put(status,text.label+': '+(progress||label));
       put(panel.querySelector('[data-runner-status]'),runner.reason||names[runner.state]+'…');
       put(panel.querySelector('[data-runner-memory]'),wasmSize(runner.wasmBytes));

@@ -9,7 +9,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
 - Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Runtime: the runtime-linux release pinned in `runtime.json`. The pilot was written on `snowch-labs/course-and-lab-shared`'s Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- App shell and test harness: `snowch-labs/course-and-lab-shared` at `682856fd5362c3d8d09e753295efc7065baa5f60`.
+- App shell and test harness: `snowch-labs/course-and-lab-shared` at `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615`.
 - The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
 - On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
@@ -76,7 +76,7 @@ Changes after an independent review of the lesson form on 2026-12-21:
 
 - Lesson 2.2's re-run sets points to 10 and also changes the new bonus from 4 to 6, and expects `score=16`. A bonus typed in by hand (`score = score + 2;`, `score = points + 4;`, printing `score + 2`) no longer passes. The draft's accepted fix "bonus created with 4", with the assignment removed, is now refused with a hint to keep that line: the task says the bonus changes to 4.
 - Lesson 2.4's re-run sets total to 8 and expects `4.0`, so adding 0.5 to the int division fails.
-- Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not taught those types yet, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
+- Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not yet taught the types that need a size letter, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
 - The size-letter hints in all five lessons are plainer and true for every size letter.
 - On a phone no line of an example, faulty program or task starter wraps from 360 px wide. Up to 480 px the editor uses a 13 px code font and less side padding; below 360 px it uses 12 px. Every program line keeps to 36 characters, which `tests/test_pilot.py` checks, and `pilot-browser.cjs` measures each line at 360, 390 and 480 px. At 320 px the lines fit as well, and wrapping stays as a fallback for lines the learner makes longer; the editor grows with its text, so nothing is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
 - To keep lines short: lesson 2.2's example uses `price` and `count` in place of `unit_price` and `quantity`; lesson 2.4's example uses `exact` in place of `fractional`; lesson 2.3's faulty program prints `2 h` and `15 min` in place of `2 hours` and `15 minutes`; the Chapter 2 task's starter comment is on two lines. An untouched saved copy of the earlier 2.2 or 2.4 starter gives way to the new one.
@@ -92,7 +92,7 @@ Changes after an independent review of the lesson form on 2026-12-21:
 
 From 2026-12-22 a lesson page can show the lesson form as four steps. Lesson 1.2 was the first one. All ten lessons of chapters 1 and 2 are in steps now. The two chapter tasks have no steps, and work as before. Where a list above describes the long form, such as the box that opens and closes, or the "Back to the example" button, the steps replace that part.
 
-- The steps are: Read the program and guess, Run it, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
+- The steps are: Read the program and guess, Run the program, What happened, Fix a program and check it. One step is open. The others are rows with a title and, when finished, a tick and a result.
 - A page opts in with `<ol class="steps">` inside its lesson form. `site/chapters/steps.mjs` does the rest, so the record, the checks and the hints stay in `site/chapters/pilot.mjs`, once. The page holds four `<li class="step">`, each with a heading and its parts. Without scripts they are all open, in order. Printing opens them all too.
 - A step is a heading with a button, not a `<details>`, so that a list of headings has the steps. A closed step uses `hidden="until-found"`, so a browser that supports it finds text there.
 - Nothing is locked, and no step opens or closes by itself. A Next button waits instead.
@@ -122,9 +122,9 @@ The program to fix is not the example. The learner can open the example in step 
 
 Changed for every lesson at the same time:
 
-- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the line above it says "You changed this program in another tab. This is the newer one." Only "Start this lesson again" takes a done mark away. A reset example is followed too: Reset example leaves a record, not nothing. A guess alone clears no Output in the other tab.
+- One lesson open in two tabs: each tab takes in what the other saved, when it is saved, when the learner comes back to the tab, and before each write. A tab writes only the parts that it changed itself. So no tab takes away a done mark, and none writes an older fix, example or guess over a newer one. When the program in the editor changes that way, the line above it says "You changed this program in another tab. This tab now shows the newer version." Only "Start this lesson again" takes a done mark away. A reset example is followed too: Reset example leaves a record, not nothing. A guess alone clears no Output in the other tab.
 - A tab that still shows the course from before the steps takes nothing in, and writes its own copy. The new page keeps the fix and the done mark that it knows, and writes them back at once. It cannot do that when no new tab is open.
-- "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop it, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
+- "Start this lesson again" during a build says "Wait for the build to finish, then start again. To stop the build, use Code runner at the top of the page.", beside the button. The status line keeps saying what Linux is doing.
 
 ### Early and out of order
 
@@ -132,22 +132,23 @@ The first owner test on a phone found a dead end: What happened, opened before a
 
 | Step | State | Text | Main button |
 | --- | --- | --- | --- |
-| 1 | No guess yet | The question | None. "Skip the guess, and run it" is a plain button. |
-| 1 | A guess, or an answered question | The question, or the answer | Next: run it |
-| 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: run it |
+| 1 | No guess yet | The question | None. "Go to step 2 without a guess" is a plain button. |
+| 1 | A guess, before a run | The question | Next: run the program |
+| 1 | The program ran, with or without a guess: from step 1 on a wide screen, or step 1 opened again | The answer | Next: what happened |
+| 1 | The fix is being checked | The example comes back when this build ends. (No question, and no code on a phone.) | Next: what happened, or Next: run the program before the first run |
 | 2 | Before a run | The step's own line | Build and run. There is no Next yet. |
 | 2 | A build runs | The status line says what Linux is doing | Build and run, dimmed |
 | 2 | The run ended | Output | Next: what happened |
 | 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
-| 2 | Changed code ran | This was the changed program. The question is about the program as given. | Reset example |
+| 2 | Changed code ran | Output is from the changed program. The question is about the program as given. | Reset example |
 | 2 | The program as given did not build, as planned (lesson 1.4) | The build failed, as this lesson planned. Step 3 says why. | Next: what happened |
 | 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
 | 2 | Stopped, or Linux failed | The status line says why | Build and run |
 | 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
-| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. Then the answer is here. | Go to step 2: Run it |
-| 3 | A build runs | The program has not finished. The answer comes here after that. | Go to step 2: See it run |
-| 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run it again |
-| 3 | Changed code, not answered | The question is about the program as given. You have changed it. | Go to step 2: Reset and run it (See it run, while it runs) |
+| 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. The answer comes here when the program ends. | Go to step 2: Run the program |
+| 3 | A build runs | The program has not finished. The answer comes here when the program ends. | Go to step 2: See the program run |
+| 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run the program again |
+| 3 | Changed code, not answered | The question is about the program as given. You have changed the program. | Go to step 2: Reset and run (See the program run, while it runs) |
 | 3 | Answered | The answer and why | Next: fix a program |
 | 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |
@@ -162,17 +163,17 @@ The first owner test on a phone found a dead end: What happened, opened before a
 - Before the answer, step 3 leaves out the code, the explanation and Try it. "Next: fix a program" stays, as a second button.
 - A reload, and work that the long form saved, come back to one of these states. There are no others.
 - The editor never changes during a build. So a step whose program is not there yet says when it comes.
-- A closed row shows "Still running" or "It did not finish" too.
+- A closed row shows "Still running" or "The program did not finish" too.
 - The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
 - On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
-`lesson_steps.py` turns a lesson in the long form into steps. It needs the lesson's own sentence for Run it, stops at a page that lacks a part it expects, and prints the sentences that a person must read again. Chapters 3 to 5 are still drafts in the long form and need it once each. `tests/long-form-lesson.html` is lesson 2.4 as it was, and `tests/test_pilot.py` converts it, so the script cannot fall behind the pages. When no lesson is in the long form, remove the script, that file and the long form's code in `pilot.mjs`.
+`lesson_steps.py` turns a lesson in the long form into steps. It needs the lesson's own sentence for Run the program, stops at a page that lacks a part it expects, and prints the sentences that a person must read again. Chapters 3 to 5 are still drafts in the long form and need it once each. `tests/long-form-lesson.html` is lesson 2.4 as it was, and `tests/test_pilot.py` converts it, so the script cannot fall behind the pages. When no lesson is in the long form, remove the script, that file and the long form's code in `pilot.mjs`.
 
 `tests/steps-browser.cjs` tests the steps. Its groups `ten`, `fits` and `kept` go through every lesson: each choice, five widths and 200% text, and work saved by the long form in each state.
 
 Wording changed in the nine lessons, because the parts of a lesson are now apart:
 
-- Each lesson's Run it says what to look for in Output.
+- Each lesson's Run the program step says what to look for in Output.
 - Lesson 1.4: the mistake is on line 5, after a line that is right, and the question is what Output will show. It tests a common belief: that the lines before a mistake still run. The owner approved this in place of the draft's question. The first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
 - Lesson 2.5: the program is not beside the explanation, so it says which lines and numbers it means. It no longer gives away the answer to the second optional step.
 

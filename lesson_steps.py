@@ -3,7 +3,7 @@
 
     python3 lesson_steps.py arrays/lesson-1 "Choose Build and run. Then read the last line of Output."
 
-The second part is what to do in "Run it": one plain sentence or two, which say
+The second part is what to do in "Run the program": one plain sentence or two, which say
 where in Output the answer to the question is. It must not give the answer.
 
 It moves the parts of the page into four steps and writes the page back. It
@@ -79,7 +79,7 @@ def convert(text, run):
         why = Page(why.replace(trial, ''))
         trial = Page(trial).swap(r'<h3>Try it \(optional\)</h3>\n', '<details class="lesson-try" open>\n<summary>Try it (optional)</summary>\n')
         trial = trial.swap(r'These steps are optional\. The lesson is done when you fix the program in Fix this code\.',
-                           'These changes are optional. The lesson is done when you fix the program in step 4.') + '</details>\n'
+                           'The changes below are optional. The lesson is done when you fix the program in step 4.') + '</details>\n'
 
     fix = form.part('<section class="lesson-card lesson-fix"', '</section>\n')
     fix = fix.swap(r'<section class="lesson-card lesson-fix" (id="[^"]+") data-fix(.*?) aria-labelledby="[^"]+"([^>]*)>\n'
@@ -90,7 +90,7 @@ def convert(text, run):
 
     steps = ('<div class="lesson-form is-steps">\n<ol class="steps">\n'
              + step(1, 'read', 'Read the program and guess', code, guess)
-             + step(2, 'run', 'Run it', f'<p>{run}</p>\n', card)
+             + step(2, 'run', 'Run the program', f'<p>{run}</p>\n', card)
              + step(3, 'why', 'What happened', feedback, why, trial)
              + step(4, 'fix', 'Fix a program and check it', fix, done)
              + '</ol>\n<p class="visually-hidden" data-announce role="status"></p>\n</div>\n')

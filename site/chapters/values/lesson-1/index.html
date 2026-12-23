@@ -47,7 +47,7 @@ int main(void) {
 <p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
 </div>
 <div class="lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1">
-<p><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does the last <code>printf</code> line, line 12, do when it prints it with <code>%d</code>?</span></p>
+<p><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does line 12, the last <code>printf</code> line, do when it prints the variable with <code>%d</code>?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-1">
 <label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output line<br><code class="lesson-out">true</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Output line<br><code class="lesson-out">1</code></span></label>
@@ -62,7 +62,7 @@ int main(void) {
 </div>
 </li>
 <li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run it</h2>
+<h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
 <p>Choose Build and run. Then read the last line of Output, which line 12 printed.</p>
 <div class="lesson-card lesson-run">
@@ -81,7 +81,7 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. A bool reaches <code>printf</code> as an int, so true prints as 1 and false prints as 0. The names bool, true and false come from the header <code>&lt;stdbool.h&gt;</code> on the second line.</p>
-<p>A char is written in single quotes. It is stored as a number, the code of its character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character for that code, and <code>%d</code> prints the number itself.</p>
+<p>A char is written in single quotes. C stores a char as a number, the code of the character. This system uses the ASCII character set, where the code for A is 65. The conversion <code>%c</code> prints the character, and <code>%d</code> prints its code.</p>
 <table class="pilot-table"><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
@@ -92,7 +92,7 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li></ol>
 </details>
 </div>
@@ -101,7 +101,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-1" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="price\s*=\s*4\.75" data-fix-variant-replacement="price = 1.25" data-fix-variant-find="the line that sets price to 4.75" data-fix-variant-change="price set to 1.25" aria-label="Fix this code">
-<p data-fix-goal>This program should print 4.75, with two digits after the decimal point. GCC warns about line 5. Fix it.</p>
+<p data-fix-goal>This program should print 4.75, with two digits after the decimal point. GCC warns about line 5, the <code>printf</code> line. Fix that line.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -112,10 +112,10 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>4.75</pre>
 <pre data-fix-variant-target hidden>1.25</pre>
-<template data-fix-hint data-phase="output" data-when-output="^4\.750000$">Right conversion. The conversion <code>%f</code> prints six digits after the point. The example prints one digit with <code>%.1f</code> and this program needs two.</template>
+<template data-fix-hint data-phase="output" data-when-output="^4\.750000$">Right conversion. The conversion <code>%f</code> prints six digits after the point. The example prints one digit with <code>%.1f</code> and this program needs two digits.</template>
 <template data-fix-hint data-phase="output" data-when-output="^(4\.8|5)$">Right conversion, but it prints too few digits. The number after the point in the conversion says how many digits to print.</template>
-<template data-fix-hint data-phase="output" data-when-output="^4\.750+$">Right conversion, but it prints too many digits. This program needs two after the point.</template>
-<template data-fix-hint data-phase="output" data-when-output="^4$">That prints the whole-number part only. Keep the double and use a conversion for doubles.</template>
+<template data-fix-hint data-phase="output" data-when-output="^4\.750+$">Right conversion, but it prints too many digits. This program needs two digits after the point.</template>
+<template data-fix-hint data-phase="output" data-when-output="^4$">Your program prints the whole-number part only. Keep the double and use a conversion for doubles.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="unused variable">Print <code>price</code> itself, with a conversion that matches a double.</template>
 <template data-hint-general>Use the conversion that matches a double. Check that GCC prints no warning.</template>
 <template data-fix-pass>The conversion is now the one for a double, so <code>printf</code> reads the value of <code>price</code> correctly.</template>
@@ -129,7 +129,7 @@ int main(void) {
 </template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
 </div>
 </li>
 </ol>
@@ -168,7 +168,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2">runtime-linux v0.2.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615">App shell source</a></p>
 </section>
 </details>
 </footer>

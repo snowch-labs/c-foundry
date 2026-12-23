@@ -9,7 +9,7 @@ A correct click alone cannot establish understanding.
 
 ## Dependency record
 
-Shared revision `682856fd5362c3d8d09e753295efc7065baa5f60` supplies the
+Shared revision `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -212,7 +212,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `682856fd5362c3d8d09e753295efc7065baa5f60` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
@@ -397,10 +397,10 @@ Every page's block names the new version and its files.
 The new version keeps the runtime files a start fetches in the browser,
 notices and licence texts first, about 38.5 MB after a first build. So the
 same pull request brings in the shared shell at
-`682856fd5362c3d8d09e753295efc7065baa5f60`. Its Settings panel shows the
-kept files, stops keeping them, removes them, and removes a saved
-runtime-linux-v0.2.0-rc.1 on its own. The shell and the new version are one
-release and one revert: this shell can pause a save, and
+[682856f](https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60).
+Its Settings panel shows the kept files, stops keeping them, removes them,
+and removes a saved runtime-linux-v0.2.0-rc.1 on its own. The shell and the
+new version are one release and one revert: this shell can pause a save, and
 runtime-linux-v0.2.0-rc.1 would then hold runtime files without their
 notices. The shell refuses that version, and `tests/test_shell_import.py`
 refuses the pair.
@@ -425,6 +425,97 @@ once the final shared shell is in and the reviewer has looked at the result.
 It confirmed that the unchanged source files still cover the new snapshot.
 Its one other point about the site was that a saved
 runtime-linux-v0.2.0-rc.1 had no link to its own source. The shell now links
-that version's release page and notices. The last look at the final shell is
-not recorded here yet. Both are careful readings by a machine, not legal
-opinions.
+that version's release page and notices. Both are careful readings by a
+machine, not legal opinions. The last looks at the final commit are in the
+next entry.
+
+## 2026-12-22 · Last looks at the move, and the save offer
+
+Two automated reviews by independent agents read pull request 28 again at
+its final commit, `c1373a841088009e8a4746909cb3d1223864c0b8`:
+
+- [licensing](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7969147194):
+  safe to go live, with nothing to fix before the merge;
+- [code](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7970683222):
+  ready to merge. Both items that its first review asked to fix are fixed.
+  It leaves two small points for later. One is that Settings said "Start it
+  again" when the browser blocks storage. The next entry fixes that.
+
+Both are careful readings by a machine, not legal opinions. The pull request
+was merged the same day as
+[777a642](https://github.com/snowch-labs/c-foundry/commit/777a6427cefde089f81aa700d0644c24b00abbc3).
+
+**The owner's decision on the save offer.** The
+[first code review](https://github.com/snowch-labs/c-foundry/pull/28#issuecomment-7967492856)
+found that the offer to save Linux after the first program gave a reason
+that is not true: runtime-linux v0.2.0-rc.2 keeps what a start downloads, so
+later lessons do not download it again. It also held back the offer of
+TinyCC. On 2026-12-22 the owner decided:
+
+- a new learner gets no offer to save Linux in a lesson. Saving stays in
+  Settings;
+- a learner with an older version saved is still offered the new one;
+- the TinyCC offer no longer waits for the save offer.
+
+Shared's texts then still asked for that offer. Its
+[offline design](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/offline-update-design.md)
+and [runtime release contract](https://github.com/snowch-labs/course-and-lab-shared/blob/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615/docs/design/runtime-release-contract.md)
+now record the same decision. It is a project rule, not a licence condition:
+the licensing review says that no licence asks for the offer.
+
+## 2026-12-23 · The shared shell's follow-up
+
+The shared shell moves to
+[3f47e37](https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615),
+the merged commit of
+[shared pull request 70](https://github.com/snowch-labs/course-and-lab-shared/pull/70).
+The runtime pin, the source blocks and the warnings do not change. For a
+learner:
+
+- a save that carries on after a reload fetches only what the learner agreed
+  to. Before, a click at the wrong moment could make it fetch every file;
+- Stop while Linux starts, then Build and run, always gives the new build a
+  working Linux. The shell does this now, so `site/machine.mjs` no longer has
+  its own wait;
+- when the browser blocks storage, the lesson and Settings give that reason;
+- the theme and compiler choices in Settings stay still while it opens, so a
+  quick tap on them does not miss. Save can still move: by 45 px at 390 px
+  wide, when Settings opens again after more Linux files were kept.
+
+An automated review found the shell
+[ready to merge](https://github.com/snowch-labs/course-and-lab-shared/pull/70#issuecomment-7974372144).
+Two more automated reviews by independent agents then read this course change
+at commit `9adc10fe8e81e3110ad99b2734fcdfc21a08597c`:
+
+- licensing: nothing blocks it. The import, the changed save code and the 16
+  pages are right. Every notice and licence file was there before the first
+  runtime file, also after a pause and after a reload during a save;
+- code: ready, with nothing to fix first. Its three points for later are the
+  move of Save above, and two for a later move to runtime-linux v0.2.0-rc.3.
+
+All three are careful readings by a machine, not legal opinions. The two of
+this change did not cover Firefox, Safari or a real phone.
+
+Three later commits, `bb43440`, `839e07a` and `46aa00c`, change the course's
+sentences. They name the thing that "it" or "them" stood for. After a run,
+the main button of step 1 now leads to what happened. Automated looks by
+independent agents read these commits before the merge:
+
+- texts and the button of step 1:
+  [up to 839e07a](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988163606),
+  change ten sentences, and the code needs nothing. `46aa00c` changes them, and
+  [the second look](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988490724)
+  finds that commit good to merge;
+- licensing: [bb43440](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7987608850)
+  and [839e07a and 46aa00c](https://github.com/snowch-labs/c-foundry/pull/32#issuecomment-7988311902),
+  nothing new from outside and no text that looks copied. The looks stop at
+  `46aa00c`. They did not compare the full text of C textbooks or of the GNU C
+  Library manual, and a search cannot prove that a text is original.
+
+The page also moved by a line at the first edit in step 3, first because of a
+longer note and then, in a wider font, because of a longer button name. Both
+are short again.
+
+One commit after these looks changes the old words of the offer of a newer Linux
+in `tests/runtime-browser.cjs`, and this record. It changes nothing that a
+learner gets, so it had no look of its own.

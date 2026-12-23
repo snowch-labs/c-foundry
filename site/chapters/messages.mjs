@@ -28,14 +28,14 @@ export function sizeMessage(text) {
   const bytes = encoder.encode(text + '\n').length;
   if (bytes <= MAX_SOURCE_BYTES) return '';
   return 'main.c is ' + Math.ceil(bytes / 1024) + ' KB. This page builds files up to ' +
-    MAX_SOURCE_BYTES / 1024 + ' KB. Make it shorter, then build again.';
+    MAX_SOURCE_BYTES / 1024 + ' KB. Make main.c shorter, then build again.';
 }
 
 // GCC reports the file limit as an internal compiler error and asks for a bug
 // report. Neither is true here, so the page explains the limit instead.
 const FILE_LIMIT = /File size limit exceeded/;
 export const COMPILER_LIMIT_OUTPUT = 'GCC stopped because the files it makes for this program grew past ' +
-  COMPILER_FILE_KB / 1024 + ' MB, the limit on this page. This is not a mistake in your code. ' +
+  COMPILER_FILE_KB / 1024 + ' MB, the limit on this page. The cause is not a mistake in your code. ' +
   'Make the program smaller, then build again.';
 
 export function compilerLimitReached(errors) {
@@ -44,7 +44,7 @@ export function compilerLimitReached(errors) {
 
 // A file of Linux's disk that did not arrive, as the shell or the compiler
 // reports it. A compiler message about main.c starts with main.c.
-export const FILE_MISSING = 'A file that Linux needs did not arrive. This is not a mistake in your code. ' +
+export const FILE_MISSING = 'A file that Linux needs did not arrive. The cause is not a mistake in your code. ' +
   'Check your connection, then choose Build and run to start Linux again.';
 export function fileMissing(errors) {
   return /^(?!main\.c)(?!\s).*: Input\/output error$/m.test(errors);
@@ -62,11 +62,11 @@ const NO_MAIN = /undefined reference to `main'|undefined symbol 'main'/;
 // A plain hint for a failed build, or '' when there is none.
 export function buildHint(source, errors, compiler = 'gcc') {
   if (curlyQuotes(source))
-    return 'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. ' +
-      'C needs straight quotation marks: retype them in the editor.';
+    return 'main.c contains curly quotation marks (“ ” or ‘ ’). Curly quotation marks often come from copying code out of a document. ' +
+      'C needs straight quotation marks, so retype the curly ones in the editor.';
   if (NO_MAIN.test(errors))
-    return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs one, because the program starts there. ' +
-      'This message comes from the linker, the last step of a build, so it has no line number. ' +
+    return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
+      'The error message comes from the linker, the last step of a build, so the message has no line number. ' +
       'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
   return '';
 }
@@ -96,7 +96,7 @@ export function compareOutput(out, target, noun = 'the target') {
     if (index >= want.length)
       return trimmed.slice(index).every(line => line === '') ?
         'Your output has an extra empty line after line ' + index + '. Check for one \\n too many.' :
-        'Your output has more lines than ' + noun + '. It should end after line ' + index + '.';
+        'Your output has more lines than ' + noun + '. Your output should end after line ' + index + '.';
     if (index >= trimmed.length)
       return 'Your output stops after line ' + index + '. ' + Noun + ' has ' + lines(want.length) + '.';
     const line = 'Line ' + (index + 1) + ' of your output differs from ' + noun;

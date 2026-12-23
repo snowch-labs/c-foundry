@@ -20,6 +20,9 @@ const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.\d+\.\d+(?:-rc\.\d+)?$/;
 // module address or a stack: the learner sees one of these sentences.
 export const failureText = {
   'frame-load': 'Linux could not be loaded. Check your connection, then try again.',
+  // The course pins a version that this shell refuses: only the course can fix it.
+  outdated: 'Linux cannot start here, because this course needs an update. Trying again now will not help. ' +
+    'Your code is kept. Please tell the people who run the course.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
   withdrawn: 'This version of Linux was withdrawn, so it cannot start. See Settings for why.',
   damaged: 'The Linux files on this device are damaged. Open Settings and save Linux again to repair them.',
@@ -31,6 +34,8 @@ export const failureText = {
   'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
   start: 'Linux could not start. Try again, or reload the page.',
+  'storage-blocked': 'Your browser blocks storage for this site, so Linux cannot start or be saved. ' +
+    'Allow cookies and site data for this site, then reload the page.',
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
   // Neither sentence starts with "Linux stopped": a course may say that first.
   'offline-missing': 'Linux needs a file that is not saved on this device, and the network could not be ' +
@@ -39,7 +44,7 @@ export const failureText = {
 
 // Failures that reloading the page cannot fix. The runner does not offer its
 // reload dialog for them (backends.mjs reads error.reload).
-const noReload = new Set(['withdrawn', 'damaged', 'offline-missing']);
+const noReload = new Set(['outdated', 'storage-blocked', 'withdrawn', 'damaged', 'offline-missing']);
 
 // A file of an add-on set that is not on this device, offline (save rule 12).
 // title: the set's title from the offline manifest, else its name.
@@ -92,7 +97,7 @@ export async function readRuntimePin(url, {fetcher = fetch, origin = globalThis.
   if (!pin) throw plainError('frame-load', {reason: 'pin'});
   if (refusedPins.has(pin.tag) && !allowRefused) {
     console.error(`readRuntimePin: this shell does not run ${pin.tag}: ${refusedPins.get(pin.tag)}.`);
-    throw plainError('frame-load', {reason: 'pin-refused'});
+    throw plainError('outdated', {reason: 'pin-refused'});
   }
   return pin;
 }
@@ -228,8 +233,15 @@ function makeFrame(runtimeUrl, options) {
     setTitles: null,
     // ready, after a new try if the last one failed. Call it when the learner
     // tries again. A frame that works, or still has work to answer, is kept.
-    retry() {
-      if (!closed && (lost || stale && !replies.size)) { runtime.isReady = false; connect(); }
+    // force: also in place of one whose work never ends; that work is refused.
+    retry({force = false} = {}) {
+      if (!closed && (force || lost || stale && !replies.size)) {
+        const waiting = force ? [...replies.values()] : [];
+        if (force) replies.clear();
+        for (const {reject} of waiting) reject(plainError('stopped'));
+        runtime.isReady = false;
+        connect();
+      }
       return ready;
     },
     async call(cmd, args = {}, progress) {
@@ -255,6 +267,18 @@ function makeFrame(runtimeUrl, options) {
     onEvent(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    // While on, no click on the page counts as a request in this frame. It
+    // can only refuse more, never allow more. Gives whether that is certain.
+    ignoreClicks(on) {
+      try {
+        const view = frame.contentWindow.navigator;
+        if (!on) return delete view.userActivation;
+        Object.defineProperty(view, 'userActivation', {configurable: true, value: {isActive: false, hasBeenActive: false}});
+        return view.userActivation.isActive === false;
+      } catch {
+        return false;
+      }
     },
     another() {
       const second = makeFrame(runtimeUrl, {...options, title: title + ' (saving)', className: 'lab-runtime-save-frame'});
@@ -305,6 +329,14 @@ export function statusMemory(status) {
   return Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : null;
 }
 
+// Per frame, the end of a start that was stopped before it was over.
+const endings = new WeakMap();
+// Whether the browser refuses this site its storage. It then refuses the
+// runtime's worker too, and the runtime can give no reason of its own.
+export function storageBlocked() {
+  try { return globalThis.window !== undefined && !globalThis.localStorage; } catch { return true; }
+}
+
 // A createMachine for machineBackend (backends.mjs) on a runtime frame.
 // runtime: the object openRuntimeFrame returns, a promise of it, or a
 //   function returning either, called at the first start (so a page loads
@@ -318,9 +350,17 @@ export function statusMemory(status) {
 // port, which calls destroy: the frame's stop. The frame itself stays, so the
 // next start restores again. A crash event while Linux runs reaches the
 // runner through context.crash, in plain words.
-export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…'} = {}) {
+//
+// The learner may stop while Linux starts, and run again at once. v0.2.0-rc.1
+// and rc.2 ignore a stop during a start, so its late stop would end the Linux
+// of the new run. So stop is sent at once, for a runtime that can end a start,
+// and again when that start has ended; the next start waits for both, and
+// shows stoppingText meanwhile. A start that has not ended after stopWaitMs may
+// never end, so a new frame takes its place.
+export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…',
+  stoppingText = 'Stopping the earlier start of Linux. Then it starts again for this run…', stopWaitMs = 60_000} = {}) {
   return function createMachine() {
-    let frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
+    let starting = null, frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
     // Ask for the emulator's memory without holding up a result: the frame's
     // status can wait on the network (rc.2 fetches status.json first, with no
     // time limit). One question at a time; a late answer updates the runner
@@ -339,18 +379,44 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
       capabilities: capabilities(null),
       async boot(context) {
         context.stage(startText, 'starting');
-        try {
-          frame = await (typeof runtime === 'function' ? runtime() : runtime);
-          await (frame.retry?.() ?? frame.ready);
-        } catch (error) {
-          throw error?.code ? error : plainError('frame-load');
+        const load = async () => {
+          try {
+            frame ??= await (typeof runtime === 'function' ? runtime() : runtime);
+            await (frame.retry?.() ?? frame.ready);
+          } catch (error) {
+            throw error?.code ? error : plainError('frame-load');
+          }
+          context.signal.throwIfAborted();
+        };
+        await load();
+        if (endings.has(frame)) {
+          context.stage(stoppingText, 'starting', {waiting: true});
+          while (endings.has(frame)) {
+            try {
+              await within(endings.get(frame), stopWaitMs);
+            } catch {
+              context.signal.throwIfAborted();
+              endings.delete(frame);
+              frame.retry?.({force: true});
+            }
+          }
+          context.signal.throwIfAborted();
+          context.stage(startText, 'starting');
+          await load();
         }
-        context.signal.throwIfAborted();
         let started;
         try {
-          started = await frame.call('start');
+          started = await (starting = frame.call('start'));
         } catch (error) {
-          throw error?.code && error.code !== 'failed' ? error : plainError('start', error?.detail);
+          throw error?.code && error.code !== 'failed' ? error
+            : plainError(storageBlocked() ? 'storage-blocked' : 'start', error?.detail);
+        } finally {
+          starting = null;
+        }
+        // Stopped meanwhile: destroy() sees to the Linux that has just started.
+        if (stopped) {
+          context.signal.throwIfAborted();
+          throw plainError('not-started');
         }
         running = true;
         unlisten = frame.onEvent?.(event => {
@@ -359,10 +425,9 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
           unlisten?.();
           context.crash(plainError(event.code, {...(event.detail ?? {}), frameCode: event.code}, frame.setTitles));
         }) ?? null;
-        if (stopped || context.signal.aborted) {
+        if (context.signal.aborted) {
           await machine.destroy();
           context.signal.throwIfAborted();
-          throw plainError('not-started');
         }
         machine.restored = started?.restored === true;
         const hello = await frame.call('hello').catch(() => null);
@@ -389,6 +454,21 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         stopped = true;
         unlisten?.();
         unlisten = null;
+        if (starting) {
+          const mine = frame, start = starting;
+          const ending = (async () => {
+            // A frame that can end a start answers stopped. An older one does
+            // not, and gets a second stop once its start is over. No new start
+            // is sent before that, so no stop can reach the wrong one.
+            const told = within(mine.call('stop'), 10_000).catch(() => null);
+            if (await start.then(() => true, () => false) && (await told)?.stopped !== true) {
+              await within(mine.call('stop'), 10_000).catch(() => {});
+            }
+            if (endings.get(mine) === ending) endings.delete(mine);
+          })();
+          endings.set(mine, ending);
+          return;
+        }
         if (!running || !frame) return;
         running = false;
         await frame.call('stop').catch(() => {});

@@ -19,8 +19,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 3 of 5</span></p>
 <article class="pilot-lesson" id="lesson-3" data-lesson="values-3">
 <h1 aria-describedby="lesson-place">2.3 Integer division and remainder</h1>
-<p>Lesson 2.2 multiplied two ints. This lesson divides them, and 7 divided by 2 does not come out even.</p>
-<p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion. The number you divide by must not be zero. If it is, the C standard does not say what happens.</p>
+<p>Lesson 2.2 multiplied two ints. This lesson divides two ints, and 7 divided by 2 does not come out even.</p>
+<p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion. The number you divide by must not be zero. If that number is zero, the C standard does not say what happens.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -46,7 +46,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-values-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">3 1</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> Both numbers are ints, so the division gives an int and the fraction is dropped. 7 / 2 is 3.</template>
-<template data-feedback="B"><strong>You chose B.</strong> Int division does not round. It drops the fraction, so 7 / 2 is 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Int division does not round. Int division drops the fraction, so 7 / 2 is 3.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The fraction is dropped, and the remainder is 1, because 3 × 2 + 1 is 7.</template>
 <template data-feedback=""><strong>Answer: 3 1.</strong> Int division drops the fraction, and 3 × 2 + 1 is 7.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -54,7 +54,7 @@ int main(void) {
 </div>
 </li>
 <li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run it</h2>
+<h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
 <p>Choose Build and run. The first number in Output is from the division, and the second is the remainder.</p>
 <div class="lesson-card lesson-run">
@@ -72,15 +72,15 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. The quotient and the remainder always rebuild the original number this way. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
+<p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. Multiply the result by the number you divided by, then add the remainder, and you always get the original number back. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
 <h3>Watch for</h3>
-<p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The rule still holds: -2 × 4 + (-1) is -9.</p>
+<p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The same calculation still gives back the original number: -2 × 4 + (-1) is -9.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Change the <code>printf</code> line to the line below. Predict both numbers, then build and run. Multiply the first number by 4 and add the second: do you get 9?<pre class="pilot-snippet"><code>printf("%d %d\n", 9 / 4, 9 % 4);</code></pre></li><li>Change both 9s to -9. Predict, then build and run.</li></ol>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Change the <code>printf</code> line to the line below. Predict both numbers, then build and run. Multiply the first number by 4 and add the second: do you get 9?<pre class="pilot-snippet"><code>printf("%d %d\n", 9 / 4, 9 % 4);</code></pre></li><li>Change both 9s to -9. Predict both numbers, then build and run.</li></ol>
 </details>
 </div>
 </li>
@@ -88,7 +88,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-3" data-fix data-fix-variant-pattern="total\s*=\s*135\b" data-fix-variant-replacement="total = 200" data-fix-variant-find="the line that sets total to 135" data-fix-variant-change="total set to 200" aria-label="Fix this code">
-<p data-fix-goal>135 minutes is 2 hours and 15 minutes. This program should print 2&nbsp;h, then 15&nbsp;min. It has one fault.</p>
+<p data-fix-goal>135 minutes is 2 hours and 15 minutes. This program should print 2&nbsp;h, then 15&nbsp;min. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -102,15 +102,15 @@ int main(void) {
 15 min</pre>
 <pre data-fix-variant-target hidden>3 h
 20 min</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^75 min$">That takes away one hour, but there are two. What is left over after taking all the whole hours?</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="output" data-when-output="^75 min$">Your program takes away one hour, but 135 minutes holds two whole hours. What is left over after taking away both hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 h$">The hours line was right. Only the minutes line needs what is left over.</template>
 <template data-hint-general>The operator <code>/</code> gives the whole hours. Which operator gives what is left over?</template>
 <template data-fix-pass>The operator <code>%</code> gives what is left after the whole hours are taken out.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
 </div>
 </li>
 </ol>
@@ -137,7 +137,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2">runtime-linux v0.2.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615">App shell source</a></p>
 </section>
 </details>
 </footer>

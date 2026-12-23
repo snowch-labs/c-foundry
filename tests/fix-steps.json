@@ -9,7 +9,7 @@
        {"name": "newline removed without a space", "replace": [["Good\\nmorning!", "Goodmorning!"]], "phase": "output", "hint": "Nearly."},
        {"name": "only the backslash removed", "replace": [["Good\\nmorning!", "Goodnmorning!"]], "phase": "output", "hint": "The \\n is two characters"},
        {"name": "last newline removed", "replace": [["morning!\\n\"", "morning!\""]], "phase": "output", "hint": "The line breaks after the word Good"},
-       {"name": "text of the example", "replace": [["Good\\nmorning!", "Hello, C!"]], "phase": "output", "hint": "That is the text of the example."}]},
+       {"name": "text of the example", "replace": [["Good\\nmorning!", "Hello, C!"]], "phase": "output", "hint": "Your program prints the text of the example."}]},
     {"lesson": "first-program-2", "starter": "First\nSecond",
      "fixes": [
        {"name": "return moved last", "replace": [["    return 0;\n    printf(\"Go\\n\");", "    printf(\"Go\\n\");\n    return 0;"]]},
@@ -41,7 +41,7 @@
        {"name": "quotation mark after the parenthesis", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n)\";"]], "phase": "build", "hint": "The quotation marks hold only the text"},
        {"name": "quotation mark at the end of the line", "replace": [["\"Goodbye\\n);", "\"Goodbye\\n);\""]], "phase": "build", "hint": "Now the closing parenthesis"},
        {"name": "quotation mark before the newline", "replace": [["\"Goodbye\\n);", "\"Goodbye\"\\n);"]], "phase": "build", "hint": "The \\n is part of the text"},
-       {"name": "text of the example", "replace": [["\"Goodbye\\n);", "\"Hello\\n\");"]], "phase": "output", "hint": "It builds now, but it should print Goodbye."}]},
+       {"name": "text of the example", "replace": [["\"Goodbye\\n);", "\"Hello\\n\");"]], "phase": "output", "hint": "Your program builds now, but it should print Goodbye."}]},
     {"lesson": "first-program-5", "starter": "Hi!\ncount=4",
      "fixes": [
        {"name": "newline after Welcome", "replace": [["printf(\"Welcome\");", "printf(\"Welcome\\n\");"]]},
@@ -61,7 +61,7 @@
        {"name": "conversion of the example", "replace": [["\"%d\\n\", price", "\"%.1f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too few digits."},
        {"name": "%.3f", "replace": [["\"%d\\n\", price", "\"%.3f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too many digits."},
        {"name": "%.0f", "replace": [["\"%d\\n\", price", "\"%.0f\\n\", price"]], "phase": "output", "hint": "Right conversion, but it prints too few digits."},
-       {"name": "cast to int", "replace": [["\"%d\\n\", price", "\"%d\\n\", (int)price"]], "phase": "output", "hint": "That prints the whole-number part only."},
+       {"name": "cast to int", "replace": [["\"%d\\n\", price", "\"%d\\n\", (int)price"]], "phase": "output", "hint": "Your program prints the whole-number part only."},
        {"name": "number typed in", "replace": [["printf(\"%d\\n\", price);", "printf(\"4.75\\n\");"]], "phase": "warning", "hint": "Print price itself"},
        {"name": "number typed in, price kept out of sight", "replace": [["\"%d\\n\", price", "\"%.2f\\n\", 4.75 + 0 * price"]], "phase": "variant-fail", "hint": ""}]},
     {"lesson": "values-2", "starter": "21 4",
@@ -89,7 +89,7 @@
        {"name": "% with a macro named LEN", "replace": [["#include <stdio.h>\n", "#include <stdio.h>\n#define LEN 60\n"], ["\"%d min\\n\", total / 60", "\"%d min\\n\", total % LEN"]]},
        {"name": "a comment that starts with %", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total % 60"], ["    return 0;", "    // % takes the leftover\n    return 0;"]]}],
      "attempts": [
-       {"name": "one hour taken away", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total - 60"]], "phase": "output", "hint": "That takes away one hour"},
+       {"name": "one hour taken away", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total - 60"]], "phase": "output", "hint": "Your program takes away one hour"},
        {"name": "two hours taken away", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", total - 120"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
        {"name": "minutes typed in", "replace": [["\"%d min\\n\", total / 60", "\"%d min\\n\", 15"]], "phase": "variant-fail", "hint": "The page tried 200 minutes"},
        {"name": "both lines changed", "replace": [["\"%d h\\n\", total / 60", "\"%d h\\n\", total % 60"], ["\"%d min\\n\", total / 60", "\"%d min\\n\", total % 60"]], "phase": "output", "hint": "The hours line was right."},
@@ -116,7 +116,7 @@
        {"name": "%u with seats starting at 3u", "replace": [["unsigned int seats = 3;", "unsigned int seats = 3u;"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]]}],
      "attempts": [
        {"name": "unsigned removed", "replace": [["unsigned int seats", "int seats"]], "phase": "output", "hint": "With a plain int nothing wraps"},
-       {"name": "hexadecimal", "replace": [["\"%d\\n\", seats", "\"%x\\n\", seats"]], "phase": "output", "hint": "That is the same value written in hexadecimal."},
+       {"name": "hexadecimal", "replace": [["\"%d\\n\", seats", "\"%x\\n\", seats"]], "phase": "output", "hint": "Your program prints the same value written in hexadecimal."},
        {"name": "number typed in", "replace": [["printf(\"%d\\n\", seats);", "printf(\"4294967294\\n\");"]], "phase": "variant-fail", "hint": "The page started seats at 9 in place of 3"},
        {"name": "%lu, a conversion for another type", "replace": [["\"%d\\n\", seats", "\"%lu\\n\", seats"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},
        {"name": "%ld, a conversion for another type", "replace": [["\"%d\\n\", seats", "\"%ld\\n\", seats"]], "phase": "source", "hint": "A size letter such as l (long) or h (short) after % changes what the conversion reads."},

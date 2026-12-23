@@ -106,9 +106,10 @@ def main_html(found):
     """The home page's <main>: the scripts-off page is the one a new visitor sees."""
     lessons = [lesson for chapter in found for lesson in chapter['lessons']]
     first, total = lessons[0], len(lessons)
+    tasks = sum(lesson['number'] == 'Task' for lesson in lessons)
     out = [START, '<div class="home-intro">', f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
            '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) +
-           f'<li>{total} short lessons so far</li></ul>', '</div>',
+           f'<li>{total - tasks} short lessons and {tasks} tasks so far</li></ul>', '</div>',
            # home.mjs changes this card for a returning learner. Without scripts it starts the course.
            f'<section class="home-next" aria-labelledby="home-next-label" data-total="{total}">',
            '<div class="home-next-where">',

@@ -19,8 +19,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 5 of 5</span></p>
 <article class="pilot-lesson" id="lesson-5" data-lesson="first-program-5">
 <h1 aria-describedby="lesson-place">1.5 What printf returns</h1>
-<p>Every <code>printf</code> call so far handed back a number that the program ignored. This lesson keeps that number and prints it.</p>
-<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print it. A name that holds a value like this is a variable. Chapter 2 explains variables.</p>
+<p>Every <code>printf</code> call so far handed back a number that the program ignored. The program in this lesson keeps the number and prints it.</p>
+<p>A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print the value. The name <code>written</code> is a variable: a name that holds a value. Chapter 2 explains variables.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -45,7 +45,7 @@ int main(void) {
 <template data-feedback="4"><strong>You typed 4. Output matches.</strong> H, i, ! and one newline: four characters written.</template>
 <template data-feedback="5"><strong>You typed 5.</strong> In the source <code>\n</code> is two characters, but <code>printf</code> writes it as one newline. Four characters were written.</template>
 <template data-feedback="3"><strong>You typed 3.</strong> The newline is a character too, so Hi! and a newline make four.</template>
-<template data-feedback="0 1"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> does not return a success code. It returns how many characters it wrote: four.</template>
+<template data-feedback="0 1"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> returns how many characters it wrote, not a success code. The call wrote four characters.</template>
 <template data-feedback="*"><strong>You typed <span data-n></span>.</strong> A call to <code>printf</code> returns how many characters it wrote: H, i, ! and a newline make four.</template>
 <template data-feedback=""><strong>Answer: 4.</strong> H, i, ! and a newline make four characters.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -53,7 +53,7 @@ int main(void) {
 </div>
 </li>
 <li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run it</h2>
+<h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
 <p>Choose Build and run. Then read the number after count= in Output.</p>
 <div class="lesson-card lesson-run">
@@ -72,14 +72,14 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes this in its RETURN VALUE section. It counts bytes, which for the letters, digits and symbols in this course is the same as characters. It also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. The manual counts bytes, which for the letters, digits and symbols in this course is the same as characters. The manual also says that the call returns a negative number if writing fails. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
 <h3>Watch for</h3>
-<p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but it writes one newline.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what it returns.</p>
+<p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but <code>printf</code> writes it as one newline.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what the function returns.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run. Did the format string or the printed text decide the number?<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li></ol>
 </details>
 </div>
@@ -88,7 +88,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-5" data-fix data-fix-version="2" data-fix-variant-pattern="Welcome" data-fix-variant-replacement="Good evening" data-fix-variant-find="the text Welcome" data-fix-variant-change="Good evening in place of Welcome" aria-label="Fix this code">
-<p data-fix-goal>This program should print Welcome on its own line, then count=8. It has one fault.</p>
+<p data-fix-goal>This program should print Welcome on its own line, then count=8. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -101,10 +101,10 @@ int main(void) {
 count=8</pre>
 <pre data-fix-variant-target hidden>Good evening
 count=13</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
-<template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7$">The lines are apart now, but the count is still 7. It counts what line 4 writes. Which call should end the Welcome line?</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7$">The lines are apart now, but the count is still 7. The count is the number of characters that the first <code>printf</code> call writes. Which call should end the Welcome line?</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Welcome to Good evening and count= did not change. Print the number that <code>written</code> holds.</template>
-<template data-hint-general>Welcome should end with a newline. Watch what that does to the count.</template>
+<template data-hint-general>Welcome should end with a newline. Watch what the newline does to the count.</template>
 <template data-fix-pass>The newline is a character too. Welcome has seven letters, so with the newline <code>printf</code> returns 8.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 
@@ -116,7 +116,7 @@ int main(void) {
 </template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.5 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 1 task: write a program</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.5 done.</strong> The contents page now shows this lesson as done.</p><a href="../task/">Next: Chapter 1 task: write a program</a></div>
 </div>
 </li>
 </ol>
@@ -143,7 +143,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2">runtime-linux v0.2.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615">App shell source</a></p>
 </section>
 </details>
 </footer>

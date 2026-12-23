@@ -2,13 +2,18 @@
    dialog. The ids keep the older App status names, which courses use. */
 #app-status-open { display:flex; flex-direction:column; align-items:start; line-height:1.4; text-align:left; max-width:230px; }
 #app-status-summary { font-size:.78em; color:var(--muted); overflow-wrap:anywhere; }
-#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:20px 24px; box-sizing:border-box; width:min(600px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 24px); overflow:auto; }
+/* Open from the top, not centred: the panel grows when its Linux part has
+   loaded, and nothing that can be tapped may move then. The gutter keeps the
+   width when a scrollbar appears. */
+#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:20px 24px; box-sizing:border-box; margin-block:12px auto; scrollbar-gutter:stable; width:min(600px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 24px); overflow:auto; }
 #app-status-dialog::backdrop { background:#0009; }
 /* A line above each part, and no box: a course's own section style may draw one. */
 #app-status-dialog section { border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; background:none; padding:12px 0 0; margin:12px 0 0; }
 #app-status-dialog h3 { font-size:18px; line-height:1.3; margin:0 0 6px; }
 #app-status-dialog p { font-size:14px; line-height:1.4; margin:0 0 8px; overflow-wrap:anywhere; }
 #app-status-dialog p:empty { margin:0; }
+/* Until the choices are known, only the heading and the state show. */
+#app-status-dialog [data-settling]>:not(.runtime-heading,.runtime-state,#runtime-announcement) { display:none; }
 .runtime-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
 #app-status-dialog .runtime-heading p,#app-status-dialog .runtime-storage-note { color:var(--muted); font-size:13px; }
 #app-status-dialog .runtime-heading :is(h3,p) { margin-bottom:4px; }

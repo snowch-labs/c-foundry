@@ -19,8 +19,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 4 of 5</span></p>
 <article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.4 Reading compiler errors</h1>
-<p>Every program so far built first time. This one has a mistake on line 5. This lesson shows how to read what GCC, the compiler on this page, says about it.</p>
-<p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. Next comes the word error or warning, then the message. Below it, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
+<p>Every program so far built first time. The program in this lesson has a mistake on line 5. The lesson shows how to read what the compiler GCC says about the mistake.</p>
+<p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
 <pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -48,7 +48,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Only messages from GCC</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 never ran.</template>
-<template data-feedback="B"><strong>You chose B.</strong> C needs the semicolon. Without it GCC cannot tell where the statement ends, so it does not build the program, and no line runs.</template>
+<template data-feedback="B"><strong>You chose B.</strong> C needs the semicolon. Without the semicolon, GCC cannot tell where the statement ends, so it does not build the program, and no line runs.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 did not print Hello either.</template>
 <template data-feedback=""><strong>Answer: C.</strong> GCC has to build the whole program before any line runs. One error stops the build, so not even line 4 ran.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -56,9 +56,9 @@ int main(void) {
 </div>
 </li>
 <li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run it</h2>
+<h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. Then find the first location in Output. Which line does it name?</p>
+<p>Choose Build and run. Then find the first location in Output. Which line does the location name?</p>
 <div class="lesson-card lesson-run" data-long-output>
 <div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -83,15 +83,15 @@ main.c:5:20: error: expected ';' before 'return'
     6 |     return 0;
       |     ~~~~~~</code></pre>
 <p>The location 5:20 means line 5, column 20: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 6, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
-<p>One mistake can cause several messages. GCC tries to carry on after the first problem, and the messages after it often follow from it. Fix the first problem and build again before you read the rest.</p>
-<p>A warning alone does not stop the build: GCC still makes a program, and this page runs it and shows the warnings at the top of Output. An error stops the build.</p>
+<p>One mistake can cause several messages. GCC tries to carry on after the first problem, and the later messages often follow from that problem. Fix the first problem and build again before you read the later messages.</p>
+<p>A warning alone does not stop the build: GCC still makes a program, and this page runs the program and shows the warnings at the top of Output. An error stops the build.</p>
 <h3>Watch for</h3>
-<p>Change one thing at a time, then build again, so you can tell which change fixed what.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> Read the line and column of the first error, fix that one thing, and build again.</p>
+<p>Change one thing at a time, then build again, so you can tell which change fixed which error.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> Read the line and column of the first error, fix that error, and build again.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Add the semicolon at the end of line 5, then build and run. Output shows Hello and then Bye.</li></ol>
 </details>
 </div>
@@ -100,8 +100,8 @@ main.c:5:20: error: expected ';' before 'return'
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-4" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should print Goodbye. It does not build. The first message shows where to look.</p>
-<p class="step-how">Choose Build and run to see the message. Then change <code>main.c</code> and run it again.</p>
+<p data-fix-goal>This program should print Goodbye, but it does not build. The first message from GCC shows where to look.</p>
+<p class="step-how">Choose Build and run to see the message. Then change <code>main.c</code> and choose Build and run again.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -109,15 +109,15 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-target hidden>Goodbye</pre>
-<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;;&#x27;">The quotation marks hold only the text to print. The closing parenthesis after the text closes the call, so it goes outside them.</template>
+<template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;;&#x27;">The quotation marks hold only the text to print. The closing parenthesis after the text closes the call, so it goes outside the quotation marks.</template>
 <template data-fix-hint data-phase="build" data-when-error="expected &#x27;\)&#x27; before &#x27;return&#x27;">Now the closing parenthesis and the semicolon are inside the text. The text should end straight after <code>\n</code> and before the closing parenthesis.</template>
 <template data-fix-hint data-phase="build" data-when-error="stray &#x27;\\&#x27; in program">The <code>\n</code> is part of the text, so it belongs inside the quotation marks.</template>
-<template data-fix-hint data-phase="output">It builds now, but it should print Goodbye.</template>
-<template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should it end?</template>
+<template data-fix-hint data-phase="output">Your program builds now, but it should print Goodbye.</template>
+<template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should the text end?</template>
 <template data-fix-pass>The text now ends at the second quotation mark, so GCC reads the rest of the line as code.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>
 </div>
 </li>
 </ol>
@@ -158,7 +158,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2">runtime-linux v0.2.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/682856fd5362c3d8d09e753295efc7065baa5f60">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/3f47e37de3da4baaf5a7b0cd5ae2335fcb80f615">App shell source</a></p>
 </section>
 </details>
 </footer>
