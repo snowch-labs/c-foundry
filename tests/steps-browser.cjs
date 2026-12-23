@@ -679,7 +679,7 @@ const assert = require('node:assert/strict');
         }
         // A fix step whose program changed since: the new program takes the place of the
         // old one and of work on it, the page says so, and a finished lesson stays finished.
-        const news = 'This step has a new program since your last visit.', mineWas = ' Your fix for the old program is no longer in the editor. You can read and copy it at the end of this step.';
+        const news = 'This step has a new program since your last visit.', mineWas = ' Your fix for the old program is no longer in the editor. You can read and copy your fix at the end of this step.';
         if (one.version) for (const [name, done, value] of [
           ['old work not finished, from the long form', false, {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: '/* half way */\n', output: {text: 'x', source: 'y', last: 'x'}}],
           ['the old faulty program', false, {...long, choice: answer, marked: true, opened: true, fix: one.oldFaulty[0], output}],
@@ -1184,7 +1184,7 @@ const assert = require('node:assert/strict');
         const mine = starter.replace('Second', 'Third');
         await page.fill('[data-code]', mine);
         await step(page, 'why');
-        await is('step 3 with changed code', 'why', 'Go to step 2: Reset and run the program', 'The question is about the program as given. You have changed the program.');
+        await is('step 3 with changed code', 'why', 'Go to step 2: Reset and run', 'The question is about the program as given. You have changed the program.');
         await go.click();
         await rest(page);
         await is('step 2 with changed code', 'run', 'Build and run', 'You have changed the program. The question is about the program as given.');
@@ -1341,7 +1341,7 @@ const assert = require('node:assert/strict');
       const start = {form: 2, mode: 'example', fix: null, choice: 'Yes', marked: false, opened: false, done: false};
       for (const [name, value, words, button] of [
         ['a guess', {}, 'Run the program first. The answer comes here when the program ends.', 'Go to step 2: Run the program'],
-        ['a changed example', {code: 'int main(void) { return 0; }\n'}, 'The question is about the program as given. You have changed the program.', 'Go to step 2: Reset and run the program'],
+        ['a changed example', {code: 'int main(void) { return 0; }\n'}, 'The question is about the program as given. You have changed the program.', 'Go to step 2: Reset and run'],
         ['a question asked again', {opened: true}, 'Run the program first. The answer comes here when the program ends.', 'Go to step 2: Run the program'],
       ]) {
         const me = await learner(), given = await code(me.page);

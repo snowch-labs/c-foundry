@@ -76,7 +76,7 @@ Changes after an independent review of the lesson form on 2026-12-21:
 
 - Lesson 2.2's re-run sets points to 10 and also changes the new bonus from 4 to 6, and expects `score=16`. A bonus typed in by hand (`score = score + 2;`, `score = points + 4;`, printing `score + 2`) no longer passes. The draft's accepted fix "bonus created with 4", with the assignment removed, is now refused with a hint to keep that line: the task says the bonus changes to 4.
 - Lesson 2.4's re-run sets total to 8 and expects `4.0`, so adding 0.5 to the int division fails.
-- Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not taught those types yet, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
+- Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not yet taught the types that need a size letter, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
 - The size-letter hints in all five lessons are plainer and true for every size letter.
 - On a phone no line of an example, faulty program or task starter wraps from 360 px wide. Up to 480 px the editor uses a 13 px code font and less side padding; below 360 px it uses 12 px. Every program line keeps to 36 characters, which `tests/test_pilot.py` checks, and `pilot-browser.cjs` measures each line at 360, 390 and 480 px. At 320 px the lines fit as well, and wrapping stays as a fallback for lines the learner makes longer; the editor grows with its text, so nothing is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
 - To keep lines short: lesson 2.2's example uses `price` and `count` in place of `unit_price` and `quantity`; lesson 2.4's example uses `exact` in place of `fractional`; lesson 2.3's faulty program prints `2 h` and `15 min` in place of `2 hours` and `15 minutes`; the Chapter 2 task's starter comment is on two lines. An untouched saved copy of the earlier 2.2 or 2.4 starter gives way to the new one.
@@ -148,7 +148,7 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 3 | Before a run, after Try again, or after Start this lesson again | Run the program first. The answer comes here when the program ends. | Go to step 2: Run the program |
 | 3 | A build runs | The program has not finished. The answer comes here when the program ends. | Go to step 2: See the program run |
 | 3 | Stopped, or Linux failed | The program did not finish. Step 2 says why. | Go to step 2: Run the program again |
-| 3 | Changed code, not answered | The question is about the program as given. You have changed the program. | Go to step 2: Reset and run the program (See the program run, while it runs) |
+| 3 | Changed code, not answered | The question is about the program as given. You have changed the program. | Go to step 2: Reset and run (See the program run, while it runs) |
 | 3 | Answered | The answer and why | Next: fix a program |
 | 4 | At any time, also first | The goal. Change main.c and then choose Build and run. | Build and run |
 | 4 | A build of the example runs | The program to fix comes when this build ends. (No goal, and no code on a phone.) | Build and run, dimmed |

@@ -100,7 +100,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>Loaded: 65%</pre>
 <pre data-fix-variant-target hidden>Loaded: 40%</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught the types that need a size letter yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Loaded: %d%$" data-when-source-not=",\s*65\s*[,)]">In a format string, <code>%%</code> always prints a percent sign. To print the number 65, the format needs a conversion that takes the argument.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. Print the 65 with a conversion.</template>
 <template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep the 65 after the format string and print it with a conversion.</template>

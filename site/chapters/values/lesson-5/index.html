@@ -49,8 +49,8 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-values-5" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">0</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-values-5" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">4294967295</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> An unsigned int holds no negative numbers. Below 0 it wraps around to the largest value.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The value does not stop at 0. It continues from the top of the range, with the largest value, which the second <code>printf</code> line prints.</template>
+<template data-feedback="A"><strong>You chose A.</strong> An unsigned int holds no negative numbers. Below 0, an unsigned int wraps around to the largest value.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The value does not stop at 0. Below 0, the value continues from the top of the range, with the largest value, which the second <code>printf</code> line prints.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> 0 − 1 wraps to the largest unsigned int, the number that the second <code>printf</code> line prints from <code>UINT_MAX</code> too.</template>
 <template data-feedback=""><strong>Answer: 4294967295.</strong> Below 0, an unsigned int wraps to its largest value.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -107,7 +107,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>4294967294</pre>
 <pre data-fix-variant-target hidden>4</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int, and the course has not taught the types that need a size letter yet. Use the conversion for an unsigned int, with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The variable <code>seats</code> is an unsigned int, and the course has not yet taught the types that need a size letter. Use the conversion for an unsigned int, with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^-2$" data-when-source-not="\bunsigned\b">With a plain int nothing wraps, and −2 is the true answer. Keep the unsigned int and fix how the <code>printf</code> line prints the value.</template>
 <template data-fix-hint data-phase="output" data-when-output="^fffffffe$">Your program prints the same value written in hexadecimal. Use the conversion for an unsigned int in decimal.</template>
 <template data-fix-hint data-phase="variant-fail">The page started seats at 9 in place of 3, and your program did not print 4. Print <code>seats</code> itself.</template>

@@ -22,7 +22,7 @@
 <p>Lesson 2.1 gave each variable one value. A program can also change a variable’s value later. Creating a variable with its first value is called initialization. Storing a new value in the variable later is called assignment.</p>
 <pre class="pilot-snippet"><code>int count = 3;
 count = 4;</code></pre>
-<p>The first line creates <code>count</code> with the value 3. The second line gives <code>count</code> the new value 4.</p>
+<p>The first line creates <code>count</code> with the value 3. The second line is an assignment, and <code>count</code> now holds 4.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -106,7 +106,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-target hidden>score=9</pre>
 <pre data-fix-variant-target hidden>score=16</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="build" data-when-error="(redefinition|redeclaration) of &#x27;score&#x27;">The variable <code>score</code> already exists. Line 7 shows how to give a variable a new value: the line assigns to <code>bonus</code> with no <code>int</code> in front.</template>
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. Work the score out again by adding <code>points</code> and <code>bonus</code> once more.</template>
 <template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep the line that gives <code>bonus</code> the value 4. The fix belongs after that line.</template>

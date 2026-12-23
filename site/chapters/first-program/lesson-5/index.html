@@ -101,7 +101,7 @@ int main(void) {
 count=8</pre>
 <pre data-fix-variant-target hidden>Good evening
 count=13</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught those types yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Welcome\ncount=7$">The lines are apart now, but the count is still 7. The count is the number of characters that the first <code>printf</code> call writes. Which call should end the Welcome line?</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Welcome to Good evening and count= did not change. Print the number that <code>written</code> holds.</template>
 <template data-hint-general>Welcome should end with a newline. Watch what the newline does to the count.</template>

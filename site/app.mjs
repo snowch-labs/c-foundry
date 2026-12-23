@@ -57,7 +57,7 @@ export const shell = defineShell({
       // What the first start is doing, and how the first run really ended
       // (each reply's outcome, machine.mjs).
       introStatus: {
-        preparing: () => 'Linux and the C compiler are starting. Your program is not running yet.',
+        preparing: () => 'Linux and the C compiler are starting. Starting Linux does not run your program.',
         starting: 'Linux is starting. The first start can take a few minutes.',
         done: 'Done. Go back to the lesson to see the output.',
         'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
@@ -71,7 +71,7 @@ export const shell = defineShell({
       idle: 'Linux starts on your first Build and run. The first start can take a few minutes.',
       startFailed: error => 'Linux could not start. ' + String(error).slice(0, 400) + ' Choose Build and run to try again.',
       waiting: 'Waiting for Linux and the C compiler…',
-      busy: 'Another build is running. Wait for it to finish, then try again.',
+      busy: 'Another build is running. Wait for that build to finish, then try again.',
       idleStopped: minutes => `Linux stopped after ${minutes} minutes without a build. Your code and results are kept.`,
       released: 'Linux stopped and its memory is free. Build and run starts Linux again.',
       runStopped: 'Build stopped and Linux stopped. Your code and earlier results are kept.',

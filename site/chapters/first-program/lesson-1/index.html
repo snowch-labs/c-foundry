@@ -45,7 +45,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Hello, C!\n</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Hello, C!</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The quotation marks only show where the text starts and ends. They are not printed, and the <code>\n</code> is not printed either.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The quotation marks only show where the text starts and ends. Output shows neither the quotation marks nor the <code>\n</code> characters.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The <code>\n</code> is not printed as it is written. The two characters together mean newline, so they end the line.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The quotation marks mark the text, and <code>\n</code> ends the line without being printed.</template>
 <template data-feedback=""><strong>Answer: C.</strong> The quotation marks mark the text, and <code>\n</code> ends the line without being printed.</template>
@@ -72,10 +72,10 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. Together they mean newline, so they end the line.</p>
+<p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. The two characters together mean newline, so they end the line.</p>
 <p>The line with <code>main</code> is where every C program starts. The word <code>int</code> on that line says that <code>main</code> hands back a whole number. The word <code>void</code> says that <code>main</code> needs no values to start. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p>
 <h3>Watch for</h3>
-<p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. The compiler on this page is GCC, short for GNU Compiler Collection. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
+<p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. This page builds with GCC, short for GNU Compiler Collection, unless you choose TinyCC in Settings. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
 </div>
 <details class="lesson-try" open>
@@ -98,7 +98,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-target hidden>Good morning!</pre>
-<template data-fix-hint data-phase="output" data-when-output="^Hello, C!$">Your program prints the text of the example. It should print Good morning! and only the place where the line breaks is wrong.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Hello, C!$">Your program prints the text of the example. Your program should print Good morning! instead, on one line.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Goodmorning!$">Nearly. The space between the words is part of the text too. Put a space where the <code>\n</code> was.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Goodnmorning!$">The <code>\n</code> is two characters that together make one newline. Remove both characters, not only the backslash.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Good\nmorning!$">The line breaks after the word Good. Which <code>\n</code> is just after that word?</template>

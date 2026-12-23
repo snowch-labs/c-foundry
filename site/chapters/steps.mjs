@@ -248,7 +248,7 @@ export function mountSteps(lesson, {bring, moved}) {
     const held = first.contains(document.activeElement);
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
-    const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run the program'] :
+    const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run'] :
       running('example') ? ['The program has not finished. The answer comes here when the program ends.', 'See the program run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
       ['Run the program first. The answer comes here when the program ends.', 'Run the program'];
@@ -294,7 +294,7 @@ export function mountSteps(lesson, {bring, moved}) {
     old.hidden = !lesson.oldFix || finished();
     write(oldCode, lesson.oldFix ?? '');
     write(news, 'This step has a new program since your last visit.' +
-      (lesson.oldFix ? ' Your fix for the old program is no longer in the editor. You can read and copy it at the end of this step.' : '') +
+      (lesson.oldFix ? ' Your fix for the old program is no longer in the editor. You can read and copy your fix at the end of this step.' : '') +
       (lesson.done ? ' The lesson stays done.' : ''));
     if (current === 'fix' && !news.hidden) lesson.unread = false;
     if (finished()) form.redo.parentNode.hidden = false;

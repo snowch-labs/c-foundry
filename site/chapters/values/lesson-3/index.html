@@ -46,7 +46,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-values-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">3 1</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> Both numbers are ints, so the division gives an int and the fraction is dropped. 7 / 2 is 3.</template>
-<template data-feedback="B"><strong>You chose B.</strong> Int division does not round. It drops the fraction, so 7 / 2 is 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Int division does not round. Int division drops the fraction, so 7 / 2 is 3.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The fraction is dropped, and the remainder is 1, because 3 × 2 + 1 is 7.</template>
 <template data-feedback=""><strong>Answer: 3 1.</strong> Int division drops the fraction, and 3 × 2 + 1 is 7.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -72,9 +72,9 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. The same calculation with the quotient and the remainder always gives back the original number. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
+<p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. Multiply the result by the number you divided by, then add the remainder, and you always get the original number back. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
 <h3>Watch for</h3>
-<p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The calculation with the quotient and the remainder still gives back the original number: -2 × 4 + (-1) is -9.</p>
+<p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The same calculation still gives back the original number: -2 × 4 + (-1) is -9.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
 </div>
 <details class="lesson-try" open>
@@ -102,7 +102,7 @@ int main(void) {
 15 min</pre>
 <pre data-fix-variant-target hidden>3 h
 20 min</pre>
-<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not taught the types that need a size letter yet. Use <code>%d</code> with no size letter.</template>
+<template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. The course has not yet taught the types that need a size letter. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 min$">Your program takes away one hour, but 135 minutes holds two whole hours. What is left over after taking away both hours?</template>
 <template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 h$">The hours line was right. Only the minutes line needs what is left over.</template>
