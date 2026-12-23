@@ -20,7 +20,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 2 of 8</span></p>
 <article class="pilot-lesson" id="lesson-2" data-lesson="decisions-loops-2" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.2 if and else</h1>
-<p>Until now, a program ran its lines one after another. With <code>if</code> and <code>else</code> it can choose.</p>
+<p>Until now, a program ran its lines one after another. With <code>if</code> and <code>else</code> a program can choose.</p>
 <p>The part in parentheses after <code>if</code> is a condition: it is true or false. The sign &lt; means “less than”.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -58,9 +58,9 @@ Enjoy the film</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Full ticket
 Enjoy the film</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The condition asks whether the age is less than 12. It is exactly 12, so the condition is false and the <code>else</code> part runs.</template>
-<template data-feedback="B"><strong>You chose B.</strong> Only one of the two parts runs, never both. The age is exactly 12, not less, so it is the <code>else</code> part.</template>
-<template data-feedback="C"><strong>You chose C. That is what you get with 12.</strong> The age is exactly 12, not less than 12. So the condition is false and the <code>else</code> part runs.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The condition asks whether the age is less than 12. The age is exactly 12, so the condition is false and the <code>else</code> part runs.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Only one of the two parts runs, never both. The age is exactly 12, not less, so the <code>else</code> part runs.</template>
+<template data-feedback="C"><strong>You chose C. C is the right answer for 12.</strong> The age is exactly 12, not less than 12. So the condition is false and the <code>else</code> part runs.</template>
 <template data-feedback=""><strong>Answer: Full ticket, then Enjoy the film.</strong> The age is exactly 12, not less than 12. So the condition is false and the <code>else</code> part runs.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -87,9 +87,9 @@ Enjoy the film</code></span></label>
 <div class="lesson-explain" data-explain>
 <p>The program ran one part and skipped the other. The line that prints “Enjoy the film” stands below both parts, so it runs every time.</p>
 <table class="pilot-table"><caption>Six ways to compare two numbers</caption><thead><tr><th scope="col">Written</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &lt; b</code></td><td>a is less than b</td></tr>
-<tr><td><code>a &lt;= b</code></td><td>a is less than b, or equal to it</td></tr>
+<tr><td><code>a &lt;= b</code></td><td>a is less than b, or equal to b</td></tr>
 <tr><td><code>a &gt; b</code></td><td>a is greater than b</td></tr>
-<tr><td><code>a &gt;= b</code></td><td>a is greater than b, or equal to it</td></tr>
+<tr><td><code>a &gt;= b</code></td><td>a is greater than b, or equal to b</td></tr>
 <tr><td><code>a == b</code></td><td>a and b are equal</td></tr>
 <tr><td><code>a != b</code></td><td>a and b are different</td></tr></tbody></table>
 <p>To test for equal, write two equals signs. One equals sign stores a value.</p>
@@ -97,7 +97,7 @@ Enjoy the film</code></span></label>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Run the program again and type 11. Predict both lines first.</li><li>Change 12 in the condition to another number. Then run the program with that number, and with one less.</li></ol>
 </details>
 </div>
@@ -106,7 +106,7 @@ Enjoy the film</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-2" data-fix aria-label="Fix this code">
-<p data-fix-goal>A lift takes 8 people or fewer. With 8 people this program should print “Going up”. It prints “Too many”. It has one fault.</p>
+<p data-fix-goal>A lift takes 8 people or fewer. With 8 people this program should print “Going up”, but it prints “Too many”. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 8. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -123,15 +123,15 @@ int main(void) {
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["8"], "turns": ["How many people? ", "Going up\n"]}, {"lines": ["9"], "turns": ["How many people? ", "Too many\n"]}, {"lines": ["3"], "turns": ["How many people? ", "Going up\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-code="people\s*=&lt;">In C the equals sign comes last here, after the sign for “less than”.</template>
-<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take it out.</template>
+<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take the semicolon out.</template>
 <template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*=\s*\w">One equals sign stores a value in <code>people</code> and does not compare. Look at the table in step 3.</template>
-<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*==\s*8\s*\)">That is true for 8 only. With fewer people the lift may go up too.</template>
-<template data-fix-hint data-phase="output" data-when-output="^(?:Going up\nToo many|Too many\nGoing up)$">Both messages print now. Only one of them is right.</template>
-<template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is it true? Which comparison is also true when the two numbers are equal?</template>
+<template data-fix-hint data-phase="output" data-when-code="if\s*\(\s*people\s*==\s*8\s*\)">Your condition is true for 8 only. With fewer people the lift may go up too.</template>
+<template data-fix-hint data-phase="output" data-when-output="^(?:Going up\nToo many|Too many\nGoing up)$">Both messages print now. Only one message is right.</template>
+<template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is the condition true? Which comparison is also true when the two numbers are equal?</template>
 <template data-fix-pass>The condition now includes the limit itself, so 8 people can go up and 9 cannot.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.2 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-3/">Next: 3.3 else if</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.2 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-3/">Next: 3.3 else if</a></div>
 </div>
 </li>
 </ol>

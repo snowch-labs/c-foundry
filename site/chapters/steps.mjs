@@ -256,7 +256,7 @@ export function mountSteps(lesson, {bring, moved}) {
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
     const [words, name] = edited() ? ['The question is about the program as given. You have changed it.', running('example') ? 'See it run' : 'Reset and run it'] :
-      asks('example') ? ['The program is waiting for you to type. The answer comes here when it ends.', 'Type your answer'] :
+      asks('example') ? ['The program is waiting for you to type. The answer comes here when the program ends.', 'Type your answer'] :
       running('example') ? ['The program has not finished. The answer comes here after that.', 'See it run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run it again'] :
       ['Run the program first. Then the answer is here.', 'Run it'];

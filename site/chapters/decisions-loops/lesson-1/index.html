@@ -20,8 +20,8 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 1 of 8</span></p>
 <article class="pilot-lesson" id="lesson-1" data-lesson="decisions-loops-1" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.1 A program that asks</h1>
-<p>Until now, every value was written in the program. This one asks the person who runs it for a value.</p>
-<p>The line with <code>scanf</code> is new. It reads a number that you type, and the variable <code>tickets</code> stores it.</p>
+<p>Until now, every value was written in the program. The program in this lesson asks the person who runs it for a value.</p>
+<p>The line with <code>scanf</code> is new. The <code>scanf</code> line reads a number that you type, and the variable <code>tickets</code> stores it.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -50,10 +50,10 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">How many tickets? Cost: 0</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Nothing, until you type a number</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. That is what Output showed.</strong> The program printed its question. Then it stopped at the <code>scanf</code> line and waited for you.</template>
+<template data-feedback="A"><strong>You chose A. A is the right answer.</strong> The program printed its question. Then it stopped at the <code>scanf</code> line and waited for you.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The program printed only its question. It stopped at the <code>scanf</code> line and waited, so the cost came after your number.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The program printed its question first, because that line stands above the <code>scanf</code> line. Then it waited for you.</template>
-<template data-feedback=""><strong>Answer: only the question.</strong> The program printed it, and then waited for you at the <code>scanf</code> line.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The program printed its question first, because the line with the question stands above the <code>scanf</code> line. Then it waited for you.</template>
+<template data-feedback=""><strong>Answer: only the question.</strong> The program printed the question, and then waited for you at the <code>scanf</code> line.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -79,14 +79,14 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>While the program waited, no line below <code>scanf</code> had run. Enter sent your number. Then the program worked out the cost and printed it.</p>
 <table class="pilot-table"><caption>What <code>scanf</code> needs to know</caption><thead><tr><th scope="col">Part</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>"%d"</code></td><td>What to read: a whole number</td></tr>
-<tr><td><code>&amp;tickets</code></td><td>Where to store it: in <code>tickets</code></td></tr></tbody></table>
+<tr><td><code>&amp;tickets</code></td><td>Where to store the number: in <code>tickets</code></td></tr></tbody></table>
 <p>The sign <code>&amp;</code> gives the place of a variable in memory. Printing needs the value, so <code>printf</code> has no such sign.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> The <code>scanf</code> line waits for a number, and needs the place to store it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Run the program again and type another number. Predict the cost first.</li><li>Run it again and type a word, such as two. Which value does <code>tickets</code> keep?</li></ol>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again and type another number. Predict the cost first.</li><li>Run the program again and type a word, such as two. Which value does <code>tickets</code> keep?</li></ol>
 </details>
 </div>
 </li>
@@ -94,7 +94,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-1" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program should ask for minutes and print them in seconds. It stops with an error after you type a number. It has one fault.</p>
+<p data-fix-goal>This program should ask for minutes and print them in seconds, but it stops with an error after you type a number. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type a number. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -107,13 +107,13 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["3"], "turns": ["How many minutes? ", "180 seconds\n"]}, {"lines": ["0"], "turns": ["How many minutes? ", "0 seconds\n"]}, {"lines": ["45"], "turns": ["How many minutes? ", "2700 seconds\n"]}]</script>
-<template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. It hands over the value in <code>minutes</code> there. What does <code>scanf</code> need?</template>
-<template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. It says how many values it read.</template>
-<template data-hint-general>Look at the <code>scanf</code> line. It must say what to read, and the place to store it.</template>
+<template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. That line gives <code>scanf</code> the value in <code>minutes</code> now. What does <code>scanf</code> need instead?</template>
+<template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. The answer says how many values <code>scanf</code> read.</template>
+<template data-hint-general>Look at the <code>scanf</code> line. The line must say what to read, and the place to store the number.</template>
 <template data-fix-pass>The program now stores your number before it works out the seconds.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.1 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-2/">Next: 3.2 if and else</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.1 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-2/">Next: 3.2 if and else</a></div>
 </div>
 </li>
 </ol>

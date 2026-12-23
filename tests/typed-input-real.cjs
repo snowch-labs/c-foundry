@@ -176,7 +176,7 @@ async function main() {
       assert.equal(await verdict(), '');
       await page.click('[data-stop]');
       await ended();
-      assert.equal(await text('[data-status]'), 'You stopped the program. To check your program, let it end.');
+      assert.equal(await text('[data-status]'), 'You stopped the program. To check your program, let the program end.');
       await run(solutions[0].replace('return 0;', 'return 0'), []);
       assert.equal(await verdict(), '');
       assert.match(await text('[data-output]'), /errors:\n/);

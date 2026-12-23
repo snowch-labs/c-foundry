@@ -612,7 +612,7 @@ export function mount(main, {runner, environment, built}) {
   cleanup.push(() => resized.disconnect());
 
   // While a program runs, Stop program stands in the place of Build and run.
-  const edited = lesson => lesson.session ? 'You have edited main.c. This is still the program from before. To run the new one, stop this one first.' :
+  const edited = lesson => lesson.session ? 'You have edited main.c, but the program from before your edit is still running. To run your new program, stop the running program first.' :
     'You have edited main.c since this output. Choose Build and run to update it.';
   function markStale(lesson, stale, message = edited(lesson)) {
     lesson.isStale = stale;
@@ -804,7 +804,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.saved = {text: lesson.lastOutput, source: text, last: lesson.lastOutput};
     save(lesson);
     const message = endMessage(turn, timeout);
-    if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let it end.' : ''));
+    if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
     lesson.status.textContent = message;
     if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
     else afterRun(lesson, mode, text, {compile: session.compile, run: {status: turn.status, out: turn.out, err: ''}});
@@ -1376,7 +1376,7 @@ export function mount(main, {runner, environment, built}) {
     more.className = 'step-more';
     views.className = 'check-views';
     name.textContent = 'Compare with the expected output';
-    for (const [title, turns] of [['Your program', result.turns], ['It should show', set.turns]]) {
+    for (const [title, turns] of [['Your program', result.turns], ['Expected output', set.turns]]) {
       const view = document.createElement('div'), words = document.createElement('p'), pre = document.createElement('pre');
       words.textContent = title;
       pre.className = 'pilot-output has-output';

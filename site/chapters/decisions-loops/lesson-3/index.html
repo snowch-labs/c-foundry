@@ -56,8 +56,8 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Mild
 Hot</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> C does not look for the condition that fits best. It takes the first true one from the top, and that is the one for Mild.</template>
-<template data-feedback="B"><strong>You chose B. That is what you get with 30.</strong> The first true condition wins. The program skips the rest, so it never looks at the condition for Hot.</template>
+<template data-feedback="A"><strong>You chose A.</strong> C does not look for the condition that fits best. C takes the first true condition from the top, which is the one for Mild.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer for 30.</strong> The first true condition wins. The program skips the rest, so it never looks at the condition for Hot.</template>
 <template data-feedback="C"><strong>You chose C.</strong> Only one part runs. The condition for Mild is true, so the program skips all the rest.</template>
 <template data-feedback=""><strong>Answer: Mild.</strong> The first true condition wins. The program skips the rest, so it never looks at the condition for Hot.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -86,13 +86,13 @@ Hot</code></span></label>
 <p>The program looks at the conditions from the top and stops at the first true one. The last <code>else</code> part runs only when every condition is false.</p>
 <table class="pilot-table"><caption>What the program does with a number</caption><thead><tr><th scope="col">You type</th><th scope="col">Over 10?</th><th scope="col">Over 25?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>30</td><td>true</td><td>skipped</td><td>Mild</td></tr>
 <tr><td>5</td><td>false</td><td>false</td><td>Cold</td></tr></tbody></table>
-<p>So the example has its conditions in the wrong order. It can never print Hot, because every number over 25 is also over 10. To put it right, ask for over 25 first, and for over 10 after that.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> The first true condition wins, and the program skips the rest. So their order matters.</p>
+<p>So the example has its conditions in the wrong order. The example can never print Hot, because every number over 25 is also over 10. To put the example right, ask for over 25 first, and for over 10 second.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> The first true condition wins, and the program skips the rest. So the order of the conditions matters.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Run the program again and type 5. Predict the word first.</li><li>Put the example right: swap the numbers 10 and 25, and swap the words Mild and Hot. Then run it with 30, 15 and 5.</li></ol>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again and type 5. Predict the word first.</li><li>Put the example right: swap the numbers 10 and 25, and swap the words Mild and Hot. Then run the example with 30, 15 and 5.</li></ol>
 </details>
 </div>
 </li>
@@ -100,7 +100,7 @@ Hot</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-3" data-fix aria-label="Fix this code">
-<p data-fix-goal>80 marks or more wins Gold, 50 to 79 wins Silver, and fewer than 50 wins Bronze. With 80 marks this program prints two words. It has one fault.</p>
+<p data-fix-goal>80 marks or more wins Gold, 50 to 79 wins Silver, and fewer than 50 wins Bronze. With 80 marks this program prints two words. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 80. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -121,16 +121,16 @@ int main(void) {
 <script type="application/json" data-fix-inputs>[{"lines": ["80"], "turns": ["How many marks? ", "Gold\n"]}, {"lines": ["79"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["50"], "turns": ["How many marks? ", "Silver\n"]}, {"lines": ["49"], "turns": ["How many marks? ", "Bronze\n"]}]</script>
 <template data-fix-hint data-phase="build" data-when-code="\b(?:elseif|elsif|elif)\b">C has no such word. Write <code>else</code> and <code>if</code> as two words.</template>
 <template data-fix-hint data-phase="build" data-when-code="else\s*\(">An <code>else</code> with a condition also needs the word <code>if</code> before the condition.</template>
-<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take it out.</template>
-<template data-fix-hint data-phase="build" data-when-code="else\s*\{[^{}]*\}\s*else">Only the last <code>else</code> can stand without a condition. The one before it needs <code>if</code> and its condition.</template>
-<template data-fix-hint data-phase="build" data-when-error="&#x27;else&#x27; without a previous &#x27;if&#x27;">There is an <code>else</code> with no <code>if</code> before it. It must come straight after the closing brace of an <code>if</code> part.</template>
+<template data-fix-hint data-phase="build" data-when-code="if\s*\([^;{]*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. Take the semicolon out.</template>
+<template data-fix-hint data-phase="build" data-when-code="else\s*\{[^{}]*\}\s*else">Only the last <code>else</code> can stand without a condition. The <code>else</code> before the last one needs <code>if</code> and a condition.</template>
+<template data-fix-hint data-phase="build" data-when-error="&#x27;else&#x27; without a previous &#x27;if&#x27;">There is an <code>else</code> with no <code>if</code> before it. The <code>else</code> must come straight after the closing brace of an <code>if</code> part.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Gold\nBronze$" data-when-code="\}\s*if\s*\([^)]*\)\s*\{[^}]*\}\s*else\s*\{">The last <code>else</code> belongs to the second <code>if</code> alone, so Gold now gets Bronze as well. Join the second <code>if</code> to the first.</template>
 <template data-fix-hint data-phase="output">Only one word should print. Go through your program from the top with the number that the page typed. Which conditions are true?</template>
 <template data-hint-general>Only one word should print. How do you join the second <code>if</code> to the first, so that only one part runs?</template>
 <template data-fix-pass>The two conditions are now joined, so only the first true one runs its part.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 3.4 Combining conditions</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 3.4 Combining conditions</a></div>
 </div>
 </li>
 </ol>

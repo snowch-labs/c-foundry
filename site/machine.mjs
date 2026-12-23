@@ -90,7 +90,7 @@ const runCommand = (id, timeout) => 'cd /tmp/c-foundry-pilot/' + id + ' && timeo
 // commands for that (runtime-linux v0.2.0-rc.3 and later). The next shell has
 // them as guest.console, and says so itself with an older runtime. Until it is
 // here, this stands in for it.
-export const NO_CONSOLE = 'This lesson asks you to type, and this course uses a version of Linux that cannot do that yet. ' +
+export const NO_CONSOLE = 'This lesson asks you to type, and this course uses a version of Linux that cannot take typed input yet. ' +
   'Nothing is wrong with your code.';
 async function terminal() {
   const frame = await runtime(), hello = await frame.call('hello');

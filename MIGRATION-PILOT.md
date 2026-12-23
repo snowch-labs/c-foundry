@@ -203,11 +203,11 @@ A program that asks for input adds these. While it runs, Stop program stands in 
 | --- | --- | --- | --- |
 | 2 and 4 | The program waits | The program is waiting for you. | Enter, beside the field |
 | 2 and 4 | The program works on a line, or never ends | The program is running. What you enter now waits until it asks. | Enter, with Stop program as a second button |
-| 2 and 4 | Changed code, while the program from before runs | You have edited main.c. This is still the program from before. To run the new one, stop this one first. | Enter, with Stop program as a second button |
+| 2 and 4 | Changed code, while the program from before runs | You have edited main.c, but the program from before your edit is still running. To run your new program, stop the running program first. | Enter, with Stop program as a second button |
 | 2 | Stopped with Stop program | You stopped the program. | Build and run |
-| 4 | Stopped with Stop program | You stopped the program. To check your fix, let it end. | Build and run |
+| 4 | Stopped with Stop program | You stopped the program. To check your fix, let the program end. | Build and run |
 | 2 or 4 | The learner opened the step of the other program | The program in step 2 (or 4) was still waiting for you, so the page stopped it. | As without that program |
-| 3 | The example waits | The program is waiting for you to type. The answer comes here when it ends. | Go to step 2: Type your answer (Enter, on a wide screen: the field is beside it) |
+| 3 | The example waits | The program is waiting for you to type. The answer comes here when the program ends. | Go to step 2: Type your answer (Enter, on a wide screen: the field is beside it) |
 | 4 | The program ended, and the page types its own lines | Checking your program with other input… | Build and run, dimmed |
 | 4 | Not fixed yet | The hint, what the page typed, and how the program went wrong. One tap away: its output beside the expected output. | Build and run |
 

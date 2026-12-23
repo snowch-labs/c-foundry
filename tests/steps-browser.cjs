@@ -441,7 +441,7 @@ const assert = require('node:assert/strict');
           assert.equal(sentence, said, place);
           assert.ok(said.startsWith(value ? `You chose ${value}. ` : `Answer: ${words}. `), place);
           // Only the right choice is told so.
-          assert.equal(/^You chose .\. That is what /.test(said), value === answer, place);
+          assert.equal(/^You chose (.)\. \1 is the right answer/.test(said), value === answer, place);
           await page.locator('.lesson-try > summary').click();
           await fits(page, width, `${place}, step 3`, bad);
         }

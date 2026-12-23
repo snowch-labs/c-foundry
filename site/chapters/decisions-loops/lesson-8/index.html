@@ -53,8 +53,8 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-8" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Total: 8</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-decisions-loops-8" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Total: 0</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. That is what you get with 5, 8 and 0.</strong> Each pass adds the price to the total so far. The last pass adds 0, which changes nothing.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The new price does not take the place of the old total. The program adds it to the 5 that is already there.</template>
+<template data-feedback="A"><strong>You chose A. A is the right answer for 5, 8 and 0.</strong> Each pass adds the price to the total so far. The last pass adds 0, which changes nothing.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The new price does not take the place of the old total. The program adds the new price to the 5 that is already in the total.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The 0 ends the loop, but it does not clear the total. The last pass adds 0 to 13, which changes nothing.</template>
 <template data-feedback=""><strong>Answer: Total: 13.</strong> Each pass adds the price to the total so far. The last pass adds 0, which changes nothing.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -84,13 +84,13 @@ int main(void) {
 <tr><td>8</td><td>5</td><td>13</td></tr>
 <tr><td>0</td><td>13</td><td>13</td></tr></tbody></table>
 <p>The line that adds works out the right side first, with the old total. Then it stores the result as the new total.</p>
-<p>The total starts at 0 above the loop. In the loop it would start at 0 again in each pass. The price starts at 1 only so that the first pass runs.</p>
+<p>The total starts at 0 above the loop. In the loop the total would start at 0 again in each pass. The price starts at 1 only so that the first pass runs.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Start the total before the loop, add to it in each pass, and print it after the loop.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
-<ol><li>Run the program again with three prices of your own. Add them up first.</li><li>Move the last <code>printf</code> line into the loop, below the line that adds. Predict what Output shows for 5, 8 and 0, then build and run.</li></ol>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
+<ol><li>Run the program again with three prices of your own. Add the three prices up first.</li><li>Move the last <code>printf</code> line into the loop, below the line that adds. Predict what Output shows for 5, 8 and 0, then build and run.</li></ol>
 </details>
 </div>
 </li>
@@ -98,7 +98,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-8" data-fix aria-label="Fix this code">
-<p data-fix-goal>This program asks for three days and should print the kilometres of all three together. For 4, 6 and 8 that is 18 km. It prints 8 km. It has one fault.</p>
+<p data-fix-goal>This program asks for three days and should print the kilometres of all three together. For 4, 6 and 8 the total is 18 km, but the program prints 8 km. The program has one fault.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 4, then 6, then 8. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -114,18 +114,18 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["4", "6", "8"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "18 km\n"]}, {"lines": ["0", "0", "7"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "7 km\n"]}, {"lines": ["10", "1", "2"], "turns": ["Day 1, km? ", "Day 2, km? ", "Day 3, km? ", "13 km\n"]}]</script>
-<template data-fix-hint data-phase="build" data-when-error="&#x27;total&#x27; undeclared">The total must be there before the loop starts. Create it above the loop.</template>
-<template data-fix-hint data-phase="output" data-when-code="for[^{]*\{[^}]*\bint\s+total\b">With <code>int</code> that line creates a second <code>total</code> in the loop. The first one never changes. Take <code>int</code> out.</template>
-<template data-fix-hint data-phase="output" data-when-code="total\s*=\s*\+\s*km\s*;">That still stores only the last number. To add, write <code>total</code> on the right side too.</template>
-<template data-fix-hint data-phase="output" data-when-code="^\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">That works out a sum and does not store it. Store the result back in <code>total</code> itself.</template>
-<template data-fix-hint data-phase="output" data-when-code="\bkm\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">The sum goes into <code>km</code> there, and the next answer replaces it. Store it in <code>total</code> instead.</template>
-<template data-fix-hint data-phase="output" data-when-code="total\s*(?:\+|\+=)\s*i\s*;">That adds the number of the day. Add the kilometres that you typed.</template>
+<template data-fix-hint data-phase="build" data-when-error="&#x27;total&#x27; undeclared">The total must be there before the loop starts. Create <code>total</code> above the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="for[^{]*\{[^}]*\bint\s+total\b">With <code>int</code> the line in the loop creates a new <code>total</code> in each pass. The first <code>total</code> never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*=\s*\+\s*km\s*;">Your line still stores only the last number. To add, write <code>total</code> on the right side too.</template>
+<template data-fix-hint data-phase="output" data-when-code="^\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">Your line works out a sum and does not store it. Store the sum back in <code>total</code> itself.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bkm\s*=\s*(?:total\s*\+\s*km|km\s*\+\s*total)\s*;">The sum goes into <code>km</code> in your line, and the next answer replaces the sum. Store the sum in <code>total</code> instead.</template>
+<template data-fix-hint data-phase="output" data-when-code="total\s*(?:\+|\+=)\s*i\s*;">Your line adds the number of the day. Add the kilometres that you typed.</template>
 <template data-fix-hint data-phase="output" data-when-source="&quot;%d km\\n&quot;\s*,\s*total\s*\)\s*;\s*\}\s*return">Now the program prints in each pass. The last <code>printf</code> line belongs below the loop.</template>
-<template data-hint-general>What does <code>total</code> hold after the second day? What should it hold then?</template>
+<template data-hint-general>What does <code>total</code> hold after the second day? What should <code>total</code> hold after that day?</template>
 <template data-fix-pass>Each pass now adds its kilometres to the total so far.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.8 done.</strong> It is now ticked on the contents page.</p><a href="../task/">Next: Chapter 3 task: the coffee card</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.8 done.</strong> The contents page now shows this lesson as done.</p><a href="../task/">Next: Chapter 3 task: the coffee card</a></div>
 </div>
 </li>
 </ol>

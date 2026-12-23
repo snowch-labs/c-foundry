@@ -192,11 +192,11 @@ export function inputFailure(set, result, {phase, turn}) {
   const before = !turn ? 'Before the page typed anything, your program ' :
     'The page typed ' + list(set.lines.slice(0, turn).map(line => line || 'an empty line')) + ', and your program ';
   return before + {
-    time: 'ran on without ending or asking for more.',
+    time: 'ran on without ending or asking for more input.',
     flood: 'kept printing and never stopped.',
     status: 'stopped with an error.',
     early: 'ended too soon.',
-    more: 'asked for more.',
+    more: 'asked for more input.',
     output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
   }[phase];
 }
@@ -216,7 +216,7 @@ export function endMessage(turn, timeout) {
   if (turn.state === 'time') return 'The program was stopped. It ran for ' + timeout + ' seconds without ending or waiting for you. Look for a loop that never ends.';
   if (turn.state === 'output') return 'The program was stopped. It kept printing and never waited for you. Look for a loop that never ends.';
   if (turn.state === 'stop') return 'You stopped the program.';
-  if (turn.state === 'gone') return 'The program is no longer running. Choose Build and run to run it again.';
+  if (turn.state === 'gone') return 'The program is no longer running. Choose Build and run to run the program again.';
   return turn.status ? exitMessage(turn.status) : 'The program ended.';
 }
 

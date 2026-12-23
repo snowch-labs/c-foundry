@@ -20,7 +20,7 @@
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 5 of 8</span></p>
 <article class="pilot-lesson" id="lesson-5" data-lesson="decisions-loops-5" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">3.5 while</h1>
-<p>An <code>if</code> part runs once at most. A <code>while</code> part runs again and again, as long as its condition is true. That is a loop, and each time through it is one pass.</p>
+<p>An <code>if</code> part runs once at most. A <code>while</code> part runs again and again, as long as its condition is true. A part that repeats is a loop, and each time through the loop is one pass.</p>
 <p>The first line in this loop takes 1 from <code>left</code> and stores the result back in <code>left</code> itself.</p>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -58,9 +58,9 @@ int main(void) {
 1 left</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> The loop does not stop the moment <code>left</code> becomes 0. The program tests the condition only at the start of a pass, so the last pass goes on and prints 0 left.</template>
-<template data-feedback="B"><strong>You chose B. That is what you get with 3.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints it.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The loop takes 1 away first and prints after that. So <code>left</code> is already 2 when the first pass prints it.</template>
-<template data-feedback=""><strong>Answer: 2 left, 1 left, 0 left.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints it.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer for 3.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints the 0.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The loop takes 1 away first and prints afterwards. So <code>left</code> is already 2 when the first pass prints.</template>
+<template data-feedback=""><strong>Answer: 2 left, 1 left, 0 left.</strong> The program tests the condition only at the start of a pass. In the last pass <code>left</code> becomes 0, and the program still prints the 0.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -84,17 +84,17 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The program tests the condition, runs the whole part in braces, and goes back to test again. When the condition is false, it goes on below the loop.</p>
+<p>The program tests the condition, runs the whole part in braces, and goes back to test again. When the condition is false, the program goes on below the loop.</p>
 <table class="pilot-table"><caption>What happens when you type 3</caption><thead><tr><th scope="col">Pass</th><th scope="col">At the start</th><th scope="col">Over 0?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>true</td><td>2 left</td></tr>
 <tr><td>2</td><td>2</td><td>true</td><td>1 left</td></tr>
 <tr><td>3</td><td>1</td><td>true</td><td>0 left</td></tr>
 <tr><td>none</td><td>0</td><td>false</td><td>nothing</td></tr></tbody></table>
-<p>If nothing in a loop can make its condition false, the loop never ends. On this page you can choose Stop program, and after 10 seconds the page stops it.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>while</code> loop tests its condition at the start of each pass. Something in the loop must make it false in the end.</p>
+<p>If nothing in a loop can make its condition false, the loop never ends. On this page you can choose Stop program, and after 10 seconds the page stops the program.</p>
+<p class="pilot-takeaway"><strong>Takeaway:</strong> A <code>while</code> loop tests its condition at the start of each pass. Something in the loop must make the condition false in the end.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<p>These changes are optional. The lesson is done when you fix the program in step 4.</p>
+<p>The changes below are optional. The lesson is done when you fix the program in step 4.</p>
 <ol><li>Run the program again and type 0. Predict what Output shows.</li><li>Swap the two lines in the loop, so that the program prints first. Predict every line for 3, then build and run.</li></ol>
 </details>
 </div>
@@ -103,7 +103,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-5" data-fix aria-label="Fix this code">
-<p data-fix-goal>You save 10 coins a week until you have 50 or more. This program should print how many weeks that takes. For 20 coins it should print “Weeks: 3”. It never ends, because one line is missing.</p>
+<p data-fix-goal>You save 10 coins a week until you have 50 or more. This program should print how many weeks you save. For 20 coins it should print “Weeks: 3”. The program never ends, because one line is missing.</p>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 20. When the program ends, the page tries other numbers.</p>
 <pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
 
@@ -119,17 +119,17 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["How many coins now? ", "Weeks: 3\n"]}, {"lines": ["5"], "turns": ["How many coins now? ", "Weeks: 5\n"]}, {"lines": ["49"], "turns": ["How many coins now? ", "Weeks: 1\n"]}, {"lines": ["50"], "turns": ["How many coins now? ", "Weeks: 0\n"]}]</script>
-<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bint\s+coins\b">With <code>int</code> that line creates a second <code>coins</code> in the loop. The first one never changes. Take <code>int</code> out.</template>
-<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bcoins\s*=\s*\+?\s*10\s*;">That stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
-<template data-fix-hint data-phase="time" data-when-code="^\s*coins\s*\+\s*10\s*;">That works out a sum and does not store it. Store the result back in <code>coins</code> itself.</template>
-<template data-fix-hint data-phase="time" data-when-code="int main(?![\s\S]*while[^{]*\{[^}]*\bcoins\s*(?:=|\+=|\+\+))[\s\S]*\bcoins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change there. Put it between the braces of the loop.</template>
-<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{[^}]*\bcoins\s*(?:\+\+|\+=\s*1\s*;|=\s*coins\s*\+\s*1\s*;)">That saves 1 coin a week. You save 10.</template>
-<template data-fix-hint data-phase="output" data-when-code="while\s*\(\s*weeks\s*(?:&lt;=?|!=)\s*\d+\s*\)">That loop always goes on to the same number of weeks. Let it go on until there are 50 coins.</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bint\s+coins\b">With <code>int</code> your new line creates a new <code>coins</code> in each pass. The first <code>coins</code> never changes. Take <code>int</code> out.</template>
+<template data-fix-hint data-phase="time" data-when-code="while[^{]*\{[^}]*\bcoins\s*=\s*\+?\s*10\s*;">Your new line stores 10 again in each pass. To add 10, write <code>coins</code> on the right side too.</template>
+<template data-fix-hint data-phase="time" data-when-code="^\s*coins\s*\+\s*10\s*;">Your new line works out a sum and does not store it. Store the sum back in <code>coins</code> itself.</template>
+<template data-fix-hint data-phase="time" data-when-code="int main(?![\s\S]*while[^{]*\{[^}]*\bcoins\s*(?:=|\+=|\+\+))[\s\S]*\bcoins\s*(?:=\s*coins\s*\+|=\s*10\s*\+\s*coins|\+=)">Your new line is not in the loop, so the coins never change in the loop. Put the new line between the braces of the loop.</template>
+<template data-fix-hint data-phase="output" data-when-code="while[^{]*\{[^}]*\bcoins\s*(?:\+\+|\+=\s*1\s*;|=\s*coins\s*\+\s*1\s*;)">Your new line saves 1 coin a week. You save 10 coins.</template>
+<template data-fix-hint data-phase="output" data-when-code="while\s*\(\s*weeks\s*(?:&lt;=?|!=)\s*\d+\s*\)">Your loop always goes on to the same number of weeks. Let the loop go on until there are 50 coins.</template>
 <template data-hint-general>Each week adds 10 coins, until there are 50 or more. What should happen to <code>coins</code> in each pass?</template>
 <template data-fix-pass>Each pass now adds 10 coins, so the condition becomes false and the loop ends.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.5 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-6/">Next: 3.6 Asking again</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.5 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-6/">Next: 3.6 Asking again</a></div>
 </div>
 </li>
 </ol>

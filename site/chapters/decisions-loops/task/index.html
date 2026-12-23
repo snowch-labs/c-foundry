@@ -21,9 +21,9 @@
 <p class="pilot-next" data-progress data-lessons="decisions-loops-1 decisions-loops-2 decisions-loops-3 decisions-loops-4 decisions-loops-5 decisions-loops-6 decisions-loops-7 decisions-loops-8 decisions-loops-task" data-finished="You have finished Chapter 3, the last chapter in this version." hidden></p>
 <article class="pilot-lesson" id="chapter-task" data-lesson="decisions-loops-task" data-timeout="10" data-typed="number">
 <h1 aria-describedby="lesson-place">Chapter 3 task: the coffee card</h1>
-<p>In a café every coffee costs 3, and every third coffee is free. Write a program that asks how many coffees you drink. It prints one line for each coffee, and then the total to pay. If the number is less than 1, the program asks again.</p>
-<h2>What it should show</h2>
-<p>Here you typed 0 first, and then 4.</p>
+<p>In a café every coffee costs 3, and every third coffee is free. Write a program that asks how many coffees you drink. The program prints one line for each coffee, and then the total to pay. If the number is less than 1, the program asks again.</p>
+<h2>What your program should show</h2>
+<p>In this example you typed 0 first, and then 4.</p>
 <pre class="pilot-output has-output" data-task-shown>How many coffees? <b class="program-typed">0</b>
 How many coffees? <b class="program-typed">4</b>
 1: pay 3
@@ -32,7 +32,7 @@ How many coffees? <b class="program-typed">4</b>
 4: pay 3
 Total: 9</pre>
 <section class="pilot-try"><h2>Try it</h2><ol>
-<li>Ask for the number, as in <a href="../lesson-1/">Lesson 3.1</a>. Then print only the number and the colon of each line, with a loop. <a href="../lesson-7/">Lesson 3.7</a> has one that counts.</li>
+<li>Ask for the number, as in <a href="../lesson-1/">Lesson 3.1</a>. Then print only the number and the colon of each line, with a loop. <a href="../lesson-7/">Lesson 3.7</a> has a loop that counts.</li>
 <li>Choose between the two kinds of line, as in <a href="../lesson-2/">Lesson 3.2</a>. A coffee is free when its number divided by 3 leaves nothing over. <a href="../../values/lesson-3/">Lesson 2.3</a> has the remainder.</li>
 <li>Add the total, as in <a href="../lesson-8/">Lesson 3.8</a>.</li>
 <li>Ask again when the number is less than 1, as in <a href="../lesson-6/">Lesson 3.6</a>.</li>
@@ -60,16 +60,16 @@ int main(void) {
 <p data-storage></p>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["4"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\nTotal: 9\n"]}, {"lines": ["7"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\nTotal: 15\n"]}, {"lines": ["9"], "turns": ["How many coffees? ", "1: pay 3\n2: pay 3\n3: free\n4: pay 3\n5: pay 3\n6: free\n7: pay 3\n8: pay 3\n9: free\nTotal: 18\n"]}, {"lines": ["1"], "turns": ["How many coffees? ", "1: pay 3\nTotal: 3\n"]}, {"lines": ["-2", "0", "3"], "turns": ["How many coffees? ", "How many coffees? ", "How many coffees? ", "1: pay 3\n2: pay 3\n3: free\nTotal: 6\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. Its number divided by 3 leaves nothing over, and the remainder tells you that.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you that for every number.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 here, not at 0.</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Total: .*\n\d+: "><span>The total prints between the lines. It should print once, at the end.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^3: pay"><span>The third coffee is free. When you divide its number by 3, the remainder is 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:6|9): pay"><span>Every third coffee is free: 3, 6, 9 and so on. The remainder tells you for every number whether the coffee is free.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^0: "><span>The lines begin at 1 in this task, not at 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Total: .*\n\d+: "><span>The total prints between the lines. The total should print once, at the end.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?:4: pay 3\nTotal: 12|7: pay 3\nTotal: 21|9: free\nTotal: 27)$"><span>The total is as high as if no coffee were free. Which coffees should it add up?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Total: 0$"><span>The total is still 0 at the end. Which line in your loop changes it?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^4: pay 3\nTotal: 3$"><span>The total is only 3. Each coffee that you pay for must add its price to the total so far.</span></template>
-<template data-task-hint data-phase="early" data-when-turn="^0$"><span>Your program ended and never waited for a number. It should always ask at least once.</span></template>
-<template data-task-hint data-phase="early"><span>If the number is less than 1, the program should ask again. A loop around the question does that.</span></template>
-<template data-task-hint data-phase="more"><span>Your program waited for more after a number of 1 or more. One such number is enough.</span></template>
+<template data-task-hint data-phase="early" data-when-turn="^0$"><span>Your program ended and never waited for a number. Your program should always ask at least once.</span></template>
+<template data-task-hint data-phase="early"><span>If the number is less than 1, the program should ask again. A loop around the question asks again.</span></template>
+<template data-task-hint data-phase="more"><span>Your program waited for another number after a number of 1 or more. One number of 1 or more is enough.</span></template>
 <template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
 <template data-task-pass><span>Your program asks, repeats, decides and adds up.</span></template>
 </article>
