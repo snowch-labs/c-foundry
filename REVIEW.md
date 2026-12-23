@@ -629,6 +629,9 @@ Pull request 46 changed the fix steps and three questions, and its author
 answered nine rules again. CDG-9, CDG-32, CDG-76 and CDG-77 now meet their rule.
 CDG-3, CDG-12, CDG-22, CDG-29 and CDG-84 keep their verdict with new evidence.
 
+The change that offers the answer answered five more. CDG-51, CDG-52 and CDG-69
+now meet their rule. CDG-34 and CDG-84 keep their verdict with new evidence.
+
 Each finding that nobody was working on has an issue, 33 to 45.
 [Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the
 second reading left, and smaller points of the first one.

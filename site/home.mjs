@@ -43,6 +43,12 @@ export function mount(main) {
     progress: card.querySelector('[data-next-progress]'),
   };
   const name = item => item.querySelector('a').textContent.replace(/\s+/g, ' ').trim();
+  // "Lesson 1.3 Printing with printf", or "Chapter 1 task: write a program" as on the chapter's page.
+  const place = item => {
+    const task = /^Task (.)(.*)/.exec(name(item));
+    if (!task) return 'Lesson ' + name(item);
+    return item.closest('section').querySelector('.home-eyebrow').textContent.trim() + ' task: ' + task[1].toLowerCase() + task[2];
+  };
 
   function show() {
     let records;
@@ -82,10 +88,11 @@ export function mount(main) {
       return;
     }
     const target = items[next];
-    parts.label.textContent = state === 'start' ? 'Start' : 'Continue where you left off';
-    parts.title.textContent = name(target);
+    parts.label.textContent = state === 'start' ? 'Start' : 'Continue:';
+    // "Continue: Lesson 1.3 …": the first one that is not done, which need not be where the learner was.
+    parts.title.textContent = state === 'continue' ? place(target) : name(target);
     link.textContent = state === 'start' ? 'Start' : 'Continue';
-    link.setAttribute('aria-label', link.textContent + ': ' + name(target));
+    link.setAttribute('aria-label', link.textContent + ': ' + parts.title.textContent);
     link.setAttribute('href', target.querySelector('a').getAttribute('href'));
   }
 

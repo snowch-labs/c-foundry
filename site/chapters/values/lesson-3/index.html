@@ -75,7 +75,7 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. Multiply the result by the number you divided by, then add the remainder, and you always get the original number back. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
 <h3>Watch for</h3>
-<p>With a negative number, C drops the fraction toward zero. So -9 divided by 4 gives -2, not -3, and the remainder is -1. The same calculation still gives back the original number: -2 × 4 + (-1) is -9.</p>
+<p>With a negative number, C drops the fraction toward zero. So -7 divided by 2 gives -3, not -4, and the remainder is -1. The same calculation still gives back the original number: -3 × 2 + (-1) is -7.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
 </div>
 <details class="lesson-try" open>
@@ -114,6 +114,9 @@ int main(void) {
 <template data-fix-hint data-phase="build" data-when-code="%%">Two percent signs belong only inside a format string. As an operator, the percent sign stands alone.</template>
 <template data-hint-general>The operator <code>/</code> gives the whole hours. The minutes line needs the operator for what is left over.</template>
 <template data-fix-pass>The operator <code>%</code> gives what is left after the whole hours are taken out.</template>
+<template data-answer data-answer-lines="6"><p>The line that prints the minutes should be:</p>
+<pre class="pilot-snippet">printf("%d min\n", total % 60);</pre>
+<p>The operator <code>%</code> gives what is left after the whole hours are taken out.</p></template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.3 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-4/">Next: 2.4 Keeping the fraction with a cast</a></div>
