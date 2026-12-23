@@ -85,6 +85,10 @@ class InputVerdict(unittest.TestCase):
         verdict = self.judge([loop, {'turns': [''], 'state': 'skip', 'status': 0, 'err': ''}])
         self.assertEqual((verdict['pass'], verdict['passed'], verdict['first']), (False, [False, None], 0))
 
+    def test_the_words_for_a_pass(self):
+        words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']])]
+        self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31')])
+
     def test_missing_results_never_pass(self):
         self.assertFalse(self.judge(GOOD[:1])['pass'])
         self.assertFalse(self.judge([], [])['pass'])

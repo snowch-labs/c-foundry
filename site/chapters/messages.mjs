@@ -201,6 +201,9 @@ export function inputFailure(set, result, {phase, turn}) {
     output: 'printed something else.',
   }[phase];
 }
+// What the page typed in all its runs, for a pass. With several lines in a run, the runs stand apart.
+export const typedSets = sets => 'The page typed ' + (sets.some(set => set.lines.length > 1) ?
+  sets.map(set => set.lines.join(', ')).join('; then ') : list(sets.map(set => set.lines[0]))) + ', and your program was right each time.';
 export const list = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1);
 
 // What the status line says when a program that asks for input has ended.

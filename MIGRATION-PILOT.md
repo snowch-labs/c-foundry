@@ -146,6 +146,7 @@ The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each gu
 | 3.4 Combining conditions | Half price by age, with “or”, and a club, with “and” | 70, which one side of each lets through | Opening hours joined with “or” |
 | 3.5 while | Biscuits, one taken in each pass | 3: the last pass still prints 0 | Saving coins, with no line that adds them |
 | 3.6 Asking again | Stars from 1 to 5 | 9, 0 and 5: how often it asks | A day from 1 to 31, with no second `scanf` |
+| 3.7 for | Rows, counted from 0 | 3: the count ends before 3 | The 3 times table, which leaves out its last line |
 
 For each limit that a goal names, `[data-fix-inputs]` has the last value on each side of it, so a moved limit does not pass.
 

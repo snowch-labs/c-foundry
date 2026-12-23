@@ -92,6 +92,21 @@
        {"name": "a day put in by the program", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        day = 1;\n"]], "phase": "early", "hint": "The program puts a day in day itself."},
        {"name": "no loop at all", "replace": [["day < 1 || day > 31", "day < 1 && day > 31"]], "phase": "early", "hint": ""},
        {"name": "a limit moved", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n"], ["day > 31", "day > 32"]], "phase": "early", "hint": ""},
-       {"name": "the line of the example", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &stars);\n"]], "phase": "build", "hint": ""}]}
+       {"name": "the line of the example", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &stars);\n"]], "phase": "build", "hint": ""}]},
+    {"lesson": "decisions-loops-7",
+     "example": [{"lines": ["3"], "out": "How many rows? Row 0\nRow 1\nRow 2\n"}, {"lines": ["0"], "out": "How many rows? "}],
+     "fixes": [
+       {"name": "the last number included", "replace": [["i < top", "i <= top"]]},
+       {"name": "one more, and less than", "replace": [["i < top", "i < top + 1"]]},
+       {"name": "counted from 0", "replace": [["int i = 1", "int i = 0"], ["3 * i", "3 * (i + 1)"]]}],
+     "attempts": [
+       {"name": "started at 0", "replace": [["int i = 1", "int i = 0"]], "phase": "output", "hint": "The table begins with 3 times 1"},
+       {"name": "started at 0, the last included", "replace": [["int i = 1", "int i = 0"], ["i < top", "i <= top"]], "phase": "output", "hint": "The table begins with 3 times 1"},
+       {"name": "a fixed limit", "replace": [["i < top", "i < 5"]], "phase": "output", "hint": "That is right for one number only."},
+       {"name": "the sign turned round", "replace": [["i < top", "i > top"]], "phase": "output", "hint": "That condition is false at the start already"},
+       {"name": "counted down", "replace": [["i++", "i--"]], "phase": "flood", "hint": "The loop went on and on."},
+       {"name": "a semicolon after the line", "replace": [["i < top; i++) {", "i <= top; i++); {"]], "phase": "build", "hint": "A semicolon straight after"},
+       {"name": "commas between the parts", "replace": [["int i = 1; i < top; i++", "int i = 1, i <= top, i++"]], "phase": "build", "hint": "The three parts of a for line"},
+       {"name": "started at 2", "replace": [["int i = 1", "int i = 2"]], "phase": "output", "hint": ""}]}
   ]
 }

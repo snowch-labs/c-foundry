@@ -1,4 +1,4 @@
-import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, fixVerdict, inputFailure, list, sizeMessage } from './messages.mjs';
+import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from './program-input.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
@@ -1287,7 +1287,7 @@ export function mount(main, {runner, environment, built}) {
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
       box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
-      if (verdict.judged) box.append(' ', 'The page typed ' + list(spec.inputs.map(set => set.lines.join(', '))) + ', and your program was right each time.');
+      if (verdict.judged) box.append(' ', typedSets(spec.inputs));
       lesson.steps?.passed(text);
       if (lesson.done && lesson.steps) save(lesson);
       complete(lesson);
