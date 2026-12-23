@@ -235,6 +235,7 @@ const router = createRouter({
     page = null;
   },
   enter() { page = mountPage(); },
+  linuxRuns: () => Boolean(environment.current),
 });
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
 mountHeaderControls({baseMeta: 'c-foundry-base'});

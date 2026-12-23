@@ -16,6 +16,8 @@
 // The titles are headings with buttons, not <summary> elements, so that a list of
 // headings has the steps.
 
+import { push as pushEntry } from '../entries.mjs';
+
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
 const ONWARD = {run: 'Next: run the program', why: 'Next: what happened', fix: 'Next: fix a program'};
@@ -446,7 +448,7 @@ export function mountSteps(lesson, {bring, moved}) {
     tidyFix();
     bench.scrollTop = 0;
     if (id === 'run') showOutput(true);
-    if (push) history.pushState({step: id}, '', '#' + step.button.id);
+    if (push) pushEntry({step: id}, '#' + step.button.id);
     // The button that was tapped is gone. The title of the step is the next
     // thing to read, for a keyboard and for a screen reader. No phone keyboard opens.
     if (focus) step.button.focus({preventScroll: true});
