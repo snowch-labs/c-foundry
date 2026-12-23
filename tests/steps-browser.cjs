@@ -1519,6 +1519,34 @@ const assert = require('node:assert/strict');
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }
+      // Two tabs share the count, and a pass in one clears it in the other.
+      {
+        const me = await learner(), {page} = me, other = await me.context.newPage();
+        other.on('pageerror', error => me.errors.push(error.message));
+        await other.goto(LESSON);
+        await ready(other);
+        const front = async tab => { await tab.bringToFront(); await rest(tab); };
+        const one = async (tab, words, reply) => {
+          await front(tab);
+          await tab.fill('[data-code]', words);
+          await build(tab, reply);
+          await rest(tab);
+        };
+        await front(page);
+        await step(page, 'fix');
+        const faulty = await code(page);
+        await one(page, faulty + '// one\n', bad);
+        await one(page, faulty + '// two\n', bad);
+        await front(other);
+        await step(other, 'fix');
+        await one(other, faulty + '// three\n', bad);
+        assert.deepEqual([await tries(other, KEY), await shown(other, box)], [3, true], 'three tries in two tabs');
+        await one(page, FIXED(faulty), good);
+        await one(other, faulty + '// four\n', bad);
+        assert.deepEqual([await tries(other, KEY), await shown(other, box)], [1, false], 'a pass in the other tab');
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
       // Every lesson and both tasks have one, and it fits a phone.
       const pages = [1, 2, 3, 4, 5].flatMap(n => [`first-program/lesson-${n}/`, `values/lesson-${n}/`]).concat('first-program/task/', 'values/task/');
       for (const path of pages) for (const width of [320, 390, 1280]) {
