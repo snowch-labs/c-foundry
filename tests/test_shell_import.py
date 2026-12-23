@@ -15,6 +15,17 @@ class ShellImport(unittest.TestCase):
             with self.subTest(place=name):
                 self.assertIn(build.REV, (ROOT/name).read_text())
 
+    def test_a_move_names_the_new_commit_in_the_current_record_only(self):
+        old, new = build.REV, 'f' * 40
+        before = (ROOT/'REVIEW.md').read_text()
+        after = shell_import.current_review(before, old, new)
+        start = before.index('### Review instructions')
+        links = before[start:before.index('\n### ', start)].count(old)
+        self.assertEqual(links, 3)
+        self.assertEqual(after.count(new), links + before.count('`' + old + '`'))
+        dated = before[before.index('\n## 2026-12-22'):]
+        self.assertTrue(after.endswith(dated), 'A dated entry keeps the commit that was reviewed')
+
     def test_the_copied_modules_import_only_copied_modules(self):
         for path in (ROOT/'site/shell').glob('*.mjs'):
             for name in re.findall(r"""(?:from|import)\s*\(?\s*['"]\./([\w.-]+)['"]""", path.read_text()):
