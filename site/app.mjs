@@ -22,7 +22,7 @@ const ROOT = new URL('./', import.meta.url);
 const LESSONS = {
   'chapters/first-program/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/values/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
-  'chapters/decisions-loops/': ['lesson-1/', 'lesson-2/', 'lesson-3/'],
+  'chapters/decisions-loops/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
 // leads here without scripts; links to it move in place.

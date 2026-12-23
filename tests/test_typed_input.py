@@ -97,7 +97,7 @@ def page(lesson):
 def fix_spec(text):
     """What pilot.mjs's fixSpec reads from the page, for a program that asks."""
     section = re.search(r'<section class="lesson-fix".*?</section>', text, re.S).group(0)
-    names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'sourceNot': 'source-not'}
+    names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'code': 'code', 'sourceNot': 'source-not'}
     hints, words = [], []
     for attrs, inner in re.findall(r'<template data-fix-hint ([^>]*)>(.*?)</template>', section, re.S):
         attrs = {name: html.unescape(value) for name, value in re.findall(r'([a-z-]+)="([^"]*)"', attrs)}

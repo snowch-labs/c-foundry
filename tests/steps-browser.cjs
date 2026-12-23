@@ -152,6 +152,30 @@ const assert = require('node:assert/strict');
     if (one.typed) await page.fill('[data-guess]', value);
     else await page.check(`input[value="${value}"]`);
   };
+  // What does not fit on a page, also with text at 200%.
+  const fits = async (page, width, name, bad) => {
+    for (const size of ['', '212%']) {
+      const place = `${name}, ${width} px${size && ', text at 200%'}`;
+      const wrong = await page.evaluate(([size, width]) => {
+        const page = document.documentElement, seen = node => node.checkVisibility({visibilityProperty: true}) && !node.closest('.visually-hidden');
+        page.style.fontSize = size;
+        // Code, output and tables scroll inside their own box. The lesson around them does not.
+        const own = node => node.closest('pre, textarea, .lesson-out, table');
+        const list = [...document.querySelectorAll('.lesson-form *')].filter(node => seen(node) && !(own(node) && own(node) !== node));
+        const wide = list.filter(node => node.getBoundingClientRect().right > innerWidth + .5).map(node => node.className || node.tagName);
+        const cut = list.filter(node => node.matches('button, summary, label, p, h3') && !node.matches('.pilot-position') && node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName);
+        const small = size ? [] : list.filter(node => node.matches('button, summary, .lesson-choice, .lesson-done a, input[data-guess]')).map(node => node.getBoundingClientRect())
+          .filter(box => box.width < 44 || box.height < 44).map(box => `${box.width}x${box.height}`);
+        const editor = document.querySelector('[data-code]');
+        // From 360 px no line of a program is cut. At 320 px a long one wraps.
+        const code = !size && width >= 360 && seen(editor) && editor.scrollWidth > editor.clientWidth;
+        const sideways = !size && page.scrollWidth > innerWidth;
+        page.style.fontSize = '';
+        return {wide, cut, small, code, sideways};
+      }, [size, width]);
+      if (wrong.code || wrong.sideways || wrong.wide.length + wrong.cut.length + wrong.small.length) bad.push([place, wrong]);
+    }
+  };
   const FIXED = source => source.replace('    return 0;\n', '').replace(/}\n$/, '    return 0;\n}\n');
 
   const groups = {
@@ -393,33 +417,49 @@ const assert = require('node:assert/strict');
     },
 
     // Every step of every lesson fits, also with text at twice its size.
+    // The lessons whose program asks for input. They answer only on real Linux
+    // (typed-input-real.cjs), so here a record brings each step as after a run.
+    async asks() {
+      const bad = [];
+      for (const {lesson: id, example} of require('./typed-steps.json').lessons) for (const width of [320, 360, 390, 820, 1280]) {
+        if (process.env.LESSON && process.env.LESSON !== id) continue;
+        const [, chapter, number] = id.match(/^(.*)-(\d+)$/), address = `${root}chapters/${chapter}/lesson-${number}/`;
+        const me = await learner({width, at: address}), {page} = me;
+        await fits(page, width, `${id}, step 1`, bad);
+        for (const value of ['A', 'B', 'C', '']) {
+          await page.evaluate(([key, ran, choice]) => localStorage.setItem(key, JSON.stringify({form: 2, mode: 'example', code: document.querySelector('[data-code]').defaultValue,
+            fix: null, choice, marked: true, opened: true, done: false, step: 'why', ran, told: true, fixed: false})), ['c-foundry:pilot:' + id, example[0].out, value]);
+          await page.goto(address + '#step-3');
+          await page.reload();
+          await ready(page);
+          const place = `${id}, ${value || 'no guess'}`;
+          const {said, sentence, answer, words} = await page.evaluate(value => {
+            const box = document.querySelector('[data-predict]');
+            return {said: box.querySelector(`template[data-feedback="${value}"]`).content.textContent, sentence: document.querySelector('[data-predict-feedback]').textContent,
+              answer: box.dataset.answer, words: box.dataset.answerText};
+          }, value);
+          assert.equal(sentence, said, place);
+          assert.ok(said.startsWith(value ? `You chose ${value}. ` : `Answer: ${words}. `), place);
+          // Only the right choice is told so.
+          assert.equal(/^You chose .\. That is what /.test(said), value === answer, place);
+          await page.locator('.lesson-try > summary').click();
+          await fits(page, width, `${place}, step 3`, bad);
+        }
+        await step(page, 'run');
+        await fits(page, width, `${id}, step 2`, bad);
+        await step(page, 'fix');
+        await fits(page, width, `${id}, step 4`, bad);
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+      assert.deepEqual(bad, []);
+    },
+
     async fits() {
       const look = await learner(), bad = [];
       for await (const one of lessons(look.page)) for (const width of [320, 360, 390, 820, 1280]) {
         const me = await learner({width, at: one.address}), {page} = me;
-        const check = async (id, name) => {
-          for (const size of ['', '212%']) {
-            const place = `${one.id}, ${name}, ${width} px${size && ', text at 200%'}`;
-            const wrong = await page.evaluate(([size, width]) => {
-              const page = document.documentElement, seen = node => node.checkVisibility({visibilityProperty: true}) && !node.closest('.visually-hidden');
-              page.style.fontSize = size;
-              // Code, output and tables scroll inside their own box. The lesson around them does not.
-              const own = node => node.closest('pre, textarea, .lesson-out, table');
-              const list = [...document.querySelectorAll('.lesson-form *')].filter(node => seen(node) && !(own(node) && own(node) !== node));
-              const wide = list.filter(node => node.getBoundingClientRect().right > innerWidth + .5).map(node => node.className || node.tagName);
-              const cut = list.filter(node => node.matches('button, summary, label, p, h3') && !node.matches('.pilot-position') && node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName);
-              const small = size ? [] : list.filter(node => node.matches('button, summary, .lesson-choice, .lesson-done a, input[data-guess]')).map(node => node.getBoundingClientRect())
-                .filter(box => box.width < 44 || box.height < 44).map(box => `${box.width}x${box.height}`);
-              const editor = document.querySelector('[data-code]');
-              // From 360 px no line of a program is cut. At 320 px a long one wraps.
-              const code = !size && width >= 360 && seen(editor) && editor.scrollWidth > editor.clientWidth;
-              const sideways = !size && page.scrollWidth > innerWidth;
-              page.style.fontSize = '';
-              return {wide, cut, small, code, sideways};
-            }, [size, width]);
-            if (wrong.code || wrong.sideways || wrong.wide.length + wrong.cut.length + wrong.small.length) bad.push([place, wrong]);
-          }
-        };
+        const check = (id, name) => fits(page, width, `${one.id}, ${name}`, bad);
         await check('read', 'step 1');
         await next(page, 'run');
         await build(page, one.first);

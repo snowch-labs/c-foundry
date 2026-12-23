@@ -17,7 +17,7 @@
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 3</span></p>
+<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 4</span></p>
 <article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="auto">
 <h1 aria-describedby="lesson-place">3.3 else if</h1>
 <p>A program can choose from more than two parts. Put another <code>if</code> straight after <code>else</code> with its own condition.</p>
@@ -86,7 +86,7 @@ Hot</code></span></label>
 <p>The program looks at the conditions from the top and stops at the first true one. The last <code>else</code> part runs only when every condition is false.</p>
 <table class="pilot-table"><caption>What the program does with a number</caption><thead><tr><th scope="col">You type</th><th scope="col">Over 10?</th><th scope="col">Over 25?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>30</td><td>true</td><td>skipped</td><td>Mild</td></tr>
 <tr><td>5</td><td>false</td><td>false</td><td>Cold</td></tr></tbody></table>
-<p>This program can never print Hot, because every number over 25 is also over 10. Put the condition that fewer numbers pass at the top.</p>
+<p>This program can never print Hot, because every number over 25 is also over 10. Put the stricter condition first.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> The first true condition wins, and the program skips the rest. So their order matters.</p>
 </div>
 <details class="lesson-try" open>
@@ -127,14 +127,14 @@ int main(void) {
 <template data-fix-pass>The two conditions are now joined, so only the first true one runs its part.</template>
 <div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> It is now ticked on the contents page.</p><a href="../">Next: Chapter 3 lessons</a></div>
+<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong> It is now ticked on the contents page.</p><a href="../lesson-4/">Next: 3.4 Combining conditions</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/"><span>Previous</span> 3.2 if and else</a><a href="../"><span>Back to</span> Chapter 3 lessons</a></nav>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/"><span>Previous</span> 3.2 if and else</a><a rel="next" href="../lesson-4/"><span>Next</span> 3.4 Combining conditions</a></nav>
 </main>
 <footer>
 <details class="source-details">

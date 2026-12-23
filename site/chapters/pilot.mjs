@@ -112,7 +112,7 @@ function fixSpec(section, hints, variantTarget) {
         find: data.fixVariantAlsoFind} : null} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 

@@ -42,6 +42,23 @@
        {"name": "a limit at the top of Silver only", "replace": [["marks >= 50", "marks == 79"]], "phase": "output", "hint": "The last else belongs"},
        {"name": "the numbers swapped", "replace": [[">= 80", ">= 5O"], [">= 50", ">= 80"], [">= 5O", ">= 50"]], "phase": "output", "hint": ""},
        {"name": "the last else with a condition", "replace": [["} else {", "} else if (marks < 50) {"]], "phase": "output", "hint": ""},
-       {"name": "joined, with the smaller limit first", "replace": [[">= 80", ">= 5O"], ["    }\n    if (marks >= 50)", "    } else if (marks >= 80)"], [">= 5O", ">= 50"]], "phase": "output", "hint": ""}]}
+       {"name": "joined, with the smaller limit first", "replace": [[">= 80", ">= 5O"], ["    }\n    if (marks >= 50)", "    } else if (marks >= 80)"], [">= 5O", ">= 50"]], "phase": "output", "hint": ""}]},
+    {"lesson": "decisions-loops-4",
+     "example": [{"lines": ["70"], "out": "How old are you? Half price\n"}, {"lines": ["15"], "out": "How old are you? Full price\nTeen club\n"}, {"lines": ["8"], "out": "How old are you? Half price\n"}],
+     "fixes": [
+       {"name": "and", "replace": [["||", "&&"]]},
+       {"name": "and, with the single sign in a comment and a text", "replace": [["||", "&&"], ["int hour = 0;", "int hour = 0; // a & b, a | b"], ["    return 0;", "    if (hour > 99) printf(\"a & b\\n\");\n    return 0;"]]},
+       {"name": "and, the other way round", "replace": [["hour >= 9 || hour < 17", "hour < 17 && hour >= 9"]]},
+       {"name": "limits without the equals sign", "replace": [["hour >= 9 ||", "hour > 8 &&"], ["< 17", "<= 16"]]},
+       {"name": "or, with the words swapped", "replace": [["hour >= 9", "hour < 9"], ["hour < 17", "hour >= 17"], ["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]]}],
+     "attempts": [
+       {"name": "one ampersand", "replace": [["||", "&"]], "phase": "source", "hint": "Write the sign twice"},
+       {"name": "one bar", "replace": [["||", "|"]], "phase": "source", "hint": "Write the sign twice"},
+       {"name": "the word and", "replace": [["||", "and"]], "phase": "build", "hint": "C has no word for this."},
+       {"name": "the name on one side only", "replace": [["|| hour <", "&& <"]], "phase": "build", "hint": "Each side needs a whole condition."},
+       {"name": "a range as in maths", "replace": [["hour >= 9 || hour < 17", "9 <= hour < 17"]], "phase": "output", "hint": "C does not read that as a range."},
+       {"name": "9 left out", "replace": [["hour >= 9 ||", "hour > 9 &&"]], "phase": "output", "hint": "Look at the limits."},
+       {"name": "17 let in", "replace": [["|| hour <", "&& hour <="]], "phase": "output", "hint": "Look at the limits."},
+       {"name": "the words swapped", "replace": [["Open", "SHUT"], ["Closed", "Open"], ["SHUT", "Closed"]], "phase": "output", "hint": ""}]}
   ]
 }

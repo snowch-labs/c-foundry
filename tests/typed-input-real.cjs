@@ -3,6 +3,7 @@
 // only when runtime.json pins one.
 //
 // Usage: ROOT=http://127.0.0.1:8156/c-foundry/ CHROMIUM=... node tests/typed-input-real.cjs
+// COMPILER=tinycc runs them with TinyCC, whose own messages have no hints. LESSON=id runs one.
 //   ROOT is a served course (tests/serve-runtime.cjs). Needs playwright (NODE_PATH).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,6 +11,7 @@ const path = require('node:path');
 const playwright = require('playwright');
 const ENGINE = process.env.BROWSER || 'chromium';
 const {lessons} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
+const COMPILER = process.env.COMPILER || 'gcc';
 const WAIT = {timeout: 240_000};
 
 async function main() {
@@ -19,7 +21,10 @@ async function main() {
     const errors = [], rest = () => page.waitForTimeout(450);
     page.on('pageerror', error => errors.push(String(error)));
     page.on('dialog', dialog => dialog.accept());
-    await page.addInitScript(() => localStorage.setItem('c-foundry:code-runner-intro:2', '1'));
+    await page.addInitScript(compiler => {
+      localStorage.setItem('c-foundry:code-runner-intro:2', '1');
+      localStorage.setItem('c-foundry:compiler', compiler);
+    }, COMPILER);
     const text = selector => page.textContent(selector), code = () => page.inputValue('[data-code]');
     const step = async id => { await page.click('#step-' + id); await rest(); };
     const waits = () => page.waitForSelector('.program-input.is-waiting', WAIT);
@@ -44,6 +49,7 @@ async function main() {
     });
 
     for (const {lesson, example, fixes, attempts} of lessons) {
+      if (process.env.LESSON && process.env.LESSON !== lesson) continue;
       const [, chapter, number] = /^(.*)-(\d+)$/.exec(lesson);
       const open = async () => {
         await page.goto(`${process.env.ROOT}chapters/${chapter}/lesson-${number}/`);
@@ -105,7 +111,7 @@ async function main() {
         }
         const verdict = await text('[data-fix-feedback]');
         assert.match(verdict, item.phase ? /^Not fixed yet\. / : /^Fixed\. /, item.name);
-        if (item.hint) assert.ok(verdict.includes(item.hint), item.name + ': ' + verdict);
+        if (item.hint && (COMPILER === 'gcc' || item.phase !== 'build')) assert.ok(verdict.includes(item.hint), item.name + ': ' + verdict);
         if (!item.phase) assert.ok((await main())[0].startsWith('Next: '), item.name);
       }
       // The lesson is done, and stays so.
