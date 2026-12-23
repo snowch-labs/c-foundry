@@ -22,6 +22,8 @@ import sys
 
 SITE = Path('site')
 HOME = SITE/'index.html'
+# The home page of all courses shows this number.
+COUNTS = SITE/'course.json'
 START = '<main class="home-main" data-course-contents>'
 END = '</main>'
 # Every chapter in order, by part, with one line on what the learner can do after it.
@@ -198,7 +200,7 @@ def main_html(found, plan=None):
     first = next(part for part in plan if any(chapter['folder'] in live for chapter in part['chapters']))
     for number, part in enumerate(plan, 1):
         out += part_html(number, part, live, part is first)
-    out.append(END)
+    out += ['<p class="home-all"><a href="/">All courses</a></p>', END]
     return '\n'.join(out)
 
 
@@ -208,13 +210,21 @@ def render(text, found):
     return text[:start] + main_html(found) + text[end + len(END):]
 
 
+def counts(found, plan=None):
+    total = sum(len(part['chapters']) for part in plan or read_plan())
+    return json.dumps({'chapters': {'ready': len(found), 'planned': total - len(found)}}) + '\n'
+
+
 if __name__ == '__main__':
     current = HOME.read_text()
-    wanted = render(current, chapters())
+    wanted, numbers = render(current, chapters()), counts(chapters())
+    old = COUNTS.read_text() if COUNTS.is_file() else ''
     if sys.argv[1:] == ['--check']:
-        require(current == wanted, 'site/index.html contents are out of date. Run python3 -B contents.py')
+        require((current, old) == (wanted, numbers), 'site/index.html or site/course.json is out of date. Run python3 -B contents.py')
     elif sys.argv[1:]:
         raise SystemExit('Use contents.py [--check]')
-    elif current != wanted:
-        HOME.write_text(wanted)
-        print('Updated', HOME)
+    else:
+        for path, was, now in ((HOME, current, wanted), (COUNTS, old, numbers)):
+            if was != now:
+                path.write_text(now)
+                print('Updated', path)

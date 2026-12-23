@@ -29,9 +29,9 @@ export const tinyBuild = compiler => 'mkdir -p ' + FOLDER + ' && cd ' + FOLDER +
   'cd /tmp && rm -rf ' + FOLDER;
 
 export const messages = {
-  starting: 'Linux is starting early, so that your first build is faster. No file is downloaded for it.',
-  building: 'Linux is ready. It builds a tiny program of its own in the background, so that your first build is faster. Build and run works now.',
-  waiting: 'Linux ends its own tiny program first. Then it builds yours.',
+  starting: 'Linux is starting early, so that your first build is faster. The files of Linux were kept from an earlier visit.',
+  building: 'Linux is ready. In the background, Linux builds a tiny program of its own, so that your first build is faster. You can choose Build and run now.',
+  waiting: 'Linux ends its own tiny program first. Then Linux builds yours.',
   again: 'Linux starts again for your build…',
 };
 
@@ -69,7 +69,19 @@ export function mountEarlyStart({runner, pin, introduced, report = () => {}}) {
     build = null;
   };
   // The learner has asked for Linux, so from now on it may download what it needs.
-  const lift = () => { lifted = true; restoreFetch?.(); restoreFetch = null; };
+  const lift = () => {
+    lifted = true;
+    restoreFetch?.();
+    restoreFetch = null;
+    announce(true);
+  };
+  // A screen reader hears of Linux from the header only after the learner asked for
+  // Linux. The header's button has the state in its name all the time.
+  const announce = on => {
+    const status = document.querySelector('#code-runner-summary');
+    if (on) status?.removeAttribute('aria-live');
+    else status?.setAttribute('aria-live', 'off');
+  };
   // It ends as if it had never begun. The guard stays until the learner asks for Linux.
   const giveUp = () => {
     if (!begun || lifted || phase === 'off') return false;
@@ -199,6 +211,7 @@ export function mountEarlyStart({runner, pin, introduced, report = () => {}}) {
       free = null;
       booted = runner.boots + 1;
       begun = true;
+      announce(false);
       to('starting');
       runner.start();
     } catch { /* Linux starts on Build and run, as without this. */ } finally { free?.(); }

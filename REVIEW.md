@@ -729,7 +729,8 @@ device, Linux now starts and builds a tiny program of its own (`site/early.mjs`)
   the end can take a while, and the learner's build waits for it. After 150 seconds
   it waits no longer, and Linux starts again for it.
 - It opens no dialog and says nothing when it fails. Then Linux starts on Build
-  and run, as before. While it works, the header and Settings say so.
+  and run, as before. While it works, the header's button and its panel say so. A
+  screen reader does not announce it before the learner has asked for Linux.
 
 `tests/early-browser.cjs` checks this with real Linux. It passed in Chrome,
 Firefox and WebKit on GitHub's machines. `TIMES=5` measures the time from the
@@ -742,6 +743,15 @@ click to the result, here as medians of five:
 | 3 seconds | 3.6 s | 3.3 s | 7.2 s |
 | 8 seconds | 1.7 s | 1.7 s | 4.1 s |
 | 20 seconds | 1.7 s | 1.7 s | 2.9 s |
+
+With Chrome slowed 4 and 6 times (one run each), the build took 18.1 and 27.5 s
+without an early start. Chosen during the tiny build it took 14.4 to 15.4 s and 22.0
+to 24.4 s.
+
+Two looks found that the learner's build could fail on a slow computer, and that a
+damaged file could be downloaded unasked. Both are repaired and tested. One look
+measured that the page reacts more slowly while Linux works: at worst after 124 ms,
+and 489 ms in a browser slowed 4 times.
 
 Not measured: a real phone, its warmth and battery, and the memory for a learner
 who only reads.

@@ -135,17 +135,21 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       assert.match(await state(page), /^ready,1,ready$/);
       await quiet(page);
       await page.click('#code-runner-open');
-      assert.match(await page.textContent('[data-runner-status]'), /^Linux is ready\. It builds a tiny program of its own/);
+      assert.match(await page.textContent('[data-runner-status]'), /^Linux is ready\. In the background, Linux builds a tiny program/);
       assert.equal(await page.textContent('[data-runner-time]'), 'No completed run');
       await page.keyboard.press('Escape');
       await saying(page, 'Linux and the C compiler are ready.', 120000);
       await quiet(page);
       assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before);
       onlyStatus();
+      // A screen reader hears of Linux from the header only once the learner has built.
+      const live = () => page.getAttribute('#code-runner-summary', 'aria-live');
+      assert.equal(await live(), 'off');
       // Its folder is gone.
       assert.doesNotMatch(await guest(page, 'ls /tmp'), /c-foundry-early/);
       await build(page);
       assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
+      assert.equal(await live(), null);
       const frame = page.frames().find(item => item.url().includes(version));
       assert.ok(frame);
       assert.match(await state(page), /^ready,1,ready$/, 'the same Linux');
