@@ -11,7 +11,7 @@
 // Each lesson has its own page. A chapter page lists its lessons, and an old
 // link to a lesson's part of the chapter page (#lesson-3) leads to the lesson.
 // A page's old address (renamed: {old: new}) leads to its new one.
-import { added, adopt, atHome, away, begin, follow, openUrl, push as pushEntry, replace as replaceEntry, revise, settle, travel } from './entries.mjs';
+import { added, adopt, atHome, away, begin, follow, openUrl, push as pushEntry, replace as replaceEntry, revise, settle, travel, whenAdded } from './entries.mjs';
 
 // A page that sends nothing for this long counts as one that did not load.
 const SILENCE_MS = 8000;
@@ -31,10 +31,12 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
   // The router restores scroll itself, after the page is swapped in.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   begin();
-  let current = route(location.href);
-  let sequence = 0;
   // The message or the line about a page that is on its way, and the watch on its height.
   let box = null, watch = null, loadingTimer;
+  // A step that the learner opens ends the wait for another page.
+  whenAdded(() => { if (box?.dataset.notLoaded === undefined) clearBox(); });
+  let current = route(location.href);
+  let sequence = 0;
 
   // The address of a page within the course, or null for any other address.
   function address(href) {
@@ -183,7 +185,7 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
   function loading(link) {
     clearBox();
     loadingTimer = setTimeout(() => {
-      const words = 'Loading the page you chose. This page stays open until then.';
+      const words = 'Loading the page you chose. This page stays open until the new page is ready.';
       showBox(link, 'loading', line(words)).scrollIntoView({block: 'nearest', behavior: 'instant'});
       announce(words);
     }, LOADING_MS);

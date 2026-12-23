@@ -32,6 +32,8 @@ export const away = () => trip !== null || at !== home;
 // Counts the entries that were added, so that a page that is on its way can see
 // that the learner went on here.
 export const added = () => changes;
+let tell = () => {};
+export function whenAdded(listener) { tell = listener; }
 
 function go() {
   clearTimeout(trip.timer);
@@ -78,6 +80,7 @@ export function atHome(change) {
 
 export function push(state, url) {
   changes += 1;
+  tell();
   atHome(() => {
     at += 1;
     history.pushState({...state, entry: at}, '', url);

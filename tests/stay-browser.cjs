@@ -14,7 +14,7 @@ const LATER = TRY.replace('Check your connection, then try again.', 'Try again i
 const GONE = 'The page you chose was not found, so this page stays open. Your work is still here. The page may have moved.';
 const OTHER = 'Something else came in place of the page you chose, so this page stays open. Your work is still here. Your network may want you to sign in first.';
 const ANYWAY = ' A link in the message opens the page anyway.';
-const LOADING = 'Loading the page you chose. This page stays open until then.';
+const LOADING = 'Loading the page you chose. This page stays open until the new page is ready.';
 const html = {status: 200, contentType: 'text/html'};
 
 // What the learner's network or the site does with the next page.
@@ -259,6 +259,23 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       await arrives(page, L3, '1.3');
       await page.goBack();
       await arrives(page, L2, '1.2');
+      await page.context().close();
+    }
+
+    // A step that is opened while Next is on its way ends the wait, and its line.
+    {
+      const page = await open();
+      await page.route(L3, async route => {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        await route.continue().catch(() => {});
+      });
+      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('[data-loading]').waitFor();
+      await page.locator('[data-step=run] .step-title button').click();
+      assert.equal(await page.locator('[data-loading]').count(), 0, 'no line about a page that is not wanted any more');
+      await page.waitForTimeout(3000);
+      assert.match(await page.textContent('main h1'), /^1\.2/);
+      assert.equal(await box(page).count(), 0);
       await page.context().close();
     }
 
