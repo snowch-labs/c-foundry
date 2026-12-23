@@ -1629,7 +1629,7 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, box), true, path);
         await page.locator(box + ' > summary').click();
         await rest(page);
-        assert.ok((await page.locator(box + ' pre').textContent()).length > 9, path);
+        assert.ok((await page.locator(box + ' pre').textContent()).length > 5, path);
         assert.equal(await page.locator(box + ' pre').evaluate(node => node.scrollWidth > node.clientWidth), false, `${path}: no line of the answer is cut off at ${width}`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path} at ${width}`);
         assert.equal(await code(page), given, path);

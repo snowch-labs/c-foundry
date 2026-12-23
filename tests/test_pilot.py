@@ -496,8 +496,7 @@ class PilotContent(unittest.TestCase):
                 else:
                     out = known[name].get('starterBuildFails') or known[name].get('starterError') or known[name]['starter']
                     if block:
-                        self.assertIn(out, text(block[1]))
-                        self.assertTrue('starterError' in known[name] or out == text(block[1]))
+                        self.assertEqual(out, text(block[1]))
                 self.assertLessEqual(words(out), words(text(explain)), 'step 3 speaks of an output that it does not show')
         # Their texts speak of the conditions and of the passes, and of nothing that is printed.
         self.assertEqual(silent, ['decisions-loops-4', 'decisions-loops-6'])
@@ -958,7 +957,8 @@ console.log(JSON.stringify({
                     # Lesson 4.7 starts with a program that stops itself. A shell reports the signal as 128 more.
                     status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
                     self.assertEqual(status, step.get('starterStatus', 0), executed.stderr)
-                    self.assertIn(step.get('starterError', ''), executed.stderr)
+                    # In the guest the shell adds the line Aborted.
+                    self.assertIn(step.get('starterError', '').removesuffix('\nAborted'), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
 
     def test_every_answer_works_in_the_learners_own_program(self):

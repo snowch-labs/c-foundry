@@ -245,7 +245,7 @@
        {"name": "41 typed in", "replace": [["\\n\", age", "\\n\", 41"]], "phase": "variant-fail", "hint": "The page changed the age to 64"},
        {"name": "both halves, 41 typed in", "replace": [["void birthday", "int birthday"], ["    age = age + 1;", "    return age - age + 41;"], ["    birthday(age);\n", "    age = birthday(age);\n"]], "phase": "variant-fail", "hint": "The page changed the age to 64"},
        {"name": "41 at the start", "replace": [["int age = 40", "int age = 41"], ["    age = age + 1;", "    age = age + 0;"]], "phase": "variant-missing", "hint": "Keep the age of 40"}]},
-    {"lesson": "functions-7", "starter": "", "starterStatus": 134, "starterError": "program: main.c:10: main: Assertion `twice(5) == 10' failed.",
+    {"lesson": "functions-7", "starter": "", "starterStatus": 134, "starterError": "program: main.c:10: main: Assertion `twice(5) == 10' failed.\nAborted",
      "fixes": [
        {"name": "an early return", "replace": [["    return eggs", "    if (eggs % 6 == 0) {\n        return eggs / 6;\n    }\n    return eggs"]]},
        {"name": "five more eggs, then the division", "replace": [["eggs / 6 + 1", "(eggs + 5) / 6"]]},

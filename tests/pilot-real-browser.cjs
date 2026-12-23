@@ -154,7 +154,7 @@ const PART = process.env.PART || 'all';
           const id = 'lesson-' + step.lesson.at(-1);
           await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + ':' : 'Built and ran');
           const said = await output(id);
-          assert.ok(step.starterStatus ? said.endsWith(step.starterError) : said === step.starter, id + ': ' + said);
+          assert.ok(said === (step.starterError ?? step.starter), id + ': ' + said);
         }
         // Lesson 4.1's faulty program builds, and its warning names the line that does nothing.
         await open('lesson-1', 'functions');
