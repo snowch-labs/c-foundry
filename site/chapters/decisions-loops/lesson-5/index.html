@@ -134,7 +134,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-code="while\s*\(\s*weeks\s*(?:&lt;=?|!=)\s*\d+\s*\)">Your loop always goes on to the same number of weeks. Let the loop go on until there are 50 coins.</template>
 <template data-hint-general>The new line belongs between the braces of the loop. Each week adds 10 coins. What should happen to <code>coins</code> in each pass?</template>
 <template data-fix-pass>Each pass now adds 10 coins, so the condition becomes false and the loop ends.</template>
-<template data-answer data-answer-lines="9"><p>The loop needs a second line between its braces:</p>
+<template data-answer data-answer-lines="9"><p>The lines between the braces of the loop should be:</p>
 <pre class="pilot-snippet">weeks = weeks + 1;
 coins = coins + 10;</pre>
 <p>Each pass adds 10 coins, so in the end <code>coins</code> is 50 or more and the loop stops.</p></template>

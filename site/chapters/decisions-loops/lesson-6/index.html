@@ -124,7 +124,7 @@ int main(void) {
 <template data-fix-hint data-phase="early" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\bday\s*=\s*\d(?![\s\S]*scanf)">The program puts a day in <code>day</code> itself. The program should read the new answer.</template>
 <template data-hint-general>The new line belongs between the braces of the loop. If the day is wrong, the program asks for another day. What must the program do next?</template>
 <template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
-<template data-answer data-answer-lines="8"><p>The loop needs a second line between its braces:</p>
+<template data-answer data-answer-lines="8"><p>The lines between the braces of the loop should be:</p>
 <pre class="pilot-snippet">printf("1 to 31, please: ");
 scanf("%d", &amp;day);</pre>
 <p>Each pass reads a new day, so the condition can become false.</p></template>
