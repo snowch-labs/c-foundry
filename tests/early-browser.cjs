@@ -2,16 +2,23 @@
 // and when not, that it downloads nothing, stays quiet, and makes way at once.
 // Usage: node tests/early-browser.cjs, with the server of tests/check-browser.sh.
 // TIMES=5 only measures: a build chosen 0, 3, 8 and 20 seconds after the page opens.
-const {chromium} = require('playwright');
+const playwright = require('playwright');
 const assert = require('node:assert/strict');
 (async () => {
   const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM, headless: true});
+  const browser = await playwright[process.env.BROWSER || 'chromium'].launch({executablePath: process.env.CHROMIUM, headless: true});
   const INTRO = 'c-foundry:code-runner-intro:2', LESSON = root + 'chapters/first-program/lesson-1/';
-  const version = '/runtime-linux/v';
+  const version = '/runtime-linux/v', heard = [];
   // A learner whose files are saved, by one start and build as on a first visit.
   const learner = async ({saved = true, before} = {}) => {
     const context = await browser.newContext({viewport: {width: 1000, height: 800}, reducedMotion: 'reduce'});
+    // The early start says nothing on the page about why it stays away. The test hears it.
+    await context.route('**/early.mjs', async route => {
+      const response = await route.fetch(), body = await response.text();
+      assert.ok(body.includes('report = () => {}') && body.includes('} catch { /*'));
+      await route.fulfill({response, body: body.replace('report = () => {}', 'report = (...all) => console.debug("early", ...all)').replace('} catch { /*', '} catch (error) { report("error", String(error)); /*')});
+    });
+    context.on('console', message => { if (message.text().startsWith('early ')) heard.push(message.text().slice(6)); });
     if (saved) {
       await context.addInitScript(key => localStorage.setItem(key, '1'), INTRO);
       const page = await open(context);
@@ -37,7 +44,8 @@ const assert = require('node:assert/strict');
   };
   const reason = page => page.evaluate(() => cFoundryCodeRunner.reason);
   const state = page => page.evaluate(() => [cFoundryCodeRunner.state, cFoundryCodeRunner.boots, cFoundryCodeRunner.availability].join());
-  const saying = (page, words, timeout = 60000) => page.waitForFunction(words => cFoundryCodeRunner.reason.includes(words), words, {timeout, polling: 50});
+  const saying = (page, words, timeout = 60000) => page.waitForFunction(words => cFoundryCodeRunner.reason.includes(words), words, {timeout, polling: 50})
+    .catch(async error => { throw Error(`"${words}" was not said. ${await state(page)}: ${await reason(page)}; heard: ${heard.splice(0).join(', ')}`, {cause: error}); });
   const build = async page => {
     if (await page.locator('[data-step=run] .step-title button[aria-expanded=false]').count()) await page.locator('[data-step=run] .step-title button').click();
     return page.evaluate(() => new Promise((resolve, reject) => {
