@@ -5,6 +5,7 @@
 // page's contents. Each lesson and each chapter task has its own page.
 import { defineShell } from './shell/config.mjs';
 import { mountCodeRunner } from './shell/code-runner-host.mjs';
+import { preferenceKeys } from './shell/code-runner-settings.mjs';
 import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { mountManuals } from './shell/manuals.mjs';
@@ -13,6 +14,7 @@ import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
 import { mountRuntimeOffline, roundMegabytes, sameRuntime } from './shell/runtime-offline.mjs';
+import { mountEarlyStart } from './early.mjs';
 import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
@@ -313,9 +315,16 @@ async function built({done, took}) {
       await olderSaved().catch(() => false)) await linux.built().catch(() => false);
 }
 
+const lessonOpened = mountEarlyStart({
+  runner,
+  pin: () => readRuntimePin(new URL('runtime.json', ROOT).href),
+  introduced: () => { try { return localStorage.getItem(preferenceKeys(shell.runner).intro) === '1'; } catch { return false; } },
+});
+
 function mountPage() {
   showCompiler();
   const main = document.querySelector('body > main');
+  if (main?.querySelector('.pilot-lesson')) lessonOpened();
   if (main?.querySelector('.pilot-lesson, .pilot-contents')) return chapter.mount(main, {runner, environment, built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
