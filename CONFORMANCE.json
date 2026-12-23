@@ -258,8 +258,9 @@
       "evidence": "Seen: Unavailable during the first run, 299.1 MiB after it. 0.0 MiB after release (document-browser.cjs)."
     },
     "SE-21": {
-      "verdict": "meets",
-      "evidence": "\"Last build and run 19.3 s\" with \"including any start of Linux\" (seen)."
+      "verdict": "partly",
+      "evidence": "The Code runner shows the time of the last build and run and says that it includes any start of Linux. The section also says that a failed program does not replace the last successful time. It does here: after \"status 3\" the panel went from 25.8 s to 5.0 s. That is code of the shared shell (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "SE-22": {
       "verdict": "meets",
@@ -344,8 +345,9 @@
       "evidence": "runtime-browser.cjs puts an older version on the device and gets the update offer until Not now. Nothing downloads before that."
     },
     "CDG-1": {
-      "verdict": "meets",
-      "evidence": "Read all ten programs. The longest example is values/lesson-1:31-44 with 14 lines, the others have 6 to 10. The order is one printf (1.1), two statements (1.2), conversions (1.3), errors (1.4), return value (1.5), then types, assignment, division, cast, unsigned. Each lesson uses only earlier material."
+      "verdict": "partly",
+      "evidence": "Read all ten programs. Each is small: 6 to 14 lines. The order is right with one exception: lesson 1.5 creates and uses an int variable, and variables and int come in 2.1 and 2.2. The page says that Chapter 2 explains them (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-2": {
       "verdict": "meets",
@@ -380,8 +382,9 @@
       "evidence": "Each first sentence starts from the lesson before, for example 1.3:22 \"So far printf has printed fixed text.\", 1.5:22 and values/lesson-4:22 \"Lesson 2.3 showed that dividing two ints drops the fraction.\""
     },
     "CDG-9": {
-      "verdict": "meets",
-      "evidence": "New words come with their use: \"assignment\" in 2.2:22-25, \"cast\" in 2.4:23, \"hexadecimal\" only in a hint. The one word that comes early is \"variable\" in 1.5:23, which the program needs, and the page says that Chapter 2 explains it."
+      "verdict": "partly",
+      "evidence": "Most new words come with their use, for example \"assignment\" in 2.2 and \"cast\" in 2.4. Three words are used and never explained: \"function\" (1.5), \"header\" (2.1 and 2.5) and \"4-bit\" (2.5). \"String\" stands in 1.2, one lesson before 1.3 says what a format string is (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-10": {
       "verdict": "meets",
@@ -394,7 +397,7 @@
     },
     "CDG-12": {
       "verdict": "meets",
-      "evidence": "Measured the page: program and question take 428 to 589 px at 390 px width in nine lessons and 733 px in lesson 2.1. PR 30 gives the number of swipes, 5 to 8 for each lesson. Lesson 2.1 was looked at again there and its text before the question cut to two paragraphs."
+      "evidence": "Words counted for each lesson and step. The longest lesson is 2.5 with 602 words; the others have 438 to 546. Lesson 2.5 was checked for a second idea before (MIGRATION-PILOT.md) (second reading, 2026-12-23)."
     },
     "CDG-13": {
       "verdict": "meets",
@@ -416,12 +419,14 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/39"
     },
     "CDG-17": {
-      "verdict": "meets",
-      "evidence": "One main button for each step and state, listed in MIGRATION-PILOT.md \"Early and out of order\" and tested by tests/steps-browser.cjs group \"early\", which passed on 2026-12-23."
+      "verdict": "partly",
+      "evidence": "One main button for each step and state, tested by tests/steps-browser.cjs group \"early\". But after a passed fix, \"Try again\" and \"Reset faulty program\" stand in the same step and do the same thing (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-18": {
-      "verdict": "meets",
-      "evidence": "The steps are an ordered list and the task instructions are numbered lists of three and four items (first-program/task/index.html:26-31). No control only shows the next instruction."
+      "verdict": "does-not-meet",
+      "evidence": "The lists in Try it and in the tasks meet the rule. The four steps do not: a step hides its instruction until the learner opens it, and \"Go to step 2 without a guess\" only opens a step. The owner approved this form, and the shared guide does not describe lessons in steps yet (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-19": {
       "verdict": "meets",
@@ -438,8 +443,9 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/10"
     },
     "CDG-22": {
-      "verdict": "meets",
-      "evidence": "tests/test_pilot.py:576 test_inline_code_rules checks spaces, operators, sentence start, punctuation and at most two spans in a sentence, and it runs in CI (verify.yml). It passed on 2026-12-23. Own script over 1,124 text parts found no sentence with three spans and no sentence that starts with code. The only code with spaces is output shown as choices or cells of a table."
+      "verdict": "partly",
+      "evidence": "tests/test_pilot.py test_inline_code_rules checks names in code, and they are right in every sentence. The guide also wants output and expressions in blocks of their own. All ten fix steps put the expected output inside the sentence, without marking, and 2.3 has \"7 / 2 is 3\" as plain text (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-23": {
       "verdict": "partly",
@@ -469,20 +475,23 @@
       "evidence": "Every example is a whole program in an editor, and \"Reset example\" brings it back. The message quoted in 1.4:77-84 is checked against GCC 12.2 in the guest by tests/pilot-real-browser.cjs. \"Show the example again\" in step 4 is labelled as the example."
     },
     "CDG-29": {
-      "verdict": "meets",
-      "evidence": "At 390 px program and question fit together (CDG-81), and Build and run and Output are in one step. From 768 px they are side by side. PR 30 measured no swipe back up in any lesson."
+      "verdict": "partly",
+      "evidence": "From 768 px question, program, guess and result stand side by side. On a phone, step 2 shows Output without the program or the question, and the row above says only \"Your guess: A\". That is so in the eight lessons with letters (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-30": {
       "verdict": "meets",
       "evidence": "Build and run is the one action that runs a program, and the text uses its name. The buttons that lead to step 2 say so: \"Next: run the program\", \"Go to step 2 without a guess\" and \"Go to step 2: Reset and run\". An edit marks old output (seen: \"You have edited main.c since this output. Choose Build and run to update it.\")."
     },
     "CDG-31": {
-      "verdict": "meets",
-      "evidence": "The two or fewer changes under each Try it change one thing at a time and name it, for example values/lesson-4:88 and values/lesson-5:90. tests/try-it-edits.json holds the expected result of each."
+      "verdict": "partly",
+      "evidence": "Most changes under Try it change one thing and name it. Lesson 1.3 changes the number and the percentage together, the first change in 2.3 replaces both numbers, and 2.2 has no Try it (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-32": {
-      "verdict": "meets",
-      "evidence": "Seen with real Linux in lesson 1.2: a failed build says so and keeps the older text under \"Earlier output:\", a wrong output gets \"Not fixed yet.\" with a hint, and the guess has its own answer in step 3. A crash gets its reason in the status line. One weak place: after a crash the hint is still the general one about the last message."
+      "verdict": "partly",
+      "evidence": "A failed build says so and keeps the older text under \"Earlier output:\", and the guess has its own answer in step 3. But when a fix crashes, the box gives the general hint about the output. Only the status line names the crash (tried in 1.2) (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-33": {
       "verdict": "partly",
@@ -490,8 +499,9 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-34": {
-      "verdict": "meets",
-      "evidence": "TinyCC is the only optional tool. Settings describes it as \"Faster builds, fewer warnings.\", and lessons 1.3, 1.4 and 2.1 use GCC whatever the choice (site/app.mjs:242-262). No lesson requires it."
+      "verdict": "partly",
+      "evidence": "TinyCC is explained and no lesson requires it. Settings also offers four add-on tools of up to about 200 MB behind one closed line. Nothing says what they are for or that no lesson uses them (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-35": {
       "verdict": "meets",
@@ -512,7 +522,7 @@
     },
     "CDG-39": {
       "verdict": "meets",
-      "evidence": "runtime.json pins repository, tag, commit and inventory SHA-256. MIGRATION-PILOT.md names the shared revision 682856f. Browser checks are recorded in the PR text and in the CI summary of verify.yml (\"Verify tested bytes and record evidence\")."
+      "evidence": "runtime.json pins repository, tag, commit and inventory SHA-256. REVIEW.md, \"The machine and the checks\", gives the configuration of the machine and says where the browser versions are recorded. The same table names the shared revision."
     },
     "CDG-40": {
       "verdict": "partly",
@@ -564,12 +574,14 @@
       "evidence": "Code runner, Source and licences, Manuals and Settings are in the header on all 15 pages at every width measured."
     },
     "CDG-51": {
-      "verdict": "meets",
-      "evidence": "The source block is one closed line at the end of each page, and saving, theme and compiler are in Settings. Seen at 390 and 1280 px."
+      "verdict": "partly",
+      "evidence": "On lesson pages and the home page the best place is for learning: sources are one closed line at the end, and settings are in Settings. On the two chapter pages a note about the version and one about GCC 12.2 stand above the list, so on a phone the first lesson link starts 890 px down (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-52": {
-      "verdict": "meets",
-      "evidence": "No sideways scroll at six widths in two themes on 15 pages (own measurement). All controls have names (outline read with the accessibility tree), and 22 Tab stops from the top each had a 2 or 3 px outline."
+      "verdict": "partly",
+      "evidence": "No sideways scroll in any step at 320, 360, 390, 820 and 1440 px. All 315 stops of the Tab key have a name and a visible outline. With text at 200% the home page is 407 px wide on a 390 px screen; at 170% it fits (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-53": {
       "verdict": "partly",
@@ -605,7 +617,7 @@
     },
     "CDG-60": {
       "verdict": "meets",
-      "evidence": "REVIEW.md:240 and 256 point to shared's acceptance gates and worksheet. MIGRATION-PILOT.md \"The lesson form\" names the course design guide."
+      "evidence": "REVIEW.md, \"Review instructions\", links the shared course design guide, its quality guide and its acceptance gates at the pinned commit."
     },
     "CDG-61": {
       "verdict": "does-not-meet",
@@ -643,8 +655,9 @@
       "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use. Since pull request 32 it counts \"10 short lessons and 2 tasks so far\", as the contents do."
     },
     "CDG-69": {
-      "verdict": "meets",
-      "evidence": "Start for 1.1 is 480 px down the page at 390 px, above the contents. tests/test_home.py:64 and tests/browser.cjs check Continue."
+      "verdict": "partly",
+      "evidence": "One link near the top leads to the first lesson not done. After progress the card says \"Continue where you left off\", which is not true for a learner who skipped a lesson, and the button says only \"Continue\", not \"Continue: Lesson X\" (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-70": {
       "verdict": "meets",
@@ -667,16 +680,19 @@
       "evidence": "At 390 px and at 320 px the header is one row of 69 px and the contents are one column. Seen in light and dark."
     },
     "CDG-75": {
-      "verdict": "meets",
-      "evidence": "Passing the fix step gave \"Lesson 1.2 done.\" and set the mark under the key c-foundry:pilot:… (seen). tests/browser.cjs and pilot-real-browser.cjs check the same marks on the home and chapter pages and for the tasks."
+      "verdict": "partly",
+      "evidence": "Passing the fix step sets the mark, and the home page and the chapter pages show the same marks. The place line of the lesson itself, \"Chapter 1 · Lesson 1 of 5\", never shows a mark (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-76": {
-      "verdict": "meets",
-      "evidence": "One question in each of the ten lessons, on the point a beginner doubts. Try it also says \"Predict\", but without an answer to choose; whether each question is hard enough is for a person."
+      "verdict": "partly",
+      "evidence": "One question in each of the ten lessons. Three give the answer away first: 1.4 says that the program has a mistake, 2.4 calls the variable truncated, and 2.5 has the answer in its title (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-77": {
-      "verdict": "meets",
-      "evidence": "Nine lessons offer two or three choices with output shown as output. 1.5 asks for one number, which the page checks."
+      "verdict": "partly",
+      "evidence": "Nine lessons offer two or three choices, and 1.5 asks for one number that the page checks. In 1.4, \"Hello, because line 4 is right\" and \"Hello and Bye\" are outputs written as words (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-78": {
       "verdict": "meets",
@@ -684,7 +700,7 @@
     },
     "CDG-79": {
       "verdict": "meets",
-      "evidence": "Nine questions name a line number, for example 2.2:48 \"What does the printf line, line 8, print?\", and 1.1 asks about the only output line. The editor shows no line numbers, so the learner counts."
+      "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows no line numbers, so the learner counts (second reading, 2026-12-23)."
     },
     "CDG-80": {
       "verdict": "partly",
@@ -701,8 +717,9 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-83": {
-      "verdict": "meets",
-      "evidence": "Output of an earlier visit stays hidden until a run or an answer; checked by tests/pilot-browser.cjs, which passed on 2026-12-23. It is kept in the saved record."
+      "verdict": "partly",
+      "evidence": "Output of an earlier visit stays hidden for a learner who guessed (tests/pilot-browser.cjs). After a run without a guess, a new visit shows how Output ended at once, and the whole old output in step 2, marked as old (second reading, 2026-12-23).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-84": {
       "verdict": "partly",

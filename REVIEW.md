@@ -588,6 +588,10 @@ The page also moved by a line at the first edit in step 3, first because of a
 longer note and then, in a wider font, because of a longer button name. Both
 are short again.
 
+One commit after these looks changes the old words of the offer of a newer Linux
+in `tests/runtime-browser.cjs`, and this record. It changes nothing that a
+learner gets, so it had no look of its own.
+
 ## 2026-12-23 · Conformance review
 
 **Worst for a learner:** the lessons cannot be opened without a connection, even
@@ -616,9 +620,11 @@ the course design guide among them. It found 41 right, 18 only partly true and
 one wrong. Those answers are changed. The other 94 "meets" answers, none of them
 from the course design guide, have not had a second reading.
 
-Each finding that nobody was working on has an issue, 33 to 45. The answers that
-still link [issue 10](https://github.com/snowch-labs/c-foundry/issues/10) are
-about Settings or smaller teaching points.
+Each finding that nobody was working on has an issue, 33 to 45.
+[Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the
+second reading left. The answers that still link
+[issue 10](https://github.com/snowch-labs/c-foundry/issues/10) are about Settings
+or smaller teaching points.
 
 Not tried: Firefox, Safari, a real phone, a screen reader, a printer and the
 live site. The review is a careful reading by a machine. It is not a legal
