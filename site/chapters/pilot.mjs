@@ -1,8 +1,10 @@
-import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, fixVerdict, sizeMessage } from './messages.mjs';
+import { buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, exitMessage, failedRun, fixVerdict, sizeMessage } from './messages.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update the output.';
+// So many tries that came back not fixed bring the answer.
+const TRIES = 3;
 const EMPTY = 'Output appears here after you build and run.';
 const EMPTY_TASK = 'Waiting for your first build.';
 const FOLLOWED = 'Started again in another tab. Not built yet.';
@@ -79,6 +81,7 @@ function formOf(article) {
     oldFaulty: [...article.querySelectorAll('template[data-old-faulty]')].map(item => item.content.textContent),
     codeStep: article.querySelector('.lesson-code .lesson-step'),
     goal: section.querySelector('[data-fix-goal]'),
+    wanted: section.querySelector('[data-fix-wanted]'),
     load: section.querySelector('[data-fix-load]'),
     back: section.querySelector('[data-fix-back]'),
     source: section.querySelector('[data-fix-source]'),
@@ -109,7 +112,7 @@ function fixSpec(section, hints, variantTarget) {
         find: data.fixVariantAlsoFind} : null} : null,
     // Each hint applies when its phase and its data-when-* patterns match.
     hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, sourceNot: item.dataset.whenSourceNot})),
+      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
   };
 }
 
@@ -152,6 +155,8 @@ export function mount(main, {runner, environment, built}) {
     place: placeOf(null),
     steps: null,
     parked: {},
+    tries: 0,
+    answer: answerBox(article),
     id: article.dataset.lesson,
     code: article.querySelector('[data-code]'),
     build: article.querySelector('[data-build]'),
@@ -245,6 +250,7 @@ export function mount(main, {runner, environment, built}) {
     for (const button of lesson.article.querySelectorAll('[data-again]')) button.setAttribute('aria-disabled', String(lesson.busy));
     if (!lesson.busy && lesson.wait) lesson.wait.textContent = '';
     lesson.steps?.changed();
+    offerAnswer(lesson);
   }
 
   // In steps, Reset shows only when there is something to reset.
@@ -253,11 +259,11 @@ export function mount(main, {runner, environment, built}) {
   }
 
   function record(lesson) {
-    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started};
+    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
       opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,
-      questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
+      tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};
   }
 
   // Whether the lesson holds anything worth keeping.
@@ -344,6 +350,7 @@ export function mount(main, {runner, environment, built}) {
     const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
     lesson.done ||= now.done === true;
+    if (!form || now.fixVersion === form.fix.version) lesson.tries = Math.max(lesson.tries, triesOf(now));
     if (form && now.questionVersion === form.question) lesson.unasked &&= now.newQuestion === true;
     if (form && now.fixVersion === form.fix.version) {
       lesson.unread &&= now.newFix === true;
@@ -385,10 +392,14 @@ export function mount(main, {runner, environment, built}) {
       position(lesson);
     }
     if (form) renderFix(lesson);
+    offerAnswer(lesson);
     progress();
     controls(lesson);
     // At the editor, where the learner looks when the program changes.
-    if (changed) lesson.newer.textContent = NEWER;
+    if (changed) {
+      lesson.newer.textContent = NEWER;
+      if (document.activeElement === lesson.code) lesson.newer.scrollIntoView({block: 'nearest'});
+    }
     if (lost || lesson.done && now.done !== true) {
       try {
         write(lesson);
@@ -436,7 +447,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.oldFix = asText(draft?.oldFix);
     if (!changed) return draft;
     if (!lesson.form.oldFaulty.includes(draft.fix)) lesson.oldFix = draft.fix;
-    return {...draft, fix: null, fixed: false, output: draft.mode === 'fix' ? undefined : draft.output};
+    return {...draft, fix: null, fixed: false, tries: 0, output: draft.mode === 'fix' ? undefined : draft.output};
   }
 
   // The same for a question that has changed with its program: a guess was about
@@ -466,6 +477,7 @@ export function mount(main, {runner, environment, built}) {
       if (lesson.form) restoreForm(lesson, draft);
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
+      lesson.tries = triesOf(draft);
       // The same Linux made this lesson's last build, so its output is current.
       const held = builds.get(lesson.id);
       if (held && runner.worker && held.worker === runner.worker) {
@@ -826,6 +838,7 @@ export function mount(main, {runner, environment, built}) {
       else {
         finish(lesson, text, timeout, reply);
         if (lesson.form) afterRun(lesson, mode, text, reply, timeout);
+        else if (!lesson.done) wrongTry(lesson, reply);
       }
       controls(lesson);
       // After the result is on the page, so that an offer goes under it.
@@ -1083,13 +1096,14 @@ export function mount(main, {runner, environment, built}) {
 
   // Loads the faulty program, or goes back to the learner's work on it. afresh
   // always loads the faulty program as given. The done mark stays either way.
-  function loadFix(lesson, afresh = lesson.mode === 'fix') {
+  function loadFix(lesson, afresh = lesson.mode === 'fix', again = false) {
     if (lesson.busy) return;
     const {faulty} = lesson.form.fix;
     if (afresh) {
       const work = lesson.mode === 'fix' ? lesson.code.value : lesson.fix;
       if (work !== faulty && !confirm('Load the faulty program again and clear your changes to it?' +
         (lesson.done ? ' The lesson stays done.' : ''))) return;
+      if (again) lesson.tries = 0;
       switchTo(lesson, 'fix', faulty, lesson.stepped ? 'Faulty program loaded again.' : 'Faulty program loaded again. Not built yet.');
     } else if (lesson.fix !== null) switchTo(lesson, 'fix', lesson.fix, 'Your work on the faulty program is back. Not built yet.');
     else switchTo(lesson, 'fix', faulty, 'Faulty program loaded. Not built yet.');
@@ -1150,22 +1164,62 @@ export function mount(main, {runner, environment, built}) {
       // Curly quotation marks cause errors that a hint would take for another mistake.
       const unknown = lesson.stepped && verdict.phase === 'build' && (verdict.hint < 0 && text !== spec.faulty || curlyQuotes(text));
       const endless = lesson.stepped && verdict.phase === 'timeout' && verdict.hint < 0;
+      // The general hint is about the output. A program that crashed has another problem first.
+      const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0;
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
-        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' : hint.content.cloneNode(true));
+        endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
+        failed ? failedRun(reply.run.status) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
-      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, spec));
+      if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
+      wrongTry(lesson, reply);
     }
   }
 
-  // In steps the hint stands alone. How the output differs is one tap away.
-  function comparison(lesson, spec) {
+  // A try is a build of the learner's program that came back not fixed, also when it
+  // did not build. After three of them the page offers the answer: the lines that
+  // change and why. It never changes the learner's program, so the step still passes
+  // only when the learner runs a right one. The count is in the lesson's record.
+  function wrongTry(lesson, {compile}) {
+    // A compiler that ran out of time says nothing about the program.
+    if (!compile || compile.expired || compile.status === 124) return;
+    lesson.tries += 1;
+    save(lesson);
+  }
+  const triesOf = saved => Number.isSafeInteger(saved?.tries) && saved.tries > 0 ? saved.tries : 0;
+  function offerAnswer(lesson) {
+    if (!lesson.answer) return;
+    lesson.answer.hidden = lesson.tries < TRIES || (lesson.steps ? lesson.steps.finished() : lesson.form ? lesson.form.redo?.parentNode.hidden === false : lesson.done);
+    if (lesson.answer.hidden) lesson.answer.open = false;
+  }
+  function answerBox(article) {
+    const answer = article.querySelector('template[data-answer]');
+    if (!answer) return null;
+    const box = document.createElement('details'), name = document.createElement('summary');
+    box.className = 'step-more';
+    box.dataset.answerBox = '';
+    box.hidden = true;
+    name.textContent = 'Show the answer';
+    box.append(name, answer.content.cloneNode(true));
+    // Its end is in view when it opens, as far as the box fits.
+    box.addEventListener('toggle', () => { if (box.open) box.scrollIntoView({block: 'nearest'}); });
+    return box;
+  }
+
+  // In steps the hint stands alone, and how the output differs is one tap away.
+  // The general hint knows nothing about this output, so the comparison is open.
+  // The wanted output stands at the top of the step, and Output may be a screen
+  // away, so the comparison shows what the program printed, unless that is long.
+  function comparison(lesson, out, open) {
     const more = document.createElement('details');
+    more.open = open;
     more.className = 'step-more';
-    const [name, words, target] = ['summary', 'p', 'pre'].map(tag => document.createElement(tag));
+    const [name, words, lead, printed] = ['summary', 'p', 'p', 'pre'].map(tag => document.createElement(tag));
     name.textContent = 'Compare with the expected output';
     words.textContent = lesson.compared;
-    target.textContent = spec.target;
-    more.append(name, words, target);
+    lead.textContent = 'Your program printed:';
+    printed.textContent = out.trimEnd();
+    more.append(name, words);
+    if (out.trim() && out.length <= 400 && printed.textContent.split('\n').length <= 12) more.append(lead, printed);
     return more;
   }
 
@@ -1232,6 +1286,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.fix = null;
     lesson.renewed = lesson.unread = lesson.newQuestion = lesson.unasked = false;
     lesson.oldFix = '';
+    lesson.tries = 0;
     lesson.code.value = lesson.example = lesson.code.defaultValue;
     lesson.code.setSelectionRange(0, 0);
     lesson.code.scrollTop = 0;
@@ -1332,8 +1387,9 @@ export function mount(main, {runner, environment, built}) {
       });
     }
     // After the feedback, not in it: a screen reader reads the feedback out when it changes.
-    form.redo = quietButton('Try again', lesson.stepped ? ' with this program' : ' with Fix this code', () => loadFix(lesson, true));
+    form.redo = quietButton('Try again', lesson.stepped ? ' with this program' : ' with Fix this code', () => loadFix(lesson, true, true));
     form.fixFeedback.after(againLine(form.redo));
+    if (lesson.answer) form.fixFeedback.after(lesson.answer);
     form.redo.parentNode.hidden = true;
     if (form.load) {
       form.reload = quietButton('Load the faulty program again', '', () => loadFix(lesson, true));
@@ -1342,7 +1398,8 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.example === undefined) lesson.example = lesson.code.value;
     if (lesson.stepped) {
       form.goal.id = 'goal-' + lesson.id;
-      lesson.describe = fixing => describe(lesson, form.goal.id, fixing);
+      if (form.wanted) form.wanted.id = 'wanted-' + lesson.id;
+      lesson.describe = fixing => [form.wanted, form.goal].forEach(part => part && describe(lesson, part.id, fixing));
     }
     // Without scripts the faulty program is shown as text. Here it loads into the editor.
     if (form.source) form.source.hidden = true;
@@ -1444,6 +1501,7 @@ export function mount(main, {runner, environment, built}) {
       position(lesson);
     });
     if (lesson.form) mountForm(lesson);
+    else if (lesson.answer) lesson.hint.after(lesson.answer);
     const last = againLine(quietButton(lesson.form ? 'Start this lesson again' : 'Start this task again', '', () => startAgain(lesson)));
     last.classList.add('lesson-restart');
     lesson.wait = document.createElement('p');
@@ -1451,6 +1509,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.wait.dataset.wait = '';
     lesson.wait.setAttribute('role', 'status');
     lesson.article.append(last, lesson.wait);
+    offerAnswer(lesson);
   }
   progress();
   // A lesson worked on, finished or started again in another tab shows here too.

@@ -218,6 +218,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | --- | --- | --- | --- |
 | Migrated Chapter 1–2 prose and C examples | The owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a` | Copyright holder as named in `LICENSE`. Source notice was all rights reserved; owner requested target MIT terms. Adaptations and omissions are listed in `MIGRATION-PILOT.md`. Shipped. | Owner's statement of 2026-12-20 and the originality check are recorded above. No one independent has confirmed the owner's rights. Preserve the MIT notice. |
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
+| Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
 | Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `72e949299177d11a487361849eed2b695e6c7c79` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
@@ -623,6 +624,13 @@ that this file has the missing records. `CONFORMANCE.json` had 142 "meets"
 answers then, and 99 of them had no second reading. Two of the 99 are from the
 course design guide: CDG-30 and CDG-68, which became "meets" with pull request
 32.
+
+Pull request 46 changed the fix steps and three questions, and its author
+answered nine rules again. CDG-9, CDG-32, CDG-76 and CDG-77 now meet their rule.
+CDG-3, CDG-12, CDG-22, CDG-29 and CDG-84 keep their verdict with new evidence.
+
+The change that offers the answer answered five more. CDG-51, CDG-52 and CDG-69
+now meet their rule. CDG-34 and CDG-84 keep their verdict with new evidence.
 
 Each finding that nobody was working on has an issue, 33 to 45.
 [Issue 47](https://github.com/snowch-labs/c-foundry/issues/47) has what the

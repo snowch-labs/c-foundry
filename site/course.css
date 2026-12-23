@@ -64,10 +64,12 @@ h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin
 .home-chapter h3 a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
 .home-chapter h3 a:hover{text-decoration:underline}
 .home-summary{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
-.home-lessons{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.home-lessons li{display:flex;align-items:center;gap:.6rem;min-height:48px;margin:0;padding:0;border-bottom:1px solid var(--line)}
-.home-lessons a{flex:1;display:flex;align-items:baseline;gap:.6rem;min-height:44px;padding:.55rem 0;color:var(--ink);font-weight:550;text-decoration:none}
+.home-lessons{container-type:inline-size;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.home-lessons li{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;min-height:48px;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.home-lessons a{flex:1 1 min(5.5rem,100% - 2.1rem);overflow-wrap:anywhere;display:flex;align-items:baseline;gap:.6rem;min-height:44px;padding:.55rem 0;color:var(--ink);font-weight:550;text-decoration:none}
 .home-lessons a:hover{text-decoration:underline}
+/* With very large text the number stands above the name, so that words stay whole. */
+@container (max-width:12rem){.home-lessons a{flex-wrap:wrap;column-gap:.6rem;row-gap:0}}
 .home-n{flex:none;width:2.4rem;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .home-tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:0}
 .home-lessons .is-done .home-tick{font-size:.8rem;background:var(--done);border-color:var(--done);color:var(--card)}
@@ -305,7 +307,7 @@ footer{margin:1.5rem 0}
 .step-paper{display:none}
 /* While a build of the other program holds the editor. Paper has it all. */
 @media not print{
-.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}
+.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting [data-fix-wanted],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}
 }
 .step-more,.pilot-lesson .lesson-try{margin-top:.6rem}
 .step-more[hidden]{display:none}

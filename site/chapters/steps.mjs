@@ -139,7 +139,7 @@ export function mountSteps(lesson, {bring, moved}) {
   source.setAttribute('aria-label', 'The example');
   example.append(source);
   const how = form.section.querySelector('.step-how'), end = make('div');
-  end.append(form.fixFeedback, form.redo.parentNode, form.donebar);
+  end.append(form.fixFeedback, ...lesson.answer ? [lesson.answer] : [], form.redo.parentNode, form.donebar);
   how.after(end);
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
   // The fix step's program changed since the learner's last visit.
@@ -203,6 +203,15 @@ export function mountSteps(lesson, {bring, moved}) {
     put(here.run ?? slots.run.run, run);
   }
 
+  // A lettered choice with its words, so that nobody has to go back to read it.
+  function spelled(value) {
+    const label = [...form.choices?.querySelectorAll('.lesson-choice') ?? []].find(item => item.querySelector('input').value === value);
+    if (!label?.querySelector('.lesson-letter')) return value;
+    const words = [...label.querySelector('.lesson-letter').parentNode.childNodes].slice(1).map(node => node.textContent).join(' ')
+      .trim().replace(/\s*\n\s*/g, ' / ').replace(/ +/g, ' ');
+    return value + ', ' + (words.length > 40 ? words.slice(0, 39).trimEnd() + '…' : words);
+  }
+
   function render() {
     const {marked, choice, done} = lesson, right = !choice || !form.feedback.classList.contains('is-wrong');
     // What happened gives the answer, so its row shows it only once it was read.
@@ -211,10 +220,10 @@ export function mountSteps(lesson, {bring, moved}) {
     const running = mode => lesson.busy && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
     const seen = {read: Boolean(choice) || marked, run: marked, why: told && current !== 'why', fix: done};
     const result = {
-      read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
+      read: choice ? 'Your guess: ' + spelled(choice) : marked ? 'No guess' : '',
       run: running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
         !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'The program did not build' : 'Output ended with: ' + ended,
-      why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
+      why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + spelled(form.answer),
       fix: running('fix') ? 'Still running' : missed('fix') ? 'The program did not finish' : done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     const title = row(current).button, stood = title.getBoundingClientRect().top;
@@ -290,6 +299,7 @@ export function mountSteps(lesson, {bring, moved}) {
   function tidyFix() {
     how.hidden = finished();
     form.goal.hidden = finished() && form.fixFeedback.hidden;
+    if (form.wanted) form.wanted.hidden = form.goal.hidden;
     news.hidden = !lesson.renewed || finished();
     old.hidden = !lesson.oldFix || finished();
     write(oldCode, lesson.oldFix ?? '');
@@ -526,7 +536,7 @@ export function mountSteps(lesson, {bring, moved}) {
   if (globalThis.visualViewport) listen(visualViewport, 'resize', seen);
 
   return {
-    changed, render, restart, reserve,
+    changed, render, restart, reserve, finished,
     // The first step to show: the one the address names, or where the learner was.
     start(place) {
       arrive(place);

@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Chapter 2 task: share the biscuits · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../course.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
@@ -50,12 +51,19 @@ int main(void) {
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-task">Waiting for your first build.</pre>
 <p class="pilot-note" data-hint hidden></p>
+<template data-answer data-answer-lines="4-5"><p>These lines belong above the return line:</p>
+<pre class="pilot-snippet">int biscuits = 10;
+int children = 4;
+printf("Each child gets %d biscuits.\n", biscuits / children);
+printf("%d are left over.\n", biscuits % children);
+printf("Exact share: %.1f\n", (double)biscuits / children);</pre>
+<p>Every number comes from the two variables, so the program is also right for 14 biscuits.</p></template>
 <p data-storage></p>
 </div>
 <p>If you get stuck, look back at <a href="../lesson-3/">Lesson 2.3</a> for int division and the remainder, and <a href="../lesson-4/">Lesson 2.4</a> for the exact share.</p>
 </article>
 <p class="pilot-next" data-progress data-lessons="values-1 values-2 values-3 values-4 values-5 values-task" data-finished="You have finished Chapter 2, the last chapter in this version." hidden></p>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 2.5 Unsigned numbers wrap around</a><a href="../"><span>Back to</span> Chapter 2 lessons</a></nav>
+<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 2.5 The range of an unsigned int</a><a href="../"><span>Back to</span> Chapter 2 lessons</a></nav>
 </main>
 <footer>
 <details class="source-details">
