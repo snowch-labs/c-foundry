@@ -29,7 +29,8 @@ class Parts(unittest.TestCase):
         self.items = [(part, item) for part, lanes in parts.parts().items() for lane in lanes for item in lane]
 
     def test_every_check_is_in_one_part(self):
-        files = {path.name for path in (ROOT / 'tests').glob('*.cjs')}
+        files = {path.relative_to(ROOT / 'tests').as_posix() for path in (ROOT / 'tests').rglob('*')
+                 if path.suffix in ('.cjs', '.mjs', '.js', '.ts')}
         self.assertEqual({item['file'] for _, item in self.items}, files - NOT_A_CHECK)
         for part, item in self.items:
             allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}}.get(item['file'], set())
@@ -39,7 +40,12 @@ class Parts(unittest.TestCase):
 
     def test_every_group_of_the_steps_runs_once_for_each_lesson(self):
         text = (ROOT / 'tests/steps-browser.cjs').read_text()
-        groups = re.findall(r'^    async (\w+)\(\) \{$', text[text.index('const groups = {'):], re.M)
+        table = text[text.index('  const groups = {\n'):]
+        table = table[:table.index('\n  };\n')]
+        # Every entry of the table has this one form, so none is missed below.
+        entries = [line for line in table.splitlines()[1:] if re.match(r'    [^ /}]', line)]
+        groups = [match[1] for match in (re.fullmatch(r'    async (\w+)\(\) \{', line) for line in entries) if match]
+        self.assertEqual(len(groups), len(entries), entries)
         self.assertEqual(len(groups), 12)
         self.assertLessEqual(EVERY_LESSON, set(groups))
         found = Counter((item['env']['ONLY'], item['env'].get('CHAPTER')) for _, item in self.items if item['file'] == 'steps-browser.cjs')
@@ -48,6 +54,12 @@ class Parts(unittest.TestCase):
         # A group goes through every lesson exactly if it is in the list above, and so has a chapter.
         bodies = re.split(r'^    async (\w+)\(\) \{$', text, flags=re.M)[1:]
         self.assertEqual({name for name, body in zip(bodies[::2], bodies[1::2]) if 'lessons(' in body}, EVERY_LESSON)
+
+    def test_the_header_is_checked_on_five_pages(self):
+        [item] = [item for _, item in self.items if item['file'] == 'header-check.cjs']
+        root = 'http://127.0.0.1:8156/c-foundry/'
+        self.assertEqual(item['args'], [root + page for page in (
+            '', 'chapters/first-program/', 'chapters/first-program/lesson-1/', 'chapters/values/', 'chapters/values/task/')])
 
     def test_every_lesson_and_task_belongs_to_a_part(self):
         lessons = [lesson['id'] for chapter in self.course for lesson in chapter['lessons']]
@@ -95,15 +107,23 @@ class Choice(unittest.TestCase):
     def test_one_chapter_alone(self):
         found, why = parts.choose(['site/chapters/two/lesson-1/index.html', 'course.sha256', 'pages.sha256'], self.folders)
         self.assertEqual(found, ['two', 'pages', 'linux'])
-        self.assertEqual(why, 'Only files of two changed. Not run: one, three.')
+        self.assertEqual(why, 'Only pages of two changed. Not run: one, three.')
         self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'pages', 'linux'])
 
     def test_everything_else_runs_all(self):
         for files in (None, [], ['course.sha256'], ['site/chapters/pilot.mjs'], ['site/chapters/four/index.html'], ['site/course.css'],
                       ['site/shell/theme.mjs'], ['runtime.json'], ['build.py'], ['tests/fix-steps.json'], ['.github/workflows/verify.yml'],
-                      ['site/chapters/two/index.html', 'site/index.html'], ['site/chapters/two']):
+                      ['site/chapters/two/index.html', 'site/index.html'], ['site/chapters/two'],
+                      ['site/chapters/two/more.mjs'], ['site/chapters/two/lesson-1/more.mjs'], ['site/chapters/two/a/b/index.html']):
             with self.subTest(files=files):
                 self.assertEqual(parts.choose(files, self.folders)[0], self.every)
+
+    def test_a_line_break_in_a_name_adds_no_output(self):
+        for name in ('site/a\nparts=["pages", "linux"]', 'site/chapters/two/index.html\n', 'a\rb', 'a\u2028b'):
+            with patch.object(parts, 'changed', lambda base: [name]), patch('builtins.print'):
+                self.assertEqual(parts.plan('x').splitlines(), [
+                    'parts=' + json.dumps([*parts.chapters(), 'pages', 'linux']),
+                    'why=All parts run: a file with an unusual name is not a page of one chapter.'])
 
     def test_changed_files_come_from_git_and_are_unknown_when_it_fails(self):
         self.assertIsNone(parts.changed('no-such-commit'))
@@ -167,8 +187,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(sum('python3 -B build.py' in step.get('run', '').splitlines() for name in self.jobs for step in self.jobs[name]['steps']), 1)
         self.assertIn('sha256sum --check pages.sha256', job['steps'][-1]['run'])
         plan = next(step for step in self.jobs['site']['steps'] if step.get('id') == 'plan')
-        # Only a pull request can leave a part out.
-        self.assertEqual(plan['env'], {'BASE': "${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}"})
+        # Only a pull request to main can leave a part out. A new base starts no new run.
+        self.assertEqual(plan['env'], {'BASE': "${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'HEAD^1' || '' }}"})
         self.assertEqual(self.jobs['site']['steps'][0]['with']['fetch-depth'], 2)
 
     def test_reads_only_and_pins_every_action(self):

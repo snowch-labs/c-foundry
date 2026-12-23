@@ -410,7 +410,7 @@ const PART = process.env.PART || 'all';
     await step('lesson-1', 'fix');
     assert.equal(await page.locator('#lesson-1 [data-donebar]').isVisible(), true);
     assert.deepEqual(errors, []);
-    console.log('PASS real runtime-linux: all ten examples, every Try it edit, the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, task variant check, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
+    console.log('PASS real runtime-linux: ' + (PART === 'all' ? 'all ten examples, every Try it edit, task variant check' : 'what the chapters share, the examples of Chapter 1') + ', the fix step of lesson 1.1, dense 47 KB code, compiler limit message, no-main hint, checker differences, failed-start retry, failed start keeps output, the marked choice, earlier output and done marks kept across pages, persistent warnings, stale output, focus, one build at a time, chapter task checks, timeout recovery, exit statuses, long files, curly-quote hint, quoted diagnostics and previous output');
   } finally {
     await browser.close();
   }

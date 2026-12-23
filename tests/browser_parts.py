@@ -77,15 +77,18 @@ def choose(files, folders):
     for name in files:
         if name in DIGESTS:
             continue
-        found = re.fullmatch(r'site/chapters/([a-z0-9-]+)/.+', name)
+        # Only pages count as one chapter's. Other pages could load a script from its folder.
+        found = re.fullmatch(r'site/chapters/([a-z0-9-]+)/(?:[a-z0-9-]+/)?index\.html', name)
         if not found or found[1] not in folders:
-            return every, f'All parts run: {name} is not in the folder of one chapter.'
+            # The reason goes into GitHub's file of outputs, where a line break would start another one.
+            shown = name if re.fullmatch(r'[A-Za-z0-9_./-]+', name) else 'a file with an unusual name'
+            return every, f'All parts run: {shown} is not a page of one chapter.'
         touched.add(found[1])
     if not touched:
         return every, 'All parts run: no chapter changed.'
     left = [folder for folder in folders if folder not in touched]
     return [part for part in every if part not in left], (
-        f'Only files of {", ".join(sorted(touched))} changed. Not run: {", ".join(left)}.' if left else 'All parts run.')
+        f'Only pages of {", ".join(sorted(touched))} changed. Not run: {", ".join(left)}.' if left else 'All parts run.')
 
 
 def changed(base):
