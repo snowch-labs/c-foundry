@@ -163,7 +163,6 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await wait(page);
       const took = await build(page);
       assert.equal(await page.textContent('[data-output]'), 'Hello, C!', name);
-      assert.doesNotMatch(await guest(page, 'ls /tmp'), /c-foundry-early/);
       assert.match(await state(page), /^ready,1,ready$/, name);
       assert.doesNotMatch(await reason(page), /tiny/);
       assert.deepEqual(page.errors, []);

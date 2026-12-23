@@ -20,11 +20,13 @@ export const LOW_BATTERY = 0.2;
 // How long the learner's build waits for the end of the tiny one. After that Linux
 // starts again for it.
 export const WAIT_MS = 150_000;
-// Its own folder, never a lesson's, and gone at the end. No learner's text is in it.
+// Its own folder, never a lesson's, with no text of the learner's. It is gone at the
+// end, or with this Linux when the learner's build ended the tiny one.
 const FOLDER = '/tmp/c-foundry-early';
 const TINY = '#include <stdio.h>\n\nint main(void) {\n    printf("Ready\\n");\n    return 0;\n}\n';
-export const tinyBuild = compiler => 'trap "cd /tmp && rm -rf ' + FOLDER + '" EXIT\nmkdir -p ' + FOLDER + ' && cd ' + FOLDER + ' || exit 1\n' +
-  'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; ' + compilerCall(compiler) + ') && ./next';
+export const tinyBuild = compiler => 'mkdir -p ' + FOLDER + ' && cd ' + FOLDER + ' || exit 1\n' +
+  'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; ' + compilerCall(compiler) + ') && ./next\n' +
+  'cd /tmp && rm -rf ' + FOLDER;
 
 export const messages = {
   starting: 'Linux is starting early, so that your first build is faster. No file is downloaded for it.',
