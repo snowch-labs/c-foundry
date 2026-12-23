@@ -110,10 +110,25 @@ function fixSpec(section, hints, variantTarget) {
       target: variantTarget, find: data.fixVariantFind, change: data.fixVariantChange,
       also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
         find: data.fixVariantAlsoFind} : null} : null,
-    // Each hint applies when its phase and its data-when-* patterns match.
-    hints: hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
-      warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot})),
+    hints: hintRules(hints),
   };
+}
+
+// Each hint applies when its phase and its data-when-* patterns match.
+function hintRules(hints) {
+  return hints.map(item => ({phase: item.dataset.phase, error: item.dataset.whenError, output: item.dataset.whenOutput,
+    warning: item.dataset.whenWarning, source: item.dataset.whenSource, code: item.dataset.whenCode, sourceNot: item.dataset.whenSourceNot}));
+}
+
+// A chapter task whose program asks for input. It has no steps: after each run the
+// page types its own lines, and the result stands below Output. Null for any other page.
+function taskOf(article) {
+  const inputs = article.querySelector('[data-task-inputs]');
+  if (!inputs) return null;
+  const hints = [...article.querySelectorAll('template[data-task-hint]')];
+  return {hints, feedback: article.querySelector('[data-task-feedback]'), general: article.querySelector('template[data-hint-general]'),
+    pass: article.querySelector('template[data-task-pass]'),
+    check: {inputs: JSON.parse(inputs.textContent), faulty: article.querySelector('[data-code]').defaultValue, hints: hintRules(hints)}};
 }
 
 // Mounts a lesson page, or a chapter's list of lessons, on the course's code
@@ -149,6 +164,7 @@ export function mount(main, {runner, environment, built}) {
   const lessons = [...main.querySelectorAll('.pilot-lesson')].map(article => ({
     article,
     form: formOf(article),
+    task: taskOf(article),
     // A lesson in steps: where the learner is, from its record, then the steps
     // themselves, and what each program last showed, kept while the other is in the editor.
     stepped: article.querySelector('.steps') !== null,
@@ -530,7 +546,7 @@ export function mount(main, {runner, environment, built}) {
     const count = chapterIds.filter(isDone).length;
     progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
-      'A lesson is done when you fix the program in its last step, and the task when your output matches the target.';
+      'A lesson is done when you fix the program in its last step, and the task when your program passes its check.';
     progressText.hidden = false;
   }
 
@@ -720,6 +736,16 @@ export function mount(main, {runner, environment, built}) {
     data.stopping = () => session.stopping;
     return session;
   }
+  // The check of a program that asks for input, with the lines that the page types.
+  // Null for a program that the page does not check.
+  function typedCheck(lesson, mode) {
+    if (lesson.form) return mode === 'fix' ? lesson.form.fix : null;
+    return lesson.task?.check ?? null;
+  }
+  // In a task the page itself shows Stop program in the place of Build and run. In steps, steps.mjs does.
+  function asking(lesson) {
+    if (lesson.task) lesson.article.classList.toggle('is-asking', Boolean(lesson.session?.begun));
+  }
   function begin(lesson, session) {
     if (session.begun) return;
     session.begun = true;
@@ -734,6 +760,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.status.textContent = '';
     // The last check was about another build.
     if (session.mode === 'fix') clearFixResult(lesson);
+    asking(lesson);
     controls(lesson);
   }
   // The program ended, or the page has no use for it now. One that still runs is
@@ -745,6 +772,7 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.isStale) markStale(lesson, true);
     // Build and run is back before it takes the focus from the field.
     lesson.steps?.render();
+    asking(lesson);
     lesson.input.ended(lesson.build);
   }
   // The program's answer: it waits for a line, or it ended.
@@ -769,9 +797,9 @@ export function mount(main, {runner, environment, built}) {
     lesson.saved = {text: lesson.lastOutput, source: text, last: lesson.lastOutput};
     save(lesson);
     const message = endMessage(turn, timeout);
-    if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (mode === 'fix' && turn.state === 'stop' ? ' To check your fix, let it end.' : ''));
+    if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let it end.' : ''));
     lesson.status.textContent = message;
-    if (mode === 'fix') checkInputs(lesson, session, turn);
+    if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
     else afterRun(lesson, mode, text, {compile: session.compile, run: {status: turn.status, out: turn.out, err: ''}});
   }
   // Type a line, end the input, or stop the program.
@@ -797,14 +825,16 @@ export function mount(main, {runner, environment, built}) {
   }
   // The learner's own run has ended. Now the page types its lines into the same program.
   function checkInputs(lesson, session, turn) {
-    const sets = lesson.form.fix.inputs;
+    const sets = typedCheck(lesson, session.mode).inputs;
     lesson.busy = true;
     lesson.status.textContent = 'Checking your program with other input…';
     job(lesson, {task: 'inputs', timeout: session.timeout, sets: sets.map(({lines, end}) => ({lines, end: Boolean(end)}))}, reply => {
       lesson.busy = false;
       if (!dropped(lesson)) {
         lesson.status.textContent = turn.state === 'exit' && !turn.status ? '' : endMessage(turn, session.timeout);
-        if (reply.results) afterRun(lesson, 'fix', session.text, {compile: session.compile, results: reply.results});
+        const checked = {compile: session.compile, results: reply.results};
+        if (reply.results && lesson.task) afterTask(lesson, session.text, checked);
+        else if (reply.results) afterRun(lesson, 'fix', session.text, checked);
         else ended(lesson, reply.cancelled ? reply.stage : stopMessage(reply.error));
       }
       controls(lesson);
@@ -931,6 +961,8 @@ export function mount(main, {runner, environment, built}) {
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, source: text,
       timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
+    // The last check of a task was about another build.
+    if (lesson.task) lesson.task.feedback.hidden = true;
     // A program that still waits goes when the next one starts.
     if (lesson.session) endSession(lesson);
     const session = lesson.input ? openSession(lesson, data, text, timeout) : null;
@@ -998,6 +1030,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.warnings = '';
     lesson.saved = undefined;
     lesson.missed = null;
+    if (lesson.task) lesson.task.feedback.hidden = true;
     setHint(lesson, '');
   }
 
@@ -1311,6 +1344,21 @@ export function mount(main, {runner, environment, built}) {
     }
   }
 
+  // After the page has typed its lines into a task's program.
+  function afterTask(lesson, text, reply) {
+    const {check, feedback, general, hints, pass} = lesson.task;
+    const verdict = fixVerdict({...reply, warnings: lesson.warnings, source: text}, check);
+    const heading = document.createElement('strong');
+    heading.textContent = verdict.pass ? 'Task done.' : 'Not finished yet.';
+    feedback.classList.toggle('is-wrong', !verdict.pass);
+    feedback.hidden = false;
+    feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
+      ...verdict.pass ? [typedSets(check.inputs)] : failedInput(check, reply.results, verdict.judged));
+    if (verdict.pass) complete(lesson);
+    // Below Output, which a phone may show alone.
+    feedback.scrollIntoView?.({block: 'nearest'});
+  }
+
   // The lines that the page typed when the program went wrong, and one tap away
   // what it showed beside what it should show.
   function failedInput(spec, results, judged) {
@@ -1587,7 +1635,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.build.addEventListener('click', () => request(lesson));
     if (lesson.article.dataset.typed !== undefined) {
       const stop = lesson.article.querySelector('[data-stop]');
-      lesson.input = mountProgramInput(lesson.output, {name: 'lesson ' + lesson.article.querySelector('h1').textContent.split(' ')[0],
+      lesson.input = mountProgramInput(lesson.output, {name: lesson.task ? 'the task' : 'lesson ' + lesson.article.querySelector('h1').textContent.split(' ')[0],
         keyboard: lesson.article.dataset.typed || 'text', stop,
         onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'), onStop: () => act(lesson, 'close')});
       cleanup.push(() => {

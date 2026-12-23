@@ -122,5 +122,25 @@
        {"name": "the total created in the loop", "replace": [["    int total = 0;\n", ""], ["int km = 0;", "int km = 0;\n        int total = 0;"], ["total = km", "total = total + km"]], "phase": "build", "hint": "The total must be there before the loop"},
        {"name": "the total printed in each pass", "replace": [["total = km;\n    }\n    printf(\"%d km\\n\", total);", "total = total + km;\n        printf(\"%d km\\n\", total);\n    }"]], "phase": "output", "hint": "Now the program prints in each pass."},
        {"name": "three times the last number", "replace": [["total = km", "total = 3 * km"]], "phase": "output", "hint": ""}]}
+  ],
+  "tasks": [
+    {"lesson": "decisions-loops-task",
+     "solutions": [
+       "#include <stdio.h>\n\nint main(void) {\n    int coffees = 0;\n    int total = 0;\n    while (coffees < 1) {\n        printf(\"How many coffees? \");\n        scanf(\"%d\", &coffees);\n    }\n    for (int i = 1; i <= coffees; i++) {\n        if (i % 3 == 0) {\n            printf(\"%d: free\\n\", i);\n        } else {\n            printf(\"%d: pay 3\\n\", i);\n            total = total + 3;\n        }\n    }\n    printf(\"Total: %d\\n\", total);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    int price = 3;\n    int sum = 0;\n    int i = 0;\n    printf(\"How many coffees? \");\n    scanf(\"%d\", &n);\n    while (n <= 0) {\n        printf(\"How many coffees? \");\n        scanf(\"%d\", &n);\n    }\n    while (i < n) {\n        i = i + 1;\n        printf(\"%d: \", i);\n        if (i % 3 != 0) {\n            printf(\"pay %d\\n\", price);\n            sum += price;\n        } else {\n            printf(\"free\\n\");\n        }\n    }\n    printf(\"Total: %d\\n\", sum);\n    return 0;\n}\n"],
+     "attempts": [
+       {"name": "no coffee free", "replace": [["i % 3 == 0", "i < 0"]], "phase": "output", "hint": "The third coffee is free."},
+       {"name": "only the third free", "replace": [["i % 3 == 0", "i == 3"]], "phase": "output", "hint": "The sixth coffee is free too"},
+       {"name": "counted from 0", "replace": [["int i = 1; i <= coffees", "int i = 0; i < coffees"]], "phase": "output", "hint": "The lines begin at 1 here"},
+       {"name": "the last coffee left out", "replace": [["i <= coffees", "i < coffees"]], "phase": "output", "hint": ""},
+       {"name": "free coffees in the total", "replace": [["            total = total + 3;\n        }\n", "        }\n        total = total + 3;\n"]], "phase": "output", "hint": "The total counts the free coffees too."},
+       {"name": "no total", "replace": [["            total = total + 3;\n", ""]], "phase": "output", "hint": "The total is still 0"},
+       {"name": "a total that starts again", "replace": [["total = total + 3", "total = 3"]], "phase": "output", "hint": "The total holds one price only."},
+       {"name": "a total typed in", "replace": [["\"Total: %d\\n\", total", "\"Total: 9\\n\""]], "phase": "output", "hint": ""},
+       {"name": "asked only once", "replace": [["while (coffees < 1)", "if (coffees < 1)"]], "phase": "early", "hint": "If the number is less than 1"},
+       {"name": "asked again only for 0", "replace": [["while (coffees < 1)", "while (coffees == 0)"]], "phase": "early", "hint": "If the number is less than 1"},
+       {"name": "1 refused", "replace": [["while (coffees < 1)", "while (coffees < 2)"]], "phase": "more", "hint": "After a number of 1 or more"},
+       {"name": "another question", "replace": [["How many coffees? ", "Coffees? "]], "phase": "output", "hint": ""},
+       {"name": "a loop that never ends", "replace": [["i++", "i--"]], "phase": "flood", "hint": ""}]}
   ]
 }

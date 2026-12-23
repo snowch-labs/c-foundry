@@ -149,6 +149,18 @@ The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each gu
 | 3.7 for | Rows, counted from 0 | 3: the count ends before 3 | The 3 times table, which leaves out its last line |
 | 3.8 A running total | Prices until 0 | 5, 8 and 0: the 0 ends the loop and keeps the total | Kilometres of three days, where each replaces the last |
 
+The chapter ends with a task, the coffee card. It asks how many coffees, asks again below 1, prints a line for each one, every third one free, and then the total.
+
+### A chapter task that asks
+
+The task has no steps. The learner writes the program and runs it. When it ends by itself, the page types its own lines into it, as in a fix step:
+
+- `[data-task-inputs]` holds the lines and turns, in the form of `[data-fix-inputs]`.
+- `template[data-task-hint]` holds a hint, with the phases and patterns of a fix hint. `data-hint-general` and `data-task-pass` hold the other two texts.
+- The result stands in `[data-task-feedback]`, below Output. A pass marks the task done.
+
+The programs that must pass or fail are under `tasks` in `tests/typed-steps.json`. The other two tasks keep their target output.
+
 For each limit that a goal names, `[data-fix-inputs]` has the last value on each side of it, so a moved limit does not pass.
 
 ### Early and out of order

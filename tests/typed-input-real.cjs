@@ -10,8 +10,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const playwright = require('playwright');
 const ENGINE = process.env.BROWSER || 'chromium';
-const {lessons} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
+const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
 const COMPILER = process.env.COMPILER || 'gcc';
+const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
 
 async function main() {
@@ -118,6 +119,55 @@ async function main() {
       await open();
       assert.equal(await text('#step-4 .step-result'), 'Fixed');
       console.log(`${lesson}: ${example.length} examples, ${fixes.length} fixes, ${attempts.length} wrong attempts`);
+    }
+    // A chapter task: no steps. The page checks after each run that ends by itself.
+    for (const {lesson, solutions, attempts} of tasks) {
+      if (process.env.LESSON && process.env.LESSON !== lesson) continue;
+      await page.goto(`${process.env.ROOT}chapters/${lesson.replace(/-task$/, '')}/task/`);
+      await page.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
+      const verdict = () => page.evaluate(() => { const box = document.querySelector('[data-task-feedback]'); return box.hidden ? '' : box.textContent; });
+      const run = async (source, lines) => {
+        await page.fill('[data-code]', source);
+        await page.click('[data-build]');
+        await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
+        for (let turn = 0; ; turn += 1) {
+          assert.ok(turn < 8);
+          await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') ||
+            document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
+          if (!await page.locator('.program-input.is-waiting').count()) break;
+          assert.equal(await page.isVisible('[data-build]'), false);
+          await say(lines[turn] ?? '4');
+        }
+      };
+      const starter = await code(), done = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + lesson);
+      await run(starter, []);
+      assert.match(await verdict(), /^Not finished yet\. /);
+      for (const item of attempts) {
+        await run(item.replace.reduce((source, [old, now]) => source.replaceAll(old, () => now), solutions[0]), ['4']);
+        const said = await verdict();
+        assert.ok(said.startsWith('Not finished yet. ' + item.hint), item.name + ': ' + said);
+        assert.ok(said.includes('Compare with the expected output'), item.name);
+      }
+      assert.equal(await done(), false);
+      // Stop, and a program that does not build, leave no old result.
+      await page.fill('[data-code]', solutions[0]);
+      await page.click('[data-build]');
+      await waits();
+      assert.equal(await verdict(), '');
+      await page.click('[data-stop]');
+      await ended();
+      assert.equal(await text('[data-status]'), 'You stopped the program. To check your program, let it end.');
+      await run(solutions[0].replace('return 0;', 'return 0'), []);
+      assert.equal(await verdict(), '');
+      assert.match(await text('[data-output]'), /errors:\n/);
+      for (const source of solutions) {
+        await run(source, ['0', '4']);
+        assert.match(await verdict(), /^Task done\. .* The page typed 4; then 7; then 1; then -2, 0, 3, and your program was right each time\.$/);
+        assert.ok(await done());
+        assert.ok(await inView('[data-task-feedback]'));
+      }
+      assert.match(await text('[data-progress]'), COUNT);
+      console.log(`${lesson}: ${solutions.length} solutions, ${attempts.length} wrong attempts`);
     }
     assert.deepEqual(errors, []);
   } finally {

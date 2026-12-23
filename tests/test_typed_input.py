@@ -96,20 +96,29 @@ class InputVerdict(unittest.TestCase):
 
 def page(lesson):
     chapter, number = lesson.rsplit('-', 1)
-    return (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+    return (ROOT/f"site/chapters/{chapter}/{'task' if number == 'task' else 'lesson-' + number}/index.html").read_text()
 
 
 def fix_spec(text):
     """What pilot.mjs's fixSpec reads from the page, for a program that asks."""
-    section = re.search(r'<section class="lesson-fix".*?</section>', text, re.S).group(0)
+    return check_spec(re.search(r'<section class="lesson-fix".*?</section>', text, re.S).group(0), 'fix',
+                      r'data-fix-source><code>(.*?)</code>', '\n')
+
+
+def task_spec(text):
+    """What pilot.mjs's taskOf reads from the page of a chapter task that asks."""
+    return check_spec(text, 'task', r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', '')
+
+
+def check_spec(section, kind, faulty, end):
     names = {'error': 'error', 'output': 'output', 'warning': 'warning', 'source': 'source', 'code': 'code', 'sourceNot': 'source-not'}
     hints, words = [], []
-    for attrs, inner in re.findall(r'<template data-fix-hint ([^>]*)>(.*?)</template>', section, re.S):
+    for attrs, inner in re.findall(rf'<template data-{kind}-hint ([^>]*)>(.*?)</template>', section, re.S):
         attrs = {name: html.unescape(value) for name, value in re.findall(r'([a-z-]+)="([^"]*)"', attrs)}
         hints.append({'phase': attrs['data-phase'], **{key: attrs['data-when-' + name] for key, name in names.items() if 'data-when-' + name in attrs}})
         words.append(html.unescape(re.sub(r'<[^>]+>', '', inner)))
-    return {'faulty': html.unescape(re.search(r'data-fix-source><code>(.*?)</code>', section, re.S).group(1)) + '\n',
-            'inputs': json.loads(re.search(r'data-fix-inputs>(.*?)</script>', section, re.S).group(1)),
+    return {'faulty': html.unescape(re.search(faulty, section, re.S).group(1)) + end,
+            'inputs': json.loads(re.search(rf'data-{kind}-inputs>(.*?)</script>', section, re.S).group(1)),
             'noWarnings': 'data-fix-no-warnings' in section, 'hints': hints}, words
 
 
@@ -175,7 +184,8 @@ def checked(source, sets):
                 'results': [] if built.returncode else typed_sets(folder + '/program', sets)}
 
 
-LESSONS = json.loads((ROOT/'tests/typed-steps.json').read_text())['lessons']
+CASES = json.loads((ROOT/'tests/typed-steps.json').read_text())
+LESSONS, TASKS = CASES['lessons'], CASES['tasks']
 
 
 @unittest.skipUnless(shutil.which('gcc') and shutil.which('node'), 'GCC or Node.js is unavailable')
@@ -187,14 +197,16 @@ class TypedLessons(unittest.TestCase):
         found = [path.read_text() for path in sorted((ROOT/'site/chapters').glob('*/*/index.html'))]
         self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-fix-inputs' in text],
                          [item['lesson'] for item in LESSONS])
+        self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-task-inputs' in text],
+                         [item['lesson'] for item in TASKS])
         for text in found:
-            # The page types into the fix, so its lesson has the terminal, Stop program and the letters.
-            self.assertEqual('data-fix-inputs' in text, bool(re.search(r'<article [^>]*data-typed="', text)))
-            self.assertEqual('data-fix-inputs' in text, 'data-stop hidden' in text)
+            # The page types into the program, so its page has the terminal, Stop program and the letters.
+            asks = 'data-fix-inputs' in text or 'data-task-inputs' in text
+            self.assertEqual(asks, bool(re.search(r'<article [^>]*data-typed="', text)))
+            self.assertEqual(asks, 'data-stop hidden' in text)
 
     def test_the_page_states_a_turn_for_every_line(self):
-        for lesson in LESSONS:
-            spec, _ = fix_spec(page(lesson['lesson']))
+        for spec, _ in [fix_spec(page(item['lesson'])) for item in LESSONS] + [task_spec(page(item['lesson'])) for item in TASKS]:
             self.assertGreaterEqual(len(spec['inputs']), 3)
             for item in spec['inputs']:
                 # One turn before the first line, and one after each line or the end of input.
@@ -226,6 +238,30 @@ class TypedLessons(unittest.TestCase):
                         self.assertTrue(verdict['hint'] >= 0 and words[verdict['hint']].startswith(case['hint']), verdict)
                     else:
                         self.assertEqual(verdict['hint'], -1)
+
+    def test_tasks(self):
+        for task in TASKS:
+            text = page(task['lesson'])
+            spec, words = task_spec(text)
+            self.assertEqual(self.verdict(spec['faulty'], spec)['hint'], -1)
+            for source in task['solutions']:
+                self.assertEqual(checked(source, [])['warnings'], '')
+                self.assertTrue(self.verdict(source, spec)['pass'])
+            # The dialogue on the page is one that a right program has.
+            shown = re.search(r'data-task-shown>(.*?)</pre>', text, re.S).group(1)
+            lines = re.findall(r'<b class="program-typed">(.*?)</b>', shown)
+            turns = [turn.lstrip('\n') if at else turn for at, turn in enumerate(re.split(r'<b class="program-typed">.*?</b>', shown))]
+            self.assertEqual([turn.rstrip('\n') for turn in checked(task['solutions'][0], [{'lines': lines}])['results'][0]['turns']], turns)
+            for case in task['attempts']:
+                source = task['solutions'][0]
+                for old, new in case['replace']:
+                    self.assertIn(old, source, case['name'])
+                    source = source.replace(old, new)
+                with self.subTest(task=task['lesson'], case=case['name']):
+                    verdict = self.verdict(source, spec)
+                    self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
+                    hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
+                    self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
 
     def test_copying_the_example_does_not_pass(self):
         """As in test_pilot.py: the whole example, and each of its lines over each line of the program."""
