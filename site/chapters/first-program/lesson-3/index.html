@@ -77,7 +77,7 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>Ordinary text in the format string goes to Output as it is. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument. <a href="../../values/lesson-1/">Chapter 2 introduces more types and their conversions</a>.</p>
 <h3>Watch for</h3>
-<p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. GCC warns about most missing or wrong arguments, and this page shows GCC’s warnings at the top of Output.</p>
+<p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. The compiler, GCC, warns about most missing or wrong arguments, and this page shows GCC’s warnings at the top of Output.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
 </div>
 <details class="lesson-try" open>
