@@ -515,3 +515,7 @@ independent agents read these commits before the merge:
 The page also moved by a line at the first edit in step 3, first because of a
 longer note and then, in a wider font, because of a longer button name. Both
 are short again.
+
+One commit after these looks changes the old words of the offer of a newer Linux
+in `tests/runtime-browser.cjs`, and this record. It changes nothing that a
+learner gets, so it had no look of its own.

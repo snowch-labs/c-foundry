@@ -346,7 +346,7 @@ async function main() {
     await build(third, L11);
     await update.waitFor();
     report.offer = await update.textContent();
-    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new one\? About \d+ MB more\. Then you can remove the old one in Settings\./);
+    assert.match(report.offer, /^This course now uses a newer version of Linux than the one on this device\. Save the new version\? About \d+ MB more\. Then you can remove the old version in Settings\./);
     assert.equal(await update.locator('[data-source-link]').count(), 1);
     await update.locator('[data-offer-later]').click();
     assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
