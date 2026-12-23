@@ -725,8 +725,9 @@ device, Linux now starts and builds a tiny program of its own (`site/early.mjs`)
   that has Linux.
 - It has its own folder in Linux. The learner's folder, history and Output stay
   as they are.
-- The learner's build waits for the rest of the tiny one, then uses the same Linux.
-  After 150 seconds it waits no longer, and Linux starts again for it.
+- The learner's build ends the tiny one and uses the same Linux. On a slow computer
+  the end can take a while, and the learner's build waits for it. After 150 seconds
+  it waits no longer, and Linux starts again for it.
 - It opens no dialog and says nothing when it fails. Then Linux starts on Build
   and run, as before. While it works, the header and Settings say so.
 

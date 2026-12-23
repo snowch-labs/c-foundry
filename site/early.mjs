@@ -17,20 +17,19 @@ export const START_FILES = ['offline-manifest.json', 'frame.html', 'frame.mjs', 
 // One Linux needs 256 MB, so only one tab at a time starts early.
 export const LOCK = 'c-foundry:linux';
 export const LOW_BATTERY = 0.2;
-// How long the learner's build waits for the rest of the tiny one. After that Linux
+// How long the learner's build waits for the end of the tiny one. After that Linux
 // starts again for it.
 export const WAIT_MS = 150_000;
 // Its own folder, never a lesson's, and gone at the end. No learner's text is in it.
 const FOLDER = '/tmp/c-foundry-early';
 const TINY = '#include <stdio.h>\n\nint main(void) {\n    printf("Ready\\n");\n    return 0;\n}\n';
-export const tinyBuild = compiler => 'mkdir -p ' + FOLDER + ' && cd ' + FOLDER + ' || exit 1\n' +
-  'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; ' + compilerCall(compiler) + ') && ./next\n' +
-  'cd /tmp && rm -rf ' + FOLDER;
+export const tinyBuild = compiler => 'trap "cd /tmp && rm -rf ' + FOLDER + '" EXIT\nmkdir -p ' + FOLDER + ' && cd ' + FOLDER + ' || exit 1\n' +
+  'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; ' + compilerCall(compiler) + ') && ./next';
 
 export const messages = {
   starting: 'Linux is starting early, so that your first build is faster. No file is downloaded for it.',
   building: 'Linux is ready. It builds a tiny program of its own in the background, so that your first build is faster. Build and run works now.',
-  waiting: 'Linux finishes its own tiny program first. Then it builds yours.',
+  waiting: 'Linux ends its own tiny program first. Then it builds yours.',
   again: 'Linux starts again for your build…',
 };
 
@@ -110,23 +109,25 @@ export function mountEarlyStart({runner, pin, introduced, report = () => {}}) {
   environment.early = {
     // A start or a Linux that failed. True if nobody had asked for it, so nothing is said.
     fail: giveUp,
-    // The learner's build is next. It waits for the rest of the tiny one, which is the
-    // work that makes it faster. If that takes too long, Linux starts again for it, and
-    // this gives what the start said.
+    // The learner's build is next. The tiny one is told to end. A slow computer may need
+    // long for that, and then it is waited for. If it takes too long, Linux starts again
+    // for the learner's build, and this gives what the start said.
     async giveWay({stage}) {
       lift();
       if (!build) return null;
       report('waited');
       // The time limit of the learner's build starts after this.
       stage(messages.waiting, 'compiling', {waiting: true});
+      const run = build, frame = await runtime();
+      // Both, so that no late interrupt can reach the learner's build.
+      const ended = Promise.all([run, frame.call('interrupt').catch(() => {})]);
       let timer;
       const late = new Promise(resolve => { timer = setTimeout(resolve, WAIT_MS, true); });
-      const again = await Promise.race([build, late]);
+      const again = await Promise.race([ended.then(() => false), late]);
       clearTimeout(timer);
       if (!again) return null;
       end('restarted');
       stage(messages.again, 'starting', {waiting: true});
-      const frame = await runtime();
       await within(frame.call('stop'), 10_000).catch(() => frame.retry({force: true}));
       return frame.call('start');
     },

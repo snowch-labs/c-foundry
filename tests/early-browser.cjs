@@ -193,15 +193,19 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
     }
     // A slow computer: the learner's build runs, whenever it is chosen.
     if (process.env.SLOW) {
-      for (const rate of process.env.SLOW.split(',').map(Number)) for (const wait of [0, 3]) {
-        const page = await open(context);
+      for (const rate of process.env.SLOW.split(',').map(Number)) for (const wait of [null, 0, 3]) {
+        const page = await context.newPage();
+        // First without an early start, to compare.
+        if (wait === null) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'locks', {value: undefined}));
+        await page.goto(LESSON);
+        await page.waitForFunction(() => window.cFoundryCodeRunner && document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
         await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate});
-        await saying(page, 'tiny program', 300000);
-        await seconds(wait);
+        if (wait !== null) await saying(page, 'tiny program', 300000);
+        await seconds(wait ?? 0);
         const took = await build(page);
         assert.equal(await page.textContent('[data-output]'), 'Hello, C!');
         assert.match(await state(page), /^ready,1,ready$/);
-        console.log(`${rate} times slower, ${wait} s into the tiny build: ${took} ms`);
+        console.log(`${rate} times slower, ${wait === null ? 'no early start' : wait + ' s into the tiny build'}: ${took} ms`);
         await page.close();
       }
     }
@@ -296,25 +300,6 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       await seconds(3);
       await page.close();
     }
-    // Without the runtime's worker nothing starts, and nothing is downloaded.
-    {
-      const page = await context.newPage(), sw = version + '0.2.0-rc.3/sw.js';
-      page.errors = [];
-      await page.goto(root + 'runtime.json');
-      site.state.missing.add(sw);
-      await page.evaluate(async () => { for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister(); });
-      site.state.asked.length = 0;
-      await page.goto(LESSON);
-      await page.waitForFunction(() => window.cFoundryCodeRunner);
-      await seconds(4);
-      assert.equal(await state(page), 'stopped,0,neutral');
-      assert.deepEqual(site.state.asked.filter(name => name.startsWith('/runtime-linux/v')), []);
-      await quiet(page);
-      site.state.missing.delete(sw);
-      await build(page);
-      await seconds(3);
-      await page.close();
-    }
     // A version that was withdrawn does not start, and says so only when the learner builds.
     {
       site.state.asked.length = 0;
@@ -336,6 +321,25 @@ const {checkRelease, serve} = require('./runtime-browser.cjs');
       const page = await open(context);
       await saying(page, 'tiny program', 60000);
       site.state.runtimeOnline = true;
+      await page.close();
+    }
+    // Without the runtime's worker nothing starts, and nothing is downloaded.
+    {
+      const page = await context.newPage(), sw = version + '0.2.0-rc.3/sw.js';
+      page.errors = [];
+      await page.goto(root + 'runtime.json');
+      site.state.missing.add(sw);
+      await page.evaluate(async () => { for (const worker of await navigator.serviceWorker.getRegistrations()) await worker.unregister(); });
+      site.state.asked.length = 0;
+      await page.goto(LESSON);
+      await page.waitForFunction(() => window.cFoundryCodeRunner);
+      await seconds(4);
+      assert.equal(await state(page), 'stopped,0,neutral');
+      assert.deepEqual(site.state.asked.filter(name => name.startsWith('/runtime-linux/v')), []);
+      await quiet(page);
+      site.state.missing.delete(sw);
+      await build(page);
+      await seconds(3);
       await page.close();
     }
     await context.close();
