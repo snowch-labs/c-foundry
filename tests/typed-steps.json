@@ -107,6 +107,20 @@
        {"name": "counted down", "replace": [["i++", "i--"]], "phase": "flood", "hint": "The loop went on and on."},
        {"name": "a semicolon after the line", "replace": [["i < top; i++) {", "i <= top; i++); {"]], "phase": "build", "hint": "A semicolon straight after"},
        {"name": "commas between the parts", "replace": [["int i = 1; i < top; i++", "int i = 1, i <= top, i++"]], "phase": "build", "hint": "The three parts of a for line"},
-       {"name": "started at 2", "replace": [["int i = 1", "int i = 2"]], "phase": "output", "hint": ""}]}
+       {"name": "started at 2", "replace": [["int i = 1", "int i = 2"]], "phase": "output", "hint": ""}]},
+    {"lesson": "decisions-loops-8",
+     "example": [{"lines": ["5", "8", "0"], "out": "Price, 0 to end? Price, 0 to end? Price, 0 to end? Total: 13\n"}, {"lines": ["0"], "out": "Price, 0 to end? Total: 0\n"}],
+     "fixes": [
+       {"name": "the kilometres added", "replace": [["total = km", "total = total + km"]]},
+       {"name": "the short form", "replace": [["total = km", "total += km"]]},
+       {"name": "the other way round", "replace": [["total = km", "total = km + total"]]}],
+     "attempts": [
+       {"name": "the plus sign after the equals sign", "replace": [["total = km", "total =+ km"]], "phase": "output", "hint": "That still stores only the last number."},
+       {"name": "a sum that is not stored", "replace": [["total = km", "total + km"]], "phase": "output", "hint": "That works out a sum"},
+       {"name": "the sum in the other variable", "replace": [["total = km", "km = total + km"]], "phase": "output", "hint": "The sum goes into km there"},
+       {"name": "the number of the day added", "replace": [["total = km", "total = total + i"]], "phase": "output", "hint": "That adds the number of the day."},
+       {"name": "the total created in the loop", "replace": [["    int total = 0;\n", ""], ["int km = 0;", "int km = 0;\n        int total = 0;"], ["total = km", "total = total + km"]], "phase": "build", "hint": "The total must be there before the loop"},
+       {"name": "the total printed in each pass", "replace": [["total = km;\n    }\n    printf(\"%d km\\n\", total);", "total = total + km;\n        printf(\"%d km\\n\", total);\n    }"]], "phase": "output", "hint": "Now the program prints in each pass."},
+       {"name": "three times the last number", "replace": [["total = km", "total = 3 * km"]], "phase": "output", "hint": ""}]}
   ]
 }
