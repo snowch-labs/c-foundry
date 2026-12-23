@@ -150,16 +150,16 @@ if (panel) {
   panel.append(note);
 }
 
-// The pinned runtime's full save for offline use (rc.2). Its size is the sum
+// The pinned runtime's full save for offline use (rc.3). Its size is the sum
 // of the version's offline-manifest.json; the archive's size and SHA-256 are
 // the release asset's. The runtime's address comes only from runtime_url.
 // tests/test_runtime_pin.py ties these values to the tag in runtime.json.
 const RUNTIME_OFFLINE = {
-  bytes: 316_943_937,
+  bytes: 317_273_300,
   archive: {
-    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/runtime-linux-v0.2.0-rc.2-offline.tar',
-    size: 1_110_814_720,
-    sha256: '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d',
+    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-v0.2.0-rc.3-offline.tar',
+    size: 1_111_214_080,
+    sha256: '307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3',
   },
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
