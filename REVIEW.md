@@ -496,10 +496,22 @@ The points to fix first were:
 On 2026-12-23 the owner decided the new question of lesson 1.4: what will Output
 show when one line has a mistake?
 
-**Limits.** No licensing review was made of either pull request. Neither changed
-the pinned runtime, the shared shell or a licence text. The reviews read the
-lessons, the fixes and the saved work. They had no list of wording rules, so
-unclear words passed: issue
+**Licences.** Neither pull request had a licensing review of its own.
+
+- **29:** no licensing look is recorded. Its files do not include the runtime
+  pin, the shared shell or a licence text. Its merge is part of the commits of
+  pull request 28 that were reviewed for licences, but those reviews do not name
+  it.
+- **30:** an independent automated agent checked at `eea9636` whether anything
+  about licences changed since `777a642`. The runtime pin, the shell, the
+  licence texts, the source blocks and the two warnings are the same, and no
+  outside file, link or library came in. Its result: "Pull request 30 changes
+  nothing for the licences." It did not check the new lesson texts for copied
+  text. No public comment was made. It is a careful reading by a machine, not
+  legal advice.
+
+**Limits.** The reviews read the lessons, the fixes and the saved work. They had
+no list of wording rules, so unclear words passed: issue
 [43](https://github.com/snowch-labs/c-foundry/issues/43). A screen reader, a
 printer and a real on-screen keyboard were not tried.
 

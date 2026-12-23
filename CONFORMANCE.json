@@ -517,7 +517,7 @@
     },
     "CDG-40": {
       "verdict": "partly",
-      "evidence": "REVIEW.md has an inventory of each input with its terms, and pull requests 28 and 32 had independent licensing reviews. Pull requests 29 and 30 had no licensing review; they changed the course's own text, code and tests only.",
+      "evidence": "REVIEW.md has an inventory of each input with its terms, and pull requests 28 and 32 had independent licensing reviews. Pull request 30 had only a check that nothing about licences changed, and pull request 29 had none. The new lesson texts were not checked for copied text.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "CDG-41": {
@@ -901,7 +901,7 @@
     },
     "LC-3": {
       "verdict": "meets",
-      "evidence": "REVIEW.md records for pull request 28 the reviewer, scope, decision and evidence, with both last looks at c1373a8, and for pull request 32 the licensing review at 9adc10f. The entries for pull requests 29 and 30 say that no licensing review was made, and why."
+      "evidence": "REVIEW.md records for pull request 28 the reviewer, scope, decision and evidence, with both last looks at c1373a8, and for pull request 32 the licensing review at 9adc10f. The entry for pull requests 29 and 30 says that neither had a licensing review, and what was checked for 30."
     },
     "LCR-1": {
       "verdict": "meets",
@@ -913,7 +913,7 @@
     },
     "LCR-3": {
       "verdict": "partly",
-      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review. Pull requests 29 and 30 had none. They changed no pinned runtime, no shell file and no licence text (REVIEW.md).",
+      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review. Pull request 30 had a check at eea9636 that nothing about licences changed, not a review. Pull request 29 had neither (REVIEW.md).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "RRC-1": {
