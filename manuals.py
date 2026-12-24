@@ -83,7 +83,7 @@ ENTRIES = [
              before='char word[] = "carpet";', after='printf("%s\\n", word);', shows='car\n', code=r"'\\0'", words='end zero null terminator'),
     language('list-of-texts', TEXT, 'char names[3][5] = {...}', 'Makes a list of texts. Each text has the same room.',
              'char pets[3][5] = {\n    "cat", "dog", "fish"\n};', 'Multidimensional Arrays', after='printf("%s\\n", pets[2]);', shows='fish\n',
-             note='The first number counts the texts. The second number is the room for each text, with its zero byte.', code=r'char \w+\s*\[\w*\]\s*\[', words='array several strings two dimensions'),
+             note='The first number counts the texts. The second number is the room for each text, with its zero byte.', code=r'char \w+\s*\[\w*\]\s*\[', words='array several strings 2d array two-dimensional table rows'),
     language('text', TEXT, 'char name[] = "text"', 'Makes an array that holds a text, with a zero byte at its end.',
              'char name[] = "Ada";', 'Strings', note='This array has 4 places: three letters and the zero byte.',
              after='printf("%d\\n", (int)sizeof name);', shows='4\n', code=r'\bchar \w+\[', words='string array'),

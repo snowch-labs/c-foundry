@@ -195,7 +195,7 @@ export const REFERENCE = {
    "note": "The first number counts the texts. The second number is the room for each text, with its zero byte.",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Multidimensional-Arrays.html",
-   "words": "array several strings two dimensions",
+   "words": "array several strings 2d array two-dimensional table rows",
    "first": "lesson 5.7"
   },
   {

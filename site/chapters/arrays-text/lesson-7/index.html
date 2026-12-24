@@ -7,15 +7,15 @@
 <title>5.7 A list of texts · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=0c23396dcc83">
-<link rel="stylesheet" href="../../../c-foundry.css?v=0c23396dcc83">
-<script src="../../../theme.js?v=0c23396dcc83"></script>
-<script type="module" src="../../../app.mjs?v=0c23396dcc83"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9d40462f398b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9d40462f398b">
+<script src="../../../theme.js?v=9d40462f398b"></script>
+<script type="module" src="../../../app.mjs?v=9d40462f398b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 7 of 7</span></p>
@@ -135,14 +135,14 @@ int main(void) {
 <pre data-fix-variant-target hidden>soup
 egg
 jam</pre>
-<template data-fix-hint data-phase="output" data-when-source="foods\s*\[\s*(?!3\s*\])\w+\s*\]\s*\[\s*4\s*\]\s*=">The first number says how many texts the list has, and three is right. The second number is the room for each text.</template>
-<template data-fix-hint data-phase="output" data-when-source="foods\s*\[\s*\w*\s*\]\s*\[\s*[1-3]\s*\]\s*=">Each text has less room now, and rice needs more. Count its letters, and add the zero byte.</template>
-<template data-fix-hint data-phase="output" data-when-code="i\s*(?:&lt;\s*[^3\s]|&lt;=|&gt;)">The loop was right. The list has three texts, with the index 0, 1 and 2.</template>
-<template data-fix-hint data-phase="build" data-when-source="foods\s*\[\s*\w*\s*\]\s*\[\s*\]\s*=">C can count the texts, but not the room for each text. The second pair of square brackets needs a number.</template>
+<template data-fix-hint data-phase="output" data-when-source="char\s+foods\s*\[\s*(?!3\s*\])\w+\s*\]\s*\[">The first number says how many texts the list has, and three is right. The second number is the room for each text.</template>
+<template data-fix-hint data-phase="output" data-when-source="char\s+foods\s*\[\s*\w*\s*\]\s*\[\s*[1-3]\s*\]">Each text has less room now, and rice needs more. Count its letters, and add the zero byte.</template>
+<template data-fix-hint data-phase="output" data-when-code="i\s*(?:&lt;\s*(?![3=])\d|&lt;=\s*(?!2)\d)">The loop was right. The list has three texts, with the index 0, 1 and 2.</template>
+<template data-fix-hint data-phase="build" data-when-source="char\s+foods\s*\[\s*\w*\s*\]\s*\[\s*\]">C can count the texts, but not the room for each text. The second pair of square brackets needs a number.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed rice to soup, and Output did not show soup. Print the texts of the list in the loop.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the word rice in the list. The fault is in the room for the texts.</template>
 <template data-hint-general>To print a text, <code>printf</code> goes on until the zero byte. How many places does the word rice need, with its zero byte? How many places does each text have here?</template>
-<template data-fix-pass>Each text has room for five characters now. So the zero byte of rice has a place, and <code>printf</code> stops there.</template>
+<template data-fix-pass>Each text has enough room now. So the zero byte of rice has a place, and <code>printf</code> stops there.</template>
 <template data-answer data-answer-lines="4"><p>The line with the two numbers should be:</p>
 <pre class="code-block">    char foods[3][5] = {</pre>
 <p>The word rice has four letters, and its zero byte needs the fifth place. With only four places, the zero byte was missing, so <code>printf</code> went on into the next text. GCC does not warn about this.</p></template>
