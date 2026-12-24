@@ -1,0 +1,94 @@
+// The course without a connection, with the real worker, the real Linux and a
+// server that destroys every connection. A learner saves the course in Settings
+// on one lesson. Then a lesson that this browser never opened opens in a new
+// tab, a program builds and runs there, and the way to the next lesson works.
+// Usage: node tests/offline-browser.cjs RUNTIME_ROOT   (BROWSER=firefox or webkit)
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const playwright = require('playwright');
+const {checkRelease, serve, build, openStep} = require('./runtime-browser.cjs');
+
+const ENGINE = process.env.BROWSER || 'chromium';
+const SHOTS = process.env.SHOTS;
+const says = (page, pattern, timeout = 60_000) => page.waitForFunction(source =>
+  new RegExp(source).test(document.querySelector('#runtime-offline-status')?.textContent ?? ''), pattern.source, {timeout});
+
+async function main() {
+  const root = path.resolve(process.argv[2] ?? '');
+  checkRelease(root);
+  const {server, state, origin} = await serve(root);
+  const course = origin + '/c-foundry/';
+  const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || '/usr/bin/google-chrome'}
+    : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
+  const report = {};
+  try {
+    const context = await browser.newContext({viewport: {width: 390, height: 844}});
+    const errors = [];
+    context.on('page', page => page.on('pageerror', error => errors.push(String(error))));
+    const page = await context.newPage();
+    const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({path: path.join(SHOTS, name + '.png')}); };
+    await page.goto(course + 'chapters/first-program/lesson-1/');
+    await page.locator('#app-status-open:enabled').click();
+    await page.locator('#runtime-look').waitFor();
+    assert.equal(await page.textContent('#runtime-look'), 'Save this course');
+    await shot(page, 'settings-1');
+    await page.click('#runtime-look');
+    await says(page, /^This course is not saved on this device\./);
+    await page.locator('#runtime-save:enabled').waitFor();
+    report.size = await page.textContent('#runtime-size');
+    await shot(page, 'settings-2');
+    const began = Date.now();
+    await page.click('#runtime-save');
+    await page.waitForTimeout(1500);
+    await shot(page, 'settings-3');
+    await says(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/, 600_000);
+    report.savedMs = Date.now() - began;
+    assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
+    await shot(page, 'settings-4');
+    await page.close();
+
+    state.online = false;
+    server.closeAllConnections();
+    const other = await context.newPage();
+    // Every page of the course, from its own list, each as a new load.
+    await other.goto(course);
+    const pages = await other.evaluate(async () => {
+      const names = (await caches.keys()).filter(name => name.includes(':lessons-'));
+      const cache = await caches.open(names[0]);
+      const found = (await cache.keys()).map(request => request.url).filter(url => url.endsWith('/index.html'));
+      // A page that moved sends the browser on, so its check waits for the page it leads to.
+      return Promise.all(found.map(async url => ({url, moved: /http-equiv="refresh"/.test(await (await cache.match(url)).text())})));
+    });
+    assert.ok(pages.length > 40, String(pages.length));
+    for (const {url, moved} of pages) {
+      const address = url.replace(/index\.html$/, '');
+      const answer = await other.goto(address);
+      assert.equal(answer.status(), 200, url);
+      if (moved) await other.waitForURL(now => now.href !== address, {waitUntil: 'load'});
+      await other.locator('main h1').first().waitFor({state: 'attached', timeout: 10_000});
+    }
+    report.pages = pages.length;
+    const lesson = 'article[data-lesson="pointers-1"]';
+    await other.goto(course + 'chapters/pointers/lesson-1/');
+    await other.locator('#app-status-open:enabled').waitFor();
+    await openStep(other, lesson, 'run');
+    report.offline = await build(other, lesson);
+    assert.match(report.offline.status, /^Built and ran/, report.offline.output);
+    await other.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
+    await shot(other, 'offline-run');
+    // A link to another lesson changes the page in place, and Linux stays.
+    await other.locator('a[href$="lesson-2/"]:visible').first().click();
+    await other.waitForSelector('article[data-lesson="pointers-2"]');
+    assert.equal(await other.evaluate(() => Boolean(window.cFoundryCodeRunner)), true);
+    await other.click('#app-status-open');
+    await says(other, /^This course is saved on this device\.$/);
+    await shot(other, 'settings-5');
+    assert.deepEqual(errors, []);
+    console.log('PASS offline', JSON.stringify(report));
+  } finally {
+    await browser.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

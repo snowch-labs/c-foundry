@@ -54,19 +54,32 @@ function checkRelease(root) {
 // .work/web/c-foundry). port 0 picks a free port.
 function serve(root, {site = SITE, port = 0} = {}) {
   const versionRoot = path.join(root, 'runtime-linux', VERSION);
-  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  const state = {online: true, runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  // The pin, with runtime_url moved to this origin.
+  const localPin = () => {
+    const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
+    pin.runtimes[0].runtime_url = `http://127.0.0.1:${server.address().port}${RUNTIME_PATH}`;
+    return Buffer.from(JSON.stringify(pin));
+  };
   const server = http.createServer(async (req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://local').pathname);
     const runtime = name.startsWith('/runtime-linux/');
+    if (!state.online) return req.socket.destroy();
     if (runtime && !state.runtimeOnline) { state.refused++; return req.socket.destroy(); }
     if (state.missing.has(name)) return res.writeHead(404).end();
     if (runtime) state.asked.push(name);
     if (runtime && state.slow && name.endsWith(state.slow)) await new Promise(resolve => setTimeout(resolve, 5000));
     let body, file;
     if (name === '/c-foundry/runtime.json') {
-      const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
-      pin.runtimes[0].runtime_url = `http://127.0.0.1:${server.address().port}${RUNTIME_PATH}`;
-      body = Buffer.from(JSON.stringify(pin));
+      body = localPin();
+      file = name;
+    } else if (name === '/c-foundry/course-files.json') {
+      // The list of the course's files, with the pin as it is served here.
+      const list = JSON.parse(fs.readFileSync(path.join(site, 'course-files.json'), 'utf8')), pin = localPin();
+      const row = list.files.find(item => item.path === 'runtime.json');
+      list.bytes += pin.length - row.bytes;
+      Object.assign(row, {bytes: pin.length, sha256: sha256(pin)});
+      body = Buffer.from(JSON.stringify(list));
       file = name;
     } else if (name === '/runtime-linux/status.json') {
       body = Buffer.from(JSON.stringify({runtime: 'runtime-linux', versions: {[VERSION]: state.status}}));

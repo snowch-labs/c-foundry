@@ -118,11 +118,8 @@ def main(argv):
     readme.write_text(notice(readme.read_text()))
     Path('shell.sha256').write_text(sums(names, build.SHARED/SOURCE, SOURCE))
     Path('shared.sha256').write_text(sums(build.pins(Path('shared.sha256')), build.SHARED))
-    Path('course.sha256').write_text(sums(sorted(build.files(build.COURSE)), build.COURSE))
-    shutil.rmtree('.work/web', ignore_errors=True)
     # A new process, because build.py itself has changed.
-    subprocess.run([sys.executable, '-B', 'build.py'], check=True)
-    Path('pages.sha256').write_text(build.digest(Path('.work/SHA256SUMS')) + '  .work/SHA256SUMS\n')
+    subprocess.run([sys.executable, '-B', 'build.py', 'seal'], check=True)
     print('site/shell/ is the shared shell at ' + new)
 
 

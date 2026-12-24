@@ -13,6 +13,7 @@ import { mountSettingsChoice } from './shell/settings-choice.mjs';
 import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
 import { readRuntimePin } from './shell/runtime-frame.mjs';
+import { mountCourseCopy } from './shell/course-copy.mjs';
 import { mountRuntimeOffline, roundMegabytes, sameRuntime } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
 import { mountAppStatus } from './status.mjs';
@@ -184,9 +185,6 @@ let linux = null;
 const newer = missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
   `About ${roundMegabytes(missing)} MB more. The old version is then removed.`;
 const LINUX = {
-  canSave: 'Saving Linux lets it start without downloading again.',
-  lookSave: 'Save Linux',
-  save: 'Save now',
   clearing: 'Clearing this site’s data in the browser removes your work and every downloaded file, in every course.',
   updateOffer: (label, missing) => newer(missing),
   offer: newer,
@@ -194,8 +192,11 @@ const LINUX = {
   updateSave: 'Save Linux',
   offerSave: 'Save Linux',
   offerSaving: 'Saving Linux. Settings in the header shows the progress. You can keep working.',
-  offerDeclined: 'Nothing was saved. You can save Linux in Settings.',
+  offerDeclined: 'Nothing was saved. You can save this course in Settings.',
 };
+// The lessons on this device: pages kept from visits, and every lesson once the
+// learner saves the course. The worker is site/sw.js.
+const copy = mountCourseCopy({appId: shell.appId, root: ROOT});
 async function olderSaved() {
   if (!linux) return false;
   if (!linux.state.usage) await linux.refresh();
@@ -216,12 +217,7 @@ if (actions) {
     const label = pin.tag.replace(/-(v\d.*)$/, ' $1');
     missing.hidden = true;
     linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '[data-status-missing]', addons: false,
-      offerAfter: afterOutput, text: LINUX, storage, stop: () => runner.release()});
-    // Always there, also once Linux is saved.
-    const lessons = document.createElement('p');
-    lessons.className = 'runtime-state';
-    lessons.textContent = 'Lessons still need a connection.';
-    dialog.querySelector('.runtime-look').before(lessons);
+      offerAfter: afterOutput, text: LINUX, storage, course: copy, stop: () => runner.release()});
   }, () => {
     shown = null;
     missing.hidden = false;
