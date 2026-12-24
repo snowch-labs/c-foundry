@@ -90,11 +90,11 @@ export const defaultRuntimeText = {
     'Remove the kept files, or save Linux, which replaces them.',
   verifyNothing: 'There are no Linux files on this device to check.',
   remove: 'Remove saved Linux files',
-  removeQuestion: label => `Remove the saved copy of ${label} from this device? Linux stops first if it is running. ` +
-    `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeQuestion: () => `Remove the saved copy of Linux from this device? Linux stops first if it is running. ` +
+    `Your code and progress are kept. Other courses on this site that use the same version of Linux will download it again.`,
   removeKept: 'Remove kept Linux files',
-  removeKeptQuestion: label => `Remove the kept files of ${label} from this device? Linux stops first if it is running. ` +
-    `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeKeptQuestion: () => `Remove the kept Linux files from this device? Linux stops first if it is running. ` +
+    `Your code and progress are kept. Other courses on this site that use the same version of Linux will download it again.`,
   removeShared: 'Remove also affects other courses on this site.',
   removeCourse: 'This course’s own offline copy goes too.',
   confirmRemove: 'Remove',
@@ -163,7 +163,7 @@ export const defaultRuntimeText = {
   setMissing: title => `This needs ${title}, which is not saved on this device. Connect to the internet to save it for offline use.`,
   setUnread: name => `This needs the add-on “${name}”. Whether it is on this device could not be read. ` +
     'Connect to the internet, then reload the page.',
-  updateOffer: (label, missing) => `This course now uses ${label}. Update your offline copy? About ${roundMegabytes(missing)} MB.`,
+  updateOffer: (label, missing) => `This course now uses another version of Linux. Update your offline copy? About ${roundMegabytes(missing)} MB.`,
   updateSave: 'Update offline copy',
   status: {
     withdrawn: notice => `This version of Linux was withdrawn${notice ? ': ' + sentence(notice) : ''}. It will not start. ` +
@@ -197,8 +197,8 @@ export const wholeCourseText = {
   lessonsChanged: 'The course has changed since you opened this page. Reload the page, then save the course again.',
   savedAll: 'Every lesson and Linux are saved on this device, and every file was checked.',
   remove: 'Remove the saved course',
-  removeQuestion: label => `Remove the saved lessons and ${label} from this device? Linux stops first if it is running. ` +
-    `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeQuestion: () => `Remove the saved lessons and Linux from this device? Linux stops first if it is running. ` +
+    `Your code and progress are kept. Other courses on this site that use the same version of Linux will download it again.`,
   removeCourse: '',
   removed: 'The saved course was removed.',
 };
@@ -448,7 +448,8 @@ function browserStorage() {
 //   of it). It is called only when the panel opens, the learner saves, a
 //   lesson asks for the offer, or a save the learner started is resumed, so
 //   App status never loads the frame on its own.
-// label: "runtime-linux v0.2.0-rc.1"; bytes: the full save's size, for a
+// label: "runtime-linux v0.2.0-rc.1", shown only inside "Source and licences"
+//   (RRC-8: a learner has no use for it above); bytes: the full save's size, for a
 //   frame that reports no sizes (rc.1). Without a size, Save stays off.
 // sources: selector of the page's runtime source block part, whose links are
 //   copied under Save; archive: {url, size, sha256} of the offline archive.
@@ -497,8 +498,7 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   const section = doc.createElement('section');
   section.id = 'runtime-status';
   section.setAttribute('aria-labelledby', 'runtime-status-title');
-  section.innerHTML = `<div class="runtime-heading"><h3 id="runtime-status-title">${escape(text.title)}</h3>
-<p id="runtime-name">${escape(label)}</p></div>
+  section.innerHTML = `<div class="runtime-heading"><h3 id="runtime-status-title">${escape(text.title)}</h3></div>
 <div class="runtime-state"><span id="runtime-saved-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 12 4 4L19 6"/></svg></span>
 <p><span id="runtime-offline-status" tabindex="-1"></span> <span id="runtime-size"></span>
 <span id="runtime-sets-left"></span></p></div>
@@ -515,6 +515,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
 <button id="runtime-pause" type="button" hidden>${escape(text.pause)}</button>
 <button id="runtime-retry" type="button" hidden>${escape(text.retry)}</button></div>
 <details id="runtime-sources-line" class="source-line"><summary>${escape(text.sources)}</summary>
+<p id="runtime-name">${escape(label)}</p>
 <ul id="runtime-sources" class="runtime-source-list"></ul></details>
 <p id="runtime-persist" hidden>${escape(text.persist)}</p>
 <div id="runtime-others" hidden><h4 id="runtime-others-title">${escape(text.othersTitle)}</h4>
@@ -754,7 +755,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     $('runtime-storage').hidden = saving || state.blocked || !$('runtime-storage').textContent;
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
     write($('runtime-remove'), keptOnly ? text.removeKept : text.remove);
-    write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)(label) +
+    write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)() +
       (course?.remove && text.removeCourse ? ' ' + text.removeCourse : ''));
     setOff($('runtime-verify'), state.busy);
     setOff($('runtime-remove'), state.busy);

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "50dba55f933d29a11f9d8087bff25718027e1ec8",
+  "shared_revision": "a123689022e69f1fe1eaa1b6c88ac535a418e39e",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -492,7 +492,7 @@
     },
     "CDG-33": {
       "verdict": "partly",
-      "evidence": "Kept over a page change, reload and a new visit: code, guess, fix, output, done mark (tests/repeat-browser.cjs and steps-browser.cjs groups \"saved\", \"kept\", \"tabs\", passed 2026-12-23; reload seen in Chromium). Reset and Start again ask first (seen). Full or blocked storage says \"Copy your code before leaving.\" There is no export or import of work.",
+      "evidence": "Kept over a page change, reload and a new visit: code, guess, fix, output, done mark (tests/repeat-browser.cjs and steps-browser.cjs groups \"saved\", \"kept\", \"tabs\", passed 2026-12-23; reload seen in Chromium). Reset and Start again ask first (seen). Full or blocked storage says \"Copy your code before leaving.\" Export work and Import work are in Settings, and that message does not name them yet.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "CDG-34": {
@@ -1028,7 +1028,7 @@
     },
     "RRC-8": {
       "verdict": "meets",
-      "evidence": "Seen: name and version, \"About 90 MB more to save.\", Save, then directly under it \"Source and licences\" with four source files, release, report link and the offline archive. \"Remove also affects other courses on this site.\" stays in sight."
+      "evidence": "Seen: \"About 90 MB more to save.\", Save, then directly under it \"Source and licences\" with the runtime's name and version as its first line, four source files, release, report link and the offline archive. \"Remove also affects other courses on this site.\" stays in sight."
     },
     "RRC-9": {
       "verdict": "meets",
@@ -1108,9 +1108,8 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
     },
     "OU-9": {
-      "verdict": "does-not-meet",
-      "evidence": "There is no Export work or Import work yet.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/68"
+      "verdict": "meets",
+      "evidence": "Seen in Chromium 2026-12-24: Export work writes a file with code, answers and done marks. After the site's data was cleared, Import work brought all of it back (tests/browser.cjs). Work that is here is replaced only after a question."
     },
     "OU-10": {
       "verdict": "meets",

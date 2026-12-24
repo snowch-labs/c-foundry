@@ -296,6 +296,34 @@ async function verify(browser) {
     await context.close();
   }
 
+  // Export work writes a file, and after the site's data is cleared Import work
+  // brings it back: the code in the lesson, the answers and the done marks.
+  {
+    const {context, page, errors} = await open(browser, {records: {'first-program-1': {done: true}}});
+    await page.goto(root + 'chapters/first-program/lesson-2/');
+    await page.locator('[data-code]').first().waitFor();
+    await page.locator('[data-code]').first().focus();
+    await page.keyboard.type('// mine');
+    await page.locator('#app-status-open:enabled').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#work-file-export').click()]);
+    assert.match(download.suggestedFilename(), /^c-foundry-work-/);
+    const file = await download.path();
+    const work = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('c-foundry:pilot:'))));
+    const before = await work();
+    assert.equal(Object.keys(before).length, 2);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(root + 'chapters/first-program/lesson-2/');
+    await page.locator('#app-status-open:enabled').click();
+    await page.locator('#work-file-input').setInputFiles({name: 'work.json', mimeType: 'application/json', buffer: require('node:fs').readFileSync(file)});
+    await page.locator('.work-file-notice').waitFor();
+    assert.equal(await page.textContent('.work-file-notice'), 'The work in 2 lessons came in from the file.');
+    assert.deepEqual(await work(), before);
+    assert.match(await page.locator('[data-code]').first().inputValue(), /\/\/ mine/);
+    assert.equal(new URL(page.url()).pathname, new URL(root + 'chapters/first-program/lesson-2/').pathname);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // Without scripts the contents and Start still work, with no counts. Blocked storage reads as a new visitor.
   for (const options of [{javaScriptEnabled: false, records: {'first-program-1': {done: true}}}, {blocked: true}]) {
     const {context, page, errors} = await open(browser, options);
