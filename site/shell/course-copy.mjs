@@ -21,11 +21,10 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   online = () => globalThis.navigator?.onLine !== false} = {}) {
   const base = new URL('./', root), prefix = `${appId}:${base.pathname}:`;
   const COPY = prefix + 'lessons-', KEPT = prefix + 'visited', READERS = prefix + 'readers';
-  const mark = new URL('__saved__', base).href, at = path => new URL(path, base).href;
+  const mark = new URL('__saved__', base).href, known = new URL('__files__', base).href, at = path => new URL(path, base).href;
   const supported = Boolean(storage && container);
   const registered = supported ? container.register(new URL(worker, base), {scope: base.href, updateViaCache: 'none'}).then(() => true, () => false)
     : Promise.resolve(false);
-  const alreadyRead = Boolean(container?.controller);  // whether the worker saw this page load
   // What this page has loaded from the course: its own address, and its scripts and styles.
   const loaded = () => [...new Set([location.href, ...performance.getEntriesByType('resource').map(entry => entry.name)])].map(name => new URL(name))
     .filter(url => url.origin === base.origin && url.pathname.startsWith(base.pathname) && !url.search && !/\/(course-files\.json|sw\.js)$/.test(url.pathname));
@@ -117,8 +116,8 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   }
   // Whether this page's own files are those of the list.
   async function matches(files) {
-    const known = new Map(files.files.map(file => [at(file.path), file.sha256])), rows = await shown;
-    return Boolean(rows?.length) && rows.every(([name, sha]) => known.get(name) === sha);
+    const now = new Map(files.files.map(file => [at(file.path), file.sha256])), rows = await shown;
+    return Boolean(rows?.length) && rows.every(([name, sha]) => now.get(name) === sha);
   }
   // Tells the worker that this page may read from a copy, because they are the
   // same version. In every case the worker forgets the pages that are closed.
@@ -173,13 +172,21 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     for (const file of files.files) if (!await storage.match(at(file.path), {cacheName: name})) bytes += file.bytes;
     return Math.max(1, bytes);
   }
-  // The first page of a first visit loads before the worker is there, so the
-  // page itself keeps what it has loaded. The browser has these files already.
-  async function keepThis() {
-    const cache = await storage.open(KEPT);
+  // Brings the pages kept from visits up to date: what the course no longer has
+  // goes, and what this page has loaded comes in, because a first page loads
+  // before the worker is there. The list tells the worker what it may keep.
+  async function keepVisited(files) {
+    const cache = await storage.open(KEPT), now = new Map(files.files.map(file => [at(file.path), file]));
+    for (const request of await cache.keys()) {
+      const file = now.get(request.url), answer = await cache.match(request);
+      if (answer && !(file && await good(answer, file))) await cache.delete(request);
+    }
+    await cache.put(known, new Response(JSON.stringify(Object.fromEntries([...now].map(([name, file]) => [name, file.sha256])))));
     for (const url of loaded()) {
+      const file = now.get(nameOf(url));
+      if (!file || await cache.match(nameOf(url))) continue;
       const answer = await fetch(url.origin + url.pathname);
-      if (answer.ok && !answer.redirected) await cache.put(nameOf(url), answer);
+      if (answer.ok && await good(answer.clone(), file)) await cache.put(nameOf(url), answer);
     }
   }
   // Brings a saved copy up to date without a question, and finishes a save that
@@ -188,18 +195,12 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   async function update() {
     if (!await registered || !online()) return false;
     const here = await copies(), copy = here.find(one => one.id);
-    if (!here.length && !alreadyRead) await alone(async () => { if (!await saved()) await keepThis(); }).catch(() => {});
-    if (!here.length && !await storage.has(KEPT)) return false;
     const files = await list();
     if (!here.length) {
       await alone(async () => {
         // A save may have finished while this waited for its turn.
-        if (await saved() || !await storage.has(KEPT)) return;
-        const cache = await storage.open(KEPT), now = new Map(files.files.map(file => [at(file.path), file]));
-        for (const request of await cache.keys()) {
-          const file = now.get(request.url), answer = await cache.match(request);
-          if (answer && !(file && await good(answer, file))) await cache.delete(request);
-        }
+        if (await saved()) return;
+        await keepVisited(files);
         await use(KEPT, files);
       });
       return false;

@@ -397,7 +397,7 @@ async function main() {
     assert.equal(await third.evaluate(() => caches.has('runtime ' + location.origin + '/runtime-linux/v0.2.0-rc.1/')), true, 'a saved copy stays');
     assert.equal(await update.locator('[data-source-link]').count(), 1);
     await update.locator('[data-offer-later]').click();
-    assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
+    assert.match(await update.textContent(), /^Nothing was saved\. You can save this course in Settings\.$/);
     await later.close();
 
     // The browser blocks storage for the site: Linux works, and only saving does not.

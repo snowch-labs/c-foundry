@@ -17,6 +17,8 @@ const SCOPE = new URL('./', self.registration.scope);
 const PREFIX = `${self.COURSE_ID}:${SCOPE.pathname}:`;
 const COPY = PREFIX + 'lessons-', KEPT = PREFIX + 'visited', READERS = PREFIX + 'readers';
 const MARK = new URL('__saved__', SCOPE).href;
+// Which files the course has: {address: SHA-256}, written by course-copy.mjs at each visit.
+const KNOWN = new URL('__files__', SCOPE).href;
 // How long the network may stay silent before the page on this device is used.
 const PAGE_MS = 8000;
 // After a silence the copy comes first for a while, so that the next page does
@@ -94,10 +96,16 @@ async function ask(request, ms) {
   }
 }
 // A page or file that a learner without a saved copy has opened is kept, so
-// that the lessons already read open again without a connection.
+// that the lessons already read open again without a connection. Only a file of
+// the course is kept: not the page of a network that wants a sign-in, and not a
+// file of another version. course-copy.mjs keeps what a page loaded before this
+// list was here.
 async function keep(href, answer) {
   if (answer.status !== 200 || answer.redirected || await savedCopy()) return;
-  await (await caches.open(KEPT)).put(href, answer);
+  const known = await (await from(KEPT, KNOWN))?.json(), bytes = known?.[href] && await answer.clone().arrayBuffer();
+  if (!bytes) return;
+  const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  if (sha === known[href]) await (await caches.open(KEPT)).put(href, answer);
 }
 
 const notHere = (page, saved) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
