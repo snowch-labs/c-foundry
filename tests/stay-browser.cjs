@@ -34,7 +34,9 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
   const errors = [];
   const box = page => page.locator('[data-not-loaded]');
   const open = async (width = 390) => {
-    const context = await browser.newContext({viewport: {width, height: 844}, reducedMotion: 'reduce'});
+    // Without the service worker, because the faults below are put between the page and the site.
+    // tests/offline-browser.cjs has the worker, with a server that ends every connection.
+    const context = await browser.newContext({viewport: {width, height: 844}, reducedMotion: 'reduce', serviceWorkers: 'block'});
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(L2);
@@ -324,7 +326,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
 
     // With storage blocked, the message does not say that the work is kept.
     {
-      const context = await browser.newContext({viewport: {width: 390, height: 844}});
+      const context = await browser.newContext({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
       const page = await context.newPage();
       await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
       await page.goto(L2);

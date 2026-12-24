@@ -56,7 +56,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/df03c9c19ece07b2e3ebfc2041106d56e7428355).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -108,7 +108,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach df03c9c19ece07b2e3ebfc2041106d56e7428355
+git -C .work/shared checkout --detach 6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b
 python3 -B build.py preflight
 python3 -B -m unittest discover -s tests
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund

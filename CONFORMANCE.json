@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "df03c9c19ece07b2e3ebfc2041106d56e7428355",
+  "shared_revision": "6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -127,7 +127,7 @@
     },
     "HC-29": {
       "verdict": "meets",
-      "evidence": "One native modal (header check): theme, compiler, Linux, and the way to start the course again. Opening Settings sends no request to the runtime. The button \"Save Linux\" then fetches 75 KB: the runtime frame with its two scripts, the list of files and the status, and no part of Linux (tests/runtime-browser.cjs holds both lists). Code runner and Manuals are in the header."
+      "evidence": "One native modal (header check): theme, compiler, Linux, and the way to start the course again. Opening Settings sends no request to the runtime. A save begins with 75 KB: the runtime frame with its two scripts, the list of files and the status, and no part of Linux (tests/runtime-browser.cjs holds both lists). Code runner and Manuals are in the header."
     },
     "HC-30": {
       "verdict": "meets",
@@ -310,7 +310,7 @@
     },
     "OU-12": {
       "verdict": "meets",
-      "evidence": "Own test with a saved copy and the runtime's status.json set to withdrawn: Build and run said \"This version of Linux was withdrawn, so it cannot start. See Settings for why.\", and Settings \"This version of Linux was withdrawn: a claim. It will not start. No update is available yet.\" with a link to report. Answered although offline-copy is false, because Linux can be saved."
+      "evidence": "Own test with a saved copy and the runtime's status.json set to withdrawn: Build and run said \"This version of Linux was withdrawn, so it cannot start. See Settings for why.\", and Settings \"This version of Linux was withdrawn: a claim. It will not start. No update is available yet.\" with a link to report."
     },
     "OU-13": {
       "verdict": "partly",
@@ -897,13 +897,12 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "RP-4": {
-      "verdict": "partly",
-      "evidence": "The shared lifecycle, header and Settings are used as they are (shell.sha256). The offline design is followed for Linux and not for the lessons (OU-8).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
+      "verdict": "meets",
+      "evidence": "The shared lifecycle, header and Settings are used as they are (shell.sha256). The lessons and Linux follow the offline design (tests/offline-browser.cjs)."
     },
     "RP-5": {
       "verdict": "meets",
-      "evidence": "The whole course is saved, and every file is checked. A save that stopped is finished with the same button."
+      "evidence": "tests/offline-browser.cjs saves the course, ends every connection, opens every page, and builds and runs a lesson. Every file is checked against its SHA-256. A save that stopped is finished with the same button (shared tests/course-copy.test.mjs)."
     },
     "MIG-1": {
       "verdict": "partly",
@@ -1029,7 +1028,7 @@
     },
     "RRC-8": {
       "verdict": "meets",
-      "evidence": "Seen: name and version, \"About 90 MB more to save.\", Save, then directly under it \"Source and licences\" with four source files, release, report link and the offline archive. \"Remove also affects other courses on this site.\" stays in sight. Answered although offline-copy is false."
+      "evidence": "Seen: name and version, \"About 90 MB more to save.\", Save, then directly under it \"Source and licences\" with four source files, release, report link and the offline archive. \"Remove also affects other courses on this site.\" stays in sight."
     },
     "RRC-9": {
       "verdict": "meets",
@@ -1089,7 +1088,7 @@
     },
     "OU-3": {
       "verdict": "meets",
-      "evidence": "site/course-files.json: 102 files with size and SHA-256, and the runtime version. build.py makes it and refuses a list that is not current."
+      "evidence": "site/course-files.json: every page and file of the course with size and SHA-256, and the runtime version. build.py makes it and refuses a list that is not current."
     },
     "OU-4": {
       "verdict": "meets",
@@ -1120,6 +1119,16 @@
     "OU-11": {
       "verdict": "meets",
       "evidence": "Lessons: shared tests/course-copy.test.mjs answers 503 twice in a save. The wait is four times as long after 429 (course-copy.mjs). Linux files: the runtime does this itself."
+    },
+    "CDG-164": {
+      "verdict": "partly",
+      "evidence": "Lessons 4.5, 5.1, 5.5 and 7.1 to 7.5 are about places in memory and have a table or words, not yet a picture.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/70"
+    },
+    "CDG-165": {
+      "verdict": "partly",
+      "evidence": "Decided for the lessons that get a picture. Not yet written down for every lesson.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/70"
     }
   }
 }

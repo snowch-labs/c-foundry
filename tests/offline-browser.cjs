@@ -28,6 +28,31 @@ async function main() {
       // WebKit reports a request that failed here too, also one that the course handles.
       if (!/access control checks/.test(error)) errors.push(String(error));
     }));
+    // A learner who has saved nothing: the connection ends in the middle of a lesson.
+    // A lesson read before opens in place, and another one leaves the page as it is.
+    const reader = await browser.newContext({viewport: {width: 390, height: 844}}), read = await reader.newPage();
+    const first = course + 'chapters/values/';
+    const chapterDone = async () => { await read.locator('#app-status-open:enabled').waitFor(); await read.waitForFunction(() => window.cFoundryOfflineReady); };
+    await read.goto(first + 'lesson-2/');
+    await chapterDone();
+    await read.goto(first + 'lesson-1/');
+    await chapterDone();
+    await read.locator('[data-code]').focus();
+    await read.keyboard.type('// mine');
+    await read.evaluate(() => { window.mark = 'same'; });
+    state.online = false;
+    server.closeAllConnections();
+    await read.locator('.pager a[rel=next]').click();
+    await read.waitForSelector('article[data-lesson="values-2"]');
+    await read.locator('.pager a[rel=next]').click();
+    await read.locator('[data-not-loaded]').waitFor();
+    assert.match(await read.textContent('[data-not-loaded]'), /Your work is still here\. Check your connection/);
+    assert.equal(await read.evaluate(() => window.mark), 'same');
+    assert.equal(read.url(), first + 'lesson-2/');
+    await read.goto(first + 'lesson-3/');
+    assert.equal(await read.textContent('h1'), 'This page is not on this device');
+    state.online = true;
+    await reader.close();
     const page = await context.newPage();
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({path: path.join(SHOTS, name + '.png')}); };
     await page.goto(course + 'chapters/first-program/lesson-1/');

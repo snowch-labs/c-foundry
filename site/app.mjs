@@ -197,6 +197,8 @@ const LINUX = {
 // The lessons on this device: pages kept from visits, and every lesson once the
 // learner saves the course. The worker is site/sw.js.
 const copy = mountCourseCopy({appId: shell.appId, root: ROOT});
+// The checks wait for this: from then on the pages of a visit are kept.
+copy.updated.then(() => { window.cFoundryOfflineReady = true; });
 async function olderSaved() {
   if (!linux) return false;
   if (!linux.state.usage) await linux.refresh();
