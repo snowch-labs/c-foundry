@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10'};
+const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a and sun'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};

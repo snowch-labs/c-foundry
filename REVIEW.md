@@ -751,3 +751,18 @@ project work under the MIT terms.
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet, and nobody has read its licensing a second time.
+
+## 2026-12-24 · Chapter 5, Arrays and text
+
+Six lessons and a task replace the long form of
+[pull request 26](https://github.com/snowch-labs/c-foundry/pull/26). The ideas
+come from that draft. The programs, the questions, the hints and the texts are
+project work under the MIT terms.
+
+- The lessons have the form of chapters 1 and 2. The task asks for a word, as
+  the tasks of chapters 3 and 4 ask for a number. The runtime pin does not change.
+- The faults in lessons 5.3 and 5.4 are new, because a line copied from the
+  example repaired the old ones.
+
+Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
+tried the chapter yet, and nobody has read its licensing a second time.

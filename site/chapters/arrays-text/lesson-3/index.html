@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>5.3 Stopping at the first match · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="arrays-text-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">5.3 Stopping at the first match</h1>
+<div class="intro">
+<p>This program looks for bus 30 in a list of buses. The variable <code>found</code> starts with −1. No element has the index −1, so −1 can mean “not in the list”.</p>
+<p>The word break ends the loop at once. The program goes on with the line after the loop.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-arrays-text-3">main.c<span class="visually-hidden"> for lesson 5.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 5.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+<textarea id="code-arrays-text-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-arrays-text-3">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int bus[4] = {12, 30, 45, 30};
+    int found = -1;
+    for (int i = 0; i &lt; 4; i++) {
+        if (bus[i] == 30) {
+            found = i;
+            break;
+        }
+    }
+    printf(&quot;found=%d\n&quot;, found);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-arrays-text-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-arrays-text-3" data-predict data-answer="C" data-answer-text="found=1">
+<p><span class="lesson-question" id="question-arrays-text-3">Bus 30 stands in the list twice. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-arrays-text-3">
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">found=3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">found=30</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">found=1</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The second bus 30 has index 3, but the loop never gets there. The break line ends the loop at the first bus 30.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The program stores the index and not the number of the bus. The index says where in the list the bus stands.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The first bus 30 has index 1. The break line then ends the loop, so the program never looks at the second bus 30.</template>
+<template data-feedback=""><strong>Answer: found=1.</strong> The first bus 30 has index 1. The break line then ends the loop, so the program never looks at the second bus 30.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which bus 30 does the program find?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 5.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-arrays-text-3">Output<span class="visually-hidden"> of lesson 5.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-arrays-text-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>found=1</pre>
+<p>The loop tests one element in each pass:</p>
+<div class="table-box"><table><caption>What the loop does</caption><thead><tr><th scope="col">Index</th><th scope="col">Bus</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>0</td><td>12</td><td>no match, so the loop goes on</td></tr>
+<tr><td>1</td><td>30</td><td>the program stores 1 and leaves the loop</td></tr>
+<tr><td>2 and 3</td><td>45 and 30</td><td>the program never looks at these</td></tr></tbody></table></div>
+<p>Without the break line, the loop would go on and find the second bus 30 too. The variable <code>found</code> would then hold the index of the last match.</p>
+<p>If the bus is not in the list, <code>found</code> still holds −1 after the loop.</p>
+<h3>Watch for</h3>
+<p>A break line ends the whole loop, not only the <code>if</code> around that line. If one loop stands inside another, break ends only the inner loop.</p>
+<p class="takeaway"><strong>Remember:</strong> To find the first match, store its index and leave the loop. Start with −1, so that “not in the list” has an answer of its own.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Take out the break line. Predict the index first.</li><li>Put the break line back, and look for bus 99.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-arrays-text-3" data-fix data-fix-variant-pattern="\bwanted\s*=\s*30\b" data-fix-variant-replacement="wanted = 5" data-fix-variant-find="the line that sets wanted to 30" data-fix-variant-change="bus 5, which is not in the list" aria-label="Fix this code">
+<p data-fix-goal>The first bus 30 has index 1, but Output shows at=-1. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>at=1</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int bus[5] = {12, 30, 4, 30, 7};
+    int wanted = 30;
+    int at = -1;
+    for (int i = 0; i &lt; 5; i++) {
+        if (bus[i] == wanted) {
+            at = i;
+        }
+        break;
+    }
+    printf(&quot;at=%d\n&quot;, at);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>at=-1</pre>
+<template data-fix-hint data-phase="source" data-when-code="for\s*\(\s*int\s+(\w+)\s*=\s*[01]\s*;\s*\1\s*&lt;=\s*5\s*;[^{]*\{[^}]*\[\s*\1\s*\]">The loop goes one element too far. The last index is 4.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;\&#x27;]\s*&amp;(?![&amp;=])">Two ampersands mean “and”. One ampersand has another meaning, which a later chapter shows.</template>
+<template data-fix-hint data-phase="output" data-when-output="^at=3$">Output shows the index of the last bus 30 now. The program still needs a line that ends the loop at the first match.</template>
+<template data-fix-hint data-phase="output" data-when-output="^at=30$">The number 30 is the bus. Output should show the index of that bus.</template>
+<template data-fix-hint data-phase="output" data-when-output="^at=-1$" data-when-code="\}\s*break\s*;">A break line still stands below the <code>if</code> and ends the loop in the first pass.</template>
+<template data-fix-hint data-phase="variant-fail">The page looked for bus 5, which is not in the list, and Output did not show at=-1. Which value should <code>at</code> have when no bus matches?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets <code>wanted</code> to 30. The fault is inside the loop.</template>
+<template data-hint-general>In the first pass, bus 12 does not match. Which line ends the loop all the same? When should that line run?</template>
+<template data-fix-pass>The loop ends only at a match now.</template>
+<template data-answer data-answer-lines="10-11"><p>The two lines below the line that stores the index should be:</p>
+<pre class="code-block">            break;
+        }</pre>
+<p>The break line stands inside the braces of the <code>if</code> now, so the line runs only when a bus matches.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 5.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 5.4 Giving an array to a function</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 5.2 A loop over an array</a><a rel="next" href="../lesson-4/">Next: 5.4 Giving an array to a function</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

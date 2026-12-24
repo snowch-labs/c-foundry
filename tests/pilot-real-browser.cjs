@@ -163,6 +163,14 @@ const PART = process.env.PART || 'all';
         await page.locator('#lesson-1 [data-fix-feedback]').waitFor();
         assert.match(await page.textContent('#lesson-1 [data-output]'), /main\.c:9:5: warning: statement with no effect/);
       },
+      'arrays-text': async () => {
+        for (const step of steps.filter(item => item.lesson.startsWith('arrays-text-'))) {
+          const id = 'lesson-' + step.lesson.at(-1);
+          await build(id, 'Built and ran');
+          const said = await output(id);
+          assert.ok(said === step.starter, id + ': ' + said);
+        }
+      },
     };
     const chapterChecks = async name => {
       chapter = name;

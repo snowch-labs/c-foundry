@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>5.1 Several values under one name · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 1 of 6</span></p>
+<article id="lesson-1" data-lesson="arrays-text-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">5.1 Several values under one name</h1>
+<div class="intro">
+<p>An array holds several values of the same type under one name. Each value is an element of the array.</p>
+<p>The array in this program holds the steps of three short walks. The number in square brackets is the index, and the index says which element you want.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-arrays-text-1">main.c<span class="visually-hidden"> for lesson 5.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 5.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-arrays-text-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-arrays-text-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int steps[3] = {40, 70, 90};
+    printf(&quot;%d\n&quot;, steps[1]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-arrays-text-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-arrays-text-1" data-predict data-answer="B" data-answer-text="70">
+<p><span class="lesson-question" id="question-arrays-text-1">The program prints the element with index 1. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-arrays-text-1">
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">40</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">70</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">1</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> C counts the elements from 0. The number 40 has index 0, and index 1 is the second element.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> C counts the elements from 0. The number 40 has index 0, and index 1 is the second element.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The 1 in square brackets is the index and not the value. The index chooses an element, and the program prints the number in that element.</template>
+<template data-feedback=""><strong>Answer: 70.</strong> C counts the elements from 0. The number 40 has index 0, and index 1 is the second element.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Is the number the first of the three, or another one?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 5.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-arrays-text-1">Output<span class="visually-hidden"> of lesson 5.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-arrays-text-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The index says how far an element is from the start of the array. The first element is 0 places from the start, so its index is 0.</p>
+<div class="table-box"><table><caption>The array of three walks</caption><thead><tr><th scope="col">Element</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>steps[0]</code></td><td>40</td></tr>
+<tr><td><code>steps[1]</code></td><td>70</td></tr>
+<tr><td><code>steps[2]</code></td><td>90</td></tr></tbody></table></div>
+<p>An array of 3 elements has the indexes 0, 1 and 2. The last index is always one less than the number of elements.</p>
+<p>You can use an element like any other variable. This line stores a new value in the first element:</p>
+<pre class="code-block"><code>steps[0] = 45;</code></pre>
+<h3>Watch for</h3>
+<p>An array of 3 elements has no element with index 3. C does not stop a program that uses index 3 here. The program may print a number that means nothing, change another variable, or crash.</p>
+<p class="takeaway"><strong>Remember:</strong> An array holds several values under one name. The first index is 0, and the last index is one less than the number of elements.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Let the program print the last element. Predict the number first.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-arrays-text-1" data-fix data-fix-variant-pattern="=\s*95\b" data-fix-variant-replacement="= 20" data-fix-variant-find="the line that stores 95" data-fix-variant-change="20 in place of 95" aria-label="Fix this code">
+<p data-fix-goal>The last walk had 95 steps, not 90. The program stores 95 in the wrong element, so Output shows 40, 95 and 90. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>40
+70
+95</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int steps[3] = {40, 70, 90};
+    steps[1] = 95;
+    printf(&quot;%d\n&quot;, steps[0]);
+    printf(&quot;%d\n&quot;, steps[1]);
+    printf(&quot;%d\n&quot;, steps[2]);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>40
+70
+20</pre>
+<template data-fix-hint data-phase="output" data-when-source="^\s*steps\s*\[\s*3\s*\]\s*=">The array has no element with index 3. The array has three elements, and the first index is 0.</template>
+<template data-fix-hint data-phase="status" data-when-source="^\s*steps\s*\[\s*3\s*\]\s*=">The array has no element with index 3. The array has three elements, and the first index is 0.</template>
+<template data-fix-hint data-phase="output" data-when-output="^95
+70
+90$">The number 95 is in the first element now. Count from 0 to find the index of the last element.</template>
+<template data-fix-hint data-phase="variant-fail">The page stored 20 in place of 95, and Output did not show 20 at the end. Store the new number in the last element, and print that element.</template>
+<template data-fix-hint data-phase="variant-missing">Keep a line that stores 95 in an element of the array. Which element should get the 95?</template>
+<template data-hint-general>The faulty line stores 95 in the element with index 1. Which walk is that? Which index does the last walk have?</template>
+<template data-fix-pass>The new number is in the last element now, the element with index 2.</template>
+<template data-answer data-answer-lines="5"><p>The line that stores 95 should be:</p>
+<pre class="code-block">steps[2] = 95;</pre>
+<p>The array has three elements, and the first index is 0. For that reason the last index is 2.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 5.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 5.2 A loop over an array</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 5 lessons</a><a rel="next" href="../lesson-2/">Next: 5.2 A loop over an array</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
