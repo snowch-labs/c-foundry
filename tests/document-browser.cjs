@@ -270,11 +270,15 @@ const BOOT = 370000;
     // widths, and it moves to the page's one block without changing the address.
     const sources = async (url) => {
       const link = page.locator('.lesson-run .controls a[data-source-link]');
+      // On a phone it is in the step that has Build and run. No step before it starts Linux.
+      if (!await link.isVisible()) await page.locator('.step[data-step=run] .step-title button').click();
       assert.equal(await link.innerText(), 'Source and licences');
       const box = await link.boundingBox();
       assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width, 'link in view');
+      const address = page.url();
+      assert.equal(address.split('#')[0], url);
       await link.click();
-      assert.equal(page.url(), url);
+      assert.equal(page.url(), address);
       assert.equal(await focused(), 'source-and-licences');
       // The link opened the closed block.
       assert.ok(await page.locator('#source-and-licences').isVisible());
@@ -492,7 +496,7 @@ const BOOT = 370000;
     await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'running', null, {timeout: 60000});
     // Reduced motion: the busy badge does not spin.
     assert.equal(await page.locator('#code-runner-open .lab-header-badge > svg').evaluate(node => getComputedStyle(node).animationName), 'none');
-    // While the program runs, the header link keeps the lesson, the address and the job.
+    // While the program runs, the link beside Build and run keeps the lesson, the address and the job.
     await sources(ch1 + 'lesson-1/');
     assert.equal((await runner()).state, 'running');
     await follow('.pager a[rel=next]', ch1 + 'lesson-2/');
@@ -638,11 +642,11 @@ const BOOT = 370000;
     await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
     await page.focus('header [data-home]');
     const order = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       await page.keyboard.press('Tab');
       order.push(await focused());
     }
-    assert.deepEqual(order, ['code-runner-open', 'A:Source and licences', 'manuals-open', 'app-status-open']);
+    assert.deepEqual(order, ['code-runner-open', 'manuals-open', 'app-status-open']);
     // Forced colours: controls keep a visible focus outline.
     await page.emulateMedia({forcedColors: 'active'});
     await page.focus('#code-runner-open');

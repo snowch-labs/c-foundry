@@ -462,7 +462,7 @@ const assert = require('node:assert/strict');
     await page.check('#lesson-1 input[value="A"]');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, earlier output hidden until marked, the fix kept and reset, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, earlier output hidden until marked, the fix kept and reset, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }
