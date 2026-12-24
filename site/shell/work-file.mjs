@@ -21,9 +21,10 @@ export const defaultWorkFileText = {
   notWork: 'This file has no exported work. Nothing changed.',
   otherCourse: (name, other) => `This file has work from ${other}, not from ${name}. Nothing changed.`,
   same: 'The work in this file is already here. Nothing changed.',
-  // both: lessons that have different work here and in the file; more: lessons that have work only in the file.
-  question: (both, more) => `Your work here and in the file is different in ${lessons(both)}. Which do you want to keep?` +
-    ' The other version is then lost.' + (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
+  // both: lessons that have different work here and in the file; more: lessons that have work only in the file;
+  // joined: entries that hold both, from here and from the file (merge). This text has no words for those.
+  question: (both, more, joined) => `Your work here and in the file is different in ${lessons(both)}. Which do you want to keep?` +
+    ` If you use the work in the file, your work here in ${both === 1 ? 'that lesson' : 'those lessons'} is lost.` + (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
   useFile: 'Use the work in the file',
   keepHere: 'Keep the work here',
   // Another tab saved work while the question was open.
@@ -38,10 +39,14 @@ export const defaultWorkFileText = {
 //     this course: what mountCourseReset clears, and programs that are the
 //     learner's own, as in a playground.
 //   count(keys): how many lessons those entries are of; by default, one each.
+//   merge(key, here, inFile): for an entry that holds several things of the
+//     learner's own, such as all programs of a playground: the value that has
+//     both, or null when only one of the two can stay. Nothing is lost by it,
+//     so the learner is not asked about that entry.
 //   workKept(): whether all the work on the page is saved in this browser. If it
 //     is not, an export would miss the newest work, and an import would lose it.
 //   after: the element in the panel that the row follows.
-export function mountWorkFile({appId, name, isWork, count = keys => keys.length, workKept = () => true,
+export function mountWorkFile({appId, name, isWork, count = keys => keys.length, workKept = () => true, merge = () => null,
   dialog = '#app-status-dialog', after = '.runtime-storage-note', text: custom = {},
   storage = browserStorage('localStorage'), session = browserStorage('sessionStorage'), now = () => new Date(),
   reload = () => globalThis.location.reload(), document: doc = globalThis.document} = {}) {
@@ -147,12 +152,18 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
     if (typeof entries === 'string') return say(entries);
     let here;
     try { here = new Map(work()); } catch { return say(text.importFailed); }
-    const both = entries.filter(([key, value]) => here.has(key) && here.get(key) !== value), more = entries.filter(([key]) => !here.has(key));
-    if (!both.length && !more.length) return say(text.same);
-    if (!both.length) return write(more, here);
+    const both = [], more = [], joined = [];
+    try { for (const [key, value] of entries) {
+      const mine = here.get(key);
+      if (mine === undefined) { more.push([key, value]); continue; }
+      const all = mine === value ? mine : merge(key, mine, value);
+      if (typeof all !== 'string') both.push([key, value]); else if (all !== mine) joined.push([key, all]);
+    } } catch { return say(text.importFailed); }
+    if (!both.length && !more.length && !joined.length) return say(text.same);
+    if (!both.length) return write([...more, ...joined], here);
     const keys = list => count(list.map(([key]) => key));
-    waiting = {both, more, here};
-    $('question').textContent = text.question(keys(both), more.length ? keys(more) : 0);
+    waiting = {both, more: [...more, ...joined], here};
+    $('question').textContent = text.question(keys(both), more.length ? keys(more) : 0, joined.length);
     ask(true);
     $('here').focus();
   });

@@ -46,6 +46,15 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     if (!answer.ok) throw new Error('The list of the course’s files did not load.');
     return readCourseFiles(await answer.json());
   }
+  // At each visit the list says what may be kept, so one lost answer is not the end.
+  async function listAgain() {
+    for (let turn = 1; ; turn++) {
+      try { return await list(); } catch (error) {
+        if (turn === TRIES || !online()) throw error;
+        await wait(pauseMs * 2 ** turn);
+      }
+    }
+  }
   // The copies on this device, newest first: {name, id, runtime, savedAt}, with
   // id null for one that is not complete.
   async function copies() {
@@ -196,7 +205,7 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   async function update() {
     if (!await registered || !online()) return false;
     const here = await copies(), copy = here.find(one => one.id);
-    const files = await list();
+    const files = await listAgain();
     if (!here.length) {
       await alone(async () => {
         // A save may have finished while this waited for its turn.
