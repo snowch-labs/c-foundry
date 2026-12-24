@@ -804,6 +804,18 @@ Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet. Its licensing was read a second time in
 [pull request 67](https://github.com/snowch-labs/c-foundry/pull/67#issuecomment-8026984431).
 
+**Lesson 7.8, A pointer to a variable that is gone (2026-12-24).** The chapter
+showed how to give a function an address, and not what goes wrong when a function
+hands back the address of its own variable. The owner asked for the lesson and saw
+it before it went live. Its programs, picture and texts are new project work under
+the MIT terms.
+
+- The example stops on purpose, with status 139. GCC warns about the line and hands
+  back NULL in place of the address, so the program stops each time. The lesson
+  always builds with GCC, because with TinyCC the program can print a number.
+- Tried in Chrome with the real Linux, at the width of a phone. Not tried: Firefox,
+  Safari, a real phone and a screen reader.
+
 ## 2026-12-24 · The whole course without a connection
 
 One button in Settings saves every lesson and Linux. The owner chose this design
