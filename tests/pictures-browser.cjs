@@ -100,6 +100,11 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
           assert.ok((await others()).every(part => !part), 'it waits again');
           if (frames > 2) {
             await skip.click();
+            // What sums up the program has a box of its own, as wide as the box of the picture.
+            assert.deepEqual(await figure.evaluate(node => {
+              const box = node.parentNode.querySelector(':scope>.whole-program'), [a, b] = [node, box].map(part => part.getBoundingClientRect());
+              return [Boolean(box.querySelector('.whole-label').textContent), node.contains(box), Math.abs(a.left - b.left) < 1, Math.abs(a.right - b.right) < 1, a.bottom <= b.top, [...node.parentNode.children].at(-1) === box];
+            }), [true, false, true, true, true, true], 'two boxes');
             assert.ok((await others()).every(Boolean) && (await shown()).at(-1), 'Skip');
             assert.ok(await next.evaluate(button => document.activeElement === button), 'the focus stays in the picture');
           }
