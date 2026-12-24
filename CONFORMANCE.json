@@ -1129,6 +1129,26 @@
       "verdict": "partly",
       "evidence": "Decided for the lessons that get a picture. Not yet written down for every lesson.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/70"
+    },
+    "CDG-166": {
+      "verdict": "does-not-meet",
+      "evidence": "The course has the Manuals button, but no lesson leads up to using a manual without the course, and the home page does not name this goal.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
+    },
+    "CDG-167": {
+      "verdict": "does-not-meet",
+      "evidence": "Manuals has two entries, for GCC and printf, each with its version and a link. No call or command is explained there in plain words.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
+    },
+    "CDG-168": {
+      "verdict": "does-not-meet",
+      "evidence": "No lesson teaches how to read a manual page, and no chapter has a task whose answer is in the official manual.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
+    },
+    "CDG-169": {
+      "verdict": "does-not-meet",
+      "evidence": "No task sends the learner to a manual yet, so none names one or works without a connection.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
     }
   }
 }
