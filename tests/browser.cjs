@@ -118,8 +118,11 @@ async function verify(browser) {
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
     const summaries = await parts.locator('> summary').count();
-    await parts.first().locator('.home-rows a').last().focus();
-    for (let n = 1; n < summaries; n++) {
+    // From the last chapter that is ready on.
+    const ready = page.locator('main .home-rows a').last();
+    const from = await ready.evaluate(link => [...document.querySelectorAll('main details.home-part')].indexOf(link.closest('details')));
+    await ready.focus();
+    for (let n = from + 1; n < summaries; n++) {
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('main details.home-part')].indexOf(document.activeElement.closest('details'))), n);
       assert.equal(await page.evaluate(() => document.activeElement.localName), 'summary');
