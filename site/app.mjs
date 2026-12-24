@@ -28,7 +28,7 @@ const LESSONS = {
   'chapters/values/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/decisions-loops/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'lesson-8/', 'lesson-9/', 'task/'],
   'chapters/functions/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
-  'chapters/arrays-text/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/arrays-text/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/lines-text/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/pointers/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'lesson-8/', 'task/'],
 };

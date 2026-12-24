@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>5.7 A list of texts · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=fe0db036243f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=fe0db036243f">
+<script src="../../../theme.js?v=fe0db036243f"></script>
+<script type="module" src="../../../app.mjs?v=fe0db036243f"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 7 of 7</span></p>
+<article id="lesson-7" data-lesson="arrays-text-7" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">5.7 A list of texts</h1>
+<div class="intro">
+<p>Some programs need several texts, such as the names of all your pets. An array can hold a list of texts, in the same way as a list of numbers.</p>
+<p>The array in this program has two pairs of square brackets. The first number, 3, says how many texts there are. The second number, 5, says how many characters each text has room for.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-arrays-text-7">main.c<span class="visually-hidden"> for lesson 5.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 5.7</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="code-arrays-text-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-arrays-text-7">#include &lt;stdio.h&gt;
+
+int main(void) {
+    char pets[3][5] = {
+        &quot;cat&quot;, &quot;dog&quot;, &quot;fish&quot;
+    };
+    printf(&quot;%s\n&quot;, pets[1]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-arrays-text-7" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-arrays-text-7" data-predict data-answer="C" data-answer-text="dog">
+<p><span class="lesson-question" id="question-arrays-text-7">The printf line has one index, the number 1. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-arrays-text-7">
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">a</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">cat</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-7" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">dog</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> In an array with one text, the index 1 gives one letter. This array holds three texts, and here one index gives a whole text: dog.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The index counts from 0, so the text cat has the index 0. The index 1 gives the next text: dog.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> One index gives a whole text. The index counts from 0, so the index 1 gives the second text.</template>
+<template data-feedback=""><strong>Answer: dog.</strong> One index gives a whole text. The index counts from 0, so the index 1 gives the second text.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Does Output show one letter or a whole text?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 5.7</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-arrays-text-7">Output<span class="visually-hidden"> of lesson 5.7</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-arrays-text-7">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The array holds three texts, and each text has a row of five places:</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 184" role="img" aria-label="Three rows with five places each. Row 0: c, a, t and two zero bytes. Row 1: d, o, g and two zero bytes. Row 2: f, i, s, h and one zero byte."><text class="fig-name" x="6" y="56" text-anchor="start">pets[0]</text><rect class="fig-box" x="86" y="30" width="49" height="40" rx="6"/><text class="fig-value" x="110.5" y="57" text-anchor="middle">c</text><rect class="fig-box" x="139" y="30" width="49" height="40" rx="6"/><text class="fig-value" x="163.5" y="57" text-anchor="middle">a</text><rect class="fig-box" x="192" y="30" width="49" height="40" rx="6"/><text class="fig-value" x="216.5" y="57" text-anchor="middle">t</text><rect class="fig-box is-hot" x="245" y="30" width="49" height="40" rx="6"/><text class="fig-value" x="269.5" y="57" text-anchor="middle">\0</text><rect class="fig-box" x="298" y="30" width="49" height="40" rx="6"/><text class="fig-value" x="322.5" y="57" text-anchor="middle">\0</text><text class="fig-name" x="6" y="106" text-anchor="start">pets[1]</text><rect class="fig-box" x="86" y="80" width="49" height="40" rx="6"/><text class="fig-value" x="110.5" y="107" text-anchor="middle">d</text><rect class="fig-box" x="139" y="80" width="49" height="40" rx="6"/><text class="fig-value" x="163.5" y="107" text-anchor="middle">o</text><rect class="fig-box" x="192" y="80" width="49" height="40" rx="6"/><text class="fig-value" x="216.5" y="107" text-anchor="middle">g</text><rect class="fig-box is-hot" x="245" y="80" width="49" height="40" rx="6"/><text class="fig-value" x="269.5" y="107" text-anchor="middle">\0</text><rect class="fig-box" x="298" y="80" width="49" height="40" rx="6"/><text class="fig-value" x="322.5" y="107" text-anchor="middle">\0</text><text class="fig-name" x="6" y="156" text-anchor="start">pets[2]</text><rect class="fig-box" x="86" y="130" width="49" height="40" rx="6"/><text class="fig-value" x="110.5" y="157" text-anchor="middle">f</text><rect class="fig-box" x="139" y="130" width="49" height="40" rx="6"/><text class="fig-value" x="163.5" y="157" text-anchor="middle">i</text><rect class="fig-box" x="192" y="130" width="49" height="40" rx="6"/><text class="fig-value" x="216.5" y="157" text-anchor="middle">s</text><rect class="fig-box" x="245" y="130" width="49" height="40" rx="6"/><text class="fig-value" x="269.5" y="157" text-anchor="middle">h</text><rect class="fig-box is-hot" x="298" y="130" width="49" height="40" rx="6"/><text class="fig-value" x="322.5" y="157" text-anchor="middle">\0</text><text class="fig-under" x="110.5" y="20" text-anchor="middle">0</text><text class="fig-under" x="163.5" y="20" text-anchor="middle">1</text><text class="fig-under" x="216.5" y="20" text-anchor="middle">2</text><text class="fig-under" x="269.5" y="20" text-anchor="middle">3</text><text class="fig-under" x="322.5" y="20" text-anchor="middle">4</text></svg>
+<figcaption>The array. The first zero byte of each row is marked: the text ends there.</figcaption>
+</figure>
+<p>The word fish has four letters. The zero byte that ends the text needs a place too, so the word needs five places. The two shorter words leave a place free, and C fills that place with another zero byte.</p>
+<p>One index gives a whole text. A second index gives one letter of that text. This line prints the d of dog:</p>
+<pre class="code-block"><code>printf(&quot;%c\n&quot;, pets[1][0]);</code></pre>
+<p>A loop can print all the texts, one after the other:</p>
+<pre class="code-block"><code>for (int i = 0; i &lt; 3; i++) {
+    printf(&quot;%s\n&quot;, pets[i]);
+}</code></pre>
+<p class="takeaway"><strong>Remember:</strong> The first number counts the texts. The second number is the room for each text: the letters of the longest text, and one more place for the zero byte.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Add the word horse to the list, and let <code>printf</code> show the new text. Which numbers must change?</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-arrays-text-7" data-fix data-fix-variant-pattern="&quot;rice&quot;" data-fix-variant-replacement="&quot;soup&quot;" data-fix-variant-find="the word rice in the list" data-fix-variant-change="the word soup" aria-label="Fix this code">
+<p data-fix-goal>The program should print three foods, each on a line of its own. The first line of Output shows two foods run together: riceegg. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>rice
+egg
+jam</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char foods[3][4] = {
+        &quot;rice&quot;, &quot;egg&quot;, &quot;jam&quot;
+    };
+    for (int i = 0; i &lt; 3; i++) {
+        printf(&quot;%s\n&quot;, foods[i]);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>soup
+egg
+jam</pre>
+<template data-fix-hint data-phase="output" data-when-source="char\s+foods\s*\[\s*(?!3\s*\])\w+\s*\]\s*\[">The first number says how many texts the list has, and three is right. The second number is the room for each text.</template>
+<template data-fix-hint data-phase="output" data-when-source="char\s+foods\s*\[\s*\w*\s*\]\s*\[\s*[1-3]\s*\]">Each text has less room now, and rice needs more. Count its letters, and add the zero byte.</template>
+<template data-fix-hint data-phase="output" data-when-code="i\s*(?:&lt;\s*(?![3=])\d|&lt;=\s*(?!2)\d)">The loop was right. The list has three texts, with the index 0, 1 and 2.</template>
+<template data-fix-hint data-phase="build" data-when-source="char\s+foods\s*\[\s*\w*\s*\]\s*\[\s*\]">C can count the texts, but not the room for each text. The second pair of square brackets needs a number.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed rice to soup, and Output did not show soup. Print the texts of the list in the loop.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the word rice in the list. The fault is in the room for the texts.</template>
+<template data-hint-general>To print a text, <code>printf</code> goes on until the zero byte. How many places does the word rice need, with its zero byte? How many places does each text have here?</template>
+<template data-fix-pass>Each text has enough room now. So the zero byte of rice has a place, and <code>printf</code> stops there.</template>
+<template data-answer data-answer-lines="4"><p>The line with the two numbers should be:</p>
+<pre class="code-block">    char foods[3][5] = {</pre>
+<p>The word rice has four letters, and its zero byte needs the fifth place. With only four places, the zero byte was missing, so <code>printf</code> went on into the next text. GCC does not warn about this.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 5.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 5 task: letters in a word</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 5.6 Comparing two texts</a><a rel="next" href="../task/">Next: Chapter 5 task: letters in a word</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5710a6105c6c9e98842a7bd27471415e5b6569d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

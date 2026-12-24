@@ -786,6 +786,13 @@ Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet. Its licensing was read a second time in
 [pull request 66](https://github.com/snowch-labs/c-foundry/pull/66#issuecomment-8026726548).
 
+### Lesson 5.7, A list of texts
+
+Added on 2026-12-24. The lesson shows an array that holds several texts, and what
+happens when a text has no room for its zero byte. Its program, picture, question,
+hints and texts are new project work under the MIT terms. The runtime pin does not
+change.
+
 ### Lesson 6.7, When the input is not a number
 
 Added on 2026-12-24. The lesson shows what `scanf` hands back when someone types a
