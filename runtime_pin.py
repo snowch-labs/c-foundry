@@ -387,7 +387,7 @@ class Visible(html.parser.HTMLParser):
     platform/release/pipeline.py Visible class reads it: text and link
     targets outside script, style, template and hidden elements. It also
     notes, for each visible text run and link, whether it is inside the
-    Source and licences section or the header, and where each runtime
+    Source and licences section or main, and where each runtime
     block starts. For the collapsed block it also notes each details
     element: its summary's text, and the disclosures and panels around it.
     Every link target, hidden or not, is kept in all_links."""
@@ -403,6 +403,10 @@ class Visible(html.parser.HTMLParser):
         # to be opened to see it.
         self.source_text = []
         self.link = None
+        # The names of the visible buttons in main, outside closed panels.
+        # For each open element, the buttons just before this point in it.
+        self.buttons, self.button, self.rows = [], None, [[]]
+        self.run_controls = 0
 
     def hidden(self):
         return any(entry[1] for entry in self.stack)
@@ -419,7 +423,7 @@ class Visible(html.parser.HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         concealed = tag in self.CONCEALED or 'hidden' in values
-        place = 'sources' if values.get('id') == 'source-and-licences' else 'header' if tag == 'header' else None
+        place = 'sources' if values.get('id') == 'source-and-licences' else 'main' if tag == 'main' else None
         visible = not (concealed or self.hidden())
         panel = None
         if tag == 'details':
@@ -427,17 +431,27 @@ class Visible(html.parser.HTMLParser):
             self.details.append(panel)
         elif tag in self.PANELS or 'popover' in values:
             panel = tag
+        self.run_controls += 'data-build' in values
+        before = list(self.rows[-1])
+        if tag == 'button':
+            if visible and self.inside('main') and not self.panels():
+                self.button = {'label': values.get('aria-label'), 'text': []}
+                self.buttons.append(self.button)
+                self.rows[-1].append(self.button)
+        else:
+            self.rows[-1].clear()
         if tag == 'a' and 'href' in values:
             self.all_links.append(values['href'])
             if visible:
                 self.link = {'href': values['href'], 'text': [], 'sources': self.inside('sources') or place == 'sources',
-                             'header': self.inside('header') or place == 'header'}
+                             'main': self.inside('main'), 'after': before, 'panels': self.panels()}
                 self.links.append(self.link)
         if 'data-runtime' in values:
             self.blocks.append({'runtime': values['data-runtime'], 'visible': visible,
                                 'sources': self.inside('sources') and visible, 'panels': self.panels()})
         if tag not in self.VOID:
             self.stack.append((tag, concealed, place, panel))
+            self.rows.append([])
 
     def handle_startendtag(self, tag, attrs):
         # HTML ignores the slash, so <div hidden/> stays open.
@@ -446,15 +460,22 @@ class Visible(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'a':
             self.link = None
+        if tag == 'button':
+            self.button = None
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 del self.stack[i:]
+                del self.rows[i + 1:]
                 return
 
     def handle_data(self, data):
         if not self.hidden():
             run = ' '.join(data.split())
             self.text.append(run)
+            if run:
+                self.rows[-1].clear()
+            if self.button is not None:
+                self.button['text'].append(run)
             if run and self.inside('sources'):
                 self.source_text.append((run, self.panels()))
             if self.link is not None:
@@ -462,6 +483,31 @@ class Visible(html.parser.HTMLParser):
             for i, entry in enumerate(self.stack[1:]):
                 if entry[0] == 'summary' and isinstance(self.stack[i][3], dict):
                     self.stack[i][3]['summary'].append(run)
+
+
+# The names of a button that runs a program ("Run", "Build and run") and of
+# one that only starts the runtime ("Start Linux").
+RUNS = re.compile(r'\W*(run\b|.*\band run\b)', re.I)
+STARTS = re.compile(r'\W*start\b(?! again)', re.I)
+
+
+def start_link(reader):
+    """Whether a page with a button that starts the runtime shows a "Source and licences" link to its
+    block right after a row of buttons, one of which is a Run button. Without a Run button in main, a
+    Start button counts. In doubt it refuses: any element with data-build is a run control, whatever its
+    name or tag and also when it is hidden. Only a page with no such control and no Run or Start button
+    needs no link. It starts nothing by itself, and has the closed line. Which Run button is the main
+    one is for the browser tests."""
+    def named(names, buttons):
+        return [button for button in buttons
+                if names.match(button['label'] or ' '.join(filter(None, button['text'])))]
+    names = next((names for names in (RUNS, STARTS) if named(names, reader.buttons)), None)
+    if names is None and not reader.run_controls:
+        return True
+    return any(
+        link['href'] == '#source-and-licences' and ' '.join(filter(None, link['text'])) == 'Source and licences' and
+        link['main'] and not link['sources'] and not link['panels'] and
+        (named(names, link['after']) if names else link['after']) for link in reader.links)
 
 
 # One static line at the start of the section's content. The shell's first-start
@@ -493,8 +539,8 @@ def check_html(pin, rows, pages):
 
     - The block this script writes appears once, byte for byte, as a
       visible element inside the Source and licences section.
-    - The header carries a visible "Source and licences" link to that
-      section.
+    - A visible "Source and licences" link to that section stands beside
+      the Run button, on every page that has one.
     - One details element, closed by default, wraps the section from
       outside. Its summary reads "Source and licences" and shows without
       opening anything: the details is in no other details, dialog, menu
@@ -526,9 +572,7 @@ def check_html(pin, rows, pages):
         sources = [link for link in reader.links if link['sources']]
         for url, *_ in rows['sources']:
             require(any(link['href'] == url for link in sources), f'{page}: no visible link to {url} in the block')
-        require(any(link['header'] and link['href'] == '#source-and-licences' and
-                    ' '.join(filter(None, link['text'])) == 'Source and licences' for link in reader.links),
-                f'{page}: the header has no visible "Source and licences" link to the block')
+        require(start_link(reader), f'{page}: no visible "Source and licences" link to the block beside a Run button')
         first = reader.source_text[0]
         require(first[0] == WARNINGS and first[1] == panels,
                 f'{page}: the Source and licences section must start with "{WARNINGS}"')

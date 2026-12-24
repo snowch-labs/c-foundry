@@ -132,9 +132,12 @@ async function verify(browser) {
     assert.equal(await block.count(), 1);
     assert.equal(await summary.innerText(), 'Source and licences');
     assert.equal(await block.isVisible(), false);
-    // The header's link opens it without starting Linux or changing the address.
+    // The home page has no Build and run, so no link beside it. The link in the Code
+    // runner panel opens the block without starting Linux or changing the address.
     const address = page.url();
-    await page.locator('header a[data-source-link]').click();
+    assert.equal(await page.locator('main a[data-source-link], header a[data-source-link]').count(), 0);
+    await page.locator('header #code-runner-open').click();
+    await page.locator('#code-runner-dialog a[data-source-link]').click();
     assert.ok(await block.isVisible());
     assert.ok(await block.evaluate(node => node === document.activeElement));
     assert.equal(page.url(), address);

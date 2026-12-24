@@ -16,13 +16,13 @@
 <link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
-<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Lesson 3 of 5</span></p>
 <article id="lesson-3" data-lesson="values-3" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">2.3 Integer division and remainder</h1>
 <div class="intro">
-<p>Lesson 2.2 multiplied two ints. This lesson divides two ints, and 7 divided by 2 does not come out even.</p>
+<p>Lesson 2.2 multiplied two ints. This lesson divides two ints, and 2 does not go into 7 a whole number of times.</p>
 <p>The remainder operator, a percent sign between two numbers, gives what is left over after the division. In a calculation the percent sign is an operator, not the start of a <code>printf</code> conversion.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -69,7 +69,7 @@ int main(void) {
 <div class="step-body">
 <p>The first number in Output is from the division, and the second is the remainder.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.3</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h3 class="output-title" id="output-values-3">Output<span class="visually-hidden"> of lesson 2.3</span></h3>
 <p class="page-note" data-stale hidden></p>
@@ -86,7 +86,7 @@ int main(void) {
 <p>7 divided by 2 is 3.5, but int division drops the fraction and gives 3. The remainder is 1, because 3 × 2 + 1 is 7. Multiply the result by the number you divided by, then add the remainder, and you always get the original number back. <a href="../lesson-4/">Lesson 2.4 shows how to keep the fraction</a>.</p>
 <h3>Watch for</h3>
 <p>With a negative number, C drops the fraction toward zero. So -7 divided by 2 gives -3, not -4, and the remainder is -1. The same calculation still gives back the original number: -3 × 2 + (-1) is -7.</p>
-<p>The number you divide by must not be zero. If that number is zero, the C standard does not say what happens.</p>
+<p>Never divide by zero. If a program divides an int by zero, the C standard does not say what happens.</p>
 <p class="takeaway"><strong>Remember:</strong> Dividing two ints gives an int: the fraction is dropped, toward zero. The remainder operator gives what is left over.</p>
 </div>
 <details class="lesson-try" open>
@@ -117,10 +117,10 @@ int main(void) {
 20 min</pre>
 <template data-fix-hint data-phase="source" data-when-source="%[-+ #0]*[0-9*]*(?:\.[0-9*]*)?(?:hh?|ll?|[jztL])[a-zA-Z]">A size letter such as l (long) or h (short) after % changes what the conversion reads. Use <code>%d</code> with no size letter.</template>
 <template data-fix-hint data-phase="output" data-when-output="^75 min$">Your program takes away one hour, but 135 minutes holds two whole hours. What is left over after taking away both hours?</template>
-<template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from <code>total</code> alone, as the hours are.</template>
+<template data-fix-hint data-phase="variant-fail">The page tried 200 minutes and got the wrong minutes. Work the minutes out from the variable <code>total</code> as the line for the hours does.</template>
 <template data-fix-hint data-phase="output" data-when-output="^15 h$">The hours line was right. Only the minutes line needs what is left over.</template>
 <template data-fix-hint data-phase="output" data-when-code="\btotal\s*%(?!\s*60\b)|\b60\s*%">The operator is right now. One hour has 60 minutes. Which number belongs on each side of the operator?</template>
-<template data-fix-hint data-phase="build" data-when-code="%%">Two percent signs belong only inside a format string. As an operator, the percent sign stands alone.</template>
+<template data-fix-hint data-phase="build" data-when-code="%%">Two percent signs belong only inside a format string. In a calculation, write one percent sign.</template>
 <template data-hint-general>The operator <code>/</code> gives the whole hours. The minutes line needs the operator for what is left over.</template>
 <template data-fix-pass>The operator <code>%</code> gives what is left after the whole hours are taken out.</template>
 <template data-answer data-answer-lines="6"><p>The line that prints the minutes should be:</p>
@@ -155,7 +155,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
 </section>
 </details>
 </footer>

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
-<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Lesson 2 of 5</span></p>
 <article id="lesson-2" data-lesson="values-2" class="pilot-lesson">
@@ -77,7 +77,7 @@ int main(void) {
 <div class="step-body">
 <p>Output shows the value of <code>total</code> and then the value of <code>count</code> on one line.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h3 class="output-title" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h3>
 <p class="page-note" data-stale hidden></p>
@@ -129,7 +129,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. The new score should start from the points and not from the old score.</template>
 <template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep the line that gives <code>bonus</code> the value 4. The fix belongs after that line.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed points to 10 and the new bonus to 6, and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
-<template data-fix-hint data-phase="output" data-when-output="^score=4$">The number 4 is the bonus alone. The score needs the points too.</template>
+<template data-fix-hint data-phase="output" data-when-output="^score=4$">The number 4 is only the bonus. The score needs the points too.</template>
 <template data-fix-hint data-phase="output" data-when-code="^\s*score\s*==">Two equals signs compare two values and store nothing. One equals sign stores a value.</template>
 <template data-fix-hint data-phase="output" data-when-output="\b9\b">The number is right now. Compare each sign and space of the line with the expected output.</template>
 <template data-fix-hint data-phase="output" data-when-code="\bbonus\s*=\s*4\s*;[\s\S]*(?:points\s*\+\s*bonus|bonus\s*\+\s*points)">Your program works out a sum after the bonus has changed, but Output is still different. Which variable gets the sum, and which variable does the <code>printf</code> line print?</template>
@@ -179,7 +179,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
 </section>
 </details>
 </footer>

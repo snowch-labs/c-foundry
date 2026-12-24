@@ -94,11 +94,13 @@ const assert = require('node:assert/strict');
     assert.ok(await page.locator('.source-files a').first().isVisible());
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('footer #source-and-licences').isVisible(), false);
-    // The header link to the block follows Code runner and is reached by keyboard without starting Linux.
-    await page.locator('#code-runner-open').focus();
+    // The link to the block stands beside Build and run, and is reached by keyboard without starting Linux.
+    await step('run');
+    await page.locator('.lesson-run [data-build]').focus();
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Source and licences');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#source-and-licences');
+    await step('read');
     // Each lesson's controls and output have their own accessible names and a visible Output heading.
     for (const name of ['Build and run', 'Reset example']) {
       const names = await page.getByRole('button', {name}).evaluateAll(nodes => nodes.map(node => node.textContent));
@@ -462,7 +464,7 @@ const assert = require('node:assert/strict');
     await page.check('#lesson-1 input[value="A"]');
     assert.match(await page.textContent('#lesson-1 [data-storage]'), /unavailable/);
     assert.deepEqual(errors, []);
-    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page with the header link, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, earlier output hidden until marked, the fix kept and reset, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
+    console.log('PASS pilot structure, one lesson per page, runner in the header, one source block per page, accessible names, editor position, size refusal, the lesson form (choices by keyboard and touch, feedback per choice, earlier output hidden until marked, the fix kept and reset, done bar, typed number, work saved before the form), 44 px targets, drafts, earlier output and done marks kept across pages, without scripts, Lesson 1.6 work moved to 1.5, reset, responsive layout and storage failure');
   } finally {
     await browser.close();
   }

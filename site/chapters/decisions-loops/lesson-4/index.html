@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
-<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 4 of 8</span></p>
 <article id="lesson-4" data-lesson="decisions-loops-4" data-timeout="10" data-typed="number" class="pilot-lesson">
@@ -90,7 +90,7 @@ Teen club</code></span></label>
 <div class="step-body">
 <p>When the program asks, type 70 and choose Enter.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.4</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.4</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.4</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h3 class="output-title" id="output-decisions-loops-4">Output<span class="visually-hidden"> of lesson 3.4</span></h3>
 <p class="page-note" data-stale hidden></p>
@@ -105,7 +105,7 @@ Teen club</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <div class="table-box"><table><caption>Two conditions in one</caption><thead><tr><th scope="col">Written</th><th scope="col">Say</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a || b</code></td><td>or</td><td>at least one condition is true</td></tr>
-<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both are true</td></tr></tbody></table></div>
+<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both conditions are true</td></tr></tbody></table></div>
 <p>English can mislead you here. You might say that children and older people pay half price. But no age is under 12 and also over 64, so the program needs “or”.</p>
 <p>Each side is a whole condition, so <code>age</code> stands on both sides.</p>
 <p class="takeaway"><strong>Remember:</strong> “And” needs both conditions to be true. “Or” needs only one true condition.</p>
@@ -141,7 +141,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["17"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["16"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["9"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["8"], "turns": ["Which hour? ", "Closed\n"]}]</script>
-<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one sign alone means something else in C, and with other conditions the answer can be wrong. For “and” and for “or”, write the sign twice.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one ampersand, or one bar, means something else in C, and with other conditions the answer can be wrong. For “and” and for “or”, write the sign twice.</template>
 <template data-fix-hint data-phase="build" data-when-code="\band\b">C has no word for “and”. Use the sign that means “and” in the example.</template>
 <template data-fix-hint data-phase="build" data-when-code="(?:&amp;&amp;|\|\|)\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
 <template data-fix-hint data-phase="output" data-when-code="9\s*&lt;=?\s*hour\s*&lt;">C does not read your condition as a range. C needs two whole conditions, with a sign between them.</template>
@@ -180,7 +180,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
 </section>
 </details>
 </footer>

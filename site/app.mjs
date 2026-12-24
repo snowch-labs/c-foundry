@@ -110,7 +110,7 @@ const runner = mountCodeRunner({
 
 // Source and licences: one block per page, in the footer, which page changes
 // keep in place. It is one line, closed by default, in a <details> that opens
-// without scripts. The header's link beside Code runner and the short links in
+// without scripts. The link beside Build and run and the short links in
 // the runner and Settings panels open it and move to it without changing the
 // page or its address, before Linux starts and while a program runs.
 document.addEventListener('click', event => {

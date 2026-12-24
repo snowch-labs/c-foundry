@@ -2,8 +2,6 @@
 /* The longest line of a program has 37 characters. */
 :root{--code-fit:24.2}
 .header-subtitle{color:var(--muted);font-size:.88rem}
-.header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
-.header-source-link:hover{background:var(--paper)}
 .home-extra{margin-top:1.3rem}
 .runner-sources-link{border-top:1px solid var(--soft);margin-top:10px;padding-top:6px}
 .source-block{scroll-margin-top:4.5rem}

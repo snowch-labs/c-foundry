@@ -362,10 +362,10 @@ class PilotContent(unittest.TestCase):
                 for admin in ('complete-corresponding-source', 'releases/tag', 'pilot-runtime-links',
                               'runtime-status', 'Stop Linux'):
                     self.assertNotIn(admin, main)
-                # The header link to the block follows Code runner, which the app adds first.
+                # The link to the block is beside Build and run, not in the header.
                 header = raw[raw.index('<header'):raw.index('</header>')]
-                self.assertIn('<div class="header-actions"><a class="header-source-link" href="#source-and-licences" '
-                              'data-source-link>Source and licences</a></div>', header)
+                self.assertIn('<div class="header-actions"></div>', header)
+                self.assertEqual(raw.count('data-source-link'), raw.count('data-build>'))
         # One block, the same on every page apart from relative links, so a page change keeps it.
         self.assertEqual(len(footers), 1)
         for chapter in ('first-program', 'values'):
@@ -385,6 +385,8 @@ class PilotContent(unittest.TestCase):
                     # A lesson whose text depends on GCC's own messages always builds with GCC.
                     self.assertEqual(bool(fixed), lesson in GCC_ONLY)
                     self.assertNotIn('checkbox', between)
+                    # One link: to the source, beside Build and run.
+                    between = between.replace('<a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a>', '', 1)
                     for admin in ('<a ', 'Stop Linux', 'TinyCC'):
                         self.assertNotIn(admin, between)
             header = raw[raw.index('<header'):raw.index('</header>')]

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
-<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 6 of 8</span></p>
 <article id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="number" data-lines="9, then 0, then 5" data-fix-lines="40, then 12" class="pilot-lesson">
@@ -79,7 +79,7 @@ int main(void) {
 <div class="step-body">
 <p>Type 9, then 0, then 5. Choose Enter after each number.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <h3 class="output-title" id="output-decisions-loops-6">Output<span class="visually-hidden"> of lesson 3.6</span></h3>
 <p class="page-note" data-stale hidden></p>
@@ -134,7 +134,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-code="while[^{]*\{\s*scanf[^}]*printf">The program now waits before it prints its line. Print the line first, and read the answer afterwards.</template>
 <template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*day\s*\)">To store a number, <code>scanf</code> needs the place of the variable. Look at the other <code>scanf</code> line.</template>
 <template data-fix-hint data-phase="early" data-when-code="int main(?![\s\S]*\b(?:while|for)\b)[\s\S]*\bif\s*\([^{]*\{[^}]*scanf">An <code>if</code> asks again only once. The second answer can be wrong too.</template>
-<template data-fix-hint data-phase="early" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\bday\s*=\s*\d(?![\s\S]*scanf)">The program puts a day in <code>day</code> itself. The program should read the new answer.</template>
+<template data-fix-hint data-phase="early" data-when-code="while[^{]*\{(?:(?!scanf)[^}])*\bday\s*=\s*\d(?![\s\S]*scanf)">Your new line gives <code>day</code> a fixed number. Read the new answer with <code>scanf</code> in place of that number.</template>
 <template data-hint-general>The new line belongs between the braces of the loop. If the day is wrong, the program asks for another day. What must the program do next?</template>
 <template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
 <template data-answer data-answer-lines="8"><p>The lines between the braces of the loop should be:</p>
@@ -170,7 +170,7 @@ scanf("%d", &amp;day);</pre>
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
 </section>
 </details>
 </footer>
