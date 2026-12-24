@@ -353,6 +353,20 @@
        {"name": "only the first letter", "replace": [["strcmp(word, \"stop\")", "word[0] == 's'"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
        {"name": "less than or equal to 0", "replace": [["strcmp(word, \"stop\")", "strcmp(word, \"stop\") <= 0"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
        {"name": "word changed", "replace": [["word[] = \"stop\"", "word[] = \"go\""]], "phase": "variant-missing", "hint": "Keep the line that stores stop"}]},
+    {"lesson": "arrays-text-7", "starter": "dog",
+     "fixes": [
+       {"name": "room for five", "replace": [["[3][4]", "[3][5]"]]},
+       {"name": "more room", "replace": [["[3][4]", "[3][20]"]]},
+       {"name": "C counts the texts", "replace": [["[3][4]", "[][5]"]]}],
+     "attempts": [
+       {"name": "more texts", "replace": [["[3][4]", "[5][4]"]], "phase": "output", "hint": "The first number says how many texts"},
+       {"name": "less room", "replace": [["[3][4]", "[3][3]"]], "phase": "output", "hint": "Each text has less room now"},
+       {"name": "a zero byte after rice", "replace": [["    for (int i", "    foods[0][4] = '\\0';\n    for (int i"]], "phase": "output", "hint": ""},
+       {"name": "the loop written another way", "replace": [["i < 3", "i <= 2"]], "phase": "output", "hint": ""},
+       {"name": "one round fewer", "replace": [["i < 3", "i < 2"]], "phase": "output", "hint": "The loop was right"},
+       {"name": "no room given", "replace": [["[3][4]", "[3][]"]], "phase": "build", "hint": "C can count the texts"},
+       {"name": "the words typed into printf", "replace": [["    for (int i = 0; i < 3; i++) {\n        printf(\"%s\\n\", foods[i]);\n    }", "    printf(\"rice\\negg\\njam\\n\");"]], "phase": "variant-fail", "hint": "The page changed rice to soup"},
+       {"name": "a shorter word", "replace": [["\"rice\"", "\"ham\""]], "phase": "output", "hint": ""}]},
     {"lesson": "pointers-1", "starter": "42 42",
      "fixes": [
        {"name": "the address of price", "replace": [["= &old", "= &price"]]},

@@ -111,7 +111,7 @@ LESSON_PAGES = {
     # Its other lessons and its task follow. tests/test_typed_input.py has more for lessons that ask for input.
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'lesson-9', 'task'],
     'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
-    'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'lines-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
 }
@@ -1086,7 +1086,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 33)
+        self.assertEqual(found, 34)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1102,7 +1102,7 @@ console.log(JSON.stringify({
         steps = json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']
         self.assertEqual([step['lesson'] for step in steps], [
             *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6)), 'decisions-loops-9',
-            *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7)), *('arrays-text-%d' % n for n in range(1, 7)),
+            *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7)), *('arrays-text-%d' % n for n in range(1, 8)),
             *('pointers-%d' % n for n in range(1, 9))])
         typed = 0
         for step in steps:
@@ -1145,8 +1145,8 @@ console.log(JSON.stringify({
                     self.assertGreaterEqual(verdict['hint'], 0, verdict)
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
-        # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7 and 7.8 re-run with a changed value.
-        self.assertEqual(typed, 28)
+        # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7 and 7.8 re-run with a changed value.
+        self.assertEqual(typed, 29)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
