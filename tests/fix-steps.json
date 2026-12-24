@@ -303,13 +303,13 @@
      "fixes": [
        {"name": "loop up to size", "replace": [["i < 3", "i < n"]]},
        {"name": "loop up to and including size - 1", "replace": [["i < 3", "i <= n - 1"]]},
-       {"name": "a while loop", "replace": [["    for (int i = 0; i < 3; i++) {", "    int i = 0;\n    while (i < n) {"], ["        sum += list[i];\n", "        sum += list[i];\n        i++;\n"]]},
+       {"name": "a while loop", "replace": [["    for (int i = 0; i < 3; i++) {", "    int i = 0;\n    while (i < n) {"], ["        sum = sum + list[i];\n", "        sum = sum + list[i];\n        i++;\n"]]},
        {"name": "counted from the end", "replace": [["int i = 0; i < 3; i++", "int i = n; i > 0; i--"], ["list[i]", "list[i - 1]"]]}],
      "attempts": [
        {"name": "5 typed in the loop", "replace": [["i < 3", "i < 5"]], "phase": "variant-fail", "hint": "The page asked for only the first 2 bags"},
        {"name": "20 returned", "replace": [["return sum;", "return 20;"]], "phase": "variant-fail", "hint": "The page asked for only the first 2 bags"},
        {"name": "one element short", "replace": [["i < 3", "i < n - 1"]], "phase": "output", "hint": ""},
-       {"name": "last element only", "replace": [["i < 3", "i < n"], ["sum += list[i]", "sum = list[i]"]], "phase": "output", "hint": ""},
+       {"name": "last element only", "replace": [["i < 3", "i < n"], ["sum = sum + list[i]", "sum = list[i]"]], "phase": "output", "hint": ""},
        {"name": "size typed in the call", "replace": [["total(bags, 5)", "total(bags, 3 + 2)"], ["i < 3", "i < n"]], "phase": "variant-missing", "hint": "Keep the call"}]},
     {"lesson": "arrays-text-5", "starter": "cat 3",
      "fixes": [

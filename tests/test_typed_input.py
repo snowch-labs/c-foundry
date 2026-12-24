@@ -214,14 +214,19 @@ class TypedLessons(unittest.TestCase):
     def test_every_typed_lesson_is_listed(self):
         found = [path.read_text() for path in sorted((ROOT/'site/chapters').glob('*/*/index.html'))]
         self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-fix-inputs' in text],
-                         [item['lesson'] for item in LESSONS])
+                         sorted(item['lesson'] for item in LESSONS))
         self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-task-inputs' in text],
-                         [item['lesson'] for item in TASKS])
+                         sorted(item['lesson'] for item in TASKS))
         for text in found:
             # The page types into the program, so its page has the terminal, Stop program and the letters.
             asks = 'data-fix-inputs' in text or 'data-task-inputs' in text
             self.assertEqual(asks, bool(re.search(r'<article [^>]*data-typed="', text)))
             self.assertEqual(asks, 'data-stop hidden' in text)
+            # A phone shows its number keyboard exactly where every line to type is a number.
+            if asks:
+                sets = json.loads(re.search(r'<script type="application/json" data-(?:fix|task)-inputs>(.*?)</script>', text, re.S).group(1))
+                numbers = all(re.fullmatch(r'-?\d+', line) for item in sets for line in item['lines'])
+                self.assertIn(f'data-typed="{"number" if numbers else "text"}"', text)
 
     def test_the_page_states_a_turn_for_every_line(self):
         for spec, _ in [fix_spec(page(item['lesson'])) for item in LESSONS] + [task_spec(page(item['lesson'])) for item in TASKS]:

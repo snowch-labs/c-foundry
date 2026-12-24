@@ -22,8 +22,8 @@
 <article id="lesson-5" data-lesson="arrays-text-5" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">5.5 How C stores text</h1>
 <div class="intro">
-<p>Text in C is an array of characters. After the last letter, C adds one more character: the zero byte. The zero byte marks the end of the text.</p>
-<p>A program writes the zero byte with a backslash, as in the condition of this loop. In the last <code>printf</code> line, %s prints text.</p>
+<p>Text in C is an array of characters. When you write a text in double quotes, C adds one more character at the end: the zero byte. The zero byte marks the end of the text.</p>
+<p>The condition of this loop shows how to write the zero byte: a backslash and a 0 in single quotes. In the last <code>printf</code> line, %s prints text.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -102,9 +102,11 @@ int main(void) {
 <tr><td>3</td><td>the zero byte</td></tr></tbody></table></div>
 <p>The square brackets after <code>word</code> are empty, so C makes the array just long enough for the letters and the zero byte.</p>
 <p>To print a text with %s, <code>printf</code> starts at the first character and stops at the zero byte.</p>
-<p>You need not write this loop each time. The function <code>strlen</code> counts the characters in the same way. A program that uses <code>strlen</code> must include <code>string.h</code> at the top.</p>
+<p>You need not write this loop each time. The function <code>strlen</code> counts the characters in the same way:</p>
+<pre class="code-block"><code>int n = strlen(word);</code></pre>
+<p>A program that uses <code>strlen</code> must include <code>string.h</code> at the top.</p>
 <h3>Watch for</h3>
-<p>The digit 0 in single quotes is an ordinary character, and <code>printf</code> prints the digit. Only with the backslash in front of the 0 do you get the zero byte.</p>
+<p>The digit 0 in single quotes is an ordinary character, and <code>printf</code> prints the digit. In single quotes, the zero byte needs the backslash in front of the 0.</p>
 <p class="takeaway"><strong>Remember:</strong> A text is an array of characters with a zero byte at the end. The zero byte tells a program where the text stops.</p>
 </div>
 <details class="lesson-try" open>
@@ -131,7 +133,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>tea</pre>
-<template data-fix-hint data-phase="source" data-when-code="\bNULL\b">The name NULL has another use, which a later chapter shows. Write the zero byte in single quotes, as in the first program of this lesson.</template>
+<template data-fix-hint data-phase="source" data-when-code="\bNULL\b">The name NULL has another use, which a later chapter shows. Write the zero byte in single quotes, with a backslash in front of the 0.</template>
 <template data-fix-hint data-phase="output" data-when-source="&#x27;/0&#x27;">Nearly. The zero byte needs the other slash, the backslash, in front of the 0.</template>
 <template data-fix-hint data-phase="output" data-when-source="word\s*\[\s*3\s*\]\s*=\s*&quot;">Double quotes make a text and not one character. Write the zero byte in single quotes.</template>
 <template data-fix-hint data-phase="variant-error" data-when-source="word\s*\[\s*3\s*\]\s*=\s*&quot;">Double quotes make a text and not one character. Write the zero byte in single quotes.</template>

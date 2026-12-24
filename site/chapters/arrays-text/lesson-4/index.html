@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">5.4 Giving an array to a function</h1>
 <div class="intro">
 <p>A parameter can be an array. Empty square brackets after the name of the parameter say so. The function also needs the number of elements, so the call gives that number too.</p>
-<p>In Lesson 4.5 a function changed only its own copy of a number. The function in this program changes the elements of an array.</p>
+<p>In Lesson 4.5 a function changed only its own copy of a number. The function in this program gets an array.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -107,7 +107,7 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>0
 0</pre>
-<p>When a call gives an array to a function, the function gets the place in memory where the array starts. The names <code>list</code> and <code>laps</code> lead to the same elements.</p>
+<p>When a call gives an array to a function, the function gets the place in memory where the array starts. Memory is where a program keeps its variables. The names <code>list</code> and <code>laps</code> lead to the same elements.</p>
 <div class="table-box"><table><caption>What a function gets</caption><thead><tr><th scope="col">The call gives</th><th scope="col">The function gets</th><th scope="col">Can the function change yours?</th></tr></thead><tbody><tr><td>an int</td><td>a copy of the number</td><td>no</td></tr>
 <tr><td>an array</td><td>the place where the array starts</td><td>yes</td></tr></tbody></table></div>
 <p>The place does not say how many elements the array has. For that reason the function has a second parameter, and the loop uses that number. The same function then works for arrays of every length.</p>
@@ -135,7 +135,7 @@ int main(void) {
 int total(int list[], int n) {
     int sum = 0;
     for (int i = 0; i &lt; 3; i++) {
-        sum += list[i];
+        sum = sum + list[i];
     }
     return sum;
 }
@@ -165,7 +165,7 @@ int main(void) {
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 5.3 Stopping at the first match</a><a rel="next" href="../lesson-5/">Next: 5.5 How C stores text</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 5.3 Searching an array</a><a rel="next" href="../lesson-5/">Next: 5.5 How C stores text</a></nav>
 </main>
 <footer>
 <details class="source-details">

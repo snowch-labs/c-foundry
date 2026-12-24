@@ -20,7 +20,7 @@
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Chapter task</span></p>
 <p data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5." hidden></p>
-<article id="chapter-task" data-lesson="arrays-text-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<article id="chapter-task" data-lesson="arrays-text-task" data-timeout="10" data-typed="text" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 5 task: letters in a word</h1>
 <div class="intro">
 <p>The program asks for a word. Then it counts the letter a in the word, and finds the first letter n. Write the two functions that do the work. As given, each function looks only at the first letter of the word.</p>
@@ -33,7 +33,7 @@ First n: 2</pre></div>
 <section><h2>Try it</h2><ol>
 <li>Write the lines of <code>count</code> first. The function hands back how many times a letter stands in the text. <a href="../lesson-5/">Lesson 5.5</a> has a loop that goes through a text.</li>
 <li>Write the lines of <code>find</code> below. The function hands back the index of the first place where the letter stands, or −1 if the letter is not in the text. <a href="../lesson-3/">Lesson 5.3</a> searches a list.</li>
-</ol><p>Keep <code>main</code> as it is. The line with <code>scanf</code> reads a word of up to 19 letters, and a later chapter explains that line. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
+</ol><p>Keep <code>main</code> as it is. The line with <code>scanf</code> reads one word of up to 19 letters. The name of an array already gives its place, so <code>word</code> needs no ampersand. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
 <div class="bar"><label for="code-arrays-text-task">main.c<span class="visually-hidden"> for the Chapter 5 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 5 task</span></button></div>
@@ -132,9 +132,9 @@ int find(char text[], char c) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["banana"], "turns": ["Word? ", "Letter a: 3\nFirst n: 2\n"]}, {"lines": ["next"], "turns": ["Word? ", "Letter a: 0\nFirst n: 0\n"]}, {"lines": ["wax"], "turns": ["Word? ", "Letter a: 1\nFirst n: -1\n"]}, {"lines": ["nana"], "turns": ["Word? ", "Letter a: 2\nFirst n: 0\n"]}, {"lines": ["onion"], "turns": ["Word? ", "Letter a: 0\nFirst n: 1\n"]}, {"lines": ["a"], "turns": ["Word? ", "Letter a: 1\nFirst n: -1\n"]}, {"lines": ["sun"], "turns": ["Word? ", "Letter a: 0\nFirst n: 2\n"]}, {"lines": ["bananarama"], "turns": ["Word? ", "Letter a: 5\nFirst n: 2\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="^Letter a: [01]\nFirst n: 2$"><span>The answer for the letter a looks only at the first letter, or stops too early. The loop should go on until the zero byte.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: [01]\nFirst n: 2$"><span>The function <code>count</code> looks only at the first letter, or stops too early. The loop should go on until the zero byte.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Letter a: 3\nFirst n: 4$"><span>The function <code>find</code> hands back the last n of the word. Which line ends a function as soon as the answer is known?</span></template>
-<template data-task-hint data-phase="output" data-when-output="^Letter a: 1\nFirst n: (?!-1$)-?\d+$"><span>The word has no letter n, so <code>find</code> should hand back −1.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: 1\nFirst n: (?!-1$|4$)-?\d+$"><span>The word has no letter n, so <code>find</code> should hand back −1.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Letter a: [023]\nFirst n: -1$"><span>The word has a letter n, but <code>find</code> handed back −1. The function should look at every letter before the last return line.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped before its end. A loop through a text must end at the zero byte.</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Each loop needs a counter that grows in every pass, and must end at the zero byte.</span></template>

@@ -107,8 +107,10 @@ async function main() {
         await page.click('[data-build]');
         for (const line of lines) {
           await waits();
-          // Every question wants a number. Several lines to type stand beside the field.
-          assert.equal(await page.getAttribute('.program-row input', 'inputmode'), 'numeric');
+          // A phone shows its number keyboard where every line is a number (tests/test_typed_input.py checks which).
+          // Several lines to type stand beside the field.
+          const wants = await page.getAttribute('article[data-lesson]', 'data-typed');
+          assert.equal(await page.getAttribute('.program-row input', 'inputmode'), wants === 'number' ? 'numeric' : null);
           if (named) assert.ok(await inView('.program-lines') && await inView('.program-row input'));
           await say(line);
         }

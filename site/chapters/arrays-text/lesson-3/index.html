@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>5.3 Stopping at the first match · Chapter 5 · C Foundry</title>
+<title>5.3 Searching an array · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../shell/course-parts.css">
@@ -20,7 +20,7 @@
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 3 of 6</span></p>
 <article id="lesson-3" data-lesson="arrays-text-3" class="pilot-lesson">
-<h1 aria-describedby="lesson-place">5.3 Stopping at the first match</h1>
+<h1 aria-describedby="lesson-place">5.3 Searching an array</h1>
 <div class="intro">
 <p>This program looks for bus 30 in a list of buses. The variable <code>found</code> starts with −1. No element has the index −1, so −1 can mean “not in the list”.</p>
 <p>The word break ends the loop at once. The program goes on with the line after the loop.</p>
@@ -108,7 +108,7 @@ int main(void) {
 <p>Without the break line, the loop would go on and find the second bus 30 too. The variable <code>found</code> would then hold the index of the last match.</p>
 <p>If the bus is not in the list, <code>found</code> still holds −1 after the loop.</p>
 <h3>Watch for</h3>
-<p>A break line ends the whole loop, not only the <code>if</code> around that line. If one loop stands inside another, break ends only the inner loop.</p>
+<p>A break line ends the whole loop, not only the <code>if</code> around that line. If one loop stands inside another, break ends only the loop in which the break line stands.</p>
 <p class="takeaway"><strong>Remember:</strong> To find the first match, store its index and leave the loop. Start with −1, so that “not in the list” has an answer of its own.</p>
 </div>
 <details class="lesson-try" open>
