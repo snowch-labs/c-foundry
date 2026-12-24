@@ -74,7 +74,8 @@ class Parts(unittest.TestCase):
         self.assertEqual(len(lessons), len(set(lessons)))
         # The groups above read their lessons from these two files, by chapter.
         self.assertEqual(sorted(self.given + self.asking), sorted(lesson for lesson in lessons if not lesson.endswith('-task')))
-        self.assertEqual(self.tasks, [lesson for lesson in lessons if lesson.endswith('-task') and lesson.rsplit('-', 1)[0] in self.kinds[1]])
+        self.assertEqual(self.tasks, [lesson for lesson in lessons if lesson.endswith('-task') and
+                                      'data-task-inputs' in (ROOT / 'site/chapters' / lesson.removesuffix('-task') / 'task/index.html').read_text()])
         for lesson in lessons:
             self.assertEqual([folder for folder in self.folders if re.fullmatch(re.escape(folder) + r'-(\d+|task)', lesson)],
                              [next(chapter['folder'] for chapter in self.course if lesson in [item['id'] for item in chapter['lessons']])])
