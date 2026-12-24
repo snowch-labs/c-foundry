@@ -13,6 +13,16 @@
     {"lesson": "values-4", "replace": [["(double)7 / 2", "(double)(7 / 2)"]], "output": "3.0\n3.0", "status": 0},
     {"lesson": "values-4", "replace": [["(double)7 / 2", "7.0 / 2"]], "output": "3.5\n3.0", "status": 0},
     {"lesson": "values-5", "replace": [["value - 1", "value - 2"]], "output": "4294967294\n4294967295", "status": 0},
-    {"lesson": "values-5", "replace": [["    return 0;", "    printf(\"%d\\n\", 0 - 1);\n    return 0;"]], "output": "4294967295\n4294967295\n-1", "status": 0}
+    {"lesson": "values-5", "replace": [["    return 0;", "    printf(\"%d\\n\", 0 - 1);\n    return 0;"]], "output": "4294967295\n4294967295\n-1", "status": 0},
+    {"lesson": "functions-1", "replace": [["Verse 2\\n\");\n    sing();\n", "Verse 2\\n\");\n    sing();\n    printf(\"Verse 3\\n\");\n    sing();\n"]], "output": "Verse 1\nla la la\nVerse 2\nla la la\nVerse 3\nla la la", "status": 0},
+    {"lesson": "functions-2", "replace": [["size = 4", "size = 6"]], "output": "******\n*****", "status": 0},
+    {"lesson": "functions-2", "replace": [["    stars(size - 1);\n", "    stars(size - 1);\n    stars(10);\n"]], "output": "****\n***\n**********", "status": 0},
+    {"lesson": "functions-3", "replace": [["    twice(4);", "    printf(\"%d\\n\", twice(4));"]], "output": "8\n14", "status": 0},
+    {"lesson": "functions-3", "replace": [["twice(7)", "twice(twice(7))"]], "output": "28", "status": 0},
+    {"lesson": "functions-4", "replace": [["left(sold, total)", "left(total, sold)"]], "output": "70", "status": 0},
+    {"lesson": "functions-5", "replace": [["int n = 10", "int n = 99"]], "output": "in add_one: 100\nin main: 99", "status": 0},
+    {"lesson": "functions-5", "replace": [["    add_one(n);\n", "    add_one(n);\n    add_one(n);\n"]], "output": "in add_one: 11\nin add_one: 11\nin main: 10", "status": 0},
+    {"lesson": "functions-7", "replace": [["n + 2", "n * 2"]], "output": "Both checks passed", "status": 0},
+    {"lesson": "functions-7", "replace": [["n + 2", "n * 2"], ["    assert(twice(5) == 10);\n", "    assert(twice(5) == 10);\n    assert(twice(0) == 0);\n"]], "output": "Both checks passed", "status": 0}
   ]
 }

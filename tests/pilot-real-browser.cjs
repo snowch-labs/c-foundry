@@ -148,6 +148,21 @@ const PART = process.env.PART || 'all';
         assert.equal(await output('chapter-task'), '(no output)');
         assert.equal(await boots(), running);
       },
+      // The task and lesson 4.6 ask for input: tests/typed-input-real.cjs.
+      functions: async () => {
+        for (const step of steps.filter(item => item.lesson.startsWith('functions-'))) {
+          const id = 'lesson-' + step.lesson.at(-1);
+          await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + ':' : 'Built and ran');
+          const said = await output(id);
+          assert.ok(said === (step.starterError ?? step.starter), id + ': ' + said);
+        }
+        // Lesson 4.1's faulty program builds, and its warning names the line that does nothing.
+        await open('lesson-1', 'functions');
+        await step('lesson-1', 'fix');
+        await page.locator('#lesson-1 [data-build]').click();
+        await page.locator('#lesson-1 [data-fix-feedback]').waitFor();
+        assert.match(await page.textContent('#lesson-1 [data-output]'), /main\.c:9:5: warning: statement with no effect/);
+      },
     };
     const chapterChecks = async name => {
       chapter = name;

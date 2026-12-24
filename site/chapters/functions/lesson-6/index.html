@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.6 Returning early · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Lesson 6 of 7</span></p>
+<article id="lesson-6" data-lesson="functions-6" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">4.6 Returning early</h1>
+<div class="intro">
+<p>A function can have more than one return line. The function in this program shares 12 sweets between people. A division by 0 would stop the program, so the function deals with 0 people first.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-functions-6">main.c<span class="visually-hidden"> for lesson 4.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-functions-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-functions-6">#include &lt;stdio.h&gt;
+
+int share(int sweets, int people) {
+    if (people == 0) {
+        return 0;
+    }
+    return sweets / people;
+}
+
+int main(void) {
+    int people = 0;
+    printf(&quot;How many people? &quot;);
+    scanf(&quot;%d&quot;, &amp;people);
+    int n = share(12, people);
+    printf(&quot;Each gets %d\n&quot;, n);
+    printf(&quot;Goodbye\n&quot;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-functions-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-functions-6" data-predict data-answer="A" data-answer-text="Each gets 0, then Goodbye">
+<p><span class="lesson-question" id="question-functions-6">You type 0. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-6">
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Each gets 0
+Goodbye</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Goodbye</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing more, because the division by 0 stops the program</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. A is the right answer for 0.</strong> The first return line ends the function, so the division never runs. The program goes back to the call with 0 and carries on from there.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The return line ends only the function and not the lines in <code>main</code> below the call. The call hands back 0, and the next line prints that 0.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The division never runs for 0 people. The first return line ends the function before the program gets to the division.</template>
+<template data-feedback=""><strong>Answer: Each gets 0, then Goodbye.</strong> The first return line ends the function, so the division never runs. The program goes back to the call with 0 and carries on from there.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. When the program asks, type 0 and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 4.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 4.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-functions-6">Output<span class="visually-hidden"> of lesson 4.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-functions-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>When you type 0, Output shows:</p>
+<pre class="output has-output" data-step-output>How many people? <b class="program-typed">0</b>
+Each gets 0
+Goodbye</pre>
+<p>A return line ends the function at once. No other line of the function runs, and the program goes back to the call.</p>
+<p>For that reason the division needs no <code>else</code> in front. If the program gets that far, the number of people is not 0.</p>
+<p>In <code>main</code> a return line ends the whole program, because the program started there.</p>
+<h3>Watch for</h3>
+<p>Every way through a function that starts with int must end at a return line with a value. If one way does not, GCC warns with the words “control reaches end”.</p>
+<p class="takeaway"><strong>Remember:</strong> A return line ends the function at once, and the program goes on at the call. Deal with special cases first.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Run the program again and type 5. Predict the number first.</li><li>Change the first return line so that 0 people give −1. The caller can then see that there was no real answer.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-functions-6" data-fix aria-label="Fix this code">
+<p data-fix-goal>At a museum, children under 5 pay 2 euros, everybody else under 18 pays 4 euros, and adults pay 8 euros. The program asks 4 euros for a child of 3. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>If you type 3, Output should show:</p>
+<pre data-fix-shown>How old are you? <b class="program-typed">3</b>
+2 euros</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 3. When the program ends, the page tries other numbers.</p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int fee(int age) {
+    int euros = 8;
+    if (age &lt; 5) {
+        euros = 2;
+    }
+    if (age &lt; 18) {
+        euros = 4;
+    }
+    return euros;
+}
+
+int main(void) {
+    int age = 0;
+    printf(&quot;How old are you? &quot;);
+    scanf(&quot;%d&quot;, &amp;age);
+    printf(&quot;%d euros\n&quot;, fee(age));
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["3"], "turns": ["How old are you? ", "2 euros\n"]}, {"lines": ["4"], "turns": ["How old are you? ", "2 euros\n"]}, {"lines": ["5"], "turns": ["How old are you? ", "4 euros\n"]}, {"lines": ["17"], "turns": ["How old are you? ", "4 euros\n"]}, {"lines": ["18"], "turns": ["How old are you? ", "8 euros\n"]}, {"lines": ["40"], "turns": ["How old are you? ", "8 euros\n"]}]</script>
+<template data-fix-hint data-phase="output" data-when-code="age\s*&lt;\s*5\s*\)\s*\{?\s*return\s+0\s*;">The function ends in the right place now. How much does a child under 5 pay?</template>
+<template data-fix-hint data-phase="output" data-when-code="return\s*;">One return line has no value. The line ends the function, but the caller gets a number that means nothing.</template>
+<template data-fix-hint data-phase="output" data-when-code="age\s*&lt;\s*18\s*\)\s*\{?\s*return\s+4[\s\S]*age\s*&lt;\s*5\b">A child of 3 is under 18 too. The function ends at the first return line that it reaches, so which test should come first?</template>
+<template data-fix-hint data-phase="output" data-when-code="euros\s*=\s*8\s*;\s*return">The function ends at the first return line that it reaches. No line below that return line runs, whatever the age is.</template>
+<template data-fix-hint data-phase="output" data-when-code="age\s*&lt;\s*5\s*\)\s*;">A semicolon straight after the condition ends the <code>if</code> there. The lines in the braces then run for every age.</template>
+<template data-hint-general>Follow the function for an age of 3. Which lines change <code>euros</code> for this age? How can the function end as soon as the answer is known?</template>
+<template data-fix-pass>For a young child the function now ends at the right answer, and the next test cannot change that answer.</template>
+<template data-answer data-answer-lines="6"><p>The line under the first condition should be:</p>
+<pre class="code-block">return 2;</pre>
+<p>The function ends there for a child under 5, so the second condition is not tested.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.6 done.</strong></p><a class="button primary done-next" href="../lesson-7/">Next: 4.7 Letting the program check</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 4.5 A function works on copies</a><a rel="next" href="../lesson-7/">Next: 4.7 Letting the program check</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
