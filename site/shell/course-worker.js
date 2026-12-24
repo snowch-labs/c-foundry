@@ -114,7 +114,7 @@ async function page(event) {
   // Without a copy of the page there is nothing better than a slow site, so only then is there no limit.
   const answer = found && Date.now() < silentUntil ? null : await ask(event.request, found ? PAGE_MS : null);
   if (answer) {
-    if (answer.type === 'default') event.waitUntil(keep(href, answer.clone()).catch(() => {}));
+    event.waitUntil(keep(href, answer.clone()).catch(() => {}));
     return answer;
   }
   if (found) {

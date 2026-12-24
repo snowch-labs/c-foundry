@@ -1105,6 +1105,8 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const outcome = {lessons: null, ...await saveRuntime(names, options)};
     if (!outcome.complete) return outcome;
     if (course?.save && (together ? state.own !== 0 : options.lessons)) {
+      // The runtime may be here from another course, or from before. The lessons' copy goes by this note.
+      if (together) remember('saved', {version: state.version, label});
       if (here) options.onStart?.();
       outcome.started = true;
       state.busy = true;

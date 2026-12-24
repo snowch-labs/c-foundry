@@ -271,19 +271,19 @@ async function main() {
     report.afterStop = await build(page, L12);
     assert.match(report.afterStop.output, /First\nSecond/);
 
-    // Save Linux from Settings, with the header busy.
+    // Save the course from Settings, with the header busy. tests/offline-browser.cjs then goes through the lessons.
     await openLinux(page);
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     started = Date.now();
     await page.click('#runtime-save');
     await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
-    await page.waitForFunction(() => /^Linux is saved on this device|could not be saved|no room|Saving stopped/.test(
+    await page.waitForFunction(() => /^Every lesson and Linux are saved|could not be saved|no room|Saving stopped|has changed since/.test(
       document.querySelector('#runtime-offline-status').textContent), null, {timeout: 900_000}).catch(async error => {
       throw Error(`${error.message} Settings says: ${await page.textContent('#runtime-offline-status')}`);
     });
     report.save = {ms: Date.now() - started, status: await page.textContent('#runtime-offline-status'),
       storage: await page.textContent('#runtime-storage')};
-    assert.match(report.save.status, /^Linux is saved on this device/);
+    assert.match(report.save.status, /^Every lesson and Linux are saved on this device/);
     assert.equal(await page.locator('#runtime-save').isVisible(), false);
     assert.equal(await frameCount(page), 1, 'the save had its own frame');
     await page.click('[data-status-close]');

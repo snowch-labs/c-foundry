@@ -30,7 +30,13 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   const loaded = () => [...new Set([location.href, ...performance.getEntriesByType('resource').map(entry => entry.name)])].map(name => new URL(name))
     .filter(url => url.origin === base.origin && url.pathname.startsWith(base.pathname) && !url.search && !/\/(course-files\.json|sw\.js)$/.test(url.pathname));
   const nameOf = url => url.origin + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
-  let version;  // the id of the list that this page's own files match, or null
+  // The SHA-256 of each of them, taken once and now, while the browser still has
+  // the very files that this page runs. null: not known, so the page counts as another version.
+  const shown = !supported ? Promise.resolve(null) : Promise.all(loaded().map(async url => {
+    const answer = await fetch(url.origin + url.pathname);
+    if (!answer.ok) throw new Error('Not read');
+    return [nameOf(url), await digest(await answer.arrayBuffer())];
+  })).catch(() => null);
   let wish = false;  // whether the learner asked for the copy that is being saved
 
   async function list(ms = 8000) {
@@ -109,17 +115,10 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     await use(name, files);
     await tidy(name);
   }
-  // Whether this page's own files are those of the list. The browser has them
-  // already. A page that was opened before the course changed is not.
+  // Whether this page's own files are those of the list.
   async function matches(files) {
-    if (version === undefined) {
-      const known = new Map(files.files.map(file => [at(file.path), file]));
-      version = Promise.all(loaded().map(async url => {
-        const file = known.get(nameOf(url));
-        return Boolean(file && await good(await fetch(url.origin + url.pathname), file));
-      })).then(rows => rows.every(Boolean) ? files.id : null, () => null);
-    }
-    return await version === files.id;
+    const known = new Map(files.files.map(file => [at(file.path), file.sha256])), rows = await shown;
+    return Boolean(rows?.length) && rows.every(([name, sha]) => known.get(name) === sha);
   }
   // Tells the worker that this page may read from a copy, because they are the
   // same version. In every case the worker forgets the pages that are closed.
