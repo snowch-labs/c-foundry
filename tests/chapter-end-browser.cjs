@@ -23,6 +23,8 @@ const PREFIX = 'c-foundry:pilot:';
       await page.goto(`${ROOT}chapters/${folder}/task/`);
       await page.waitForSelector('.chapter-end');
       assert.equal(await star.isVisible(), false, folder);
+      // The words and the box stand below the program, and not above the title.
+      assert.ok(await page.evaluate(() => { const top = name => document.querySelector(name).getBoundingClientRect().top; return top('.chapter-end') > top('[data-build]') && top('[data-progress]') > top('[data-build]'); }), folder + ': the end stands at the end');
       const form = new URL(await page.locator('.chapter-end > p a').getAttribute('href'));
       assert.equal(form.origin + form.pathname, 'https://github.com/snowch-labs/c-foundry/issues/new');
       assert.equal(form.searchParams.get('chapter'), await page.locator('.place a').textContent());

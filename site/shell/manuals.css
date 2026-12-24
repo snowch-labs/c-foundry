@@ -18,6 +18,7 @@
 .manuals-which[hidden] { display:none; }
 .code-runner-panel .manuals-which button { min-height:44px; margin:0; padding:4px 8px; border:0; border-radius:7px; background:none; color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
 .code-runner-panel .manuals-which button[aria-pressed=true] { background:var(--accent); color:var(--on-accent,var(--paper)); }
+.manuals-top .runner-heading { flex-wrap:wrap; }
 .manuals-search { display:grid; gap:4px; margin-top:10px; font-weight:600; }
 .manuals-top.is-low { position:static; }
 .manuals-top [data-manuals-status] { margin:0; }

@@ -32,6 +32,10 @@ After changing the plan or a chapter's lessons, run `python3 -B contents.py`, th
 `python3 -B build.py seal`. `tests/test_home.py` fails if the page is
 out of date, if a chapter is missing from the plan, or if a planned chapter is a link.
 
+`manuals.py` holds the entries of the Manuals button: each function and part of C that the lessons use, with a small
+example that the tests build and run. It writes `site/manuals.mjs`, and the lessons' own programs decide where an
+entry shows. After changing an entry or a lesson's program, run `python3 -B manuals.py`, then `python3 -B build.py seal`.
+
 Each lesson has its own page, and moving between pages keeps Linux running.
 Only run code you trust. One limit remains: leaving a page while a build
 compiles or runs stops that build and Linux, until the shared code runner
@@ -56,7 +60,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/5c896a6e627a8a3411c13b5180363e019e25915e).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/7553729e11528ad9d7daa49ef0f01822f07986f2).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -108,7 +112,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach 5c896a6e627a8a3411c13b5180363e019e25915e
+git -C .work/shared checkout --detach 7553729e11528ad9d7daa49ef0f01822f07986f2
 python3 -B build.py preflight
 python3 -B -m unittest discover -s tests
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund

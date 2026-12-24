@@ -93,3 +93,5 @@
 .fig-skip{margin:0;padding:0 1rem .4rem}
 @media screen{.is-walking .lesson-figure.is-steps~*,.is-walking>.fig-later{display:none!important}}
 @media print{.fig-go,.fig-skip{display:none}.lesson-figure.is-steps .fig-frames>li{grid-area:auto;visibility:visible!important}}
+.look-up{margin:.4rem 0}
+html:not(.has-manuals) .look-up{visibility:hidden}

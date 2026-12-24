@@ -17,6 +17,7 @@ import { readRuntimePin } from './shell/runtime-frame.mjs';
 import { mountCourseCopy } from './shell/course-copy.mjs';
 import { mountRuntimeOffline, roundMegabytes, sameRuntime } from './shell/runtime-offline.mjs';
 import { createRouter, reveal } from './router.mjs';
+import { REFERENCE } from './manuals.mjs';
 import { mountAppStatus } from './status.mjs';
 import * as chapter from './chapters/pilot.mjs';
 import * as contents from './home.mjs';
@@ -36,8 +37,6 @@ const LESSONS = {
 const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
 const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
-const gcc = {tool: 'GCC', docs: 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/', version: 'GCC 12.2'};
-const printf = {tool: 'printf (Linux man-pages)', docs: 'https://man7.org/linux/man-pages/man3/printf.3.html', version: 'GNU C Library 2.36 on this page'};
 
 export const shell = defineShell({
   appId: 'c-foundry',
@@ -100,9 +99,14 @@ export const shell = defineShell({
   },
   manuals: {
     headerTargets: ['header .header-actions'],
-    // The printf page is from the Linux man-pages project, not the GNU C Library.
-    text: {docs: 'Read the manual'},
-    references: Object.fromEntries(ROUTES.map(route => [route, route ? [gcc, printf] : [gcc]])),
+    // manuals.py writes the list from the lessons' own programs.
+    reference: REFERENCE,
+    text: {
+      which: 'Which entries', search: 'Search all entries',
+      // A task and a chapter's page list what the whole chapter uses.
+      here: route => /\/lesson-\d+\/$/.test(route) ? 'In this lesson' : 'In this chapter',
+      found: count => count === 1 ? '1 entry found.' : `${count} entries found.`, none: 'Nothing found.',
+    },
   },
 });
 
@@ -260,6 +264,9 @@ const router = createRouter({
   workKept,
 });
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
+// The line beside each program to mend or write. Its place is kept until this script is there.
+document.documentElement.classList.add('has-manuals');
+document.addEventListener('click', event => { if (event.target.closest('[data-open-manuals]')) document.getElementById('manuals-open').click(); });
 mountHeaderControls({baseMeta: 'c-foundry-base'});
 
 // The course-wide compiler, in Settings. A lesson marked data-compiler="gcc"

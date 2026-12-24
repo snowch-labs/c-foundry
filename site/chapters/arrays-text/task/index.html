@@ -7,19 +7,18 @@
 <title>Chapter 5 task: letters in a word · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8a0ffe97aaa3">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8a0ffe97aaa3">
-<script src="../../../theme.js?v=8a0ffe97aaa3"></script>
-<script type="module" src="../../../app.mjs?v=8a0ffe97aaa3"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=8434a2cd75fc">
+<link rel="stylesheet" href="../../../c-foundry.css?v=8434a2cd75fc">
+<script src="../../../theme.js?v=8434a2cd75fc"></script>
+<script type="module" src="../../../app.mjs?v=8434a2cd75fc"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Chapter task</span></p>
-<p data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5." hidden></p>
 <article id="chapter-task" data-lesson="arrays-text-task" data-timeout="10" data-typed="text" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 5 task: letters in a word</h1>
 <div class="intro">
@@ -34,6 +33,7 @@ First n: 2</pre></div>
 <li>Write the lines of <code>count</code> first. The function hands back how many times a letter stands in the text. <a href="../lesson-5/">Lesson 5.5</a> has a loop that goes through a text.</li>
 <li>Write the lines of <code>find</code> below. The function hands back the index of the first place where the letter stands, or −1 if the letter is not in the text. <a href="../lesson-3/">Lesson 5.3</a> searches a list.</li>
 </ol><p>Keep <code>main</code> as it is. The line with <code>scanf</code> reads one word of up to 19 letters. The name of an array already gives its place, so <code>word</code> needs no ampersand. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
 <div class="bar"><label for="code-arrays-text-task">main.c<span class="visually-hidden"> for the Chapter 5 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 5 task</span></button></div>
@@ -143,6 +143,7 @@ int find(char text[], char c) {
 <template data-hint-general><span>Do one function at a time, in the order of the list above.</span></template>
 <template data-task-pass><span>Both functions go through the whole text, whatever its length.</span></template>
 </article>
+<p data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5." hidden></p>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 5.6 Comparing two texts</a><a rel="next" href="../../lines-text/lesson-1/">Next: 6.1 Reading a whole line</a></nav>
 </main>
 <footer>
@@ -163,7 +164,7 @@ int find(char text[], char c) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5c896a6e627a8a3411c13b5180363e019e25915e">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/7553729e11528ad9d7daa49ef0f01822f07986f2">App shell source</a></p>
 </section>
 </details>
 </footer>

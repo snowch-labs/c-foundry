@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "5c896a6e627a8a3411c13b5180363e019e25915e",
+  "shared_revision": "7553729e11528ad9d7daa49ef0f01822f07986f2",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -131,7 +131,7 @@
     },
     "HC-30": {
       "verdict": "meets",
-      "evidence": "Seen: two entries with name, version checked and a link that says it opens a new tab. defineShell checks each entry and has an empty text (site/shell/manuals.mjs:15-54). No lab version of a tool, so no list of missing options."
+      "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 49 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
     },
     "HC-31": {
       "verdict": "meets",
@@ -537,7 +537,7 @@
     },
     "CDG-43": {
       "verdict": "partly",
-      "evidence": "GCC 12.2 and its manual and the printf page are on both chapter pages and in Manuals with the version checked. Lesson 1.4, which introduces GCC, has no link to the GCC manual in its text. TinyCC has no version and no reference anywhere.",
+      "evidence": "GCC 12.2 and its manual, the C manual and the Linux manual pages are in Manuals with the version checked. Lesson 1.4, which introduces GCC, has no link to the GCC manual in its text. TinyCC has no version and no reference anywhere.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
     },
     "CDG-44": {
@@ -1135,9 +1135,8 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
     },
     "CDG-167": {
-      "verdict": "does-not-meet",
-      "evidence": "Manuals has two entries, for GCC and printf, each with its version and a link. No call or command is explained there in plain words.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
+      "verdict": "meets",
+      "evidence": "Manuals explains each function and part of C that the lessons use, in plain words with an example that tests/test_manuals.py builds and runs, and a link to its page in the manual. It opens with the entries of the lesson, and a line beside each program to mend or write leads there (manuals.py)."
     },
     "CDG-168": {
       "verdict": "does-not-meet",
