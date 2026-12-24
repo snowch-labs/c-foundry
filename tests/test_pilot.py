@@ -425,7 +425,7 @@ class PilotContent(unittest.TestCase):
                       'tries:lesson.tries || undefined, questionVersion:lesson.form.question, newQuestion:lesson.unasked || undefined, newFix:lesson.unread || undefined, oldFix:lesson.oldFix || undefined, ...lesson.steps?.record()};', pilot)
         # A lesson in steps adds the learner's place, and nothing that the long form reads.
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
-        self.assertIn('record: () => ({step: current, ran, told, fixed: finished()}),', steps)
+        self.assertIn('record: () => ({step: current, ran, told, walked: walked || undefined, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
         self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};', pilot)
         self.assertNotIn('quiz:lesson', pilot)

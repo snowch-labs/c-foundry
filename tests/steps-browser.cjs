@@ -66,7 +66,13 @@ const assert = require('node:assert/strict');
     await page.locator(`[data-step=${id}] .step-title button`).click();
     await rest(page);
   };
+  const through = async page => {
+    const line = page.locator('.is-walking [data-frames-next]');
+    while (await line.count()) await line.click();
+  };
   const next = async (page, id) => {
+    // In a lesson with a picture to step through, the way on comes after the last line.
+    if (id === 'fix') await through(page);
     await page.locator(`[data-next=${id}]:visible`).click();
     await rest(page);
   };
@@ -410,6 +416,10 @@ const assert = require('node:assert/strict');
           assert.equal(await text(page, '[data-predict-feedback]'), one.said[slot].replace('You typed .', `You typed ${value}.`), place);
           assert.equal(await page.locator('[data-predict-feedback]').evaluate(node => node.classList.contains('is-wrong')), !right, place);
           assert.equal(await inView(page, '[data-predict-feedback]'), true, place);
+          if (await page.locator('.is-walking').count()) {
+            assert.equal(await main(page), 'Next', place + ': the picture comes first');
+            await through(page);
+          }
           for (const part of ['[data-code]', '[data-explain]', '.takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
           assert.equal(await main(page), 'Next: fix a program', place);
           await forward(page, 'why', place);
@@ -507,7 +517,7 @@ const assert = require('node:assert/strict');
         await forward(page, 'read', `${id}, ${width} px`);
         for (const value of ['A', 'B', 'C', '']) {
           await page.evaluate(([key, ran, choice]) => localStorage.setItem(key, JSON.stringify({form: 2, mode: 'example', code: document.querySelector('[data-code]').defaultValue,
-            fix: null, choice, marked: true, opened: true, done: false, step: 'why', ran, told: true, fixed: false})), ['c-foundry:pilot:' + id, example[0].out, value]);
+            fix: null, choice, marked: true, opened: true, done: false, step: 'why', ran, told: true, walked: true, fixed: false})), ['c-foundry:pilot:' + id, example[0].out, value]);
           await page.goto(address + '#step-3');
           await page.reload();
           await ready(page);
@@ -562,6 +572,7 @@ const assert = require('node:assert/strict');
         await rest(page);
         await check('run', 'step 2');
         await next(page, 'why');
+        await through(page);
         if (await page.locator('.lesson-try').count()) await page.locator('.lesson-try > summary').click();
         await check('why', 'step 3');
         await next(page, 'fix');

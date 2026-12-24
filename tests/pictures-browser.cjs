@@ -61,15 +61,24 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
           const place = () => figure.evaluate(node => { const a = node.getBoundingClientRect(), b = node.querySelector('[data-frames-next]').getBoundingClientRect(); return [Math.round(b.x - a.x), Math.round(b.y - a.y), Math.round(a.height)]; });
           await next.scrollIntoViewIfNeeded();
           const first = await place();
+          // One text at a time: what belongs to the frame. The rest of the step waits for the last frame.
+          const others = () => figure.evaluate(node => [...node.parentElement.children].slice([...node.parentElement.children].indexOf(node) + 1)
+            .concat(...node.closest('.step-body').querySelectorAll(':scope > .lesson-try, :scope > .step-next')).map(part => part.checkVisibility()));
+          const skip = figure.locator('[data-frames-skip]');
+          assert.equal(await skip.isVisible(), frames > 2);
           assert.equal(await back.getAttribute('aria-disabled'), 'true');
           for (let at = 0; at < frames; at++) {
             assert.deepEqual(await shown(), Array.from({length: frames}, (_, index) => index === at));
             assert.equal(await figure.locator('[data-frames-at]').textContent(), `${at + 1} of ${frames}`);
-            assert.deepEqual(await place(), first, label + ': Next stays in its place');
+            // At the last frame the line with Skip goes from below the buttons.
+            const kept = at === frames - 1 ? 2 : 3;
+            assert.deepEqual((await place()).slice(0, kept), first.slice(0, kept), label + ': Next stays in its place');
             if (process.env.SHOTS) await figure.screenshot({path: path.join(process.env.SHOTS, `${lesson.replace('/', '-')}-${width}-${at}.png`)});
             // The program, the picture, the words and the buttons are in sight together.
             if (height >= 800) assert.ok((await figure.boundingBox()).height < height, label);
             if (at) assert.ok((await figure.locator('[role=status]').textContent()).startsWith(`${at + 1} of ${frames}. `), 'the change is read out');
+            assert.ok((await others()).every(part => part === (at === frames - 1)), `${label}: the rest of the text at frame ${at + 1}`);
+            assert.equal(await figure.locator('.primary').count(), at === frames - 1 ? 0 : 1, 'one main button');
             await next.focus();
             await page.keyboard.press('Enter');
           }
@@ -77,6 +86,23 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
           assert.ok(await next.evaluate(button => document.activeElement === button), 'the focus stays');
           await back.click();
           assert.equal(await figure.locator('[data-frames-at]').textContent(), `${frames - 1} of ${frames}`);
+          assert.ok((await others()).every(Boolean), 'going back takes nothing away');
+          await page.reload();
+          await figure.waitFor();
+          assert.ok((await others()).every(Boolean), 'and the text is there on the next visit');
+          await page.emulateMedia({media: 'print'});
+          assert.ok((await shown()).every(Boolean), 'paper has every frame');
+          await page.emulateMedia({media: 'screen'});
+          // Skip shows the last frame and the rest at once.
+          await page.evaluate(() => { const name = 'c-foundry:pilot:' + document.querySelector('[data-lesson]').dataset.lesson; const old = JSON.parse(localStorage.getItem(name)); localStorage.setItem(name, JSON.stringify({...old, walked: undefined})); });
+          await page.reload();
+          await figure.waitFor();
+          assert.ok((await others()).every(part => !part), 'it waits again');
+          if (frames > 2) {
+            await skip.click();
+            assert.ok((await others()).every(Boolean) && (await shown()).at(-1), 'Skip');
+            assert.ok(await next.evaluate(button => document.activeElement === button), 'the focus stays in the picture');
+          }
         } else if (process.env.SHOTS && scripts) await figure.screenshot({path: path.join(process.env.SHOTS, `${lesson.replace('/', '-')}-${width}.png`)});
       }
       assert.deepEqual(errors, []);
