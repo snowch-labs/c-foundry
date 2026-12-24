@@ -145,6 +145,7 @@ int main(void) {
 123456
 123456</pre>
 <template data-fix-hint data-phase="timeout" data-when-code="while\s*\([^)]*\)\s*\{[^}]*\bn\s*=\s*1\s*;">The inner loop never ends now, because <code>n</code> goes back to its start in each pass of that loop. The start belongs in the outer loop, above the inner one.</template>
+<template data-fix-hint data-phase="status" data-when-code="while\s*\([^)]*\)\s*\{[^}]*\bn\s*=\s*1\s*;">The inner loop never ends now, because <code>n</code> goes back to its start in each pass of that loop. The start belongs in the outer loop, above the inner one.</template>
 <template data-fix-hint data-phase="output" data-when-output="^01234">Your output has a row that begins with 0. With which number should <code>n</code> start each row?</template>
 <template data-fix-hint data-phase="output" data-when-output="^1234\n5">The numbers go on from row to row now. Each row should begin with 1 again.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the condition that ends each row at 4, with the sign for less than or equal.</template>
