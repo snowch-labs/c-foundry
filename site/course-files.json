@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "4061cff3a678390492ab42b9a25a5ced28436655ba09d4477eb3748b378c6243",
+ "id": "ab8ef87909db39ff6496ed4956295b2204c248c8b10dcf4c85424639eaeb857d",
  "runtime": "v0.2.0-rc.3",
- "bytes": 1316067,
+ "bytes": 1315620,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -41,8 +41,8 @@
   },
   {
    "path": "chapters/arrays-text/lesson-4/index.html",
-   "bytes": 14815,
-   "sha256": "a601383d3571fdb9461525f6fade2d27acc182e73d78c0820c4a6ed46a9f42e4"
+   "bytes": 14751,
+   "sha256": "2f304baa5ba98b093da9fb5d4eb93b9dd1eeaa48c22876f74e39b628fe2823c4"
   },
   {
    "path": "chapters/arrays-text/lesson-5/index.html",
@@ -161,8 +161,8 @@
   },
   {
    "path": "chapters/functions/lesson-2/index.html",
-   "bytes": 13443,
-   "sha256": "9e68839d3bc5e9d9275f2e1e13ff4127b0a637cb03258aeb899cd9bba4417cc0"
+   "bytes": 13384,
+   "sha256": "91074c0c25129b2c59c47d79268aa0344af6db41d05e0aefe3c78f75556e8ee3"
   },
   {
    "path": "chapters/functions/lesson-3/index.html",
@@ -176,8 +176,8 @@
   },
   {
    "path": "chapters/functions/lesson-5/index.html",
-   "bytes": 16523,
-   "sha256": "fd5970b0c6d6bf069f851d001531213a4da826f6a47d61623eedb8640e9ca0a3"
+   "bytes": 16502,
+   "sha256": "c75cfd6f4c26cb28f0c69840d305177b774e6278f20aa66ab5c800696925d722"
   },
   {
    "path": "chapters/functions/lesson-6/index.html",
@@ -211,8 +211,8 @@
   },
   {
    "path": "chapters/lines-text/lesson-3/index.html",
-   "bytes": 14333,
-   "sha256": "04e5dfe81cf061965546c034f89365ed71e026b2662c168f2988db6bb0f7d952"
+   "bytes": 14315,
+   "sha256": "e68bd7b8c8cdcf4f469a02b004c49728eb95266093246b810b0fbcee6a0f37c9"
   },
   {
    "path": "chapters/lines-text/lesson-4/index.html",
@@ -221,8 +221,8 @@
   },
   {
    "path": "chapters/lines-text/lesson-5/index.html",
-   "bytes": 14221,
-   "sha256": "9966291fed518cfb0c0670a860d0c83369a9a305a308abe14bf6eb5e7afb6daa"
+   "bytes": 14234,
+   "sha256": "91784f922dbb2c1c0a9a5f167d22e401c230e83d997367b89b157b1a82c27c99"
   },
   {
    "path": "chapters/lines-text/lesson-6/index.html",
@@ -261,13 +261,13 @@
   },
   {
    "path": "chapters/pointers/lesson-2/index.html",
-   "bytes": 13930,
-   "sha256": "f0d8f108e8673170e4f5acd629a76b39050dfcea435279c3b0387522f8d0e669"
+   "bytes": 13799,
+   "sha256": "972546e4b847557d8b041bc120e26d43c5cc92b2c0d21d260cb72d71063b7c5c"
   },
   {
    "path": "chapters/pointers/lesson-3/index.html",
-   "bytes": 13736,
-   "sha256": "dd282cee786dfd2420ca1788887f417701359f868944af5a17ce06822dc62092"
+   "bytes": 13718,
+   "sha256": "d917d8bc7463fd26ec52b5e219d352880ad6ffcc848d12dcacaf1960870dcd4d"
   },
   {
    "path": "chapters/pointers/lesson-4/index.html",
@@ -276,8 +276,8 @@
   },
   {
    "path": "chapters/pointers/lesson-5/index.html",
-   "bytes": 14168,
-   "sha256": "b65b750e5cac14820f48cd00a5a79f5a81d6dda47f67270764c57a13b5ab8c72"
+   "bytes": 14180,
+   "sha256": "a1e3b6187c11a3a0a49f4d03a4a83456e7cfe03f051ed7c0a2090c41b20516e8"
   },
   {
    "path": "chapters/pointers/lesson-6/index.html",
@@ -306,23 +306,23 @@
   },
   {
    "path": "chapters/values/lesson-1/index.html",
-   "bytes": 14835,
-   "sha256": "7ba95c37736458f47029bb8694532ab370cb89bf42fac84b81a724eff688b3e2"
+   "bytes": 14776,
+   "sha256": "58c404b29281158723eb50c92bcb8fe3a5abfc6052e9cd667719e885206706b6"
   },
   {
    "path": "chapters/values/lesson-2/index.html",
-   "bytes": 15207,
-   "sha256": "39a5b632f773d2e9958afeceaf473df01defda8193cf3d346743e83c246664f1"
+   "bytes": 15155,
+   "sha256": "4da4755805fb9b14ff900e5288830d1cbdc3a18a87327ad65a0db3a9fb1e9558"
   },
   {
    "path": "chapters/values/lesson-3/index.html",
-   "bytes": 13033,
-   "sha256": "ef821a06b97ed2011b94301ff25f7f5e1a2994a09f6c357066c081cf4b98b4c8"
+   "bytes": 13001,
+   "sha256": "8ccee9fa3c12bd52d144c933de9cf1f229e0b01dea6e305118b3078d4256bb4a"
   },
   {
    "path": "chapters/values/lesson-4/index.html",
-   "bytes": 14320,
-   "sha256": "e649463d5ed052fc723abf79d231e369a1822875023bfaa6ade58b7e570b2fa1"
+   "bytes": 14302,
+   "sha256": "e203dcd732615456ba269365454b46747007f0568b70e76325d0aefccd8635d7"
   },
   {
    "path": "chapters/values/lesson-5/index.html",
