@@ -22,8 +22,7 @@
 <article id="lesson-6" data-lesson="lines-text-6" data-timeout="10" data-typed="text" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">6.6 Copying a text safely</h1>
 <div class="intro">
-<p>An equals sign cannot copy an array in C. The function <code>snprintf</code> can write a text into an array. The function works as <code>printf</code> does. But the text goes into the array and not to Output.</p>
-<p>The first two values in the call are the array and its number of places. The function hands back the length of the whole text, even if not all of the text fits.</p>
+<p>An equals sign cannot copy an array in C. The function <code>snprintf</code> works as <code>printf</code> does, but writes the text into an array. The number 6 in the call says how many places the array <code>badge</code> has.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -114,9 +113,9 @@ The name is cut</code></span></label>
 Badge: Marga
 The name is cut</pre>
 <p>The function <code>snprintf</code> knows how many places the array has, so the function never writes past the end. The last character is always the zero byte, so the copy is always a text that a program can print.</p>
-<p>The length 8 is not less than the 6 places. In that way the program finds out that the name did not fit.</p>
+<p>The function hands back the length of the whole text, which is 8 for Margaret. The length is not less than the 6 places, so the program finds out that the name did not fit.</p>
 <h3>Watch for</h3>
-<p>The function <code>strcpy</code> copies a text too, but nothing in the call says how many places the new array has. A text that is too long then changes other variables or stops the program.</p>
+<p>The function <code>strcpy</code> copies a text too, but nothing in the call says how many places the new array has. A text that is too long can change other variables or stop the program.</p>
 <p class="takeaway"><strong>Remember:</strong> To copy a text, use <code>snprintf</code> and give the number of places of the new array. If the length that comes back is not less than that number, the text was cut.</p>
 </div>
 <details class="lesson-try" open>
@@ -156,7 +155,7 @@ int main(void) {
 <script type="application/json" data-fix-inputs>[{"lines": ["London"], "turns": ["City? ", "Code: Lon\nLetters: 6\n"]}, {"lines": ["Oslo"], "turns": ["City? ", "Code: Osl\nLetters: 4\n"]}, {"lines": ["Rio"], "turns": ["City? ", "Code: Rio\nLetters: 3\n"]}, {"lines": ["Santiago"], "turns": ["City? ", "Code: San\nLetters: 8\n"]}]</script>
 <template data-fix-hint data-phase="source" data-when-code="code\s*\[\s*4\s*\][\s\S]*snprintf\s*\(\s*code\s*,\s*(?:[5-9]|\d{2,})\s*,">The number in the call is larger than the array <code>code</code> now, so <code>snprintf</code> could write past the end of the array.</template>
 <template data-fix-hint data-phase="output" data-when-code="code\s*\[\s*4\s*\][\s\S]*snprintf\s*\(\s*code\s*,\s*(?:[5-9]|\d{2,})\s*,">The number in the call is larger than the array <code>code</code> now, so <code>snprintf</code> could write past the end of the array.</template>
-<template data-fix-hint data-phase="output" data-when-code="snprintf\s*\(\s*code\s*,\s*3\s*,">The array is longer now, but the call still lets <code>snprintf</code> store only 2 letters.</template>
+<template data-fix-hint data-phase="output" data-when-code="code\s*\[\s*(?!4\s*\])[\s\S]*snprintf\s*\(\s*code\s*,\s*3\s*,">The array is longer now, but the call still lets <code>snprintf</code> store only 2 letters.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Code: Lond">The code has more than three letters now. Three letters and the zero byte need 4 places.</template>
 <template data-hint-general>The code should have three letters. How many places do three letters and the zero byte need?</template>
 <template data-fix-pass>The call gives all 4 places of the array now: three letters and the zero byte.</template>

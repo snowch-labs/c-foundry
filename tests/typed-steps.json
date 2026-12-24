@@ -322,6 +322,21 @@
        "hint": ""
       },
       {
+       "name": "strcmp below the if",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n",
+         ""
+        ],
+        [
+         "        printf(\"Wrong word\\n\");\n    }\n",
+         "        printf(\"Wrong word\\n\");\n    }\n    int diff = strcmp(word, \"open\");\n"
+        ]
+       ],
+       "phase": "build",
+       "hint": "The condition of the if uses diff too."
+      },
+      {
        "name": "end used before its line",
        "replace": [
         [
@@ -426,7 +441,7 @@
         ]
        ],
        "phase": "early",
-       "hint": ""
+       "hint": "The line break needs a place too"
       },
       {
        "name": "a name of nine letters does not fit",
@@ -441,7 +456,7 @@
         ]
        ],
        "phase": "early",
-       "hint": ""
+       "hint": "The line break needs a place too"
       },
       {
        "name": "the last name shorter",
@@ -656,7 +671,7 @@
         ]
        ],
        "phase": "output",
-       "hint": ""
+       "hint": "The function keeps only the last digit."
       }
      ]
     },
@@ -925,11 +940,33 @@
     {
      "lesson": "lines-text-task",
      "solutions": [
-      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
-      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    if (strlen(text) != 3) {\n        return 0;\n    }\n    for (int i = 0; i < 3; i++) {\n        if (is_digit(text[i]) == 0) {\n            return 0;\n        }\n    }\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
-      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n// The digits of text as an int\nint number(char text[]) {\n    int a = text[0] - '0';\n    int b = text[1] - '0';\n    int c = text[2] - '0';\n    return 100 * a + 10 * b + c;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    return strlen(text) == 3 &&\n           is_digit(text[0]) &&\n           is_digit(text[1]) &&\n           is_digit(text[2]);\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n"
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    if (strlen(text) != 3) {\n        return 0;\n    }\n    for (int i = 0; i < 3; i++) {\n        if (is_digit(text[i]) == 0) {\n            return 0;\n        }\n    }\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int a = text[0] - '0';\n    int b = text[1] - '0';\n    int c = text[2] - '0';\n    return 100 * a + 10 * b + c;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    return strlen(text) == 3 &&\n           is_digit(text[0]) &&\n           is_digit(text[1]) &&\n           is_digit(text[2]);\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n"
      ],
      "attempts": [
+      {
+       "name": "the function of 6.5 copied",
+       "replace": [
+        [
+         "        i++;\n    }\n    return n;",
+         "        printf(\"%d\\n\", n);\n        i++;\n    }\n    return n;"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function number prints the number after each pass."
+      },
+      {
+       "name": "return in the loop",
+       "replace": [
+        [
+         "        i++;\n    }\n    return n;",
+         "        i++;\n        return n;\n    }\n    return n;"
+        ]
+       ],
+       "phase": "output",
+       "hint": "For 407 the number should be 407"
+      },
       {
        "name": "only number written",
        "replace": [

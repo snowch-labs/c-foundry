@@ -783,4 +783,5 @@ questions, the hints and the texts are new project work under the MIT terms.
   not in it, because no program here needs them.
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
-tried the chapter yet, and nobody has read its licensing a second time.
+tried the chapter yet. Its licensing was read a second time in
+[pull request 66](https://github.com/snowch-labs/c-foundry/pull/66#issuecomment-8026726548).

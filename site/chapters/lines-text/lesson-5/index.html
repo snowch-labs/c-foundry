@@ -143,6 +143,7 @@ Twice: 814</pre>
 <p>The numbers of the characters 0 to 9 follow one another. When the program subtracts the character 0 from the character 7, the result is therefore the number 7:</p>
 <pre class="code-block"><code>int d = text[i] - &#x27;0&#x27;;</code></pre>
 <p>The loop ends at the first character that is not a digit. Here that character is the line break.</p>
+<p>In chapter 3 the function <code>scanf</code> did this work for you.</p>
 <h3>Watch for</h3>
 <p>A text with very many digits gives a number that is too large for an int. A later chapter shows how to notice that.</p>
 <p class="takeaway"><strong>Remember:</strong> For each digit, multiply the number so far by 10 and add the digit. Subtract the character 0 to get the digit as a number.</p>
@@ -189,6 +190,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["15"], "turns": ["Price? ", "Two cost 30\n"]}, {"lines": ["7"], "turns": ["Price? ", "Two cost 14\n"]}, {"lines": ["120"], "turns": ["Price? ", "Two cost 240\n"]}, {"lines": ["0"], "turns": ["Price? ", "Two cost 0\n"]}, {"lines": ["999"], "turns": ["Price? ", "Two cost 1998\n"]}]</script>
+<template data-fix-hint data-phase="output" data-when-output="^Two cost 10$">The function keeps only the last digit. What must happen to the number so far?</template>
 <template data-fix-hint data-phase="output" data-when-code="t\s*\[\s*i\s*\]\s*-\s*0\b">Without the single quotes, 0 is the number 0, and subtracting 0 changes nothing. Subtract the character 0.</template>
 <template data-fix-hint data-phase="output" data-when-output="^Two cost 12$">The function adds the digits now: 1 + 5 is 6, and two times 6 is 12. Which calculation moves the first digit one place to the left?</template>
 <template data-hint-general>The function adds the character itself. The character 5 stands for the number 53 on this system. How does a program get from the character 5 to the number 5?</template>
