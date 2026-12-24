@@ -36,6 +36,7 @@
     {"lesson": "pointers-3", "replace": [["130", "59"]], "output": "0 h 59 min", "status": 0},
     {"lesson": "pointers-4", "replace": [["    *a = *b;\n    *b = *a;", "    int saved = *a;\n    *a = *b;\n    *b = saved;"]], "output": "42 10", "status": 0},
     {"lesson": "pointers-5", "replace": [["p + 1", "p + 2"]], "output": "60", "status": 0},
-    {"lesson": "pointers-6", "replace": [["Ada Lovelace", "Ada"]], "output": "No space", "status": 0}
+    {"lesson": "pointers-6", "replace": [["Ada Lovelace", "Ada"]], "output": "No space", "status": 0},
+    {"lesson": "pointers-8", "replace": [["int *next", "int next"], ["return &result", "return result"], ["int *p", "int p"], ["*p)", "p)"]], "output": "42", "status": 0}
   ]
 }

@@ -407,6 +407,16 @@
        {"name": "const taken out, and the sum right", "replace": [["const int", "int"], ["list[0] =", "sum ="]], "phase": "source", "hint": "Without const the promise is gone."},
        {"name": "only the last number", "replace": [["list[0] = sum + list[i]", "sum = list[i]"]], "phase": "output", "hint": "The variable sum holds only the last number now."},
        {"name": "15 typed in", "replace": [["list[0] = sum + list[i]", "sum = sum + list[i]"], ["return sum", "return sum - sum + 15"]], "phase": "variant-fail", "hint": "The page put 9"},
-       {"name": "another element", "replace": [["list[0] =", "list[i] ="]], "phase": "build", "hint": ""}]}
+       {"name": "another element", "replace": [["list[0] =", "list[i] ="]], "phase": "build", "hint": ""}]},
+    {"lesson": "pointers-8", "starter": "", "starterStatus": 139, "starterError": "Segmentation fault", "starterWarns": "main.c:5:12: warning: function returns address of local variable",
+     "fixes": [
+       {"name": "the start and an index", "replace": [["return &best", "return list + best"]]},
+       {"name": "the address of the element", "replace": [["return &best", "return &list[best]"]]}],
+     "attempts": [
+       {"name": "the first element", "replace": [["return &best", "return list"]], "phase": "output", "hint": "The function hands back the address of the first number now."},
+       {"name": "a static index", "replace": [["int best = 0", "static int best = 0"], ["return &best", "best = best + 0;\n    return &best"]], "phase": "output", "hint": "The program prints the index of the largest number"},
+       {"name": "always the second", "replace": [["return &best", "return list + 1"]], "phase": "variant-fail", "hint": "The page put 90"},
+       {"name": "the numbers changed", "replace": [["40, 75, 60", "75, 40, 60"], ["return &best", "return list"]], "phase": "variant-missing", "hint": "Keep the line with the three numbers"},
+       {"name": "the number and not an address", "replace": [["return &best", "return list[best]"]], "phase": "status", "hint": ""}]}
   ]
 }

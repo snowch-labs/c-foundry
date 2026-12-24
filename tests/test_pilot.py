@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # builds every lesson's code and Try it edits with both compilers in the guest.
 GCC_ONLY = {
     'pointers-7': 'this lesson teaches a message of GCC',
+    'pointers-8': 'this lesson teaches a warning of GCC',
     'first-program-3': 'this lesson uses GCC for its warnings',
     'first-program-4': 'this lesson teaches GCC’s messages',
     'values-1': 'this lesson uses GCC for its warnings',
@@ -112,7 +113,7 @@ LESSON_PAGES = {
     'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'lines-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
-    'pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
+    'pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -954,7 +955,9 @@ console.log(JSON.stringify({
                     continue
                 step = steps[lesson['id']]
                 with self.subTest(lesson=lesson['id']):
-                    compiled, executed = host_build(gcc, lesson['code'], werror=True)
+                    compiled, executed = host_build(gcc, lesson['code'], werror='starterWarns' not in step)
+                    # Lesson 7.8 is about a warning of GCC.
+                    self.assertIn(step.get('starterWarns', ''), compiled.stderr)
                     if 'starterBuildFails' in step:
                         self.assertNotEqual(compiled.returncode, 0)
                         self.assertIn(step['starterBuildFails'], compiled.stderr)
@@ -963,8 +966,8 @@ console.log(JSON.stringify({
                     # Lesson 4.7 starts with a program that stops itself. A shell reports the signal as 128 more.
                     status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
                     self.assertEqual(status, step.get('starterStatus', 0), executed.stderr)
-                    # In the guest the shell adds the line Aborted.
-                    self.assertIn(step.get('starterError', '').removesuffix('\nAborted'), executed.stderr)
+                    # In the guest the shell adds the line Aborted, or Segmentation fault.
+                    self.assertIn(step.get('starterError', '').removesuffix('\nAborted').replace('Segmentation fault', ''), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
 
     def test_every_answer_works_in_the_learners_own_program(self):
@@ -1079,7 +1082,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 31)
+        self.assertEqual(found, 32)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1096,7 +1099,7 @@ console.log(JSON.stringify({
         self.assertEqual([step['lesson'] for step in steps], [
             *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6)),
             *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7)), *('arrays-text-%d' % n for n in range(1, 7)),
-            *('pointers-%d' % n for n in range(1, 8))])
+            *('pointers-%d' % n for n in range(1, 9))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1138,8 +1141,8 @@ console.log(JSON.stringify({
                     self.assertGreaterEqual(verdict['hint'], 0, verdict)
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
-        # 1.3, 1.5, 2.1 to 2.5, 4.1 to 4.5 and 4.7 re-run with a changed value.
-        self.assertEqual(typed, 26)
+        # 1.3, 1.5, 2.1 to 2.5, 4.1 to 4.5, 4.7 and 7.8 re-run with a changed value.
+        self.assertEqual(typed, 27)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be

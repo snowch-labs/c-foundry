@@ -13,7 +13,7 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'functions-1', 'functions-2', 'functions-3', 'functions-4', 'functions-5', 'functions-6', 'functions-7', 'functions-task',
   'arrays-text-1', 'arrays-text-2', 'arrays-text-3', 'arrays-text-4', 'arrays-text-5', 'arrays-text-6', 'arrays-text-task',
   'lines-text-1', 'lines-text-2', 'lines-text-3', 'lines-text-4', 'lines-text-5', 'lines-text-6', 'lines-text-task',
-  'pointers-1', 'pointers-2', 'pointers-3', 'pointers-4', 'pointers-5', 'pointers-6', 'pointers-7', 'pointers-task'];
+  'pointers-1', 'pointers-2', 'pointers-3', 'pointers-4', 'pointers-5', 'pointers-6', 'pointers-7', 'pointers-8', 'pointers-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';
