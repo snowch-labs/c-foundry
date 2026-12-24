@@ -378,7 +378,7 @@
     },
     "CDG-8": {
       "verdict": "meets",
-      "evidence": "Each first sentence starts from the lesson before, for example 1.3:22 \"So far printf has printed fixed text.\", 1.5:22 and values/lesson-4:22 \"Lesson 2.3 showed that dividing two ints drops the fraction.\""
+      "evidence": "Each first sentence states what the lesson is about or its problem, for example 6.2 \"The line break at the end of a line is often in the way.\" and 7.3 \"A return line can hand back only one value.\" Read on every lesson page on 2026-12-24."
     },
     "CDG-9": {
       "verdict": "meets",
@@ -1148,6 +1148,18 @@
       "verdict": "does-not-meet",
       "evidence": "No task sends the learner to a manual yet, so none names one or works without a connection.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/35"
+    },
+    "CDG-170": {
+      "verdict": "meets",
+      "evidence": "No explanation on a lesson page names an earlier lesson. Lesson numbers stand only in hints (4.5, 4.7), in chapter tasks, and in lines on what a later lesson explains (1.1, 1.2, 2.3). Checked on every lesson page on 2026-12-24."
+    },
+    "CDG-171": {
+      "verdict": "meets",
+      "evidence": "Lessons 7.1, 7.4 and 7.8 have a picture in steps. The text below it waits for the last step, a control skips the steps, and without scripts and on paper everything shows (tests/pictures-browser.cjs, tests/steps-browser.cjs)."
+    },
+    "CDG-172": {
+      "verdict": "meets",
+      "evidence": "The page of each chapter's task has the feedback line, and the question about a star once every part of the chapter is done (site/shell/chapter-end.mjs, tests/chapter-end-browser.cjs)."
     }
   }
 }
