@@ -18,7 +18,7 @@ export const REFERENCE = {
    "name": "scanf(text, &variable)",
    "what": "Reads what you type and stores it in a variable.",
    "example": "scanf(\"%d\", &apples);",
-   "note": "The sign & gives the address of the variable, so scanf knows where to store the number.",
+   "note": "The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/scanf.3.html",
    "words": "read input type",

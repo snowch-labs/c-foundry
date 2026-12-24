@@ -799,6 +799,12 @@
         "10 pages"
        ],
        "out": "Pages? scanf gave 1\npages is 10\n"
+      },
+      {
+       "lines": [
+        "4.5"
+       ],
+       "out": "Pages? scanf gave 1\npages is 4\n"
       }
      ],
      "fixes": [
@@ -887,6 +893,32 @@
        ],
        "phase": "early",
        "hint": "The function fgets can read the word away too"
+      },
+      {
+       "name": "read away above the if",
+       "replace": [
+        [
+         "    if (n == 0) {",
+         "    char word[20];\n    scanf(\"%19s\", word);\n    if (n == 0) {"
+        ]
+       ],
+       "phase": "more",
+       "hint": "After a number, no word waits"
+      },
+      {
+       "name": "a loop that never looks again",
+       "replace": [
+        [
+         "if (n == 0) {",
+         "while (n == 0) {"
+        ],
+        [
+         "        printf(\"In digits: \");",
+         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits: \");"
+        ]
+       ],
+       "phase": "more",
+       "hint": "The loop looks at the number in n"
       }
      ]
     }
