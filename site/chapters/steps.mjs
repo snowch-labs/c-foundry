@@ -32,10 +32,10 @@ export function placeOf(draft) {
   // Whether the fix in the record passed. The long form did not say. There, work
   // on the fix of a finished lesson counts as the fix that passed.
   const fixed = draft?.done === true && (draft.fixed ?? typeof draft.fix === 'string') === true;
-  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true, fixed};
+  if (STEPS.includes(draft?.step)) return {step: draft.step, ran, told: draft.told === true, walked: draft.walked === true || draft.step === 'fix' || draft.done === true, fixed};
   const marked = draft?.form === 2 && draft.marked === true;
   const step = draft?.form === 2 && draft.mode === 'fix' ? 'fix' : marked ? 'why' : 'read';
-  return {step, fixed, told: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
+  return {step, fixed, told: marked, walked: marked, ran: marked && draft.mode !== 'fix' && typeof draft.output?.last === 'string' ? draft.output.last : ''};
 }
 
 function make(tag, className = '', text = '') {
@@ -58,7 +58,7 @@ const visible = node => node.checkVisibility?.() ?? !node.closest('[hidden], det
 // bring(mode) puts the example or the faulty program in the editor. moved()
 // saves the learner's place, and never over newer work from another tab.
 export function mountSteps(lesson, {bring, moved}) {
-  const {article, form} = lesson, root = article.querySelector('.lesson-form');
+  const {article, form, walk} = lesson, root = article.querySelector('.lesson-form');
   const list = root.querySelector('.steps'), run = root.querySelector('.lesson-run'), code = root.querySelector('.lesson-code');
   const bench = make('div', 'steps-bench');
   list.before(bench);
@@ -181,7 +181,8 @@ export function mountSteps(lesson, {bring, moved}) {
   let passed = null;
   const finished = () => lesson.done && passed !== null && lesson.fix === passed;
   const arrive = place => {
-    ({ran, told} = place);
+    ({ran, told, walked} = place);
+    walk?.wait(!walked);
     passed = place.fixed && lesson.fix !== form.fix.faulty ? lesson.fix : null;
   };
   // The program of the step, and whether a build of the other one still holds the editor.
@@ -192,8 +193,17 @@ export function mountSteps(lesson, {bring, moved}) {
   const edited = () => (lesson.mode === 'fix' ? lesson.example : code.querySelector('textarea').value) !== lesson.code.defaultValue;
 
   const wide = matchMedia(WIDE), path = location.pathname;
-  let current = 'read', ran = '', told = false, wasBusy = false, left = false;
+  let current = 'read', ran = '', told = false, walked = false, wasBusy = false, left = false;
   let quiet = -Infinity, gliding = false, rest = 0, drawn = false;
+  // The learner steps through the picture, and the rest of the text waits.
+  const walking = () => Boolean(walk) && !walked;
+  if (walk) walk.ended = () => {
+    walked = true;
+    arrange();
+    render();
+    reserve();
+    moved();
+  };
   const tooSoon = () => gliding || performance.now() - quiet < REST_MS;
   const height = () => visualViewport?.height ?? innerHeight;
 
@@ -206,7 +216,7 @@ export function mountSteps(lesson, {bring, moved}) {
     else place.append(node);
   }
   const here = () => wide.matches ? {code: bench, run: bench} : current === 'why' && !lesson.marked ? slots.read :
-    current === 'why' && trial?.open ? trying : slots[current];
+    current === 'why' && trial?.open && !walking() ? trying : slots[current];
   function arrange() {
     root.classList.toggle('is-wide', wide.matches);
     const places = here();
@@ -270,6 +280,7 @@ export function mountSteps(lesson, {bring, moved}) {
     for (const button of [onward.firstChild, first.lastChild]) button.classList.toggle('primary', !asking());
     onward.hidden = !marked;
     again.lastChild.classList.toggle('primary', changedRun() && !asking());
+    why.classList.toggle('is-walking', marked && walking());
     if (trial) trial.hidden = !marked;
     // What had the focus may go with its line.
     const held = first.contains(document.activeElement);
@@ -583,7 +594,8 @@ export function mountSteps(lesson, {bring, moved}) {
     // The question again, from the start.
     ask() {
       ran = '';
-      told = false;
+      told = walked = false;
+      walk?.wait(true);
       open('read', {push: current !== 'read', focus: false});
     },
     // The program that passed the check, or null.
@@ -592,7 +604,7 @@ export function mountSteps(lesson, {bring, moved}) {
     answered(output) { ran = output; },
     get ran() { return ran; },
     get current() { return current; },
-    record: () => ({step: current, ran, told, fixed: finished()}),
+    record: () => ({step: current, ran, told, walked: walked || undefined, fixed: finished()}),
     // News for the learner when the status line is not in the open step.
     say(words) {
       if (visible(lesson.status)) return;

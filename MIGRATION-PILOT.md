@@ -226,6 +226,7 @@ A program that asks for input adds these. While it runs, Stop program stands in 
 | 4 | Stopped with Stop program | You stopped the program. To check your fix, let the program end. | Build and run |
 | 2 or 4 | The learner opened the step of the other program | The program in step 2 (or 4) was still waiting for you, so the page stopped it. | As without that program |
 | 3 | The example waits | The program is waiting for you to type. The answer comes here when the program ends. | Go to step 2: Type your answer (Enter, on a wide screen: the field is beside it) |
+| 3 | A picture to step through (7.1, 7.4, 7.8), before its last frame | Only the words of the current frame. The rest of the step comes with the last frame, and stays on later visits. | Next, in the picture. From three frames on, "Skip to the last line" is a plain button. |
 | 4 | The program ended, and the page types its own lines | Checking your program with other input… | Build and run, dimmed |
 | 4 | Not fixed yet | The hint, what the page typed, and how the program went wrong. One tap away: its output beside the expected output. | Build and run |
 

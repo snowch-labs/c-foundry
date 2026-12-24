@@ -497,7 +497,7 @@ export function mount(main, {runner, environment, built}) {
     const changed = lesson.stepped && guessed && draft.questionVersion !== lesson.form.question;
     lesson.newQuestion = lesson.unasked = changed || draft?.newQuestion === true;
     if (!changed) return draft;
-    return {...draft, choice: '', marked: false, opened: draft.marked === true || draft.opened === true, ran: '', told: false,
+    return {...draft, choice: '', marked: false, opened: draft.marked === true || draft.opened === true, ran: '', told: false, walked: false,
       step: draft.step === 'run' || draft.step === 'why' ? 'read' : draft.step, output: draft.mode === 'fix' ? draft.output : undefined};
   }
 
@@ -1711,7 +1711,7 @@ export function mount(main, {runner, environment, built}) {
       fold(form.box, true);
       lesson.code.focus();
     });
-    mountPictures(lesson.article);
+    lesson.walk = mountPictures(lesson.article);
     if (!lesson.stepped) return;
     lesson.steps = mountSteps(lesson, {bring: mode => bring(lesson, mode), moved: () => saveMove(lesson)});
     cleanup.push(() => lesson.steps.remove());
