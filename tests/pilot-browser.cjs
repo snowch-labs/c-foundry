@@ -11,15 +11,28 @@ const assert = require('node:assert/strict');
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
     const ready = async id => page.waitForFunction(value => document.querySelector(`#${value} [data-build]`).getAttribute('aria-disabled') === 'false', id);
+    // The live site can fail to answer once. The course's worker then shows its own page with the
+    // status 503. Only that, only on the live site and only once in a run is loaded a second time.
+    let again = process.argv.includes('--hosted');
+    const visit = async address => {
+      let answer = await page.goto(address);
+      if (answer.status() >= 500 && again) {
+        again = false;
+        console.log(`::warning::${answer.status()} "${await page.title()}" at ${address}. Loading the page once more.`);
+        await page.waitForTimeout(3000);
+        answer = await page.goto(address);
+      }
+      assert.equal(answer.status(), 200, `${answer.status()} "${await page.title()}" at ${address}`);
+    };
     const lesson = (chapter, folder) => root + 'chapters/' + chapter + '/' + folder + '/';
     const KEY = 'c-foundry:pilot:';
     const stored = id => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY + id);
     // Saves a record for a lesson while no lesson is mounted, then opens the lesson.
     const seed = async (chapter, folder, record) => {
-      await page.goto(root + 'chapters/' + chapter + '/');
+      await visit(root + 'chapters/' + chapter + '/');
       await page.evaluate(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)),
         [KEY + chapter + '-' + folder.replace('lesson-', ''), record]);
-      await page.goto(lesson(chapter, folder));
+      await visit(lesson(chapter, folder));
       await ready(folder);
     };
     // Opens a step by its title. The page takes no second tap for a moment.
@@ -62,7 +75,7 @@ const assert = require('node:assert/strict');
       await page.locator(selector).waitFor();
     };
     // The chapter page lists its lessons. It holds none of them.
-    await page.goto(root + 'chapters/first-program/');
+    await visit(root + 'chapters/first-program/');
     assert.equal(await page.locator('article[data-lesson]').count(), 0);
     assert.deepEqual(await page.locator('.lessons li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
       ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/']);
@@ -286,7 +299,7 @@ const assert = require('node:assert/strict');
         output:{text:'First\nSecond', source:code, last:'First\nSecond'}}));
     }, secondCode);
     // Leave the chapter and come back.
-    await page.goto(lesson('values', 'lesson-1'));
+    await visit(lesson('values', 'lesson-1'));
     await ready('lesson-1');
     // The lesson's title is on the first screen.
     const [title, screen] = await page.evaluate(() => [document.querySelector('main h1').getBoundingClientRect().bottom, innerHeight]);
@@ -346,13 +359,13 @@ const assert = require('node:assert/strict');
     await open('first-program', 'lesson-2');
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'Output appears here after you build and run.');
     await fits('lesson 1.2 after reset');
-    await page.goto(root + 'chapters/first-program/');
+    await visit(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
     for (const width of [320, 360, 390, 820, 1280]) {
       await resize(width, 800);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     }
-    await page.goto(lesson('values', 'lesson-1'));
+    await visit(lesson('values', 'lesson-1'));
     await ready('lesson-1');
     assert.equal(await page.locator('article[data-lesson]').count(), 1);
     await page.check('#lesson-1 input[value="B"]');
@@ -399,7 +412,7 @@ const assert = require('node:assert/strict');
     }
     // The chapter tasks' starters too.
     for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers']) {
-      await page.goto(lesson(chapter, 'task'));
+      await visit(lesson(chapter, 'task'));
       await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
       await page.reload();
       await ready('chapter-task');
