@@ -102,7 +102,7 @@ Then: EFG</pre>
 <p>The number in the call protects the array. The function <code>fgets</code> never writes more than 5 characters here, and the last one is always the zero byte.</p>
 <p>The letters that do not fit are not lost. They wait until the program reads again. For that reason the second call does not wait for you: the letters E, F and G are already there.</p>
 <h3>Watch for</h3>
-<p>The number in the call must not be larger than the number of places in the array. With a larger number, <code>fgets</code> may write past the end of the array, as in Lesson 5.1.</p>
+<p>The number in the call must not be larger than the number of places in the array. With a larger number, <code>fgets</code> may write past the end of the array.</p>
 <p class="takeaway"><strong>Remember:</strong> When a line is too long, <code>fgets</code> stores the part that fits. The rest waits for the next read.</p>
 </div>
 <details class="lesson-try" open>

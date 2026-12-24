@@ -22,7 +22,7 @@
 <article id="lesson-2" data-lesson="pointers-2" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">7.2 Changing a variable in main</h1>
 <div class="intro">
-<p>In Lesson 4.5 a function changed only its own copy of a number. The function in this program gets the address of a variable that stands in the <code>main</code> function.</p>
+<p>The function in this program gets the address of a variable in the <code>main</code> function.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -98,7 +98,7 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>4 3</pre>
-<p>The parameter is a copy, as in Lesson 4.5. But here the parameter is a copy of an address, and a copy of an address leads to the same variable.</p>
+<p>The parameter is a copy of the address. A copy of an address leads to the same variable.</p>
 <figure class="lesson-figure">
 <svg viewBox="0 0 360 222" role="img" aria-label="The parameter n of add_one leads to the variable apples in main. The variable apples holds 4, and figs holds 3."><rect class="fig-frame" x="8" y="8" width="130" height="206" rx="10"/><text class="fig-title" x="20" y="31" text-anchor="start">add_one</text><rect class="fig-box" x="32" y="64" width="82" height="48" rx="6"/><circle class="fig-dot" cx="73" cy="88" r="6"/><text class="fig-name" x="73" y="55" text-anchor="middle">n</text><rect class="fig-frame" x="196" y="8" width="156" height="206" rx="10"/><text class="fig-title" x="208" y="31" text-anchor="start">main</text><rect class="fig-box is-hot" x="234" y="64" width="82" height="48" rx="6"/><text class="fig-value" x="275" y="96" text-anchor="middle">4</text><text class="fig-name" x="275" y="55" text-anchor="middle">apples</text><rect class="fig-box" x="234" y="150" width="82" height="48" rx="6"/><text class="fig-value" x="275" y="182" text-anchor="middle">3</text><text class="fig-name" x="275" y="141" text-anchor="middle">figs</text><path class="fig-arrow" d="M73 88 L220.0 88.0"/><path class="fig-head" d="M232 88 L220.0 94.5 L220.0 81.5 Z"/></svg>
 <figcaption>After line 4. The dot in <code>n</code> stands for an address, and the arrow shows where the address leads. The variable <code>figs</code> has no arrow and keeps its number.</figcaption>
