@@ -129,7 +129,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^score=11$">The variable <code>score</code> already holds 7, which includes the old bonus of 2. The new score should start from the points and not from the old score.</template>
 <template data-fix-hint data-phase="variant-missing" data-when-source-not="\n\s*bonus\s*=\s*4\s*;">Keep the line that gives <code>bonus</code> the value 4. The fix belongs after that line.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed points to 10 and the new bonus to 6, and score did not follow. Work the score out from <code>points</code> and <code>bonus</code> in your program.</template>
-<template data-fix-hint data-phase="output" data-when-output="^score=4$">The number 4 is the bonus alone. The score needs the points too.</template>
+<template data-fix-hint data-phase="output" data-when-output="^score=4$">The number 4 is only the bonus. The score needs the points too.</template>
 <template data-fix-hint data-phase="output" data-when-code="^\s*score\s*==">Two equals signs compare two values and store nothing. One equals sign stores a value.</template>
 <template data-fix-hint data-phase="output" data-when-output="\b9\b">The number is right now. Compare each sign and space of the line with the expected output.</template>
 <template data-fix-hint data-phase="output" data-when-code="\bbonus\s*=\s*4\s*;[\s\S]*(?:points\s*\+\s*bonus|bonus\s*\+\s*points)">Your program works out a sum after the bonus has changed, but Output is still different. Which variable gets the sum, and which variable does the <code>printf</code> line print?</template>

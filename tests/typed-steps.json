@@ -10,7 +10,7 @@
      "attempts": [
        {"name": "a changed line elsewhere", "replace": [["minutes * 60", "60 * minutes"]], "phase": "status", "hint": "The program stopped at the scanf line."},
        {"name": "the sign inside the quotes", "replace": [["\"%d\", minutes", "\"&%d\", minutes"]], "phase": "output", "hint": ""},
-       {"name": "the answer of scanf", "replace": [["scanf(\"%d\", minutes)", "minutes = scanf(\"%d\", &minutes)"]], "phase": "output", "hint": "The answer of scanf itself"},
+       {"name": "the answer of scanf", "replace": [["scanf(\"%d\", minutes)", "minutes = scanf(\"%d\", &minutes)"]], "phase": "output", "hint": "The number that scanf returns"},
        {"name": "the first value in the program", "replace": [["int minutes = 0", "int minutes = 3"], ["    scanf(\"%d\", minutes);\n", ""]], "phase": "early", "hint": ""},
        {"name": "read twice", "replace": [["scanf(\"%d\", minutes)", "scanf(\"%d%d\", &minutes, &minutes)"]], "phase": "more", "hint": ""},
        {"name": "the variable of the example", "replace": [["\"%d\", minutes", "\"%d\", &tickets"]], "phase": "build", "hint": ""}]},
@@ -97,7 +97,7 @@
        {"name": "read before the line", "replace": [["printf(\"1 to 31, please: \");\n", "scanf(\"%d\", &day);\n        printf(\"1 to 31, please: \");\n"]], "phase": "output", "hint": "The program now waits before it prints"},
        {"name": "no place for the number", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", day);\n"]], "phase": "status", "hint": "To store a number, scanf needs the place"},
        {"name": "asked again only once", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n"], ["while (", "if ("]], "phase": "early", "hint": "An if asks again only once."},
-       {"name": "a day put in by the program", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        day = 1;\n"]], "phase": "early", "hint": "The program puts a day in day itself."},
+       {"name": "a day put in by the program", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        day = 1;\n"]], "phase": "early", "hint": "Your new line gives day a fixed number."},
        {"name": "no loop at all", "replace": [["day < 1 || day > 31", "day < 1 && day > 31"]], "phase": "early", "hint": ""},
        {"name": "a limit moved", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &day);\n"], ["day > 31", "day > 32"]], "phase": "early", "hint": ""},
        {"name": "the line of the example", "replace": [["printf(\"1 to 31, please: \");\n", "printf(\"1 to 31, please: \");\n        scanf(\"%d\", &stars);\n"]], "phase": "build", "hint": ""},

@@ -97,7 +97,7 @@ main.c:5:20: error: expected ';' before 'return'
       |     ~~~~~~</code></pre>
 <p>The location 5:20 means line 5, column 20: just after the closing parenthesis, where the semicolon belongs. GCC only noticed the problem when it reached the word return on line 6, so the message names return. The line with a semicolon under the <code>^</code> is the fix GCC suggests.</p>
 <p>One mistake can cause several messages. GCC tries to carry on after the first problem, and the later messages often follow from that problem. Fix the first problem and build again before you read the later messages.</p>
-<p>A warning alone does not stop the build: GCC still makes a program, and this page runs the program and shows the warnings at the top of Output. An error stops the build.</p>
+<p>A warning does not stop the build: GCC still makes a program, and this page runs the program and shows the warnings at the top of Output. An error stops the build.</p>
 <h3>Watch for</h3>
 <p>Change one thing at a time, then build again, so you can tell which change fixed which error.</p>
 <p class="takeaway"><strong>Remember:</strong> Read the line and column of the first error, fix that error, and build again.</p>

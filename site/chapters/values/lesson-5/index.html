@@ -22,7 +22,7 @@
 <article id="lesson-5" data-lesson="values-5" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">2.5 The range of an unsigned int</h1>
 <div class="intro">
-<p>Every int so far held a small value. A type can hold only a limited range of values. This lesson goes to the end of the range of an unsigned int, another whole-number type.</p>
+<p>Every int so far held a small value. A type can hold only a limited range of values. This lesson goes below the smallest value of an unsigned int, another whole-number type.</p>
 <p>The header <code>&lt;limits.h&gt;</code> names the limits of each type, such as <code>UINT_MAX</code> for the largest unsigned int. Print an unsigned int with the conversion <code>%u</code> so that <code>printf</code> reads the value as unsigned.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -66,7 +66,7 @@ int main(void) {
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> An unsigned int holds no negative numbers. Below 0, an unsigned int wraps around to the largest value.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The value does not stop at 0. Below 0, the value continues from the top of the range, with the largest value, which the second <code>printf</code> line prints.</template>
-<template data-feedback="C"><strong>You chose C. Output matches.</strong> 0 − 1 wraps to the largest unsigned int, the number that the second <code>printf</code> line prints from <code>UINT_MAX</code> too.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> An unsigned int has no numbers below 0, so 0 − 1 goes round to the largest one. Both <code>printf</code> lines print this number.</template>
 <template data-feedback=""><strong>Answer: 4294967295.</strong> Below 0, an unsigned int wraps to its largest value.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -91,17 +91,18 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>An unsigned int holds no negative numbers. The smallest unsigned int is always 0, so there is no <code>UINT_MIN</code> in the header. Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system the largest value is 4294967295, the number that <code>UINT_MAX</code> names. C guarantees the wrap for unsigned arithmetic.</p>
-<p>The wrap needs unsigned numbers. The numbers 0 and 1 alone in a program are plain ints, which can go below 0 without wrapping. An int that goes past the ends of its range does not wrap by rule. The result is not defined.</p>
+<p>An unsigned int holds no negative numbers. The smallest unsigned int is always 0, so there is no <code>UINT_MIN</code> in the header. Arithmetic on unsigned int values wraps around. A result below 0 continues from the top of the range, so 0 minus 1 gives the largest value. On this system the largest value is 4294967295, the number that <code>UINT_MAX</code> names. All 32 bits of the value are now 1, and no larger unsigned int exists. A bit is a 0 or a 1, and this system stores an unsigned int in 32 bits.</p>
+<p>The wrap needs an unsigned int. When you write 0 − 1 in a program, both numbers are plain ints. An int can go below 0, so nothing wraps there.</p>
+<p>An int has a smallest and a largest value too. If a result goes past one of them, the C standard does not say what happens.</p>
 <div class="table-box"><table><caption>A small example: an unsigned type that holds only 0 to 15.</caption><thead><tr><th scope="col">Start</th><th scope="col">Subtract</th><th scope="col">Wrapped value</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>15</td></tr></tbody></table></div>
 <h3>Watch for</h3>
 <p>Match the conversion to the type. If you print 4294967295 with the conversion <code>%d</code> in place of <code>%u</code> you see -1. The -1 comes from <code>printf</code> misreading the value, not from a wrap, and GCC does not warn about the wrong conversion with this page’s settings.</p>
-<p>Unsigned wrap is defined, but it can still be a bug: taking 1 from a count of 0 gives a huge count.</p>
-<p class="takeaway"><strong>Remember:</strong> An unsigned int wraps around by rule: a result below 0 continues down from the largest value.</p>
+<p>C allows the wrap, but a wrap can still be a mistake in your program: taking 1 from a count of 0 gives a huge count.</p>
+<p class="takeaway"><strong>Remember:</strong> An unsigned int wraps around: a result below 0 continues down from the largest value.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change 1 to 2 in the subtraction. Predict the first line, then build and run. In the small example above, what would 0 minus 2 give?</li><li>Add the line below just before the return line. The new line subtracts plain int numbers. Predict what the new line prints, then build and run.<pre class="code-block"><code>printf("%d\n", 0 - 1);</code></pre></li></ol>
+<ol><li>Change 1 to 2 in the subtraction. Predict the first line, then build and run. In the small example above, what would 0 minus 2 give?</li><li>Add the line below just before the return line. The new line subtracts two plain ints. Predict what the new line prints, then build and run.<pre class="code-block"><code>printf("%d\n", 0 - 1);</code></pre></li></ol>
 </details>
 </div>
 </li>

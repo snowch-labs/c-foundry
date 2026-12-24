@@ -111,7 +111,7 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and leave the rest alone. Predict what prints in place of the letter A, then build and run.</li></ol>
+<ol><li>Change <code>%c</code> to <code>%d</code> on line 11 and change nothing else. Predict what prints in place of the letter A, then build and run.</li></ol>
 </details>
 </div>
 </li>
@@ -141,7 +141,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^price$">Inside the quotation marks, price is only a text. How does the faulty program hand the variable to <code>printf</code>?</template>
 <template data-fix-hint data-phase="output" data-when-output="4\.75(?!\d)">The number is right now. Compare each sign and space of the line with the expected output.</template>
 <template data-hint-general>Look at the conversion between the quotation marks. The conversion should match a double and print two digits after the point.</template>
-<template data-fix-pass>The conversion is now the one for a double, so <code>printf</code> reads the value of <code>price</code> correctly.</template>
+<template data-fix-pass>The conversion now matches a double, so <code>printf</code> reads the value of <code>price</code> correctly.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
 
 int main(void) {

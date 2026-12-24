@@ -94,7 +94,7 @@ int main(void) {
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>A call to this function stands for the value that comes back. The first call stands alone on its line. The program does not store, print or use the 8, so the 8 is lost. C allows this, and GCC gives no warning.</p>
+<p>A call to this function stands for the value that comes back. Nothing else stands on the line of the first call. So the program does not store, print or use the 8, and the 8 is lost. C allows this, and GCC gives no warning.</p>
 <p>The second call stands inside a <code>printf</code> line, and that line prints the 14.</p>
 <p>These lines show three ways to use a returned value:</p>
 <pre class="code-block"><code>int n = twice(4);

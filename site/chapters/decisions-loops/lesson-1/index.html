@@ -129,7 +129,7 @@ int main(void) {
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["3"], "turns": ["How many minutes? ", "180 seconds\n"]}, {"lines": ["0"], "turns": ["How many minutes? ", "0 seconds\n"]}, {"lines": ["45"], "turns": ["How many minutes? ", "2700 seconds\n"]}]</script>
 <template data-fix-hint data-phase="status" data-when-code="scanf\s*\(\s*&quot;[^&quot;]*&quot;\s*,\s*minutes\s*\)">The program stopped at the <code>scanf</code> line. That line gives <code>scanf</code> the value in <code>minutes</code> now. What does <code>scanf</code> need instead?</template>
-<template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The answer of <code>scanf</code> itself is not the number you typed. The answer says how many values <code>scanf</code> read.</template>
+<template data-fix-hint data-phase="output" data-when-code="\b(?:minutes|seconds)\s*=\s*scanf">The number that <code>scanf</code> returns is not the number you typed. The returned number says how many values <code>scanf</code> read.</template>
 <template data-fix-hint data-phase="status">Look at the <code>scanf</code> line. The line must say what to read, and the place to store the number.</template>
 <template data-hint-general>Look at the <code>scanf</code> line. The line must say what to read, and the place to store the number.</template>
 <template data-fix-pass>The program now stores your number before it works out the seconds.</template>
