@@ -753,3 +753,20 @@ project work under the MIT terms.
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet. Its licensing was read a second time in
 [pull request 64](https://github.com/snowch-labs/c-foundry/pull/64#issuecomment-8025747384).
+
+## 2026-12-24 · Chapter 5, Arrays and text
+
+Six lessons and a task replace the long form of
+[pull request 26](https://github.com/snowch-labs/c-foundry/pull/26). The ideas
+come from that draft. The programs, the questions, the hints and the texts are
+project work under the MIT terms.
+
+- The lessons have the form of chapters 1 and 2. The task asks for a word, as
+  the tasks of chapters 3 and 4 ask for a number. The runtime pin does not change.
+- The fault in lesson 5.3 is new, because a line copied from the example repaired
+  the old one. In lesson 5.4 the function's parameter has a new name for the same
+  reason. The example programs of 5.3 and 5.4 come from the draft.
+
+Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
+tried the chapter yet. Its licensing was read a second time in
+[pull request 65](https://github.com/snowch-labs/c-foundry/pull/65#issuecomment-8026223927).

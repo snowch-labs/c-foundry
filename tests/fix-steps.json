@@ -258,6 +258,85 @@
        {"name": "the second check taken out", "replace": [["    assert(boxes(12) == 2);\n", ""]], "phase": "variant-missing", "hint": "Keep both checks"},
        {"name": "more than 12 eggs", "replace": [["    return eggs / 6 + 1;", "    if (eggs > 12) {\n        return eggs / 6 + 1;\n    }\n    return 2;"]], "phase": "variant-fail", "hint": "Both checks pass, but the function is still wrong"},
        {"name": "two boxes added", "replace": [["+ 1", "+ 2"]], "phase": "status", "hint": ""},
-       {"name": "the condition turned round", "replace": [["    return eggs", "    if (eggs % 6 != 0) {\n        return eggs / 6;\n    }\n    return eggs"]], "phase": "status", "hint": ""}]}
+       {"name": "the condition turned round", "replace": [["    return eggs", "    if (eggs % 6 != 0) {\n        return eggs / 6;\n    }\n    return eggs"]], "phase": "status", "hint": ""}]},
+    {"lesson": "arrays-text-1", "starter": "70",
+     "fixes": [
+       {"name": "index 2", "replace": [["steps[1] = 95", "steps[2] = 95"]]},
+       {"name": "index worked out as size less 1", "replace": [["steps[1] = 95", "steps[3 - 1] = 95"]]},
+       {"name": "index in a variable", "replace": [["    steps[1] = 95;", "    int last = 2;\n    steps[last] = 95;"]]}],
+     "attempts": [
+       {"name": "index 0", "replace": [["steps[1] = 95", "steps[0] = 95"]], "phase": "output", "hint": "The number 95 is in the first element now."},
+       {"name": "95 typed in the list", "replace": [["70, 90}", "70, 95}"], ["    steps[1] = 95;\n", ""]], "phase": "variant-missing", "hint": "Keep a line that stores 95"},
+       {"name": "95 typed in printf", "replace": [["steps[1] = 95", "steps[2] = 95"], ["\", steps[2]);", "\", 95);"]], "phase": "variant-fail", "hint": "The page stored 20 in place of 95"},
+       {"name": "line removed", "replace": [["    steps[1] = 95;\n", ""]], "phase": "output", "hint": ""},
+       {"name": "printed in another order", "replace": [["\", steps[1]);", "\", steps[9]);"], ["\", steps[2]);", "\", steps[1]);"], ["\", steps[9]);", "\", steps[2]);"]], "phase": "output", "hint": ""}]},
+    {"lesson": "arrays-text-2", "starter": "total=200",
+     "fixes": [
+       {"name": "element stored", "replace": [["top = i;", "top = temps[i];"]]},
+       {"name": "element stored, loop from 0", "replace": [["int i = 1", "int i = 0"], ["top = i;", "top = temps[i];"]]},
+       {"name": "counted from 1", "replace": [["int i = 1; i < 3", "int i = 1; i <= 3"], ["temps[i] > top", "temps[i - 1] > top"], ["top = i;", "top = temps[i - 1];"]]},
+       {"name": "index kept, element printed", "replace": [["int top = temps[0]", "int top = 0"], ["temps[i] > top", "temps[i] > temps[top]"], ["\", top);", "\", temps[top]);"]]}],
+     "attempts": [
+       {"name": "one element too far", "replace": [["i < 3", "i <= 3"], ["top = i;", "top = temps[i];"]], "phase": "source", "hint": "The loop goes one element too far."},
+       {"name": "second element stored", "replace": [["top = i;", "top = temps[1];"]], "phase": "variant-fail", "hint": "The page changed the temperatures"},
+       {"name": "last element stored", "replace": [["        if (temps[i] > top) {\n            top = i;\n        }\n", "        top = temps[i];\n"]], "phase": "output", "hint": "The number 7 is the last temperature"},
+       {"name": "index of the highest", "replace": [["int top = temps[0]", "int top = 0"], ["temps[i] > top", "temps[i] > temps[top]"]], "phase": "output", "hint": "The number 1 is the index"},
+       {"name": "9 typed in", "replace": [["top = i;", "top = 9;"]], "phase": "variant-fail", "hint": "The page changed the temperatures"},
+       {"name": "values added up", "replace": [["top = i;", "top += temps[i];"]], "phase": "output", "hint": ""},
+       {"name": "starts from 0, not the first element", "replace": [["int top = temps[0]", "int top = 0"], ["top = i;", "top = temps[i];"]], "phase": "variant-fail", "hint": "Your program starts with 0"}]},
+    {"lesson": "arrays-text-3", "starter": "found=1",
+     "fixes": [
+       {"name": "break inside the if", "replace": [["        }\n        break;\n", "            break;\n        }\n"]]},
+       {"name": "the loop stops when found", "replace": [["        break;\n", ""], ["i < 5;", "i < 5 && at == -1;"]]},
+       {"name": "counted from the end", "replace": [["        break;\n", ""], ["int i = 0; i < 5; i++", "int i = 4; i >= 0; i--"]]},
+       {"name": "break in an else for the match turned round", "replace": [["        if (bus[i] == wanted) {\n            at = i;\n        }\n        break;\n", "        if (bus[i] != wanted) {\n        } else {\n            at = i;\n            break;\n        }\n"]]}],
+     "attempts": [
+       {"name": "break taken out", "replace": [["        break;\n", ""]], "phase": "output", "hint": "Output shows the index of the last bus 30 now."},
+       {"name": "a second break inside the if", "replace": [["            at = i;\n", "            at = i;\n            break;\n"]], "phase": "output", "hint": "A break line still stands below the if"},
+       {"name": "one element too far", "replace": [["        }\n        break;\n", "            break;\n        }\n"], ["i < 5;", "i <= 5;"]], "phase": "source", "hint": "The loop goes one element too far."},
+       {"name": "one ampersand", "replace": [["        break;\n", ""], ["i < 5;", "i < 5 & at == -1;"]], "phase": "source", "hint": "Two ampersands mean"},
+       {"name": "bus number stored", "replace": [["        }\n        break;\n", "            break;\n        }\n"], ["at = i;", "at = wanted;"]], "phase": "output", "hint": "The number 30 is the bus."},
+       {"name": "starts from 0", "replace": [["        }\n        break;\n", "            break;\n        }\n"], ["int at = -1", "int at = 0"]], "phase": "variant-fail", "hint": "The page looked for bus 5"},
+       {"name": "1 typed in", "replace": [["at=%d\\n\", at", "at=1\\n\""]], "phase": "variant-fail", "hint": "The page looked for bus 5"},
+       {"name": "30 typed in the test", "replace": [["    int wanted = 30;\n", ""], ["== wanted", "== 30"], ["        }\n        break;\n", "            break;\n        }\n"]], "phase": "variant-missing", "hint": "Keep the line that sets wanted"}]},
+    {"lesson": "arrays-text-4", "starter": "0\n0",
+     "fixes": [
+       {"name": "loop up to size", "replace": [["i < 3", "i < n"]]},
+       {"name": "loop up to and including size - 1", "replace": [["i < 3", "i <= n - 1"]]},
+       {"name": "a while loop", "replace": [["    for (int i = 0; i < 3; i++) {", "    int i = 0;\n    while (i < n) {"], ["        sum = sum + list[i];\n", "        sum = sum + list[i];\n        i++;\n"]]},
+       {"name": "counted from the end", "replace": [["int i = 0; i < 3; i++", "int i = n; i > 0; i--"], ["list[i]", "list[i - 1]"]]}],
+     "attempts": [
+       {"name": "5 typed in the loop", "replace": [["i < 3", "i < 5"]], "phase": "variant-fail", "hint": "The page asked for only the first 2 bags"},
+       {"name": "20 returned", "replace": [["return sum;", "return 20;"]], "phase": "variant-fail", "hint": "The page asked for only the first 2 bags"},
+       {"name": "one element short", "replace": [["i < 3", "i < n - 1"]], "phase": "output", "hint": ""},
+       {"name": "last element only", "replace": [["i < 3", "i < n"], ["sum = sum + list[i]", "sum = list[i]"]], "phase": "output", "hint": ""},
+       {"name": "size typed in the call", "replace": [["total(bags, 5)", "total(bags, 3 + 2)"], ["i < 3", "i < n"]], "phase": "variant-missing", "hint": "Keep the call"}]},
+    {"lesson": "arrays-text-5", "starter": "cat 3",
+     "fixes": [
+       {"name": "zero byte", "replace": [["'0'", "'\\0'"]]},
+       {"name": "the number 0", "replace": [["'0'", "0"]]},
+       {"name": "three characters printed one by one", "replace": [["    word[3] = '0';\n    printf(\"%s\\n\", word);", "    for (int i = 0; i < 3; i++) {\n        printf(\"%c\", word[i]);\n    }\n    printf(\"\\n\");"]]}],
+     "attempts": [
+       {"name": "forward slash", "replace": [["'0'", "'/0'"]], "phase": "output", "hint": "Nearly. The zero byte"},
+       {"name": "NULL", "replace": [["'0'", "NULL"]], "phase": "source", "hint": "The name NULL has another use"},
+       {"name": "a new line", "replace": [["'0'", "'\\n'"]], "phase": "output", "hint": ""},
+       {"name": "a space", "replace": [["'0'", "' '"]], "phase": "output", "hint": "The space is a character of the text"},
+       {"name": "one place too early", "replace": [["word[3] = '0'", "word[2] = '\\0'"]], "phase": "output", "hint": "The zero byte ends the text now, but in the wrong place."},
+       {"name": "one place too late", "replace": [["word[3] = '0'", "word[4] = '\\0'"]], "phase": "output", "hint": "The zero byte ends the text now, but in the wrong place."},
+       {"name": "car typed in", "replace": [["\"%s\\n\", word", "\"car\\n\""]], "phase": "variant-fail", "hint": "The page changed the word to teapot"},
+       {"name": "shorter word stored", "replace": [["\"carpet\"", "\"car\""], ["    word[3] = '0';\n", ""]], "phase": "variant-missing", "hint": "Keep the line that stores carpet"}]},
+    {"lesson": "arrays-text-6", "starter": "0",
+     "fixes": [
+       {"name": "compared with 0", "replace": [["strcmp(word, \"stop\")", "strcmp(word, \"stop\") == 0"]]},
+       {"name": "parts swapped", "replace": [["stopping", "SWAP"], ["going on", "stopping"], ["SWAP", "going on"]]},
+       {"name": "result stored first", "replace": [["    if (strcmp(word, \"stop\")) {", "    int result = strcmp(word, \"stop\");\n    if (result == 0) {"]]},
+       {"name": "not", "replace": [["if (strcmp", "if (!strcmp"]]}],
+     "attempts": [
+       {"name": "compared with 1", "replace": [["strcmp(word, \"stop\")", "strcmp(word, \"stop\") == 1"]], "phase": "output", "hint": "When the two texts are the same, the result is 0 and not 1."},
+       {"name": "equals signs between texts", "replace": [["strcmp(word, \"stop\")", "word == \"stop\""]], "phase": "output", "hint": "Two equals signs between two texts"},
+       {"name": "same message in both parts", "replace": [["going on", "stopping"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
+       {"name": "only the first letter", "replace": [["strcmp(word, \"stop\")", "word[0] == 's'"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
+       {"name": "less than or equal to 0", "replace": [["strcmp(word, \"stop\")", "strcmp(word, \"stop\") <= 0"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
+       {"name": "word changed", "replace": [["word[] = \"stop\"", "word[] = \"go\""]], "phase": "variant-missing", "hint": "Keep the line that stores stop"}]}
   ]
 }

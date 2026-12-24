@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>5.4 Giving an array to a function · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="arrays-text-4" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">5.4 Giving an array to a function</h1>
+<div class="intro">
+<p>A parameter can be an array. Empty square brackets after the name of the parameter say so. The function also needs the number of elements, so the call gives that number too.</p>
+<p>In Lesson 4.5 a function changed only its own copy of a number. The function in this program gets an array.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-arrays-text-4">main.c<span class="visually-hidden"> for lesson 5.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 5.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
+<textarea id="code-arrays-text-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-arrays-text-4">#include &lt;stdio.h&gt;
+
+void reset(int list[], int size) {
+    for (int i = 0; i &lt; size; i++) {
+        list[i] = 0;
+    }
+}
+
+int main(void) {
+    int laps[2] = {7, 9};
+    reset(laps, 2);
+    printf(&quot;%d\n&quot;, laps[0]);
+    printf(&quot;%d\n&quot;, laps[1]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-arrays-text-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-arrays-text-4" data-predict data-answer="B" data-answer-text="0 and 0">
+<p><span class="lesson-question" id="question-arrays-text-4">The function stores 0 in the elements of its array. Then <code>main</code> prints both laps. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-arrays-text-4">
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">7
+9</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">0
+0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-arrays-text-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">0
+9</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> This would be right for two single numbers, because C copies a number. C does not copy the elements of an array, so the function changes the elements in <code>main</code> themselves.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> C does not copy the elements of an array. The function changes the elements in <code>main</code> themselves.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The call gives the function the number 2, so the loop in the function changes both elements.</template>
+<template data-feedback=""><strong>Answer: 0 and 0.</strong> C does not copy the elements of an array. The function changes the elements in <code>main</code> themselves.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Did the function change the array in <code>main</code> too?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 5.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-arrays-text-4">Output<span class="visually-hidden"> of lesson 5.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-arrays-text-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>0
+0</pre>
+<p>When a call gives an array to a function, the function gets the place in memory where the array starts. Memory is where a program keeps its variables. The names <code>list</code> and <code>laps</code> lead to the same elements.</p>
+<div class="table-box"><table><caption>What a function gets</caption><thead><tr><th scope="col">The call gives</th><th scope="col">The function gets</th><th scope="col">Can the function change yours?</th></tr></thead><tbody><tr><td>an int</td><td>a copy of the number</td><td>no</td></tr>
+<tr><td>an array</td><td>the place where the array starts</td><td>yes</td></tr></tbody></table></div>
+<p>The place does not say how many elements the array has. For that reason the function has a second parameter, and the loop uses that number. The same function then works for arrays of every length.</p>
+<h3>Watch for</h3>
+<p>Write only the name of the array in the call, without square brackets. With an index in square brackets, the call gives one number and not the array.</p>
+<p class="takeaway"><strong>Remember:</strong> A function works on the elements of the caller’s array, not on a copy. Give the function the number of elements too.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Let the call give the number 1 in place of 2. Predict both lines of Output first.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-arrays-text-4" data-fix data-fix-variant-pattern="\btotal\s*\(\s*bags\s*,\s*5\s*\)" data-fix-variant-replacement="total(bags, 2)" data-fix-variant-find="the call with bags and 5" data-fix-variant-change="a call for only the first 2 bags" aria-label="Fix this code">
+<p data-fix-goal>Five bags weigh 20 kilograms together, but Output shows 15. The program has one fault, in the function.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>20</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int total(int list[], int n) {
+    int sum = 0;
+    for (int i = 0; i &lt; 3; i++) {
+        sum = sum + list[i];
+    }
+    return sum;
+}
+
+int main(void) {
+    int bags[5] = {4, 6, 5, 3, 2};
+    printf(&quot;%d\n&quot;, total(bags, 5));
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>10</pre>
+<template data-fix-hint data-phase="variant-fail" data-when-source="&lt;=\s*n\s*;">The loop goes one element too far. The last index is one less than the number of elements.</template>
+<template data-fix-hint data-phase="output" data-when-source="&lt;=\s*n\s*;">The loop goes one element too far. The last index is one less than the number of elements.</template>
+<template data-fix-hint data-phase="status" data-when-source="&lt;=\s*n\s*;">The loop goes one element too far. The last index is one less than the number of elements.</template>
+<template data-fix-hint data-phase="variant-fail">The page asked for only the first 2 bags, and Output did not show 10. The call tells the function how many elements to add. Which parameter holds that number?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the call in <code>main</code> as it was given. The fault is in the function.</template>
+<template data-hint-general>The call says that there are 5 elements. How many elements does the loop use? Which parameter holds the number from the call?</template>
+<template data-fix-pass>The loop uses the number from the call now, so the function works for arrays of every length.</template>
+<template data-answer data-answer-lines="5"><p>The first line of the loop should be:</p>
+<pre class="code-block">    for (int i = 0; i &lt; n; i++) {</pre>
+<p>The parameter <code>n</code> holds the number of elements that the call gives.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 5.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 5.5 How C stores text</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 5.3 Searching an array</a><a rel="next" href="../lesson-5/">Next: 5.5 How C stores text</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

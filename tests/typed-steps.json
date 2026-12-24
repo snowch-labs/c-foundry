@@ -205,6 +205,115 @@
        {"name": "10 euros too soon", "replace": [["hours > 5", "hours > 3"]], "phase": "output", "hint": ""},
        {"name": "main hands back the price", "replace": [["    show(hours);\n    return 0;", "    show(hours);\n    return price(hours);"]], "phase": "status", "hint": "A program that ends well"},
        {"name": "show calls itself", "replace": [["    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n", "    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n    show(hours);\n"]], "phase": "flood", "hint": "Your program went on and on."},
-       {"name": "asked in the function too", "replace": [["int price(int hours) {\n", "int price(int hours) {\n    scanf(\"%d\", &hours);\n"]], "phase": "more", "hint": "Your program asked for a second number."}]}
+       {"name": "asked in the function too", "replace": [["int price(int hours) {\n", "int price(int hours) {\n    scanf(\"%d\", &hours);\n"]], "phase": "more", "hint": "Your program asked for a second number."}]},
+    {
+     "lesson": "arrays-text-task",
+     "solutions": [
+      "#include <stdio.h>\n\n// How often is c in text?\nint count(char text[], char c) {\n    int n = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            n++;\n        }\n    }\n    return n;\n}\n\n// Where is the first c?\nint find(char text[], char c) {\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int a = count(word, 'a');\n    int n = find(word, 'n');\n    printf(\"Letter a: %d\\n\", a);\n    printf(\"First n: %d\\n\", n);\n    return 0;\n}\n",
+      "#include <stdio.h>\n\n// How often is c in text?\nint count(char text[], char c) {\n    int n = 0;\n    int i = 0;\n    while (text[i] != '\\0') {\n        if (text[i] == c) {\n            n = n + 1;\n        }\n        i++;\n    }\n    return n;\n}\n\n// Where is the first c?\nint find(char text[], char c) {\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int a = count(word, 'a');\n    int n = find(word, 'n');\n    printf(\"Letter a: %d\\n\", a);\n    printf(\"First n: %d\\n\", n);\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\n// How often is c in text?\nint count(char text[], char c) {\n    int n = 0;\n    for (int i = 0; i < (int)strlen(text); i++) {\n        if (text[i] == c) {\n            n++;\n        }\n    }\n    return n;\n}\n\n// Where is the first c?\nint find(char text[], char c) {\n    for (int i = 0; i < (int)strlen(text); i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int a = count(word, 'a');\n    int n = find(word, 'n');\n    printf(\"Letter a: %d\\n\", a);\n    printf(\"First n: %d\\n\", n);\n    return 0;\n}\n"
+     ],
+     "attempts": [
+      {
+       "name": "only find written",
+       "replace": [
+        [
+         "    int n = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            n++;\n        }\n    }\n    return n;\n",
+         "    if (text[0] == c) {\n        return 1;\n    }\n    return 0;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function count looks only at the first letter"
+      },
+      {
+       "name": "only count written",
+       "replace": [
+        [
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n",
+         "    if (text[0] == c) {\n        return 0;\n    }\n    return -1;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The word has a letter n, but"
+      },
+      {
+       "name": "the last n",
+       "replace": [
+        [
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n",
+         "    int found = -1;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            found = i;\n        }\n    }\n    return found;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function find hands back the last n"
+      },
+      {
+       "name": "0 when there is no n",
+       "replace": [
+        [
+         "    return -1;\n",
+         "    return 0;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The word has no letter n"
+      },
+      {
+       "name": "the return line inside the loop",
+       "replace": [
+        [
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n    }\n    return -1;\n",
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            return i;\n        }\n        return -1;\n    }\n    return -1;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The word has a letter n, but"
+      },
+      {
+       "name": "count starts at 1",
+       "replace": [
+        [
+         "int n = 0;",
+         "int n = 1;"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "always six letters counted",
+       "replace": [
+        [
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            n++;",
+         "    for (int i = 0; i < 6; i++) {\n        if (text[i] == c) {\n            n++;"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "no counter step",
+       "replace": [
+        [
+         "    for (int i = 0; text[i] != '\\0'; i++) {\n        if (text[i] == c) {\n            n++;",
+         "    int i = 0;\n    while (text[i] != '\\0') {\n        if (text[i] == c) {\n            n++;"
+        ]
+       ],
+       "phase": "time",
+       "hint": "Your program went on and on"
+      },
+      {
+       "name": "banana typed in",
+       "replace": [
+        [
+         "    int a = count(word, 'a');\n    int n = find(word, 'n');\n    printf(\"Letter a: %d\\n\", a);\n    printf(\"First n: %d\\n\", n);\n",
+         "    printf(\"Letter a: 3\\n\");\n    printf(\"First n: 2\\n\");\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      }
+     ]
+    }
   ]
 }

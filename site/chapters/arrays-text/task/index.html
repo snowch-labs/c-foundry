@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 5 task: letters in a word · Chapter 5 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Chapter task</span></p>
+<p data-progress data-lessons="arrays-text-1 arrays-text-2 arrays-text-3 arrays-text-4 arrays-text-5 arrays-text-6 arrays-text-task" data-finished="You have finished Chapter 5." hidden></p>
+<article id="chapter-task" data-lesson="arrays-text-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 5 task: letters in a word</h1>
+<div class="intro">
+<p>The program asks for a word. Then it counts the letter a in the word, and finds the first letter n. Write the two functions that do the work. As given, each function looks only at the first letter of the word.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed banana.</p>
+<div class="wanted-output"><pre data-task-shown>Word? <b class="program-typed">banana</b>
+Letter a: 3
+First n: 2</pre></div>
+<section><h2>Try it</h2><ol>
+<li>Write the lines of <code>count</code> first. The function hands back how many times a letter stands in the text. <a href="../lesson-5/">Lesson 5.5</a> has a loop that goes through a text.</li>
+<li>Write the lines of <code>find</code> below. The function hands back the index of the first place where the letter stands, or −1 if the letter is not in the text. <a href="../lesson-3/">Lesson 5.3</a> searches a list.</li>
+</ol><p>Keep <code>main</code> as it is. The line with <code>scanf</code> reads one word of up to 19 letters. The name of an array already gives its place, so <code>word</code> needs no ampersand. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-arrays-text-task">main.c<span class="visually-hidden"> for the Chapter 5 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 5 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</pre>
+<textarea id="code-arrays-text-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="29" aria-describedby="position-arrays-text-task">#include &lt;stdio.h&gt;
+
+// How often is c in text?
+int count(char text[], char c) {
+    if (text[0] == c) {
+        return 1;
+    }
+    return 0;
+}
+
+// Where is the first c?
+int find(char text[], char c) {
+    if (text[0] == c) {
+        return 0;
+    }
+    return -1;
+}
+
+int main(void) {
+    char word[20];
+    printf(&quot;Word? &quot;);
+    scanf(&quot;%19s&quot;, word);
+    int a = count(word, &#x27;a&#x27;);
+    int n = find(word, &#x27;n&#x27;);
+    printf(&quot;Letter a: %d\n&quot;, a);
+    printf(&quot;First n: %d\n&quot;, n);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-arrays-text-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 5 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 5 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-arrays-text-task">Output<span class="visually-hidden"> of the Chapter 5 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-arrays-text-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="4-17"><p>The two functions should be:</p>
+<pre class="code-block">int count(char text[], char c) {
+    int n = 0;
+    for (int i = 0; text[i] != &#x27;\0&#x27;; i++) {
+        if (text[i] == c) {
+            n++;
+        }
+    }
+    return n;
+}
+
+// Where is the first c?
+int find(char text[], char c) {
+    for (int i = 0; text[i] != &#x27;\0&#x27;; i++) {
+        if (text[i] == c) {
+            return i;
+        }
+    }
+    return -1;
+}</pre>
+<p>Both loops go on until the zero byte. The function <code>find</code> ends at the first match, and hands back −1 only when the loop has looked at every letter.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["banana"], "turns": ["Word? ", "Letter a: 3\nFirst n: 2\n"]}, {"lines": ["next"], "turns": ["Word? ", "Letter a: 0\nFirst n: 0\n"]}, {"lines": ["wax"], "turns": ["Word? ", "Letter a: 1\nFirst n: -1\n"]}, {"lines": ["nana"], "turns": ["Word? ", "Letter a: 2\nFirst n: 0\n"]}, {"lines": ["onion"], "turns": ["Word? ", "Letter a: 0\nFirst n: 1\n"]}, {"lines": ["a"], "turns": ["Word? ", "Letter a: 1\nFirst n: -1\n"]}, {"lines": ["sun"], "turns": ["Word? ", "Letter a: 0\nFirst n: 2\n"]}, {"lines": ["bananarama"], "turns": ["Word? ", "Letter a: 5\nFirst n: 2\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: [01]\nFirst n: 2$"><span>The function <code>count</code> looks only at the first letter, or stops too early. The loop should go on until the zero byte.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: 3\nFirst n: 4$"><span>The function <code>find</code> hands back the last n of the word. Which line ends a function as soon as the answer is known?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: 1\nFirst n: (?!-1$|4$)-?\d+$"><span>The word has no letter n, so <code>find</code> should hand back −1.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Letter a: [023]\nFirst n: -1$"><span>The word has a letter n, but <code>find</code> handed back −1. The function should look at every letter before the last return line.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. A loop through a text must end at the zero byte.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Each loop needs a counter that grows in every pass, and must end at the zero byte.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Each loop needs a counter that grows in every pass, and must end at the zero byte.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a second word. The question in <code>main</code> is enough.</span></template>
+<template data-hint-general><span>Do one function at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>Both functions go through the whole text, whatever its length.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 5.6 Comparing two texts</a><a href="../">Back to Chapter 5 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -23,6 +23,13 @@
     {"lesson": "functions-5", "replace": [["int n = 10", "int n = 99"]], "output": "in add_one: 100\nin main: 99", "status": 0},
     {"lesson": "functions-5", "replace": [["    add_one(n);\n", "    add_one(n);\n    add_one(n);\n"]], "output": "in add_one: 11\nin add_one: 11\nin main: 10", "status": 0},
     {"lesson": "functions-7", "replace": [["n + 2", "n * 2"]], "output": "Both checks passed", "status": 0},
-    {"lesson": "functions-7", "replace": [["n + 2", "n * 2"], ["    assert(twice(5) == 10);\n", "    assert(twice(5) == 10);\n    assert(twice(0) == 0);\n"]], "output": "Both checks passed", "status": 0}
+    {"lesson": "functions-7", "replace": [["n + 2", "n * 2"], ["    assert(twice(5) == 10);\n", "    assert(twice(5) == 10);\n    assert(twice(0) == 0);\n"]], "output": "Both checks passed", "status": 0},
+    {"lesson": "arrays-text-1", "replace": [["steps[1]", "steps[2]"]], "output": "90", "status": 0},
+    {"lesson": "arrays-text-2", "replace": [["int i = 0", "int i = 1"]], "output": "total=160", "status": 0},
+    {"lesson": "arrays-text-3", "replace": [["            break;\n", ""]], "output": "found=3", "status": 0},
+    {"lesson": "arrays-text-3", "replace": [["== 30", "== 99"]], "output": "found=-1", "status": 0},
+    {"lesson": "arrays-text-4", "replace": [["laps, 2", "laps, 1"]], "output": "0\n9", "status": 0},
+    {"lesson": "arrays-text-5", "replace": [["\"cat\"", "\"cattle\""]], "output": "cattle 6", "status": 0},
+    {"lesson": "arrays-text-5", "replace": [["\"cat\"", "\"cat nap\""]], "output": "cat nap 7", "status": 0}
   ]
 }
