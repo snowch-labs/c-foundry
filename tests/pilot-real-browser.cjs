@@ -112,6 +112,15 @@ const PART = process.env.PART || 'all';
     };
     const boots = () => page.evaluate(() => [window.cFoundryCodeRunner.state, window.cFoundryCodeRunner.boots].join());
     // What only one chapter has, apart from its Try it edits. A new chapter needs its own entry.
+    // Each lesson's example prints what tests/fix-steps.json says.
+    const starters = async () => {
+      for (const step of steps.filter(item => item.lesson.startsWith(chapter + '-'))) {
+        const id = 'lesson-' + step.lesson.at(-1);
+        await build(id, 'Built and ran');
+        const said = await output(id);
+        assert.ok(said === step.starter, id + ': ' + said);
+      }
+    };
     const chapters = {
       // Its examples and its task are part of the shared checks below.
       'first-program': async () => {},
@@ -163,14 +172,8 @@ const PART = process.env.PART || 'all';
         await page.locator('#lesson-1 [data-fix-feedback]').waitFor();
         assert.match(await page.textContent('#lesson-1 [data-output]'), /main\.c:9:5: warning: statement with no effect/);
       },
-      'arrays-text': async () => {
-        for (const step of steps.filter(item => item.lesson.startsWith('arrays-text-'))) {
-          const id = 'lesson-' + step.lesson.at(-1);
-          await build(id, 'Built and ran');
-          const said = await output(id);
-          assert.ok(said === step.starter, id + ': ' + said);
-        }
-      },
+      'arrays-text': async () => starters(),
+      pointers: async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

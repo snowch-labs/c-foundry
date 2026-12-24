@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>7.2 Changing a variable in main · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Lesson 2 of 7</span></p>
+<article id="lesson-2" data-lesson="pointers-2" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">7.2 Changing a variable in main</h1>
+<div class="intro">
+<p>In Lesson 4.5 a function changed only its own copy of a number. The function in this program gets the address of a variable that stands in the <code>main</code> function.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-pointers-2">main.c<span class="visually-hidden"> for lesson 7.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 7.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-pointers-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-pointers-2">#include &lt;stdio.h&gt;
+
+void add_one(int *n) {
+    *n = *n + 1;
+}
+
+int main(void) {
+    int apples = 3;
+    int figs = 3;
+    add_one(&amp;apples);
+    printf(&quot;%d %d\n&quot;, apples, figs);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-pointers-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-pointers-2" data-predict data-answer="C" data-answer-text="4 3">
+<p><span class="lesson-question" id="question-pointers-2">The program calls the function once. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-2">
+<label class="lesson-choice"><input type="radio" name="predict-pointers-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">3 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">4 3</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The function gets the address of the <code>apples</code> variable. The star leads to that variable and not to a copy of its number.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The call gives the address of only one variable. The function cannot reach the <code>figs</code> variable.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The function gets the address of the <code>apples</code> variable. The star leads to that variable, and the function adds 1 there.</template>
+<template data-feedback=""><strong>Answer: 4 3.</strong> The function gets the address of the <code>apples</code> variable. The star leads to that variable, and the function adds 1 there.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which of the two numbers did the function change?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 7.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-pointers-2">Output<span class="visually-hidden"> of lesson 7.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>4 3</pre>
+<p>The parameter is a copy, as in Lesson 4.5. But here the parameter is a copy of an address, and a copy of an address leads to the same variable.</p>
+<p>You have already used this. The function <code>scanf</code> must store a number in a variable of yours, so the call gives the address of the variable:</p>
+<pre class="code-block"><code>scanf(&quot;%d&quot;, &amp;apples);</code></pre>
+<h3>Watch for</h3>
+<p>Without the star, the function changes only its own copy of the address. The number in <code>main</code> then stays the same.</p>
+<p class="takeaway"><strong>Remember:</strong> To let a function change a variable, give the function the address of the variable. Inside the function, use the star.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Call the function for <code>figs</code> too. Predict both numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-pointers-2" data-fix data-fix-variant-pattern="fill\(&amp;tank,\s*15\)" data-fix-variant-replacement="fill(&amp;tank, 8)" data-fix-variant-find="the call with 15 litres" data-fix-variant-change="8 litres in place of 15" aria-label="Fix this code">
+<p data-fix-goal>The tank holds 20 litres, and the program fills in 15 more. Output should show 35 litres and not 20. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>35 litres</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void fill(int *litres, int more) {
+    int sum = *litres;
+    sum = sum + more;
+}
+
+int main(void) {
+    int tank = 20;
+    fill(&amp;tank, 15);
+    printf(&quot;%d litres\n&quot;, tank);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>28 litres</pre>
+<template data-fix-hint data-phase="output" data-when-code="(?:^|[;{])\s*litres\s*=(?!=)">Without the star, the function changes its own copy of the address. Which sign leads to the variable <code>tank</code>?</template>
+<template data-fix-hint data-phase="output" data-when-output="^15 litres$">The tank holds only the new litres now. The function should add them to the litres that are already there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the call of the function with the address of <code>tank</code> and the number 15.</template>
+<template data-fix-hint data-phase="variant-fail">The page filled in 8 litres in place of 15, and Output did not show 28 litres. The function should use both of its parameters.</template>
+<template data-hint-general>The function calculates the right sum. In which variable does the function store the sum?</template>
+<template data-fix-pass>The function stores the sum through the address, so the variable in <code>main</code> changes.</template>
+<template data-answer data-answer-lines="5"><p>The line that adds the litres should be:</p>
+<pre class="code-block">    *litres = sum + more;</pre>
+<p>The star leads to the <code>tank</code> variable in the <code>main</code> function.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 7.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 7.3 Two results from one call</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 7.1 The place of a variable</a><a rel="next" href="../lesson-3/">Next: 7.3 Two results from one call</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 7 task: turn a word round · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Chapter task</span></p>
+<p data-progress data-lessons="pointers-1 pointers-2 pointers-3 pointers-4 pointers-5 pointers-6 pointers-7 pointers-task" data-finished="You have finished Chapter 7." hidden></p>
+<article id="chapter-task" data-lesson="pointers-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 7 task: turn a word round</h1>
+<div class="intro">
+<p>The program asks for a word and turns the word round: the last letter comes first. Write the two functions that do the work. As given, <code>swap</code> loses a letter, and <code>turn</code> looks only at the first letter and the last letter.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed next.</p>
+<div class="wanted-output"><pre data-task-shown>Word? <b class="program-typed">next</b>
+txen</pre></div>
+<section><h2>Try it</h2><ol>
+<li>Write the lines of <code>swap</code> first. The function exchanges two letters. Step 3 of <a href="../lesson-4/">Lesson 7.4</a> shows the three lines for numbers.</li>
+<li>Write the lines of <code>turn</code> below. The function exchanges the first letter with the last, the second letter with the second last, and so on. The parameter <code>n</code> is the number of letters. In the call, an ampersand in front of an element gives the address of one letter.</li>
+</ol><p>Keep <code>main</code> as it is. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-pointers-task">main.c<span class="visually-hidden"> for the Chapter 7 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 7 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</pre>
+<textarea id="code-pointers-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="24" aria-describedby="position-pointers-task">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// Exchange two letters
+void swap(char *a, char *b) {
+    *a = *b;
+}
+
+// Turn n letters round
+void turn(char *text, int n) {
+    int j = n - 1;
+    swap(&amp;text[0], &amp;text[j]);
+}
+
+int main(void) {
+    char word[20];
+    printf(&quot;Word? &quot;);
+    scanf(&quot;%19s&quot;, word);
+    int n = strlen(word);
+    turn(word, n);
+    printf(&quot;%s\n&quot;, word);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-pointers-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 7 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 7 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-pointers-task">Output<span class="visually-hidden"> of the Chapter 7 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="5-13"><p>The two functions should be:</p>
+<pre class="code-block">void swap(char *a, char *b) {
+    char saved = *a;
+    *a = *b;
+    *b = saved;
+}
+
+// Turn n letters round
+void turn(char *text, int n) {
+    for (int i = 0; i &lt; n / 2; i++) {
+        int j = n - 1 - i;
+        swap(&amp;text[i], &amp;text[j]);
+    }
+}</pre>
+<p>The loop ends in the middle of the word, because each pass exchanges two letters.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["next"], "turns": ["Word? ", "txen\n"]}, {"lines": ["sun"], "turns": ["Word? ", "nus\n"]}, {"lines": ["banana"], "turns": ["Word? ", "ananab\n"]}, {"lines": ["a"], "turns": ["Word? ", "a\n"]}, {"lines": ["on"], "turns": ["Word? ", "no\n"]}, {"lines": ["keyboard"], "turns": ["Word? ", "draobyek\n"]}, {"lines": ["pointers"], "turns": ["Word? ", "sretniop\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^(?:text|txxt|nent|next?xt)$"><span>One letter is lost. Before <code>swap</code> writes over the first letter, save the letter in a third variable.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^texn$" data-when-code="\b(?:for|while)\b"><span>The letters e and x stand in their old places. Does your loop leave them out, or exchange them twice? Each pair should change places once.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^texn$"><span>The function <code>swap</code> works. Now <code>turn</code> should exchange the letters inside the word too.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^next$" data-when-code="(?:^|[;{])\s*a\s*=\s*b\s*;"><span>Without the stars, <code>swap</code> changes only its own copies of the addresses. Which sign leads to the letters?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^\n"><span>The word comes out empty. The last letter has the index n − 1, and the zero byte stands behind it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^next$"><span>The word comes out as you typed it. If the loop goes through the whole word, each pair changes places twice. Stop the loop in the middle.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. Check that every index stays inside the word.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. The loop needs a counter that grows in every pass.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. The loop needs a counter that grows in every pass.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a second word. The question in <code>main</code> is enough.</span></template>
+<template data-hint-general><span>Do one function at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>Your functions change the letters in the array of the caller through their addresses.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 7.7 A pointer that only reads</a><a href="../">Back to Chapter 7 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

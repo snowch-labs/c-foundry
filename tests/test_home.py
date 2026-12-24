@@ -13,8 +13,8 @@ import contents
 
 ROOT = Path(__file__).resolve().parents[1]
 # The chapters in course order, and the lessons and tasks in all of them.
-CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text']
-TOTAL = 6 + 6 + 9 + 8 + 7 + 7
+CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers']
+TOTAL = 6 + 6 + 9 + 8 + 7 + 7 + 8
 
 
 class HomeContents(unittest.TestCase):
@@ -101,7 +101,7 @@ class HomeContents(unittest.TestCase):
                 path.write_text(json.dumps({'parts': list(parts)}))
                 return contents.main_html(found, contents.read_plan(path))
         live = [chapter['folder'] for chapter in found]
-        text = page(part('Main', *live, 'pointers'), part('More', 'atomics', optional=True))
+        text = page(part('Main', *live, 'not-yet'), part('More', 'atomics', optional=True))
         self.assertEqual(text.count('>Planned<'), 2)
         self.assertEqual(text.count('>Optional<'), 1)
         # With every chapter live nothing is marked.

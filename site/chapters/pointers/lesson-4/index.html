@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>7.4 Swapping two values · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Lesson 4 of 7</span></p>
+<article id="lesson-4" data-lesson="pointers-4" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">7.4 Swapping two values</h1>
+<div class="intro">
+<p>To sort a list, a program must often exchange two values. The function in this program gets the addresses of two variables. Go through its two lines one at a time.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-pointers-4">main.c<span class="visually-hidden"> for lesson 7.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 7.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+<textarea id="code-pointers-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-pointers-4">#include &lt;stdio.h&gt;
+
+void swap(int *a, int *b) {
+    *a = *b;
+    *b = *a;
+}
+
+int main(void) {
+    int x = 10;
+    int y = 42;
+    swap(&amp;x, &amp;y);
+    printf(&quot;%d %d\n&quot;, x, y);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-pointers-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-pointers-4" data-predict data-answer="C" data-answer-text="42 42">
+<p><span class="lesson-question" id="question-pointers-4">What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-4">
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">42 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">10 42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">42 42</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The function gets the addresses, so the stars lead to the variables of the caller. The first line writes 42 over the 10.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
+<template data-feedback=""><strong>Answer: 42 42.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Did the two numbers change places?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 7.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-pointers-4">Output<span class="visually-hidden"> of lesson 7.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>42 42</pre>
+<p>To exchange the two values, the function must save the first value before it writes over that value. A third variable does this:</p>
+<pre class="code-block"><code>int saved = *a;
+*a = *b;
+*b = saved;</code></pre>
+<div class="table-box"><table><caption>The values with the third variable</caption><thead><tr><th scope="col">After the line</th><th scope="col">x</th><th scope="col">y</th><th scope="col">saved</th></tr></thead><tbody><tr><td><code>int saved = *a;</code></td><td>10</td><td>42</td><td>10</td></tr>
+<tr><td><code>*a = *b;</code></td><td>42</td><td>42</td><td>10</td></tr>
+<tr><td><code>*b = saved;</code></td><td>42</td><td>10</td><td>10</td></tr></tbody></table></div>
+<h3>Watch for</h3>
+<p>Without the stars, the lines exchange nothing for the caller. They change only the function's own copies of the addresses.</p>
+<p class="takeaway"><strong>Remember:</strong> To exchange two values, save the first value before you write over it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Write the three lines of step 3 into the function in place of its two lines. Predict both numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-pointers-4" data-fix data-fix-variant-pattern="=\s*3\b" data-fix-variant-replacement="= 12" data-fix-variant-find="the line that stores 3" data-fix-variant-change="12 in place of 3" aria-label="Fix this code">
+<p data-fix-goal>The function should put the smaller number first. For 8 and 3, Output shows 3 twice. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>3 8</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void order(int *low, int *high) {
+    if (*low &gt; *high) {
+        int old = *high;
+        *low = *high;
+        *high = old;
+    }
+}
+
+int main(void) {
+    int one = 8;
+    int two = 3;
+    order(&amp;one, &amp;two);
+    printf(&quot;%d %d\n&quot;, one, two);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>8 12</pre>
+<template data-fix-hint data-phase="output" data-when-output="^8 8$">Output shows 8 twice now, so the number 3 is lost. Which number does the next line write over?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that stores 3 in the second variable.</template>
+<template data-fix-hint data-phase="variant-fail">The page stored 12 in place of 3. The numbers 8 and 12 are already in order, so they should stay in their places.</template>
+<template data-hint-general>The line under the condition saves one number, and the next line writes over a number. Are they the same number?</template>
+<template data-fix-pass>The function saves the number that the next line writes over, so no number is lost.</template>
+<template data-answer data-answer-lines="5"><p>The line that saves a number should be:</p>
+<pre class="code-block">        int old = *low;</pre>
+<p>The next line writes over the number in the first variable, so that number must be saved.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 7.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 7.5 Pointers and arrays</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 7.3 Two results from one call</a><a rel="next" href="../lesson-5/">Next: 7.5 Pointers and arrays</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

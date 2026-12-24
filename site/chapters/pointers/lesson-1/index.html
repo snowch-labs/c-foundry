@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>7.1 The place of a variable · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Lesson 1 of 7</span></p>
+<article id="lesson-1" data-lesson="pointers-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">7.1 The place of a variable</h1>
+<div class="intro">
+<p>Each variable has a place in memory, and the place has an address. A pointer is a variable that holds an address.</p>
+<ul>
+<li>Line 5: the ampersand in front of <code>count</code> gives the address, and the pointer <code>p</code> stores the address.</li>
+<li>Line 6: the star in front of <code>p</code> means the variable that stands at this address.</li>
+</ul>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-pointers-1">main.c<span class="visually-hidden"> for lesson 7.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 7.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="code-pointers-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-pointers-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int count = 10;
+    int *p = &amp;count;
+    *p = 42;
+    printf(&quot;%d %d\n&quot;, count, *p);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-pointers-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-pointers-1" data-predict data-answer="B" data-answer-text="42 42">
+<p><span class="lesson-question" id="question-pointers-1">Line 6 stores 42 through the pointer. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-1">
+<label class="lesson-choice"><input type="radio" name="predict-pointers-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">10 42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">42 42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">42 10</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The pointer has no number of its own. The star leads to the <code>count</code> variable, so line 6 changes that variable.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The star leads to the <code>count</code> variable, so line 6 changes that variable. The last line prints the same variable twice: once by its name and once through the pointer.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Both values in the last line come from the same variable, so both are the same number.</template>
+<template data-feedback=""><strong>Answer: 42 42.</strong> The star leads to the <code>count</code> variable, so line 6 changes that variable. The last line prints the same variable twice: once by its name and once through the pointer.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Are the two numbers the same?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 7.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-pointers-1">Output<span class="visually-hidden"> of lesson 7.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>42 42</pre>
+<div class="table-box"><table><caption>What each name means</caption><thead><tr><th scope="col">In the program</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>count</code></td><td>the number in the variable</td></tr>
+<tr><td><code>&amp;count</code></td><td>the address of the variable</td></tr>
+<tr><td><code>p</code></td><td>the same address, stored in the pointer</td></tr>
+<tr><td><code>*p</code></td><td>the variable at that address, which is <code>count</code></td></tr></tbody></table></div>
+<p>The star has two jobs. In line 5 the star is a part of the type: the variable <code>p</code> is a pointer to an int. In line 6 the star leads from the pointer to the variable.</p>
+<h3>Watch for</h3>
+<p>A pointer needs an address before you use the star. Without an address, the pointer leads to a place that nobody chose, and the program may crash.</p>
+<p class="takeaway"><strong>Remember:</strong> An ampersand gives the address of a variable. A star leads from a pointer to the variable at that address.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Above the <code>printf</code> line, add a line that stores 7 in <code>count</code> by its name. Predict both numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-pointers-1" data-fix data-fix-variant-pattern="=\s*25\b" data-fix-variant-replacement="= 31" data-fix-variant-find="the line that stores 25" data-fix-variant-change="31 in place of 25" aria-label="Fix this code">
+<p data-fix-goal>The new price is 25. The program should store 25 in <code>price</code> through the pointer, but the pointer leads to the wrong variable. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>old=20 price=25</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int old = 20;
+    int price = 20;
+    int *p = &amp;old;
+    *p = 25;
+    printf(&quot;old=%d &quot;, old);
+    printf(&quot;price=%d\n&quot;, price);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>old=20 price=31</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line that stores 25 through the pointer.</template>
+<template data-fix-hint data-phase="variant-fail">The page stored 31 in place of 25, and Output did not show 31. Let the program print the variable <code>price</code> itself.</template>
+<template data-fix-hint data-phase="source" data-when-code="\bprice\s*=\s*25\b">Let the program store 25 through the pointer and not by the name of the variable. Keep the line with the star, and change the address in the pointer.</template>
+<template data-fix-hint data-phase="build" data-when-code="p\s*=\s*price\s*;">The pointer needs an address. Which sign in front of <code>price</code> gives the address?</template>
+<template data-fix-hint data-phase="warning" data-when-code="p\s*=\s*price\s*;">The pointer needs an address. Which sign in front of <code>price</code> gives the address?</template>
+<template data-fix-hint data-phase="status" data-when-code="p\s*=\s*price\s*;">The pointer holds the number 20 now, and 20 is not the address of a variable. Which sign in front of <code>price</code> gives the address?</template>
+<template data-hint-general>Which variable does the pointer lead to? Look at the line that stores the address.</template>
+<template data-fix-pass>The pointer holds the address of <code>price</code> now, so the star leads to the right variable.</template>
+<template data-answer data-answer-lines="6"><p>The line with the pointer should be:</p>
+<pre class="code-block">    int *p = &amp;price;</pre>
+<p>The number 25 then goes into the <code>price</code> variable, and the other variable keeps its number.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 7.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 7.2 Changing a variable in main</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 7 lessons</a><a rel="next" href="../lesson-2/">Next: 7.2 Changing a variable in main</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
