@@ -158,6 +158,8 @@ const PART = process.env.PART || 'all';
         assert.equal(await output('chapter-task'), '(no output)');
         assert.equal(await boots(), running);
       },
+      // The other lessons and the task ask for input: tests/typed-input-real.cjs.
+      'decisions-loops': async () => starters(),
       // The task and lesson 4.6 ask for input: tests/typed-input-real.cjs.
       functions: async () => {
         for (const step of steps.filter(item => item.lesson.startsWith('functions-'))) {

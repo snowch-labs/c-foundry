@@ -162,6 +162,17 @@
        {"name": "unsigned removed and %u", "replace": [["unsigned int seats", "int seats"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "source", "hint": "With a plain int nothing wraps"},
        {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction in the given program is right"},
        {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction in the given program is right"}]},
+    {"lesson": "decisions-loops-9", "starter": "***\n***",
+     "fixes": [
+       {"name": "the counter starts in the outer loop", "replace": [["    int n = 1;\n    for (int i = 0; i < 3; i++) {\n", "    for (int i = 0; i < 3; i++) {\n        int n = 1;\n"]]},
+       {"name": "set back above the inner loop", "replace": [["        while (n <= 4)", "        n = 1;\n        while (n <= 4)"]]},
+       {"name": "set back below the inner loop", "replace": [["        printf(\"\\n\");", "        printf(\"\\n\");\n        n = 1;"]]}],
+     "attempts": [
+       {"name": "back to 0", "replace": [["        printf(\"\\n\");", "        printf(\"\\n\");\n        n = 0;"]], "phase": "output", "hint": "From the second row on, your rows begin with 0."},
+       {"name": "the numbers go on", "replace": [["n <= 4", "n <= 4 * (i + 1)"]], "phase": "output", "hint": "The numbers go on from row to row now."},
+       {"name": "more rows", "replace": [["i < 3", "i < 4"]], "phase": "output", "hint": ""},
+       {"name": "the numbers typed in", "replace": [["        while (n <= 4) {\n            printf(\"%d\", n);\n            n = n + 1;\n        }\n", "        if (n <= 4) {\n            printf(\"1234\");\n        }\n"]], "phase": "variant-fail", "hint": "The page put 6 in place of 4"},
+       {"name": "less than 5", "replace": [["        while (n <= 4)", "        n = 1;\n        while (n < 5)"]], "phase": "variant-missing", "hint": "Keep the condition that ends each row at 4."}]},
     {"lesson": "functions-1", "starter": "Verse 1\nla la la\nVerse 2\nla la la",
      "fixes": [
        {"name": "parentheses added", "replace": [["rest;", "rest();"]]},

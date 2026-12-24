@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>3.9 A loop inside a loop · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4507f25216d2">
+<script src="../../../theme.js?v=4507f25216d2"></script>
+<script type="module" src="../../../app.mjs?v=4507f25216d2"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 9 of 9</span></p>
+<article id="lesson-9" data-lesson="decisions-loops-9" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">3.9 A loop inside a loop</h1>
+<div class="intro">
+<p>A loop can stand inside another loop. Here the <code>while</code> loop stands between the braces of the <code>for</code> loop.</p>
+<p>The <code>while</code> loop prints the stars. The <code>printf</code> on line 10 ends the row.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-decisions-loops-9">main.c<span class="visually-hidden"> for lesson 3.9</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.9</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</pre>
+<textarea id="code-decisions-loops-9" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="13" aria-describedby="position-decisions-loops-9">#include &lt;stdio.h&gt;
+
+int main(void) {
+    for (int i = 0; i &lt; 2; i++) {
+        int stars = 0;
+        while (stars &lt; 3) {
+            printf(&quot;*&quot;);
+            stars = stars + 1;
+        }
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-decisions-loops-9" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-decisions-loops-9" data-predict data-answer="C" data-answer-text="two rows of three stars">
+<p><span class="lesson-question" id="question-decisions-loops-9">What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-9">
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-9" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">***</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-9" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">**
+**
+**</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-9" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">***
+***</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> That is one pass of the <code>for</code> loop. In the second pass the variable <code>stars</code> starts at 0 again, so the program prints a second row.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The two numbers are the other way round. The <code>for</code> loop counts the rows, up to 2. The <code>while</code> loop counts the stars in a row, up to 3.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The <code>for</code> loop makes two passes, and each pass prints a row of three stars.</template>
+<template data-feedback=""><strong>Answer: two rows of three stars.</strong> The <code>for</code> loop makes two passes, and each pass prints a row of three stars.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Count the rows, and the stars in each row.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.9</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-decisions-loops-9">Output<span class="visually-hidden"> of lesson 3.9</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-9">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>***
+***</pre>
+<p>For each pass of the outer loop, the inner loop runs from its start to its end:</p>
+<div class="table-box"><table><caption>What the two loops do</caption><thead><tr><th scope="col">Outer loop</th><th scope="col">Values of <code>stars</code> that print</th><th scope="col">Row</th></tr></thead><tbody><tr><td>First pass</td><td>0, 1, 2</td><td>***</td></tr>
+<tr><td>Second pass</td><td>0, 1, 2</td><td>***</td></tr></tbody></table></div>
+<p>Two rows with three stars each make 2 times 3 stars, which is 6.</p>
+<p>Line 5 stands in the outer loop. So each row starts to count its stars from 0.</p>
+<h3>Watch for</h3>
+<p>Give each loop its own counter. If the inner loop changes <code>i</code> too, the outer loop loses count of its rows.</p>
+<p class="takeaway"><strong>Remember:</strong> The inner loop runs completely in each pass of the outer loop. Start its counter again in each pass.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Make the program print four rows of five stars. Change two numbers.</li><li>Then put <code>i</code> in place of the 5 on line 6. Predict how many stars each row gets.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-decisions-loops-9" data-fix data-fix-variant-pattern="\bn\s*&lt;=\s*4\b" data-fix-variant-replacement="n &lt;= 6" data-fix-variant-find="the condition that ends each row at 4" data-fix-variant-change="6 in place of 4" aria-label="Fix this code">
+<p data-fix-goal>This program should print three rows, each with the numbers 1 to 4. Only the first row has numbers. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>1234
+1234
+1234</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n = 1;
+    for (int i = 0; i &lt; 3; i++) {
+        while (n &lt;= 4) {
+            printf(&quot;%d&quot;, n);
+            n = n + 1;
+        }
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>123456
+123456
+123456</pre>
+<template data-fix-hint data-phase="flood">The inner loop never ends now, because <code>n</code> goes back to its start in each pass of that loop. The start belongs in the outer loop, above the inner one.</template>
+<template data-fix-hint data-phase="output" data-when-output="^1234\n01234">From the second row on, your rows begin with 0. With which number should <code>n</code> start each row?</template>
+<template data-fix-hint data-phase="output" data-when-output="^1234\n5">The numbers go on from row to row now. Each row should begin with 1 again.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the condition that ends each row at 4.</template>
+<template data-fix-hint data-phase="variant-fail">The page put 6 in place of 4, and the rows did not end at 6. Let the inner loop print the numbers.</template>
+<template data-hint-general>After the first row, <code>n</code> is 5, so the inner loop makes no more passes. What must <code>n</code> be when the next row begins?</template>
+<template data-fix-pass>Each row starts to count from 1 now.</template>
+<template data-answer data-answer-lines="4-5"><p>These two lines should change places:</p>
+<pre class="code-block">    for (int i = 0; i &lt; 3; i++) {
+        int n = 1;</pre>
+<p>Now the count starts at 1 in each pass of the outer loop, so every row has its numbers.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.9 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 3 task: the coffee card</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-8/">Previous: 3.8 A running total</a><a rel="next" href="../task/">Next: Chapter 3 task: the coffee card</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/a123689022e69f1fe1eaa1b6c88ac535a418e39e">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

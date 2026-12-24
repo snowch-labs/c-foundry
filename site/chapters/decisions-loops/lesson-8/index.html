@@ -7,18 +7,18 @@
 <title>3.8 A running total · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=ed5260cd2276">
-<link rel="stylesheet" href="../../../c-foundry.css?v=ed5260cd2276">
-<script src="../../../theme.js?v=ed5260cd2276"></script>
-<script type="module" src="../../../app.mjs?v=ed5260cd2276"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4507f25216d2">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4507f25216d2">
+<script src="../../../theme.js?v=4507f25216d2"></script>
+<script type="module" src="../../../app.mjs?v=4507f25216d2"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
-<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 8 of 8</span></p>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 8 of 9</span></p>
 <article id="lesson-8" data-lesson="decisions-loops-8" data-timeout="10" data-typed="number" data-lines="5, then 8, then 0" data-fix-lines="4, then 6, then 8" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.8 A running total</h1>
 <div class="intro">
@@ -101,6 +101,8 @@ int main(void) {
 <tr><td>8</td><td>5</td><td>13</td></tr>
 <tr><td>0</td><td>13</td><td>13</td></tr></tbody></table></div>
 <p>The line that adds works out the right side first, with the old total. Then the line stores the result as the new total.</p>
+<p>C has a short form for the same line:</p>
+<pre class="code-block"><code>total += price;</code></pre>
 <p>The total starts at 0 above the loop. In the loop the total would start at 0 again in each pass. The price starts at 1 only so that the first pass runs.</p>
 <p class="takeaway"><strong>Remember:</strong> Start the total before the loop, add to it in each pass, and print it after the loop.</p>
 </div>
@@ -151,14 +153,14 @@ int main(void) {
 <p>Each pass adds the new kilometres to the total so far.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.8 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 3 task: the coffee card</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.8 done.</strong></p><a class="button primary done-next" href="../lesson-9/">Next: 3.9 A loop inside a loop</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 3.7 for</a><a rel="next" href="../task/">Next: Chapter 3 task: the coffee card</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 3.7 for</a><a rel="next" href="../lesson-9/">Next: 3.9 A loop inside a loop</a></nav>
 </main>
 <footer>
 <details class="source-details">

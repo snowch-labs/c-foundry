@@ -403,7 +403,7 @@ const assert = require('node:assert/strict');
         if (width >= 360) await unwrapped(`${label} at ${width}`);
       }
     };
-    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n]), ...[1, 2, 3, 4, 5, 7].map(n => ['functions', n]), ...[1, 2, 3, 4, 5, 6].map(n => ['arrays-text', n]), ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['pointers', n])]) {
+    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n]), ['decisions-loops', 9], ...[1, 2, 3, 4, 5, 7].map(n => ['functions', n]), ...[1, 2, 3, 4, 5, 6].map(n => ['arrays-text', n]), ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['pointers', n])]) {
       await seed(chapter, 'lesson-' + number, null);
       await widths(`${chapter} ${number} example`);
       await step('fix');

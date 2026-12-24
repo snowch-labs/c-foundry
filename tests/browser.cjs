@@ -9,7 +9,7 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
 const PREFIX = 'c-foundry:pilot:';
 const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task',
   'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task',
-  'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-task',
+  'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-9', 'decisions-loops-task',
   'functions-1', 'functions-2', 'functions-3', 'functions-4', 'functions-5', 'functions-6', 'functions-7', 'functions-task',
   'arrays-text-1', 'arrays-text-2', 'arrays-text-3', 'arrays-text-4', 'arrays-text-5', 'arrays-text-6', 'arrays-text-task',
   'lines-text-1', 'lines-text-2', 'lines-text-3', 'lines-text-4', 'lines-text-5', 'lines-text-6', 'lines-text-task',
