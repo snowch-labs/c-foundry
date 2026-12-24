@@ -115,7 +115,7 @@ Goodbye</pre>
 <p>For that reason the division needs no <code>else</code> in front. If the program gets that far, the number of people is not 0.</p>
 <p>In <code>main</code> a return line ends the whole program, because the program started there.</p>
 <h3>Watch for</h3>
-<p>Every way through a function that starts with int must end at a return line with a value. Only <code>main</code> may do without one. If one way does not, GCC warns with the words “control reaches end”.</p>
+<p>Every way through a function that starts with int must end at a return line with a value. If one way does not, GCC warns with the words “control reaches end”. Only <code>main</code> may do without a return line.</p>
 <p class="takeaway"><strong>Remember:</strong> A return line ends the function at once, and the program goes on at the call. Deal with special cases first.</p>
 </div>
 <details class="lesson-try" open>
