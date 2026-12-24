@@ -9,7 +9,7 @@
 /* --line marks the edge of a control (3:1). --soft is for cards and rules. */
 --line:#7d8b86;--soft:#cdd4cb;
 --done:#2f6b4f;--warn:#8a5a00;--good-bg:#eef5ef;--warn-bg:#fbf3e2;
---code-bg:#122727;--code-ink:#e2f6d6;--code-dim:#8fae9f;
+--code-bg:#122727;--code-ink:#e2f6d6;--code-dim:#b0cabd;
 /* The line of a program that runs next, its edge, and a line with an error. */
 --code-next:#2c5750;--code-mark:#ffd27a;--code-error:#6b2f1f;
 /* The lines that a first lesson asks the learner to read. */
@@ -100,12 +100,12 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-part>summary>span{flex:1;min-width:0}
 .home-part .home-label,.home-part .home-small{display:block}
 .home-part h3{font-size:1.15rem;margin:0}
-/* One row for each chapter: number, title, how much is done. */
+/* One row for each chapter: number, title, how much is done. With large text a row takes more lines. */
 .home-rows{list-style:none;margin:0;padding:0}
 .home-rows li{border-top:1px solid var(--soft);margin:0}
-.home-rows a,.home-planned{display:flex;align-items:center;gap:.6rem;min-height:56px;padding:.5rem 0;color:var(--ink);text-decoration:none}
+.home-rows a,.home-planned{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem;min-height:56px;padding:.5rem 0;color:var(--ink);text-decoration:none}
 .home-rows .n{flex:none;width:1.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.home-rows .what{flex:1;min-width:0}
+.home-rows .what{flex:1 1 8rem;min-width:0}
 .home-rows a .what{font-weight:700;color:var(--accent);text-decoration:underline}
 .home-rows .state{color:var(--muted)}
 .home-rows .is-done .state{color:var(--done)}
@@ -115,10 +115,10 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 /* A list of lessons: on the home page and, with what each one is for, on the chapter page. */
 .lessons{list-style:none;margin:var(--gap) 0;padding:0;border-top:1px solid var(--soft)}
 .lessons li{border-bottom:1px solid var(--soft);margin:0}
-.lessons a{display:flex;gap:.6rem;align-items:center;min-height:48px;padding:.5rem 0;color:var(--ink);text-decoration:none}
+.lessons a{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;min-height:48px;padding:.5rem 0;color:var(--ink);text-decoration:none}
 .lessons a:hover .name{text-decoration:underline}
 .lessons .n{flex:none;width:2.6rem;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-.lessons .what{flex:1;min-width:0}
+.lessons .what{flex:1 1 8rem;min-width:0}
 .objective{display:block;font-weight:400;font-size:.92rem;color:var(--muted)}
 .tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:.85rem}
 .is-done .tick{background:var(--done);border-color:var(--done);color:var(--paper)}
@@ -159,7 +159,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 
 /* The question and what the page answers. */
 .lesson-question{font-weight:700}
-.lesson-choices{margin:.6rem 0;padding:0;border:0;min-width:0;display:grid;gap:.5rem}
+.lesson-choices{margin:.6rem 0;padding:0;border:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
 .lesson-choice{display:flex;gap:.7rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;min-height:48px;background:var(--page);cursor:pointer}
 .lesson-choice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .lesson-choice input{margin:.2rem 0 0;width:1.2rem;height:1.2rem;flex:none;accent-color:var(--accent)}
