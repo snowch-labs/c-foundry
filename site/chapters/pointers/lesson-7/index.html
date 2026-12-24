@@ -58,11 +58,11 @@ int main(void) {
 <p><span class="lesson-question" id="question-pointers-7">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-7">
 <label class="lesson-choice"><input type="radio" name="predict-pointers-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">25 20</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-pointers-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">20 20</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>GCC stops the build</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-pointers-7" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">25 25</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> The pointer keeps no old number. The star leads to the <code>price</code> variable, and that variable holds 25 now.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The promise is only about the pointer. The program may still change <code>price</code> by its name.</template>
+<template data-feedback="B"><strong>You chose B.</strong> GCC stops only a change through the pointer. The program may still change <code>price</code> by its name.</template>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> The promise is only about the pointer. The program may still change <code>price</code> by its name, and the star leads to that variable.</template>
 <template data-feedback=""><strong>Answer: 25 25.</strong> The promise is only about the pointer. The program may still change <code>price</code> by its name, and the star leads to that variable.</template>
 <p class="lesson-result" data-predict-result></p>

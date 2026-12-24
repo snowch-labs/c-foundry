@@ -70,11 +70,11 @@ int main(void) {
 <p><span class="lesson-question" id="question-pointers-3">The function gets 130 minutes. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-3">
 <label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2 h 10 min</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">0 h 0 min</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">10 h 2 min</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">2 h 130 min</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> There are 2 whole hours in 130 minutes, and 10 minutes are left. The function stores both numbers in the variables of its caller.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The variables start with 0, but the call gives their addresses. The function stores a new number in each of them.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The first address in the call is the address of the hours, and the function stores the whole hours at its first address.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The percent sign gives the rest of a division, as in Lesson 2.3. After 2 whole hours, 10 minutes are left.</template>
 <template data-feedback=""><strong>Answer: 2 h 10 min.</strong> There are 2 whole hours in 130 minutes, and 10 minutes are left. The function stores both numbers in the variables of its caller.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -144,7 +144,7 @@ int main(void) {
 <template data-fix-hint data-phase="variant-missing">Keep the call of the function with 250 cents.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 405 cents in place of 250, and Output did not show 4 euros and 5 cents. Let the function calculate both numbers.</template>
 <template data-hint-general>The function calculates the right numbers. Which address does the call give for the euros, and which for the cents?</template>
-<template data-fix-pass>The first address is now for the euros and the second for the cents, as the function expects.</template>
+<template data-fix-pass>Each number goes into the right variable now.</template>
 <template data-answer data-answer-lines="11"><p>The call should be:</p>
 <pre class="code-block">    coins(250, &amp;euros, &amp;cents);</pre>
 <p>The function stores the euros at the first address and the cents at the second.</p></template>

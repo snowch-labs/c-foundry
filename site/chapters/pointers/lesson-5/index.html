@@ -22,7 +22,7 @@
 <article id="lesson-5" data-lesson="pointers-5" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">7.5 Pointers and arrays</h1>
 <div class="intro">
-<p>The name of an array, used alone, gives the address of the first element. A pointer can store this address. In this program, the pointer then moves on by 1.</p>
+<p>The name of an array without brackets gives the address of the first element. A pointer can store this address. Line 6 then adds 1 to the pointer.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -138,7 +138,7 @@ int main(void) {
 <template data-fix-hint data-phase="variant-missing">Keep the line with the three numbers 5, 8 and 2.</template>
 <template data-fix-hint data-phase="variant-fail">The page put 9 in place of the last number, and Output did not show 22. Let the function read all three elements.</template>
 <template data-hint-general>Without brackets, the star works before the plus sign. Does the program add <code>i</code> to the address or to the number 5?</template>
-<template data-fix-pass>The brackets move the pointer first, and the star then reads the element.</template>
+<template data-fix-pass>In each pass the program reads another element now.</template>
 <template data-answer data-answer-lines="6"><p>The line that adds a number should be:</p>
 <pre class="code-block">        sum = sum + *(first + i);</pre>
 <p>With the brackets, the program first moves on by <code>i</code> elements and then reads the number there.</p></template>

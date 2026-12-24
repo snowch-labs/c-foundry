@@ -22,7 +22,7 @@
 <article id="lesson-4" data-lesson="pointers-4" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">7.4 Swapping two values</h1>
 <div class="intro">
-<p>To sort a list, a program must often exchange two values. The function in this program exchanges the values of two variables, and uses a third variable with the name <code>saved</code> for that.</p>
+<p>To sort a list, a program must often exchange two values. The function in this program gets the addresses of two variables. Go through its two lines one at a time.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -45,14 +45,12 @@
 12
 13
 14
-15
-16</pre>
-<textarea id="code-pointers-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-pointers-4">#include &lt;stdio.h&gt;
+15</pre>
+<textarea id="code-pointers-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-pointers-4">#include &lt;stdio.h&gt;
 
 void swap(int *a, int *b) {
-    int saved = *a;
     *a = *b;
-    *b = saved;
+    *b = *a;
 }
 
 int main(void) {
@@ -66,17 +64,17 @@ int main(void) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-pointers-4" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-pointers-4" data-predict data-answer="B" data-answer-text="42 10">
+<div class="lesson-predict" id="predict-pointers-4" data-predict data-answer="C" data-answer-text="42 42">
 <p><span class="lesson-question" id="question-pointers-4">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-4">
-<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">42 42</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">42 10</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">10 42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">42 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">10 42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">42 42</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The function saves the 10 before the second line writes 42 over it. The third line then stores the 10 in the other variable.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> The function saves the 10 before the second line writes 42 over it. The third line then stores the 10 in the other variable.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The function gets the addresses, so the stars lead to the variables of the caller. The two numbers change places.</template>
-<template data-feedback=""><strong>Answer: 42 10.</strong> The function saves the 10 before the second line writes 42 over it. The third line then stores the 10 in the other variable.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The function gets the addresses, so the stars lead to the variables of the caller. The first line writes 42 over the 10.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
+<template data-feedback=""><strong>Answer: 42 42.</strong> The first line writes 42 over the 10, so the 10 is lost. The second line then copies 42 back.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -101,18 +99,21 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>42 10</pre>
-<div class="table-box"><table><caption>The values after each line</caption><thead><tr><th scope="col">After the line</th><th scope="col">x</th><th scope="col">y</th><th scope="col">saved</th></tr></thead><tbody><tr><td><code>int saved = *a;</code></td><td>10</td><td>42</td><td>10</td></tr>
+<pre class="output has-output" data-step-output>42 42</pre>
+<p>To exchange the two values, the function must save the first value before it writes over that value. A third variable does this:</p>
+<pre class="code-block"><code>int saved = *a;
+*a = *b;
+*b = saved;</code></pre>
+<div class="table-box"><table><caption>The values with the third variable</caption><thead><tr><th scope="col">After the line</th><th scope="col">x</th><th scope="col">y</th><th scope="col">saved</th></tr></thead><tbody><tr><td><code>int saved = *a;</code></td><td>10</td><td>42</td><td>10</td></tr>
 <tr><td><code>*a = *b;</code></td><td>42</td><td>42</td><td>10</td></tr>
 <tr><td><code>*b = saved;</code></td><td>42</td><td>10</td><td>10</td></tr></tbody></table></div>
-<p>In the second row both variables hold 42. Without the third variable, the number 10 would be lost there.</p>
 <h3>Watch for</h3>
 <p>Without the stars, the lines exchange nothing for the caller. They change only the function's own copies of the addresses.</p>
 <p class="takeaway"><strong>Remember:</strong> To exchange two values, save the first value before you write over it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Call the function a second time with the same two addresses. Predict both numbers.</li></ol>
+<ol><li>Write the three lines of step 3 into the function in place of its two lines. Predict both numbers.</li></ol>
 </details>
 </div>
 </li>

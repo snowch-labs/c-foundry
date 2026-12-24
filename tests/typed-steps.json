@@ -1118,7 +1118,7 @@
         ]
        ],
        "phase": "output",
-       "hint": ""
+       "hint": "The word comes out empty."
       },
       {
        "name": "one pass too few",
@@ -1129,18 +1129,29 @@
         ]
        ],
        "phase": "output",
-       "hint": "The function swap works."
+       "hint": "The letters e and x stand in their old places."
       },
       {
-       "name": "copies of the addresses",
+       "name": "one pass too many",
        "replace": [
         [
-         "    char saved = *a;\n    *a = *b;\n    *b = saved;\n",
-         "    char *saved = a;\n    a = b;\n    b = saved;\n    if (a == b) {\n        *a = *b;\n    }\n"
+         "i < n / 2",
+         "i <= n / 2"
         ]
        ],
        "phase": "output",
-       "hint": "The word comes out as you typed it."
+       "hint": "The letters e and x stand in their old places."
+      },
+      {
+       "name": "without stars",
+       "replace": [
+        [
+         "    char saved = *a;\n    *a = *b;\n    *b = saved;\n",
+         "    char *saved = a;\n    a = b;\n    b = saved;\n    if (b == NULL) {\n        *a = *b;\n    }\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "Without the stars, swap changes only its own copies"
       },
       {
        "name": "no counter step",

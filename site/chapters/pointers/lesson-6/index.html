@@ -101,7 +101,7 @@ int main(void) {
 <p>A text is known by the address of its first character. If you give the address of a later character, you get the rest of the text up to the zero byte. Nothing was copied, and the array still holds the whole name.</p>
 <p>For a name without a space, <code>strchr</code> hands back NULL. The condition notices this before the program uses the pointer.</p>
 <h3>Watch for</h3>
-<p>The star in front of a pointer that is NULL stops the program. So a program must first test a pointer that can be NULL.</p>
+<p>The star in front of a pointer that is NULL usually stops the program. So a program must first test a pointer that can be NULL.</p>
 <p class="takeaway"><strong>Remember:</strong> NULL means that a pointer leads nowhere. Test for NULL before you use the pointer.</p>
 </div>
 <details class="lesson-try" open>
@@ -113,17 +113,17 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-pointers-6" data-fix data-fix-variant-pattern="ada@home\.org" data-fix-variant-replacement="ada.home.org" data-fix-variant-find="the line with the address ada@home.org" data-fix-variant-change="an address without the sign @" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-pointers-6" data-fix data-fix-variant-pattern="ada@example\.org" data-fix-variant-replacement="ada.example" data-fix-variant-find="the line with the mail address ada@example.org" data-fix-variant-change="a mail address without the sign @" aria-label="Fix this code">
 <p data-fix-goal>The program should print the part of a mail address after the sign @. Output says that there is no such sign, but there is one. The program has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>home.org</pre>
+<pre data-fix-target>example.org</pre>
 </div>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 int main(void) {
-    char mail[] = &quot;ada@home.org&quot;;
+    char mail[] = &quot;ada@example.org&quot;;
     char *at = strchr(mail, &#x27;@&#x27;);
     if (at == NULL) {
         printf(&quot;%s\n&quot;, at + 1);
@@ -133,9 +133,9 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>No @ sign</pre>
-<template data-fix-hint data-phase="output" data-when-output="^@home">The program prints the sign @ too. The pointer leads to the sign itself. How do you go one step further?</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the address ada@home.org.</template>
-<template data-fix-hint data-phase="variant-fail">The page used an address without the sign @, and Output did not show “No @ sign”. Keep a test for NULL.</template>
+<template data-fix-hint data-phase="output" data-when-output="^@example">The program prints the sign @ too. The pointer leads to the sign itself. How do you go one step further?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the mail address ada@example.org.</template>
+<template data-fix-hint data-phase="variant-fail">The page used a mail address without the sign @, and Output did not show “No @ sign”. Keep a test for NULL.</template>
 <template data-hint-general>The function finds the sign, so the pointer is not NULL. Which part of the <code>if</code> runs then?</template>
 <template data-fix-pass>The program uses the pointer only when the pointer is not NULL.</template>
 <template data-answer data-answer-lines="7"><p>The line with the condition should be:</p>

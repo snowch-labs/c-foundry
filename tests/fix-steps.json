@@ -370,7 +370,7 @@
        {"name": "numbers typed in main", "replace": [["    printf(\"%d euros", "    euros = 2;\n    cents = 50;\n    printf(\"%d euros"]], "phase": "variant-fail", "hint": "The page used 405 cents"},
        {"name": "the call taken out", "replace": [["    coins(250, &cents, &euros);\n", "    euros = 2;\n    cents = 50;\n    int all = 5 * 50;\n    coins(all, &all, &all);\n"]], "phase": "variant-missing", "hint": "Keep the call"},
        {"name": "one calculation changed", "replace": [["*c = n % 100", "*c = n / 100"]], "phase": "output", "hint": ""}]},
-    {"lesson": "pointers-4", "starter": "42 10",
+    {"lesson": "pointers-4", "starter": "42 42",
      "fixes": [
        {"name": "the other number saved", "replace": [["int old = *high", "int old = *low"]]},
        {"name": "the lines the other way round", "replace": [["        int old = *high;\n        *low = *high;\n        *high = old;\n", "        int old = *high;\n        *high = *low;\n        *low = old;\n"]]}],
@@ -395,8 +395,8 @@
        {"name": "the two parts exchanged", "replace": [["        printf(\"%s\\n\", at + 1);\n    } else {\n        printf(\"No @ sign\\n\");", "        printf(\"No @ sign\\n\");\n    } else {\n        printf(\"%s\\n\", at + 1);"]]}],
      "attempts": [
        {"name": "the sign printed too", "replace": [["at == NULL", "at != NULL"], ["at + 1", "at"]], "phase": "output", "hint": "The program prints the sign @ too."},
-       {"name": "no test for NULL", "replace": [["at == NULL", "at != mail - 1"]], "phase": "variant-fail", "hint": "The page used an address without the sign @"},
-       {"name": "typed in", "replace": [["No @ sign", "home.org"]], "phase": "variant-fail", "hint": "The page used an address without the sign @"},
+       {"name": "no test for NULL", "replace": [["at == NULL", "at != mail - 1"]], "phase": "variant-fail", "hint": "The page used a mail address without the sign @"},
+       {"name": "typed in", "replace": [["No @ sign", "example.org"]], "phase": "variant-fail", "hint": "The page used a mail address without the sign @"},
        {"name": "two steps", "replace": [["at == NULL", "at != NULL"], ["at + 1", "at + 2"]], "phase": "output", "hint": ""}]},
     {"lesson": "pointers-7", "starter": "25 25",
      "fixes": [

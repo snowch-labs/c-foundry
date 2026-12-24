@@ -34,7 +34,7 @@
     {"lesson": "pointers-1", "replace": [["    printf(\"%d %d", "    count = 7;\n    printf(\"%d %d"]], "output": "7 7", "status": 0},
     {"lesson": "pointers-2", "replace": [["    printf(", "    add_one(&figs);\n    printf("]], "output": "4 4", "status": 0},
     {"lesson": "pointers-3", "replace": [["130", "59"]], "output": "0 h 59 min", "status": 0},
-    {"lesson": "pointers-4", "replace": [["    swap(&x, &y);", "    swap(&x, &y);\n    swap(&x, &y);"]], "output": "10 42", "status": 0},
+    {"lesson": "pointers-4", "replace": [["    *a = *b;\n    *b = *a;", "    int saved = *a;\n    *a = *b;\n    *b = saved;"]], "output": "42 10", "status": 0},
     {"lesson": "pointers-5", "replace": [["p + 1", "p + 2"]], "output": "60", "status": 0},
     {"lesson": "pointers-6", "replace": [["Ada Lovelace", "Ada"]], "output": "No space", "status": 0}
   ]

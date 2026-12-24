@@ -31,7 +31,7 @@
 txen</pre></div>
 <section><h2>Try it</h2><ol>
 <li>Write the lines of <code>swap</code> first. The function exchanges two letters. <a href="../lesson-4/">Lesson 7.4</a> has such a function for numbers.</li>
-<li>Write the lines of <code>turn</code> below. The function exchanges the first letter with the last, the second letter with the second last, and so on. The parameter <code>n</code> is the number of letters.</li>
+<li>Write the lines of <code>turn</code> below. The function exchanges the first letter with the last, the second letter with the second last, and so on. The parameter <code>n</code> is the number of letters. In the call, an ampersand in front of <code>text[j]</code> gives the address of one letter.</li>
 </ol><p>Keep <code>main</code> as it is. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -116,7 +116,10 @@ void turn(char *text, int n) {
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["next"], "turns": ["Word? ", "txen\n"]}, {"lines": ["sun"], "turns": ["Word? ", "nus\n"]}, {"lines": ["banana"], "turns": ["Word? ", "ananab\n"]}, {"lines": ["a"], "turns": ["Word? ", "a\n"]}, {"lines": ["on"], "turns": ["Word? ", "no\n"]}, {"lines": ["keyboard"], "turns": ["Word? ", "draobyek\n"]}, {"lines": ["pointers"], "turns": ["Word? ", "sretniop\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="^(?:text|txxt|nent|next?xt)$"><span>One letter is lost. Before <code>swap</code> writes over the first letter, save the letter in a third variable.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^texn$" data-when-code="\b(?:for|while)\b"><span>The letters e and x stand in their old places. Does your loop leave them out, or exchange them twice? Each pair should change places once.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^texn$"><span>The function <code>swap</code> works. Now <code>turn</code> should exchange the letters inside the word too.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^next$" data-when-code="(?:^|[;{])\s*a\s*=\s*b\s*;"><span>Without the stars, <code>swap</code> changes only its own copies of the addresses. Which sign leads to the letters?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^\n"><span>The word comes out empty. The last letter has the index n − 1, and the zero byte stands behind it.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^next$"><span>The word comes out as you typed it. If the loop goes through the whole word, each pair changes places twice. Stop the loop in the middle.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped before its end. Check that every index stays inside the word.</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. The loop needs a counter that grows in every pass.</span></template>
