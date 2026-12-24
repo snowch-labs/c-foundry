@@ -145,7 +145,7 @@ int main(void) {
 <template data-fix-hint data-phase="early" data-when-code="if\s*\(\s*n\s*(?:==\s*1|!=\s*0|&gt;\s*0)\s*\)">The condition in the given program is right. The call hands back 0 after a word.</template>
 <template data-fix-hint data-phase="early" data-when-source="fgets\s*\(\s*word">The function <code>fgets</code> can read the word away too. Its line must stand inside the braces, before the second call for a number.</template>
 <template data-fix-hint data-phase="early" data-when-source="scanf\s*\(\s*&quot;%d&quot;\s*,\s*&amp;cups\s*\);\s*(?:char word\[\d+\];\s*)?scanf\s*\(\s*&quot;%\d*s&quot;">Your program reads the word away, but too late. The word must be gone before the second call for a number.</template>
-<template data-fix-hint data-phase="more" data-when-code="while\s*\(\s*n\b">The loop looks at the number in <code>n</code>. Store there what the second call hands back too.</template>
+<template data-fix-hint data-phase="more" data-when-code="while\s*\(\s*n\b">The loop looks at the number in <code>n</code> each time. Store there what the second call hands back too.</template>
 <template data-fix-hint data-phase="more" data-when-source="scanf\s*\(\s*&quot;%\d*s&quot;[^;]*;\s*if\s*\(">After a number, no word waits, so your program waits for one. Read a word away only after the first call hands back 0.</template>
 <template data-hint-general>After the first call, the word still waits. An array of 20 characters can hold the word, and a call with %19s reads the word into the array. Put both before the second call for a number.</template>
 <template data-fix-pass>The program reads the word away first. The second call for a number then finds the new answer.</template>
