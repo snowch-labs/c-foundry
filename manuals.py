@@ -48,7 +48,7 @@ ENTRIES = [
     function('printf', SHOW, 'printf(text, values)', 'Short for print formatted. Shows a text, with values in the places that start with %.',
              'printf("%d apples\\n", 3);', shows='3 apples\n', words='print show output'),
     function('scanf', SHOW, 'scanf(text, &variable)', 'Reads what you type and stores it in a variable.',
-             'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number.',
+             'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored.',
              before='int apples = 0;', after='printf("%d\\n", apples);', typed='7\n', shows='7\n', words='read input type'),
     function('fgets', SHOW, 'fgets(array, places, stdin)', 'Reads a whole line, with its spaces, into an array.',
              'fgets(name, 20, stdin);', note='At most 19 characters go in, because the zero byte needs a place. The line break is stored too.',

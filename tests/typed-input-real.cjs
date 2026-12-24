@@ -141,13 +141,13 @@ async function main() {
         await page.fill('[data-code]', changed);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
-        // Until it ends the learner answers whatever it asks.
+        // Until it ends the learner answers whatever it asks. A case has lines of its own where these would never end it.
         for (let turn = 0; ; turn += 1) {
           assert.ok(turn < 8, item.name);
           await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') ||
             document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
           if (!await page.locator('.program-input.is-waiting').count()) break;
-          await say(lines[turn] ?? '1');
+          await say((item.lines ?? lines)[turn] ?? '1');
         }
         // While it works on a line, a screen reader does not read that it waits.
         if (item.phase === 'time') assert.equal(await page.evaluate(() => window.running), true, item.name);

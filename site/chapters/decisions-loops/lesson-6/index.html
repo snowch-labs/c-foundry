@@ -7,15 +7,15 @@
 <title>3.6 Asking again · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=050395cce726">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=050395cce726">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=050395cce726">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=050395cce726">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=050395cce726">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=050395cce726">
-<link rel="stylesheet" href="../../../c-foundry.css?v=050395cce726">
-<script src="../../../theme.js?v=050395cce726"></script>
-<script type="module" src="../../../app.mjs?v=050395cce726"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=68469e02cffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=68469e02cffb">
+<script src="../../../theme.js?v=68469e02cffb"></script>
+<script type="module" src="../../../app.mjs?v=68469e02cffb"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 6 of 9</span></p>
@@ -95,7 +95,7 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>The condition says which answers are wrong: less than 1, or more than 5. The loop goes on as long as the answer is wrong.</p>
 <p>The variable starts at 0, which is a wrong answer too, so the first pass always runs.</p>
-<p>If you type a word, <code>scanf</code> reads nothing and leaves the word where it is. In the next pass <code>scanf</code> finds the same word again. The loop then asks on and on without waiting, until the page stops the program.</p>
+<p>If you type a word, <code>scanf</code> reads nothing and leaves the word where it is. In the next pass <code>scanf</code> finds the same word again. The loop then asks on and on without waiting, until the page stops the program. Later, <a href="../../lines-text/lesson-7/">Lesson 6.7 shows a way out</a>.</p>
 <p class="takeaway"><strong>Remember:</strong> To ask until an answer is right, read the answer in the loop. The condition of the loop says what is wrong.</p>
 </div>
 <details class="lesson-try" open>
