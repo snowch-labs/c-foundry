@@ -123,7 +123,7 @@ scanf(&quot;%19s&quot;, word);</code></pre>
 <div class="wanted-output" data-fix-wanted>
 <p>If you type two and then 2, Output should show:</p>
 <pre data-fix-shown>Cups? <b class="program-typed">two</b>
-In digits, please: <b class="program-typed">2</b>
+In digits: <b class="program-typed">2</b>
 2 cups</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type two and then 2. When the program ends, the page types other answers.</p>
@@ -135,13 +135,13 @@ int main(void) {
     printf(&quot;Cups? &quot;);
     int n = scanf(&quot;%d&quot;, &amp;cups);
     if (n == 0) {
-        printf(&quot;In digits, please: &quot;);
+        printf(&quot;In digits: &quot;);
         scanf(&quot;%d&quot;, &amp;cups);
     }
     printf(&quot;%d cups\n&quot;, cups);
     return 0;
 }</code></pre>
-<script type="application/json" data-fix-inputs>[{"lines": ["two", "2"], "turns": ["Cups? ", "In digits, please: ", "2 cups\n"]}, {"lines": ["3"], "turns": ["Cups? ", "3 cups\n"]}, {"lines": ["many", "12"], "turns": ["Cups? ", "In digits, please: ", "12 cups\n"]}, {"lines": ["none", "0"], "turns": ["Cups? ", "In digits, please: ", "0 cups\n"]}]</script>
+<script type="application/json" data-fix-inputs>[{"lines": ["two", "2"], "turns": ["Cups? ", "In digits: ", "2 cups\n"]}, {"lines": ["3"], "turns": ["Cups? ", "3 cups\n"]}, {"lines": ["many", "12"], "turns": ["Cups? ", "In digits: ", "12 cups\n"]}, {"lines": ["none", "0"], "turns": ["Cups? ", "In digits: ", "0 cups\n"]}]</script>
 <template data-fix-hint data-phase="early" data-when-code="if\s*\(\s*n\s*(?:==\s*1|!=\s*0|&gt;\s*0)\s*\)">The condition in the given program is right. The call hands back 0 after a word.</template>
 <template data-fix-hint data-phase="early" data-when-source="fgets\s*\(\s*word">The function <code>fgets</code> can read the word away too. Its line must stand inside the braces, before the second call for a number.</template>
 <template data-fix-hint data-phase="early" data-when-source="scanf\s*\(\s*&quot;%d&quot;\s*,\s*&amp;cups\s*\);\s*(?:char word\[\d+\];\s*)?scanf\s*\(\s*&quot;%\d*s&quot;">Your program reads the word away, but too late. The word must be gone before the second call for a number.</template>
@@ -150,7 +150,7 @@ int main(void) {
 <template data-answer data-answer-lines="8"><p>The lines before the second call for a number should be:</p>
 <pre class="code-block">        char word[20];
         scanf(&quot;%19s&quot;, word);
-        printf(&quot;In digits, please: &quot;);</pre>
+        printf(&quot;In digits: &quot;);</pre>
 <p>The two new lines read the word that the first call left. The next call then waits for the new answer.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

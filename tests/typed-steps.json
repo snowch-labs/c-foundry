@@ -806,8 +806,8 @@
        "name": "the word read away first",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits: \");\n        scanf(\"%d\", &cups);"
         ]
        ]
       },
@@ -815,8 +815,8 @@
        "name": "read away after the question",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        printf(\"In digits, please: \");\n        char word[20];\n        scanf(\"%19s\", word);\n        scanf(\"%d\", &cups);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits: \");\n        char word[20];\n        scanf(\"%19s\", word);\n        scanf(\"%d\", &cups);"
         ]
        ]
       },
@@ -824,8 +824,8 @@
        "name": "fgets",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        char word[20];\n        fgets(word, 20, stdin);\n        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        fgets(word, 20, stdin);\n        printf(\"In digits: \");\n        scanf(\"%d\", &cups);"
         ]
        ]
       },
@@ -837,8 +837,8 @@
          "    while (n == 0) {"
         ],
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits, please: \");\n        n = scanf(\"%d\", &cups);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits: \");\n        n = scanf(\"%d\", &cups);"
         ]
        ]
       }
@@ -848,8 +848,8 @@
        "name": "too late",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        scanf(\"%19s\", word);\n"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        scanf(\"%19s\", word);\n"
         ]
        ],
        "phase": "early",
@@ -870,8 +870,8 @@
        "name": "asked twice",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        scanf(\"%d\", &cups);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);\n        scanf(\"%d\", &cups);"
         ]
        ],
        "phase": "early",
@@ -881,8 +881,8 @@
        "name": "fgets too late",
        "replace": [
         [
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
-         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        fgets(word, 20, stdin);"
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        fgets(word, 20, stdin);"
         ]
        ],
        "phase": "early",
