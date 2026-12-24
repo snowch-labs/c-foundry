@@ -411,12 +411,14 @@
     {"lesson": "pointers-8", "starter": "", "starterStatus": 139, "starterError": "Segmentation fault", "starterWarns": "main.c:5:12: warning: function returns address of local variable",
      "fixes": [
        {"name": "the start and an index", "replace": [["return &best", "return list + best"]]},
-       {"name": "the address of the element", "replace": [["return &best", "return &list[best]"]]}],
+       {"name": "the address of the element", "replace": [["return &best", "return &list[best]"]]},
+       {"name": "the number itself", "replace": [["int *largest", "int largest"], ["return &best", "return list[best]"], ["int *p", "int p"], ["*p)", "p)"]]}],
      "attempts": [
        {"name": "the first element", "replace": [["return &best", "return list"]], "phase": "output", "hint": "The function hands back the address of the first number now."},
        {"name": "a static index", "replace": [["int best = 0", "static int best = 0"], ["return &best", "best = best + 0;\n    return &best"]], "phase": "output", "hint": "The program prints the index of the largest number"},
        {"name": "always the second", "replace": [["return &best", "return list + 1"]], "phase": "variant-fail", "hint": "The page put 90"},
        {"name": "the numbers changed", "replace": [["40, 75, 60", "75, 40, 60"], ["return &best", "return list"]], "phase": "variant-missing", "hint": "Keep the line with the three numbers"},
-       {"name": "the number and not an address", "replace": [["return &best", "return list[best]"]], "phase": "status", "hint": ""}]}
+       {"name": "the number and not an address", "replace": [["return &best", "return list[best]"]], "phase": "status", "hint": "The function hands back a number now"},
+       {"name": "the index and not an address", "replace": [["return &best", "return best"]], "phase": "status", "hint": "The function hands back a number now"}]}
   ]
 }

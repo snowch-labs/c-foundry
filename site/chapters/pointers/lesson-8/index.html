@@ -107,7 +107,7 @@ int main(void) {
 </ol>
 <div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
 </figure>
-<p>The message Segmentation fault means that a program used memory that it may not use. Here GCC noticed the fault and handed back NULL in place of the address. So the star on line 10 leads nowhere, and the program stops.</p>
+<p>The message Segmentation fault means that a program used memory that it may not use. Here GCC noticed the fault. The function hands back NULL in place of the address, and NULL is a pointer that leads nowhere. So the program stops at the star on line 10.</p>
 <h3>What works</h3>
 <p>Hand back the number itself. The caller gets a copy, and the copy stays:</p>
 <pre class="code-block"><code>int next(int n) {
@@ -154,10 +154,11 @@ int main(void) {
 <pre data-fix-variant-target hidden>90</pre>
 <template data-fix-hint data-phase="output" data-when-output="^40$">The function hands back the address of the first number now. The variable <code>best</code> says how many elements further the largest number stands.</template>
 <template data-fix-hint data-phase="output" data-when-output="^1$">The program prints the index of the largest number, not the number. The pointer should lead to an element of the list.</template>
+<template data-fix-hint data-phase="status" data-when-code="int\s*\*\s*largest[\s\S]*return\s+(best|list\[best\])\s*;">The function hands back a number now, but its first line promises an address. Which address leads to the largest number?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the three numbers 40, 75 and 60.</template>
 <template data-fix-hint data-phase="variant-fail">The page put 90 in place of the last number, and Output did not show 90. Let the function find the largest number.</template>
 <template data-hint-general>The variable <code>best</code> belongs to the function and is gone after the call. The array is still there. Which address leads to its largest number?</template>
-<template data-fix-pass>The pointer now leads to an element of the array in the <code>main</code> function. That array is still there after the call.</template>
+<template data-fix-pass>The function no longer hands back the address of its own variable, so the result is still good after the call.</template>
 <template data-answer data-answer-lines="10"><p>The last line of the function should be:</p>
 <pre class="code-block">    return list + best;</pre>
 <p>This is the address of the largest number. The number stands in the array of the <code>main</code> function, and that array is still there after the call.</p></template>
