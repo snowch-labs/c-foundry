@@ -131,7 +131,7 @@
     },
     "HC-30": {
       "verdict": "meets",
-      "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 49 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
+      "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 52 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
     },
     "HC-31": {
       "verdict": "meets",
@@ -1136,7 +1136,7 @@
     },
     "CDG-167": {
       "verdict": "meets",
-      "evidence": "Manuals explains each function and part of C that the lessons use, in plain words with an example that tests/test_manuals.py builds and runs, and a link to its page in the manual. It opens with the entries of the lesson, and a line beside each program to mend or write leads there (manuals.py)."
+      "evidence": "Manuals explains each library function that the lessons use and the main parts of C, in plain words with an example that tests/test_manuals.py builds and runs, and a link to its page in the manual. It opens with the entries of the lesson, and a line beside each program to mend or write leads there (manuals.py)."
     },
     "CDG-168": {
       "verdict": "does-not-meet",

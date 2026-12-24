@@ -23,10 +23,10 @@ import contents
 OUT = Path('site/manuals.mjs')
 MAN = 'https://man7.org/linux/man-pages/man3/'
 GNU = 'https://www.gnu.org/software/c-intro-and-ref/manual/html_node/'
-SHOW, FORMAT, TEXT = 'Show and read', 'Signs in the text of printf', 'Work with a text'
+SHOW, FORMAT, TEXT = 'Show and read', 'Conversions in the text of printf', 'Work with a text'
 KEEP, COUNT = 'Keep a value', 'Work with numbers'
 CHOOSE, REPEAT = 'Choose', 'Repeat'
-OWN, ADDRESS, TOP = 'Functions and checks', 'Pointers', 'Lines at the top'
+OWN, ADDRESS, TOP, BUILD = 'Functions and checks', 'Pointers', 'Lines at the top', 'Messages of the compiler'
 
 
 def function(name, group, title, what, example, **more):
@@ -79,6 +79,8 @@ ENTRIES = [
     function('snprintf', TEXT, 'snprintf(array, places, text, values)', 'Works like printf, but writes the text into an array.',
              'snprintf(badge, 6, "%s", "Margaret");', note='It never writes more than 6 characters here, and the last one is the zero byte.',
              before='char badge[6];', after='printf("%s\\n", badge);', shows='Marga\n', loose=True, words='copy write'),
+    language('zero-byte', TEXT, "'\\0'", 'The zero byte, the character that ends every text.', "word[3] = '\\0';", 'Strings', note='The text ends at this place now, so only its first 3 characters show.',
+             before='char word[] = "carpet";', after='printf("%s\\n", word);', shows='car\n', code=r"'\\0'", words='end zero null terminator'),
     language('text', TEXT, 'char name[] = "text"', 'Makes an array that holds a text, with a zero byte at its end.',
              'char name[] = "Ada";', 'Strings', note='This array has 4 places: three letters and the zero byte.',
              after='printf("%d\\n", (int)sizeof name);', shows='4\n', code=r'\bchar \w+\[', words='string array'),
@@ -89,7 +91,7 @@ ENTRIES = [
              'unsigned int parts = 7;', 'Signed and Unsigned Types', after='printf("%u\\n", parts);', shows='7\n', code=r'\bunsigned\b', words='variable'),
     language('double', KEEP, 'double name = number', 'Makes a variable for a number with a fraction.', 'double distance = 2.5;',
              'Floating-Point Data Types', after='printf("%.1f\\n", distance);', shows='2.5\n', code=r'\bdouble\b', words='variable decimal point'),
-    language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Narrow Integers',
+    language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Character Constants',
              note='One character stands between single quotation marks.', after='printf("%c\\n", letter);', shows='A\n', code=r'\bchar \w+ =', words='variable letter'),
     language('bool', KEEP, 'bool name = true', 'Makes a variable that is true or false.', 'bool ready = true;', 'Boolean Type',
              note='As a number, true is 1 and false is 0.', after='printf("%d\\n", ready);', shows='1\n', head='stdbool.h', code=r'\bbool\b', words='variable yes no'),
@@ -119,10 +121,12 @@ ENTRIES = [
              'if Statement', before='int age = 20;', shows='Adult\n', code=r'\bif\b', words='condition decide'),
     language('else', CHOOSE, 'else { … }', 'Runs its lines if the condition of the if is false.', 'if (age >= 18) {\n    printf("Adult\\n");\n} else {\n    printf("Child\\n");\n}',
              'if-else Statement', before='int age = 9;', shows='Child\n', code=r'\belse\b', words='otherwise decide'),
+    language('else-if', CHOOSE, 'else if (condition) { … }', 'Tests a second condition, but only if the first one is false.', 'if (age < 13) {\n    printf("Child\\n");\n} else if (age < 20) {\n    printf("Teenager\\n");\n} else {\n    printf("Adult\\n");\n}',
+             'if-else Statement', before='int age = 15;', shows='Teenager\n', code=r'\belse if\b', words='otherwise decide chain'),
     language('compare', CHOOSE, 'a == b, a != b', 'Asks if two numbers are the same, or if they differ.', 'if (left == 0) {\n    printf("None left\\n");\n}', 'Numeric Comparisons',
              note='Two equals signs compare. One equals sign stores a value.', before='int left = 0;', shows='None left\n', code=r'[=!]=', words='equal same differ'),
     language('order', CHOOSE, 'a < b, a <= b', 'Asks which number is smaller. The sign <= is also true when the two are the same.', 'if (price <= 20) {\n    printf("Cheap\\n");\n}',
-             'Numeric Comparisons', before='int price = 20;', shows='Cheap\n', code=r'\w (?:<|>|<=|>=) [\w-]', words='less greater smaller larger'),
+             'Numeric Comparisons', before='int price = 20;', shows='Cheap\n', code=r'\w (?:<|>|<=|>=) [\w-]', words='> >= less greater smaller larger'),
     language('and', CHOOSE, 'a && b', 'True if both conditions are true.', 'if (age >= 13 && age <= 19) {\n    printf("Teenager\\n");\n}', 'Logical Operators',
              before='int age = 15;', shows='Teenager\n', code=r'&&', words='both logical'),
     language('or', CHOOSE, 'a || b', 'True if one of the conditions is true, or both.', 'if (day == 6 || day == 7) {\n    printf("Weekend\\n");\n}', 'Logical Operators',
@@ -153,11 +157,15 @@ ENTRIES = [
     language('null', ADDRESS, 'NULL', 'The address that leads nowhere.', 'if (p == NULL) {\n    printf("Not found\\n");\n}', 'Null Pointers',
              note='Test for NULL before you write a star in front of the pointer.', before='int *p = NULL;', shows='Not found\n', code=r'\bNULL\b', words='nothing zero'),
 
-    language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'Compilation',
+    language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
              top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
-             note='stdio.h has printf, scanf and fgets. string.h has the functions for texts.', words='header library'),
+             note='stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.', words='header library'),
     language('main', TOP, 'int main(void) { … }', 'The program starts at the first line of this function.', 'int main(void) {\n    return 0;\n}', 'The main Function',
              whole=True, shows='', code=r'\bmain\b', words='start begin'),
+    {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
+     'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
+     'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
+     'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Warnings-and-Errors.html', 'words': 'gcc fault mistake warning build'},
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
@@ -212,7 +220,12 @@ def reference(site=contents.SITE):
         lessons[f'chapters/{chapter["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in whole]
     unused = [entry['id'] for entry in ENTRIES if entry['id'] not in first]
     contents.require(not unused, 'No lesson uses ' + ', '.join(unused))
-    calls = [{**{key: entry[key] for key in SHOWN if key in entry}, 'first': first[entry['id']]} for entry in ENTRIES]
+    for entry in ENTRIES:
+        # A function that is not in stdio.h needs a line of its own at the top.
+        if entry.get('head'):
+            entry['needs'] = f'The program needs #include <{entry["head"]}> at its top.'
+    calls = [{**{key: entry[key] for key in SHOWN if key in entry},
+              **({'note': ' '.join(filter(None, [entry.get('note'), entry['needs']]))} if 'needs' in entry else {}), 'first': first[entry['id']]} for entry in ENTRIES]
     return {'calls': calls, 'manuals': MANUALS, 'lessons': lessons}
 
 

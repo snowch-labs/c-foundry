@@ -1,4 +1,5 @@
 """The Manuals panel: every entry builds and does what it says, and the lists follow the lessons."""
+import os
 import re
 import shutil
 import subprocess
@@ -22,6 +23,12 @@ class Manuals(unittest.TestCase):
             self.skipTest('No gcc here')
         for entry in manuals.ENTRIES:
             with self.subTest(entry['id']), tempfile.TemporaryDirectory() as folder:
+                if 'faulty' in entry:
+                    # A message of the compiler: GCC gives this one for the program.
+                    Path(folder, 'main.c').write_text(entry['faulty'])
+                    built = subprocess.run([gcc, '-std=c17', 'main.c'], cwd=folder, env={'LC_ALL': 'C', 'PATH': os.environ['PATH']}, capture_output=True, text=True)
+                    self.assertIn(entry['example'], built.stderr)
+                    continue
                 source, program = Path(folder, 'main.c'), Path(folder, 'program')
                 source.write_text(manuals.program(entry))
                 # The entry for snprintf cuts a text short on purpose.
@@ -36,6 +43,15 @@ class Manuals(unittest.TestCase):
             for text in (entry['what'], entry.get('note', '')):
                 for sentence in re.split(r'(?<=[.:?]) ', text):
                     self.assertLessEqual(len(sentence.split()), 20, f'{entry["id"]}: {sentence}')
+
+    def test_an_entry_names_the_line_that_it_needs(self):
+        """Without its #include line an example does not build, so the note says it."""
+        for call in manuals.reference()['calls']:
+            entry = next(entry for entry in manuals.ENTRIES if entry['id'] == call['id'])
+            if entry.get('head'):
+                self.assertIn(f'#include <{entry["head"]}>', call['note'])
+        named = {name for call in manuals.reference()['calls'] for name in re.findall(r'\w+\.h', call.get('note', '') + call['example'])}
+        self.assertEqual(named, {'stdio.h', 'stdbool.h', 'string.h', 'limits.h', 'assert.h'})
 
     def test_every_library_function_of_a_lesson_has_an_entry(self):
         """A function that a program calls is one of its own, or in Manuals."""
