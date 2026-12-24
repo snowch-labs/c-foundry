@@ -110,12 +110,14 @@ LESSON_PAGES = {
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
     'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'lines-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
 CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
                   'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions',
-                  'arrays-text': 'Chapter 5: Arrays and text'}
+                  'arrays-text': 'Chapter 5: Arrays and text',
+                  'lines-text': 'Chapter 6: Lines of text'}
 
 
 def lesson_paths(name):

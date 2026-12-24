@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>6.3 A line that is too long · Chapter 6 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="lines-text-3" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">6.3 A line that is too long</h1>
+<div class="intro">
+<p>An array has a fixed number of places, but people type lines of any length. The array in this program has 5 places, and the program calls <code>fgets</code> twice.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-lines-text-3">main.c<span class="visually-hidden"> for lesson 6.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 6.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</pre>
+<textarea id="code-lines-text-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-lines-text-3">#include &lt;stdio.h&gt;
+
+int main(void) {
+    char code[5];
+    printf(&quot;Code? &quot;);
+    fgets(code, 5, stdin);
+    printf(&quot;First: %s\n&quot;, code);
+    fgets(code, 5, stdin);
+    printf(&quot;Then: %s&quot;, code);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-lines-text-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-lines-text-3" data-predict data-answer="A" data-answer-text="First: ABCD, Then: EFG">
+<p><span class="lesson-question" id="question-lines-text-3">You type ABCDEFG. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-lines-text-3">
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">First: ABCD
+Then: EFG</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">First: ABCDE
+Then: FG</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">First: ABCDEFG
+Then: ABCDEFG</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. A is the right answer for ABCDEFG.</strong> The first call has room for 4 letters and the zero byte. The rest of the line waits, and the second call reads the rest.</template>
+<template data-feedback="B"><strong>You chose B.</strong> One of the 5 places is for the zero byte, so the first call reads only 4 letters.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The array has only 5 places. The first call reads 4 letters and adds the zero byte, and the rest of the line waits.</template>
+<template data-feedback=""><strong>Answer: First: ABCD, Then: EFG.</strong> The first call has room for 4 letters and the zero byte. The rest of the line waits, and the second call reads the rest.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>When the program asks, type ABCDEFG and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 6.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 6.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-lines-text-3">Output<span class="visually-hidden"> of lesson 6.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-lines-text-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>When you type ABCDEFG, Output shows:</p>
+<pre class="output has-output" data-step-output>Code? <b class="program-typed">ABCDEFG</b>
+First: ABCD
+Then: EFG</pre>
+<p>The number in the call protects the array. The function <code>fgets</code> never writes more than 5 characters here, and the last one is always the zero byte.</p>
+<p>The letters that do not fit are not lost. They wait until the program reads again. For that reason the second call does not wait for you: the letters E, F and G are already there.</p>
+<h3>Watch for</h3>
+<p>The number in the call must not be larger than the number of places in the array. With a larger number, <code>fgets</code> may write past the end of the array, as in Lesson 5.1.</p>
+<p class="takeaway"><strong>Remember:</strong> When a line is too long, <code>fgets</code> stores the part that fits. The rest waits for the next read.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Run the program again and type AB. Now the first call reads the whole line. What does the program do at the second call?</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-lines-text-3" data-fix aria-label="Fix this code">
+<p data-fix-goal>The program should read a first name and a last name. After the first name Grace, the program does not wait for the last name. The program has one fault, but the repair needs a change in two lines.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>If you type Grace and then Hopper, Output should show:</p>
+<pre data-fix-shown>First name? <b class="program-typed">Grace</b>
+Last name? <b class="program-typed">Hopper</b>
+First: Grace
+Last: Hopper</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type Grace, and when the program asks again, type Hopper. When the program ends, the page types other names.</p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    char first[4];
+    char last[20];
+    printf(&quot;First name? &quot;);
+    fgets(first, 4, stdin);
+    printf(&quot;Last name? &quot;);
+    fgets(last, 20, stdin);
+    printf(&quot;First: %s&quot;, first);
+    printf(&quot;Last: %s&quot;, last);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["Grace", "Hopper"], "turns": ["First name? ", "Last name? ", "First: Grace\nLast: Hopper\n"]}, {"lines": ["Al", "Turing"], "turns": ["First name? ", "Last name? ", "First: Al\nLast: Turing\n"]}, {"lines": ["Katherine", "Johnson"], "turns": ["First name? ", "Last name? ", "First: Katherine\nLast: Johnson\n"]}]</script>
+<template data-fix-hint data-phase="source" data-when-code="first\s*\[\s*4\s*\][\s\S]*fgets\s*\(\s*first\s*,\s*(?!4\s*,)">The number in the call is larger than the array <code>first</code> now, so <code>fgets</code> could write past the end of the array. Which other line must change too?</template>
+<template data-fix-hint data-phase="output" data-when-code="first\s*\[\s*4\s*\][\s\S]*fgets\s*\(\s*first\s*,\s*(?!4\s*,)">The number in the call is larger than the array <code>first</code> now, so <code>fgets</code> writes past the end of the array. Which other line must change too?</template>
+<template data-fix-hint data-phase="status" data-when-code="first\s*\[\s*4\s*\][\s\S]*fgets\s*\(\s*first\s*,\s*(?!4\s*,)">The number in the call is larger than the array <code>first</code> now, so <code>fgets</code> writes past the end of the array. Which other line must change too?</template>
+<template data-fix-hint data-phase="early" data-when-code="first\s*\[\s*(?!4\s*\])[\s\S]*fgets\s*\(\s*first\s*,\s*4\s*,">The array <code>first</code> is longer now, but the call still lets <code>fgets</code> store only 3 letters. Which number in the call must change too?</template>
+<template data-hint-general>How many letters of Grace fit in the array <code>first</code> beside the zero byte? What happens to the other letters?</template>
+<template data-fix-pass>The first name and its line break fit in the array now, so nothing waits when the program asks for the last name.</template>
+<template data-answer data-answer-lines="4-7"><p>The lines from the first array to the first call should be:</p>
+<pre class="code-block">    char first[20];
+    char last[20];
+    printf(&quot;First name? &quot;);
+    fgets(first, 20, stdin);</pre>
+<p>The array and the call must change together. The number in the call must fit the array.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 6.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 6.4 Finding the digits in a text</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 6.2 Taking off the line break</a><a rel="next" href="../lesson-4/">Next: 6.4 Finding the digits in a text</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

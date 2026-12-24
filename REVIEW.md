@@ -768,3 +768,17 @@ project work under the MIT terms.
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet, and nobody has read its licensing a second time.
+
+## 2026-12-24 · Chapter 6, Lines of text
+
+Six lessons and a task about lines that a person types. The ideas of lessons 6.1,
+6.2, 6.4, 6.5 and 6.6 come from the project's own earlier course. The programs, the
+questions, the hints and the texts are new project work under the MIT terms.
+
+- Every lesson asks for input, as chapter 3 does. Where the learner types letters,
+  a phone shows its letter keyboard. The runtime pin does not change.
+- The words `continue` and `do while` stood in the plan for this chapter and are
+  not in it, because no program here needs them.
+
+Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
+tried the chapter yet, and nobody has read its licensing a second time.

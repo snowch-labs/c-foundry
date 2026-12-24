@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>6.4 Finding the digits in a text · Chapter 6 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="lines-text-4" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">6.4 Finding the digits in a text</h1>
+<div class="intro">
+<p>In C, each character stands for a number. The numbers of the characters 0 to 9 follow one another in order. Two comparisons are therefore enough to find out whether a character is a digit.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-lines-text-4">main.c<span class="visually-hidden"> for lesson 6.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 6.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</pre>
+<textarea id="code-lines-text-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="22" aria-describedby="position-lines-text-4">#include &lt;stdio.h&gt;
+
+int is_digit(char c) {
+    return c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;;
+}
+
+int main(void) {
+    char text[30];
+    printf(&quot;Text? &quot;);
+    fgets(text, 30, stdin);
+    int digits = 0;
+    int i = 0;
+    while (text[i] != &#x27;\0&#x27;) {
+        if (is_digit(text[i])) {
+            digits++;
+        }
+        i++;
+    }
+    printf(&quot;Digits: %d\n&quot;, digits);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-lines-text-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-lines-text-4" data-predict data-answer="C" data-answer-text="Digits: 3">
+<p><span class="lesson-question" id="question-lines-text-4">You type Room 204b. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-lines-text-4">
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Digits: 204</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Digits: 1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Digits: 3</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The program does not read the digits as one number. The program adds 1 for each character that is a digit.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The program tests every character and not every group of digits. The characters 2, 0 and 4 are three digits.</template>
+<template data-feedback="C"><strong>You chose C. C is the right answer for Room 204b.</strong> The program tests every character, and the characters 2, 0 and 4 are digits. For each digit the program adds 1.</template>
+<template data-feedback=""><strong>Answer: Digits: 3.</strong> The program tests every character, and the characters 2, 0 and 4 are digits. For each digit the program adds 1.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>When the program asks, type Room 204b and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 6.4</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 6.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-lines-text-4">Output<span class="visually-hidden"> of lesson 6.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-lines-text-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>When you type Room 204b, Output shows:</p>
+<pre class="output has-output" data-step-output>Text? <b class="program-typed">Room 204b</b>
+Digits: 3</pre>
+<p>The function tests one character at a time:</p>
+<div class="table-box"><table><caption>Some characters of the text</caption><thead><tr><th scope="col">Character</th><th scope="col">Not before 0?</th><th scope="col">Not after 9?</th><th scope="col">Is it a digit?</th></tr></thead><tbody><tr><td>m</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td>the space</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>4</td><td>yes</td><td>yes</td><td>yes</td></tr></tbody></table></div>
+<p>A comparison gives 1 when it is true and 0 when it is false. The function hands that number back, and the condition of the <code>if</code> uses the number.</p>
+<h3>Watch for</h3>
+<p>The character 0 in single quotes and the number 0 are different values. The character 0 stands for the number 48 on this system.</p>
+<p class="takeaway"><strong>Remember:</strong> A character is a digit when the character is not before 0 and not after 9. Write both characters in single quotes.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Run the program again with a text of your own. Predict the number first.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-lines-text-4" data-fix aria-label="Fix this code">
+<p data-fix-goal>The program should count the digits of a phone number. In 030 200 there are six digits, but Output shows 2. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>If you type 030 200, Output should show:</p>
+<pre data-fix-shown>Phone? <b class="program-typed">030 200</b>
+Digits: 6</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 030 200. When the program ends, the page types other texts.</p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int digit(char x) {
+    return x &gt; &#x27;0&#x27; &amp;&amp; x &lt;= &#x27;9&#x27;;
+}
+
+int main(void) {
+    char phone[30];
+    printf(&quot;Phone? &quot;);
+    fgets(phone, 30, stdin);
+    int n = 0;
+    for (int i = 0; i &lt; 29; i++) {
+        if (phone[i] == &#x27;\0&#x27;) {
+            break;
+        }
+        if (digit(phone[i])) {
+            n++;
+        }
+    }
+    printf(&quot;Digits: %d\n&quot;, n);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["030 200"], "turns": ["Phone? ", "Digits: 6\n"]}, {"lines": ["1234"], "turns": ["Phone? ", "Digits: 4\n"]}, {"lines": ["call 0"], "turns": ["Phone? ", "Digits: 1\n"]}, {"lines": ["9:0/1"], "turns": ["Phone? ", "Digits: 3\n"]}, {"lines": ["none"], "turns": ["Phone? ", "Digits: 0\n"]}]</script>
+<template data-fix-hint data-phase="output" data-when-code="x\s*&gt;=?\s*0\b">Without the single quotes, 0 is the number 0 and not the character 0. The space and the line break then count as digits too.</template>
+<template data-fix-hint data-phase="output" data-when-source="x\s*&gt;=?\s*&#x27;0&#x27;\s*\|\|">With “or”, one true comparison is enough, and for every character at least one of the two is true. Both comparisons must be true for a digit.</template>
+<template data-hint-general>Which digits of 030 200 does the program count, and which digit does the program leave out? Look at the first comparison in the function.</template>
+<template data-fix-pass>The first comparison is true for the character 0 too, so the function finds all ten digits.</template>
+<template data-answer data-answer-lines="4"><p>The line in the function should be:</p>
+<pre class="code-block">    return x &gt;= &#x27;0&#x27; &amp;&amp; x &lt;= &#x27;9&#x27;;</pre>
+<p>The sign > is false when both characters are the same. With >= the comparison is true for the character 0 too.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 6.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 6.5 From digits to a number</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 6.3 A line that is too long</a><a rel="next" href="../lesson-5/">Next: 6.5 From digits to a number</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
