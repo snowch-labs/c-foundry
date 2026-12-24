@@ -26,6 +26,9 @@
 .code-foot p:not(:empty)+.code-place{display:none}
 .code-place{margin-left:auto;font:.8rem/1.2rem var(--mono);color:var(--muted);visibility:hidden}
 .editor:focus-within~.code-foot .code-place{visibility:visible}
+/* The scripts of the release before this one find a lesson by this class, and a browser
+   can keep them for a while. It can go with the next release. */
+.pilot-lesson{min-width:0}
 .output-title{font-size:1rem;margin:.9rem 0 0}
 .page-note,.page-predicted{margin:.35rem 0;overflow-wrap:anywhere}
 .page-note{font-weight:650}
