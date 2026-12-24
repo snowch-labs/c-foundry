@@ -9,6 +9,7 @@ import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { mountManuals } from './shell/manuals.mjs';
 import { mountCourseReset } from './shell/course-reset.mjs';
+import { mountWorkFile } from './shell/work-file.mjs';
 import { mountSettingsChoice } from './shell/settings-choice.mjs';
 import { mountSlowBuildOffer } from './shell/slow-build-offer.mjs';
 import { chooseCompiler, chosenCompiler, COMPILER_KEY, createMachine, environment, runtime } from './machine.mjs';
@@ -185,7 +186,7 @@ let linux = null;
 const newer = missing => 'This course now uses a newer version of Linux than the one on this device. Save the new version? ' +
   `About ${roundMegabytes(missing)} MB more. The old version is then removed.`;
 const LINUX = {
-  clearing: 'Clearing this site’s data in the browser removes your work and every downloaded file, in every course.',
+  clearing: 'Clearing this site’s data in the browser removes your work and every downloaded file, in every course. Export your work to keep a copy.',
   updateOffer: (label, missing) => newer(missing),
   offer: newer,
   offerAddons: () => '',
@@ -212,6 +213,8 @@ const storage = (() => { try { return globalThis.localStorage ?? null; } catch {
 const actions = document.querySelector('header .header-actions');
 if (actions) {
   const dialog = mountAppStatus(actions);
+  // Export work and Import work. They need no Linux part.
+  mountWorkFile({appId: shell.appId, name: 'C Foundry', isWork: chapter.isLessonWork, count: chapter.lessonsOf, after: '[data-status-missing]'});
   // The Linux part needs the pin. If it cannot be read, opening Settings tries
   // again, and says so until it works.
   const missing = dialog.querySelector('[data-status-missing]');
@@ -220,7 +223,9 @@ if (actions) {
     const label = pin.tag.replace(/-(v\d.*)$/, ' $1');
     missing.hidden = true;
     linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '[data-status-missing]', addons: false,
-      offerAfter: afterOutput, text: LINUX, storage, course: copy, stop: () => runner.release()});
+      offerAfter: afterOutput, text: LINUX, storage, course: copy, exportsWork: true, stop: () => runner.release()});
+    // Next to the line on clearing the site's data.
+    dialog.querySelector('.runtime-storage-note').after(dialog.querySelector('#work-file'));
   }, () => {
     shown = null;
     missing.hidden = false;
