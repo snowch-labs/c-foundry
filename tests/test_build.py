@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,13 @@ class Verification(unittest.TestCase):
                 index.symlink_to(Path('site/index.html').resolve())
                 with self.assertRaises(ValueError):
                     build.preflight()
+
+    def test_the_list_for_a_saved_copy_is_the_one_that_the_shell_makes(self):
+        # A stale list would leave a learner's saved copy without a file.
+        subprocess.run(['node', 'site/shell/course-files.mjs', 'site', '--add', 'runtime.json=runtime.json', '--check'],
+                       check=True, capture_output=True)
+        with patch.object(build, 'course_files', lambda: 'another list'), self.assertRaisesRegex(ValueError, 'course-files.json is not current'):
+            build.preflight()
 
     def test_course_licence_matches_shared_and_shipped_notice(self):
         build.preflight()

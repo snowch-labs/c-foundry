@@ -1,7 +1,7 @@
-// The Settings panel of a course without an offline copy: one native modal
+// The Settings panel: one native modal
 // dialog. The shell adds the theme and the course's own choices
-// (shell/header-controls.mjs), the part on Linux (shell/runtime-offline.mjs),
-// which says that the lessons still need a connection, and the way to start the
+// (shell/header-controls.mjs), the part that saves the lessons and Linux
+// (shell/runtime-offline.mjs), and the way to start the
 // course again. Versions, licences and sources are in the block at the foot of
 // every page. It keeps the older "app-status" ids.
 export function mountAppStatus(actions) {

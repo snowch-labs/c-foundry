@@ -63,6 +63,11 @@ A revert needs the runtime version that `runtime.json` then names. That
 version must still be hosted and its source files published. The `runtime`
 check says so before the merge.
 
+A revert does not reach what learners have saved. The saved lessons and the
+service worker that serves them stay on their devices. With a connection the
+worker still asks the site first, so learners get the reverted pages. Without
+a connection they get the lessons as saved.
+
 Do not revert the switch to runtime-linux, pull request 19 (`3716a3d`).
 The course before it ran on a shared release that carried its own
 runtime, up to shared v0.1.0-rc.12. Nothing here can deploy those

@@ -6,16 +6,20 @@ serves itself from its own folder, and the course starts it through its
 frame (runtime release contract, section 5). runtime_pin.py checks that pin."""
 from pathlib import Path
 import hashlib
+import json
 import subprocess
 import shutil
 import sys
 
 SHARED = Path('.work/shared')
-REV = '53b504a4e36bbf9e365ea4687654de0254d7ead2'
+REV = '0c384081b94ee907aefc5aaa29c40c239814ba71'
 SITE = Path('.work/web/c-foundry')
 COURSE = Path('site')
 # The runtime pin, copied to the site root unchanged.
 PIN = 'runtime.json'
+# Every file of the course with its size and SHA-256, for the copy that a learner
+# saves (site/shell/course-files.mjs writes the same list).
+LIST = 'course-files.json'
 # The shared app shell is copied unchanged into site/shell/ beside a course notice.
 SHELL_NOTICE = 'README.txt'
 
@@ -49,6 +53,27 @@ def files(root):
     return result
 
 
+def course_files():
+    """The list of the course's files, as site/shell/course-files.mjs makes it."""
+    names = {path.relative_to(COURSE).as_posix(): path for path in COURSE.rglob('*') if path.is_file()}
+    names[PIN] = Path(PIN)
+    rows = [{'path': name, 'bytes': names[name].stat().st_size, 'sha256': digest(names[name])}
+            for name in sorted(names) if name not in (LIST, 'sw.js')]
+    known = ''.join(f"{row['sha256']}  {row['path']}\n" for row in rows)
+    tag = json.loads(Path(PIN).read_text())['runtimes'][0]['tag']
+    return json.dumps({'schema': 1, 'id': hashlib.sha256(known.encode()).hexdigest(), 'runtime': tag[tag.rindex('-v') + 1:],
+                       'bytes': sum(row['bytes'] for row in rows), 'files': rows}, indent=1) + '\n'
+
+
+def seal():
+    """Write the list and the pins again after a change of the course or the runtime pin."""
+    (COURSE/LIST).write_text(course_files())
+    Path('course.sha256').write_text(''.join(f'{sha}  {name}\n' for name, sha in sorted(files(COURSE).items())))
+    shutil.rmtree('.work/web', ignore_errors=True)
+    build()
+    Path('pages.sha256').write_text(digest(Path('.work/SHA256SUMS')) + '  .work/SHA256SUMS\n')
+
+
 def check_shell(pinned):
     """Each copy in site/shell/ is the pinned shared file at REV, byte for byte."""
     copies = {}
@@ -73,6 +98,7 @@ def preflight():
     licence = Path('LICENSE').read_bytes()
     require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
     require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
+    require((COURSE/LIST).read_text() == course_files(), f'site/{LIST} is not current. Run build.py seal')
     require(files(COURSE) == pins(Path('course.sha256')), 'Unreviewed lesson files')
 
 
@@ -111,7 +137,9 @@ if __name__ == '__main__':
         require(verify() == Path('.work/SHA256SUMS').read_text(), 'Build changed after sealing')
     elif sys.argv[1:] == ['preflight']:
         preflight()
+    elif sys.argv[1:] == ['seal']:
+        seal()
     elif len(sys.argv) == 1:
         build()
     else:
-        raise SystemExit('Use build.py [preflight|verify]')
+        raise SystemExit('Use build.py [preflight|verify|seal]')

@@ -175,6 +175,34 @@ export const defaultRuntimeText = {
   },
 };
 
+// The words of a course whose own lessons are saved together with the runtime,
+// as one thing (the course option). A course's own text goes over these.
+export const wholeCourseText = {
+  title: 'Use without a connection',
+  saved: {
+    none: 'This course is not saved on this device.',
+    partial: 'The saved copy of this course is not complete. Save again to finish it. The files already here stay.',
+    complete: 'Every lesson and Linux are saved on this device. You can use this course without a connection.',
+  },
+  lessonsLeft: 'Linux is saved on this device, but the lessons are not.',
+  canSave: 'You can save this course on this device, to use every lesson without a connection.',
+  wasSaved: 'This course is saved on this device.',
+  cannotSave: 'Your browser blocks storage for this site, so this course cannot be saved.',
+  lookSave: 'Save this course',
+  save: 'Save now',
+  lessonsSave: 'Save the lessons',
+  lessonsSize: bytes => `About ${megabytes(bytes)}.`,
+  lessonsSaving: 'Saving the lessons…',
+  lessonsFailed: 'The lessons could not be saved, so this course does not work without a connection yet. Save again to finish.',
+  lessonsChanged: 'The course has changed since you opened this page. Reload the page, then save the course again.',
+  savedAll: 'Every lesson and Linux are saved on this device, and every file was checked.',
+  remove: 'Remove the saved course',
+  removeQuestion: label => `Remove the saved lessons and ${label} from this device? Linux stops first if it is running. ` +
+    `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeCourse: '',
+  removed: 'The saved course was removed.',
+};
+
 function savingCount(done, total, bytes) {
   return (total ? `Saving Linux: ${done.toLocaleString('en')} of ${total.toLocaleString('en')} files` : 'Saving Linux') +
     `${bytes === null ? '' : `, about ${roundMegabytes(bytes)} MB in all`}.`;
@@ -430,9 +458,14 @@ function browserStorage() {
 // stop: the course's way to stop Linux before Remove, such as
 //   () => runner.release(), so its runner knows Linux stopped.
 // course: the course's own offline copy, for the offer: {missingBytes(),
-//   save(), remove()}, each optional and each may return a promise. A save
-//   that rejects, or gives false, failed. While missingBytes() fails or gives
-//   no number, the offer is not shown, because its size would be wrong.
+//   save(), remove()}, each optional and each may return a promise, as
+//   course-copy.mjs gives them. A save that rejects, or gives false, failed.
+//   With whole: true, which needs missingBytes() and save(), the panel shows the lessons and the runtime
+//   as one copy with one button, and says that the course is saved only when
+//   both are. The runtime is saved first, and an older one goes only once the
+//   lessons are saved too, so the lessons that are here always have theirs.
+//   While missingBytes() fails or gives no number, saving is off and no offer
+//   shows, because the size would be wrong.
 // addons: false for a course whose lessons need no add-on: the panel then
 //   does not name them.
 // exportsWork: true when Settings has Export work, so that the line on what
@@ -451,7 +484,8 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   appId = 'course', stop = null, course = null, exportsWork = false, addons: showAddons = true, offerAfter = '[data-offline-offer-after]',
   storage = browserStorage(), online = () => globalThis.navigator?.onLine !== false,
   frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, askMs = 5000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
-  const text = {...defaultRuntimeText, ...custom, saved: {...defaultRuntimeText.saved, ...custom.saved},
+  const together = course?.whole === true, base = {...defaultRuntimeText, ...(together ? wholeCourseText : {})};
+  const text = {...base, ...custom, saved: {...base.saved, ...custom.saved},
     status: {...defaultRuntimeText.status, ...custom.status}};
   const panel = doc.querySelector(dialog);
   if (!panel) throw new Error('App status is missing: mount it before the runtime section.');
@@ -555,7 +589,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // saving does not.
   const state = {read: 'reading', readError: null, outdated: false, blocked: false, site: 'reading', message: null, saved: 'none', busy: false,
     capabilities: capabilities(null), warning: null, damaged: false, bad: false, usage: null, version: null, base: null,
-    persisted: null, saving: null, paused: null, again: [], free: null};
+    persisted: null, saving: null, paused: null, again: [], free: null,
+    // The bytes of the course's own lessons that are not here yet. null: not known.
+    own: together ? null : 0};
   const status = $('runtime-offline-status');
   const setHeader = value => { if (header) header.dataset.runtimeState = value; };
   // A failure of an action here, in plain words. An unknown one is not a
@@ -663,28 +699,32 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const ready = state.read === 'ok';
     if (state.busy || state.read === 'failed') settle();
     if (state.busy && !asked) reveal(true);
-    const saving = state.saving !== null, complete = ready && state.saved === 'complete' && !saving &&
+    // The runtime is here in full, and only the course's own lessons are not.
+    const lessonsLeft = ready && together && state.saved === 'complete' && state.own !== 0;
+    const saving = state.saving !== null, complete = ready && state.saved === 'complete' && !lessonsLeft && !saving &&
       // An add-on paused beside a saved core set still has its Resume.
       !(state.paused && unfinished().length);
     if (complete) state.paused = null;
-    const was = !state.damaged && !state.bad && (complete || recall('saved')?.label === label);
+    const was = !state.damaged && !state.bad && (complete || recall('saved')?.label === label && (!together || state.own === 0));
     const closed = state.blocked || storageBlocked();
     write(look, was || closed || state.warning ? text.look : text.lookSave);
     // A version with a warning cannot be saved, so the warning stands alone.
     write(status, !asked ? (closed ? text.cannotSave : was ? text.wasSaved : state.warning ? '' : state.damaged ? text.damaged
       : state.bad ? text.saved.partial : text.canSave)
       : state.message ?? (state.read === 'reading' ? text.reading : !ready ? state.readError
-      : state.blocked ? plainError('storage-blocked').message : state.paused ?? (state.damaged ? text.damaged : text.saved[state.saved])));
+      : state.blocked ? plainError('storage-blocked').message : state.paused ?? (state.damaged ? text.damaged : lessonsLeft ? text.lessonsLeft : text.saved[state.saved])));
     if (!saving && asked) tell(status.textContent);
     $('runtime-saved-icon').toggleAttribute('hidden', !complete || !asked);
-    write($('runtime-save'), state.paused ? text.resume : state.saved === 'partial' ? text.repair : text.save);
-    const planned = price(unfinished());
+    write($('runtime-save'), state.paused ? text.resume : lessonsLeft ? text.lessonsSave : state.saved === 'partial' ? text.repair : text.save);
+    // One size for the lessons and the runtime.
+    const runtimePlan = together && state.own === null ? null : price(unfinished());
+    const planned = runtimePlan && together && !complete ? {...runtimePlan, bytes: runtimePlan.bytes + state.own, missing: runtimePlan.missing + state.own} : runtimePlan;
     const done = Boolean(planned) && complete && planned.missing === 0;
     // The frame refuses a save of a version the site does not host (save
     // rule 7), so Save is off unless the site says it is hosted.
     setOff($('runtime-save'), state.busy || !savable() || !planned || done);
     const left = showAddons && planned && planned.sets !== 'all' && state.usage?.sets.some(set => set.name !== 'core' && !planned.sets.includes(set.name));
-    write($('runtime-size'), !planned || saving || state.blocked ? '' : done ? text.savedSize(planned.bytes) : state.damaged || state.bad ? text.sizeRepair(planned.bytes)
+    write($('runtime-size'), !planned || saving || state.blocked ? '' : lessonsLeft && runtimePlan.missing === 0 ? text.lessonsSize(state.own) : done ? text.savedSize(planned.bytes) : state.damaged || state.bad ? text.sizeRepair(planned.bytes)
       : planned.missing === 0 ? text.sizeNone : planned.upTo ? text.sizeUpTo(planned.missing)
         : planned.missing >= planned.bytes ? text.size(planned.bytes) : text.sizeMore(planned.missing));
     write($('runtime-sets-left'), left && !saving && !done && !state.blocked ? text.setsNotIncluded(planned.sets.length > 0) : '');
@@ -705,7 +745,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     $('runtime-pause').hidden = !state.saving?.stop;
     $('runtime-progress-bar').hidden = !saving;
     const kept = state.usage?.kept.files ?? 0, keptOnly = state.saved === 'none';
-    $('runtime-remove').hidden = $('runtime-remove-shared').hidden = !ready || saving || state.blocked || keptOnly && kept === 0;
+    $('runtime-remove').hidden = $('runtime-remove-shared').hidden = !ready || saving || state.blocked || keptOnly && kept === 0 && !(together && state.own === 0);
     // A check is of use only when something may be wrong with the files.
     $('runtime-verify').hidden = $('runtime-remove').hidden || !(state.damaged || state.bad || state.saved === 'partial');
     // Space is worth a line only when it is short, or a save will not fit.
@@ -715,7 +755,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
     write($('runtime-remove'), keptOnly ? text.removeKept : text.remove);
     write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)(label) +
-      (course?.remove ? ' ' + text.removeCourse : ''));
+      (course?.remove && text.removeCourse ? ' ' + text.removeCourse : ''));
     setOff($('runtime-verify'), state.busy);
     setOff($('runtime-remove'), state.busy);
     // Files are kept without a question. The box shows only to a learner who
@@ -945,7 +985,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   const once = work => { let going = null; return () => going ??= work().finally(() => { going = null; }); };
   const readFiles = once(async () => {
     try {
+      const own = readOwn();
       await readDevice(await frame());
+      await own;
     } catch (error) {
       // The runtime's own words for an unknown failure speak of a Linux that
       // stopped. Here none was started: only the reading failed.
@@ -1055,7 +1097,35 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // really sent. onStall: called with a message when no file finishes.
   // Gives {started, complete, changed, message, result}. changed: there is
   // more to download than agreed, so nothing was sent.
-  async function runSave(names = [], {agreed = price(names), resume = false, onStart, onStall} = {}) {
+  // With a course option the lessons follow, once the runtime is here in full.
+  // lessons: whether they are saved, or null when there was nothing to try.
+  async function runSave(names = [], options = {}) {
+    if (state.busy) return {started: false, complete: false, changed: false, message: text.saveBusy, result: null, lessons: null};
+    const here = !names.length && state.read === 'ok' && state.saved === 'complete' && price()?.missing === 0;
+    const outcome = {lessons: null, ...await saveRuntime(names, options)};
+    if (!outcome.complete) return outcome;
+    if (course?.save && (together ? state.own !== 0 : options.lessons)) {
+      // The runtime may be here from another course, or from before. The lessons' copy goes by this note.
+      if (together) remember('saved', {version: state.version, label});
+      if (here) options.onStart?.();
+      outcome.started = true;
+      state.busy = true;
+      state.message = together ? text.lessonsSaving : text.courseSaving;
+      options.onStall?.(state.message);
+      render();
+      let moved = false;  // whether the course changed after this page was opened
+      outcome.lessons = await Promise.resolve().then(() => course.save()).then(value => value !== false, error => { moved = error?.code === 'changed'; return false; });
+      if (outcome.lessons && together) state.own = 0;
+      state.busy = false;
+      if (together) outcome.message = outcome.lessons ? text.savedAll : moved ? text.lessonsChanged : text.lessonsFailed;
+      else outcome.message = outcome.lessons ? text.courseSaved : outcome.message + ' ' + text.courseFailed;
+      state.message = outcome.message;
+      renderUsage();
+    }
+    if (outcome.lessons !== false) await tidy({replaced: true}).catch(() => []);
+    return outcome;
+  }
+  async function saveRuntime(names = [], {agreed = price(names), resume = false, onStart, onStall} = {}) {
     const outcome = {started: false, complete: false, changed: false, message: null, result: null};
     if (state.busy) return {...outcome, message: text.saveBusy};
     // Nothing to save: a complete copy is never fetched or checked again here.
@@ -1230,7 +1300,6 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       state.message = state.paused ? null : outcome.message;
       renderUsage();
     }
-    if (outcome.complete) await tidy({replaced: true}).catch(() => []);
     return outcome;
   }
   const verify = () => act(async opened => {
@@ -1262,6 +1331,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     try { await within(Promise.resolve(course?.remove?.()), slowMs); }
     catch { message += ' ' + text.removedCourseFailed; }
     await reread(opened);
+    await readOwn();
     return message;
   });
   const removeOther = version => act(async opened => {
@@ -1397,31 +1467,18 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // The runtime's save and the course's own part, from one yes. show: puts
   // progress in the notice. Saved is said only of what is saved.
   async function saveBoth(names, agreed, own, accept, show) {
-    let mine = null, settled = false;
-    const start = () => {
-      accept();
-      if (own === null || !course?.save) return;
-      mine = Promise.resolve().then(() => course.save()).then(value => value !== false, () => false)
-        .then(value => { settled = true; return value; });
-    };
-    let outcome;
-    if (own !== null && state.saved === 'complete' && agreed.missing === 0) {
-      // Linux is saved already: only the course's own pages are missing.
-      start();
-      outcome = {complete: true, changed: false, message: text.savedAll};
-    } else outcome = await runSave(names, {agreed, onStart: start, onStall: show});
-    if (!mine) return outcome;
-    if (!settled) show(outcome.complete ? text.courseSaving : outcome.message);
-    const saved = await mine;
-    if (!saved) remember('offer', null);
-    return {...outcome, message: !saved ? outcome.message + ' ' + text.courseFailed
-      : outcome.complete ? text.courseSaved : outcome.message};
+    const outcome = await runSave(names, {agreed, onStart: accept, onStall: show, lessons: own !== null});
+    if (outcome.lessons === false) remember('offer', null);
+    return outcome;
   }
   // What is on this device now: hello once, usage each time (it grows as
   // Linux runs), or null when it could not be read. Never waits for the site.
   async function current() {
     if (!state.busy) await readFiles();
     return state.read === 'ok' ? state.usage : null;
+  }
+  async function readOwn() {
+    if (together) state.own = await ownMissing();
   }
   // Whether the site says this version may be saved.
   async function hosted() {
@@ -1446,6 +1503,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const usage = await current();
     if (!usage || state.busy || !await hosted()) return false;
     const own = await ownMissing();
+    if (together) state.own = own;
     if (own === null || state.busy) return false;
     const missing = () => { const plan = price(); return plan && {plan, bytes: plan.missing + own}; };
     if (!(missing()?.bytes > 0)) return false;
@@ -1605,6 +1663,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     reveal(false);
     learn();
     render();
+    if (together) readOwn().then(render);
   }).observe(panel, {attributes: true, attributeFilter: ['open']});
   const resumed = recall('saving') ? resume().catch(() => false) : Promise.resolve(false);
   return {state, refresh: () => { reveal(true); return refresh(); }, save: async () => (await runSave()).result, verify, remove, section, built, needSet, tidy, resumed};

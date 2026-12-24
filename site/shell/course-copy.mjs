@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: MIT
+// NEW in @lab-platform/shell: a course's own part of its offline copy, for a
+// course whose lessons each have a page of their own
+// (docs/offline-update-design.md, "A course of small pages"). It saves every
+// lesson that course-files.json lists, checks each file, and brings a saved
+// copy up to date by itself. course-worker.js reads the copy. The Settings
+// panel is runtime-offline.mjs, which takes the object that this gives as its
+// course option.
+import {digest, LIST, readCourseFiles} from './course-files.mjs';
+
+const TRIES = 4;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// appId: the course's id, the same as COURSE_ID in its sw.js. root: the
+// address of the course's first page. runtimeSaved: a function that says
+// whether the learner's saved runtime is the version named (runtime-offline.mjs
+// remembers it), so that saved lessons never move on to a runtime that is
+// not on this device.
+export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = savedRuntime(appId), pauseMs = 1000,
+  storage = globalThis.caches, container = globalThis.navigator?.serviceWorker, locks = globalThis.navigator?.locks,
+  online = () => globalThis.navigator?.onLine !== false} = {}) {
+  const base = new URL('./', root), prefix = `${appId}:${base.pathname}:`;
+  const COPY = prefix + 'lessons-', KEPT = prefix + 'visited', READERS = prefix + 'readers';
+  const mark = new URL('__saved__', base).href, known = new URL('__files__', base).href, at = path => new URL(path, base).href;
+  const supported = Boolean(storage && container);
+  const registered = supported ? container.register(new URL(worker, base), {scope: base.href, updateViaCache: 'none'}).then(() => true, () => false)
+    : Promise.resolve(false);
+  // What this page has loaded from the course: its own address, and its scripts and styles.
+  const loaded = () => [...new Set([location.href, ...performance.getEntriesByType('resource').map(entry => entry.name)])].map(name => new URL(name))
+    .filter(url => url.origin === base.origin && url.pathname.startsWith(base.pathname) && !url.search && !/\/(course-files\.json|sw\.js)$/.test(url.pathname));
+  const nameOf = url => url.origin + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
+  // The SHA-256 of each of them, taken once and now, while the browser still has
+  // the very files that this page runs. null: not known, so the page counts as another version.
+  const shown = !supported ? Promise.resolve(null) : Promise.all(loaded().map(async url => {
+    const answer = await fetch(url.origin + url.pathname);
+    if (!answer.ok) throw new Error('Not read');
+    return [nameOf(url), await digest(await answer.arrayBuffer())];
+  })).catch(() => null);
+  let wish = false;  // whether the learner asked for the copy that is being saved
+
+  async function list(ms = 8000) {
+    const url = new URL(LIST, base);
+    url.searchParams.set('check', crypto.randomUUID());
+    const answer = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(ms)});
+    if (!answer.ok) throw new Error('The list of the course’s files did not load.');
+    return readCourseFiles(await answer.json());
+  }
+  // The copies on this device, newest first: {name, id, runtime, savedAt}, with
+  // id null for one that is not complete.
+  async function copies() {
+    if (!supported) return [];
+    const found = [];
+    for (const name of await storage.keys()) {
+      if (!name.startsWith(COPY)) continue;
+      // Not storage.open, which would bring back a copy that another tab removes just now.
+      const row = await storage.match(mark, {cacheName: name});
+      found.push({name, id: null, savedAt: 0, ...(row ? await row.json().catch(() => ({})) : {})});
+    }
+    return found.sort((one, two) => two.savedAt - one.savedAt);
+  }
+  const saved = async () => (await copies()).find(copy => copy.id) ?? null;
+  const good = async (answer, file) => {
+    const bytes = await answer.arrayBuffer();
+    return bytes.byteLength === file.bytes && await digest(bytes) === file.sha256 ? bytes : null;
+  };
+  async function fetched(file) {
+    for (let turn = 1; ; turn++) {
+      let answer = null;
+      try {
+        // The SHA-256 in the address passes a cache that still holds the file of before.
+        answer = await fetch(at(file.path) + '?v=' + file.sha256.slice(0, 16), {cache: 'no-store', signal: AbortSignal.timeout(30_000)});
+        const bytes = answer.ok ? await good(answer.clone(), file) : null;
+        if (bytes) return new Response(bytes, {headers: {'Content-Type': answer.headers.get('Content-Type') ?? ''}});
+      } catch { /* No answer: tried again below. */ }
+      if (turn === TRIES || !online()) throw new Error('A file of the course did not load: ' + file.path);
+      await wait(pauseMs * 2 ** turn * (answer?.status === 429 ? 4 : 1));
+    }
+  }
+  // Fills a copy with the files of the list. What is here already, in any
+  // copy, is used again once its SHA-256 matches. The mark comes last, and
+  // only then do the other copies and the pages kept from visits go.
+  async function fill(files, progress) {
+    const name = COPY + files.id, cache = await storage.open(name);
+    const others = await Promise.all((await copies()).filter(copy => copy.name !== name).map(copy => storage.open(copy.name)));
+    if (await storage.has(KEPT)) others.push(await storage.open(KEPT));
+    const queue = [...files.files];
+    let done = 0;
+    await Promise.all(Array.from({length: 6}, async () => {
+      for (let file; (file = queue.shift());) {
+        try {
+          const href = at(file.path);
+          const own = await cache.match(href);
+          if (!own || !await good(own, file)) {
+            let answer = null;
+            for (const other of others) {
+              const old = await other.match(href);
+              if (old && await good(old.clone(), file)) { answer = old; break; }
+            }
+            await cache.put(href, answer ?? await fetched(file));
+          }
+        } catch (error) {
+          queue.length = 0;
+          throw error;
+        }
+        progress?.(++done, files.files.length);
+      }
+    }));
+    // Once more, as the files lie on this device.
+    for (const file of files.files) {
+      const here = await cache.match(at(file.path));
+      if (!here || !await good(here, file)) throw new Error('A saved file of the course is damaged: ' + file.path);
+    }
+    await cache.put(mark, new Response(JSON.stringify({id: files.id, runtime: files.runtime, savedAt: Date.now()})));
+    await use(name, files);
+    await tidy(name);
+  }
+  // Whether this page's own files are those of the list.
+  async function matches(files) {
+    const now = new Map(files.files.map(file => [at(file.path), file.sha256])), rows = await shown;
+    return Boolean(rows?.length) && rows.every(([name, sha]) => now.get(name) === sha);
+  }
+  // Tells the worker that this page may read from a copy, because they are the
+  // same version. In every case the worker forgets the pages that are closed.
+  async function use(name, files) {
+    const copy = await matches(files) ? name : null, active = (await container.getRegistration(base.href))?.active;
+    if (!active) return;
+    const {port1, port2} = new MessageChannel();
+    const done = new Promise(resolve => { port1.onmessage = resolve; });
+    active.postMessage({copy}, [port2]);
+    await Promise.race([done, wait(2000)]);
+    port1.close();
+  }
+  // Removes the copies from before, but none that an open page still reads.
+  async function tidy(name) {
+    const read = new Set();
+    if (await storage.has(READERS)) {
+      const cache = await storage.open(READERS);
+      for (const request of await cache.keys()) read.add(await (await cache.match(request))?.text());
+    }
+    for (const copy of await copies()) if (copy.name !== name && !read.has(copy.name)) await storage.delete(copy.name);
+    if (!read.has(KEPT)) await storage.delete(KEPT);
+  }
+  // One tab at a time saves, updates or removes.
+  const alone = work => locks ? locks.request(prefix + 'copy', work) : work();
+
+  // Saves every lesson. It rejects when a file is missing; the files already
+  // here stay for the next try. It also rejects, with the code 'changed', when
+  // the course has moved to a runtime that is not here since this page was
+  // opened: its lessons would replace those that work.
+  function save({progress} = {}) {
+    wish = true;
+    return alone(async () => {
+      if (!await registered) throw new Error('This browser cannot save the course.');
+      const files = await list();
+      if (files.runtime !== null && !runtimeSaved(files.runtime)) {
+        throw Object.assign(new Error('The course now needs a runtime that is not saved here.'), {code: 'changed'});
+      }
+      await fill(files, progress);
+      return true;
+    }).finally(() => { wish = false; });
+  }
+  // The bytes that a save would still fetch: 0 when the lessons are saved.
+  // Without a connection a saved copy counts as it is.
+  async function missingBytes() {
+    if (!await registered) throw new Error('This browser cannot save the course.');
+    const copy = await saved();
+    let files;
+    try { files = await list(copy ? 3000 : 8000); } catch (error) { if (copy) return 0; throw error; }
+    if (copy && (copy.id === files.id || copy.runtime === files.runtime)) return 0;
+    const name = COPY + files.id;
+    let bytes = 0;
+    for (const file of files.files) if (!await storage.match(at(file.path), {cacheName: name})) bytes += file.bytes;
+    return Math.max(1, bytes);
+  }
+  // Brings the pages kept from visits up to date: what the course no longer has
+  // goes, and what this page has loaded comes in, because a first page loads
+  // before the worker is there. The list tells the worker what it may keep.
+  async function keepVisited(files) {
+    const cache = await storage.open(KEPT), now = new Map(files.files.map(file => [at(file.path), file]));
+    for (const request of await cache.keys()) {
+      const file = now.get(request.url), answer = await cache.match(request);
+      if (answer && !(file && await good(answer, file))) await cache.delete(request);
+    }
+    await cache.put(known, new Response(JSON.stringify(Object.fromEntries([...now].map(([name, file]) => [name, file.sha256])))));
+    for (const url of loaded()) {
+      const file = now.get(nameOf(url));
+      if (!file || await cache.match(nameOf(url))) continue;
+      const answer = await fetch(url.origin + url.pathname);
+      if (answer.ok && await good(answer.clone(), file)) await cache.put(nameOf(url), answer);
+    }
+  }
+  // Brings a saved copy up to date without a question, and finishes a save that
+  // the learner started. It changes no open page. Pages kept from visits that
+  // the course no longer has go, so that old and new never mix.
+  async function update() {
+    if (!await registered || !online()) return false;
+    const here = await copies(), copy = here.find(one => one.id);
+    const files = await list();
+    if (!here.length) {
+      await alone(async () => {
+        // A save may have finished while this waited for its turn.
+        if (await saved()) return;
+        await keepVisited(files);
+        await use(KEPT, files);
+      });
+      return false;
+    }
+    if (copy?.id === files.id) {
+      await alone(async () => { if (await storage.has(copy.name)) { await use(copy.name, files); await tidy(copy.name); } });
+      return false;
+    }
+    if (wish) return false;
+    // A new runtime is large and is asked for, so the lessons wait for the learner's yes.
+    if (files.runtime !== null && !runtimeSaved(files.runtime)) return false;
+    await alone(async () => {
+      // The learner may have removed the course while this waited.
+      const now = await copies();
+      if (now.length && now.find(one => one.id)?.id !== files.id) await fill(files);
+    });
+    return true;
+  }
+  // The lessons' copy goes, and the pages kept from visits. The learner's work stays.
+  const remove = () => alone(async () => {
+    for (const name of await storage.keys()) if (name.startsWith(prefix)) await storage.delete(name);
+  });
+  const updated = update().catch(() => false);
+  return {whole: true, save, missingBytes, remove, update, updated, saved};
+}
+
+// Whether the runtime version that this course's learner saved is the one named.
+export function savedRuntime(appId) {
+  return version => {
+    try { return JSON.parse(localStorage.getItem(`${appId}:runtime:saved`))?.version === version; } catch { return false; }
+  };
+}

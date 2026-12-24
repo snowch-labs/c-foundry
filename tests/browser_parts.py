@@ -72,7 +72,7 @@ SHARED = {
     ],
     'linux': [
         [check('pilot-real-browser', PART='shared'), check('runtime-browser', '$RUNTIME_ROOT')],
-        [check('document-browser'), check('header-check', *(URL + page for page in HEADERS))],
+        [check('offline-browser', '$RUNTIME_ROOT'), check('document-browser'), check('header-check', *(URL + page for page in HEADERS))],
     ],
 }
 
@@ -86,7 +86,7 @@ def parts():
 
 
 # Files that follow from the pages. The build checks them, whatever parts run.
-DIGESTS = {'course.sha256', 'pages.sha256'}
+DIGESTS = {'course.sha256', 'pages.sha256', 'site/course-files.json'}
 
 
 def choose(files, folders):

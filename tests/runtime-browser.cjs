@@ -54,19 +54,32 @@ function checkRelease(root) {
 // .work/web/c-foundry). port 0 picks a free port.
 function serve(root, {site = SITE, port = 0} = {}) {
   const versionRoot = path.join(root, 'runtime-linux', VERSION);
-  const state = {runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  const state = {online: true, runtimeOnline: true, runtimeBytes: 0, refused: 0, status: {state: 'hosted'}, missing: new Set(), slow: null, asked: []};
+  // The pin, with runtime_url moved to this origin.
+  const localPin = () => {
+    const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
+    pin.runtimes[0].runtime_url = `http://127.0.0.1:${server.address().port}${RUNTIME_PATH}`;
+    return Buffer.from(JSON.stringify(pin));
+  };
   const server = http.createServer(async (req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://local').pathname);
     const runtime = name.startsWith('/runtime-linux/');
+    if (!state.online) return req.socket.destroy();
     if (runtime && !state.runtimeOnline) { state.refused++; return req.socket.destroy(); }
     if (state.missing.has(name)) return res.writeHead(404).end();
     if (runtime) state.asked.push(name);
     if (runtime && state.slow && name.endsWith(state.slow)) await new Promise(resolve => setTimeout(resolve, 5000));
     let body, file;
     if (name === '/c-foundry/runtime.json') {
-      const pin = JSON.parse(fs.readFileSync(path.join(REPO, 'runtime.json'), 'utf8'));
-      pin.runtimes[0].runtime_url = `http://127.0.0.1:${server.address().port}${RUNTIME_PATH}`;
-      body = Buffer.from(JSON.stringify(pin));
+      body = localPin();
+      file = name;
+    } else if (name === '/c-foundry/course-files.json') {
+      // The list of the course's files, with the pin as it is served here.
+      const list = JSON.parse(fs.readFileSync(path.join(site, 'course-files.json'), 'utf8')), pin = localPin();
+      const row = list.files.find(item => item.path === 'runtime.json');
+      list.bytes += pin.length - row.bytes;
+      Object.assign(row, {bytes: pin.length, sha256: sha256(pin)});
+      body = Buffer.from(JSON.stringify(list));
       file = name;
     } else if (name === '/runtime-linux/status.json') {
       body = Buffer.from(JSON.stringify({runtime: 'runtime-linux', versions: {[VERSION]: state.status}}));
@@ -258,19 +271,19 @@ async function main() {
     report.afterStop = await build(page, L12);
     assert.match(report.afterStop.output, /First\nSecond/);
 
-    // Save Linux from Settings, with the header busy.
+    // Save the course from Settings, with the header busy. tests/offline-browser.cjs then goes through the lessons.
     await openLinux(page);
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status')?.textContent ?? ''));
     started = Date.now();
     await page.click('#runtime-save');
     await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
-    await page.waitForFunction(() => /^Linux is saved on this device|could not be saved|no room|Saving stopped/.test(
+    await page.waitForFunction(() => /^Every lesson and Linux are saved|could not be saved|no room|Saving stopped|has changed since/.test(
       document.querySelector('#runtime-offline-status').textContent), null, {timeout: 900_000}).catch(async error => {
       throw Error(`${error.message} Settings says: ${await page.textContent('#runtime-offline-status')}`);
     });
     report.save = {ms: Date.now() - started, status: await page.textContent('#runtime-offline-status'),
       storage: await page.textContent('#runtime-storage')};
-    assert.match(report.save.status, /^Linux is saved on this device/);
+    assert.match(report.save.status, /^Every lesson and Linux are saved on this device/);
     assert.equal(await page.locator('#runtime-save').isVisible(), false);
     assert.equal(await frameCount(page), 1, 'the save had its own frame');
     await page.click('[data-status-close]');
@@ -384,7 +397,7 @@ async function main() {
     assert.equal(await third.evaluate(() => caches.has('runtime ' + location.origin + '/runtime-linux/v0.2.0-rc.1/')), true, 'a saved copy stays');
     assert.equal(await update.locator('[data-source-link]').count(), 1);
     await update.locator('[data-offer-later]').click();
-    assert.match(await update.textContent(), /^Nothing was saved\. You can save Linux in Settings\.$/);
+    assert.match(await update.textContent(), /^Nothing was saved\. You can save this course in Settings\.$/);
     await later.close();
 
     // The browser blocks storage for the site: Linux works, and only saving does not.

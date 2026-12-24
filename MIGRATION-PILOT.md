@@ -9,7 +9,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
 - Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Runtime: the runtime-linux release pinned in `runtime.json`. The pilot was written on `snowch-labs/course-and-lab-shared`'s Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- App shell and test harness: `snowch-labs/course-and-lab-shared` at `53b504a4e36bbf9e365ea4687654de0254d7ead2`.
+- App shell and test harness: `snowch-labs/course-and-lab-shared` at `0c384081b94ee907aefc5aaa29c40c239814ba71`.
 - The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
 - On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
@@ -304,7 +304,7 @@ sed -i -E \
 - Optional lesson extensions and curated reference sections.
 - Bundled manual readers, manual texts, POSIX demonstrations and native checker commands.
 - Chapter practices and their old exercise scaffolds.
-- The old inline Wasm compiler, 32-bit guest, offline service worker and generated native mirrors.
+- The old inline Wasm compiler, 32-bit guest, old service worker and generated native mirrors.
 - GPU/CUDA material and all later chapters.
 
 These omissions are review items, not claims that the two chapters are complete migrations.
