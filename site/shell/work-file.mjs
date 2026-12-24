@@ -12,18 +12,22 @@ const MOST_BYTES = 20_000_000;
 export const defaultWorkFileText = {
   exportWork: 'Export work',
   importWork: 'Import work',
-  exported: (file, count) => `Your work in ${lessons(count)} is in the file ${file}. Look in your downloads.`,
+  exported: (file, count) => `Look in your downloads for the file ${file}. It has your work in ${lessons(count)}.`,
   nothing: 'There is no work to export yet.',
-  exportFailed: 'Your work could not be exported. It is still here.',
+  exportFailed: 'Your work could not be exported.',
+  // The page holds typing that the browser could not save.
+  unsaved: 'Your newest work on this page is not saved in this browser. Copy your code first, then open the page again.',
   // The file is no work file, or is damaged.
   notWork: 'This file has no exported work. Nothing changed.',
   otherCourse: (name, other) => `This file has work from ${other}, not from ${name}. Nothing changed.`,
   same: 'The work in this file is already here. Nothing changed.',
   // both: lessons that have different work here and in the file; more: lessons that have work only in the file.
   question: (both, more) => `Your work here and in the file is different in ${lessons(both)}. Which do you want to keep?` +
-    (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
-  useFile: 'Work in the file',
-  keepHere: 'Work here',
+    ' The other version is then lost.' + (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
+  useFile: 'Use the work in the file',
+  keepHere: 'Keep the work here',
+  // Another tab saved work while the question was open.
+  changed: 'Your work here has changed since the question. Nothing came in. Choose Import work again.',
   cancel: 'Cancel',
   importFailed: 'The work could not be imported. Your browser may be out of room. Nothing changed.',
   imported: count => `The work in ${lessons(count)} came in from the file.`,
@@ -34,8 +38,10 @@ export const defaultWorkFileText = {
 //     this course: what mountCourseReset clears, and programs that are the
 //     learner's own, as in a playground.
 //   count(keys): how many lessons those entries are of; by default, one each.
+//   workKept(): whether all the work on the page is saved in this browser. If it
+//     is not, an export would miss the newest work, and an import would lose it.
 //   after: the element in the panel that the row follows.
-export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
+export function mountWorkFile({appId, name, isWork, count = keys => keys.length, workKept = () => true,
   dialog = '#app-status-dialog', after = '.runtime-storage-note', text: custom = {},
   storage = browserStorage('localStorage'), session = browserStorage('sessionStorage'), now = () => new Date(),
   reload = () => globalThis.location.reload(), document: doc = globalThis.document} = {}) {
@@ -48,7 +54,7 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
   const section = doc.createElement('section');
   section.id = 'work-file';
   section.innerHTML = `<div class="status-actions" id="work-file-actions"><button type="button" id="work-file-export"></button>
-<button type="button" id="work-file-import"></button><input type="file" id="work-file-input" accept=".json,application/json" hidden></div>
+<button type="button" id="work-file-import"></button><input type="file" id="work-file-input" hidden></div>
 <div id="work-file-confirmation" hidden><p id="work-file-question"></p>
 <div class="status-actions"><button type="button" id="work-file-here" aria-describedby="work-file-question"></button>
 <button type="button" id="work-file-use" aria-describedby="work-file-question"></button>
@@ -70,6 +76,7 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
 
   $('export').addEventListener('click', event => {
     if (event.detail > 1) return;
+    if (!workKept()) return say(text.unsaved);
     try {
       const entries = work();
       if (!entries.length) return say(text.nothing);
@@ -100,18 +107,21 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
     return entries.length ? entries : text.notWork;
   }
 
-  // All of it or none.
-  function write(entries) {
+  // All of it or none. here: the work that the learner was asked about.
+  function write(entries, here) {
+    if (!workKept()) return say(text.unsaved);
     const back = [];
     try {
+      const now = new Map(work());
+      if (entries.some(([key]) => now.get(key) !== here.get(key))) return say(text.changed);
       for (const [key, value] of entries) {
         back.push([key, storage.getItem(key)]);
         storage.setItem(key, value);
       }
     } catch {
-      for (const [key, was] of back) {
-        try { storage.removeItem(key); if (was !== null) storage.setItem(key, was); } catch { /* It had room before. */ }
-      }
+      // First out with all that came in: only then is there room for what was here.
+      for (const [key] of back) try { storage.removeItem(key); } catch { /* The next loop tells. */ }
+      for (const [key, was] of back) if (was !== null) try { storage.setItem(key, was); } catch { /* It had room before. */ }
       return say(text.importFailed);
     }
     try { session.setItem(TOLD, String(count(entries.map(([key]) => key)))); } catch { /* The page shows the work all the same. */ }
@@ -126,6 +136,7 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
   $('import').addEventListener('click', event => {
     if (event.detail > 1) return;
     say('');
+    if (!workKept()) return say(text.unsaved);
     $('input').value = '';
     $('input').click();
   });
@@ -138,20 +149,20 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
     try { here = new Map(work()); } catch { return say(text.importFailed); }
     const both = entries.filter(([key, value]) => here.has(key) && here.get(key) !== value), more = entries.filter(([key]) => !here.has(key));
     if (!both.length && !more.length) return say(text.same);
-    if (!both.length) return write(more);
+    if (!both.length) return write(more, here);
     const keys = list => count(list.map(([key]) => key));
-    waiting = {both, more};
+    waiting = {both, more, here};
     $('question').textContent = text.question(keys(both), more.length ? keys(more) : 0);
     ask(true);
     $('here').focus();
   });
   const answer = choose => event => {
     if (event.detail > 1 || !waiting) return;
-    const {both, more} = waiting, entries = choose(both, more);
+    const {both, more, here} = waiting, entries = choose(both, more);
     waiting = null;
     ask(false);
     $('import').focus();
-    if (entries.length) write(entries);
+    if (entries.length) write(entries, here);
   };
   $('here').addEventListener('click', answer((both, more) => more));
   $('use').addEventListener('click', answer((both, more) => [...both, ...more]));

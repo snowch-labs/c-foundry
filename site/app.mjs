@@ -210,11 +210,14 @@ async function olderSaved() {
 // Reading localStorage itself throws when the browser blocks storage. The
 // save panel then works without remembering an answer.
 const storage = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
+// A lesson says so when the browser does not keep the learner's code.
+const workKept = () => !document.querySelector('main [data-storage].is-problem');
 const actions = document.querySelector('header .header-actions');
 if (actions) {
   const dialog = mountAppStatus(actions);
   // Export work and Import work. They need no Linux part.
-  mountWorkFile({appId: shell.appId, name: 'C Foundry', isWork: chapter.isLessonWork, count: chapter.lessonsOf, after: '[data-status-missing]'});
+  mountWorkFile({appId: shell.appId, name: 'C Foundry', isWork: chapter.isLessonWork, count: chapter.lessonsOf, workKept,
+    after: '[data-status-missing]'});
   // The Linux part needs the pin. If it cannot be read, opening Settings tries
   // again, and says so until it works.
   const missing = dialog.querySelector('[data-status-missing]');
@@ -254,8 +257,7 @@ const router = createRouter({
   },
   enter() { page = mountPage(); },
   linuxRuns: () => Boolean(environment.current),
-  // A lesson says so when the browser does not keep the learner's code.
-  workKept: () => !document.querySelector('main [data-storage].is-problem'),
+  workKept,
 });
 mountManuals({...shell.manuals, getRoute: () => router.current ?? ''});
 mountHeaderControls({baseMeta: 'c-foundry-base'});

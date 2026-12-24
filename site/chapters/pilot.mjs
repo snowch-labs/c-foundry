@@ -324,7 +324,7 @@ export function mount(main, {runner, environment, built}) {
   function restarted(lesson) {
     try {
       const {started} = JSON.parse(localStorage.getItem(lesson.key)) ?? {};
-      return started !== undefined && started !== lesson.started;
+      return typeof started === 'string' && started !== lesson.started;
     } catch {
       return false;
     }
@@ -511,7 +511,8 @@ export function mount(main, {runner, environment, built}) {
       // stood here before, also after a restart.
       lesson.code.autocomplete = 'off';
       const draft = asked(lesson, renewed(lesson, JSON.parse(saved)));
-      lesson.started = draft?.started;
+      // Text only: a file changed by hand can bring anything.
+      lesson.started = typeof draft?.started === 'string' ? draft.started : undefined;
       lesson.place = placeOf(draft);
       if (saved === null || isMark(draft)) {
         kept(lesson, EDITS);
