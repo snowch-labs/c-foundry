@@ -19,7 +19,7 @@
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 9 of 9</span></p>
-<article id="lesson-9" data-lesson="decisions-loops-9" class="pilot-lesson">
+<article id="lesson-9" data-lesson="decisions-loops-9" data-timeout="10" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.9 A loop inside a loop</h1>
 <div class="intro">
 <p>A loop can stand inside another loop. The <code>for</code> loop is the outer loop here. The <code>while</code> loop stands between its braces and is the inner loop.</p>
@@ -113,14 +113,14 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Make the program print four rows of five stars. Change two numbers.</li><li>Then put <code>i</code> in place of the 5 on line 6. Predict how many stars each row gets.</li></ol>
+<ol><li>Make the program print four rows of five stars. Change two numbers.</li><li>Then put <code>i</code> in place of the 5 on line 6. Predict how many stars each of the four rows gets.</li></ol>
 </details>
 </div>
 </li>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-decisions-loops-9" data-fix data-fix-variant-pattern="\bn\s*&lt;=\s*4\b" data-fix-variant-replacement="n &lt;= 6" data-fix-variant-find="the condition that ends each row at 4" data-fix-variant-change="6 in place of 4" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-decisions-loops-9" data-fix data-fix-variant-pattern="&lt;=\s*4\b" data-fix-variant-replacement="&lt;= 6" data-fix-variant-find="the condition that ends each row at 4" data-fix-variant-change="6 in place of 4" aria-label="Fix this code">
 <p data-fix-goal>This program should print three rows, each with the numbers 1 to 4. Only the first row has numbers. The program has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -144,12 +144,12 @@ int main(void) {
 <pre data-fix-variant-target hidden>123456
 123456
 123456</pre>
-<template data-fix-hint data-phase="flood">The inner loop never ends now, because <code>n</code> goes back to its start in each pass of that loop. The start belongs in the outer loop, above the inner one.</template>
-<template data-fix-hint data-phase="output" data-when-output="^1234\n01234">From the second row on, your rows begin with 0. With which number should <code>n</code> start each row?</template>
+<template data-fix-hint data-phase="timeout" data-when-code="while\s*\([^)]*\)\s*\{[^}]*\bn\s*=\s*1\s*;">The inner loop never ends now, because <code>n</code> goes back to its start in each pass of that loop. The start belongs in the outer loop, above the inner one.</template>
+<template data-fix-hint data-phase="output" data-when-output="^01234">Your output has a row that begins with 0. With which number should <code>n</code> start each row?</template>
 <template data-fix-hint data-phase="output" data-when-output="^1234\n5">The numbers go on from row to row now. Each row should begin with 1 again.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the condition that ends each row at 4.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the condition that ends each row at 4, with the sign for less than or equal.</template>
 <template data-fix-hint data-phase="variant-fail">The page put 6 in place of 4, and the rows did not end at 6. Let the inner loop print the numbers.</template>
-<template data-hint-general>After the first row, <code>n</code> is 5, so the inner loop makes no more passes. What must <code>n</code> be when the next row begins?</template>
+<template data-hint-general>Follow <code>n</code> through the first row and into the second. What must <code>n</code> be when each row begins?</template>
 <template data-fix-pass>Each row starts to count from 1 now.</template>
 <template data-answer data-answer-lines="4-5"><p>These two lines should change places:</p>
 <pre class="code-block">    for (int i = 0; i &lt; 3; i++) {

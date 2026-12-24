@@ -143,7 +143,7 @@ def parse_chapter(name):
     return raw, parser.lessons
 
 
-def host_build(gcc, source, werror=False):
+def host_build(gcc, source, werror=False, limit=3):
     """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -154,7 +154,11 @@ def host_build(gcc, source, werror=False):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        executed = subprocess.run([str(root/'program')], capture_output=True, encoding='utf-8', errors='replace', timeout=10)
+        try:
+            executed = subprocess.run([str(root/'program')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', timeout=limit)
+        except subprocess.TimeoutExpired:
+            # As timeout reports it in the guest: a loop that never ends.
+            executed = subprocess.CompletedProcess(['program'], 124, '', '')
         return compiled, executed
 
 
