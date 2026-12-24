@@ -3,7 +3,7 @@
 // into each section, so every storage key, cache name, event name and download
 // ID is derived from appId unless a section overrides it explicitly.
 import {preferenceKeys} from './code-runner-settings.mjs';
-import {referencesFor} from './manuals.mjs';
+import {callReference, referencesFor} from './manuals.mjs';
 
 const appIdPattern = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -13,8 +13,10 @@ export function defineShell({appId, appName, runner = {}, appStatus = {}, restar
   // Manuals is optional; a reference map is validated here so a bad entry fails
   // the build rather than a lesson. A function is validated when it is called.
   if (manuals != null) {
-    if (typeof manuals !== 'object' || !manuals.references) throw new Error('manuals needs references (a map or a function).');
-    if (typeof manuals.references !== 'function') for (const route of Object.keys(manuals.references)) referencesFor(manuals.references, route);
+    if (typeof manuals !== 'object' || !manuals.references && !manuals.reference) throw new Error('manuals needs references (a map or a function) or a reference of calls.');
+    if (manuals.reference && manuals.references) throw new Error('manuals takes references or a reference, not both.');
+    if (manuals.reference) callReference(manuals.reference);
+    else if (typeof manuals.references !== 'function') for (const route of Object.keys(manuals.references)) referencesFor(manuals.references, route);
   }
   return {
     appId, appName,

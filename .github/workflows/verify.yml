@@ -24,13 +24,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: a123689022e69f1fe1eaa1b6c88ac535a418e39e
+          ref: 5c896a6e627a8a3411c13b5180363e019e25915e
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
         run: |
           python3 -B build.py preflight
-          python3 -B -m unittest discover -s tests
+          # The files run at the same time. One failure fails the step.
+          printf '%s\n' tests/test_*.py | xargs -n 1 basename | xargs -P 4 -n 1 python3 -B -m unittest discover -s tests -p
       # Every shared rule that applies to the course has an answer, and an answer
       # "partly" or "does-not-meet" has an issue. The rules are those of the pinned commit.
       - name: Check the answers to the shared rules
@@ -68,7 +69,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: a123689022e69f1fe1eaa1b6c88ac535a418e39e
+          ref: 5c896a6e627a8a3411c13b5180363e019e25915e
           path: .work/shared
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
@@ -111,7 +112,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: a123689022e69f1fe1eaa1b6c88ac535a418e39e
+          ref: 5c896a6e627a8a3411c13b5180363e019e25915e
           path: .work/shared
           persist-credentials: false
       - name: Install the shared project's locked browser harness

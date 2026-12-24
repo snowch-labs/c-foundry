@@ -1,0 +1,16 @@
+name: Something was unclear
+description: Tell us which part of a chapter was unclear.
+body:
+  - type: input
+    id: chapter
+    attributes:
+      label: Chapter
+    validations:
+      required: true
+  - type: textarea
+    id: unclear
+    attributes:
+      label: What was unclear?
+      description: The number of the lesson helps us to find the place. Everybody can read what you write here.
+    validations:
+      required: true
