@@ -14,6 +14,8 @@
     {"lesson": "values-4", "replace": [["(double)7 / 2", "7.0 / 2"]], "output": "3.5\n3.0", "status": 0},
     {"lesson": "values-5", "replace": [["value - 1", "value - 2"]], "output": "4294967294\n4294967295", "status": 0},
     {"lesson": "values-5", "replace": [["    return 0;", "    printf(\"%d\\n\", 0 - 1);\n    return 0;"]], "output": "4294967295\n4294967295\n-1", "status": 0},
+    {"lesson": "decisions-loops-9", "replace": [["i < 2", "i < 4"], ["stars < 3", "stars < 5"]], "output": "*****\n*****\n*****\n*****", "status": 0},
+    {"lesson": "decisions-loops-9", "replace": [["i < 2", "i < 4"], ["stars < 3", "stars < i"]], "output": "\n*\n**\n***", "status": 0},
     {"lesson": "functions-1", "replace": [["Verse 2\\n\");\n    sing();\n", "Verse 2\\n\");\n    sing();\n    printf(\"Verse 3\\n\");\n    sing();\n"]], "output": "Verse 1\nla la la\nVerse 2\nla la la\nVerse 3\nla la la", "status": 0},
     {"lesson": "functions-2", "replace": [["size = 4", "size = 6"]], "output": "******\n*****", "status": 0},
     {"lesson": "functions-2", "replace": [["    stars(size - 1);\n", "    stars(size - 1);\n    stars(10);\n"]], "output": "****\n***\n**********", "status": 0},

@@ -19,7 +19,7 @@ const steps = require('./fix-steps.json').lessons;
 
 const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-program/lesson-3', 'first-program/lesson-4',
   'first-program/lesson-5', 'first-program/task', 'values/lesson-1', 'values/lesson-2', 'values/lesson-3',
-  'values/lesson-4', 'values/lesson-5', 'values/task', 'functions/lesson-1', 'functions/lesson-2',
+  'values/lesson-4', 'values/lesson-5', 'values/task', 'decisions-loops/lesson-9', 'functions/lesson-1', 'functions/lesson-2',
   'functions/lesson-3', 'functions/lesson-4', 'functions/lesson-5', 'functions/lesson-7',
   'arrays-text/lesson-1', 'arrays-text/lesson-2', 'arrays-text/lesson-3', 'arrays-text/lesson-4', 'arrays-text/lesson-5', 'arrays-text/lesson-6',
   'pointers/lesson-1', 'pointers/lesson-2', 'pointers/lesson-3', 'pointers/lesson-4', 'pointers/lesson-5', 'pointers/lesson-6', 'pointers/lesson-7', 'pointers/lesson-8'];

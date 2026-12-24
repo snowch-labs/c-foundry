@@ -162,6 +162,21 @@
        {"name": "unsigned removed and %u", "replace": [["unsigned int seats", "int seats"], ["\"%d\\n\", seats", "\"%u\\n\", seats"]], "phase": "source", "hint": "With a plain int nothing wraps"},
        {"name": "the subtraction turned round", "replace": [["seats - 5", "5 - seats"]], "phase": "output", "hint": "The subtraction in the given program is right"},
        {"name": "seats - 1", "replace": [["seats - 5", "seats - 1"]], "phase": "output", "hint": "The subtraction in the given program is right"}]},
+    {"lesson": "decisions-loops-9", "starter": "***\n***",
+     "fixes": [
+       {"name": "the counter starts in the outer loop", "replace": [["    int n = 1;\n    for (int i = 0; i < 3; i++) {\n", "    for (int i = 0; i < 3; i++) {\n        int n = 1;\n"]]},
+       {"name": "set back above the inner loop", "replace": [["        while (n <= 4)", "        n = 1;\n        while (n <= 4)"]]},
+       {"name": "a counter of its own", "replace": [["    int n = 1;\n", ""], ["        while (n <= 4) {\n            printf(\"%d\", n);\n            n = n + 1;\n        }\n", "        for (int j = 1; j <= 4; j++) {\n            printf(\"%d\", j);\n        }\n"]]},
+       {"name": "set back below the inner loop", "replace": [["        printf(\"\\n\");", "        printf(\"\\n\");\n        n = 1;"]]}],
+     "attempts": [
+       {"name": "back to 0", "replace": [["        printf(\"\\n\");", "        printf(\"\\n\");\n        n = 0;"]], "phase": "output", "hint": "Your output has a row that begins with 0."},
+       {"name": "0 in every row", "replace": [["        while (n <= 4)", "        n = 0;\n        while (n <= 4)"]], "phase": "output", "hint": "Your output has a row that begins with 0."},
+       {"name": "back to 1 inside the inner loop", "replace": [["            n = n + 1;", "            n = n + 1;\n            n = 1;"]], "phase": "timeout", "hint": "The inner loop never ends now"},
+       {"name": "the wrong counter tested", "replace": [["while (n <= 4)", "while (i <= 4)"]], "phase": "timeout", "hint": ""},
+       {"name": "the numbers go on", "replace": [["n <= 4", "n <= 4 * (i + 1)"]], "phase": "output", "hint": "The numbers go on from row to row now."},
+       {"name": "more rows", "replace": [["i < 3", "i < 4"]], "phase": "output", "hint": ""},
+       {"name": "the numbers typed in", "replace": [["        while (n <= 4) {\n            printf(\"%d\", n);\n            n = n + 1;\n        }\n", "        if (n <= 4) {\n            printf(\"1234\");\n        }\n"]], "phase": "variant-fail", "hint": "The page put 6 in place of 4"},
+       {"name": "less than 5", "replace": [["        while (n <= 4)", "        n = 1;\n        while (n < 5)"]], "phase": "variant-missing", "hint": "Keep the condition that ends each row at 4, with the sign"}]},
     {"lesson": "functions-1", "starter": "Verse 1\nla la la\nVerse 2\nla la la",
      "fixes": [
        {"name": "parentheses added", "replace": [["rest;", "rest();"]]},
