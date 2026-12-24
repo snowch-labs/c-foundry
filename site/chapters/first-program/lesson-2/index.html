@@ -7,21 +7,23 @@
 <title>1.2 Statements in main run in order · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 2 of 5</span></p>
-<article class="pilot-lesson" id="lesson-2" data-lesson="first-program-2">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 2 of 5</span></p>
+<article id="lesson-2" data-lesson="first-program-2" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">1.2 Statements in main run in order</h1>
+<div class="intro">
 <p>A C program starts by running <code>main</code> from the top of its body. The body is the lines between the braces. Each instruction in the body is a statement, and each statement in this lesson ends with a semicolon. Text from <code>//</code> to the end of a line is a comment: a note for people, which the compiler ignores.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -29,6 +31,15 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-2">main.c<span class="visually-hidden"> for lesson 1.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</pre>
 <textarea id="code-first-program-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-2">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -37,17 +48,17 @@ int main(void) {
     printf(&quot;Second\n&quot;);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-first-program-2" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-program-2" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-first-program-2" data-predict data-answer="No" data-answer-text="no third line">
 <p><span class="lesson-question" id="question-first-program-2">Will line 7, the return line, add a third line to Output?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-2">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="Yes" autocomplete="off"><span>Yes. Output ends with<br><code class="lesson-out">First
+<label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="Yes" autocomplete="off"><span class="lesson-letter">A</span><span>Yes. Output ends with<br><code class="lesson-out">First
 Second
 0</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="No" autocomplete="off"><span>No. Output is only<br><code class="lesson-out">First
+<label class="lesson-choice"><input type="radio" name="predict-first-program-2" value="No" autocomplete="off"><span class="lesson-letter">B</span><span>No. Output is only<br><code class="lesson-out">First
 Second</code></span></label>
 </fieldset>
 <template data-feedback="Yes"><strong>You chose Yes, but there is no third line.</strong> The return line hands the number 0 back to whatever started the program, and prints nothing.</template>
@@ -62,12 +73,12 @@ Second</code></span></label>
 <div class="step-body">
 <p>Read every line of Output.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.2</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 1.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-first-program-2">Output<span class="visually-hidden"> of lesson 1.2</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-2">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-first-program-2">Output<span class="visually-hidden"> of lesson 1.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-program-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -80,11 +91,11 @@ Second</code></span></label>
 <p>The return line ends <code>main</code> and hands a number back to the system that started the program. The word <code>int</code> before <code>main</code> says that this number is a whole number. The number 0 means success. The number is a status, not something to print, so Output does not show it. When a program returns any other number, the status line under Build and run shows that number, for example Program exited with status 3.</p>
 <h3>Watch for</h3>
 <p>Check that each statement has its semicolon and that each opening brace has a closing brace. <a href="../lesson-4/">Lesson 1.4 shows how to read what the compiler reports</a>.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
+<p class="takeaway"><strong>Remember:</strong> Statements in <code>main</code> run from top to bottom. The return line reports a status and prints nothing.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under Build and run.<pre class="pilot-snippet"><code>return 3;</code></pre></li></ol>
+<ol><li>Move the whole line that prints Second, including its semicolon, above the line that prints First. Predict the two lines, then build and run.</li><li>Change the return line to the line below. Predict whether Output changes, then build and run. Read the status line under Build and run.<pre class="code-block"><code>return 3;</code></pre></li></ol>
 </details>
 </div>
 </li>
@@ -93,13 +104,13 @@ Second</code></span></label>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-2" data-fix data-fix-version="2" aria-label="Fix this code">
 <p data-fix-goal>This program prints only the first two lines. The program builds, and has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>Ready
+<pre data-fix-target>Ready
 Set
 Go</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Ready\n&quot;);
@@ -125,19 +136,19 @@ int main(void) {
 }
 </template>
 <template data-answer data-answer-lines="6-7"><p>The last two lines in the braces should be:</p>
-<pre class="pilot-snippet">printf("Go\n");
+<pre class="code-block">printf("Go\n");
 return 0;</pre>
 <p>The return line ends the program, so every message must stand above the return line.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.2 done.</strong></p><a href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 1.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 1.3 Printing with printf</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 1.1 Run your first C program</a><a rel="next" href="../lesson-3/"><span>Next</span> 1.3 Printing with printf</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 1.1 Run your first C program</a><a rel="next" href="../lesson-3/">Next: 1.3 Printing with printf</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -157,7 +168,7 @@ return 0;</pre>
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

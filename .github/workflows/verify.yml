@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 13e68b2d0001a49a5c818aa13c16acc587381f10
+          ref: 6a97b811430704d3b47dbd26367a4de7baafbb3e
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
@@ -68,11 +68,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 13e68b2d0001a49a5c818aa13c16acc587381f10
+          ref: 6a97b811430704d3b47dbd26367a4de7baafbb3e
           path: .work/shared
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
         run: python3 -B build.py
+      - name: Check that the pages keep the shared course style
+        run: node .work/shared/platform/shell/scripts/course-style.mjs --own c-foundry.css .work/web/c-foundry
       # deploy.yml deploys these bytes after the merge, so a stale digest stops here.
       - name: Check the reviewed course inventory
         run: sha256sum --check pages.sha256
@@ -109,7 +111,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 13e68b2d0001a49a5c818aa13c16acc587381f10
+          ref: 6a97b811430704d3b47dbd26367a4de7baafbb3e
           path: .work/shared
           persist-credentials: false
       - name: Install the shared project's locked browser harness

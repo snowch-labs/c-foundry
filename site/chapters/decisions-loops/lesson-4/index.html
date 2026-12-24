@@ -7,22 +7,24 @@
 <title>3.4 Combining conditions · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 4 of 8</span></p>
-<article class="pilot-lesson" id="lesson-4" data-lesson="decisions-loops-4" data-timeout="10" data-typed="number">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 4 of 8</span></p>
+<article id="lesson-4" data-lesson="decisions-loops-4" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.4 Combining conditions</h1>
+<div class="intro">
 <p>Some choices depend on two conditions at once. C has two signs that join two conditions.</p>
 <p>The two bars in the first <code>if</code> line mean “or”. The two ampersands in the second <code>if</code> line mean “and”.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,6 +32,23 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-decisions-loops-4">main.c<span class="visually-hidden"> for lesson 3.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</pre>
 <textarea id="code-decisions-loops-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="17" aria-describedby="position-decisions-loops-4">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -46,16 +65,16 @@ int main(void) {
     }
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-decisions-loops-4" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-decisions-loops-4" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-decisions-loops-4" data-predict data-answer="A" data-answer-text="Half price">
 <p><span class="lesson-question" id="question-decisions-loops-4">You type 70. What does Output show after the question?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-4">
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Half price</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Full price</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Half price
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Half price</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Full price</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Half price
 Teen club</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. A is the right answer for 70.</strong> For “or” one true condition is enough, and 70 is over 64. For “and” both conditions must be true, and 70 is not under 20.</template>
@@ -71,12 +90,12 @@ Teen club</code></span></label>
 <div class="step-body">
 <p>When the program asks, type 70 and choose Enter.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.4</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.4</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.4</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-decisions-loops-4">Output<span class="visually-hidden"> of lesson 3.4</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-4">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-decisions-loops-4">Output<span class="visually-hidden"> of lesson 3.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -85,11 +104,11 @@ Teen club</code></span></label>
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<table class="pilot-table"><caption>Two conditions in one</caption><thead><tr><th scope="col">Written</th><th scope="col">Say</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a || b</code></td><td>or</td><td>at least one condition is true</td></tr>
-<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both are true</td></tr></tbody></table>
+<div class="table-box"><table><caption>Two conditions in one</caption><thead><tr><th scope="col">Written</th><th scope="col">Say</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a || b</code></td><td>or</td><td>at least one condition is true</td></tr>
+<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both are true</td></tr></tbody></table></div>
 <p>English can mislead you here. You might say that children and older people pay half price. But no age is under 12 and also over 64, so the program needs “or”.</p>
 <p>Each side is a whole condition, so <code>age</code> stands on both sides.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> “And” needs both conditions to be true. “Or” needs only one true condition.</p>
+<p class="takeaway"><strong>Remember:</strong> “And” needs both conditions to be true. “Or” needs only one true condition.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -102,13 +121,13 @@ Teen club</code></span></label>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-4" data-fix aria-label="Fix this code">
 <p data-fix-goal>A shop opens at 9 and closes at 17, but for hour 20 this program prints “Open”. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>If you type 20, Output should show:</p>
-<pre class="pilot-output has-output" data-fix-shown>Which hour? <b class="program-typed">20</b>
+<pre data-fix-shown>Which hour? <b class="program-typed">20</b>
 Closed</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 20. When the program ends, the page tries other hours.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int hour = 0;
@@ -130,18 +149,18 @@ int main(void) {
 <template data-hint-general>Take hour 20. Is 20 at least 9? Is 20 less than 17? Should one true condition be enough to open the shop?</template>
 <template data-fix-pass>The shop is now open only when both conditions are true: 9 or later, and before 17.</template>
 <template data-answer data-answer-lines="7"><p>The if line should be:</p>
-<pre class="pilot-snippet">if (hour &gt;= 9 &amp;&amp; hour &lt; 17) {</pre>
+<pre class="code-block">if (hour &gt;= 9 &amp;&amp; hour &lt; 17) {</pre>
 <p>Both conditions must be true, and with <code>&amp;&amp;</code> the whole condition is true only then.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.4 done.</strong></p><a href="../lesson-5/">Next: 3.5 while</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 3.5 while</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 3.3 else if</a><a rel="next" href="../lesson-5/"><span>Next</span> 3.5 while</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 3.3 else if</a><a rel="next" href="../lesson-5/">Next: 3.5 while</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -161,7 +180,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

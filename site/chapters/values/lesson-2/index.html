@@ -7,24 +7,26 @@
 <title>2.2 Variables and assignment · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 2 of 5</span></p>
-<article class="pilot-lesson" id="lesson-2" data-lesson="values-2">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Lesson 2 of 5</span></p>
+<article id="lesson-2" data-lesson="values-2" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">2.2 Variables and assignment</h1>
+<div class="intro">
 <p>Lesson 2.1 gave each variable one value. A program can also change a variable’s value later. Creating a variable with its first value is called initialization. Storing a new value in the variable later is called assignment.</p>
-<pre class="pilot-snippet"><code>int count = 3;
+<pre class="code-block"><code>int count = 3;
 count = 4;</code></pre>
 <p>The first line creates <code>count</code> with the value 3. The second line is an assignment, and <code>count</code> now holds 4.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -32,6 +34,17 @@ count = 4;</code></pre>
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-values-2">main.c<span class="visually-hidden"> for lesson 2.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</pre>
 <textarea id="code-values-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="11" aria-describedby="position-values-2">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -42,15 +55,15 @@ int main(void) {
     printf(&quot;%d %d\n&quot;, total, count);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-values-2" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-values-2" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-values-2" data-predict data-answer="B" data-answer-text="21 4">
 <p><span class="lesson-question" id="question-values-2">Line 7 gives <code>count</code> the value 4. What does the <code>printf</code> line, line 8, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-2">
-<label class="lesson-choice"><input type="radio" name="predict-values-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">28 4</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">21 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">28 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">21 4</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> Line 6 stored the number 21, not the calculation. Changing <code>count</code> later does not change <code>total</code> as well.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 6 stored 21 once. Line 7 changes <code>count</code> and nothing else.</template>
@@ -64,12 +77,12 @@ int main(void) {
 <div class="step-body">
 <p>Output shows the value of <code>total</code> and then the value of <code>count</code> on one line.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-2">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-values-2">Output<span class="visually-hidden"> of lesson 2.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-values-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -79,14 +92,14 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The line that creates <code>total</code> calculates 7 × 3 when it runs and stores 21. The line stores the number, not the calculation, so <code>total</code> does not follow later changes. Assigning 4 changes <code>count</code> and no other variable. The <code>printf</code> line then prints the old total with the new count. To update the total, do the multiplication again and assign the result.</p>
-<table class="pilot-table"><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>price</code></th><th scope="col"><code>count</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
+<div class="table-box"><table><caption>Stored values after each line of the unchanged main.c</caption><thead><tr><th scope="col">Line</th><th scope="col"><code>price</code></th><th scope="col"><code>count</code></th><th scope="col"><code>total</code></th></tr></thead><tbody><tr><td><code>int price = 7;</code></td><td>7</td><td>—</td><td>—</td></tr>
 <tr><td><code>int count = 3;</code></td><td>7</td><td>3</td><td>—</td></tr>
 <tr><td><code>int total = price * count;</code></td><td>7</td><td>3</td><td>21</td></tr>
-<tr><td><code>count = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table>
+<tr><td><code>count = 4;</code></td><td>7</td><td>4</td><td>21</td></tr></tbody></table></div>
 <h3>Watch for</h3>
 <p>Never read a variable before the program has given it a value. A variable created without a value, as in the line below, has no defined value. If the program reads such a variable, GCC usually warns that the variable is used uninitialized, but GCC cannot catch every case.</p>
-<pre class="pilot-snippet"><code>int count;</code></pre>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> An assignment stores a value at the moment the assignment runs. Changing one variable later does not update another.</p>
+<pre class="code-block"><code>int count;</code></pre>
+<p class="takeaway"><strong>Remember:</strong> An assignment stores a value at the moment the assignment runs. Changing one variable later does not update another.</p>
 </div>
 </div>
 </li>
@@ -95,11 +108,11 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-2" data-fix data-fix-variant-pattern="points\s*=\s*5\b" data-fix-variant-replacement="points = 10" data-fix-variant-find="the line that sets points to 5" data-fix-variant-change="points set to 10 and the new bonus set to 6" data-fix-variant-also-pattern="\n\s*bonus\s*=\s*4\s*;" data-fix-variant-also-replacement="&#10;    bonus = 6;" data-fix-variant-also-find="the line that changes the bonus to 4" aria-label="Fix this code">
 <p data-fix-goal>The bonus changes to 4, but the program still prints score=7. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>score=9</pre>
+<pre data-fix-target>score=9</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int points = 5;
@@ -124,11 +137,11 @@ int main(void) {
 <template data-hint-general>The line that creates <code>score</code> stores a number once. Which value does that line use for <code>bonus</code>? The fix belongs below the line that gives <code>bonus</code> the value 4.</template>
 <template data-fix-pass>The score is now worked out after the bonus has changed, so the score uses the new bonus.</template>
 <template data-answer data-answer-lines="after 7"><p>Add this line below the line that gives <code>bonus</code> the value 4:</p>
-<pre class="pilot-snippet">score = points + bonus;</pre>
+<pre class="code-block">score = points + bonus;</pre>
 <p>The variable <code>score</code> keeps its old number until the program stores a new one.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.2 done.</strong></p><a href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 2.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 2.3 Integer division and remainder</a></div>
 </div>
 </li>
 </ol>
@@ -146,7 +159,7 @@ int main(void) {
 }
 </template>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 2.1 Basic types and their printf formats</a><a rel="next" href="../lesson-3/"><span>Next</span> 2.3 Integer division and remainder</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 2.1 Basic types and their printf formats</a><a rel="next" href="../lesson-3/">Next: 2.3 Integer division and remainder</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -166,7 +179,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

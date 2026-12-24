@@ -7,22 +7,24 @@
 <title>1.3 Printing with printf · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 3 of 5</span></p>
-<article class="pilot-lesson" id="lesson-3" data-lesson="first-program-3" data-compiler="gcc">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 3 of 5</span></p>
+<article id="lesson-3" data-lesson="first-program-3" data-compiler="gcc" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">1.3 Printing with printf</h1>
+<div class="intro">
 <p>So far <code>printf</code> has printed fixed text. How can a call print a number? And how do you print a percent sign, which <code>printf</code> treats specially?</p>
 <p>The values inside the parentheses of a call are its arguments. The first argument to <code>printf</code> is the format string: the text in double quotes. Inside the format string, <code>printf</code> reads a sequence that starts with a percent sign as a conversion.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,23 +32,31 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-3">main.c<span class="visually-hidden"> for lesson 1.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.3</span></button></div>
-<textarea id="code-first-program-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-3">#include &lt;stdio.h&gt;
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-first-program-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-first-program-3">#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Count: %d\n&quot;, 3);
     printf(&quot;Progress: 100%%\n&quot;);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-first-program-3" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-program-3" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-first-program-3" data-predict data-answer="C" data-answer-text="C">
 <p><span class="lesson-question" id="question-first-program-3">What does line 5, the <code>printf</code> line for Progress, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-3">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Progress: 100%%</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Progress: 100</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Progress: 100%</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Progress: 100%%</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Progress: 100</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Progress: 100%</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> In a format string, <code>%%</code> asks for one percent sign, so only one is printed.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The <code>%%</code> takes no argument, but it does print something: one percent sign.</template>
@@ -61,12 +71,12 @@ int main(void) {
 <div class="step-body">
 <p>Read the second line of Output, which line 5 printed.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 1.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-first-program-3">Output<span class="visually-hidden"> of lesson 1.3</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-3">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-first-program-3">Output<span class="visually-hidden"> of lesson 1.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-program-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -78,11 +88,11 @@ int main(void) {
 <p>Ordinary text in the format string goes to Output as it is. In the first call, the conversion <code>%d</code> takes the next argument, the whole number 3, and prints its digits. In the second call, <code>%%</code> prints one percent sign and takes no argument.</p>
 <h3>Watch for</h3>
 <p>Give each <code>%d</code> a whole-number argument after the format string. If the argument is missing or has the wrong type, the C standard does not say what happens. The compiler, GCC, warns about most missing or wrong arguments, and this page shows GCC’s warnings at the top of Output.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
+<p class="takeaway"><strong>Remember:</strong> In a format string, <code>%d</code> prints a whole-number argument and <code>%%</code> prints one percent sign.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="pilot-snippet"><code>printf("Count: %d\n", 7);
+<ol><li>Change the two <code>printf</code> lines to the lines below. Predict both lines, then build and run.<pre class="code-block"><code>printf("Count: %d\n", 7);
 printf("Progress: 75%%\n");</code></pre></li></ol>
 </details>
 </div>
@@ -92,11 +102,11 @@ printf("Progress: 75%%\n");</code></pre></li></ol>
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern=",\s*65(?=\s*[,)])" data-fix-variant-replacement=", 40" data-fix-variant-find="the argument 65" data-fix-variant-change="the argument 40" aria-label="Fix this code">
 <p data-fix-goal>This program does not print the number. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>Loaded: 65%</pre>
+<pre data-fix-target>Loaded: 65%</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Loaded: %%d%%\n&quot;, 65);
@@ -122,18 +132,18 @@ int main(void) {
 }
 </template>
 <template data-answer data-answer-lines="4"><p>The printf line should be:</p>
-<pre class="pilot-snippet">printf("Loaded: %d%%\n", 65);</pre>
+<pre class="code-block">printf("Loaded: %d%%\n", 65);</pre>
 <p>One percent sign and the letter d print the number, and two percent signs print one percent sign.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.3 done.</strong></p><a href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 1.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 1.4 Reading compiler errors</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/"><span>Previous</span> 1.2 Statements in main run in order</a><a rel="next" href="../lesson-4/"><span>Next</span> 1.4 Reading compiler errors</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 1.2 Statements in main run in order</a><a rel="next" href="../lesson-4/">Next: 1.4 Reading compiler errors</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -153,7 +163,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

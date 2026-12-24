@@ -99,7 +99,7 @@ async function main() {
       await ended();
       assert.equal(await text('[data-status]'), 'You stopped the program.');
       assert.deepEqual(await main(), ['Build and run']);
-      const named = await page.getAttribute('.pilot-lesson', 'data-lines');
+      const named = await page.getAttribute('article[data-lesson]', 'data-lines');
       assert.equal(named !== null, example[0].lines.length > 1);
       for (const {lines, out} of example) {
         await page.click('[data-build]');

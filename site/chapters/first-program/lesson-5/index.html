@@ -7,22 +7,24 @@
 <title>1.5 What printf returns · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 5 of 5</span></p>
-<article class="pilot-lesson" id="lesson-5" data-lesson="first-program-5">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 5 of 5</span></p>
+<article id="lesson-5" data-lesson="first-program-5" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">1.5 What printf returns</h1>
+<div class="intro">
 <p>Every <code>printf</code> call so far handed back a number that the program ignored. The program in this lesson keeps the number and prints it.</p>
 <p>The names <code>main</code> and <code>printf</code> each stand for a function, a named part of a program that does one job. A function can return a value to the code that called it. The first line in <code>main</code> below keeps the returned value under the name <code>written</code> so the next line can print the value. The name <code>written</code> is a variable: a name that holds a value. Chapter 2 explains variables.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,20 +32,28 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-5">main.c<span class="visually-hidden"> for lesson 1.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.5</span></button></div>
-<textarea id="code-first-program-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-5">#include &lt;stdio.h&gt;
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-first-program-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-first-program-5">#include &lt;stdio.h&gt;
 
 int main(void) {
     int written = printf(&quot;Hi!\n&quot;);
     printf(&quot;count=%d\n&quot;, written);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-first-program-5" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-program-5" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-first-program-5" data-predict data-answer="4" data-answer-text="4">
 <p><span class="lesson-question" id="question-first-program-5">The first <code>printf</code> line, line 4, prints Hi! and a newline. What number will the second <code>printf</code> line show after count=?</span></p>
-<p class="lesson-choices" data-choices><label class="lesson-guess" for="guess-first-program-5">Your answer, one number</label><input id="guess-first-program-5" data-guess type="text" inputmode="numeric" autocomplete="off" size="6" aria-describedby="question-first-program-5"></p>
+<p class="lesson-choices" data-choices><label class="lesson-guess" for="guess-first-program-5">Your answer, one number<input id="guess-first-program-5" data-guess type="text" inputmode="numeric" autocomplete="off" size="6" aria-describedby="question-first-program-5"></label></p>
 <template data-feedback="4"><strong>You typed 4. Output matches.</strong> H, i, ! and one newline: four characters written.</template>
 <template data-feedback="5"><strong>You typed 5.</strong> In the source <code>\n</code> is two characters, but <code>printf</code> writes it as one newline. Four characters were written.</template>
 <template data-feedback="3"><strong>You typed 3.</strong> The newline is a character too, so Hi! and a newline make four.</template>
@@ -59,12 +69,12 @@ int main(void) {
 <div class="step-body">
 <p>Read the number after count= in Output.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.5</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 1.5</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-first-program-5">Output<span class="visually-hidden"> of lesson 1.5</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-5">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-first-program-5">Output<span class="visually-hidden"> of lesson 1.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-program-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -77,11 +87,11 @@ int main(void) {
 <p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. The manual counts bytes, which for the letters, digits and symbols in this course is the same as characters. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
 <h3>Watch for</h3>
 <p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but <code>printf</code> writes it as one newline.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what the function returns.</p>
+<p class="takeaway"><strong>Remember:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what the function returns.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run. Did the format string or the printed text decide the number?<pre class="pilot-snippet"><code>int written = printf("C%%\n");</code></pre></li></ol>
+<ol><li>Change the first line in <code>main</code> to the line below. Predict the number, then build and run. Did the format string or the printed text decide the number?<pre class="code-block"><code>int written = printf("C%%\n");</code></pre></li></ol>
 </details>
 </div>
 </li>
@@ -90,12 +100,12 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-5" data-fix data-fix-version="2" data-fix-variant-pattern="Welcome" data-fix-variant-replacement="Good evening" data-fix-variant-find="the text Welcome" data-fix-variant-change="Good evening in place of Welcome" aria-label="Fix this code">
 <p data-fix-goal>This program prints one line, but it should print two. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>Welcome
+<pre data-fix-target>Welcome
 count=8</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int written = printf(&quot;Welcome&quot;);
@@ -122,18 +132,18 @@ int main(void) {
 }
 </template>
 <template data-answer data-answer-lines="4"><p>The line with Welcome should be:</p>
-<pre class="pilot-snippet">int written = printf("Welcome\n");</pre>
+<pre class="code-block">int written = printf("Welcome\n");</pre>
 <p>The newline ends the first line of the output, and <code>printf</code> counts the newline as a character.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.5 done.</strong></p><a href="../task/">Next: Chapter 1 task: write a program</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 1.5 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 1 task: write a program</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/"><span>Previous</span> 1.4 Reading compiler errors</a><a rel="next" href="../task/"><span>Next</span> Chapter 1 task: write a program</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 1.4 Reading compiler errors</a><a rel="next" href="../task/">Next: Chapter 1 task: write a program</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -153,7 +163,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

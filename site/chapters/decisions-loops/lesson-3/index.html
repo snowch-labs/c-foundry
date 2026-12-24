@@ -7,21 +7,23 @@
 <title>3.3 else if · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 3 of 8</span></p>
-<article class="pilot-lesson" id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="number">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 3 of 8</span></p>
+<article id="lesson-3" data-lesson="decisions-loops-3" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.3 else if</h1>
+<div class="intro">
 <p>A program can choose from more than two parts. Put another <code>if</code> straight after <code>else</code> with its own condition.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -29,6 +31,22 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-decisions-loops-3">main.c<span class="visually-hidden"> for lesson 3.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
 <textarea id="code-decisions-loops-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-decisions-loops-3">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -44,16 +62,16 @@ int main(void) {
     }
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-decisions-loops-3" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-decisions-loops-3" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-decisions-loops-3" data-predict data-answer="B" data-answer-text="Mild">
 <p><span class="lesson-question" id="question-decisions-loops-3">You type 30, which is over 10 and over 25. What does Output show after the question?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-3">
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Hot</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Mild</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Mild
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Hot</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Mild</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Mild
 Hot</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> C does not look for the condition that fits best. C takes the first true condition from the top, which is the one for Mild.</template>
@@ -69,12 +87,12 @@ Hot</code></span></label>
 <div class="step-body">
 <p>When the program asks, type 30 and choose Enter.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.3</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.3</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-decisions-loops-3">Output<span class="visually-hidden"> of lesson 3.3</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-3">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-decisions-loops-3">Output<span class="visually-hidden"> of lesson 3.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -84,10 +102,10 @@ Hot</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program looks at the conditions from the top and stops at the first true one. The last <code>else</code> part runs only when every condition is false.</p>
-<table class="pilot-table"><caption>What the program does with a number</caption><thead><tr><th scope="col">You type</th><th scope="col">Over 10?</th><th scope="col">Over 25?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>30</td><td>true</td><td>skipped</td><td>Mild</td></tr>
-<tr><td>5</td><td>false</td><td>false</td><td>Cold</td></tr></tbody></table>
+<div class="table-box"><table><caption>What the program does with a number</caption><thead><tr><th scope="col">You type</th><th scope="col">Over 10?</th><th scope="col">Over 25?</th><th scope="col">Output</th></tr></thead><tbody><tr><td>30</td><td>true</td><td>skipped</td><td>Mild</td></tr>
+<tr><td>5</td><td>false</td><td>false</td><td>Cold</td></tr></tbody></table></div>
 <p>So the example has its conditions in the wrong order. The example can never print Hot, because every number over 25 is also over 10. To put the example right, ask for over 25 first, and for over 10 second.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> The first true condition wins, and the program skips the rest. So the order of the conditions matters.</p>
+<p class="takeaway"><strong>Remember:</strong> The first true condition wins, and the program skips the rest. So the order of the conditions matters.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -100,13 +118,13 @@ Hot</code></span></label>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-3" data-fix aria-label="Fix this code">
 <p data-fix-goal>80 marks or more wins Gold, 50 to 79 wins Silver, and fewer than 50 wins Bronze. With 80 marks this program prints two words. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>If you type 80, Output should show:</p>
-<pre class="pilot-output has-output" data-fix-shown>How many marks? <b class="program-typed">80</b>
+<pre data-fix-shown>How many marks? <b class="program-typed">80</b>
 Gold</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 80. When the program ends, the page tries other numbers.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int marks = 0;
@@ -133,18 +151,18 @@ int main(void) {
 <template data-hint-general>Only one word should print. How do you join the second <code>if</code> to the first, so that only one part runs?</template>
 <template data-fix-pass>The two conditions are now joined, so only the first true one runs its part.</template>
 <template data-answer data-answer-lines="9-10"><p>One line replaces the closing brace of the first if and the line below that brace:</p>
-<pre class="pilot-snippet">} else if (marks &gt;= 50) {</pre>
+<pre class="code-block">} else if (marks &gt;= 50) {</pre>
 <p>The program tests the second condition only when the first one is false, so one word prints.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.3 done.</strong></p><a href="../lesson-4/">Next: 3.4 Combining conditions</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 3.4 Combining conditions</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/"><span>Previous</span> 3.2 if and else</a><a rel="next" href="../lesson-4/"><span>Next</span> 3.4 Combining conditions</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 3.2 if and else</a><a rel="next" href="../lesson-4/">Next: 3.4 Combining conditions</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -164,7 +182,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

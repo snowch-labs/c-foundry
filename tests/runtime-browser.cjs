@@ -32,8 +32,8 @@ const SUMS_SHA256 = '9ecf7f8c662b3898bf092a24f8b3e9ebef479fed4881173207475d7d039
 const TYPES = {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'};
-const L11 = '.pilot-lesson[data-lesson="first-program-1"]';
-const L12 = '.pilot-lesson[data-lesson="first-program-2"]';
+const L11 = 'article[data-lesson="first-program-1"]';
+const L12 = 'article[data-lesson="first-program-2"]';
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function checkRelease(root) {

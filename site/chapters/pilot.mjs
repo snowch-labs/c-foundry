@@ -179,7 +179,7 @@ export function mount(main, {runner, environment, built}) {
     target.addEventListener(type, handler, options);
     cleanup.push(() => target.removeEventListener(type, handler, options));
   };
-  const lessons = [...main.querySelectorAll('.pilot-lesson')].map(article => ({
+  const lessons = [...main.querySelectorAll('article[data-lesson]')].map(article => ({
     article,
     form: formOf(article),
     task: taskOf(article),
@@ -200,6 +200,9 @@ export function mount(main, {runner, environment, built}) {
     stale: article.querySelector('[data-stale]'),
     hint: article.querySelector('[data-hint]'),
     position: article.querySelector('[data-position]'),
+    numbers: article.querySelector('[data-numbers]'),
+    // An empty program still has room for one.
+    rows: article.querySelector('[data-code]').defaultValue ? 1 : article.querySelector('[data-code]').rows,
     target: article.querySelector('[data-target]'),
     variant: article.querySelector('[data-variant-target]'),
     storage: article.querySelector('[data-storage]'),
@@ -293,7 +296,8 @@ export function mount(main, {runner, environment, built}) {
 
   // In steps, Reset shows only when there is something to reset.
   function showReset(lesson) {
-    if (lesson.stepped) lesson.reset.classList.toggle('is-same', lesson.code.value === startOf(lesson));
+    lesson.reset.classList.add('reset-button');
+    if (lesson.stepped) lesson.reset.classList.toggle('no-reset', lesson.code.value === startOf(lesson));
   }
 
   function record(lesson) {
@@ -592,7 +596,17 @@ export function mount(main, {runner, environment, built}) {
     renderDone(lesson);
   }
 
+  // The editor is as tall as its program, so that no line is out of sight, and each
+  // line has its number.
+  function number(lesson) {
+    const lines = lesson.code.value.split('\n').length, rows = Math.max(lines, lesson.rows);
+    if (lesson.code.rows !== rows) lesson.code.rows = rows;
+    if (lesson.numbers && lesson.numbers.textContent.split('\n').length !== lines)
+      lesson.numbers.textContent = Array.from({length: lines}, (_, i) => i + 1).join('\n');
+  }
+
   function position(lesson) {
+    number(lesson);
     const before = lesson.code.value.slice(0, lesson.code.selectionStart);
     const line = before.split('\n').length;
     const column = before.length - before.lastIndexOf('\n');
@@ -628,20 +642,20 @@ export function mount(main, {runner, environment, built}) {
     if (!note) {
       if (!wide) return;
       note = document.createElement('p');
-      note.className = 'pilot-scroll-note';
+      note.className = 'scroll-note';
       note.textContent = 'This block is wider than the screen. Scroll it sideways to see the ends of the lines.';
       // The field for typed input stays right under its output.
       (block.nextElementSibling?.classList.contains('program-input') ? block.nextElementSibling : block).after(note);
       notes.set(block, note);
     }
     note.hidden = !wide;
-    if (block.classList.contains('pilot-snippet')) {
+    if (block.classList.contains('code-block')) {
       if (wide) block.tabIndex = 0;
       else block.removeAttribute('tabindex');
     }
   }
   const resized = new ResizeObserver(entries => entries.forEach(entry => overflow(entry.target)));
-  main.querySelectorAll('pre.pilot-snippet, pre.pilot-output').forEach(block => resized.observe(block));
+  main.querySelectorAll('pre.code-block, pre.output').forEach(block => resized.observe(block));
   cleanup.push(() => resized.disconnect());
 
   // While a program runs, Stop program stands in the place of Build and run.
@@ -649,7 +663,7 @@ export function mount(main, {runner, environment, built}) {
     'You have edited main.c since this output. Choose Build and run to update the output.';
   function markStale(lesson, stale, message = edited(lesson)) {
     lesson.isStale = stale;
-    lesson.output.classList.toggle('pilot-stale', stale);
+    lesson.output.classList.toggle('is-stale', stale);
     if (!lesson.stale) return;
     lesson.stale.hidden = !stale;
     lesson.stale.textContent = stale ? message : '';
@@ -1132,6 +1146,7 @@ export function mount(main, {runner, environment, built}) {
       const shown = lesson.stepped ? marked : opened;
       form.explain.hidden = !shown;
       form.explain.classList.toggle('is-shown', shown);
+      form.explain.hidden = lesson.stepped && !shown;
     }
     for (const button of form.again) button.parentNode.hidden = !marked;
     form.feedback.hidden = !marked;
@@ -1423,7 +1438,7 @@ export function mount(main, {runner, environment, built}) {
     for (const [title, turns] of [['Your program', result.turns], ['Expected output', set.turns]]) {
       const view = document.createElement('div'), words = document.createElement('p'), pre = document.createElement('pre');
       words.textContent = title;
-      pre.className = 'pilot-output has-output';
+      pre.className = 'output has-output';
       pre.append(...transcript(turns.flatMap((text, turn) => [{kind: 'out', text: clip(text, 600)},
         {kind: 'in', text: turn < turns.length - 1 ? (set.lines[turn] ?? '(end of input)') + '\n' : ''}])));
       view.append(words, pre);
@@ -1458,6 +1473,7 @@ export function mount(main, {runner, environment, built}) {
     box.hidden = true;
     name.textContent = 'Show the answer';
     box.append(name, answer.content.cloneNode(true));
+    box.querySelector('pre').classList.add('answer-lines');
     if (article.querySelector('[data-fix-source]')) {
       const rest = document.createElement('p');
       rest.textContent = 'Keep the other lines as the page gave them. “Reset faulty program” brings all of them back.';
@@ -1713,7 +1729,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.newer = document.createElement('p');
     lesson.newer.className = 'code-news';
     lesson.newer.setAttribute('role', 'status');
-    lesson.code.before(lesson.newer);
+    (lesson.code.closest('.editor') ?? lesson.code).before(lesson.newer);
     lesson.code.addEventListener('input', () => {
       lesson.newer.textContent = '';
       position(lesson);
@@ -1787,7 +1803,7 @@ export function mount(main, {runner, environment, built}) {
     const last = againLine(quietButton(lesson.form ? 'Start this lesson again' : 'Start this task again', '', () => startAgain(lesson)));
     last.classList.add('lesson-restart');
     lesson.wait = document.createElement('p');
-    lesson.wait.className = 'pilot-note';
+    lesson.wait.className = 'page-note';
     lesson.wait.dataset.wait = '';
     lesson.wait.setAttribute('role', 'status');
     lesson.article.append(last, lesson.wait);

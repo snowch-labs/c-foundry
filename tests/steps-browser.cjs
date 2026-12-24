@@ -139,10 +139,11 @@ const assert = require('node:assert/strict');
           target: document.querySelector('[data-fix-target]').textContent, variant: document.querySelector('[data-fix-variant-target]')?.textContent,
           general: flat(document.querySelector('template[data-hint-general]').content),
           answer: box.dataset.answer, answerText: box.dataset.answerText, typed: box.querySelector('[data-guess]') !== null, said: Object.fromEntries(said),
-          // What a row says about a choice: its letter and its words, so that nobody has to go back.
+          // What a row says about a choice: its letter and its words, so that nobody has to go
+          // back. A choice that is saved as a word, such as No, is named by that word.
           words: Object.fromEntries([...document.querySelectorAll('.lesson-choice')].map(node => [node.querySelector('input').value,
-            node.querySelector('.lesson-letter') ? [...node.querySelector('.lesson-letter').parentNode.childNodes].map(part => part.textContent.trim()).filter(Boolean).join(' ')
-              .replace(' ', ', ').replace(/\s*\n\s*/g, ' / ') : node.querySelector('input').value])),
+            node.querySelector('.lesson-letter').textContent === node.querySelector('input').value ? (node.querySelector('input').value + ', ' +
+              [...node.querySelector('.lesson-letter + span').childNodes].map(part => part.textContent.trim()).filter(Boolean).join(' ')).replace(/\s*\n\s*/g, ' / ') : node.querySelector('input').value])),
           old: [...document.querySelectorAll('template[data-old-starter]')].map(node => node.content.textContent),
           oldFaulty: [...document.querySelectorAll('template[data-old-faulty]')].map(node => node.content.textContent),
         };
@@ -168,15 +169,17 @@ const assert = require('node:assert/strict');
         const page = document.documentElement, seen = node => node.checkVisibility({visibilityProperty: true}) && !node.closest('.visually-hidden');
         page.style.fontSize = size;
         // Code, output and tables scroll inside their own box. The lesson around them does not.
-        const own = node => node.closest('pre, textarea, .lesson-out, table');
+        const own = node => node.closest('pre, textarea, .lesson-out, .table-box');
         const list = [...document.querySelectorAll('.lesson-form *')].filter(node => seen(node) && !(own(node) && own(node) !== node));
         const wide = list.filter(node => node.getBoundingClientRect().right > innerWidth + .5).map(node => node.className || node.tagName);
-        const cut = list.filter(node => node.matches('button, summary, label, p, h3') && !node.matches('.pilot-position') && node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName);
+        const cut = list.filter(node => node.matches('button, summary, label, p, h3') && !node.matches('.code-place') && node.scrollWidth > node.clientWidth + 1).map(node => node.className || node.tagName);
         const small = size ? [] : list.filter(node => node.matches('button, summary, .lesson-choice, .lesson-done a, input[data-guess]')).map(node => node.getBoundingClientRect())
           .filter(box => box.width < 44 || box.height < 44).map(box => `${box.width}x${box.height}`);
         const editor = document.querySelector('[data-code]');
-        // From 360 px no line of a program is cut. At 320 px a long one wraps.
-        const code = !size && width >= 360 && seen(editor) && editor.scrollWidth > editor.clientWidth;
+        // From 360 px no line of a program that the page gives is cut. A longer line that the
+        // learner writes, as in the fix of lesson 2.4, scrolls inside the editor.
+        const mine = ![editor.defaultValue, document.querySelector('[data-fix-source]')?.textContent].some(given => given?.trimEnd() === editor.value.trimEnd());
+        const code = !size && width >= 360 && !mine && seen(editor) && editor.scrollWidth > editor.clientWidth;
         const sideways = !size && page.scrollWidth > innerWidth;
         page.style.fontSize = '';
         return {wide, cut, small, code, sideways};
@@ -255,7 +258,7 @@ const assert = require('node:assert/strict');
         await next(page, 'why');
         now = await at(page, 'why');
         assert.match(await text(page, '[data-predict-feedback]'), /^You chose Yes, but there is no third line\. /);
-        for (const part of ['[data-predict-feedback]', '[data-code]', '[data-explain]', '.pilot-takeaway']) assert.equal(await shown(page, part), true, part);
+        for (const part of ['[data-predict-feedback]', '[data-code]', '[data-explain]', '.takeaway']) assert.equal(await shown(page, part), true, part);
         assert.equal(await inView(page, '[data-predict-feedback]'), true, where);
         await fits('step 3');
         // Try it brings Build and run to the instructions, and the tapped line stays where it was.
@@ -367,7 +370,7 @@ const assert = require('node:assert/strict');
           assert.equal(await text(page, '[data-predict-feedback]'), one.said[slot].replace('You typed .', `You typed ${value}.`), place);
           assert.equal(await page.locator('[data-predict-feedback]').evaluate(node => node.classList.contains('is-wrong')), !right, place);
           assert.equal(await inView(page, '[data-predict-feedback]'), true, place);
-          for (const part of ['[data-code]', '[data-explain]', '.pilot-takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
+          for (const part of ['[data-code]', '[data-explain]', '.takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
           assert.equal(await main(page), 'Next: fix a program', place);
           await next(page, 'fix');
           now = await at(page, 'fix');
@@ -606,7 +609,7 @@ const assert = require('node:assert/strict');
       // To the next lesson and back: the document is the same, and so is the step.
       await page.evaluate(() => { window.mark = 'one document'; });
       await step(page, 'run');
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await page.waitForURL(CHAPTER + 'lesson-3/');
       await page.locator('#lesson-3 [data-build][aria-disabled=false]').waitFor({state: 'attached'});
       assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, scrollY]), ['H1', 0]);
@@ -615,11 +618,11 @@ const assert = require('node:assert/strict');
       await ready(page);
       await rest(page);
       await at(page, 'run');
-      await page.locator('.lesson-pager a[rel=prev]').click();
+      await page.locator('.pager a[rel=prev]').click();
       await page.waitForURL(CHAPTER + 'lesson-1/');
       await page.locator('#lesson-1 [data-build][aria-disabled=false]').waitFor({state: 'attached'});
       // By a link the lesson opens as any other: its title, at the top, and the step the learner left.
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await page.waitForURL(LESSON);
       await ready(page);
       now = await at(page, 'run', 'H1');
@@ -1740,7 +1743,7 @@ const assert = require('node:assert/strict');
             const wide = Math.max(...[...document.querySelectorAll('.lesson-form *')].filter(node => node.getClientRects().length && !node.closest('pre, textarea'))
               .map(node => node.getBoundingClientRect().right)) - innerWidth;
             const cut = [...document.querySelectorAll('.lesson-form :is(button, summary, label, p, h3)')]
-              .filter(node => node.getClientRects().length && !node.closest('.visually-hidden') && !node.matches('.pilot-position, .is-same') && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX !== 'visible').length;
+              .filter(node => node.getClientRects().length && !node.closest('.visually-hidden') && !node.matches('.code-place, .no-reset') && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX !== 'visible').length;
             document.documentElement.style.fontSize = old;
             return {wide, cut};
           });
@@ -1780,7 +1783,7 @@ const assert = require('node:assert/strict');
     async whole() {
       for (const width of [320, 820]) {
         const me = await learner({width, scripts: false}), {page} = me;
-        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.pilot-takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
+        for (const part of ['[data-code]', '.lesson-question', '[data-choices]', '[data-output]', '[data-explain]', '.takeaway', '.lesson-try ol', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
           assert.equal(await shown(page, part), true, 'without scripts ' + part);
         assert.equal(await page.locator('[data-next], [data-again], .steps-bench').count(), 0);
         await me.context.close();
@@ -1789,7 +1792,7 @@ const assert = require('node:assert/strict');
         const me = await learner({width}), {page} = me;
         await build(page, good).catch(() => {});
         await page.emulateMedia({media: 'print'});
-        for (const part of ['[data-code]', '.lesson-question', '[data-output]', '[data-explain]', '.pilot-takeaway', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
+        for (const part of ['[data-code]', '.lesson-question', '[data-output]', '[data-explain]', '.takeaway', '[data-fix-goal]', '[data-fix-target]', '[data-fix-source]'])
           assert.equal(await page.locator(part).first().evaluate(node => node.checkVisibility()), true, 'on paper ' + part);
         assert.equal(await page.locator('[data-next]').first().isVisible(), false);
         assert.equal(await page.locator('.step-need, .step-wait').evaluateAll(list => list.some(node => node.checkVisibility())), false, 'no line for a learner who is early');

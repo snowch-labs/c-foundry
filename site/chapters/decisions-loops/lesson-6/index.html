@@ -7,22 +7,24 @@
 <title>3.6 Asking again · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 6 of 8</span></p>
-<article class="pilot-lesson" id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="number" data-lines="9, then 0, then 5" data-fix-lines="40, then 12">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 6 of 8</span></p>
+<article id="lesson-6" data-lesson="decisions-loops-6" data-timeout="10" data-typed="number" data-lines="9, then 0, then 5" data-fix-lines="40, then 12" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.6 Asking again</h1>
+<div class="intro">
 <p>People do not always type what a program needs. A loop can ask again until the answer is right.</p>
 <p>The question and the <code>scanf</code> line both stand in the loop here.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,6 +32,18 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-decisions-loops-6">main.c<span class="visually-hidden"> for lesson 3.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</pre>
 <textarea id="code-decisions-loops-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-decisions-loops-6">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -41,16 +55,16 @@ int main(void) {
     printf(&quot;%d stars\n&quot;, stars);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-decisions-loops-6" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-decisions-loops-6" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-decisions-loops-6" data-predict data-answer="B" data-answer-text="three times">
 <p><span class="lesson-question" id="question-decisions-loops-6">You type 9, then 0, then 5. How often does the program ask?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-6">
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Once</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Three times</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Four times</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Once</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Three times</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Four times</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> The question stands in the program once, but it is in the loop. So the program asks again in each pass, until the condition is false.</template>
 <template data-feedback="B"><strong>You chose B. B is the right answer for 9, 0 and 5.</strong> The condition is true for 9 and for 0, so the program asks again. For 5 the condition is false, and the loop ends.</template>
@@ -65,12 +79,12 @@ int main(void) {
 <div class="step-body">
 <p>Type 9, then 0, then 5. Choose Enter after each number.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.6</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.6</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-decisions-loops-6">Output<span class="visually-hidden"> of lesson 3.6</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-6">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-decisions-loops-6">Output<span class="visually-hidden"> of lesson 3.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -82,7 +96,7 @@ int main(void) {
 <p>The condition says which answers are wrong: less than 1, or more than 5. The loop goes on as long as the answer is wrong.</p>
 <p>The variable starts at 0, which is a wrong answer too, so the first pass always runs.</p>
 <p>If you type a word, <code>scanf</code> reads nothing and leaves the word where it is. In the next pass <code>scanf</code> finds the same word again. The loop then asks on and on without waiting, until the page stops the program.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> To ask until an answer is right, read the answer in the loop. The condition of the loop says what is wrong.</p>
+<p class="takeaway"><strong>Remember:</strong> To ask until an answer is right, read the answer in the loop. The condition of the loop says what is wrong.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -95,14 +109,14 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-6" data-fix aria-label="Fix this code">
 <p data-fix-goal>This program should ask again until the day is from 1 to 31. If you type 40, the program prints its line on and on, because one line is missing.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>If you type 40 and then 12, Output should show:</p>
-<pre class="pilot-output has-output" data-fix-shown>Which day? <b class="program-typed">40</b>
+<pre data-fix-shown>Which day? <b class="program-typed">40</b>
 1 to 31, please: <b class="program-typed">12</b>
 Day 12</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 40, and when the program asks again, type 12. When the program ends, the page tries other numbers.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int day = 0;
@@ -124,19 +138,19 @@ int main(void) {
 <template data-hint-general>The new line belongs between the braces of the loop. If the day is wrong, the program asks for another day. What must the program do next?</template>
 <template data-fix-pass>The program now reads a new answer in each pass, so the loop can end.</template>
 <template data-answer data-answer-lines="8"><p>The lines between the braces of the loop should be:</p>
-<pre class="pilot-snippet">printf("1 to 31, please: ");
+<pre class="code-block">printf("1 to 31, please: ");
 scanf("%d", &amp;day);</pre>
 <p>Each pass reads a new day, so the condition can become false.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.6 done.</strong></p><a href="../lesson-7/">Next: 3.7 for</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.6 done.</strong></p><a class="button primary done-next" href="../lesson-7/">Next: 3.7 for</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 3.5 while</a><a rel="next" href="../lesson-7/"><span>Next</span> 3.7 for</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 3.5 while</a><a rel="next" href="../lesson-7/">Next: 3.7 for</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -156,7 +170,7 @@ scanf("%d", &amp;day);</pre>
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>

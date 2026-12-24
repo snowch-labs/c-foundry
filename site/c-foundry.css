@@ -1,0 +1,62 @@
+/* C Foundry's own parts. All else is in shell/course-parts.css, which every course shares. */
+/* The longest line of a program has 37 characters. */
+:root{--code-fit:24.2}
+.header-subtitle{color:var(--muted);font-size:.88rem}
+.header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
+.header-source-link:hover{background:var(--paper)}
+.home-extra{margin-top:1.3rem}
+.runner-sources-link{border-top:1px solid var(--soft);margin-top:10px;padding-top:6px}
+.source-block{scroll-margin-top:4.5rem}
+@media(max-width:40rem){.header-subtitle{display:none}}
+/* A page that did not load (router.mjs): under the link, or at the foot of the window. */
+.not-loaded{border:1px solid var(--soft);border-left:.3rem solid var(--accent);border-radius:.5rem;background:var(--paper);padding:.7rem .9rem;margin:.6rem 0 1rem}
+.not-loaded p{margin:0}
+.not-loaded p+p,.not-loaded button{margin-top:.5rem}
+.not-loaded.at-foot{position:fixed;left:.7rem;right:.7rem;bottom:.7rem;z-index:5;max-width:44rem;max-height:60vh;display:flex;flex-direction:column;margin:0 auto;box-shadow:0 .2rem 1rem var(--muted)}
+/* Only the words scroll, so the button stays in view with large text. */
+.not-loaded.at-foot>div{overflow:auto;min-height:0}
+.not-loaded.at-foot>button{flex:none;align-self:flex-start}
+@media print{.not-loaded{display:none}}
+
+.runner-sources-link a{display:inline-flex;align-items:center;min-height:44px}
+.runtime-sources{margin:.35rem 0}
+/* The lesson pages. */
+/* A line of its own under the program, kept free: the cursor's place shows there while
+   the editor has the focus, and the note about saved work. Neither moves the page. */
+.code-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .7rem;min-height:1.4rem;padding-top:.2rem}
+.code-foot p{margin:0;line-height:1.2rem}
+@media(max-width:30rem){.code-foot{padding-inline:.6rem}}
+.code-foot p:not(:empty)+.code-place{display:none}
+.code-place{margin-left:auto;font:.8rem/1.2rem var(--mono);color:var(--muted);visibility:hidden}
+.editor:focus-within~.code-foot .code-place{visibility:visible}
+/* The scripts of the release before this one find a lesson by this class, and a browser
+   can keep them for a while. It can go with the next release. */
+.pilot-lesson{min-width:0}
+.output-title{font-size:1rem;margin:.9rem 0 0}
+.page-note,.page-predicted{margin:.35rem 0;overflow-wrap:anywhere}
+.page-note{font-weight:650}
+.page-note:empty{margin:0}
+.scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem;color:var(--muted)}
+.program-input+.scroll-note{margin-top:.45rem}
+.lesson-result{font-size:.92rem;color:var(--muted)}
+.lesson-result:empty{display:none}
+.lesson-again{margin:.3rem 0 0}
+.lesson-restart{margin-top:1rem}
+.step-copy{margin:.4rem 0 .6rem}
+/* Reset keeps its place when there is nothing to reset. */
+/* The button takes two lines before it goes below the name, so that the program stays where it is. */
+.reset-button{flex:1 1 min-content;max-width:max-content;margin-left:auto}
+.no-reset{visibility:hidden;max-height:48px;overflow:hidden}
+/* While a program that asks for input runs, Stop program stands in the place of Build and run. */
+.is-asking .build-button{display:none}
+.lesson-form .program-output{min-height:clamp(4.5rem,calc(var(--seen,100vh) - 24rem),9rem)}
+/* Every line of an answer is in view on a narrow phone. */
+.answer-lines{white-space:pre-wrap;overflow-wrap:anywhere}
+/* A long lesson title wraps in its button, also with large text. */
+.done-next{min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* The lines to type, above the field. */
+.program-lines{margin:0 0 .75rem}
+/* What the page typed into a program that failed the check, on its two sides. */
+.check-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}
+.check-views p{margin:0 0 .3rem;font-weight:600}
+.check-views pre{margin:0}

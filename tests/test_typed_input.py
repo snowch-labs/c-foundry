@@ -303,7 +303,7 @@ class TypedLessons(unittest.TestCase):
                 text = page(item['lesson'])
                 spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
                 (lines, lead, answer, why), = re.findall(r'<template data-answer data-answer-lines="([\d-]+)"><p>([^\n]*):</p>\n'
-                                                         r'<pre class="pilot-snippet">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
+                                                         r'<pre class="code-block">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
                 source = spec['faulty'].split('\n')
                 first, last = [int(line) for line in (lines.split('-') * 2)[:2]]
                 source[first - 1:last] = html.unescape(answer).split('\n')

@@ -7,22 +7,24 @@
 <title>3.2 if and else · Chapter 3 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" aria-current="true">3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 3: Decisions and loops</a> ·</span> <span>Lesson 2 of 8</span></p>
-<article class="pilot-lesson" id="lesson-2" data-lesson="decisions-loops-2" data-timeout="10" data-typed="number">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 2 of 8</span></p>
+<article id="lesson-2" data-lesson="decisions-loops-2" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">3.2 if and else</h1>
+<div class="intro">
 <p>Until now, a program ran its lines one after another. With <code>if</code> and <code>else</code> a program can choose.</p>
 <p>The part in parentheses after <code>if</code> is a condition: it is true or false. The sign &lt; means “less than”.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,6 +32,21 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-decisions-loops-2">main.c<span class="visually-hidden"> for lesson 3.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 3.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
 <textarea id="code-decisions-loops-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-decisions-loops-2">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -44,19 +61,19 @@ int main(void) {
     printf(&quot;Enjoy the film\n&quot;);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-decisions-loops-2" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-decisions-loops-2" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-decisions-loops-2" data-predict data-answer="C" data-answer-text="Full ticket, then Enjoy the film">
 <p><span class="lesson-question" id="question-decisions-loops-2">You type 12. What does Output show after the question?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-decisions-loops-2">
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Child ticket
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Child ticket
 Enjoy the film</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Child ticket
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Child ticket
 Full ticket
 Enjoy the film</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Full ticket
+<label class="lesson-choice"><input type="radio" name="predict-decisions-loops-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Full ticket
 Enjoy the film</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> The condition asks whether the age is less than 12. The age is exactly 12, so the condition is false and the <code>else</code> part runs.</template>
@@ -72,12 +89,12 @@ Enjoy the film</code></span></label>
 <div class="step-body">
 <p>When the program asks, type 12 and choose Enter.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 3.2</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.2</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 3.2</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 3.2</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-decisions-loops-2">Output<span class="visually-hidden"> of lesson 3.2</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-decisions-loops-2">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-decisions-loops-2">Output<span class="visually-hidden"> of lesson 3.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -87,14 +104,14 @@ Enjoy the film</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program ran one part and skipped the other. The line that prints “Enjoy the film” stands below both parts, so it runs every time.</p>
-<table class="pilot-table"><caption>Six ways to compare two numbers</caption><thead><tr><th scope="col">Written</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &lt; b</code></td><td>a is less than b</td></tr>
+<div class="table-box"><table><caption>Six ways to compare two numbers</caption><thead><tr><th scope="col">Written</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a &lt; b</code></td><td>a is less than b</td></tr>
 <tr><td><code>a &lt;= b</code></td><td>a is less than b, or equal to b</td></tr>
 <tr><td><code>a &gt; b</code></td><td>a is greater than b</td></tr>
 <tr><td><code>a &gt;= b</code></td><td>a is greater than b, or equal to b</td></tr>
 <tr><td><code>a == b</code></td><td>a and b are equal</td></tr>
-<tr><td><code>a != b</code></td><td>a and b are different</td></tr></tbody></table>
+<tr><td><code>a != b</code></td><td>a and b are different</td></tr></tbody></table></div>
 <p>To test for equal, write two equals signs. One equals sign stores a value.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> A program with <code>if</code> and <code>else</code> runs one part or the other, never both. Check what happens at the limit itself.</p>
+<p class="takeaway"><strong>Remember:</strong> A program with <code>if</code> and <code>else</code> runs one part or the other, never both. Check what happens at the limit itself.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -107,13 +124,13 @@ Enjoy the film</code></span></label>
 <div class="step-body">
 <section class="lesson-fix" id="fix-decisions-loops-2" data-fix aria-label="Fix this code">
 <p data-fix-goal>A lift takes 8 people or fewer, but this program refuses 8 people. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>If you type 8, Output should show:</p>
-<pre class="pilot-output has-output" data-fix-shown>How many people? <b class="program-typed">8</b>
+<pre data-fix-shown>How many people? <b class="program-typed">8</b>
 Going up</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run. Type 8. When the program ends, the page tries other numbers.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int people = 0;
@@ -135,18 +152,18 @@ int main(void) {
 <template data-hint-general>Put 8 in place of <code>people</code> in the condition. Is the condition true? Which comparison is also true when the two numbers are equal?</template>
 <template data-fix-pass>The condition now includes the limit itself, so 8 people can go up and 9 cannot.</template>
 <template data-answer data-answer-lines="7"><p>The if line should be:</p>
-<pre class="pilot-snippet">if (people &lt;= 8) {</pre>
+<pre class="code-block">if (people &lt;= 8) {</pre>
 <p>With the equals sign the comparison is also true when the two numbers are equal.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 3.2 done.</strong></p><a href="../lesson-3/">Next: 3.3 else if</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 3.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 3.3 else if</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/"><span>Previous</span> 3.1 A program that asks</a><a rel="next" href="../lesson-3/"><span>Next</span> 3.3 else if</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 3.1 A program that asks</a><a rel="next" href="../lesson-3/">Next: 3.3 else if</a></nav>
 </main>
 <footer>
 <details class="source-details">
@@ -166,7 +183,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/13e68b2d0001a49a5c818aa13c16acc587381f10">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/6a97b811430704d3b47dbd26367a4de7baafbb3e">App shell source</a></p>
 </section>
 </details>
 </footer>
