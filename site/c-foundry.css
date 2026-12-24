@@ -86,7 +86,7 @@
 .lesson-figure.is-steps .fig-frames{display:grid}
 .lesson-figure.is-steps .fig-frames>li{grid-area:1/1;min-width:0}
 .lesson-figure.is-steps .fig-frames>li:not(.is-shown){visibility:hidden}
-.fig-go{display:flex;align-items:center;gap:var(--gap-s);padding:0 1rem 1rem}
+.fig-go{display:flex;flex-wrap:wrap;align-items:center;gap:var(--gap-s);padding:0 1rem 1rem}
 .fig-go[hidden]{display:none}
 .fig-go span{flex:1;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
 .fig-go button{min-width:5.5rem}
