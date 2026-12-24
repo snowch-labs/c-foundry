@@ -14,12 +14,21 @@ const assert = require('node:assert/strict');
     const lesson = (chapter, folder) => root + 'chapters/' + chapter + '/' + folder + '/';
     const KEY = 'c-foundry:pilot:';
     const stored = id => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY + id);
+    // The live site can fail to answer once. The course's worker then shows its own page with the
+    // status 503 and "Try again". Only that is loaded a second time, and the log says so.
+    const visit = async address => {
+      const answer = await page.goto(address);
+      if (answer.status() < 500) return assert.equal(answer.status(), 200, address);
+      console.log(`${answer.status()} "${await page.title()}" at ${address}. Loading the page once more.`);
+      await page.waitForTimeout(3000);
+      assert.equal((await page.goto(address)).status(), 200, address);
+    };
     // Saves a record for a lesson while no lesson is mounted, then opens the lesson.
     const seed = async (chapter, folder, record) => {
       await page.goto(root + 'chapters/' + chapter + '/');
       await page.evaluate(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)),
         [KEY + chapter + '-' + folder.replace('lesson-', ''), record]);
-      await page.goto(lesson(chapter, folder));
+      await visit(lesson(chapter, folder));
       await ready(folder);
     };
     // Opens a step by its title. The page takes no second tap for a moment.
