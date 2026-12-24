@@ -1155,7 +1155,7 @@
     },
     "CDG-171": {
       "verdict": "meets",
-      "evidence": "Lessons 7.1, 7.4 and 7.8 have a picture in steps. The text below it waits for the last step, a control skips the steps, and without scripts and on paper everything shows (tests/pictures-browser.cjs, tests/steps-browser.cjs)."
+      "evidence": "Lessons 7.1, 7.4 and 7.8 have a picture in steps. The text below it waits for the last step, Skip or Next leads straight to that step, and without scripts and on paper everything shows (tests/pictures-browser.cjs, tests/steps-browser.cjs)."
     },
     "CDG-172": {
       "verdict": "meets",
