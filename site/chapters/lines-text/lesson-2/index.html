@@ -7,15 +7,15 @@
 <title>6.2 Taking off the line break · Chapter 6 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=fe0db036243f">
-<script src="../../../theme.js?v=fe0db036243f"></script>
-<script type="module" src="../../../app.mjs?v=fe0db036243f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b70a351f6958">
+<script src="../../../theme.js?v=b70a351f6958"></script>
+<script type="module" src="../../../app.mjs?v=b70a351f6958"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 2 of 7</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">6.2 Taking off the line break</h1>
 <div class="intro">
 <p>The line break at the end of a line is often in the way. In a program, a backslash and the letter n stand for the line break. The function <code>strcspn</code> finds the line break and hands back its index.</p>
-<p>The program then stores the zero byte at that index, and prints the name and the index.</p>
+<p>The zero byte is the character that marks the end of a text. The program stores a zero byte at that index, and then prints the name and the index.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">

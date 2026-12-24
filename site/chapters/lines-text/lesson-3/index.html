@@ -7,22 +7,22 @@
 <title>6.3 A line that is too long · Chapter 6 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=fe0db036243f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=fe0db036243f">
-<script src="../../../theme.js?v=fe0db036243f"></script>
-<script type="module" src="../../../app.mjs?v=fe0db036243f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b70a351f6958">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b70a351f6958">
+<script src="../../../theme.js?v=b70a351f6958"></script>
+<script type="module" src="../../../app.mjs?v=b70a351f6958"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 3 of 7</span></p>
 <article id="lesson-3" data-lesson="lines-text-3" data-timeout="10" data-typed="text" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">6.3 A line that is too long</h1>
 <div class="intro">
-<p>An array has a fixed number of places, but people type lines of any length. The array in this program has 5 places, and the program calls <code>fgets</code> twice.</p>
+<p>The function <code>fgets</code> reads the line that you type and stores the line in an array. But an array has a fixed number of places, and people type lines of any length. The array in this program has 5 places, and the program calls <code>fgets</code> twice.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -100,6 +100,10 @@ Then: ABCDEFG</code></span></label>
 First: ABCD
 Then: EFG</pre>
 <p>The number in the call protects the array. The function <code>fgets</code> never writes more than 5 characters here, and the last one is always the zero byte.</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 194" role="img" aria-label="After the first call the array holds A, B, C, D and the zero byte. The letters E, F and G and the line break wait for the next read."><text class="fig-under" x="24" y="24" text-anchor="start">in the array after the first call</text><rect class="fig-box" x="24" y="34" width="49" height="44" rx="6"/><text class="fig-value" x="48.5" y="63.5" text-anchor="middle">A</text><rect class="fig-box" x="78" y="34" width="49" height="44" rx="6"/><text class="fig-value" x="102.5" y="63.5" text-anchor="middle">B</text><rect class="fig-box" x="132" y="34" width="49" height="44" rx="6"/><text class="fig-value" x="156.5" y="63.5" text-anchor="middle">C</text><rect class="fig-box" x="186" y="34" width="49" height="44" rx="6"/><text class="fig-value" x="210.5" y="63.5" text-anchor="middle">D</text><rect class="fig-box is-hot" x="240" y="34" width="49" height="44" rx="6"/><text class="fig-value" x="264.5" y="63.5" text-anchor="middle">\0</text><text class="fig-under" x="24" y="114" text-anchor="start">waiting for the next read</text><rect class="fig-frame" x="24" y="124" width="49" height="44" rx="6"/><text class="fig-value" x="48.5" y="153.5" text-anchor="middle">E</text><rect class="fig-frame" x="78" y="124" width="49" height="44" rx="6"/><text class="fig-value" x="102.5" y="153.5" text-anchor="middle">F</text><rect class="fig-frame" x="132" y="124" width="49" height="44" rx="6"/><text class="fig-value" x="156.5" y="153.5" text-anchor="middle">G</text><rect class="fig-frame" x="186" y="124" width="49" height="44" rx="6"/><text class="fig-value" x="210.5" y="153.5" text-anchor="middle">\n</text></svg>
+<figcaption>The zero byte, <code>\0</code> here, takes the last place of the array. The line break, <code>\n</code> here, waits together with the letters.</figcaption>
+</figure>
 <p>The letters that do not fit are not lost. They wait until the program reads again. For that reason the second call does not wait for you: the letters E, F and G are already there.</p>
 <h3>Watch for</h3>
 <p>The number in the call must not be larger than the number of places in the array. With a larger number, <code>fgets</code> may write past the end of the array.</p>
