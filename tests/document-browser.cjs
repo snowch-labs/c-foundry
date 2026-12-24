@@ -53,7 +53,7 @@ const BOOT = 370000;
       await page.locator('header #code-runner-open').waitFor();
       assert.equal(await page.locator('header #app-status-open, header #manuals-open').count(), 2, url);
       // One lesson on screen at most.
-      assert.equal(await page.locator('.pilot-lesson').count(), url.startsWith(ch1 + 'l') || url.startsWith(ch1 + 't') ||
+      assert.equal(await page.locator('article[data-lesson]').count(), url.startsWith(ch1 + 'l') || url.startsWith(ch1 + 't') ||
         url.startsWith(ch2 + 'l') || url.startsWith(ch2 + 't') ? 1 : 0, url);
       await page.close();
     }
@@ -68,7 +68,7 @@ const BOOT = 370000;
       await page.goto(old);
       await page.waitForURL(url);
       await page.waitForFunction(text => document.activeElement?.matches('main h1') && document.activeElement.textContent === text, heading);
-      assert.equal(await page.locator('.pilot-lesson').count(), 1);
+      assert.equal(await page.locator('article[data-lesson]').count(), 1);
       assert.equal(await page.evaluate(() => history.length), 2, old);
       await page.goBack();
       assert.equal(page.url(), 'about:blank');
@@ -83,7 +83,7 @@ const BOOT = 370000;
       await page.goto(ch1 + 'lesson-6/');
       await page.waitForURL(ch1 + 'lesson-5/');
       await page.waitForFunction(() => document.querySelector('main h1')?.textContent === '1.5 What printf returns');
-      assert.equal(await page.locator('.pilot-lesson').count(), 1);
+      assert.equal(await page.locator('article[data-lesson]').count(), 1);
       await context.close();
     }
     // Without scripts each page still reads. The chapter page lists the lessons,
@@ -95,16 +95,19 @@ const BOOT = 370000;
       await page.goto(ch1 + '#lesson-6');
       assert.equal(await page.evaluate(() => document.querySelector(':target')?.closest('li')?.id), 'lesson-5');
       await page.goto(ch1 + '#lesson-3');
-      assert.equal(await page.locator('.pilot-lesson').count(), 0);
+      assert.equal(await page.locator('article[data-lesson]').count(), 0);
       assert.equal(await page.locator('.lessons li > a').count(), 6);
       await page.click('#lesson-3 > a');
       await page.waitForURL(ch1 + 'lesson-3/');
-      assert.equal(await page.locator('.pilot-lesson').count(), 1);
+      assert.equal(await page.locator('article[data-lesson]').count(), 1);
       assert.equal(await page.textContent('#lesson-3 [data-status]'), 'JavaScript is required to build and run C.');
-      assert.equal(await page.textContent('.lesson-place'), 'Chapter 1: Your first C program · Lesson 3 of 5');
-      await page.click('.lesson-pager a[rel=next]');
+      assert.equal(await page.textContent('.place'), 'Chapter 1: Your first C program Lesson 3 of 5');
+      await page.click('.pager a[rel=next]');
       await page.waitForURL(ch1 + 'lesson-4/');
-      await page.click('.pilot-nav a[href="../../values/"]');
+      await page.click('.place a');
+      await page.waitForURL(ch1);
+      await page.click('.place a');
+      await page.click('a[href="chapters/values/"]');
       await page.waitForURL(ch2);
       assert.match(await page.textContent('main h1'), /Values, types/);
       await context.close();
@@ -122,7 +125,7 @@ const BOOT = 370000;
       const status = id => page.textContent(`#${id} [data-status]`);
       const built = id => page.waitForFunction(id => document.querySelector(`#${id} [data-status]`).textContent.includes('Built and ran'), id, {timeout: BOOT});
       const next = async folder => {
-        await page.locator('.lesson-pager a[rel=next]').click();
+        await page.locator('.pager a[rel=next]').click();
         await page.waitForURL(ch1 + folder + '/');
         await page.locator(`#${folder} [data-build]`).waitFor();
       };
@@ -190,7 +193,7 @@ const BOOT = 370000;
         assert(i < 600, 'Linux start did not ask for its runtime');
         await page.waitForTimeout(100);
       }
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await page.waitForURL(ch1 + 'lesson-2/');
       await page.locator('#lesson-2 [data-build]').click();
       assert.equal(await page.textContent('#lesson-2 [data-status]'), 'Waiting for Linux and the C compiler…');
@@ -254,7 +257,7 @@ const BOOT = 370000;
     // A lesson change: one lesson on the page, focus on its heading, and the
     // new page announced.
     const arrived = async heading => {
-      assert.equal(await page.locator('.pilot-lesson').count(), 1);
+      assert.equal(await page.locator('article[data-lesson]').count(), 1);
       assert.equal(await page.evaluate(() => document.activeElement.matches('main h1')), true);
       assert.equal(await page.textContent('main h1'), heading);
       assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-describedby')), 'lesson-place');
@@ -366,7 +369,7 @@ const BOOT = 370000;
     // Without a connection, Next does not load (issue 33). The lesson and its
     // running Linux stay, and the program builds again.
     await context.setOffline(true);
-    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('.pager a[rel=next]').click();
     await page.locator('[data-not-loaded]').waitFor();
     assert.equal(await page.textContent('[data-not-loaded]'), 'The page you chose did not load, so this page stays open. ' +
       'Your work is still here, and Linux is still running. Check your connection, then try again.');
@@ -376,9 +379,9 @@ const BOOT = 370000;
     await context.setOffline(false);
 
     // Next leads to Lesson 1.2 in the same document. Its first build needs no new boot.
-    await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-2/');
+    await follow('.pager a[rel=next]', ch1 + 'lesson-2/');
     await arrived('1.2 Statements in main run in order');
-    assert.equal(await page.textContent('.lesson-place'), 'Chapter 1: Your first C program · Lesson 2 of 5');
+    assert.equal(await page.textContent('.place'), 'Chapter 1: Your first C program Lesson 2 of 5');
     assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
     await page.check('#lesson-2 input[value="Yes"]');
     const nextMs = await build('lesson-2');
@@ -386,17 +389,19 @@ const BOOT = 370000;
     assert.deepEqual(await runner(), {state: 'ready', boots: 1, guest: 'guest one', reason: 'Ready for another build.', document: 'one document'});
     assert(nextMs < 30000, 'Lesson 1.2 build without a boot took ' + nextMs + ' ms');
 
-    // A link to Chapter 2 keeps the document and the guest. Its list leads to
+    // The way to Chapter 2 keeps the document and the guest. Its list leads to
     // Lesson 2.1, whose first build needs no new boot.
-    await follow('.pilot-nav a[href="../../values/"]', ch2);
+    await follow('.place a', ch1);
+    await follow('.place a', root);
+    await follow('a[href="chapters/values/"]', ch2);
     assert.match(await page.title(), /Values/);
     // The block stays in place across the page change, and visible.
     assert.equal(await page.evaluate(() => document.getElementById('source-and-licences') === window.blockMark), true);
     await oneBlock();
     assert.equal(await page.locator('#source-and-licences a[href="../../LICENSE.txt"]').count(), 1);
-    // The page has its own style sheets on, and the sheet of the lessons off.
-    assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.media.mediaText !== 'not all').map(sheet => sheet.href.split('/').at(-1)).filter(name => ['course.css', 'course-parts.css', 'pages.css'].includes(name))),
-      ['course-parts.css', 'pages.css']);
+    // The page has the shared style sheet and the course's own on.
+    assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.media.mediaText !== 'not all').map(sheet => sheet.href.split('/').at(-1)).filter(name => ['course-parts.css', 'c-foundry.css'].includes(name))),
+      ['course-parts.css', 'c-foundry.css']);
     await follow('.lessons a[href="lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     assert.equal(await page.locator('#source-and-licences a[href="../../../LICENSE.txt"]').count(), 1);
@@ -413,8 +418,10 @@ const BOOT = 370000;
     // Back and forward swap pages in the same document. Saved work returns.
     await page.goBack();
     await page.waitForURL(ch2);
-    await page.goBack();
-    await page.waitForURL(ch1 + 'lesson-2/');
+    for (const url of [root, ch1, ch1 + 'lesson-2/']) {
+      await page.goBack();
+      await page.waitForURL(url);
+    }
     // The choice made before the build was marked by it, and is kept.
     await page.locator('#lesson-2 [data-predict-result]').waitFor();
     assert.equal(await page.textContent('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
@@ -427,7 +434,7 @@ const BOOT = 370000;
     assert.equal(await page.textContent('#lesson-1 [data-status]'), '');
     assert.equal(await page.locator('#lesson-1 [data-stale]').isHidden(), true);
     assert.equal((await runner()).boots, 1);
-    for (const url of [ch1 + 'lesson-2/', ch2, ch2 + 'lesson-1/']) {
+    for (const url of [ch1 + 'lesson-2/', ch1, root, ch2, ch2 + 'lesson-1/']) {
       await page.goForward();
       await page.waitForURL(url);
     }
@@ -435,9 +442,11 @@ const BOOT = 370000;
     assert.notEqual(await page.textContent('#lesson-1 [data-output]'), 'Output appears here after you build and run.');
     assert.deepEqual(await runner(), after);
     // A link from a chapter's last page to a lesson in another chapter opens that lesson's page.
-    await follow('.pilot-nav a[href="../../first-program/"]', ch1);
+    await follow('.place a', ch2);
+    await follow('.place a', root);
+    await follow('a[href="chapters/first-program/"]', ch1);
     await follow('.lessons a[href="task/"]', ch1 + 'task/');
-    await follow('.lesson-pager a[rel=next]', ch2 + 'lesson-1/');
+    await follow('.pager a[rel=next]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
     // An old chapter link followed in the page also leads to the lesson, with one history entry.
     const entries = await page.evaluate(() => history.length);
@@ -486,7 +495,7 @@ const BOOT = 370000;
     // While the program runs, the header link keeps the lesson, the address and the job.
     await sources(ch1 + 'lesson-1/');
     assert.equal((await runner()).state, 'running');
-    await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-2/');
+    await follow('.pager a[rel=next]', ch1 + 'lesson-2/');
     const left = await runner();
     assert.deepEqual(left, {state: 'stopped', boots: 1, guest: null, reason: 'Build stopped and Linux stopped. Your code and earlier results are kept.', document: 'one document'});
     assert.match(await page.textContent('#lesson-2 [data-stale]'), /^(This output is from an earlier visit|Linux has stopped since this output)\./);
@@ -547,9 +556,9 @@ const BOOT = 370000;
     assert.equal(await page.isChecked('#settings-compiler input[value="gcc"]'), true);
     await page.locator('[data-status-close]').click();
     await page.locator('#app-status-dialog').waitFor({state: 'hidden'});
-    await follow('.lesson-pager a[rel=next]', ch1 + 'lesson-3/');
+    await follow('.pager a[rel=next]', ch1 + 'lesson-3/');
     // This lesson always uses GCC. A learner who chose TinyCC reads that in the lesson.
-    const usesGcc = page.locator('.pilot-lesson [data-status] + [data-uses-gcc]');
+    const usesGcc = page.locator('article[data-lesson] [data-status] + [data-uses-gcc]');
     assert.equal(await usesGcc.count(), 0);
     for (const [compiler, lines] of [['tinycc', 1], ['gcc', 0]]) {
       await page.locator('#app-status-open').click();

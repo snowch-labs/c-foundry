@@ -79,7 +79,7 @@ export function mountSteps(lesson, {bring, moved}) {
   });
   const row = id => rows.find(item => item.id === id);
   const next = id => {
-    const line = make('p', 'step-next'), button = make('button', 'pilot-primary', ONWARD[id]);
+    const line = make('p', 'step-next'), button = make('button', 'primary', ONWARD[id]);
     button.type = 'button';
     button.dataset.next = id;
     line.append(button);
@@ -124,7 +124,7 @@ export function mountSteps(lesson, {bring, moved}) {
   row('run').body.append(again, onward, ...typed ? [] : [listing]);
   const why = row('why').body, trial = why.querySelector('.lesson-try');
   const first = need(() => { if (!tooSoon()) open('run'); });
-  first.lastChild.className = 'pilot-primary';
+  first.lastChild.className = 'primary';
   why.prepend(first);
   form.explain.before(slots.why.code);
   const last = next('fix');
@@ -136,7 +136,7 @@ export function mountSteps(lesson, {bring, moved}) {
     trial.append(trying.code, trying.run);
   }
   const example = fold('Show the example again');
-  const source = make('pre', 'pilot-snippet', lesson.code.defaultValue.trimEnd());
+  const source = make('pre', 'code-block', lesson.code.defaultValue.trimEnd());
   // On paper the question keeps its program, also while the editor holds the other one.
   const paper = source.cloneNode(true);
   paper.classList.add('step-paper');
@@ -146,16 +146,19 @@ export function mountSteps(lesson, {bring, moved}) {
   example.append(source);
   const how = form.section.querySelector('.step-how'), end = make('div');
   end.append(form.fixFeedback, ...lesson.answer ? [lesson.answer] : [], form.redo.parentNode, form.donebar);
-  form.section.querySelector('[data-fix-source]').before(end);
+  // The program is in the editor. On paper it is here too.
+  const given = form.section.querySelector('[data-fix-source]');
+  given.before(end);
+  given.hidden = true;
   row('fix').body.append(example, slots.fix.code, slots.fix.run);
   // The fix step's program changed since the learner's last visit.
-  const news = make('p', 'pilot-note step-news');
+  const news = make('p', 'step-news');
   form.goal.before(news);
   // The question changed since then, and with it the program.
-  const asked = make('p', 'pilot-note step-news');
+  const asked = make('p', 'step-news');
   row('read').body.prepend(asked);
   // Work on the old program, at the end of the step. A tap copies it.
-  const old = fold('Your old program'), oldCode = make('pre', 'pilot-snippet'), copy = make('button', '', 'Copy your old program'), copied = make('span');
+  const old = fold('Your old program'), oldCode = make('pre', 'code-block'), copy = make('button', '', 'Copy your old program'), copied = make('span');
   oldCode.tabIndex = 0;
   oldCode.setAttribute('aria-label', 'Your old program');
   copy.type = 'button';
@@ -173,7 +176,7 @@ export function mountSteps(lesson, {bring, moved}) {
   copyLine.append(copy, copied);
   old.append(oldCode, copyLine);
   row('fix').body.append(old);
-  const notice = make('p', 'pilot-note step-notice'), wait = make('p', 'pilot-note step-wait');
+  const notice = make('p', 'page-note step-notice'), wait = make('p', 'page-note step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
   const finished = () => lesson.done && passed !== null && lesson.fix === passed;
@@ -215,8 +218,10 @@ export function mountSteps(lesson, {bring, moved}) {
   // A lettered choice with its words, so that nobody has to go back to read it.
   function spelled(value) {
     const label = [...form.choices?.querySelectorAll('.lesson-choice') ?? []].find(item => item.querySelector('input').value === value);
-    if (!label?.querySelector('.lesson-letter')) return value;
-    const words = [...label.querySelector('.lesson-letter').parentNode.childNodes].slice(1).map(node => node.textContent).join(' ')
+    // A choice named by a word, such as No, says enough by itself.
+    if (label?.querySelector('.lesson-letter')?.textContent !== value) return value;
+    const letter = label.querySelector('.lesson-letter');
+    const words = [...letter.nextElementSibling.childNodes].map(node => node.textContent).join(' ')
       .trim().replace(/\s*\n\s*/g, ' / ').replace(/ +/g, ' ');
     return value + ', ' + (words.length > 40 ? words.slice(0, 39).trimEnd() + '…' : words);
   }
@@ -255,15 +260,16 @@ export function mountSteps(lesson, {bring, moved}) {
     const leave = row('read').body.querySelector('[data-next]');
     leave.dataset.next = marked ? 'why' : 'run';
     write(leave, marked ? ONWARD.why : choice ? ONWARD.run : 'Go to step 2 without a guess');
-    leave.classList.toggle('pilot-primary', Boolean(choice || marked));
+    leave.classList.toggle('primary', Boolean(choice || marked) && !asking());
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
     // While a program runs, Enter or Stop program is what it needs, beside it.
     root.classList.toggle('is-asking', asking());
-    last.firstChild.classList.toggle('pilot-primary', marked);
+    last.firstChild.classList.toggle('primary', marked && !asking());
+    for (const button of [onward.firstChild, first.lastChild]) button.classList.toggle('primary', !asking());
     onward.hidden = !marked;
-    again.lastChild.classList.toggle('pilot-primary', changedRun());
+    again.lastChild.classList.toggle('primary', changedRun() && !asking());
     if (trial) trial.hidden = !marked;
     // What had the focus may go with its line.
     const held = first.contains(document.activeElement);

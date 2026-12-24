@@ -73,6 +73,8 @@ jobs:
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
         run: python3 -B build.py
+      - name: Check that the pages keep the shared course style
+        run: node .work/shared/platform/shell/scripts/course-style.mjs --own c-foundry.css .work/web/c-foundry
       # deploy.yml deploys these bytes after the merge, so a stale digest stops here.
       - name: Check the reviewed course inventory
         run: sha256sum --check pages.sha256

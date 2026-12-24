@@ -7,21 +7,23 @@
 <title>1.4 Reading compiler errors · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 4 of 5</span></p>
-<article class="pilot-lesson" id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 4 of 5</span></p>
+<article id="lesson-4" data-lesson="first-program-4" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">1.4 Reading compiler errors</h1>
+<div class="intro">
 <p>One character is missing in the program below.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -29,24 +31,32 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-4">main.c<span class="visually-hidden"> for lesson 1.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.4</span></button></div>
-<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-first-program-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-first-program-4">#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Hello\n&quot;);
     printf(&quot;Bye\n&quot;)
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-first-program-4" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-program-4" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-first-program-4" data-predict data-question-version="2" data-answer="C" data-answer-text="C">
 <p><span class="lesson-question" id="question-first-program-4">Line 5, the second <code>printf</code> line, has no semicolon at its end. What will Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-4">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">Hello</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Hello
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Hello</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Hello
 Bye</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> Only messages from GCC</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Only messages from GCC</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> GCC has to build the whole program before any line runs. One error stops the build, so line 4 never ran.</template>
 <template data-feedback="B"><strong>You chose B.</strong> C needs the semicolon. Without the semicolon, GCC cannot tell where the statement ends, so it does not build the program, and no line runs.</template>
@@ -61,12 +71,12 @@ Bye</code></span></label>
 <div class="step-body">
 <p>Output names <code>main.c</code> with a line number straight after it. Which line of the program does the number name?</p>
 <div class="lesson-card lesson-run" data-long-output>
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 1.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-first-program-4">Output<span class="visually-hidden"> of lesson 1.4</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-4">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-first-program-4">Output<span class="visually-hidden"> of lesson 1.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-program-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -76,9 +86,9 @@ Bye</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>A message about a line of <code>main.c</code> starts with a location: the file name, the line number and the column number, separated by colons. Column 1 is the first character of a line. After the location comes the word error or warning, then the message. Below the message, GCC copies the line and puts a <code>^</code> under the column. The location has this shape:</p>
-<pre class="pilot-snippet"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
+<pre class="code-block"><code>main.c:LINE:COLUMN: error: MESSAGE</code></pre>
 <p>Without the semicolon on line 5, GCC prints the message below. The first line names <code>main</code> because the message is about that part of the program, called a function.</p>
-<pre class="pilot-snippet"><code>main.c: In function 'main':
+<pre class="code-block"><code>main.c: In function 'main':
 main.c:5:20: error: expected ';' before 'return'
     5 |     printf("Bye\n")
       |                    ^
@@ -90,7 +100,7 @@ main.c:5:20: error: expected ';' before 'return'
 <p>A warning alone does not stop the build: GCC still makes a program, and this page runs the program and shows the warnings at the top of Output. An error stops the build.</p>
 <h3>Watch for</h3>
 <p>Change one thing at a time, then build again, so you can tell which change fixed which error.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> Read the line and column of the first error, fix that error, and build again.</p>
+<p class="takeaway"><strong>Remember:</strong> Read the line and column of the first error, fix that error, and build again.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -103,12 +113,12 @@ main.c:5:20: error: expected ';' before 'return'
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-4" data-fix aria-label="Fix this code">
 <p data-fix-goal>This program does not build. The first message from GCC shows where to look.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>Goodbye</pre>
+<pre data-fix-target>Goodbye</pre>
 </div>
 <p class="step-how">Choose Build and run to see the message. Then change <code>main.c</code> and choose Build and run again.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Goodbye\n);
@@ -124,11 +134,11 @@ int main(void) {
 <template data-hint-general>Read the line and column of the first message. Column 12 is where the text starts. Where should the text end?</template>
 <template data-fix-pass>The text now ends at the second quotation mark, so GCC reads the rest of the line as code.</template>
 <template data-answer data-answer-lines="4"><p>The printf line should be:</p>
-<pre class="pilot-snippet">printf("Goodbye\n");</pre>
+<pre class="code-block">printf("Goodbye\n");</pre>
 <p>The text needs a quotation mark at its end as well as at its start.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.4 done.</strong></p><a href="../lesson-5/">Next: 1.5 What printf returns</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 1.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 1.5 What printf returns</a></div>
 </div>
 </li>
 </ol>
@@ -149,7 +159,7 @@ int main(void) {
 }
 </template>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 1.3 Printing with printf</a><a rel="next" href="../lesson-5/"><span>Next</span> 1.5 What printf returns</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 1.3 Printing with printf</a><a rel="next" href="../lesson-5/">Next: 1.5 What printf returns</a></nav>
 </main>
 <footer>
 <details class="source-details">

@@ -63,7 +63,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
     for (const [name, [fault, words]] of Object.entries(FAULTS)) {
       const page = await open();
       await type(page);
-      const next = page.locator('.lesson-pager a[rel=next]');
+      const next = page.locator('.pager a[rel=next]');
       await page.route(L3, fault);
       const length = await page.evaluate(() => history.length), start = Date.now();
       await next.focus();
@@ -82,7 +82,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       assert.equal(await next.evaluate(node => node === document.activeElement), true, name + ': the focus stays on the link');
       await page.waitForFunction(text => document.querySelector('[data-route-announcer]').textContent === text, words + (words === GONE || words === OTHER ? ANYWAY : ''));
       // Right under the link, in view, and no wider than the page.
-      assert.equal(await box(page).evaluate(node => node.previousElementSibling.matches('.lesson-pager')), true, name);
+      assert.equal(await box(page).evaluate(node => node.previousElementSibling.matches('.pager')), true, name);
       const seen = await box(page).boundingBox();
       assert.ok(seen.x >= 0 && seen.x + seen.width <= 390 && seen.y >= 0 && seen.y + seen.height <= 845, name + ': in view');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
@@ -108,7 +108,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       const page = await open();
       await type(page);
       await page.route(L3, FAULTS['no such page'][0]);
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await box(page).locator('a').click();
       await page.waitForFunction(() => window.mark === undefined && document.body.textContent.includes('Not found'));
       assert.equal(page.url(), L3);
@@ -118,10 +118,10 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
     // Back and Forward, also over the entries that the steps make.
     for (const width of [390, 1280]) {
       const page = await open(width);
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, L3, '1.3');
       await type(page);
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, ch1 + 'lesson-4/', '1.4');
       await page.goBack();
       await arrives(page, L3, '1.3');
@@ -154,7 +154,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       // Forward to a page that does not load.
       await page.goto(L3);
       await page.evaluate(() => { window.mark = 'same'; });
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, ch1 + 'lesson-4/', '1.4');
       await page.goBack();
       await arrives(page, L3, '1.3');
@@ -176,7 +176,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
     // A learner who goes back to the open page before the other one came stays there.
     {
       const page = await open();
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, L3, '1.3');
       await type(page);
       let answer;
@@ -230,9 +230,9 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
     }
     {
       const page = await open();
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, L3, '1.3');
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, ch1 + 'lesson-4/', '1.4');
       await page.reload();
       await page.locator('.is-steps').waitFor();
@@ -269,7 +269,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
         await new Promise(resolve => setTimeout(resolve, 3000));
         await route.continue().catch(() => {});
       });
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await page.locator('[data-loading]').waitFor();
       await page.locator('[data-step=run] .step-title button').click();
       assert.equal(await page.locator('[data-loading]').count(), 0, 'no line about a page that is not wanted any more');
@@ -296,7 +296,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
           },
         }), {headers: {'content-type': 'text/html'}}));
       }, {url: L3, body, parts, size});
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       await arrives(page, L3, '1.3');
       await page.context().close();
     }
@@ -330,7 +330,7 @@ if (ENGINE === 'webkit') delete FAULTS['a sign-in page elsewhere'];
       await page.goto(L2);
       await page.locator('.is-steps').waitFor();
       await page.route(L3, FAULTS['no such page'][0]);
-      await page.locator('.lesson-pager a[rel=next]').click();
+      await page.locator('.pager a[rel=next]').click();
       assert.equal(await box(page).locator('p').nth(1).textContent(), 'Open the page anyway. Copy your code first: this browser does not keep your code.');
       await context.close();
     }

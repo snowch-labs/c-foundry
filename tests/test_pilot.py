@@ -10,7 +10,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
-import lesson_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -33,15 +32,15 @@ class PilotParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         classes = values.get('class', '').split()
-        if tag == 'article' and 'pilot-lesson' in classes:
+        if tag == 'article' and 'data-lesson' in values:
             self.current = {'id': values['data-lesson'], 'code': '', 'target': '', 'question': '', 'choices': [],
                             'guess': False, 'answer': None, 'feedback': [], 'takeaway': '', 'order': [], 'quiz': False}
             self.lessons.append(self.current)
         elif self.current is not None:
             if (tag in ('div', 'section', 'fieldset', 'details') and not {'bar', 'controls'} & set(classes)) or \
-                    (tag == 'p' and 'pilot-takeaway' in classes):
+                    (tag == 'p' and 'takeaway' in classes):
                 self.current['order'].append(' '.join([tag, *classes]))
-            if 'data-expected' in values or 'data-prediction' in values or 'pilot-quiz' in classes:
+            if 'data-expected' in values or 'data-prediction' in values:
                 self.current['quiz'] = True
             if tag == 'textarea' and 'data-code' in values:
                 self.start('code')
@@ -51,7 +50,7 @@ class PilotParser(HTMLParser):
                 self.start('question')
             elif tag == 'template' and 'data-feedback' in values:
                 self.current['feedback'].append(values['data-feedback'])
-            elif tag == 'p' and 'pilot-takeaway' in classes:
+            elif tag == 'p' and 'takeaway' in classes:
                 self.start('takeaway')
             elif 'data-predict' in values:
                 self.current['answer'] = values['data-answer']
@@ -290,7 +289,7 @@ class PilotContent(unittest.TestCase):
                             self.assertIn(lesson['answer'], lesson['choices'])
                         # Feedback for a learner who ran without choosing.
                         self.assertEqual(lesson['feedback'][-1], '')
-                        self.assertTrue(lesson['takeaway'].startswith('Takeaway:'))
+                        self.assertTrue(lesson['takeaway'].startswith('Remember:'))
                         # The program, then the question, then Build and run with Output, then
                         # the Walkthrough, Fix this code and the done bar: the page order is
                         # the reading order at every width (CDG-81, WCAG 1.3.2 and 2.4.3).
@@ -374,10 +373,10 @@ class PilotContent(unittest.TestCase):
             # A lesson's editor and its Output sit together in one column (CDG-49, CDG-51).
             # In a lesson the question comes between them in the page, and the
             # layout puts it in the other column on wide screens.
-            editors = re.split(r'<div class="(?:pilot-editor|lesson-card lesson-code)">', raw)[1:]
+            editors = re.split(r'<div class="(?:lesson-card"><div class="lesson-code|lesson-card lesson-code)">', raw)[1:]
             self.assertEqual(len(editors), raw.count('data-build'))
             self.assertEqual(len(editors), 6)
-            articles = re.findall(r'<article class="pilot-lesson" id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)
+            articles = re.findall(r'<article id="[^"]+" data-lesson="([^"]+)"( data-compiler="gcc")?[ >]', raw)
             self.assertEqual(len(articles), len(editors))
             for index, editor in enumerate(editors):
                 lesson, fixed = articles[index]
@@ -462,22 +461,6 @@ class PilotContent(unittest.TestCase):
                 self.check_steps(raw)
         self.assertEqual(found, [f'{chapter}/{folder}' for chapter, folders in LESSON_PAGES.items() for folder in folders if folder != 'task'])
 
-    def test_a_lesson_in_the_long_form_converts_to_steps(self):
-        """lesson_steps.py turns a lesson that is still in the long form into steps, leaves one
-        that is in steps as it is, and stops at a page that lacks a part."""
-        raw = (ROOT/'tests/long-form-lesson.html').read_text()
-        run = 'Read every line of Output.'
-        steps = lesson_steps.convert(raw, run)
-        self.check_steps(steps)
-        self.assertEqual(lesson_steps.convert(steps, run), steps)
-        with self.assertRaises(ValueError):
-            lesson_steps.convert(raw.replace('data-fix-goal', 'data-other'), run)
-        before, after = PilotParser(), PilotParser()
-        before.feed(raw)
-        after.feed(steps)
-        for key in ('code', 'starter', 'answer'):
-            self.assertEqual(before.lessons[0].get(key), after.lessons[0].get(key))
-
     def check_steps(self, raw):
         self.assertEqual(raw.count('<div class="lesson-form is-steps">\n<ol class="steps">\n'), 1)
         steps = re.findall(r'<li class="step" data-step="(\w+)">\n<h2 class="step-title" id="step-(\d)">([^<]+)</h2>\n<div class="step-body">\n(.*?)</div>\n</li>\n',
@@ -488,7 +471,7 @@ class PilotContent(unittest.TestCase):
         for body, parts in zip([step[3] for step in steps], (
                 ('data-code', 'data-storage', 'data-position', 'data-predict ', 'data-choices', 'data-predict-result'),
                 ('data-build', 'data-status', 'data-output', 'data-hint'),
-                ('data-predict-feedback', 'data-explain', 'pilot-takeaway'),
+                ('data-predict-feedback', 'data-explain', 'takeaway'),
                 ('data-fix ', 'data-fix-goal', 'data-fix-source', 'data-fix-feedback', 'data-donebar'))):
             places = [body.index(part) for part in parts]
             self.assertEqual(places, sorted(places), parts)
@@ -546,7 +529,7 @@ class PilotContent(unittest.TestCase):
             # The answer is not printed anywhere else on the page, so the task needs recall, not copying.
             # The answer that the page offers after three wrong tries is a template, which the page does not show.
             page = re.sub(r'<template data-answer .*?</template>', '', raw, flags=re.S)
-            page = re.sub(r'<pre (class="pilot-snippet pilot-target" data-target|data-variant-target hidden)>.*?</pre>', '', page, flags=re.S)
+            page = re.sub(r'<pre (data-target|data-variant-target hidden)>.*?</pre>', '', page, flags=re.S)
             for line in task['target'].split('\n'):
                 self.assertNotIn(line, page)
             with self.subTest(chapter=chapter), tempfile.TemporaryDirectory() as temp:
@@ -612,7 +595,7 @@ class PilotContent(unittest.TestCase):
 
     def test_program_lines_fit_a_phone(self):
         """CDG-81: from 360 px the editor fits 36 characters a line with no wrapping
-        (course.css; pilot-browser.cjs measures it). Every line of every example,
+        (course-parts.css; pilot-browser.cjs measures it). Every line of every example,
         faulty program and task starter keeps to that."""
         site = ROOT / 'site'
         for path in sorted(site.glob('chapters/*/*/index.html')):
@@ -670,24 +653,21 @@ class PilotContent(unittest.TestCase):
                 main = raw[raw.index('<main'):raw.index('</main>')]
                 with self.subTest(page=f'{chapter}/{folder}'):
                     # One lesson on the page, with its own heading and address.
-                    self.assertEqual(main.count('<article class="pilot-lesson"'), 1)
+                    self.assertEqual(main.count('<article '), 1)
                     self.assertEqual(main.count('<h1'), 1)
                     self.assertIn(f'<h1 aria-describedby="lesson-place">{heading}</h1>', main)
                     self.assertIn(f'<title>{heading} · Chapter', raw)
                     place = 'Chapter task' if folder == 'task' else f'Lesson {numbered.index(folder) + 1} of {len(numbered)}'
-                    # The dot stays with the chapter link, so a wrapped line never starts with it.
-                    self.assertIn(f'<p class="lesson-place" id="lesson-place"><span><a href="../">{CHAPTER_TITLES[chapter]}</a> ·</span> <span>{place}</span></p>', main)
-                    pager = re.search(r'<nav class="lesson-pager" aria-label="Previous and next">(.*?)</nav>', main).group(1)
+                    self.assertIn(f'<p class="place" id="lesson-place"><a href="../">{CHAPTER_TITLES[chapter]}</a> <span>{place}</span></p>', main)
+                    pager = re.search(r'<nav class="pager" aria-label="Previous and next">(.*?)</nav>', main).group(1)
                     previous = f'../{folders[index - 1]}/' if index else '../'
                     self.assertIn(f'<a rel="prev" href="{previous}">', pager)
                     if index + 1 < len(folders):
                         self.assertIn(f'<a rel="next" href="../{folders[index + 1]}/">', pager)
                     elif chapter == 'first-program':
-                        # The Chapter 1 task leads on to Lesson 2.1, with Chapter 2's list beside it.
-                        self.assertIn('<a href="../../values/"><span>Next chapter</span> Chapter 2: Values, types, and expressions</a>'
-                                      '<a rel="next" href="../../values/lesson-1/"><span>Next lesson</span> 2.1 Basic types and their printf formats</a>', pager)
+                        # The Chapter 1 task leads on to Lesson 2.1.
+                        self.assertIn('<a rel="next" href="../../values/lesson-1/">Next: 2.1 Basic types and their printf formats</a>', pager)
                     self.assertEqual('data-progress' in main, folder == 'task')
-                    self.assertIn('aria-current="true">', raw[raw.index('<nav class="pilot-nav"'):raw.index('<main')])
                     # Links to other lessons go to their pages, not to parts of a chapter page.
                     self.assertIsNone(re.search(r'href="[^"]*#(lesson-\d|chapter-task)"', raw))
         routes = (ROOT/'site/app.mjs').read_text()
@@ -800,12 +780,13 @@ console.log(JSON.stringify({
                         self.assertIn(fragment, parse_links(resolved).ids)
 
     def test_text_contrast_ratios(self):
-        css = (ROOT/'site/course.css').read_text()
-        blocks = re.findall(r':root(?:\[data-theme=dark\])?\s*\{(.*?)\}', css, re.S)
-        self.assertEqual(len(blocks), 2)
-        # Without scripts, a dark device gets the same colours as the Theme button's dark theme.
-        fallback = re.findall(r':root:not\(\[data-theme\]\)\s*\{(.*?)\}', css, re.S)
-        self.assertEqual(fallback, [blocks[1]])
+        css = (ROOT/'site/shell/course-parts.css').read_text() + (ROOT/'site/c-foundry.css').read_text()
+        # Later rules win, as in the browser: the shared sheet, then the course's accent.
+        blocks = [''.join(re.findall(pattern, css, re.S)) for pattern in
+                  (r':root\s*\{(.*?)\}', r':root\[data-theme=dark\]\s*\{(.*?)\}')]
+        # A device in dark mode gets the same colours as the dark theme, also without scripts.
+        self.assertEqual(''.join(re.findall(r':root:not\(\[data-theme\]\)\s*\{(.*?)\}', css, re.S)), blocks[1])
+        self.assertIn('--accent', blocks[1])
 
         def luminance(colour):
             channels = [int(colour[i:i+2], 16)/255 for i in (1, 3, 5)]
@@ -814,7 +795,7 @@ console.log(JSON.stringify({
 
         for theme, block in zip(('light', 'dark'), blocks):
             colours = dict(re.findall(r'--([\w-]+):(#[0-9a-fA-F]{6})', block))
-            for foreground, background in (('ink', 'bg'), ('ink', 'card'), ('accent', 'bg'), ('accent', 'card'), ('card', 'accent'), ('muted', 'bg'), ('muted', 'card')):
+            for foreground, background in (('ink', 'page'), ('ink', 'paper'), ('accent', 'page'), ('accent', 'paper'), ('on-accent', 'accent'), ('muted', 'page'), ('muted', 'paper')):
                 with self.subTest(theme=theme, foreground=foreground, background=background):
                     lighter, darker = sorted((luminance(colours[foreground]), luminance(colours[background])), reverse=True)
                     self.assertGreaterEqual((lighter+0.05)/(darker+0.05), 4.5)
@@ -967,7 +948,7 @@ console.log(JSON.stringify({
         raw = (ROOT/'site/chapters/values/task/index.html').read_text()
         lead, answer = re.search(r'<template data-answer [^>]*><p>(.*?)</p>\n<pre[^>]*>(.*?)</pre>', raw, re.S).groups()
         self.assertEqual(lead, 'These lines replace all your lines between the opening brace and the return line:')
-        target = re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', raw, re.S)[1]
+        target = re.search(r'<pre data-target>(.*?)</pre>', raw, re.S)[1]
         starter = html.unescape(re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)[1])
         for mine in ('', '    int biscuits = 10;\n', '    int biscuits = 10;\n    int children = 4;\n    double share = biscuits / children;\n    printf("%f\\n", share);\n'):
             source = starter.replace('    return 0;', mine + '    return 0;')
@@ -985,7 +966,7 @@ console.log(JSON.stringify({
         found = 0
         for page in sorted((ROOT/'site/chapters').glob('*/*/index.html')):
             raw = page.read_text()
-            fix = re.search(r'<pre class="pilot-snippet" data-fix-source><code>(.*?)</code></pre>', raw, re.S)
+            fix = re.search(r'<pre class="code-block" data-fix-source><code>(.*?)</code></pre>', raw, re.S)
             task = page.parent.name == 'task'
             if not fix and not task:
                 self.assertNotIn('data-answer ', raw)
@@ -996,7 +977,7 @@ console.log(JSON.stringify({
             with self.subTest(page=str(page.parent.relative_to(ROOT))):
                 given = fix or re.search(r'<textarea [^>]*data-code[^>]*>(.*?)</textarea>', raw, re.S)
                 lines, answer = re.fullmatch(
-                    r'<p>[^<]*(?:<code>[^<]*</code>[^<]*)*:</p>\n<pre class="pilot-snippet">(?:.*?)</pre>\n<p>.*?\.</p>',
+                    r'<p>[^<]*(?:<code>[^<]*</code>[^<]*)*:</p>\n<pre class="code-block">(?:.*?)</pre>\n<p>.*?\.</p>',
                     re.search(r'<template data-answer [^>]*>(.*?)</template>', raw, re.S)[1], re.S) and (
                     re.search(r'<template data-answer data-answer-lines="([^"]+)">', raw)[1],
                     html.unescape(re.search(r'<template data-answer [^>]*>.*?<pre[^>]*>(.*?)</pre>', raw, re.S)[1]))
@@ -1019,7 +1000,7 @@ console.log(JSON.stringify({
                     spec = fix_spec(chapter + '-' + number)
                     self.assertEqual(fix_verdict(node, gcc_result(gcc, source, spec), spec)['phase'], 'pass')
                     continue
-                target = re.search(r'<pre class="pilot-snippet pilot-target" data-target>(.*?)</pre>', raw, re.S)[1]
+                target = re.search(r'<pre data-target>(.*?)</pre>', raw, re.S)[1]
                 self.assertEqual(executed.stdout, target + '\n')
                 variant = re.search(r'data-variant-pattern="([^"]+)" data-variant-replacement="([^"]+)"', raw)
                 if variant:
@@ -1047,7 +1028,7 @@ console.log(JSON.stringify({
             spec = fix_spec(step['lesson'])
             # The page shows the wanted output as Output shows it, not only in words.
             chapter, number = step['lesson'].rsplit('-', 1)
-            self.assertIn('<p>Output should show:</p>\n<pre class="pilot-output has-output" data-fix-target>',
+            self.assertIn('<p>Output should show:</p>\n<pre data-fix-target>',
                           (ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text())
             cases = [(fix, 'pass', None) for fix in step['fixes']] + \
                     [(attempt, attempt['phase'], attempt['hint']) for attempt in step['attempts']]

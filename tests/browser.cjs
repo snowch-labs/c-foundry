@@ -253,7 +253,7 @@ async function verify(browser) {
     const read = () => page.evaluate(ids => ids.map(id => JSON.parse(localStorage.getItem('c-foundry:pilot:' + id))), Object.keys(before));
     const other = await context.newPage();
     await other.goto(root + 'chapters/first-program/lesson-1/');
-    await other.locator('.pilot-lesson').first().waitFor();
+    await other.locator('article[data-lesson]').first().waitFor();
     await page.goto(root + 'chapters/first-program/lesson-2/');
     const work = await read();
     await page.locator('#app-status-open:enabled').click();

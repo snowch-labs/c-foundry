@@ -170,7 +170,7 @@ const RUNTIME_OFFLINE = {
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
 // An offer in a lesson goes after the hint that follows Output.
-const afterOutput = () => document.querySelector('.pilot-lesson [data-hint]');
+const afterOutput = () => document.querySelector('article[data-lesson] [data-hint]');
 // The save panel's Linux part, once the pin is read.
 let linux = null;
 // In a lesson, only a learner who has an older version on this device is offered
@@ -254,7 +254,7 @@ mountHeaderControls({baseMeta: 'c-foundry-base'});
 
 // The course-wide compiler, in Settings. A lesson marked data-compiler="gcc"
 // always builds with GCC (chapters/pilot.mjs), and the line under the choice says so.
-const lessonNeedsGcc = () => document.querySelector('.pilot-lesson')?.dataset.compiler === 'gcc';
+const lessonNeedsGcc = () => document.querySelector('article[data-lesson]')?.dataset.compiler === 'gcc';
 const compiler = document.getElementById('app-status-dialog') && mountSettingsChoice({
   id: 'compiler',
   label: 'Compiler',
@@ -277,10 +277,10 @@ function showCompiler() {
   document.querySelector('[data-uses-gcc]')?.remove();
   if (!fixed || chosenCompiler() !== 'tinycc') return;
   const line = document.createElement('p');
-  line.className = 'pilot-note';
+  line.className = 'page-note';
   line.dataset.usesGcc = '';
   line.textContent = 'This lesson uses GCC, not TinyCC, because the lesson needs GCC’s messages.';
-  document.querySelector('.pilot-lesson [data-status]')?.after(line);
+  document.querySelector('article[data-lesson] [data-status]')?.after(line);
 }
 // After three slow builds with GCC in a row, one offer to use TinyCC, after the
 // hint that follows Output. TinyCC needs a fast start of Linux.
@@ -323,7 +323,7 @@ async function built({done, took}) {
 function mountPage() {
   showCompiler();
   const main = document.querySelector('body > main');
-  if (main?.querySelector('.pilot-lesson') || main?.matches('[data-chapter-lessons]')) return chapter.mount(main, {runner, environment, built});
+  if (main?.querySelector('article[data-lesson]') || main?.matches('[data-chapter-lessons]')) return chapter.mount(main, {runner, environment, built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
 }

@@ -61,7 +61,7 @@ async function main() {
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     for (const address of PAGES) {
       const id = lessonId(address);
-      const lesson = `.pilot-lesson[data-lesson="${id}"]`;
+      const lesson = `article[data-lesson="${id}"]`;
       await page.goto(origin + '/c-foundry/chapters/' + address + '/');
       await page.locator('#app-status-open:enabled').waitFor();
       const fixed = await page.locator(lesson).getAttribute('data-compiler') === 'gcc';

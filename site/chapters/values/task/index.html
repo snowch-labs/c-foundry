@@ -7,64 +7,79 @@
 <title>Chapter 2 task: share the biscuits · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Chapter task</span></p>
-<article class="pilot-lesson" id="chapter-task" data-lesson="values-task" data-variant-pattern="\bbiscuits\s*=\s*10\b" data-variant-replacement="biscuits = 14" data-variant-find="the line that sets biscuits to 10" data-variant-change="14 biscuits">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="values-task" data-variant-pattern="\bbiscuits\s*=\s*10\b" data-variant-replacement="biscuits = 14" data-variant-find="the line that sets biscuits to 10" data-variant-change="14 biscuits">
 <h1 aria-describedby="lesson-place">Chapter 2 task: share the biscuits</h1>
+<div class="intro">
 <p>Ten biscuits are shared equally between four children. Write a program that prints the three lines under Target output. Create two int variables, one called <code>biscuits</code> holding 10 and one called <code>children</code> holding 4. Work out every number from those two variables, so do not type 2 or 2.5 into a <code>printf</code> call. When your output matches, the page checks that your numbers come from the variables: it runs a copy of your program with 14 biscuits.</p>
+</div>
 <h2>Target output</h2>
-<pre class="pilot-snippet pilot-target" data-target>Each child gets 2 biscuits.
+<div class="wanted-output"><pre data-target>Each child gets 2 biscuits.
 2 are left over.
-Exact share: 2.5</pre>
+Exact share: 2.5</pre></div>
 <pre data-variant-target hidden>Each child gets 3 biscuits.
 2 are left over.
 Exact share: 3.5</pre>
-<section class="pilot-try"><h2>Try it</h2><ol>
+<section><h2>Try it</h2><ol>
 <li>Write the program in the editor.</li>
 <li>Choose Build and run. If the build fails, fix the first error and build again until the status line says your output matches the target.</li>
 <li>Optional: once your output matches the target, change 10 to 14. Predict all three lines, then build and run. The status line will now say the output differs from the target, so compare Output with your prediction instead.</li>
 </ol></section>
-<div class="pilot-editor">
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
 <div class="bar"><label for="code-values-task">main.c<span class="visually-hidden"> for the Chapter 2 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 2 task</span></button></div>
-<textarea id="code-values-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12" aria-describedby="position-values-task">#include &lt;stdio.h&gt;
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-values-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-values-task">#include &lt;stdio.h&gt;
 
 int main(void) {
     // Create biscuits and children,
     // then print the three lines.
     return 0;
 }
-</textarea>
-<p class="pilot-position" id="position-values-task" data-position>Line 1, column 1</p>
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for the Chapter 2 task</span></button></div>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-values-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 2 task</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="pilot-output-heading" id="output-values-task">Output<span class="visually-hidden"> of the Chapter 2 task</span></h2>
-<p class="pilot-predicted" data-predicted hidden></p>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-task">Waiting for your first build.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h2 class="output-title" id="output-values-task">Output<span class="visually-hidden"> of the Chapter 2 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-values-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
 <template data-answer data-answer-lines="4-5"><p>These lines replace all your lines between the opening brace and the return line:</p>
-<pre class="pilot-snippet">int biscuits = 10;
+<pre class="code-block">int biscuits = 10;
 int children = 4;
 printf("Each child gets %d biscuits.\n", biscuits / children);
 printf("%d are left over.\n", biscuits % children);
 printf("Exact share: %.1f\n", (double)biscuits / children);</pre>
 <p>Every number comes from the two variables, so the program is also right for 14 biscuits.</p></template>
-<p data-storage></p>
+</div>
 </div>
 <p>If you get stuck, look back at <a href="../lesson-3/">Lesson 2.3</a> for int division and the remainder, and <a href="../lesson-4/">Lesson 2.4</a> for the exact share.</p>
 </article>
-<p class="pilot-next" data-progress data-lessons="values-1 values-2 values-3 values-4 values-5 values-task" data-finished="You have finished Chapter 2." hidden></p>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/"><span>Previous</span> 2.5 The range of an unsigned int</a><a href="../../decisions-loops/"><span>Next chapter</span> Chapter 3: Decisions and loops</a><a rel="next" href="../../decisions-loops/lesson-1/"><span>Next lesson</span> 3.1 A program that asks</a></nav>
+<p data-progress data-lessons="values-1 values-2 values-3 values-4 values-5 values-task" data-finished="You have finished Chapter 2." hidden></p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 2.5 The range of an unsigned int</a><a rel="next" href="../../decisions-loops/lesson-1/">Next: 3.1 A program that asks</a></nav>
 </main>
 <footer>
 <details class="source-details">

@@ -586,7 +586,7 @@
     },
     "CDG-54": {
       "verdict": "meets",
-      "evidence": "shell_import.py copies the shell's scripts and styles unchanged, and build.py compares each copy with shared at the pinned revision (tests/test_build.py:50). tests/header-check.cjs runs shared's own check on the served pages. The home page and the chapter pages also use the markup of the shared sheet course-parts.css. The lesson pages still use the course's own sheet, site/course.css."
+      "evidence": "shell_import.py copies the shell's scripts and styles unchanged, and build.py compares each copy with shared at the pinned revision (tests/test_build.py:50). tests/header-check.cjs runs shared's own check on the served pages. Every page uses the markup of the shared sheet course-parts.css, and site/c-foundry.css passes shared's course-style check."
     },
     "CDG-55": {
       "verdict": "not-applicable",
@@ -622,7 +622,7 @@
     },
     "CDG-62": {
       "verdict": "meets",
-      "evidence": "One .pilot-lesson on each lesson page and none on the lists, checked for all 15 addresses by tests/document-browser.cjs and seen in Chromium."
+      "evidence": "One lesson article on each lesson page and none on the lists, checked for all 15 addresses by tests/document-browser.cjs and seen in Chromium."
     },
     "CDG-63": {
       "verdict": "partly",
@@ -693,7 +693,7 @@
     },
     "CDG-79": {
       "verdict": "meets",
-      "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows no line numbers, so the learner counts (second reading, 2026-12-23). The questions of chapter 3 name no line numbers."
+      "evidence": "Every line number in the questions of all ten lessons is right. Lesson 2.3 also asks for the remainder, which is the same in all three choices. The editor shows line numbers. The questions of chapter 3 name no line numbers."
     },
     "CDG-80": {
       "verdict": "meets",

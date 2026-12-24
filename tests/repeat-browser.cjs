@@ -123,7 +123,7 @@ const assert = require('node:assert/strict');
     const output = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
       const block = document.querySelector('[data-output]');
       const note = block.nextElementSibling;
-      done({wide: block.scrollWidth > block.clientWidth, note: note.classList.contains('pilot-scroll-note') && note.getClientRects().length > 0});
+      done({wide: block.scrollWidth > block.clientWidth, note: note.classList.contains('scroll-note') && note.getClientRects().length > 0});
     }))));
     const waits = async label => {
       for (const width of [320, 360, 390, 430]) {
@@ -161,7 +161,7 @@ const assert = require('node:assert/strict');
       assert.equal(await restart.textContent(), path.endsWith('task/') ? 'Start this task again' : 'Start this lesson again');
       assert.equal(await page.evaluate(() => {
         const place = node => document.querySelector('.lesson-restart').compareDocumentPosition(document.querySelector(node));
-        return Boolean(place('.lesson-pager') & Node.DOCUMENT_POSITION_FOLLOWING) &&
+        return Boolean(place('.pager') & Node.DOCUMENT_POSITION_FOLLOWING) &&
           [...document.querySelectorAll('.lesson-done, [data-build]')].every(node => document.querySelector('.lesson-restart').compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING);
       }), true, path);
       // Nothing to clear yet: it goes to the top without a question and writes nothing.
@@ -200,7 +200,7 @@ const assert = require('node:assert/strict');
       assert.equal(again.code, starter, path);
       if (path.endsWith('task/')) assert.match(await text('[data-progress]'), /^You have done \d+ of the \d+ parts/);
       // Leaving does not bring the record back, and the lists show it as not done.
-      await page.locator('.lesson-place a').click();
+      await page.locator('.place a').click();
       await page.locator('.lessons').waitFor();
       assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), false, path);
       assert.deepEqual(await storage(), left, path);
@@ -264,9 +264,9 @@ const assert = require('node:assert/strict');
     await visit(path);
     await cleared();
     // Also on coming back by a link.
-    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('.pager a[rel=next]').click();
     await page.locator('#lesson-4 [data-build]').waitFor({state:'attached'});
-    await page.locator('.lesson-pager a[rel=prev]').click();
+    await page.locator('.pager a[rel=prev]').click();
     await page.locator('#lesson-3 [data-build][aria-disabled=false]').waitFor({state:'attached'});
     await cleared();
     // The new guess is marked by the next run.

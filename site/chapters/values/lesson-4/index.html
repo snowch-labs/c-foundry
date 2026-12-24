@@ -7,23 +7,25 @@
 <title>2.4 Keeping the fraction with a cast · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 4 of 5</span></p>
-<article class="pilot-lesson" id="lesson-4" data-lesson="values-4">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Lesson 4 of 5</span></p>
+<article id="lesson-4" data-lesson="values-4">
 <h1 aria-describedby="lesson-place">2.4 Keeping the fraction with a cast</h1>
+<div class="intro">
 <p>This program divides 7 by 2 twice and stores both results in double variables.</p>
 <p>When a calculation mixes an int and a double, C converts the int to a double first. A cast lets you ask for a conversion yourself. A cast is a type name in parentheses, and it converts the value written straight after the parentheses. The cast below turns the int 7 into the double 7.0:</p>
-<pre class="pilot-snippet"><code>(double)7</code></pre>
+<pre class="code-block"><code>(double)7</code></pre>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -31,6 +33,16 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-values-4">main.c<span class="visually-hidden"> for lesson 2.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
 <textarea id="code-values-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-values-4">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -40,15 +52,15 @@ int main(void) {
     printf(&quot;%.1f\n&quot;, second);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-values-4" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-values-4" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-values-4" data-predict data-answer="B" data-answer-text="3.0">
 <p><span class="lesson-question" id="question-values-4">Line 5 divides 7 by 2 and stores the result in <code>second</code> as a double. What does the last <code>printf</code> line, line 7, print?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-4">
-<label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">3.5</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">3.0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">3.5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">3.0</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> Dividing the int 7 by the int 2 gives 3 before anything is stored. The double then holds 3.0.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> The int division gives 3 first. Storing 3 in a double makes 3.0, but the fraction is already gone.</template>
@@ -62,12 +74,12 @@ int main(void) {
 <div class="step-body">
 <p>Compare the two lines of Output. Both divisions use 7 and 2.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.4</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-values-4">Output<span class="visually-hidden"> of lesson 2.4</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-4">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-values-4">Output<span class="visually-hidden"> of lesson 2.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-values-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -77,15 +89,15 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The cast in the line that creates <code>first</code> turns 7 into 7.0 before the division. A double divided by an int is calculated as doubles, so the fraction is kept and the variable holds 3.5. The line that creates <code>second</code> divides two ints, so the division gives 3, as in Lesson 2.3. Storing 3 in a double makes it 3.0, but the fraction is already gone.</p>
-<table class="pilot-table"><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
-<tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table>
+<div class="table-box"><table><caption>Type of each division and the value stored</caption><thead><tr><th scope="col">Expression</th><th scope="col">Division result</th><th scope="col">Stored double</th></tr></thead><tbody><tr><td><code>(double)7 / 2</code></td><td>double 3.5</td><td>3.5</td></tr>
+<tr><td><code>7 / 2</code></td><td>int 3</td><td>3.0</td></tr></tbody></table></div>
 <h3>Watch for</h3>
 <p>A double on the left of the equals sign does not keep the fraction.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
+<p class="takeaway"><strong>Remember:</strong> To keep the fraction, make one of the numbers a double before dividing.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change the line that creates <code>first</code> to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = (double)(7 / 2);</code></pre></li><li>Change the line that creates <code>first</code> again, to the line below. Predict both numbers, then build and run.<pre class="pilot-snippet"><code>double first = 7.0 / 2;</code></pre></li></ol>
+<ol><li>Change the line that creates <code>first</code> to the line below. Predict both numbers, then build and run.<pre class="code-block"><code>double first = (double)(7 / 2);</code></pre></li><li>Change the line that creates <code>first</code> again, to the line below. Predict both numbers, then build and run.<pre class="code-block"><code>double first = 7.0 / 2;</code></pre></li></ol>
 </details>
 </div>
 </li>
@@ -94,11 +106,11 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-4" data-fix data-fix-variant-pattern="\btotal\s*=\s*7\b" data-fix-variant-replacement="total = 8" data-fix-variant-find="the line that sets total to 7" data-fix-variant-change="total set to 8" aria-label="Fix this code">
 <p data-fix-goal>This program should print the exact mean, but it prints 3.0. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>3.5</pre>
+<pre data-fix-target>3.5</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     int total = 7;
@@ -118,11 +130,11 @@ int main(void) {
 <template data-hint-general>A double on the left of the equals sign does not keep the fraction. The line that creates <code>mean</code> divides two ints. Make one of the two numbers a double before dividing.</template>
 <template data-fix-pass>One of the two numbers is a double before the division, so the fraction is kept.</template>
 <template data-answer data-answer-lines="6"><p>The line that creates <code>mean</code> should be:</p>
-<pre class="pilot-snippet">double mean = (double)total / count;</pre>
+<pre class="code-block">double mean = (double)total / count;</pre>
 <p>With <code>total</code> turned into a double, the division keeps the fraction.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.4 done.</strong></p><a href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 2.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></div>
 </div>
 </li>
 </ol>
@@ -158,7 +170,7 @@ int main(void) {
 }
 </template>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/"><span>Previous</span> 2.3 Integer division and remainder</a><a rel="next" href="../lesson-5/"><span>Next</span> 2.5 The range of an unsigned int</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 2.3 Integer division and remainder</a><a rel="next" href="../lesson-5/">Next: 2.5 The range of an unsigned int</a></nav>
 </main>
 <footer>
 <details class="source-details">

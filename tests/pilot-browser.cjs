@@ -63,7 +63,7 @@ const assert = require('node:assert/strict');
     };
     // The chapter page lists its lessons. It holds none of them.
     await page.goto(root + 'chapters/first-program/');
-    assert.equal(await page.locator('.pilot-lesson').count(), 0);
+    assert.equal(await page.locator('article[data-lesson]').count(), 0);
     assert.deepEqual(await page.locator('.lessons li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
       ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/']);
     assert.equal(await page.locator('.lessons .objective').count(), 6);
@@ -73,8 +73,8 @@ const assert = require('node:assert/strict');
     await page.waitForURL(lesson('first-program', 'lesson-1'));
     await ready('lesson-1');
     // One lesson on the page, with its place in the chapter.
-    assert.equal(await page.locator('.pilot-lesson').count(), 1);
-    assert.equal(await page.textContent('.lesson-place'), 'Chapter 1: Your first C program · Lesson 1 of 5');
+    assert.equal(await page.locator('article[data-lesson]').count(), 1);
+    assert.equal(await page.textContent('.place'), 'Chapter 1: Your first C program Lesson 1 of 5');
     // The runner's state and actions are in the header's Code runner control (HC-3),
     // and the compiler and the offline copy in Settings. The lesson has none of it,
     // and nothing sits between an editor and its Output.
@@ -207,7 +207,7 @@ const assert = require('node:assert/strict');
     await seed('first-program', 'lesson-1', ran('C', {done:true, step:'fix', fix:myFix, fixed:true}));
     assert.equal(await visible('#lesson-1 [data-donebar]'), true);
     assert.equal((await page.locator('#lesson-1 [data-donebar]').innerText()).replace(/\s+/g, ' ').trim(),
-      '✓Lesson 1.1 done. The contents page now shows this lesson as done. Next: 1.2 Statements in main run in order');
+      'Lesson 1.1 done. The contents page now shows this lesson as done. Next: 1.2 Statements in main run in order');
     assert.equal(await page.locator('#lesson-1 [data-donebar] a').getAttribute('href'), '../lesson-2/');
     await fits('lesson 1.1 done');
 
@@ -253,10 +253,10 @@ const assert = require('node:assert/strict');
     // Code wider than a phone screen scrolls sideways, with a note and keyboard access.
     await seed('first-program', 'lesson-4', {form:2, mode:'example', code:fourth, fix:null, choice:'C', marked:true, questionVersion:'2', done:false});
     assert.equal(await page.getByRole('textbox', {name:'main.c for lesson 1.4'}).count(), 1);
-    const wide = page.locator('#lesson-4 [data-explain] pre.pilot-snippet').nth(1);
+    const wide = page.locator('#lesson-4 [data-explain] pre.code-block').nth(1);
     assert.equal(await wide.evaluate(node => node.scrollWidth > node.clientWidth), true);
     assert.equal(await wide.getAttribute('tabindex'), '0');
-    assert.match(await page.locator('#lesson-4 [data-explain] .pilot-scroll-note').first().textContent(), /Scroll it sideways/);
+    assert.match(await page.locator('#lesson-4 [data-explain] .scroll-note').first().textContent(), /Scroll it sideways/);
     await fits('lesson 1.4 after the first run');
     // Lesson 1.1 is done for the rest of this test.
     await seed('first-program', 'lesson-1', ran('C', {done:true}));
@@ -268,7 +268,7 @@ const assert = require('node:assert/strict');
     // The chapter page shows the marks and the progress.
     const progress = () => page.locator('.lessons [data-state]').allTextContents();
     const done = id => page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible();
-    await page.locator('.lesson-place a').click();
+    await page.locator('.place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
     assert.equal(await done('first-program-2'), false);
@@ -286,13 +286,10 @@ const assert = require('node:assert/strict');
     // Leave the chapter and come back.
     await page.goto(lesson('values', 'lesson-1'));
     await ready('lesson-1');
-    // On a phone a lesson page starts with the lesson: the course links are on
-    // the chapter lists, which the place line links to.
-    assert.equal(await page.locator('.pilot-nav').isVisible(), false);
     // The lesson's title is on the first screen.
     const [title, screen] = await page.evaluate(() => [document.querySelector('main h1').getBoundingClientRect().bottom, innerHeight]);
     assert.ok(title < screen * 0.75, `title ends at ${title} of ${screen}`);
-    await page.locator('.lesson-place a').click();
+    await page.locator('.place a').click();
     await page.waitForURL(root + 'chapters/values/');
     await page.locator('.place a').click();
     await page.waitForURL(root);
@@ -309,7 +306,7 @@ const assert = require('node:assert/strict');
     assert.equal(await visible('#lesson-1 [data-explain]'), true);
     assert.equal(await page.textContent('[data-step=fix] .step-result'), 'Fixed');
     // Next leads to Lesson 1.2, in the same document.
-    await page.locator('.lesson-pager a[rel=next]').click();
+    await page.locator('.pager a[rel=next]').click();
     await page.waitForURL(lesson('first-program', 'lesson-2'));
     await ready('lesson-2');
     assert.equal(await text('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
@@ -319,7 +316,7 @@ const assert = require('node:assert/strict');
     // The earlier output is shown and marked as such.
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'First\nSecond');
     assert.equal(await page.textContent('#lesson-2 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');
-    assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('pilot-stale')), true);
+    assert.equal(await page.locator('#lesson-2 [data-output]').evaluate(node => node.classList.contains('is-stale')), true);
     // Reset shows once the example is changed.
     assert.equal(await visible('#lesson-2 [data-reset]'), false);
     await page.fill('#lesson-2 [data-code]', secondCode + '\n');
@@ -333,7 +330,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.textContent('#lesson-2 [data-output]'), 'Output appears here after you build and run.');
     assert.equal(await page.locator('#lesson-2 [data-stale]').isVisible(), false);
     assert.equal(await visible('#lesson-2 [data-explain]'), true);
-    await page.locator('.lesson-pager a[rel=prev]').click();
+    await page.locator('.pager a[rel=prev]').click();
     await ready('lesson-1');
     await page.locator('#lesson-1 [data-reset]').tap();
     assert.equal(await page.inputValue('#lesson-1 [data-code]'), original);
@@ -355,19 +352,19 @@ const assert = require('node:assert/strict');
     }
     await page.goto(lesson('values', 'lesson-1'));
     await ready('lesson-1');
-    assert.equal(await page.locator('.pilot-lesson').count(), 1);
+    assert.equal(await page.locator('article[data-lesson]').count(), 1);
     await page.check('#lesson-1 input[value="B"]');
     assert.equal((await stored('values-1')).choice, 'B');
     await fits('lesson 2.1 before the first run');
     await seed('values', 'lesson-1', null);
     // On a phone every line of the program, example and faulty, shows in full in
     // the editor: nothing is hidden off the side or below (CDG-81).
-    const shown = async label => assert.deepEqual(await page.locator('.pilot-lesson [data-code]').evaluate(node =>
+    const shown = async label => assert.deepEqual(await page.locator('article[data-lesson] [data-code]').evaluate(node =>
       [node.scrollWidth <= node.clientWidth, node.scrollHeight <= node.clientHeight + 1]), [true, true], label);
     // From 360 px no line of the program wraps. Each line is measured in a copy of
     // the editor's text box, with the editor's font, width and wrapping, and must
     // take one line's height.
-    const unwrapped = async label => assert.deepEqual(await page.locator('.pilot-lesson [data-code]').evaluate(node => {
+    const unwrapped = async label => assert.deepEqual(await page.locator('article[data-lesson] [data-code]').evaluate(node => {
       const style = getComputedStyle(node);
       const box = document.createElement('div');
       Object.assign(box.style, {position:'absolute', visibility:'hidden', left:'0', top:'0', boxSizing:'content-box',

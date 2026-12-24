@@ -7,22 +7,24 @@
 <title>2.1 Basic types and their printf formats · Chapter 2 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" >1. Your first C program</a><a href="../../values/" aria-current="true">2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 2: Values, types, and expressions</a> ·</span> <span>Lesson 1 of 5</span></p>
-<article class="pilot-lesson" id="lesson-1" data-lesson="values-1" data-compiler="gcc">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Lesson 1 of 5</span></p>
+<article id="lesson-1" data-lesson="values-1" data-compiler="gcc">
 <h1 aria-describedby="lesson-place">2.1 Basic types and their printf formats</h1>
+<div class="intro">
 <p>Chapter 1 printed whole numbers with <code>%d</code> only. Every value has a type, and the type decides which conversion prints it.</p>
 <p>Lines 5 to 8 each create a variable: a named place that holds one value of a stated type. An int holds a whole number, a double a number with a fraction, a char one character, and a bool true or false.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,6 +32,21 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-values-1">main.c<span class="visually-hidden"> for lesson 2.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
 <textarea id="code-values-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-values-1">#include &lt;stdio.h&gt;
 #include &lt;stdbool.h&gt;
 
@@ -44,16 +61,16 @@ int main(void) {
     printf(&quot;%d\n&quot;, ready);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-values-1" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-values-1" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-values-1" data-predict data-answer="B" data-answer-text="1">
 <p><span class="lesson-question" id="question-values-1">The variable <code>ready</code> holds true. What does line 12, the last <code>printf</code> line, do when it prints the variable with <code>%d</code>?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-values-1">
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> Output line<br><code class="lesson-out">true</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> Output line<br><code class="lesson-out">1</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-values-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> GCC warns that <code>%d</code> does not match a bool</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Output line<br><code class="lesson-out">true</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Output line<br><code class="lesson-out">1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-values-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>GCC warns that <code>%d</code> does not match a bool</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> A bool reaches <code>printf</code> as an int, so true prints as 1 and false as 0.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> A bool reaches <code>printf</code> as an int: true is 1, false is 0.</template>
@@ -68,12 +85,12 @@ int main(void) {
 <div class="step-body">
 <p>Read the last line of Output, which line 12 printed.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 2.1</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-values-1">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-values-1">Output<span class="visually-hidden"> of lesson 2.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-values-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -84,13 +101,13 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>Each conversion matches the type of its argument, as the table shows. The conversion <code>%.1f</code> prints a double with one digit after the decimal point. The second line includes the header <code>&lt;stdbool.h&gt;</code> in the program. A header is a file with names that programs can use, here bool, true and false.</p>
 <p>A char is written in single quotes. C stores a char as a number, the code of the character. The code for A is 65. The conversion <code>%c</code> prints the character, and <code>%d</code> prints its code.</p>
-<table class="pilot-table"><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
+<div class="table-box"><table><caption>How lines 9 to 12 print each value</caption><thead><tr><th scope="col">Variable</th><th scope="col">Conversion</th><th scope="col">Output</th></tr></thead><tbody><tr><td><code>int count = 7;</code></td><td><code>%d</code></td><td>7</td></tr>
 <tr><td><code>double distance = 2.5;</code></td><td><code>%.1f</code></td><td>2.5</td></tr>
 <tr><td><code>char letter = 'A';</code></td><td><code>%c</code></td><td>A</td></tr>
-<tr><td><code>bool ready = true;</code></td><td><code>%d</code></td><td>1</td></tr></tbody></table>
+<tr><td><code>bool ready = true;</code></td><td><code>%d</code></td><td>1</td></tr></tbody></table></div>
 <h3>Watch for</h3>
 <p>A call to <code>printf</code> does not convert an argument to the type its conversion expects. Treat GCC’s warning about a mismatch as a mistake to fix before you read any output.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
+<p class="takeaway"><strong>Remember:</strong> Use the conversion that matches each value’s type. A mismatch is a bug, and GCC usually warns about it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -103,11 +120,11 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-values-1" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="price\s*=\s*4\.75" data-fix-variant-replacement="price = 1.25" data-fix-variant-find="the line that sets price to 4.75" data-fix-variant-change="price set to 1.25" aria-label="Fix this code">
 <p data-fix-goal>This program should print a price with two digits after the decimal point. GCC warns about line 5, the <code>printf</code> line. Fix that line.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>4.75</pre>
+<pre data-fix-target>4.75</pre>
 </div>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     double price = 4.75;
@@ -134,11 +151,11 @@ int main(void) {
 }
 </template>
 <template data-answer data-answer-lines="5"><p>The printf line should be:</p>
-<pre class="pilot-snippet">printf("%.2f\n", price);</pre>
+<pre class="code-block">printf("%.2f\n", price);</pre>
 <p>The variable <code>price</code> is a double, and <code>%.2f</code> prints a double with two digits after the decimal point.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 2.1 done.</strong></p><a href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 2.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 2.2 Variables and assignment</a></div>
 </div>
 </li>
 </ol>
@@ -157,7 +174,7 @@ int main(void) {
 }
 </template>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../"><span>Previous</span> Chapter 2 lessons</a><a rel="next" href="../lesson-2/"><span>Next</span> 2.2 Variables and assignment</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Previous: Chapter 2 lessons</a><a rel="next" href="../lesson-2/">Next: 2.2 Variables and assignment</a></nav>
 </main>
 <footer>
 <details class="source-details">

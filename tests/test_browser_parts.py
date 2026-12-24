@@ -127,7 +127,7 @@ class Choice(unittest.TestCase):
         self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'pages', 'linux'])
 
     def test_everything_else_runs_all(self):
-        for files in (None, [], ['course.sha256'], ['site/chapters/pilot.mjs'], ['site/chapters/four/index.html'], ['site/course.css'],
+        for files in (None, [], ['course.sha256'], ['site/chapters/pilot.mjs'], ['site/chapters/four/index.html'], ['site/c-foundry.css'],
                       ['site/shell/theme.mjs'], ['runtime.json'], ['build.py'], ['tests/fix-steps.json'], ['.github/workflows/verify.yml'],
                       ['site/chapters/two/index.html', 'site/index.html'], ['site/chapters/two'],
                       ['site/chapters/two/more.mjs'], ['site/chapters/two/lesson-1/more.mjs'], ['site/chapters/two/a/b/index.html']):

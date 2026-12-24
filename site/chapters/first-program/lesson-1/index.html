@@ -7,22 +7,24 @@
 <title>1.1 Run your first C program · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../course.css">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
 <link rel="stylesheet" href="../../../shell/code-runner.css">
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
 <link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
-<main class="pilot-main pilot-lesson-page">
-<p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 1 of 5</span></p>
-<article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 1 of 5</span></p>
+<article id="lesson-1" data-lesson="first-program-1">
 <h1 aria-describedby="lesson-place">1.1 Run your first C program</h1>
+<div class="intro">
 <p>The editor below holds a complete C program, in a file named <code>main.c</code> that you can change. Before the program can run, it has to be built: another program, called a compiler, turns the text into instructions that the computer can follow.</p>
 <p>The program uses <code>printf</code> to write text. The name <code>printf</code> is short for print formatted, because <code>printf</code> can also put numbers into the text. What a program writes when it runs is its output.</p>
+</div>
 <div class="lesson-form is-steps">
 <ol class="steps">
 <li class="step" data-step="read">
@@ -30,22 +32,29 @@
 <div class="step-body">
 <div class="lesson-card lesson-code">
 <div class="bar"><label for="code-first-program-1">main.c<span class="visually-hidden"> for lesson 1.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 1.1</span></button></div>
-<textarea id="code-first-program-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-first-program-1">#include &lt;stdio.h&gt;
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7</pre>
+<textarea id="code-first-program-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="7" aria-describedby="position-first-program-1">#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Hello, C!\n&quot;);
     return 0;
 }
-</textarea>
-<p class="edit-note" data-storage role="status"></p>
-<p class="pilot-position" id="position-first-program-1" data-position>Line 1, column 1</p>
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-program-1" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-first-program-1" data-predict data-answer="C" data-answer-text="C">
 <p><span class="lesson-question" id="question-first-program-1">What will Output show when line 4, the <code>printf</code> line, runs?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-first-program-1">
-<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="A" autocomplete="off"><span><span class="lesson-letter">A</span> <code class="lesson-out">&quot;Hello, C!\n&quot;</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">Hello, C!\n</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Hello, C!</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">&quot;Hello, C!\n&quot;</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Hello, C!\n</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-program-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Hello, C!</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> The quotation marks only show where the text starts and ends. Output shows neither the quotation marks nor the <code>\n</code> characters.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The <code>\n</code> is not printed as it is written. The two characters together mean newline, so they end the line.</template>
@@ -60,12 +69,12 @@ int main(void) {
 <div class="step-body">
 <p>Choose Build and run. Output then shows what the <code>printf</code> line printed.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for lesson 1.1</span></button></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 1.1</span></button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="pilot-output-heading" id="output-first-program-1">Output<span class="visually-hidden"> of lesson 1.1</span></h3>
-<p class="pilot-note" data-stale hidden></p>
-<pre class="pilot-output" data-output tabindex="0" aria-labelledby="output-first-program-1">Output appears here after you build and run.</pre>
-<p class="pilot-note" data-hint hidden></p>
+<h3 class="output-title" id="output-first-program-1">Output<span class="visually-hidden"> of lesson 1.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-program-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
 </div>
 </div>
 </li>
@@ -78,12 +87,12 @@ int main(void) {
 <p>The line with <code>main</code> is where every C program starts. Lesson 1.2 explains the other lines in <code>main</code> and the word <code>int</code> too. A later chapter explains the word <code>void</code> on that line.</p>
 <h3>Watch for</h3>
 <p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
-<p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
+<p class="takeaway"><strong>Remember:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
 <p>The lesson is done when you fix the program in step 4.</p>
-<ol><li>Change the <code>printf</code> line to the line below, keeping the quotation marks and the semicolon. Build and run again. Which part of <code>main.c</code> decides what Output shows?<pre class="pilot-snippet"><code>printf("Hello, Ada!\n");</code></pre></li></ol>
+<ol><li>Change the <code>printf</code> line to the line below, keeping the quotation marks and the semicolon. Build and run again. Which part of <code>main.c</code> decides what Output shows?<pre class="code-block"><code>printf("Hello, Ada!\n");</code></pre></li></ol>
 </details>
 </div>
 </li>
@@ -92,12 +101,12 @@ int main(void) {
 <div class="step-body">
 <section class="lesson-fix" id="fix-first-program-1" data-fix data-fix-version="2" aria-label="Fix this code">
 <p data-fix-goal>This program prints the greeting on two lines, but the greeting should stay on one line. The program has one fault.</p>
-<div data-fix-wanted>
+<div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre class="pilot-output has-output" data-fix-target>Good morning!</pre>
+<pre data-fix-target>Good morning!</pre>
 </div>
 <p class="step-how">Change <code>main.c</code> and then choose Build and run.</p>
-<pre class="pilot-snippet" data-fix-source><code>#include &lt;stdio.h&gt;
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
 int main(void) {
     printf(&quot;Good\nmorning!\n&quot;);
@@ -120,18 +129,18 @@ int main(void) {
 }
 </template>
 <template data-answer data-answer-lines="4"><p>The printf line should be:</p>
-<pre class="pilot-snippet">printf("Good morning!\n");</pre>
+<pre class="code-block">printf("Good morning!\n");</pre>
 <p>A space joins the two words, and only the newline at the end stays.</p></template>
-<div class="lesson-fix-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><span class="lesson-tick" aria-hidden="true">✓</span><strong>Lesson 1.1 done.</strong> The contents page now shows this lesson as done.</p><a href="../lesson-2/">Next: 1.2 Statements in main run in order</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 1.1 done.</strong> The contents page now shows this lesson as done.</p><a class="button primary done-next" href="../lesson-2/">Next: 1.2 Statements in main run in order</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="lesson-pager" aria-label="Previous and next"><a rel="prev" href="../"><span>Previous</span> Chapter 1 lessons</a><a rel="next" href="../lesson-2/"><span>Next</span> 1.2 Statements in main run in order</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Previous: Chapter 1 lessons</a><a rel="next" href="../lesson-2/">Next: 1.2 Statements in main run in order</a></nav>
 </main>
 <footer>
 <details class="source-details">

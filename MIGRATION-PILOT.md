@@ -78,11 +78,11 @@ Changes after an independent review of the lesson form on 2026-12-21:
 - Lesson 2.4's re-run sets total to 8 and expects `4.0`, so adding 0.5 to the int division fails.
 - Lesson 2.5's re-run starts value at 5 in place of 0 and expects 4, so `value--`, `value -= 1` and `value - 1u` are found. Its size-letter hint says the course has not yet taught the types that need a size letter, which is also true for a cast with a matching conversion such as `(long long)value` with `%lld`. That fix is refused.
 - The size-letter hints in all five lessons are plainer and true for every size letter.
-- On a phone no line of an example, faulty program or task starter wraps from 360 px wide. Up to 480 px the editor uses a 13 px code font and less side padding; below 360 px it uses 12 px. Every program line keeps to 36 characters, which `tests/test_pilot.py` checks, and `pilot-browser.cjs` measures each line at 360, 390 and 480 px. At 320 px the lines fit as well, and wrapping stays as a fallback for lines the learner makes longer; the editor grows with its text, so nothing is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
+- On a phone no line of an example, faulty program or task starter wraps from 360 px wide. The code font follows the width of the editor, up to 16 px. Every program line keeps to 36 characters, which `tests/test_pilot.py` checks, and `pilot-browser.cjs` measures each line at 360, 390 and 480 px. At 320 px the lines fit as well, and wrapping stays as a fallback for lines the learner makes longer; the editor grows with its text, so nothing is hidden. A textarea cannot indent a wrapped line, so it continues at the left edge.
 - To keep lines short: lesson 2.2's example uses `price` and `count` in place of `unit_price` and `quantity`; lesson 2.4's example uses `first` and `second` (before: `exact` and `truncated`, which gave the answer away); lesson 2.3's faulty program prints `2 h` and `15 min` in place of `2 hours` and `15 minutes`; the Chapter 2 task's starter comment is on two lines. An untouched saved copy of the earlier 2.2 or 2.4 starter gives way to the new one.
 - A code font under 16 px can make iOS Safari zoom in when the editor gets focus. This is not tested on a real phone.
 - The program comes before the question in the page as well as on screen. On wide screens the program and Output are on the left, and the question, the walkthrough and the fix step on the right.
-- Questions that name a line also say which line it is, such as "the last printf line, line 7". The editor shows no line numbers, but its position line gives the line at the cursor.
+- Questions that name a line also say which line it is, such as "the last printf line, line 7". The editor shows line numbers from 2026-12-24.
 - In fix mode the editor's card says "Fix this program" and shows the fix instruction above the code.
 - Reviewed and accepted on recheck: 2.2 refuses "bonus created with 4", because it removes the change the task names; 2.5 refuses the `(long long)` cast with `%lld`, as not yet taught, with a hint that says so; and the 1.5 extra-newline route stays open.
 - Reviewed and accepted, not refused: `%u` on a non-negative int (lessons 1.3, 1.5, 2.2 and 2.3), which prints the right value on both compilers with no warning and which the standard allows when the value fits both types; and `%.1lf` on a double (lessons 2.1 and 2.4), which since C99 is exactly `%.1f`.
@@ -231,7 +231,7 @@ A program that asks for input adds these. While it runs, Stop program stands in 
 - The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
 - On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
-`lesson_steps.py` turns a lesson in the long form into steps. It needs the lesson's own sentence for Run the program, stops at a page that lacks a part it expects, and prints the sentences that a person must read again. Chapters 3 to 5 are still drafts in the long form and need it once each. `tests/long-form-lesson.html` is lesson 2.4 as it was, and `tests/test_pilot.py` converts it, so the script cannot fall behind the pages. When no lesson is in the long form, remove the script, that file and the long form's code in `pilot.mjs`.
+Every lesson is in steps, so the script that turned the long form into steps is gone. `pilot.mjs` still has code for the long form's layout. It can go in a change of its own; reading work that the long form saved has to stay.
 
 `tests/steps-browser.cjs` tests the steps. Its groups `ten`, `fits` and `kept` go through every lesson: each choice, five widths and 200% text, and work saved by the long form in each state.
 
@@ -240,6 +240,17 @@ Wording changed in the nine lessons, because the parts of a lesson are now apart
 - Each lesson's Run the program step says what to look for in Output.
 - Lesson 1.4: the mistake is on line 5, after a line that is right, and the question is what Output will show. It tests a common belief: that the lines before a mistake still run. The owner approved this in place of the draft's question. The first build fails on purpose, and the status line says so. Its fix step says to build first to see the message.
 - Lesson 2.5: the program is not beside the explanation, so it says which lines and numbers it means. It no longer gives away the answer to the second optional step.
+
+### The shared course style
+
+From 2026-12-24 every page uses the shared sheet `site/shell/course-parts.css`, and `site/c-foundry.css` holds the few parts that only this course has. `course.css` and `pages.css` are gone. `build.py`'s checks compare the shared sheet with shared, and shared's `scripts/course-style.mjs --own c-foundry.css` checks the rest: no colour, no plain element and no shared part in the course's own sheet, and no class that no sheet knows.
+
+What a learner sees:
+
+- The editor has line numbers and is as tall as its program. 36 characters fit from 360 px, without wrapping.
+- Every choice has a letter. The saved answers of lesson 1.2 stay Yes and No.
+- The row of chapter links at the top is gone. The line above the title leads to the chapter, and the chapter page to the contents.
+- "Takeaway" is "Remember", as in the other courses.
 
 ### The warnings line, the TinyCC box and the GCC line are gone
 

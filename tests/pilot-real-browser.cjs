@@ -312,7 +312,7 @@ const PART = process.env.PART || 'all';
     // The lesson quotes GCC's message for this exact edit. It must match the guest, apart from trailing spaces.
     const trim = text => text.split('\n').map(line => line.trimEnd()).join('\n').trim();
     const diagnostic = async id => trim((await output(id)).split('Compiler errors:\n')[1]);
-    assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .pilot-snippet').nth(1).textContent()));
+    assert.equal(await diagnostic('lesson-4'), trim(await page.locator('#lesson-4 [data-explain] .code-block').nth(1).textContent()));
     await fill('lesson-4', fixedFourth);
     await build('lesson-4', 'Built and ran');
     assert.equal(await output('lesson-4'), 'Hello\nBye');
@@ -383,7 +383,7 @@ const PART = process.env.PART || 'all';
     assert.equal(await output('lesson-4'), 'Hello\nBye');
     assert.equal(await page.textContent('#lesson-4 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');
     // The chapter task matched its target earlier, so it and Lesson 1.1 are done.
-    await page.locator('.lesson-place a').click();
+    await page.locator('.place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
     for (const id of ['first-program-1', 'first-program-task'])
       assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), true, id);
@@ -398,7 +398,7 @@ const PART = process.env.PART || 'all';
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
     // page leads to its chapter's list): the done marks, the answer and the
     // last output (marked as earlier) are kept.
-    await page.locator('.lesson-place a').click();
+    await page.locator('.place a').click();
     await page.waitForURL(root + 'chapters/values/');
     await page.locator('.place a').click();
     await page.locator('.home-rows a[href="chapters/first-program/"]').click();
