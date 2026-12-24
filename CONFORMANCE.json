@@ -898,7 +898,7 @@
     },
     "RP-4": {
       "verdict": "meets",
-      "evidence": "The shared lifecycle, header and Settings are used as they are (shell.sha256). The lessons and Linux follow the offline design (tests/offline-browser.cjs)."
+      "evidence": "The shared lifecycle, header and Settings are used as they are (shell.sha256). The lessons and Linux follow the offline design (tests/offline-browser.cjs), except OU-9, which waits for issue 68."
     },
     "RP-5": {
       "verdict": "meets",
@@ -1122,7 +1122,7 @@
     },
     "CDG-164": {
       "verdict": "partly",
-      "evidence": "Lessons 4.5, 5.1, 5.5 and 7.1 to 7.5 are about places in memory and have a table or words, not yet a picture.",
+      "evidence": "Lessons 4.5, 5.1, 5.4, 5.5 and 7.1 to 7.5 have a picture of memory. The other lessons are not yet checked against the rule one by one.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/70"
     },
     "CDG-165": {

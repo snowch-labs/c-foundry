@@ -12,7 +12,7 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
   fs.readFileSync(path.join(SITE, name), 'utf8').includes('class="lesson-figure"')).map(name => path.dirname(name)).sort();
 
 (async () => {
-  assert.ok(LESSONS.length >= 8, 'every lesson with a picture is found');
+  assert.ok(LESSONS.length >= 9, 'every lesson with a picture is found');
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
   try {
     for (const options of [{width: 390, height: 844}, {width: 320, height: 640, colorScheme: 'dark'}, {width: 820, height: 1180}, {width: 390, height: 844, javaScriptEnabled: false}]) {
