@@ -69,6 +69,7 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
             if (process.env.SHOTS) await figure.screenshot({path: path.join(process.env.SHOTS, `${lesson.replace('/', '-')}-${width}-${at}.png`)});
             // The program, the picture, the words and the buttons are in sight together.
             if (height >= 800) assert.ok((await figure.boundingBox()).height < height, label);
+            if (at) assert.ok((await figure.locator('[role=status]').textContent()).startsWith(`${at + 1} of ${frames}. `), 'the change is read out');
             await next.focus();
             await page.keyboard.press('Enter');
           }
