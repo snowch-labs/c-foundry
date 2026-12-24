@@ -789,8 +789,10 @@ tried the chapter yet. Its licensing was read a second time in
 ## 2026-12-24 · Chapter 7, Pointers
 
 Seven lessons and a task. The ideas of lessons 7.1, 7.2, 7.4, 7.5 and 7.7 come from
-the project's own earlier course. The programs, the questions, the hints and the
-texts are new project work under the MIT terms.
+the project's own earlier course. The example of 7.4 keeps the function and the
+numbers of that course, and the examples of 7.1 and 7.2 are close to its own. The
+other programs, the questions, the hints and the texts are new. All of this is
+project work under the MIT terms.
 
 - The lessons have the form of chapters 1 and 2. The task asks for a word. Lesson
   7.7 always builds with GCC, because its fault is one that only GCC refuses. The
@@ -799,4 +801,5 @@ texts are new project work under the MIT terms.
   because no program here needs them.
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
-tried the chapter yet, and nobody has read its licensing a second time.
+tried the chapter yet. Its licensing was read a second time in
+[pull request 67](https://github.com/snowch-labs/c-foundry/pull/67#issuecomment-8026984431).
