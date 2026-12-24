@@ -64,10 +64,12 @@ const assert = require('node:assert/strict');
     // The chapter page lists its lessons. It holds none of them.
     await page.goto(root + 'chapters/first-program/');
     assert.equal(await page.locator('.pilot-lesson').count(), 0);
-    assert.deepEqual(await page.locator('.pilot-contents li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    assert.deepEqual(await page.locator('.lessons li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
       ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/']);
-    assert.equal(await page.locator('.pilot-contents li > p').count(), 6);
-    await page.locator('.pilot-start a').click();
+    assert.equal(await page.locator('.lessons .objective').count(), 6);
+    // A new visitor sees no marks.
+    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['', '', '', '', '', '']);
+    await page.locator('.lessons a[href="lesson-1/"]').click();
     await page.waitForURL(lesson('first-program', 'lesson-1'));
     await ready('lesson-1');
     // One lesson on the page, with its place in the chapter.
@@ -264,13 +266,13 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
     // Lesson 1.1's fix step passed, so it is done. Lesson 1.2 is not.
     // The chapter page shows the marks and the progress.
-    const progress = () => page.textContent('[data-progress]');
-    const done = id => page.locator(`.pilot-contents [data-done="${id}"]`).isVisible();
+    const progress = () => page.locator('.lessons [data-state]').allTextContents();
+    const done = id => page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible();
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
     assert.equal(await done('first-program-2'), false);
-    assert.match(await progress(), /^You have done 1 of the 6 parts of this chapter\./);
+    assert.deepEqual(await progress(), ['Done', 'Next', '', '', '', '']);
     // An output from an earlier visit, kept with the draft. Its program is gone from Linux.
     const secondCode = await page.evaluate(() => fetch('lesson-2/').then(r => r.text())
       .then(text => new DOMParser().parseFromString(text, 'text/html').querySelector('[data-code]').value));
@@ -292,12 +294,13 @@ const assert = require('node:assert/strict');
     assert.ok(title < screen * 0.75, `title ends at ${title} of ${screen}`);
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/values/');
-    assert.equal(await page.locator('.pilot-nav').isVisible(), true);
-    await page.locator('.pilot-nav a[href="../first-program/"]').click();
+    await page.locator('.place a').click();
+    await page.waitForURL(root);
+    await page.locator('.home-rows a[href="chapters/first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
     assert.equal(await done('first-program-1'), true);
-    assert.match(await progress(), /^You have done 1 of the 6 parts/);
-    await page.locator('.pilot-contents a[href="lesson-1/"]').click();
+    assert.deepEqual(await progress(), ['Done', 'Next', '', '', '', '']);
+    await page.locator('.lessons a[href="lesson-1/"]').click();
     await page.waitForURL(lesson('first-program', 'lesson-1'));
     await ready('lesson-1');
     assert.match(await page.inputValue('#lesson-1 [data-code]'), /Hello, Ada!/);
@@ -420,10 +423,10 @@ const assert = require('node:assert/strict');
       await moved.goto(root + 'chapters/values/');
       await moved.evaluate(([key, value]) => localStorage.setItem(key, value), [OLD, JSON.stringify(saved)]);
       await moved.goto(root + 'chapters/first-program/');
-      assert.equal(await moved.locator('.pilot-contents [data-done="first-program-5"]').isVisible(), true);
-      assert.match(await moved.textContent('[data-progress]'), /^You have done 1 of the 6 parts/);
+      assert.equal(await moved.locator('.lessons .is-done[data-lesson="first-program-5"]').isVisible(), true);
+      assert.deepEqual(await moved.locator('.lessons [data-state]').allTextContents(), ['Next', '', '', '', 'Done', '']);
       assert.deepEqual(await keys(), [null, saved.code, null]);
-      await moved.locator('.pilot-contents a[href="lesson-5/"]').click();
+      await moved.locator('.lessons a[href="lesson-5/"]').click();
       await moved.waitForURL(lesson('first-program', 'lesson-5'));
       await moved.waitForFunction(() => document.querySelector('#lesson-5 [data-build]')?.getAttribute('aria-disabled') === 'false');
       assert.equal(await moved.inputValue('#lesson-5 [data-code]'), saved.code);

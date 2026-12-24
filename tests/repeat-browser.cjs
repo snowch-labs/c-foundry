@@ -139,7 +139,7 @@ const assert = require('node:assert/strict');
     await page.goto(root);
     for (const chapter of new Set(await page.locator('main a[href*="chapters/"]').evaluateAll(links => links.map(a => a.pathname.split('/chapters/')[1].split('/')[0])))) {
       await page.goto(root + 'chapters/' + chapter + '/');
-      for (const href of await page.locator('.pilot-contents li > a').evaluateAll(links => links.map(a => a.getAttribute('href')))) pages.push(chapter + '/' + href);
+      for (const href of await page.locator('.lessons li > a').evaluateAll(links => links.map(a => a.getAttribute('href')))) pages.push(chapter + '/' + href);
     }
     assert.ok(pages.length >= 12);
     const others = {'c-foundry:compiler': 'tinycc', 'c-foundry:code-runner-idle-minutes': '20', 'c-foundry-pilot': 'x',
@@ -201,11 +201,11 @@ const assert = require('node:assert/strict');
       if (path.endsWith('task/')) assert.match(await text('[data-progress]'), /^You have done \d+ of the \d+ parts/);
       // Leaving does not bring the record back, and the lists show it as not done.
       await page.locator('.lesson-place a').click();
-      await page.locator('.pilot-contents').waitFor();
-      assert.equal(await page.locator(`.pilot-contents [data-done="${id}"]`).isVisible(), false, path);
+      await page.locator('.lessons').waitFor();
+      assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), false, path);
       assert.deepEqual(await storage(), left, path);
-      const [doneHere, total] = await page.evaluate(() => [[...document.querySelectorAll('.pilot-contents [data-done]')].filter(node => !node.hidden).length,
-        document.querySelectorAll('.pilot-contents [data-done]').length]);
+      const [doneHere, total] = await page.evaluate(() => [document.querySelectorAll('.lessons .is-done').length,
+        document.querySelectorAll('.lessons > li').length]);
       assert.equal(doneHere, total - 1, path);
       await page.goto(root);
       assert.equal(await page.locator(`main [data-chapter="${path.split('/')[0]}"] [data-state]`).textContent(), `${total - 1} of ${total} done`, path);
@@ -402,7 +402,7 @@ const assert = require('node:assert/strict');
     // A chapter list open in another tab follows a lesson started again.
     const other = await context.newPage();
     await other.goto(root + 'chapters/values/');
-    const mark = other.locator('.pilot-contents [data-done="values-2"]');
+    const mark = other.locator('.lessons .is-done[data-lesson="values-2"]');
     assert.equal(await mark.isVisible(), true);
     await visit('values/lesson-2/');
     await page.locator('.lesson-restart button').click();
@@ -651,7 +651,7 @@ const assert = require('node:assert/strict');
     await list.goto(root + 'chapters/values/');
     await synced(list);
     await list.reload();
-    const tick = list.locator(`.pilot-contents [data-done="${id}"]`);
+    const tick = list.locator(`.lessons .is-done[data-lesson="${id}"]`);
     assert.equal(await tick.isVisible(), true);
     await visit(path);
     await restart();

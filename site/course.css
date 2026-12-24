@@ -1,3 +1,5 @@
+/* The style of the lesson pages. The home page and the chapter pages have shell/course-parts.css, the
+   style that every course shares, and pages.css. The header has the same size in both. */
 :root {
   --bg:#faf8f2; --ink:#182f2e; --accent:#ad3b13; --line:#bcc5bb; --card:#fffefa; --muted:#4b5f5e;
   font: 106%/1.55 system-ui,sans-serif; color:var(--ink); background:var(--bg);
@@ -14,10 +16,10 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 .bar,.controls,nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
 .bar{justify-content:space-between}
 /* The shared header: home link, subject, then Code runner, Manuals, App status and Theme. */
-.site-header{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
-.site-header .brand{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;color:var(--ink);text-decoration:none;font-size:1.18rem;font-weight:700;letter-spacing:-.04em}
+.site-header{display:flex;align-items:center;flex-wrap:wrap;gap:0 .5rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.site-header .brand{display:inline-flex;align-items:center;gap:.6rem;min-height:48px;color:var(--ink);text-decoration:none;font-size:1.1rem;font-weight:700}
 .site-header .brand:hover{text-decoration:underline}
-.site-header .brand>span{font:bold 1.35rem monospace;letter-spacing:0;background:var(--accent);color:var(--card);padding:.2rem .5rem;border-radius:.45rem}
+.site-header .brand>span{font:bold 1.15rem/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--accent);color:var(--card);padding:.15rem .5rem;border-radius:.45rem}
 .site-header small{color:var(--muted)}
 .header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;margin-left:auto;min-width:0;max-width:100%}
 .header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
@@ -35,57 +37,6 @@ body{max-width:72rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
 small,footer{font-size:.88rem}
 h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;letter-spacing:-.055em;margin:1em 0 .18em}
 .lead{margin:0 0 2rem;font-size:1.18rem}
-/* The home page: a short introduction, where to start or continue, then the contents. */
-.home-main{--done:#2f6b4f;padding-bottom:.5rem}
-:root[data-theme=dark] .home-main{--done:#86d0a8}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) .home-main{--done:#86d0a8}}
-.home-intro{padding:1.5rem 0 1.25rem}
-.home-intro h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.1;letter-spacing:-.025em;margin:0 0 .6rem}
-.home-intro .lead{font-size:1.15rem;max-width:38rem;margin:0 0 1rem}
-.home-facts{display:flex;flex-wrap:wrap;gap:.4rem .5rem;padding:0;margin:0;list-style:none}
-.home-facts li{border:1px solid var(--line);border-radius:999px;padding:.15rem .7rem;margin:0;font-size:.88rem;color:var(--muted);background:var(--card)}
-.home-main section{border:1px solid var(--line);background:var(--card);border-radius:.75rem;padding:1.1rem 1.2rem}
-.home-eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 .25rem}
-.home-main .home-next{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;border-left:5px solid var(--accent);margin:0 0 1.5rem}
-.home-next-where{flex:1 1 16rem;min-width:0}
-.home-next-title{font-size:1.2rem;font-weight:700;margin:0}
-.home-meter{height:.5rem;border-radius:999px;background:var(--line);overflow:hidden;margin:.5rem 0 .2rem;max-width:22rem}
-.home-meter span{display:block;height:100%;width:0;background:var(--done)}
-.home-small{font-size:.88rem;color:var(--muted);margin:0}
-.home-meter[hidden],.home-small[hidden]{display:none}
-.home-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.2rem;border-radius:.6rem;background:var(--accent);color:var(--card);font-weight:700;text-decoration:none}
-.home-button:hover{text-decoration:underline}
-.home-contents-title{font-size:1.02rem;margin:0 0 .6rem}
-.home-summary{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}
-/* One row for each chapter: its number, its title, and how much is done. */
-.home-chapters{container-type:inline-size;list-style:none;margin:0 0 .9rem;padding:0;max-width:46rem}
-.home-chapters li{margin:0;padding:0;border-top:1px solid var(--line)}
-.home-chapters a,.home-chapters li:not(:has(a)){display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:48px;padding:.55rem 0;color:var(--ink);text-decoration:none}
-.home-chapters :is(.home-n,.home-state){color:var(--muted);font-variant-numeric:tabular-nums}
-.home-chapters .home-state{font-size:.92rem;white-space:nowrap}
-.home-name{min-width:0;overflow-wrap:anywhere}
-.home-chapters a .home-name{color:var(--accent);font-weight:650;text-decoration:underline}
-.home-chapters .is-done .home-state{color:var(--done)}
-.home-chapters .is-done .home-state::before{content:"\2713";content:"\2713" / "";margin-right:.3rem}
-/* With very large text the count stands under the title, so that words stay whole. */
-@container (max-width:16rem){.home-chapters a,.home-chapters li:not(:has(a)){grid-template-columns:1.7rem minmax(0,1fr)}.home-chapters .home-state{grid-column:2;white-space:normal}}
-.home-part{container-type:inline-size;border-top:1px solid var(--line);max-width:46rem}
-.home-main>.home-part:last-of-type{border-bottom:1px solid var(--line)}
-.home-part>summary{list-style:none;display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:0 .5rem;align-items:center;min-height:48px;padding:.4rem 0;color:var(--ink);font-weight:400}
-.home-part>summary .home-n{color:var(--muted);font-variant-numeric:tabular-nums}
-.home-part h3{font-size:1.06rem;line-height:1.3;margin:0;overflow-wrap:anywhere}
-.home-part>summary::-webkit-details-marker{display:none}
-.home-part>summary::after{content:"\25BE";content:"\25BE" / "";padding-right:.2rem;color:var(--muted)}
-.home-part[open]>summary::after{content:"\25B4";content:"\25B4" / ""}
-.home-part>summary:hover{text-decoration:none}
-.home-part>summary:hover h3{text-decoration:underline}
-.home-part>:not(summary){margin-left:2.2rem}
-@container (max-width:14rem){.home-part>:not(summary){margin-left:0}}
-/* Very large text on a small phone: the number stands above the title. */
-@container (max-width:10rem){.home-part>summary{grid-template-columns:minmax(0,1fr) auto}.home-part>summary .home-n{grid-column:1/-1}.home-chapters a,.home-chapters li:not(:has(a)){grid-template-columns:minmax(0,1fr)}.home-chapters .home-state{grid-column:1}}
-.home-extra{margin:1.3rem 0 .4rem}
-.home-all{margin:.6rem 0 0}
-.home-all a{display:inline-flex;align-items:center;min-height:44px}
 section,article{min-width:0}
 h2{font-size:1rem;margin:.5rem 0}
 ol{padding-left:1.4rem}
@@ -112,7 +63,6 @@ nav{column-gap:1.1rem}
 .pilot-nav a[aria-current=page]{font-weight:750;text-decoration:underline}
 .pilot-main{max-width:90rem;margin:auto}
 .pilot-pending{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem}
-.pilot-outcomes,.pilot-contents{margin:1rem 0}
 .pilot-lesson{border-top:1px solid var(--line);padding:2rem 0;scroll-margin-top:1rem}
 /* One lesson per page: its place in the chapter, the lesson, then previous and next. */
 .pilot-lesson-page .pilot-lesson{border-top:0;padding-top:0}
@@ -121,7 +71,7 @@ nav{column-gap:1.1rem}
 .pilot-lesson section{border:0;background:transparent;padding:0;border-radius:0}
 .pilot-lesson section>h2{font-size:1rem;margin-bottom:.35rem}
 .lesson-place{display:flex;flex-wrap:wrap;align-items:center;column-gap:.35rem;margin:1.5rem 0 0;font-size:.95rem}
-.lesson-place a,.lesson-pager a,.pilot-contents li>a,.pilot-start a{display:inline-flex;align-items:center;min-height:44px}
+.lesson-place a,.lesson-pager a{display:inline-flex;align-items:center;min-height:44px}
 .lesson-pager{justify-content:space-between;align-items:stretch;border-top:1px solid var(--line);padding:1rem 0;margin-top:1rem}
 .lesson-pager a{flex-direction:column;align-items:flex-start;justify-content:center;max-width:48%;padding:.3rem 0}
 .lesson-pager a[rel=next],.lesson-pager a:last-child:not([rel=prev]){margin-left:auto;align-items:flex-end;text-align:right}
@@ -136,9 +86,6 @@ nav{column-gap:1.1rem}
 .not-loaded.at-foot>div{overflow:auto;min-height:0}
 .not-loaded.at-foot>button{flex:none;align-self:flex-start}
 @media print{.not-loaded{display:none}}
-.pilot-contents li>a{font-weight:650}
-.pilot-contents li>p{margin:0 0 .2rem}
-.pilot-start a{font-weight:650}
 .pilot-editor{border:1px solid var(--line);background:var(--card);padding:1rem;border-radius:.55rem;margin:1rem 0}
 .pilot-editor>label{display:block;font-weight:650;margin-bottom:.35rem}
 .pilot-editor>input[data-prediction]{display:block;width:100%;min-height:44px;padding:.65rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit}
@@ -167,16 +114,12 @@ pre.pilot-output.pilot-stale{border-style:dashed;opacity:.75}
 .pilot-snippet{margin:.6rem 0}
 .pilot-snippet code,.pilot-snippet samp{font:inherit}
 .pilot-takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1.5rem 0 0}
-.pilot-contents{display:block}
-.pilot-contents ol{list-style:none;padding-left:0}
-.pilot-contents li{padding-left:0;margin-bottom:.4rem}
 pre.pilot-snippet{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 /* A learner copies an answer by hand, so none of it may be out of sight. */
 [data-answer-box] pre.pilot-snippet{white-space:pre-wrap;overflow-wrap:anywhere}
 /* Output keeps GCC's carets under their columns: long lines scroll, and pilot.mjs adds a note when a block is wider than the screen. The sentence that stands there before a run wraps. */
 pre.pilot-output.has-output{white-space:pre;overflow-wrap:normal}
 .pilot-scroll-note{margin:-.3rem 0 .6rem;font-size:.85rem}
-.pilot-done{font-weight:400}
 .source-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.1rem}
 .source-links[hidden]{display:none}
 /* The place line: the dot stays with the chapter link, so a wrapped line never starts with it. */

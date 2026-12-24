@@ -55,21 +55,23 @@ class ChapterPage(HTMLParser):
         attrs = dict(attrs)
         if tag == 'h1' and self.title is None:
             self.into, self.text = 'title', []
-        elif tag == 'nav' and 'pilot-contents' in (attrs.get('class') or '').split():
+        elif tag == 'ol' and 'lessons' in (attrs.get('class') or '').split():
             self.in_list = True
-        elif self.in_list and tag == 'a' and self.into is None:
-            self.into, self.text, self.href = 'lesson', [], attrs.get('href')
-        elif self.in_list and tag == 'span' and 'data-done' in attrs:
-            require(self.lessons and 'id' not in self.lessons[-1], 'Done mark without a lesson')
-            self.lessons[-1]['id'] = attrs['data-done']
+        elif self.in_list and tag == 'li':
+            self.lessons.append({'id': attrs.get('data-lesson')})
+        elif self.in_list and tag == 'a':
+            require(self.lessons and 'href' not in self.lessons[-1], 'A row with no lesson, or with two links')
+            self.lessons[-1]['href'] = attrs.get('href')
+        elif self.in_list and tag == 'span' and attrs.get('class') in ('n', 'name'):
+            self.into, self.text = attrs['class'], []
 
     def handle_endtag(self, tag):
         if self.into == 'title' and tag == 'h1':
             self.title, self.into = ' '.join(''.join(self.text).split()), None
-        elif self.into == 'lesson' and tag == 'a':
-            self.lessons.append({'href': self.href, 'text': ' '.join(''.join(self.text).split())})
+        elif self.into in ('n', 'name') and tag == 'span':
+            self.lessons[-1][self.into] = ' '.join(''.join(self.text).split())
             self.into = None
-        elif tag == 'nav':
+        elif tag == 'ol':
             self.in_list = False
 
     def handle_data(self, data):
@@ -107,14 +109,15 @@ def chapters(site=SITE, plan=None):
                 f'{page} is "{parsed.title}", but plan.json has Chapter {planned[folder]["number"]}: {planned[folder]["title"]}')
         lessons = []
         for lesson in parsed.lessons:
-            href, text = lesson['href'], lesson['text']
+            href, number, title = lesson.get('href'), lesson.get('n'), lesson.get('name')
             require(re.fullmatch(r'[a-z0-9-]+/', href or '') and (page.parent/href/'index.html').is_file(),
                     f'Unexpected lesson link {href} in {page}')
-            require(lesson.get('id'), f'No data-done for {href} in {page}')
-            numbered = re.fullmatch(r'(\d+\.\d+) (.+)', text)
+            require(lesson.get('id'), f'No data-lesson for {href} in {page}')
+            # The lesson's own heading is its full name, and the row has to agree with it.
+            text = ChapterPage((page.parent/href/'index.html').read_text()).title or ''
             task = re.fullmatch(r'Chapter (\d+) task: (.+)', text)
-            require(numbered or (task and task[1] == match[1]), f'Unexpected lesson title {text} in {page}')
-            number, title = (numbered[1], numbered[2]) if numbered else ('Task', task[2][0].upper() + task[2][1:])
+            wanted = ('Task', task[2][0].upper() + task[2][1:]) if task and task[1] == match[1] else tuple(text.split(' ', 1))
+            require((number, title) == wanted, f'The row "{number} {title}" in {page} leads to "{text}"')
             lessons.append({'href': f'chapters/{folder}/{href}', 'id': lesson['id'],
                             'number': number, 'title': title, 'text': text})
         require(lessons, f'No lessons listed in {page}')
@@ -128,24 +131,24 @@ def chapters(site=SITE, plan=None):
 def live_html(chapter):
     """A chapter with pages: one row that leads to its page, where the lessons are."""
     return (f'<li><a href="chapters/{chapter["folder"]}/" data-chapter="{chapter["folder"]}">'
-            f'<span class="home-n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
-            f'<span class="home-name">{escape(chapter["title"])}</span> '
-            f'<span class="home-state" data-state></span></a></li>')
+            f'<span class="n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
+            f'<span class="what">{escape(chapter["title"])}</span> '
+            f'<span class="state" data-state></span></a></li>')
 
 
 def planned_html(chapter):
     """A chapter without pages: the same row as plain text, marked Planned."""
-    return (f'<li><span class="home-n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
-            f'<span class="home-name">{escape(chapter["title"])}</span> <span class="home-state">Planned</span></li>')
+    return (f'<li><span class="home-planned"><span class="n"><span class="visually-hidden">Chapter </span>{chapter["number"]}</span> '
+            f'<span class="what">{escape(chapter["title"])}</span> <span class="state">Planned</span></span></li>')
 
 
 def part_html(number, part, live, opened):
     """A part of the course: one line. Opened, it has a row for each chapter."""
     return [f'<details class="home-part"{" open" if opened else ""}>',
-            f'<summary><span class="home-n"><span class="visually-hidden">Part </span>{number}</span> <h3>{escape(part["title"])}</h3></summary>',
-            f'<p class="home-summary">{escape(part["summary"])}</p>', '<ul class="home-chapters">',
+            f'<summary><span><span class="home-label">Part {number}</span> <h3>{escape(part["title"])}</h3></span></summary>',
+            f'<p class="home-small">{escape(part["summary"])}</p>', '<ol class="home-rows">',
             *(live_html(live[chapter['folder']]) if chapter['folder'] in live else planned_html(chapter) for chapter in part['chapters']),
-            '</ul>', '</details>']
+            '</ol>', '</details>']
 
 
 def parts_html(plan, live):
@@ -153,7 +156,7 @@ def parts_html(plan, live):
     out, extra = [], False
     for number, part in enumerate(plan, 1):
         if part['optional'] and not extra:
-            out.append('<p class="home-eyebrow home-extra">Optional</p>')
+            out.append('<p class="home-label home-extra">Optional</p>')
             extra = True
         out += part_html(number, part, live, number == 1)
     return out
@@ -176,21 +179,21 @@ def main_html(found, plan=None):
     first = lessons[0]
     waiting = [chapter['number'] for part in plan for chapter in part['chapters'] if chapter['folder'] not in live]
     later = f' data-planned="Chapter {waiting[0]}"' if waiting else ''
-    out = [START, '<div class="home-intro">', f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
-           '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) + '</ul>', '</div>',
+    out = [START, f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
+           '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) + '</ul>',
            # home.mjs changes this card for a returning learner. Without scripts it starts the course.
            f'<section class="home-next" aria-labelledby="home-next-label"{later}>',
-           '<div class="home-next-where">',
-           '<p class="home-eyebrow" id="home-next-label" data-next-label>Start</p>',
+           '<div>',
+           '<p class="home-label" id="home-next-label" data-next-label>Start</p>',
            f'<p class="home-next-title" data-next-title>{escape(first["text"])}</p>',
            '<div class="home-meter" data-next-meter hidden><span></span></div>',
            '<p class="home-small" data-next-progress>Your progress is kept in this browser.</p>',
            '</div>',
-           f'<a class="home-button" href="{first["href"]}" aria-label="Start: {escape(first["text"])}" data-next-link>Start</a>',
+           f'<a class="button primary" href="{first["href"]}" aria-label="Start: {escape(first["text"])}" data-next-link>Start</a>',
            '</section>',
-           '<h2 class="home-contents-title" id="contents">Contents</h2>']
+           '<h2 id="contents">Contents</h2>']
     out += parts_html(plan, live) + [data_html(found)]
-    out += ['<p class="home-all"><a href="/">All courses</a></p>', END]
+    out += ['<p class="place"><a href="/">All courses</a></p>', END]
     return '\n'.join(out)
 
 

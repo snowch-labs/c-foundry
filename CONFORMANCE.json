@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "b5754e24faf223f19dbf69a5bbb133b5b66767c5",
+  "shared_revision": "13e68b2d0001a49a5c818aa13c16acc587381f10",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -55,7 +55,7 @@
     },
     "HC-10": {
       "verdict": "meets",
-      "evidence": "The row Contents, 1, 2 is its own nav below the header (values/index.html:17). On a phone lesson pages leave it out and the place line links to the list."
+      "evidence": "The place line stands in its own row below the header on every chapter and lesson page. It links to the list of contents (values/index.html:21), and a lesson links to its chapter. Previous and Next are at the end of a lesson."
     },
     "HC-11": {
       "verdict": "meets",
@@ -586,7 +586,7 @@
     },
     "CDG-54": {
       "verdict": "meets",
-      "evidence": "shell_import.py copies the shell's scripts and styles unchanged, and build.py compares each copy with shared at the pinned revision (tests/test_build.py:50). tests/header-check.cjs runs shared's own check on the served pages."
+      "evidence": "shell_import.py copies the shell's scripts and styles unchanged, and build.py compares each copy with shared at the pinned revision (tests/test_build.py:50). tests/header-check.cjs runs shared's own check on the served pages. The home page and the chapter pages also use the markup of the shared sheet course-parts.css. The lesson pages still use the course's own sheet, site/course.css."
     },
     "CDG-55": {
       "verdict": "not-applicable",
@@ -1074,6 +1074,10 @@
     "RRC-18": {
       "verdict": "meets",
       "evidence": "LICENSE.txt is the one match and is allowed only as a licence row, printed with its path (runtime_pin.py:301-335, tests/test_runtime_pin.py:461, 478)."
+    },
+    "CDG-163": {
+      "verdict": "meets",
+      "evidence": "The programs of chapters 1 and 2 have 6 to 14 lines, and the question of each lesson names the line to read. Lesson 1.1 names line 4 in a program of 6 lines and has no mark; the owner decided that on 2026-12-23. The programs of chapter 3 use lines that chapters 1 and 2 explained."
     }
   }
 }

@@ -568,7 +568,14 @@ export function mount(main, {runner, environment, built}) {
     }
   }
   function progress() {
-    for (const mark of main.querySelectorAll('[data-done]')) mark.hidden = !isDone(mark.dataset.done);
+    // The rows of a chapter page: done, and the first that is not done once one is.
+    const rows = [...main.querySelectorAll('.lessons > [data-lesson]')], done = rows.map(row => isDone(row.dataset.lesson));
+    const next = done.includes(true) ? done.indexOf(false) : -1;
+    for (const [i, row] of rows.entries()) {
+      row.classList.toggle('is-done', done[i]);
+      row.classList.toggle('is-next', i === next);
+      row.querySelector('[data-state]').textContent = done[i] ? 'Done' : i === next ? 'Next' : '';
+    }
     if (!progressText) return;
     const count = chapterIds.filter(isDone).length;
     progressText.textContent = count === chapterIds.length ? progressText.dataset.finished :

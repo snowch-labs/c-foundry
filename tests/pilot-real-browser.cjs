@@ -157,7 +157,7 @@ const PART = process.env.PART || 'all';
     if (PART !== 'all' && PART !== 'shared') {
       assert.ok(Object.hasOwn(chapters, PART), 'no checks for chapter ' + PART);
       await page.goto(root + 'chapters/' + PART + '/');
-      await page.locator('.pilot-contents').waitFor();
+      await page.locator('.lessons').waitFor();
       await chapterChecks(PART);
       assert.deepEqual(errors, []);
       console.log('PASS real runtime-linux, chapter ' + PART + ': every Try it edit, and its own checks');
@@ -386,8 +386,8 @@ const PART = process.env.PART || 'all';
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
     for (const id of ['first-program-1', 'first-program-task'])
-      assert.equal(await page.locator(`.pilot-contents [data-done="${id}"]`).isVisible(), true, id);
-    assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts of this chapter\./);
+      assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), true, id);
+    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
     if (PART === 'all') for (const name of Object.keys(chapters)) await chapterChecks(name);
     await open('lesson-3', 'first-program');
     const kept = await output('lesson-3');
@@ -400,9 +400,10 @@ const PART = process.env.PART || 'all';
     // last output (marked as earlier) are kept.
     await page.locator('.lesson-place a').click();
     await page.waitForURL(root + 'chapters/values/');
-    await page.locator('.pilot-nav a[href="../first-program/"]').click();
+    await page.locator('.place a').click();
+    await page.locator('.home-rows a[href="chapters/first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
-    assert.match(await page.textContent('[data-progress]'), /^You have done 2 of the 6 parts/);
+    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
     await open('lesson-3', 'first-program');
     assert.equal(await output('lesson-3'), kept);
     assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');

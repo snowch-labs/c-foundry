@@ -1,0 +1,18 @@
+/* C Foundry's own parts of the home page and the chapter pages. All else is in
+   shell/course-parts.css, which every course shares. */
+.header-subtitle{color:var(--muted);font-size:.88rem}
+.header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
+.header-source-link:hover{background:var(--paper)}
+.home-extra{margin-top:1.3rem}
+.runner-sources-link{border-top:1px solid var(--soft);margin-top:10px;padding-top:6px}
+.source-block{scroll-margin-top:4.5rem}
+@media(max-width:40rem){.header-subtitle{display:none}}
+/* A page that did not load (router.mjs): under the link, or at the foot of the window. */
+.not-loaded{border:1px solid var(--soft);border-left:.3rem solid var(--accent);border-radius:.5rem;background:var(--paper);padding:.7rem .9rem;margin:.6rem 0 1rem}
+.not-loaded p{margin:0}
+.not-loaded p+p,.not-loaded button{margin-top:.5rem}
+.not-loaded.at-foot{position:fixed;left:.7rem;right:.7rem;bottom:.7rem;z-index:5;max-width:44rem;max-height:60vh;display:flex;flex-direction:column;margin:0 auto;box-shadow:0 .2rem 1rem var(--muted)}
+/* Only the words scroll, so the button stays in view with large text. */
+.not-loaded.at-foot>div{overflow:auto;min-height:0}
+.not-loaded.at-foot>button{flex:none;align-self:flex-start}
+@media print{.not-loaded{display:none}}

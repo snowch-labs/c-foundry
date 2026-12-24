@@ -10,7 +10,7 @@ const PREFIX = 'c-foundry:pilot:';
 const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first-program-4', 'first-program-5', 'first-program-task',
   'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task',
   'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-task'];
-const meter = done => Number((100 * done / LESSONS.length).toPrecision(6)) + '%';
+const meter = done => Math.round(100 * done / LESSONS.length) + '%';
 const WIDTHS = [320, 360, 390, 820, 1280];
 const KEPT = 'Your progress is kept in this browser.';
 
@@ -48,9 +48,9 @@ async function state(page) {
       action: link.textContent + ' | ' + link.getAttribute('aria-label'),
       href: link.getAttribute('href'),
       progress: card.querySelector('[data-next-progress]').textContent,
-      meter: visible(card.querySelector('[data-next-meter]')) ? card.querySelector('[data-next-meter] span').style.width : null,
-      rows: [...document.querySelectorAll('.home-chapters [data-state]')].map(node => node.textContent),
-      done: [...document.querySelectorAll('.home-chapters .is-done')].map(row => row.dataset.chapter),
+      meter: visible(card.querySelector('[data-next-meter]')) ? card.querySelector('[data-next-meter]').style.getPropertyValue('--part') : null,
+      rows: [...document.querySelectorAll('.home-rows [data-state]')].map(node => node.textContent),
+      done: [...document.querySelectorAll('.home-rows .is-done')].map(row => row.dataset.chapter),
     };
   });
 }
@@ -85,7 +85,7 @@ async function verify(browser) {
     assert.deepEqual(entries.map(entry => entry.id), LESSONS);
     for (const {folder, lessons} of course) {
       const listed = await page.evaluate(async url => [...new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html')
-        .querySelectorAll('.pilot-contents li > a')].map(a => a.getAttribute('href')), `chapters/${folder}/`);
+        .querySelectorAll('.lessons li > a')].map(a => a.getAttribute('href')), `chapters/${folder}/`);
       assert.deepEqual(lessons.map(lesson => lesson.href), listed.map(href => `chapters/${folder}/${href}`));
     }
     for (const {href, text} of entries) {
@@ -97,7 +97,7 @@ async function verify(browser) {
       assert.equal(heading, text, href);
     }
     for (const href of ['chapters/first-program/', 'chapters/values/'])
-      assert.equal(await page.locator(`main .home-chapters a[href="${href}"]`).count(), 1);
+      assert.equal(await page.locator(`main .home-rows a[href="${href}"]`).count(), 1);
     // The first part is open, the others are closed. A planned chapter is text: it says so to
     // a screen reader too, nothing in it takes the focus, and Tab goes past it.
     const parts = page.locator('main details.home-part');
@@ -107,11 +107,11 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    const planned = page.locator('.home-chapters li:not(:has(a))');
+    const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
     const summaries = await parts.locator('> summary').count();
-    await parts.first().locator('.home-chapters a').last().focus();
+    await parts.first().locator('.home-rows a').last().focus();
     for (let n = 1; n < summaries; n++) {
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('main details.home-part')].indexOf(document.activeElement.closest('details'))), n);
@@ -155,9 +155,9 @@ async function verify(browser) {
     // lesson shows it as fixed, and the home page then counts it and
     // continues at 1.2. tests/lesson-form-real.cjs passes the fix steps in Linux.
     await page.evaluate(() => localStorage.setItem('c-foundry:pilot:first-program-1', JSON.stringify({done: true})));
-    await page.locator('main .home-chapters a[href="chapters/first-program/"]').click();
+    await page.locator('main .home-rows a[href="chapters/first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
-    await page.locator('.pilot-contents a[href="lesson-1/"]').click();
+    await page.locator('.lessons a[href="lesson-1/"]').click();
     await page.waitForURL(root + 'chapters/first-program/lesson-1/');
     await page.locator('#lesson-1 [data-step=fix] .step-title button').click();
     await page.locator('#lesson-1 [data-donebar]').waitFor();
@@ -181,7 +181,7 @@ async function verify(browser) {
     await page.route(root, async route => {
       const reply = await route.fetch(), html = await reply.text();
       const row = new RegExp(`<li><a href="chapters/${last}/"[^\n]*\n`).exec(html)[0];
-      const part = `<details class="home-part"><summary><h3>Second</h3></summary><ul class="home-chapters">${row}</ul></details>\n`;
+      const part = `<details class="home-part"><summary><h3>Second</h3></summary><ol class="home-rows">${row}</ol></details>\n`;
       await route.fulfill({response: reply, body: html.replace(row, '').replace(/<\/details>\n/, found => found + part)});
     });
     await page.goto(root);
@@ -238,7 +238,7 @@ async function verify(browser) {
     assert.equal(done.title, 'Chapter 4 is planned');
     assert.equal(done.action, 'Review Chapter 3 | Review Chapter 3: Decisions and loops');
     assert.equal(done.href, 'chapters/decisions-loops/');
-    assert.ok(await page.locator('main .home-chapters a[href="chapters/decisions-loops/"]').isVisible());
+    assert.ok(await page.locator('main .home-rows a[href="chapters/decisions-loops/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.deepEqual([done.rows, done.done], [['Done', 'Done', 'Done'], ['first-program', 'values', 'decisions-loops']]);
     assert.deepEqual(errors, []);
@@ -289,7 +289,7 @@ async function verify(browser) {
     // Settings still has the whole Linux part when the browser blocks storage.
     if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
-    assert.deepEqual(await page.locator('.home-chapters a').evaluateAll(all => all.map(a => a.getAttribute('href'))), ['chapters/first-program/', 'chapters/values/', 'chapters/decisions-loops/']);
+    assert.deepEqual(await page.locator('.home-rows a').evaluateAll(all => all.map(a => a.getAttribute('href'))), ['chapters/first-program/', 'chapters/values/', 'chapters/decisions-loops/']);
     // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
     assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());

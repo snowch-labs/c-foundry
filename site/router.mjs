@@ -1,7 +1,7 @@
 // Same-document navigation between the course's pages. Each page is a whole
 // HTML document that loads on its own, with or without scripts. With scripts,
 // a link to another course page fetches that page and swaps in its navigation
-// and main content. The document, its header, the footer's Source and licences
+// and main content, with the style sheets of that page. The document, its header, the footer's Source and licences
 // block and the Linux guest stay.
 // Anything else (another site, a new tab, a download, a modified click) is an
 // ordinary page load.
@@ -72,7 +72,51 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
       ready.delete(path);
       throw answer('other');
     }
+    await sheets(doc, path);
     return doc;
+  }
+
+  // A page's own style sheets are on while that page is open. A sheet that it
+  // brings loads before the page changes. The first page names its sheets by
+  // relative addresses, so they are written down here, before the address changes.
+  const here = new Map([...document.querySelectorAll('link[rel=stylesheet]')].map(link => [link.href, link]));
+
+  const named = (doc, path) => [...doc.querySelectorAll('link[rel=stylesheet]')].map(link => new URL(link.getAttribute('href'), new URL(path, root)).href);
+
+  async function sheets(doc, path) {
+    const wanted = named(doc, path);
+    await Promise.all(wanted.map((href, i) => {
+      const old = here.get(href);
+      if (old) return old.arriving;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.media = 'not all';
+      link.href = href;
+      link.arriving = new Promise((resolve, reject) => {
+        const timer = setTimeout(fail, SILENCE_MS);
+        function fail() {
+          clearTimeout(timer);
+          link.remove();
+          here.delete(href);
+          reject(Error('No style sheet'));
+        }
+        link.addEventListener('load', () => { clearTimeout(timer); resolve(); });
+        link.addEventListener('error', fail);
+      });
+      here.set(href, link);
+      // In the place that the page gives it, so that it need not move later.
+      const before = here.get(wanted[i - 1]);
+      if (before) before.after(link);
+      else document.querySelector('link[rel=stylesheet]').before(link);
+      return link.arriving;
+    }));
+  }
+
+  // The page's sheets on, and the others off. A change to the link itself would
+  // fetch the sheet again, so this sets the loaded sheet.
+  function dress(doc, path) {
+    const wanted = named(doc, path);
+    for (const [href, {sheet}] of here) if (sheet) sheet.media.mediaText = wanted.includes(href) ? 'all' : 'not all';
   }
 
   // The site answered, but not with the page: 'gone' (no such page), 'other' (not
@@ -210,8 +254,9 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
     return true;
   }
 
-  function swap(doc) {
+  function swap(doc, path) {
     document.title = doc.title;
+    dress(doc, path);
     const parts = ['body > nav', 'body > main'];
     if (!keepFooter(doc)) parts.push('body > footer');
     for (const selector of parts) {
@@ -290,7 +335,7 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
     const show = () => {
       clearBox();
       leave();
-      swap(doc);
+      swap(doc, path);
       current = path;
       dispatchEvent(new Event(appId + ':lesson-changed'));
       enter();

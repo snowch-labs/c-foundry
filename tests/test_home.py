@@ -37,7 +37,7 @@ class HomeContents(unittest.TestCase):
         expected = []
         for chapter in CHAPTERS:
             listing = (ROOT/'site/chapters'/chapter/'index.html').read_text()
-            for href, lesson in re.findall(r'<a href="([^"]+)">[^<]*</a><span class="pilot-done" data-done="([^"]+)"', listing):
+            for lesson, href in re.findall(r'<li id="[^"]+" data-moved data-lesson="([^"]+)">(?:<span id="[^"]+"></span>)?<a href="([^"]+)">', listing):
                 expected.append((lesson, f'chapters/{chapter}/{href}'))
         self.assertEqual(lessons, expected)
         self.assertEqual(len(lessons), TOTAL)
@@ -47,10 +47,10 @@ class HomeContents(unittest.TestCase):
                 self.assertEqual(unescape(re.search(r'<h1[^>]*>(.*?)</h1>', page).group(1)), lesson['text'])
         # Only the card leads to a lesson. One row leads to each chapter. home.mjs says how much of it is done.
         self.assertEqual(re.findall(r'<a [^>]*href="(chapters/[^"]+/[^"]+/)"', main), ['chapters/first-program/lesson-1/'])
-        self.assertEqual(re.findall(r'data-chapter="([^"]+)">.*?<span class="home-state" data-state>([^<]*)</span></a></li>', main),
+        self.assertEqual(re.findall(r'data-chapter="([^"]+)">.*?<span class="state" data-state>([^<]*)</span></a></li>', main),
                          [(chapter, '') for chapter in CHAPTERS])
         # Without scripts the card starts the course at Lesson 1.1.
-        self.assertIn('<a class="home-button" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
+        self.assertIn('<a class="button primary" href="chapters/first-program/lesson-1/" aria-label="Start: 1.1 Run your first C program" '
                       'data-next-link>Start</a>', main)
         # Nothing is done in the page itself: home.mjs counts saved work.
         self.assertNotIn('is-done', main)
@@ -74,16 +74,16 @@ class HomeContents(unittest.TestCase):
         self.assertLessEqual(pages, {chapter['folder'] for chapter in planned}, 'A live chapter is not in plan.json')
         linked = re.findall(r'<li><a href="chapters/([^/"]+)/" data-chapter="', main)
         self.assertEqual(linked, [chapter['folder'] for chapter in planned if chapter['folder'] in pages])
-        shown = re.findall(r'<li><span class="home-n"><span class="visually-hidden">Chapter </span>(\d+)</span> '
-                           r'<span class="home-name">([^<]+)</span> <span class="home-state">Planned</span></li>', main)
+        shown = re.findall(r'<li><span class="home-planned"><span class="n"><span class="visually-hidden">Chapter </span>(\d+)</span> '
+                           r'<span class="what">([^<]+)</span> <span class="state">Planned</span></span></li>', main)
         waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
         self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
         # Every part is in one list and has the same form, whether its chapters are ready or not.
-        self.assertEqual(re.findall(r'<summary><span class="home-n"><span class="visually-hidden">Part </span>(\d+)</span> <h3>([^<]+)</h3></summary>\n'
-                                    r'<p class="home-summary">([^<]+)</p>\n<ul class="home-chapters">', main),
+        self.assertEqual(re.findall(r'<summary><span><span class="home-label">Part (\d+)</span> <h3>([^<]+)</h3></span></summary>\n'
+                                    r'<p class="home-small">([^<]+)</p>\n<ol class="home-rows">', main),
                          [(str(number), escape(part['title']), escape(part['summary'])) for number, part in enumerate(plan, 1)])
         # The optional parts stand last, under one word.
-        before, after = main.split('<p class="home-eyebrow home-extra">Optional</p>')
+        before, after = main.split('<p class="home-label home-extra">Optional</p>')
         self.assertEqual([text.count('<details') for text in (before, after)],
                          [sum(not part['optional'] for part in plan), sum(part['optional'] for part in plan)])
         # The first part with a live chapter is open.
