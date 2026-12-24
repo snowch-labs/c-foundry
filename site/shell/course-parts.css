@@ -186,6 +186,11 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-guess{display:block;margin:.3rem 0 0}
 .lesson-guess input{display:block;min-height:48px;width:8rem;max-width:100%;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:var(--round-s);background:var(--page);color:var(--ink);font:inherit}
 .takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1rem 0 0}
+/* What sums up a program after a picture with steps. The box keeps it apart from the text of the last step. */
+.whole-program{border:1px solid var(--soft);border-radius:var(--round-s);background:var(--page);padding:.8rem .9rem;margin-top:1.2rem}
+.whole-program>.whole-label{margin:0 0 .4rem;color:var(--muted);font-weight:600}
+.whole-program>.whole-label+*{margin-top:0}
+.whole-program>:last-child{margin-bottom:0}
 .lesson-done{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;background:var(--good-bg);border:1px solid var(--done);border-radius:var(--round);padding:.8rem 1.1rem}
 .lesson-done p{margin:0}
 /* A long lesson title wraps in its button, also with large text. */
