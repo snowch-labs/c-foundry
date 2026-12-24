@@ -107,11 +107,12 @@ async function verify(browser) {
     // a screen reader too, nothing in it takes the focus, and Tab goes past it.
     const parts = page.locator('main details.home-part');
     assert.deepEqual(await parts.evaluateAll(all => all.map(part => part.open)), [true, ...Array(await parts.count() - 1).fill(false)]);
-    assert.match(await parts.first().ariaSnapshot(), /link "Chapter 1 Your first C program"[^]*Chapter 6 Lines of text"[^]*Planned/);
+    assert.match(await parts.first().ariaSnapshot(), /link "Chapter 1 Your first C program"[^]*Chapter 6 Lines of text"/);
     // Every part is in one list. Opened, the last one says what its chapters are.
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
+    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 7 Pointers Planned/);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());

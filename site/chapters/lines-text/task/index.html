@@ -72,8 +72,9 @@ Locker 7</pre></div>
 33
 34
 35
-36</pre>
-<textarea id="code-lines-text-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="36" aria-describedby="position-lines-text-task">#include &lt;stdio.h&gt;
+36
+37</pre>
+<textarea id="code-lines-text-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="37" aria-describedby="position-lines-text-task">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 int is_digit(char c) {
@@ -84,6 +85,7 @@ void show(int floor, int locker) {
     printf(&quot;Floor %d\n&quot;, floor);
     printf(&quot;Locker %d\n&quot;, locker);
 }
+
 // The digits of text as an int
 int number(char text[]) {
     return text[0] - &#x27;0&#x27;;
@@ -122,7 +124,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-lines-text-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="13-20"><p>The two functions should be:</p>
+<template data-answer data-answer-lines="14-21"><p>The two functions should be:</p>
 <pre class="code-block">int number(char text[]) {
     int n = 0;
     int i = 0;
