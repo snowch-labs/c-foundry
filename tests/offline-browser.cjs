@@ -24,7 +24,10 @@ async function main() {
   try {
     const context = await browser.newContext({viewport: {width: 390, height: 844}});
     const errors = [];
-    context.on('page', page => page.on('pageerror', error => errors.push(String(error))));
+    context.on('page', page => page.on('pageerror', error => {
+      // WebKit reports a request that failed here too, also one that the course handles.
+      if (!/access control checks/.test(error)) errors.push(String(error));
+    }));
     const page = await context.newPage();
     const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({path: path.join(SHOTS, name + '.png')}); };
     await page.goto(course + 'chapters/first-program/lesson-1/');

@@ -304,7 +304,7 @@ sed -i -E \
 - Optional lesson extensions and curated reference sections.
 - Bundled manual readers, manual texts, POSIX demonstrations and native checker commands.
 - Chapter practices and their old exercise scaffolds.
-- The old inline Wasm compiler, 32-bit guest, offline service worker and generated native mirrors.
+- The old inline Wasm compiler, 32-bit guest, old service worker and generated native mirrors.
 - GPU/CUDA material and all later chapters.
 
 These omissions are review items, not claims that the two chapters are complete migrations.

@@ -803,3 +803,19 @@ project work under the MIT terms.
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet. Its licensing was read a second time in
 [pull request 67](https://github.com/snowch-labs/c-foundry/pull/67#issuecomment-8026984431).
+
+## 2026-12-24 · The whole course without a connection
+
+One button in Settings saves every lesson and Linux. The owner chose this design
+on 2026-12-24
+([shared design](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/offline-update-design.md#a-course-of-small-pages)).
+The pages that a learner has read open again without a connection, also without a save.
+
+- New files: `site/sw.js`, `site/course-files.json` and three shell files, all
+  project work under the MIT terms. The runtime pin does not change.
+- `tests/offline-browser.cjs` saves on one lesson, ends every connection, opens all
+  60 pages, and builds and runs a lesson that was never opened before. It passed
+  in Chrome, and once in Firefox and WebKit, Playwright's own builds.
+
+Not tried: a real phone. Export work and Import work follow in
+[issue 68](https://github.com/snowch-labs/c-foundry/issues/68).

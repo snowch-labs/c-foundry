@@ -29,7 +29,7 @@ its name. Nothing in the plan needs to change for that.
   the first optional part, and the page puts the part under Optional.
 
 After changing the plan or a chapter's lessons, run `python3 -B contents.py`, then
-update `course.sha256` and `pages.sha256`. `tests/test_home.py` fails if the page is
+`python3 -B build.py seal`. `tests/test_home.py` fails if the page is
 out of date, if a chapter is missing from the plan, or if a planned chapter is a link.
 
 Each lesson has its own page, and moving between pages keeps Linux running.
@@ -162,5 +162,10 @@ delivery conditions in [REVIEW.md](REVIEW.md) before merging.
 To roll back, revert the pull request at fault. Investigate any failed
 check immediately. See [RELEASE.md](RELEASE.md#going-live-and-rolling-back).
 
-After changing `site/` or `runtime.json`, update `course.sha256` and
-`pages.sha256`. CI refuses a stale one.
+After changing `site/` or `runtime.json`, run `python3 -B build.py seal`. It writes
+`site/course-files.json`, `course.sha256` and `pages.sha256` again. CI refuses a stale one.
+
+`site/course-files.json` lists every file of the course for the learner's saved copy.
+`site/sw.js` reads that copy when there is no connection.
+`tests/offline-browser.cjs` saves the course, ends every connection, and opens
+every page.

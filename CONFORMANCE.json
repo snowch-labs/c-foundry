@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "shared_revision": "53b504a4e36bbf9e365ea4687654de0254d7ead2",
+  "shared_revision": "df03c9c19ece07b2e3ebfc2041106d56e7428355",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
     "snapshot": true,
     "multi-document": true,
-    "offline-copy": false,
+    "offline-copy": true,
     "tool-references": true,
     "teaches-tool": true,
     "terminal": false,
@@ -51,7 +51,7 @@
     },
     "HC-9": {
       "verdict": "meets",
-      "evidence": "No control offers a download of the lessons. Settings says \"Lessons still need a connection.\" The save button names Linux only."
+      "evidence": "Settings offers \"Save now\" for the whole course, with its size, only when the runtime and the list of lessons say what is missing (tests/offline-browser.cjs)."
     },
     "HC-10": {
       "verdict": "meets",
@@ -305,9 +305,8 @@
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
     },
     "OU-8": {
-      "verdict": "does-not-meet",
-      "evidence": "Lessons cannot be saved. The pinned runtime-linux v0.2.0-rc.3 can save itself, so the time for honest text only is over. Settings: \"Lessons still need a connection.\" There is no service worker in site/.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
+      "verdict": "meets",
+      "evidence": "Every lesson and Linux are saved with one button (tests/offline-browser.cjs)."
     },
     "OU-12": {
       "verdict": "meets",
@@ -616,18 +615,16 @@
       "evidence": "REVIEW.md, \"Review instructions\", links the shared course design guide, its quality guide and its acceptance gates at the pinned commit."
     },
     "CDG-61": {
-      "verdict": "does-not-meet",
-      "evidence": "Settings says \"Lessons still need a connection.\" (site/app.mjs:219). There is no service worker and no saved copy of the lessons, while the pinned runtime can save itself. With the network off, a lesson that does not load leaves the open lesson, its address and the running Linux as they are, and a message says so (tests/stay-browser.cjs, tests/document-browser.cjs).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
+      "verdict": "meets",
+      "evidence": "One button in Settings saves every lesson and Linux (tests/offline-browser.cjs)."
     },
     "CDG-62": {
       "verdict": "meets",
       "evidence": "One lesson article on each lesson page and none on the lists, checked for all 15 addresses by tests/document-browser.cjs and seen in Chromium."
     },
     "CDG-63": {
-      "verdict": "partly",
-      "evidence": "Each lesson has its own address, and direct load, back, forward, reload and pages without scripts work (tests/document-browser.cjs; without scripts seen). \"From the offline copy\" cannot be met because there is none (CDG-61).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
+      "verdict": "meets",
+      "evidence": "Direct load, back, forward, reload and pages without scripts: tests/document-browser.cjs. From the saved copy in a new tab: tests/offline-browser.cjs."
     },
     "CDG-64": {
       "verdict": "meets",
@@ -905,9 +902,8 @@
       "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
     },
     "RP-5": {
-      "verdict": "partly",
-      "evidence": "The text is honest: \"Lessons still need a connection.\" But there is not even a copy of the lessons only, which the rule allows for the time until then.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/33"
+      "verdict": "meets",
+      "evidence": "The whole course is saved, and every file is checked. A save that stopped is finished with the same button."
     },
     "MIG-1": {
       "verdict": "partly",
@@ -1078,6 +1074,52 @@
     "CDG-163": {
       "verdict": "meets",
       "evidence": "The programs of chapters 1 and 2 have 6 to 14 lines, and the question of each lesson names the line to read. Lesson 1.1 names line 4 in a program of 6 lines and has no mark; the owner decided that on 2026-12-23. The programs of chapter 3 use lines that chapters 1 and 2 explained."
+    },
+    "HC-19": {
+      "verdict": "meets",
+      "evidence": "The badge says \"saved\" only when Linux and every lesson are here (tests/offline-browser.cjs reads it after a save; shared tests/runtime-browser.test.mjs has the cases between)."
+    },
+    "OU-1": {
+      "verdict": "meets",
+      "evidence": "Shared shell course-copy.mjs. shared tests/course-copy.test.mjs shows that an open lesson stays, that a saved copy comes up to date without a question, and that lessons wait for a new runtime."
+    },
+    "OU-2": {
+      "verdict": "meets",
+      "evidence": "tests/offline-browser.cjs saves on one lesson, destroys every connection, opens all 60 pages and builds a program in lesson 7.1, never visited before, with the pinned Linux."
+    },
+    "OU-3": {
+      "verdict": "meets",
+      "evidence": "site/course-files.json: 102 files with size and SHA-256, and the runtime version. build.py makes it and refuses a list that is not current."
+    },
+    "OU-4": {
+      "verdict": "meets",
+      "evidence": "Shared shell course-worker.js with site/sw.js. shared tests/course-copy.test.mjs has a silent site, a site that is down, a slow site, two versions, a stopped worker and a storage fault."
+    },
+    "OU-5": {
+      "verdict": "meets",
+      "evidence": "One button, \"Save now\", for the lessons and Linux. \"Every lesson and Linux are saved\" comes only after both (tests/offline-browser.cjs)."
+    },
+    "OU-6": {
+      "verdict": "meets",
+      "evidence": "shared tests/course-copy.test.mjs removes the copy and keeps the work. tests/runtime-browser.cjs removes the course and Linux in Settings."
+    },
+    "OU-7": {
+      "verdict": "partly",
+      "evidence": "A real worker, CacheStorage and HTTP server with destroyed connections, in Chrome on each pull request. The cases of the large design, such as a restart, do not exist here. Not tried on a phone.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/45"
+    },
+    "OU-9": {
+      "verdict": "does-not-meet",
+      "evidence": "There is no Export work or Import work yet.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/68"
+    },
+    "OU-10": {
+      "verdict": "meets",
+      "evidence": "Settings: \"Clearing this site’s data in the browser removes your work and every downloaded file, in every course.\" All work goes, because the course has no export yet."
+    },
+    "OU-11": {
+      "verdict": "meets",
+      "evidence": "Lessons: shared tests/course-copy.test.mjs answers 503 twice in a save. The wait is four times as long after 429 (course-copy.mjs). Linux files: the runtime does this itself."
     }
   }
 }

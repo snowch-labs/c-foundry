@@ -41,7 +41,7 @@ class Conformance(unittest.TestCase):
     def test_the_profile_is_the_one_that_was_reviewed(self):
         # A condition set to false hides the rules that depend on it.
         held = {name for name, value in self.answers['profile'].items() if value}
-        self.assertEqual(held, {'managed-environment', 'browser-guest', 'snapshot', 'multi-document', 'tool-references',
+        self.assertEqual(held, {'managed-environment', 'browser-guest', 'snapshot', 'multi-document', 'offline-copy', 'tool-references',
                                 'teaches-tool', 'migration', 'pinned-runtime', 'typed-input'})
 
 
