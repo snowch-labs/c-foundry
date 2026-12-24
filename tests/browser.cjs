@@ -11,6 +11,8 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'values-1', 'values-2', 'values-3', 'values-4', 'values-5', 'values-task',
   'decisions-loops-1', 'decisions-loops-2', 'decisions-loops-3', 'decisions-loops-4', 'decisions-loops-5', 'decisions-loops-6', 'decisions-loops-7', 'decisions-loops-8', 'decisions-loops-task',
   'functions-1', 'functions-2', 'functions-3', 'functions-4', 'functions-5', 'functions-6', 'functions-7', 'functions-task'];
+const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
+const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';
 const WIDTHS = [320, 360, 390, 820, 1280];
 const KEPT = 'Your progress is kept in this browser.';
@@ -57,7 +59,7 @@ async function state(page) {
 }
 
 const fresh = {label: 'Start', title: '1.1 Run your first C program', action: 'Start | Start: 1.1 Run your first C program',
-  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, rows: ['', '', ''], done: []};
+  href: 'chapters/first-program/lesson-1/', progress: KEPT, meter: null, rows: ['', ...UNTOUCHED], done: []};
 
 async function noOverflow(page) {
   for (const width of WIDTHS) {
@@ -172,7 +174,7 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.2 Statements in main run in order',
       action: 'Continue | Continue: Lesson 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
       progress: `1 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(1),
-      rows: ['1 of 6 done', '', ''], done: []});
+      rows: ['1 of 6 done', ...UNTOUCHED], done: []});
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
     await context.close();
@@ -203,7 +205,7 @@ async function verify(browser) {
     assert.deepEqual(await state(page), {label: 'Continue:', title: 'Lesson 1.3 Printing with printf',
       action: 'Continue | Continue: Lesson 1.3 Printing with printf', href: 'chapters/first-program/lesson-3/',
       progress: `2 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(2),
-      rows: ['2 of 6 done', '', ''], done: []});
+      rows: ['2 of 6 done', ...UNTOUCHED], done: []});
     // The count is read out with the chapter's link.
     assert.equal(await page.getByRole('link', {name: 'Chapter 1 Your first C program 2 of 6 done'}).count(), 1);
     await noOverflow(page);
@@ -244,7 +246,7 @@ async function verify(browser) {
     assert.equal(done.href, 'chapters/functions/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/functions/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
-    assert.deepEqual([done.rows, done.done], [['Done', 'Done', 'Done'], ['first-program', 'values', 'decisions-loops']]);
+    assert.deepEqual([done.rows, done.done], [CHAPTERS.map(() => 'Done'), CHAPTERS]);
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -293,7 +295,7 @@ async function verify(browser) {
     // Settings still has the whole Linux part when the browser blocks storage.
     if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
-    assert.deepEqual(await page.locator('.home-rows a').evaluateAll(all => all.map(a => a.getAttribute('href'))), ['chapters/first-program/', 'chapters/values/', 'chapters/decisions-loops/']);
+    assert.deepEqual(await page.locator('.home-rows a').evaluateAll(all => all.map(a => a.getAttribute('href'))), CHAPTERS.map(folder => `chapters/${folder}/`));
     // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
     assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());
