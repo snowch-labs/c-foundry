@@ -137,7 +137,26 @@
        {"name": "the total created in the loop", "replace": [["    int total = 0;\n", ""], ["int km = 0;", "int km = 0;\n        int total = 0;"], ["total = km", "total = total + km"]], "phase": "build", "hint": "The total must be there before the loop"},
        {"name": "the total printed in each pass", "replace": [["total = km;\n    }\n    printf(\"%d km\\n\", total);", "total = total + km;\n        printf(\"%d km\\n\", total);\n    }"]], "phase": "output", "hint": "Now the program prints in each pass."},
        {"name": "a second total in the loop", "replace": [["total = km", "int total = total + km"]], "phase": "output", "hint": "With int the line in the loop creates a new total"},
-       {"name": "three times the last number", "replace": [["total = km", "total = 3 * km"]], "phase": "output", "hint": ""}]}
+       {"name": "three times the last number", "replace": [["total = km", "total = 3 * km"]], "phase": "output", "hint": ""}]},
+    {"lesson": "functions-6",
+     "example": [{"lines": ["0"], "out": "How many people? Each gets 0\nGoodbye\n"}, {"lines": ["5"], "out": "How many people? Each gets 2\nGoodbye\n"}],
+     "fixes": [
+       {"name": "an early return", "replace": [["euros = 2;", "return 2;"]]},
+       {"name": "the value returned", "replace": [["euros = 2;", "euros = 2;\n        return euros;"]]},
+       {"name": "else if", "replace": [["    }\n    if (age < 18)", "    } else if (age < 18)"]]},
+       {"name": "the tests the other way round", "replace": [["    if (age < 5) {\n        euros = 2;\n    }\n    if (age < 18) {\n        euros = 4;\n    }\n", "    if (age < 18) {\n        euros = 4;\n    }\n    if (age < 5) {\n        euros = 2;\n    }\n"]]},
+       {"name": "three return lines", "replace": [["    if (age < 5) {\n        euros = 2;\n    }\n    if (age < 18) {\n        euros = 4;\n    }\n", "    if (age < 5) {\n        return 2;\n    }\n    if (age < 18) {\n        return 4;\n    }\n"]]}],
+     "attempts": [
+       {"name": "return with the number of the example", "replace": [["euros = 2;", "return 0;"]], "phase": "output", "hint": "The function ends in the right place now."},
+       {"name": "return with no value", "replace": [["euros = 2;", "return;"]], "phase": "output", "hint": "One return line has no value."},
+       {"name": "return in the wrong part", "replace": [["euros = 4;", "return 4;"]], "phase": "output", "hint": ""},
+       {"name": "the wide test first, with return", "replace": [["    if (age < 5) {\n        euros = 2;\n    }\n    if (age < 18) {\n        euros = 4;\n    }\n", "    if (age < 18) {\n        return 4;\n    }\n    if (age < 5) {\n        return 2;\n    }\n"]], "phase": "output", "hint": "A child of 3 is under 18 too."},
+       {"name": "return right at the start", "replace": [["    int euros = 8;\n", "    int euros = 8;\n    return euros;\n"]], "phase": "output", "hint": "The function ends at the first return line"},
+       {"name": "a semicolon after the condition", "replace": [["(age < 5) {\n        euros = 2;", "(age < 5); {\n        return 2;"]], "phase": "output", "hint": "A semicolon straight after the condition"},
+       {"name": "5 included", "replace": [["age < 5", "age <= 5"], ["euros = 2;", "return 2;"]], "phase": "output", "hint": ""},
+       {"name": "the second test taken out", "replace": [["    if (age < 18) {\n        euros = 4;\n    }\n", ""]], "phase": "output", "hint": ""},
+       {"name": "only the age of 3", "replace": [["age < 5", "age == 3"], ["euros = 2;", "return 2;"]], "phase": "output", "hint": ""},
+       {"name": "the answer printed in the function", "replace": [["euros = 2;", "printf(\"2 euros\\n\");"]], "phase": "output", "hint": ""}]}
   ],
   "tasks": [
     {"lesson": "decisions-loops-task",
@@ -169,6 +188,23 @@
        {"name": "no place for the number", "replace": [["\"%d\", &coffees", "\"%d\", coffees"]], "phase": "status", "hint": "The scanf line needs the place"},
        {"name": "a loop that asks and never reads", "replace": [["        scanf(\"%d\", &coffees);\n", ""]], "phase": "flood", "hint": "A loop in your program went on"},
        {"name": "a loop that never ends and prints nothing", "replace": [["while (coffees < 1) {", "while (coffees < 1); {"]], "phase": "time", "hint": "A loop in your program went on"},
-       {"name": "the total above the lines", "replace": [["    for (int i", "    printf(\"Total: %d\\n\", total);\n    for (int i"], ["    }\n    printf(\"Total: %d\\n\", total);\n    return", "    }\n    return"]], "phase": "output", "hint": "The total prints before the lines."}]}
+       {"name": "the total above the lines", "replace": [["    for (int i", "    printf(\"Total: %d\\n\", total);\n    for (int i"], ["    }\n    printf(\"Total: %d\\n\", total);\n    return", "    }\n    return"]], "phase": "output", "hint": "The total prints before the lines."}]},
+    {"lesson": "functions-task",
+     "solutions": [
+       "#include <stdio.h>\n\nint price(int hours) {\n    if (hours <= 2) {\n        return 0;\n    }\n    if (hours > 5) {\n        return 10;\n    }\n    return 2 * hours;\n}\n\nvoid show(int hours) {\n    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n}\n\nint main(void) {\n    int hours = 0;\n    printf(\"How many hours? \");\n    scanf(\"%d\", &hours);\n    show(hours);\n    return 0;\n}\n",
+       "#include <stdio.h>\n\nint price(int hours) {\n    int euros = 2 * hours;\n    if (hours < 3) {\n        euros = 0;\n    } else if (euros > 10) {\n        euros = 10;\n    }\n    return euros;\n}\n\nvoid show(int hours) {\n    int euros = price(hours);\n    printf(\"Hours: %d\\nPrice: %d\\n\", hours, euros);\n}\n\nint main(void) {\n    int hours = 0;\n    printf(\"How many hours? \");\n    scanf(\"%d\", &hours);\n    show(hours);\n    return 0;\n}\n"],
+     "attempts": [
+       {"name": "exactly 2 hours paid", "replace": [["hours <= 2", "hours < 2"]], "phase": "output", "hint": "Up to 2 hours are free"},
+       {"name": "no free hours", "replace": [["    if (hours <= 2) {\n        return 0;\n    }\n", ""]], "phase": "output", "hint": "Up to 2 hours are free"},
+       {"name": "only the hours after the second", "replace": [["2 * hours", "2 * (hours - 2)"]], "phase": "output", "hint": "The price is as high as if only the third hour counted."},
+       {"name": "no highest price", "replace": [["    if (hours > 5) {\n        return 10;\n    }\n", ""]], "phase": "output", "hint": "Nobody pays more than 10 euros."},
+       {"name": "the price never used", "replace": [["price(hours));", "0);"]], "phase": "output", "hint": "Your ticket shows a price of 0."},
+       {"name": "price hands back 0", "replace": [["return 2 * hours", "return 0"]], "phase": "output", "hint": "Your ticket shows a price of 0."},
+       {"name": "show prints nothing", "replace": [["    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n", "    price(hours);\n"]], "phase": "output", "hint": "The function show prints nothing yet."},
+       {"name": "one euro for each hour", "replace": [["2 * hours", "hours"]], "phase": "output", "hint": ""},
+       {"name": "10 euros too soon", "replace": [["hours > 5", "hours > 3"]], "phase": "output", "hint": ""},
+       {"name": "main hands back the price", "replace": [["    show(hours);\n    return 0;", "    show(hours);\n    return price(hours);"]], "phase": "status", "hint": "A program that ends well"},
+       {"name": "show calls itself", "replace": [["    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n", "    printf(\"Hours: %d\\n\", hours);\n    printf(\"Price: %d\\n\", price(hours));\n    show(hours);\n"]], "phase": "flood", "hint": "Your program went on and on."},
+       {"name": "asked in the function too", "replace": [["int price(int hours) {\n", "int price(int hours) {\n    scanf(\"%d\", &hours);\n"]], "phase": "more", "hint": "Your program asked for a second number."}]}
   ]
 }

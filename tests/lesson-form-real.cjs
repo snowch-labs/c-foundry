@@ -68,6 +68,10 @@ async function main() {
       if ('starterBuildFails' in step) {
         assert.match(first.status, inSteps ? /^The build failed, as this lesson planned\./ : /^Build failed/, id);
         assert.ok((await page.textContent(lesson + ' [data-output]')).includes(step.starterBuildFails) || compiler !== 'gcc', id);
+      } else if (step.starterStatus) {
+        // Lesson 4.7's program stops itself, and the system's message is all of its output.
+        assert.match(first.status, new RegExp('^Program exited with status ' + step.starterStatus + ':'), id);
+        assert.equal((await page.textContent(lesson + ' [data-output]')).trimEnd(), step.starterError, id);
       } else {
         assert.match(first.status, /^Built (with TinyCC )?and ran/, id);
         assert.equal((await page.textContent(lesson + ' [data-output]')).replace(/\n+$/, ''), step.starter, id);

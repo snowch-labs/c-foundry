@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.7 Letting the program check · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Lesson 7 of 7</span></p>
+<article id="lesson-7" data-lesson="functions-7" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">4.7 Letting the program check</h1>
+<div class="intro">
+<p>You can read Output to see whether a function is right. The program can also do the comparing. An <code>assert</code> line holds a condition that must be true. If the condition is false, the program stops there and says which check failed.</p>
+<p>The function <code>twice</code> should double a number, but the function has a fault: it adds 2.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-functions-7">main.c<span class="visually-hidden"> for lesson 4.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.7</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-functions-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-functions-7">#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int twice(int n) {
+    return n + 2;
+}
+
+int main(void) {
+    assert(twice(2) == 4);
+    assert(twice(5) == 10);
+    printf(&quot;Both checks passed\n&quot;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-functions-7" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-functions-7" data-predict data-answer="B" data-answer-text="the second check, with 5">
+<p><span class="lesson-question" id="question-functions-7">Work out what the faulty function hands back for 2 and for 5. Which check stops the program?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-7">
+<label class="lesson-choice"><input type="radio" name="predict-functions-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>The first check, with 2</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>The second check, with 5</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-7" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>No check, so Output shows Both checks passed</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The function hands back 2 + 2, which is 4, and 2 times 2 is 4 as well. The first check passes by luck. The second check stops the program: 5 + 2 is 7 and not 10.</template>
+<template data-feedback="B"><strong>You chose B. The program stops at the second check.</strong> The first check passes by luck, because 2 + 2 and 2 times 2 are both 4. For 5 the function hands back 7 and not 10.</template>
+<template data-feedback="C"><strong>You chose C.</strong> For 5 the function hands back 7 and not 10. The second check is false and stops the program before the last <code>printf</code> line.</template>
+<template data-feedback=""><strong>Answer: the second check, with 5.</strong> The first check passes by luck, because 2 + 2 and 2 times 2 are both 4. For 5 the function hands back 7 and not 10.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>The message in Output names the check that failed.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 4.7</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-functions-7">Output<span class="visually-hidden"> of lesson 4.7</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-functions-7">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>program: main.c:10: main: Assertion `twice(5) == 10' failed.
+Aborted</pre>
+<p>The first line of the program includes <code>&lt;assert.h&gt;</code> and makes <code>assert</code> available. A check that is true prints nothing, and the program goes on. A check that is false prints the file, the line and the condition. Then the program stops itself. Linux reports that with the word Aborted, and the status line under Build and run shows the number 134.</p>
+<p>The first check passed although the function is wrong. <strong>A check that passes does not prove that a function is right.</strong> The check shows only that the answer is right for that one value.</p>
+<p>For that reason, write several checks with values that differ: a usual value, a value at a limit, and 0 or 1.</p>
+<h3>Watch for</h3>
+<p>Work out the right answer yourself, not with the function. A check with an answer that you copied from Output passes even when the function is wrong.</p>
+<p class="takeaway"><strong>Remember:</strong> A check that fails shows that the function or the check is wrong. A check that passes says something about one value only.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Repair the function so that Output shows Both checks passed.</li><li>Then add a check for 0 below the other two checks.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-functions-7" data-fix data-fix-variant-pattern="\bboxes\s*\(\s*13\s*\)\s*==\s*3\b" data-fix-variant-replacement="boxes(31) == 6" data-fix-variant-find="the check with 13 eggs" data-fix-variant-change="other checks, with 31 and 6 eggs" data-fix-variant-also-pattern="\bboxes\s*\(\s*12\s*\)\s*==\s*2\b" data-fix-variant-also-replacement="boxes(6) == 1" data-fix-variant-also-find="the check with 12 eggs" aria-label="Fix this code">
+<p data-fix-goal>A box holds 6 eggs, and the function works out how many boxes you need. The first check passes, but the second check stops the program: 12 eggs fill exactly 2 boxes. The program has one fault, in the function. Keep both checks as they are.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Both checks passed</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int boxes(int eggs) {
+    return eggs / 6 + 1;
+}
+
+int main(void) {
+    assert(boxes(13) == 3);
+    assert(boxes(12) == 2);
+    printf(&quot;Both checks passed\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Both checks passed</pre>
+<template data-fix-hint data-phase="status" data-when-code="\{\s*return\s+eggs\s*/\s*6\s*;\s*\}\s*int\s+main">The answer for 12 eggs is right now. For 13 eggs, one egg is left over after two boxes, and that egg needs a box too.</template>
+<template data-fix-hint data-phase="variant-missing">Keep both checks as they were given. A check that you change until it passes says nothing about the function.</template>
+<template data-fix-hint data-phase="variant-fail">Both checks pass, but the function is still wrong for 31 or for 6 eggs. A check that passes does not prove that a function is right. The function should work for every number of eggs.</template>
+<template data-hint-general>The function always adds one box. When is that box needed, and when not? The remainder from Lesson 2.3 tells you whether eggs are left over.</template>
+<template data-fix-pass>The function now adds a box only when eggs are left over.</template>
+<template data-answer data-answer-lines="after 4"><p>Add these lines above the return line of <code>boxes</code> and keep the other lines:</p>
+<pre class="code-block">    if (eggs % 6 == 0) {
+        return eggs / 6;
+    }</pre>
+<p>If no egg is left over, the function ends there, and no box is added.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 4 task: the parking ticket</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 4.6 Returning early</a><a rel="next" href="../task/">Next: Chapter 4 task: the parking ticket</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

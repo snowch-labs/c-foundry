@@ -245,8 +245,9 @@ class TypedLessons(unittest.TestCase):
             spec, _ = fix_spec(page(lesson['lesson']))
             text = spec['faulty']
             same = [text, text + '\n\n', text.rstrip(), text.replace('\n', '\r\n'), text.replace(';\n', ';\n\n'), re.sub('(?m)^ +', '', text),
-                    text.replace(' < ', '<').replace(' = ', '  =  ')]
-            other = [text + '// a note\n', text + '/* a note\n', text.replace('int main', 'intmain'), text.replace('return 0', 'return 1'), text.replace('%d', '%d ', 1),
+                    text.replace(' < ', '<').replace(' = ', '  =  '), text.replace('#include <stdio.h>', '#include  <stdio.h> ')]
+            # Without its line break the #include line takes in what follows, and the build fails.
+            other = [text.replace('stdio.h>\n\n', 'stdio.h>'), text + '// a note\n', text + '/* a note\n', text.replace('int main', 'intmain'), text.replace('return 0', 'return 1'), text.replace('%d', '%d ', 1),
                      re.sub(r'printf\("(\w+) ?', r'printf("\1  ', text, count=1), text.replace(' = ', ' = = ', 1), text.replace(';', ';;', 1)]
             other = [source for source in other if source != text]
             self.assertEqual(javascript('input.map(item => m.asGiven(...item))', [[source, spec] for source in same + other]),
