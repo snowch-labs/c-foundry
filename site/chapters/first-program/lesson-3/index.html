@@ -119,7 +119,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-source="%d" data-when-source-not=",\s*65\s*[,)]">The conversion needs a value to print. Your program no longer gives 65 as the argument after the format string. Put the argument back.</template>
 <template data-fix-hint data-phase="warning" data-when-warning="too many arguments for format">GCC warns that the 65 after the format string is not used. In the format string, put a conversion where the number should stand.</template>
 <template data-fix-hint data-phase="variant-missing">The page could not find the argument 65. Keep the 65 after the format string. In the format string, put a conversion where the number should stand.</template>
-<template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about the last percent sign. One percent sign alone starts a conversion. The end of the text was right with two percent signs.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="unknown conversion type character">GCC warns about the last percent sign. A single percent sign starts a conversion. The end of the text was right with two percent signs.</template>
 <template data-fix-hint data-phase="output" data-when-output="65">The number is in the line now. Compare each sign and space of the line with the expected output.</template>
 <template data-hint-general>The number 65 should stand straight before the last percent sign. Which part of the format string takes the argument?</template>
 <template data-fix-pass>The conversion takes the argument 65 and prints the number.</template>

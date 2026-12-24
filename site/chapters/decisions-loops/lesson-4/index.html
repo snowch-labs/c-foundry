@@ -105,7 +105,7 @@ Teen club</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <div class="table-box"><table><caption>Two conditions in one</caption><thead><tr><th scope="col">Written</th><th scope="col">Say</th><th scope="col">True when</th></tr></thead><tbody><tr><td><code>a || b</code></td><td>or</td><td>at least one condition is true</td></tr>
-<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both are true</td></tr></tbody></table></div>
+<tr><td><code>a &amp;&amp; b</code></td><td>and</td><td>both conditions are true</td></tr></tbody></table></div>
 <p>English can mislead you here. You might say that children and older people pay half price. But no age is under 12 and also over 64, so the program needs “or”.</p>
 <p>Each side is a whole condition, so <code>age</code> stands on both sides.</p>
 <p class="takeaway"><strong>Remember:</strong> “And” needs both conditions to be true. “Or” needs only one true condition.</p>
@@ -141,7 +141,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <script type="application/json" data-fix-inputs>[{"lines": ["20"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["17"], "turns": ["Which hour? ", "Closed\n"]}, {"lines": ["16"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["9"], "turns": ["Which hour? ", "Open\n"]}, {"lines": ["8"], "turns": ["Which hour? ", "Closed\n"]}]</script>
-<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one sign alone means something else in C, and with other conditions the answer can be wrong. For “and” and for “or”, write the sign twice.</template>
+<template data-fix-hint data-phase="source" data-when-code="[\w)\]&quot;&#x27;]\s*(?:&amp;(?![&amp;=])|\|(?![|=]))">The output is right this time. But one ampersand, or one bar, means something else in C, and with other conditions the answer can be wrong. For “and” and for “or”, write the sign twice.</template>
 <template data-fix-hint data-phase="build" data-when-code="\band\b">C has no word for “and”. Use the sign that means “and” in the example.</template>
 <template data-fix-hint data-phase="build" data-when-code="(?:&amp;&amp;|\|\|)\s*[&lt;&gt;=]">Each side needs a whole condition. Write <code>hour</code> on the right side too.</template>
 <template data-fix-hint data-phase="output" data-when-code="9\s*&lt;=?\s*hour\s*&lt;">C does not read your condition as a range. C needs two whole conditions, with a sign between them.</template>

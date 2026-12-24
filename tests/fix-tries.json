@@ -88,7 +88,7 @@
     {"lesson": "values-2", "name": "int bonus = 4", "replace": [["    bonus = 4;", "    int bonus = 4;"]], "phase": "build", "hint": ""},
     {"lesson": "values-2", "name": "new sum before bonus", "replace": [["    int score = points + bonus;", "    int score = points + bonus;\n    score = points + bonus;"]], "phase": "output", "hint": ""},
     {"lesson": "values-2", "name": "sum not stored", "replace": [["    bonus = 4;", "    bonus = 4;\n    points + bonus;"]], "phase": "output", "hint": "The new line works out a sum, but does not store the sum."},
-    {"lesson": "values-2", "name": "prints bonus", "replace": [["    printf(\"score=%d\\n\", score);", "    printf(\"score=%d\\n\", bonus);"]], "phase": "output", "hint": "The number 4 is the bonus alone."},
+    {"lesson": "values-2", "name": "prints bonus", "replace": [["    printf(\"score=%d\\n\", score);", "    printf(\"score=%d\\n\", bonus);"]], "phase": "output", "hint": "The number 4 is only the bonus."},
     {"lesson": "values-2", "name": "line moved", "replace": [["    int score = points + bonus;\n    bonus = 4;", "    bonus = 4;\n    int score = points + bonus;"]], "phase": "pass", "hint": ""},
     {"lesson": "values-2", "name": "== for =", "replace": [["    bonus = 4;", "    bonus = 4;\n    score == points + bonus;"]], "phase": "output", "hint": "Two equals signs compare two values and store nothing."},
     {"lesson": "values-2", "name": "a new variable, the old one printed", "replace": [["    bonus = 4;", "    bonus = 4;\n    int total = points + bonus;"]], "phase": "output", "hint": "Your program works out a sum after the bonus has changed"},
