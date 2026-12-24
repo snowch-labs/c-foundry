@@ -266,13 +266,13 @@ const BOOT = 370000;
     };
 
     // Source and licences (shared HC-35, HC-36, RRC-10): from a deep lesson link,
-    // before Linux starts, the header link beside Code runner is visible at both
+    // before Linux starts, the link beside Build and run is visible at both
     // widths, and it moves to the page's one block without changing the address.
     const sources = async (url) => {
-      const link = page.locator('header a[data-source-link]');
+      const link = page.locator('.lesson-run .controls a[data-source-link]');
       assert.equal(await link.innerText(), 'Source and licences');
       const box = await link.boundingBox();
-      assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width, 'header link in view');
+      assert(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width, 'link in view');
       await link.click();
       assert.equal(page.url(), url);
       assert.equal(await focused(), 'source-and-licences');

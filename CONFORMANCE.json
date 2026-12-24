@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "6a97b811430704d3b47dbd26367a4de7baafbb3e",
+  "shared_revision": "53b504a4e36bbf9e365ea4687654de0254d7ead2",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -569,7 +569,7 @@
     },
     "CDG-50": {
       "verdict": "meets",
-      "evidence": "Code runner, Source and licences, Manuals and Settings are in the header on all 15 pages at every width measured."
+      "evidence": "Code runner, Manuals and Settings are in the header on every page at every width measured. Source and licences is beside Build and run."
     },
     "CDG-51": {
       "verdict": "meets",

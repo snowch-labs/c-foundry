@@ -132,9 +132,9 @@ async function verify(browser) {
     assert.equal(await block.count(), 1);
     assert.equal(await summary.innerText(), 'Source and licences');
     assert.equal(await block.isVisible(), false);
-    // The header's link opens it without starting Linux or changing the address.
+    // The link beside Build and run opens it without starting Linux or changing the address.
     const address = page.url();
-    await page.locator('header a[data-source-link]').click();
+    await page.locator('main .controls a[data-source-link]').click();
     assert.ok(await block.isVisible());
     assert.ok(await block.evaluate(node => node === document.activeElement));
     assert.equal(page.url(), address);

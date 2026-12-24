@@ -137,7 +137,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 /* A program, its line numbers and the result. The code shrinks from 16px so that 36
    characters fit a narrow screen. A course with shorter lines sets --code-fit in
    its own sheet, to (its longest line + 3) x 0.605. 33 characters give 21.7. */
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;margin-bottom:.5rem}
 .bar :where(button){max-width:100%}
 .bar label{font:.95rem var(--mono);color:var(--muted)}
 .lesson-code{container-type:inline-size;position:relative;scroll-margin-top:.5rem}
@@ -147,7 +147,11 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .editor:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .editor textarea:focus{outline:0}
 /* A mark behind one line: the line that runs next, a line with an error, and the lines
-   that a first lesson asks the learner to read (is-look). */
+   that a first lesson asks the learner to read (is-look).
+   A mark takes its place and its height from line breaks in the editor's own font, inside
+   .marks. A phone or a browser can make text larger, and then a line is not 24px high. */
+.marks{position:absolute;inset:.6rem 0 auto;white-space:pre;pointer-events:none;user-select:none}
+.marks>.marker{position:static;height:auto}
 .marker{position:absolute;left:0;right:0;height:24px;background:var(--code-next);border-left:4px solid var(--code-mark)}
 .marker.is-error{background:var(--code-error)}
 .marker.is-look{background:var(--code-look);border-left-color:var(--code-dim)}
