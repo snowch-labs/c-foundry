@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "f5710a6105c6c9e98842a7bd27471415e5b6569d",
+  "shared_revision": "631fe9d5b02face5d2649ba3c78f77cbf2499546",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -1154,7 +1154,7 @@
     },
     "CDG-171": {
       "verdict": "meets",
-      "evidence": "Lessons 7.1, 7.4 and 7.8 have a picture in steps. The text below it waits for the last step, Skip or Next leads straight to that step, and without scripts and on paper everything shows (tests/pictures-browser.cjs, tests/steps-browser.cjs)."
+      "evidence": "Lessons 7.1, 7.4 and 7.8 have a picture in steps. One box holds the picture, its buttons and the text of the step. The text that sums up the program waits for the last step and has a box of its own, Skip or Next leads straight to that step, and without scripts and on paper everything shows (tests/pictures-browser.cjs, tests/steps-browser.cjs)."
     },
     "CDG-172": {
       "verdict": "meets",
