@@ -197,6 +197,8 @@ export function mountSteps(lesson, {bring, moved}) {
   let quiet = -Infinity, gliding = false, rest = 0, drawn = false;
   // The learner steps through the picture, and the rest of the text waits.
   const walking = () => Boolean(walk) && !walked;
+  // The other parts of the step that wait with the text.
+  if (walk) for (const part of [last, trial]) part?.classList.add('fig-later');
   if (walk) walk.ended = () => {
     walked = true;
     arrange();
