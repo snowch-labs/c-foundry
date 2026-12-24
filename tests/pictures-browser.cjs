@@ -36,6 +36,7 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
         }
         const figure = page.locator('.lesson-figure');
         await figure.waitFor();
+        await page.evaluate(() => document.fonts.ready.then(() => true));
         const label = `${lesson} at ${width}${scripts ? '' : ' without scripts'}`;
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': no sideways scrolling');
         // Every word of a picture stays inside it and reads at 11 px or more, and no two names meet.
