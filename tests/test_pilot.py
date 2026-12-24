@@ -621,6 +621,16 @@ class PilotContent(unittest.TestCase):
         for operator in ('-=', '=='):
             self.assertNotIn(operator, unsigned)
 
+    def test_a_page_names_its_own_chapter(self):
+        """The link back to the list of lessons, and the place at the top, name the chapter that the page is in."""
+        for name, title in CHAPTER_TITLES.items():
+            number = title.split(':')[0]
+            for path in lesson_paths(name):
+                with self.subTest(page=f'{name}/{path.parent.name}'):
+                    text = path.read_text()
+                    self.assertEqual(set(re.findall(r'Back to (Chapter \d+) lessons', text)) - {number}, set())
+                    self.assertIn(f'<p class="place" id="lesson-place"><a href="../">{title}</a>', text)
+
     def test_inline_code_rules(self):
         """The shared guide's rules: inline code names one thing; code with a space,
         equals sign, bracket or pipe goes in a block; no sentence starts with code;
