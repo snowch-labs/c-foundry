@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b
+          ref: 0c384081b94ee907aefc5aaa29c40c239814ba71
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b
+          ref: 0c384081b94ee907aefc5aaa29c40c239814ba71
           path: .work/shared
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: 6fdcd6e51d4b92dee29b3e07e132ffbcd492fe0b
+          ref: 0c384081b94ee907aefc5aaa29c40c239814ba71
           path: .work/shared
           persist-credentials: false
       - name: Install the shared project's locked browser harness
