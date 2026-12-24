@@ -102,9 +102,10 @@ int main(void) {
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>2 h 10 min</pre>
-<div class="table-box"><table><caption>What the function gets</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>n</code></td><td>the number 130</td></tr>
-<tr><td><code>h</code></td><td>the address of <code>hours</code></td></tr>
-<tr><td><code>m</code></td><td>the address of <code>minutes</code></td></tr></tbody></table></div>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 282" role="img" aria-label="In split, n holds 130, h leads to the variable hours in main and m leads to the variable minutes. The variable hours holds 2, and minutes holds 10."><rect class="fig-frame" x="8" y="8" width="130" height="266" rx="10"/><text class="fig-title" x="20" y="31" text-anchor="start">split</text><rect class="fig-box" x="32" y="64" width="82" height="42" rx="6"/><text class="fig-value" x="73" y="93" text-anchor="middle">130</text><text class="fig-name" x="73" y="55" text-anchor="middle">n</text><rect class="fig-box" x="32" y="140" width="82" height="42" rx="6"/><circle class="fig-dot" cx="73" cy="161" r="6"/><text class="fig-name" x="73" y="131" text-anchor="middle">h</text><rect class="fig-box" x="32" y="216" width="82" height="42" rx="6"/><circle class="fig-dot" cx="73" cy="237" r="6"/><text class="fig-name" x="73" y="207" text-anchor="middle">m</text><rect class="fig-frame" x="196" y="8" width="156" height="266" rx="10"/><text class="fig-title" x="208" y="31" text-anchor="start">main</text><rect class="fig-box is-hot" x="234" y="140" width="82" height="42" rx="6"/><text class="fig-value" x="275" y="169" text-anchor="middle">2</text><text class="fig-name" x="275" y="131" text-anchor="middle">hours</text><rect class="fig-box is-hot" x="234" y="216" width="82" height="42" rx="6"/><text class="fig-value" x="275" y="245" text-anchor="middle">10</text><text class="fig-name" x="275" y="207" text-anchor="middle">minutes</text><path class="fig-arrow" d="M73 161 L220.0 161.0"/><path class="fig-head" d="M232 161 L220.0 167.5 L220.0 154.5 Z"/><path class="fig-arrow" d="M73 237 L220.0 237.0"/><path class="fig-head" d="M232 237 L220.0 243.5 L220.0 230.5 Z"/></svg>
+<figcaption>After line 5. The function stores 2 and 10 in the two variables of <code>main</code>.</figcaption>
+</figure>
 <p>The names in the function and in <code>main</code> are different, but the star leads to the same two variables.</p>
 <h3>Watch for</h3>
 <p>C pairs the values in a call with the parameters by their order and not by their names. This is true for addresses too.</p>

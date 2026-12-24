@@ -96,10 +96,10 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>cat 3</pre>
 <p>The word has three letters, and the array has four elements:</p>
-<div class="table-box"><table><caption>The array called word</caption><thead><tr><th scope="col">Index</th><th scope="col">Character</th></tr></thead><tbody><tr><td>0</td><td>c</td></tr>
-<tr><td>1</td><td>a</td></tr>
-<tr><td>2</td><td>t</td></tr>
-<tr><td>3</td><td>the zero byte</td></tr></tbody></table></div>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 124" role="img" aria-label="Four places in a row with the index 0 to 3: c, a, t and the zero byte."><text class="fig-name" x="20" y="20" text-anchor="start">word</text><rect class="fig-box" x="20" y="30" width="77" height="48" rx="6"/><text class="fig-value" x="58.5" y="62" text-anchor="middle">c</text><text class="fig-under" x="58.5" y="98" text-anchor="middle">0</text><rect class="fig-box" x="101" y="30" width="77" height="48" rx="6"/><text class="fig-value" x="139.5" y="62" text-anchor="middle">a</text><text class="fig-under" x="139.5" y="98" text-anchor="middle">1</text><rect class="fig-box" x="182" y="30" width="77" height="48" rx="6"/><text class="fig-value" x="220.5" y="62" text-anchor="middle">t</text><text class="fig-under" x="220.5" y="98" text-anchor="middle">2</text><rect class="fig-box is-hot" x="263" y="30" width="77" height="48" rx="6"/><text class="fig-value" x="301.5" y="62" text-anchor="middle">\0</text><text class="fig-under" x="301.5" y="98" text-anchor="middle">3</text><text class="fig-under" x="301.5" y="118" text-anchor="middle">zero byte</text></svg>
+<figcaption>The array and the index of each element</figcaption>
+</figure>
 <p>The square brackets after <code>word</code> are empty, so C makes the array just long enough for the letters and the zero byte.</p>
 <p>To print a text with %s, <code>printf</code> starts at the first character and stops at the zero byte.</p>
 <p>You need not write this loop each time. The function <code>strlen</code> counts the characters in the same way:</p>

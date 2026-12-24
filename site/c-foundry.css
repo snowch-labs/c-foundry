@@ -58,3 +58,34 @@
 .check-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem}
 .check-views p{margin:0 0 .3rem;font-weight:600}
 .check-views pre{margin:0}
+
+/* Pictures of memory: a box is a place, an arrow leads from an address to its place. */
+.lesson-figure{margin:var(--gap) 0;border:1px solid var(--soft);border-radius:var(--round);overflow:hidden;background:var(--paper)}
+.lesson-figure svg{display:block;width:100%;max-width:26rem;height:auto;margin:0 auto;padding:.5rem}
+.lesson-figure figcaption,.fig-frames p{margin:0;padding:.25rem 1rem 1rem}
+.fig-box{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.fig-box.is-hot{fill:var(--warn-bg);stroke:var(--accent);stroke-width:3}
+.fig-frame{fill:var(--page);stroke:var(--line)}
+.fig-name,.fig-title{font:600 16px var(--mono);fill:var(--ink)}
+.fig-title{fill:var(--muted)}
+.fig-value{font:600 23px var(--mono);fill:var(--ink)}
+.fig-under{font:600 15px var(--mono);fill:var(--muted)}
+.fig-under.is-hot,.fig-tag{fill:var(--accent)}
+.fig-tag{font:600 16px var(--mono)}
+.fig-dot,.fig-head{fill:var(--accent)}
+.fig-arrow{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.fig-arrow.is-copy{stroke:var(--muted);stroke-dasharray:5 5}
+.fig-head.is-copy{fill:var(--muted)}
+.fig-frames{list-style:none;margin:0;padding:0}
+.fig-code{margin:0;padding:.6rem 0;border-radius:0;background:var(--code-bg);color:var(--code-ink);font:.95rem/1.7 var(--mono);overflow-x:auto}
+.fig-code span{display:block;padding:0 1rem;border-left:4px solid transparent}
+.fig-code .is-now{background:var(--code-next);border-color:var(--code-mark)}
+.fig-code b{font-weight:400;color:var(--code-dim);margin-right:1rem}
+/* With scripts, one frame shows at a time, and all keep the room of the tallest, so that Next stays in its place. */
+.lesson-figure.is-steps .fig-frames{display:grid}
+.lesson-figure.is-steps .fig-frames>li{grid-area:1/1;min-width:0}
+.lesson-figure.is-steps .fig-frames>li:not(.is-shown){visibility:hidden}
+.fig-go{display:flex;align-items:center;gap:var(--gap-s);padding:0 1rem 1rem}
+.fig-go[hidden]{display:none}
+.fig-go span{flex:1;text-align:center;color:var(--muted)}
+.fig-go button{min-width:6.5rem}

@@ -100,10 +100,10 @@ in main: 10</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>At the call, C makes a new variable for the parameter and copies 10 into the new variable. The function changes that copy. When the function ends, the copy is gone.</p>
-<div class="table-box"><table><caption>The two variables</caption><thead><tr><th scope="col">When</th><th scope="col">In main</th><th scope="col">In add_one</th></tr></thead><tbody><tr><td>before the call</td><td>10</td><td>—</td></tr>
-<tr><td>at the start of the call</td><td>10</td><td>10</td></tr>
-<tr><td>after the function adds 1</td><td>10</td><td>11</td></tr>
-<tr><td>after the call</td><td>10</td><td>—</td></tr></tbody></table></div>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 148" role="img" aria-label="The variable n in main holds 10. The value was copied to the variable n in add_one, which now holds 11."><rect class="fig-frame" x="8" y="8" width="130" height="132" rx="10"/><text class="fig-title" x="20" y="31" text-anchor="start">main</text><rect class="fig-box" x="32" y="70" width="82" height="48" rx="6"/><text class="fig-value" x="73" y="102" text-anchor="middle">10</text><text class="fig-name" x="73" y="61" text-anchor="middle">n</text><rect class="fig-frame" x="222" y="8" width="130" height="132" rx="10"/><text class="fig-title" x="234" y="31" text-anchor="start">add_one</text><rect class="fig-box is-hot" x="246" y="70" width="82" height="48" rx="6"/><text class="fig-value" x="287" y="102" text-anchor="middle">11</text><text class="fig-name" x="287" y="61" text-anchor="middle">n</text><path class="fig-arrow is-copy" d="M114 94 L232.0 94.0"/><path class="fig-head is-copy" d="M244 94 L232.0 100.5 L232.0 87.5 Z"/><text class="fig-under" x="180" y="82" text-anchor="middle">copy</text></svg>
+<figcaption>The two variables after line 4</figcaption>
+</figure>
 <p>The copy protects your variables: the function cannot change a variable of its caller by accident. To send a new value back, the function returns the value and the caller stores the value, as in Lesson 4.3.</p>
 <p>In chapter 3, <code>scanf</code> could change your variable, because the sign <code>&amp;</code> in the call gives the place of the variable, not a copy of the value. A later chapter shows how to write such a function.</p>
 <h3>Watch for</h3>
