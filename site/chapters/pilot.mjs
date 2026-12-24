@@ -1,5 +1,6 @@
 import { asGiven, buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
+import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
@@ -564,6 +565,9 @@ export function mount(main, {runner, environment, built}) {
   // A lesson on another page is read from its saved record.
   const progressText = main.querySelector('[data-progress]');
   const chapterIds = progressText?.dataset.lessons?.split(' ').filter(Boolean) ?? lessons.map(lesson => lesson.id);
+  // The last page of a chapter asks what was unclear and, once every part is done, for a star.
+  const chapterEnd = progressText?.dataset.finished ? mountChapterEnd({appId: 'c-foundry', repository: 'https://github.com/snowch-labs/c-foundry',
+    chapter: main.querySelector('.place a').textContent, after: progressText, finished: () => chapterIds.every(isDone)}) : null;
   function isDone(id) {
     const lesson = lessons.find(item => item.id === id);
     if (lesson) return lesson.done;
@@ -588,6 +592,7 @@ export function mount(main, {runner, environment, built}) {
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
       'A lesson is done when you fix the program in its last step, and the task when your program passes its check.';
     progressText.hidden = false;
+    chapterEnd?.show();
   }
 
   function complete(lesson) {

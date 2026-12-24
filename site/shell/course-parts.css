@@ -190,6 +190,13 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-done p{margin:0}
 /* A long lesson title wraps in its button, also with large text. */
 .lesson-done .button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* The end of a chapter (chapter-end.mjs): the question about a star, and the way to tell what was unclear. */
+.chapter-end{margin:1rem 0}
+.chapter-end>p{margin:.4rem 0;color:var(--muted)}
+.chapter-end>p a{display:inline-flex;align-items:center;min-height:44px}
+.chapter-star{border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.8rem 1.1rem;margin:0 0 .8rem}
+.chapter-star p{margin:0}
+.chapter-star .controls{gap:.6rem 1.2rem;margin-bottom:0}
 .source-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--small);font-weight:600}
 
 /* The four steps. Without scripts and on paper all are open. */
@@ -245,7 +252,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 
 /* On paper every step is open, and what only works on a screen is left out. */
 @media print{
-.site-header,.pager,.controls,.lesson-done,.step-next,.step-need,.step-wait,.step-more,.lesson-quiet{display:none}
+.site-header,.pager,.controls,.lesson-done,.chapter-end,.step-next,.step-need,.step-wait,.step-more,.lesson-quiet{display:none}
 .is-steps .steps-bench{position:static;max-height:none}
 .lesson-form.is-steps.is-wide{display:block;min-height:0!important}
 .is-steps .step-body[hidden],.is-steps .lesson-feedback[data-guess-feedback][hidden],.is-steps [data-explain][hidden],.is-steps .lesson-explain[hidden],.is-steps [data-fix-source][hidden]{display:block!important;content-visibility:visible}
