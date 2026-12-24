@@ -638,7 +638,7 @@ class PilotContent(unittest.TestCase):
         """The shared guide's rules: inline code names one thing; code with a space,
         equals sign, bracket or pipe goes in a block; no sentence starts with code;
         no punctuation straight after code; at most two code spans a sentence."""
-        blocks = re.compile(r'<(p|li|legend|label|caption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
+        blocks = re.compile(r'<(p|li|legend|label|caption|figcaption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
         for chapter in LESSON_PAGES:
             raw, _ = parse_chapter(chapter)
             # A step is a list item too, but it holds a whole part of the page.

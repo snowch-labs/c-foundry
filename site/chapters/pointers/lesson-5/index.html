@@ -91,9 +91,10 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>75</pre>
 <p>When a program adds 1 to a pointer, the pointer moves by one whole element, whatever the type of the elements.</p>
-<div class="table-box"><table><caption>Three ways to reach the elements</caption><thead><tr><th scope="col">Through a pointer to the first</th><th scope="col">With an index</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>*steps</code></td><td><code>steps[0]</code></td><td>40</td></tr>
-<tr><td><code>*(steps + 1)</code></td><td><code>steps[1]</code></td><td>75</td></tr>
-<tr><td><code>*(steps + 2)</code></td><td><code>steps[2]</code></td><td>60</td></tr></tbody></table></div>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 212" role="img" aria-label="Before line 6 the pointer p leads to the first element of the array, and after line 6 to the second. The elements hold 40, 75 and 60."><rect class="fig-box" x="128" y="30" width="104" height="48" rx="6"/><circle class="fig-dot" cx="180" cy="54" r="6"/><text class="fig-name" x="180" y="21" text-anchor="middle">p</text><path class="fig-arrow" d="M180 54 L180.0 104.0"/><path class="fig-head" d="M180 116 L173.5 104.0 L186.5 104.0 Z"/><path class="fig-arrow is-copy" d="M180 54 L98 54 L72 80 L72.0 104.0"/><path class="fig-head is-copy" d="M72 116 L65.5 104.0 L78.5 104.0 Z"/><rect class="fig-box" x="20" y="118" width="104" height="48" rx="6"/><text class="fig-value" x="72" y="150" text-anchor="middle">40</text><text class="fig-under" x="72" y="186" text-anchor="middle">steps[0]</text><text class="fig-under" x="72" y="206" text-anchor="middle">*steps</text><rect class="fig-box is-hot" x="128" y="118" width="104" height="48" rx="6"/><text class="fig-value" x="180" y="150" text-anchor="middle">75</text><text class="fig-under" x="180" y="186" text-anchor="middle">steps[1]</text><text class="fig-under" x="180" y="206" text-anchor="middle">*(steps+1)</text><rect class="fig-box" x="236" y="118" width="104" height="48" rx="6"/><text class="fig-value" x="288" y="150" text-anchor="middle">60</text><text class="fig-under" x="288" y="186" text-anchor="middle">steps[2]</text><text class="fig-under" x="288" y="206" text-anchor="middle">*(steps+2)</text></svg>
+<figcaption>The arrow with gaps shows the pointer before line 6, and the other arrow shows the pointer after line 6. Under each element stand two ways to write that element.</figcaption>
+</figure>
 <p>In Lesson 5.4 a function changed the elements of an array of its caller. Now you can see why. The function gets the address of the first element. These two lines mean the same for a function:</p>
 <pre class="code-block"><code>int total(int list[], int n)
 int total(int *list, int n)</code></pre>

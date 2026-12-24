@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "8b785b20499bab750845f8b52db88978648d0dfeeb9341dbb14f06a2194b6df7",
+ "id": "90a89d377e4bad876189924247547038eb53282b365f304eb4718b7c2f6981dd",
  "runtime": "v0.2.0-rc.3",
- "bytes": 1285394,
+ "bytes": 1306731,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -11,13 +11,13 @@
   },
   {
    "path": "app.mjs",
-   "bytes": 17796,
-   "sha256": "4b7b3e5085cb9f5406dd55c77c191d1868005c5c9ec1dc4f4076202a2706e6bf"
+   "bytes": 17883,
+   "sha256": "43e39f53d533b8e173e8a1002fc62dc92d917f622110c3cb94ae0f000360e7f9"
   },
   {
    "path": "c-foundry.css",
-   "bytes": 3714,
-   "sha256": "035f53a63d0301334445ffee148de5ac97ec1b334df40bd1f7cda2dad6903b58"
+   "bytes": 5814,
+   "sha256": "0175011d5db64d4989c259dfe33d773d310b064bfdff780574627b8667d60cbd"
   },
   {
    "path": "chapters/arrays-text/index.html",
@@ -26,8 +26,8 @@
   },
   {
    "path": "chapters/arrays-text/lesson-1/index.html",
-   "bytes": 12808,
-   "sha256": "2e785f3d04a943be3762abfd97abd85882edd59444bafa09fcfe341899cc4f17"
+   "bytes": 13412,
+   "sha256": "1113654c67ba13fc71e1513b0ab563dd6b951c7f9ca49d90547855cb1979ffff"
   },
   {
    "path": "chapters/arrays-text/lesson-2/index.html",
@@ -41,13 +41,13 @@
   },
   {
    "path": "chapters/arrays-text/lesson-4/index.html",
-   "bytes": 13387,
-   "sha256": "f3c10830795cf67758f79ce290c49340bf492691be04692af0f57946d4d96912"
+   "bytes": 14680,
+   "sha256": "6efad8391f2b1b585273b94075e8d2e40661be99127bd11d1596d32a50cf995f"
   },
   {
    "path": "chapters/arrays-text/lesson-5/index.html",
-   "bytes": 13979,
-   "sha256": "7293bf0ee08e91ff19f5d4d50fa922f667e47ecad85f7c755cde3fc0a60c5efa"
+   "bytes": 14887,
+   "sha256": "e4b46928d46ead4549d694a369347e1e03576cbc00dcfc4b466cd7f12ec55da7"
   },
   {
    "path": "chapters/arrays-text/lesson-6/index.html",
@@ -176,8 +176,8 @@
   },
   {
    "path": "chapters/functions/lesson-5/index.html",
-   "bytes": 15679,
-   "sha256": "3a5b9d1d26be5d47abf1925b57e3f9e349f68415812377faebd870a16c61eec5"
+   "bytes": 16388,
+   "sha256": "68d30a74d550df2f649a45e2409aba6195a2996b8cc3c6dbe0fcbb461921ff8c"
   },
   {
    "path": "chapters/functions/lesson-6/index.html",
@@ -240,9 +240,14 @@
    "sha256": "f95f34498b172f67d19af07383c6b4d6625c0b628c5bf4265ce70db7a7baaa1b"
   },
   {
+   "path": "chapters/pictures.mjs",
+   "bytes": 1781,
+   "sha256": "6f3884792407c390ebb422e94737381a601fdba13f7c02c7d8cbd6e161ebdd48"
+  },
+  {
    "path": "chapters/pilot.mjs",
-   "bytes": 90229,
-   "sha256": "23d287270ba3478ee0d26e25f1150c4c7b65a6e291af606d2bac270916b3443b"
+   "bytes": 90312,
+   "sha256": "5da48ac4397d5ddde6ab2c13df00959b8bed83c2cf585692d6a0311120fc447d"
   },
   {
    "path": "chapters/pointers/index.html",
@@ -251,28 +256,28 @@
   },
   {
    "path": "chapters/pointers/lesson-1/index.html",
-   "bytes": 13298,
-   "sha256": "8f548c103dd7a67fa4904ecfacb442635b6c434fb660c1f61c073778842f48ff"
+   "bytes": 17451,
+   "sha256": "a45749d24c1986960013a36f85f71af6c5b140417b72603fc7f161d3793e1692"
   },
   {
    "path": "chapters/pointers/lesson-2/index.html",
-   "bytes": 12387,
-   "sha256": "acf5c23580b30baf1c74fc1606bf151877733872a1988e8cfbed64334bebbc33"
+   "bytes": 13795,
+   "sha256": "73cc4d0ef1ec84c4d5922ae033c834bbf9d5bcce518dcf712610cc1702ce92cd"
   },
   {
    "path": "chapters/pointers/lesson-3/index.html",
-   "bytes": 12107,
-   "sha256": "a0b1f8ae608f01fa375a921be6b5822c81d5697c72aa9631131e7bb5698eabfa"
+   "bytes": 13601,
+   "sha256": "586d011871e93bae08b6cd0e27855704350d9f9af9c0290185db3a24feb13465"
   },
   {
    "path": "chapters/pointers/lesson-4/index.html",
-   "bytes": 12237,
-   "sha256": "269b66ea45f46c1142d6cb0828c773d419d78d6d3461e635403ba120f026c5de"
+   "bytes": 17707,
+   "sha256": "f9ca915cae71196f7dca591a9c044a14208cdfa37ddd5ff98b8c807e0e85bb5d"
   },
   {
    "path": "chapters/pointers/lesson-5/index.html",
-   "bytes": 12786,
-   "sha256": "48448e7e73306e30c1edaeb88857cebc6770d09cf2a55730a1cf84d32901aed5"
+   "bytes": 14033,
+   "sha256": "31bc3982c08c22aba00093d7bb6d5553cc21107e051922823c9f5dc47b674b0e"
   },
   {
    "path": "chapters/pointers/lesson-6/index.html",

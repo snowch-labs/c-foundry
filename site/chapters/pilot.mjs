@@ -1,5 +1,6 @@
 import { asGiven, buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
+import { mountPictures } from './pictures.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
 
@@ -1709,6 +1710,7 @@ export function mount(main, {runner, environment, built}) {
       fold(form.box, true);
       lesson.code.focus();
     });
+    mountPictures(lesson.article);
     if (!lesson.stepped) return;
     lesson.steps = mountSteps(lesson, {bring: mode => bring(lesson, mode), moved: () => saveMove(lesson)});
     cleanup.push(() => lesson.steps.remove());
