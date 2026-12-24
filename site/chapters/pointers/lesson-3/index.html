@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>7.3 Two results from one call · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Lesson 3 of 7</span></p>
+<article id="lesson-3" data-lesson="pointers-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">7.3 Two results from one call</h1>
+<div class="intro">
+<p>A return line can hand back only one value. The function in this program finds two values, hours and minutes, and stores each one at an address that the caller gives.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-pointers-3">main.c<span class="visually-hidden"> for lesson 7.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 7.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
+<textarea id="code-pointers-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-pointers-3">#include &lt;stdio.h&gt;
+
+void split(int n, int *h, int *m) {
+    *h = n / 60;
+    *m = n % 60;
+}
+
+int main(void) {
+    int hours = 0;
+    int minutes = 0;
+    split(130, &amp;hours, &amp;minutes);
+    printf(&quot;%d h &quot;, hours);
+    printf(&quot;%d min\n&quot;, minutes);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-pointers-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-pointers-3" data-predict data-answer="A" data-answer-text="2 h 10 min">
+<p><span class="lesson-question" id="question-pointers-3">The function gets 130 minutes. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-pointers-3">
+<label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2 h 10 min</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">0 h 0 min</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-pointers-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">2 h 130 min</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> There are 2 whole hours in 130 minutes, and 10 minutes are left. The function stores both numbers in the variables of its caller.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The variables start with 0, but the call gives their addresses. The function stores a new number in each of them.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The percent sign gives the rest of a division, as in Lesson 2.3. After 2 whole hours, 10 minutes are left.</template>
+<template data-feedback=""><strong>Answer: 2 h 10 min.</strong> There are 2 whole hours in 130 minutes, and 10 minutes are left. The function stores both numbers in the variables of its caller.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Did the function change both variables?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 7.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-pointers-3">Output<span class="visually-hidden"> of lesson 7.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>2 h 10 min</pre>
+<div class="table-box"><table><caption>What the function gets</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Value</th></tr></thead><tbody><tr><td><code>n</code></td><td>the number 130</td></tr>
+<tr><td><code>h</code></td><td>the address of <code>hours</code></td></tr>
+<tr><td><code>m</code></td><td>the address of <code>minutes</code></td></tr></tbody></table></div>
+<p>The names in the function and in <code>main</code> are different, but the star leads to the same two variables.</p>
+<h3>Watch for</h3>
+<p>C pairs the values in a call with the parameters by their order and not by their names. This is true for addresses too.</p>
+<p class="takeaway"><strong>Remember:</strong> For a second result, give the function an address, and let the function store the result there.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Call the function with 59 minutes. Predict both numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-pointers-3" data-fix data-fix-variant-pattern="\b250\b" data-fix-variant-replacement="405" data-fix-variant-find="the call with 250 cents" data-fix-variant-change="405 cents in place of 250" aria-label="Fix this code">
+<p data-fix-goal>A drink costs 250 cents, which is 2 euros and 50 cents. Output shows 50 euros and 2 cents. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>2 euros 50 cents</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void coins(int n, int *e, int *c) {
+    *e = n / 100;
+    *c = n % 100;
+}
+
+int main(void) {
+    int euros = 0;
+    int cents = 0;
+    coins(250, &amp;cents, &amp;euros);
+    printf(&quot;%d euros &quot;, euros);
+    printf(&quot;%d cents\n&quot;, cents);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>4 euros 5 cents</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the call of the function with 250 cents.</template>
+<template data-fix-hint data-phase="variant-fail">The page used 405 cents in place of 250, and Output did not show 4 euros and 5 cents. Let the function calculate both numbers.</template>
+<template data-hint-general>The function calculates the right numbers. Which address does the call give for the euros, and which for the cents?</template>
+<template data-fix-pass>The first address is now for the euros and the second for the cents, as the function expects.</template>
+<template data-answer data-answer-lines="11"><p>The call should be:</p>
+<pre class="code-block">    coins(250, &amp;euros, &amp;cents);</pre>
+<p>The function stores the euros at the first address and the cents at the second.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 7.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 7.4 Swapping two values</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 7.2 Changing a variable in main</a><a rel="next" href="../lesson-4/">Next: 7.4 Swapping two values</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

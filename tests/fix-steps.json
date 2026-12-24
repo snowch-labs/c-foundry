@@ -337,6 +337,76 @@
        {"name": "same message in both parts", "replace": [["going on", "stopping"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
        {"name": "only the first letter", "replace": [["strcmp(word, \"stop\")", "word[0] == 's'"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
        {"name": "less than or equal to 0", "replace": [["strcmp(word, \"stop\")", "strcmp(word, \"stop\") <= 0"]], "phase": "variant-fail", "hint": "The page changed the word to step"},
-       {"name": "word changed", "replace": [["word[] = \"stop\"", "word[] = \"go\""]], "phase": "variant-missing", "hint": "Keep the line that stores stop"}]}
+       {"name": "word changed", "replace": [["word[] = \"stop\"", "word[] = \"go\""]], "phase": "variant-missing", "hint": "Keep the line that stores stop"}]},
+    {"lesson": "pointers-1", "starter": "42 42",
+     "fixes": [
+       {"name": "the address of price", "replace": [["= &old", "= &price"]]},
+       {"name": "a new address later", "replace": [["    *p = 25;", "    p = &price;\n    *p = 25;"]]}],
+     "attempts": [
+       {"name": "by the name of the variable", "replace": [["    *p = 25;\n", "    price = 25;\n"]], "phase": "source", "hint": "Let the program store 25 through the pointer"},
+       {"name": "both prices typed in printf", "replace": [["\", old)", "\", 20)"], ["\", price)", "\", 25)"]], "phase": "variant-fail", "hint": "The page stored 31 in place of 25"},
+       {"name": "no ampersand", "replace": [["= &old", "= price"]], "phase": "status", "hint": "The pointer holds the number 20 now"},
+       {"name": "25 typed in printf", "replace": [["\", price)", "\", 25)"]], "phase": "output", "hint": ""},
+       {"name": "the number changed", "replace": [["*p = 25", "*p = 31"]], "phase": "output", "hint": ""},
+       {"name": "price starts with 25", "replace": [["int price = 20", "int price = 25"]], "phase": "source", "hint": "Let the program store 25 through the pointer"}]},
+    {"lesson": "pointers-2", "starter": "4 3",
+     "fixes": [
+       {"name": "stored through the address", "replace": [["sum = sum + more", "*litres = sum + more"]]},
+       {"name": "one more line", "replace": [["sum = sum + more;", "sum = sum + more;\n    *litres = sum;"]]},
+       {"name": "in one line", "replace": [["    int sum = *litres;\n    sum = sum + more;", "    *litres = *litres + more;"]]}],
+     "attempts": [
+       {"name": "no star", "replace": [["sum = sum + more", "litres = litres + more"]], "phase": "output", "hint": "Without the star"},
+       {"name": "only the new litres", "replace": [["sum = sum + more", "sum = sum + 0;\n    *litres = more"]], "phase": "output", "hint": "The tank holds only the new litres now."},
+       {"name": "35 typed in", "replace": [["sum = sum + more", "sum = sum + more;\n    *litres = 35"]], "phase": "variant-fail", "hint": "The page filled in 8 litres"},
+       {"name": "calculated in main", "replace": [["fill(&tank, 15)", "tank = tank + 15"], ["    sum = sum + more;\n", "    *litres = sum + more;\n"]], "phase": "variant-missing", "hint": "Keep the call of the function"},
+       {"name": "added twice", "replace": [["sum = sum + more;", "*litres = sum + 2 * more;"]], "phase": "output", "hint": ""}]},
+    {"lesson": "pointers-3", "starter": "2 h 10 min",
+     "fixes": [
+       {"name": "the addresses in order", "replace": [["&cents, &euros", "&euros, &cents"]]},
+       {"name": "the two calculations exchanged", "replace": [["*e = n / 100", "*e = n % 100"], ["*c = n % 100", "*c = n / 100"]]},
+       {"name": "the parameters exchanged", "replace": [["int *e, int *c", "int *c, int *e"]]}],
+     "attempts": [
+       {"name": "the same address twice", "replace": [["&cents, &euros", "&euros, &euros"]], "phase": "output", "hint": ""},
+       {"name": "numbers typed in main", "replace": [["    printf(\"%d euros", "    euros = 2;\n    cents = 50;\n    printf(\"%d euros"]], "phase": "variant-fail", "hint": "The page used 405 cents"},
+       {"name": "the call taken out", "replace": [["    coins(250, &cents, &euros);\n", "    euros = 2;\n    cents = 50;\n    int all = 5 * 50;\n    coins(all, &all, &all);\n"]], "phase": "variant-missing", "hint": "Keep the call"},
+       {"name": "one calculation changed", "replace": [["*c = n % 100", "*c = n / 100"]], "phase": "output", "hint": ""}]},
+    {"lesson": "pointers-4", "starter": "42 10",
+     "fixes": [
+       {"name": "the other number saved", "replace": [["int old = *high", "int old = *low"]]},
+       {"name": "the lines the other way round", "replace": [["        int old = *high;\n        *low = *high;\n        *high = old;\n", "        int old = *high;\n        *high = *low;\n        *low = old;\n"]]}],
+     "attempts": [
+       {"name": "8 twice", "replace": [["        int old = *high;\n        *low = *high;\n        *high = old;\n", "        int old = *low;\n        *high = *low;\n        *low = old;\n"]], "phase": "output", "hint": "Output shows 8 twice now"},
+       {"name": "exchanged every time", "replace": [["*low > *high", "*low != *high"], ["int old = *high", "int old = *low"]], "phase": "variant-fail", "hint": "The page stored 12 in place of 3."},
+       {"name": "without stars", "replace": [["int old = *high", "int *old = low"], ["*low = *high", "low = high"], ["*high = old", "high = old"]], "phase": "output", "hint": ""},
+       {"name": "the start numbers changed", "replace": [["two = 3", "two = 8"], ["one = 8", "one = 3"]], "phase": "variant-fail", "hint": "The page stored 12 in place of 3."}]},
+    {"lesson": "pointers-5", "starter": "75",
+     "fixes": [
+       {"name": "brackets", "replace": [["sum = sum + *first + i;", "sum = sum + *(first + i);"]]},
+       {"name": "an index", "replace": [["sum = sum + *first + i;", "sum = sum + first[i];"]]},
+       {"name": "the pointer moves", "replace": [["sum = sum + *first + i;", "sum = sum + *first;\n        first = first + 1;"]]}],
+     "attempts": [
+       {"name": "the first number three times", "replace": [["sum = sum + *first + i;", "sum = sum + *first;"]], "phase": "variant-fail", "hint": "The program adds the first number three times now"},
+       {"name": "one element too far", "replace": [["sum = sum + *first + i;", "sum = sum + *(first + i) + i;"]], "phase": "output", "hint": ""},
+       {"name": "15 typed in", "replace": [["return sum", "return 15"]], "phase": "variant-fail", "hint": "The page put 9"},
+       {"name": "the numbers changed", "replace": [["8, 2", "8, 1"], ["sum = sum + *first + i;", "sum = sum + *(first + i);\n        sum = sum + i / 2;"]], "phase": "variant-missing", "hint": "Keep the line with the three numbers"}]},
+    {"lesson": "pointers-6", "starter": "Lovelace",
+     "fixes": [
+       {"name": "not NULL", "replace": [["at == NULL", "at != NULL"]]},
+       {"name": "the two parts exchanged", "replace": [["        printf(\"%s\\n\", at + 1);\n    } else {\n        printf(\"No @ sign\\n\");", "        printf(\"No @ sign\\n\");\n    } else {\n        printf(\"%s\\n\", at + 1);"]]}],
+     "attempts": [
+       {"name": "the sign printed too", "replace": [["at == NULL", "at != NULL"], ["at + 1", "at"]], "phase": "output", "hint": "The program prints the sign @ too."},
+       {"name": "no test for NULL", "replace": [["at == NULL", "at != mail - 1"]], "phase": "variant-fail", "hint": "The page used an address without the sign @"},
+       {"name": "typed in", "replace": [["No @ sign", "home.org"]], "phase": "variant-fail", "hint": "The page used an address without the sign @"},
+       {"name": "two steps", "replace": [["at == NULL", "at != NULL"], ["at + 1", "at + 2"]], "phase": "output", "hint": ""}]},
+    {"lesson": "pointers-7", "starter": "25 25",
+     "fixes": [
+       {"name": "the sum in its own variable", "replace": [["list[0] =", "sum ="]]},
+       {"name": "a shorter form", "replace": [["list[0] = sum + list[i]", "sum += list[i]"]]}],
+     "attempts": [
+       {"name": "const taken out", "replace": [["const int", "int"]], "phase": "source", "hint": "Without const the promise is gone."},
+       {"name": "const taken out, and the sum right", "replace": [["const int", "int"], ["list[0] =", "sum ="]], "phase": "source", "hint": "Without const the promise is gone."},
+       {"name": "only the last number", "replace": [["list[0] = sum + list[i]", "sum = list[i]"]], "phase": "output", "hint": "The variable sum holds only the last number now."},
+       {"name": "15 typed in", "replace": [["list[0] = sum + list[i]", "sum = sum + list[i]"], ["return sum", "return sum - sum + 15"]], "phase": "variant-fail", "hint": "The page put 9"},
+       {"name": "another element", "replace": [["list[0] =", "list[i] ="]], "phase": "build", "hint": ""}]}
   ]
 }

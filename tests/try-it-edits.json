@@ -30,6 +30,12 @@
     {"lesson": "arrays-text-3", "replace": [["== 30", "== 99"]], "output": "found=-1", "status": 0},
     {"lesson": "arrays-text-4", "replace": [["laps, 2", "laps, 1"]], "output": "0\n9", "status": 0},
     {"lesson": "arrays-text-5", "replace": [["\"cat\"", "\"cattle\""]], "output": "cattle 6", "status": 0},
-    {"lesson": "arrays-text-5", "replace": [["\"cat\"", "\"cat nap\""]], "output": "cat nap 7", "status": 0}
+    {"lesson": "arrays-text-5", "replace": [["\"cat\"", "\"cat nap\""]], "output": "cat nap 7", "status": 0},
+    {"lesson": "pointers-1", "replace": [["    printf(\"%d %d", "    count = 7;\n    printf(\"%d %d"]], "output": "7 7", "status": 0},
+    {"lesson": "pointers-2", "replace": [["    printf(", "    add_one(&figs);\n    printf("]], "output": "4 4", "status": 0},
+    {"lesson": "pointers-3", "replace": [["130", "59"]], "output": "0 h 59 min", "status": 0},
+    {"lesson": "pointers-4", "replace": [["    swap(&x, &y);", "    swap(&x, &y);\n    swap(&x, &y);"]], "output": "10 42", "status": 0},
+    {"lesson": "pointers-5", "replace": [["p + 1", "p + 2"]], "output": "60", "status": 0},
+    {"lesson": "pointers-6", "replace": [["Ada Lovelace", "Ada"]], "output": "No space", "status": 0}
   ]
 }

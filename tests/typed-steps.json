@@ -1067,6 +1067,93 @@
        "hint": ""
       }
      ]
+    },
+    {
+     "lesson": "pointers-task",
+     "solutions": [
+      "#include <stdio.h>\n#include <string.h>\n\n// Exchange two letters\nvoid swap(char *a, char *b) {\n    char saved = *a;\n    *a = *b;\n    *b = saved;\n}\n\n// Turn n letters round\nvoid turn(char *text, int n) {\n    for (int i = 0; i < n / 2; i++) {\n        int j = n - 1 - i;\n        swap(&text[i], &text[j]);\n    }\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int n = strlen(word);\n    turn(word, n);\n    printf(\"%s\\n\", word);\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\n// Exchange two letters\nvoid swap(char *a, char *b) {\n    char saved = *a;\n    *a = *b;\n    *b = saved;\n}\n\n// Turn n letters round\nvoid turn(char *text, int n) {\n    int i = 0;\n    int j = n - 1;\n    while (i < j) {\n        swap(&text[i], &text[j]);\n        i++;\n        j--;\n    }\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int n = strlen(word);\n    turn(word, n);\n    printf(\"%s\\n\", word);\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\n// Exchange two letters\nvoid swap(char *a, char *b) {\n    char saved = *a;\n    *a = *b;\n    *b = saved;\n}\n\n// Turn n letters round\nvoid turn(char *text, int n) {\n    char *last = text + n - 1;\n    while (text < last) {\n        swap(text, last);\n        text = text + 1;\n        last = last - 1;\n    }\n}\n\nint main(void) {\n    char word[20];\n    printf(\"Word? \");\n    scanf(\"%19s\", word);\n    int n = strlen(word);\n    turn(word, n);\n    printf(\"%s\\n\", word);\n    return 0;\n}\n"
+     ],
+     "attempts": [
+      {
+       "name": "only turn written",
+       "replace": [
+        [
+         "    char saved = *a;\n    *a = *b;\n    *b = saved;\n",
+         "    *a = *b;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "One letter is lost."
+      },
+      {
+       "name": "only swap written",
+       "replace": [
+        [
+         "    for (int i = 0; i < n / 2; i++) {\n        int j = n - 1 - i;\n        swap(&text[i], &text[j]);\n    }\n",
+         "    int j = n - 1;\n    swap(&text[0], &text[j]);\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function swap works."
+      },
+      {
+       "name": "the whole word",
+       "replace": [
+        [
+         "i < n / 2",
+         "i < n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The word comes out as you typed it."
+      },
+      {
+       "name": "the zero byte moved",
+       "replace": [
+        [
+         "n - 1 - i",
+         "n - i"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "one pass too few",
+       "replace": [
+        [
+         "i < n / 2",
+         "i < n / 2 - 1"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function swap works."
+      },
+      {
+       "name": "copies of the addresses",
+       "replace": [
+        [
+         "    char saved = *a;\n    *a = *b;\n    *b = saved;\n",
+         "    char *saved = a;\n    a = b;\n    b = saved;\n    if (a == b) {\n        *a = *b;\n    }\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The word comes out as you typed it."
+      },
+      {
+       "name": "no counter step",
+       "replace": [
+        [
+         "i++",
+         "i = 0"
+        ]
+       ],
+       "phase": "time",
+       "hint": "Your program went on and on."
+      }
+     ]
     }
   ]
 }
