@@ -105,7 +105,10 @@ in main: 10</code></span></label>
 <figcaption>The two variables after line 4</figcaption>
 </figure>
 <p>The copy protects your variables: the function cannot change a variable of its caller by accident. To send a new value back, the function returns the value and the caller stores the value.</p>
-<p>The function <code>scanf</code> can change your variable, because the sign <code>&amp;</code> in the call gives the place of the variable, not a copy of the value. A later chapter shows how to write such a function.</p>
+<p>The function <code>scanf</code> can change your variable, because its call is different:</p>
+<pre class="code-block"><code>add_one(n);
+scanf(&quot;%d&quot;, &amp;n);</code></pre>
+<p>The first call gives the function a copy of the number. The second call has the sign <code>&amp;</code> in front of the variable, and gives the function the place of the variable in memory. So <code>scanf</code> can store a new number in that place. A later chapter shows how to write such a function.</p>
 <h3>Watch for</h3>
 <p>The same name in two functions does not join the two variables. Each function sees only its own.</p>
 <p class="takeaway"><strong>Remember:</strong> A function gets copies of the values in the call. To send a new value back, return the value and store it in the caller.</p>

@@ -102,7 +102,9 @@ Hello, Ada
 <tr><td>4</td><td>the zero byte</td></tr></tbody></table></div>
 <p>The zero byte needs a place too. An array of 20 places has room for 19 characters and the zero byte.</p>
 <h3>Watch for</h3>
-<p>With %s, <code>scanf</code> reads only up to the first space. To read a name such as Ada Lovelace, use <code>fgets</code> instead.</p>
+<p>This call also reads text, but only up to the first space:</p>
+<pre class="code-block"><code>scanf(&quot;%19s&quot;, name);</code></pre>
+<p>When someone types Ada Lovelace, the array then holds only Ada. To read the whole name, use <code>fgets</code> instead.</p>
 <p class="takeaway"><strong>Remember:</strong> The function <code>fgets</code> reads a whole line and keeps the line break at the end.</p>
 </div>
 <details class="lesson-try" open>
