@@ -106,7 +106,7 @@ la la la</code></span></label>
 <div class="step-body">
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
-<p>The program starts in <code>main</code> wherever that function stands in the file. A call is the name of a function, then parentheses and a semicolon. At a call, the program leaves <code>main</code> and runs the lines of the called function. Then the program goes on with the line below the call.</p>
+<p>The program starts in <code>main</code> wherever that function stands in the file. A call is the name of a function with parentheses after the name. At a call, the program leaves <code>main</code> and runs the lines of the called function. Then the program goes on after the call.</p>
 <div class="table-box"><table><caption>What runs, in order</caption><thead><tr><th scope="col">Line in main</th><th scope="col">What prints</th></tr></thead><tbody><tr><td><code>printf("Verse 1\n");</code></td><td>Verse 1</td></tr>
 <tr><td><code>sing();</code></td><td>la la la</td></tr>
 <tr><td><code>printf("Verse 2\n");</code></td><td>Verse 2</td></tr>
@@ -125,7 +125,7 @@ la la la</code></span></label>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-functions-1" data-fix data-fix-no-warnings data-fix-variant-pattern="void\s+rest\s*\(\s*(?:void)?\s*\)\s*\{\s*printf\s*\(\s*&quot;Rest 10 " data-fix-variant-replacement="void rest(void) {&#10;    printf(&quot;Rest 30 " data-fix-variant-find="the function rest as it was given" data-fix-variant-change="a rest of 30 seconds in the function" aria-label="Fix this code">
-<p data-fix-goal>The program should say when to rest, but the word Rest is missing from Output. The program has one fault. GCC gives a warning about the faulty line. Run the program as it is and read the warning first.</p>
+<p data-fix-goal>The program should say when to rest, but the word Rest is missing from Output. The program has one fault. Run the program as it is and read the warning about the faulty line first.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Jump 20 times
@@ -148,7 +148,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>Jump 20 times
 Rest 30 seconds
 Run 1 minute</pre>
-<template data-fix-hint data-phase="build" data-when-code="\brest\s*\(\s*void\s*\)\s*;">In this call nothing stands between the parentheses. The word void belongs only where the function is written.</template>
+<template data-fix-hint data-phase="build" data-when-code="\brest\s*\(\s*void\s*\)\s*;">Leave the parentheses of a call to <code>rest</code> empty. The word void belongs only where the function is written.</template>
 <template data-fix-hint data-phase="build" data-when-error="undefined reference to \W?(?!main\b)\w">GCC found no function with the name that one of your calls uses. The name in a call must match the name of the function exactly, also in small and capital letters.</template>
 <template data-fix-hint data-phase="build" data-when-error="implicit declaration">GCC found no function with the name that one of your calls uses. The name in a call must match the name of the function exactly, also in small and capital letters.</template>
 <template data-fix-hint data-phase="output" data-when-code="\bmain\b[\s\S]*\bvoid\s+rest\b">With the word void in front, the line only says that a function with this name exists. A call starts with the name.</template>

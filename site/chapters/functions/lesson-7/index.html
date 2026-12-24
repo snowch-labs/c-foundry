@@ -22,7 +22,7 @@
 <article id="lesson-7" data-lesson="functions-7" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">4.7 Letting the program check</h1>
 <div class="intro">
-<p>You can read Output to see whether a function is right. The program can also do the comparing. An <code>assert</code> line holds a condition that must be true. If the condition is false, the program stops there and says which check failed. The first line, which includes <code>&lt;assert.h&gt;</code> in the program, makes <code>assert</code> available.</p>
+<p>You can read Output to see whether a function is right. The program can also do the comparing. An <code>assert</code> line holds a condition that must be true. If the condition is false, the program stops there and says which check failed.</p>
 <p>The function <code>twice</code> should double a number, but the function has a fault: it adds 2.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -100,12 +100,12 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>program: main.c:10: main: Assertion `twice(5) == 10' failed.
 Aborted</pre>
-<p>A check that is true prints nothing, and the program goes on. A check that is false prints the file, the line and the condition. Then the program stops itself. Linux reports that with the word Aborted, and the status line under Build and run shows the number 134.</p>
+<p>The first line of the program includes <code>&lt;assert.h&gt;</code> and makes <code>assert</code> available. A check that is true prints nothing, and the program goes on. A check that is false prints the file, the line and the condition. Then the program stops itself. Linux reports that with the word Aborted, and the status line under Build and run shows the number 134.</p>
 <p>The first check passed although the function is wrong. <strong>A check that passes does not prove that a function is right.</strong> The check shows only that the answer is right for that one value.</p>
 <p>For that reason, write several checks with values that differ: a usual value, a value at a limit, and 0 or 1.</p>
 <h3>Watch for</h3>
-<p>Work out the right answer yourself, not with the function. A check with an answer that you copied from Output always passes.</p>
-<p class="takeaway"><strong>Remember:</strong> A check that fails proves that there is a fault. A check that passes says something about one value only.</p>
+<p>Work out the right answer yourself, not with the function. A check with an answer that you copied from Output passes even when the function is wrong.</p>
+<p class="takeaway"><strong>Remember:</strong> A check that fails shows that the function or the check is wrong. A check that passes says something about one value only.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>

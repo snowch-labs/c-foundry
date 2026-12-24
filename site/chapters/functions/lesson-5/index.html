@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>4.5 A function works on copies · Chapter 4 · C Foundry</title>
+<title>4.5 When a function changes its parameter · Chapter 4 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
 <link rel="stylesheet" href="../../../shell/course-parts.css">
@@ -20,10 +20,9 @@
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Lesson 5 of 7</span></p>
 <article id="lesson-5" data-lesson="functions-5" data-compiler="gcc" class="pilot-lesson">
-<h1 aria-describedby="lesson-place">4.5 A function works on copies</h1>
+<h1 aria-describedby="lesson-place">4.5 When a function changes its parameter</h1>
 <div class="intro">
-<p>In Lesson 4.4 the call copied its values to the parameters. Here the function changes its parameter.</p>
-<p>Two variables have the name <code>n</code> here. One belongs to <code>main</code> and the other is the parameter of <code>add_one</code> at the top.</p>
+<p>A function can store a new value in its parameter. In this program, two variables are named <code>n</code> and they are easy to mix up. One belongs to <code>main</code> and the other is the parameter of <code>add_one</code> at the top.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -105,7 +104,8 @@ in main: 10</code></span></label>
 <tr><td>at the start of the call</td><td>10</td><td>10</td></tr>
 <tr><td>after the function adds 1</td><td>10</td><td>11</td></tr>
 <tr><td>after the call</td><td>10</td><td>—</td></tr></tbody></table></div>
-<p>This protects your variables: a function cannot change a variable of its caller by accident. To send a new value back, the function returns the value and the caller stores the value, as in Lesson 4.3.</p>
+<p>The copy protects your variables: the function cannot change a variable of its caller by accident. To send a new value back, the function returns the value and the caller stores the value, as in Lesson 4.3.</p>
+<p>In chapter 3, <code>scanf</code> could change your variable, because the sign <code>&amp;</code> in the call gives the place of the variable, not a copy of the value. A later chapter shows how to write such a function.</p>
 <h3>Watch for</h3>
 <p>The same name in two functions does not join the two variables. Each function sees only its own.</p>
 <p class="takeaway"><strong>Remember:</strong> A function gets copies of the values in the call. To send a new value back, return the value and store it in the caller.</p>

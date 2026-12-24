@@ -102,7 +102,7 @@ int main(void) {
 <p>C copies the first value to the first parameter and the second value to the second parameter. The names in <code>main</code> do not matter.</p>
 <div class="table-box"><table><caption>What the call copies</caption><thead><tr><th scope="col">Place</th><th scope="col">Value in the call</th><th scope="col">Parameter</th></tr></thead><tbody><tr><td>first</td><td>30, from sold</td><td>total</td></tr>
 <tr><td>second</td><td>100, from total</td><td>sold</td></tr></tbody></table></div>
-<p>GCC checks how many values you give and whether the types fit. GCC cannot know that two whole numbers have changed places.</p>
+<p>The values in a call are its arguments, a word that GCC uses in its messages. GCC checks how many arguments you give. GCC cannot know that two whole numbers have changed places.</p>
 <h3>Watch for</h3>
 <p>Every parameter needs its own type. The line below does not build, because the second parameter has no type.</p>
 <pre class="code-block"><code>int left(int total, sold) {</code></pre>
@@ -150,14 +150,14 @@ int main(void) {
 <p>The bill comes first, then the voucher, then the number of friends, as in the first line of the function.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 4.5 A function works on copies</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 4.5 When a function changes its parameter</a></div>
 </div>
 </li>
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 4.3 Handing back a result</a><a rel="next" href="../lesson-5/">Next: 4.5 A function works on copies</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 4.3 Handing back a result</a><a rel="next" href="../lesson-5/">Next: 4.5 When a function changes its parameter</a></nav>
 </main>
 <footer>
 <details class="source-details">

@@ -22,7 +22,7 @@
 <article id="lesson-6" data-lesson="functions-6" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">4.6 Returning early</h1>
 <div class="intro">
-<p>A function can have more than one return line. The function in this program shares 12 sweets between people. A division by 0 would stop the program, so the function deals with 0 people first.</p>
+<p>A function can have more than one return line. The function in this program shares 12 sweets between people. On this system a division by 0 stops the program, so the function deals with 0 people first.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -115,7 +115,7 @@ Goodbye</pre>
 <p>For that reason the division needs no <code>else</code> in front. If the program gets that far, the number of people is not 0.</p>
 <p>In <code>main</code> a return line ends the whole program, because the program started there.</p>
 <h3>Watch for</h3>
-<p>Every way through a function that starts with int must end at a return line with a value. If one way does not, GCC warns with the words “control reaches end”.</p>
+<p>Every way through a function that starts with int must end at a return line with a value. Only <code>main</code> may do without one. If one way does not, GCC warns with the words “control reaches end”.</p>
 <p class="takeaway"><strong>Remember:</strong> A return line ends the function at once, and the program goes on at the call. Deal with special cases first.</p>
 </div>
 <details class="lesson-try" open>
@@ -175,7 +175,7 @@ int main(void) {
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
 </article>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 4.5 A function works on copies</a><a rel="next" href="../lesson-7/">Next: 4.7 Letting the program check</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 4.5 When a function changes its parameter</a><a rel="next" href="../lesson-7/">Next: 4.7 Letting the program check</a></nav>
 </main>
 <footer>
 <details class="source-details">

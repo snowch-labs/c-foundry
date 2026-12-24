@@ -169,7 +169,7 @@
        {"name": "empty parentheses in the function too", "replace": [["rest(void)", "rest()"], ["rest;", "rest();"]]}],
      "attempts": [
        {"name": "the words typed into main", "replace": [["    rest;", "    printf(\"Rest 10 seconds\\n\");"]], "phase": "variant-fail", "hint": "The page changed the words in the function rest"},
-       {"name": "void in the call", "replace": [["rest;", "rest(void);"]], "phase": "build", "hint": "In this call nothing stands between the parentheses."},
+       {"name": "void in the call", "replace": [["rest;", "rest(void);"]], "phase": "build", "hint": "Leave the parentheses of a call to rest empty."},
        {"name": "void in front of the call", "replace": [["    rest;", "    void rest();"]], "phase": "output", "hint": "With the word void in front"},
        {"name": "void in front of the name", "replace": [["    rest;", "    void rest;\n    rest;"]], "phase": "build", "hint": ""},
        {"name": "a capital letter", "replace": [["rest;", "Rest();"]], "phase": "build", "hint": "GCC found no function with the name"},
