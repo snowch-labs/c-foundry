@@ -747,7 +747,9 @@ project work under the MIT terms.
   have the form of chapters 1 and 2. The runtime pin does not change.
 - Lesson 4.7's example stops itself on purpose, with status 134.
 - Every lesson and every hint was read once against the rule that each sentence
-  earns its place. The list is in the pull request.
+  earns its place. The list is in
+  [pull request 58](https://github.com/snowch-labs/c-foundry/pull/58).
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
-tried the chapter yet, and nobody has read its licensing a second time.
+tried the chapter yet. Its licensing was read a second time in
+[pull request 64](https://github.com/snowch-labs/c-foundry/pull/64#issuecomment-8025747384).
