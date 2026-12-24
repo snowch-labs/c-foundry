@@ -1,4 +1,6 @@
 /* C Foundry's own parts. All else is in shell/course-parts.css, which every course shares. */
+/* The longest line of a program has 37 characters. */
+:root{--code-fit:24.2}
 .header-subtitle{color:var(--muted);font-size:.88rem}
 .header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
 .header-source-link:hover{background:var(--paper)}
@@ -23,6 +25,7 @@
    the editor has the focus, and the note about saved work. Neither moves the page. */
 .code-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .7rem;min-height:1.4rem;padding-top:.2rem}
 .code-foot p{margin:0;line-height:1.2rem}
+@media(max-width:30rem){.code-foot{padding-inline:.6rem}}
 .code-foot p:not(:empty)+.code-place{display:none}
 .code-place{margin-left:auto;font:.8rem/1.2rem var(--mono);color:var(--muted);visibility:hidden}
 .editor:focus-within~.code-foot .code-place{visibility:visible}
@@ -41,6 +44,8 @@
 .lesson-restart{margin-top:1rem}
 .step-copy{margin:.4rem 0 .6rem}
 /* Reset keeps its place when there is nothing to reset. */
+/* The button takes two lines before it goes below the name, so that the program stays where it is. */
+.reset-button{flex:1 1 min-content;max-width:max-content;margin-left:auto}
 .no-reset{visibility:hidden;max-height:48px;overflow:hidden}
 /* While a program that asks for input runs, Stop program stands in the place of Build and run. */
 .is-asking .build-button{display:none}

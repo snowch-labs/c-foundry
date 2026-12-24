@@ -296,6 +296,7 @@ export function mount(main, {runner, environment, built}) {
 
   // In steps, Reset shows only when there is something to reset.
   function showReset(lesson) {
+    lesson.reset.classList.add('reset-button');
     if (lesson.stepped) lesson.reset.classList.toggle('no-reset', lesson.code.value === startOf(lesson));
   }
 

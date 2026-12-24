@@ -54,7 +54,7 @@ p{margin:var(--gap-s) 0}
 ul,ol{padding-left:1.4rem;margin:.5rem 0}
 li{margin:.3rem 0}
 a,summary{color:var(--accent);font-weight:650}
-summary{cursor:pointer}
+summary{cursor:pointer;min-height:44px;align-content:center}
 main>p,.intro p{max-width:44rem}
 main:focus,section:focus{outline:none}
 .lead{font-size:var(--large);max-width:40rem}
@@ -74,6 +74,8 @@ button,.button{min-height:48px;border:1px solid var(--line);color:inherit;backgr
 button:hover,.button:hover{text-decoration:underline}
 button[aria-disabled=true]{opacity:.55;cursor:default;text-decoration:none}
 .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+/* An offer in a lesson has plain buttons, so that the lesson keeps its one main button. */
+.runtime-offer .primary{background:var(--paper);color:inherit;border-color:var(--line)}
 a.button{display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;text-align:center}
 .controls{display:flex;flex-wrap:wrap;gap:var(--gap-s);align-items:center;margin:.6rem 0}
 .lesson-quiet{border:0;background:none;color:var(--accent);padding:0;min-height:44px;text-decoration:underline}
@@ -132,11 +134,14 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .extras li{margin:.5rem 0}
 .extras a{display:inline-flex;align-items:center;min-height:44px}
 
-/* A program, its line numbers and the result. */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
+/* A program, its line numbers and the result. The code shrinks from 16px so that 36
+   characters fit a narrow screen. A course with shorter lines sets --code-fit in
+   its own sheet, to (its longest line + 3) x 0.605. 33 characters give 21.7. */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
+.bar :where(button){max-width:100%}
 .bar label{font:.95rem var(--mono);color:var(--muted)}
-.lesson-code{container-type:inline-size;position:relative}
-.editor{position:relative;display:flex;background:var(--code-bg);color:var(--code-ink);border-radius:var(--round-s);padding:.6rem 0;overflow:hidden;font:16px/24px var(--mono);font-size:min(16px,calc((100cqw - 10px)/23.6))}
+.lesson-code{container-type:inline-size;position:relative;scroll-margin-top:.5rem}
+.editor{position:relative;display:flex;background:var(--code-bg);color:var(--code-ink);border-radius:var(--round-s);padding:.6rem 0;overflow:hidden;font:16px/24px var(--mono);font-size:min(16px,calc((100cqw - 10px)/var(--code-fit,23.6)))}
 .numbers{flex:none;margin:0;padding:0 4px 0 0;text-align:right;color:var(--code-dim);font:inherit;user-select:none;min-width:3ch;white-space:pre;position:relative}
 .editor textarea{flex:1;min-width:0;margin:0;border:0;padding:0 2px 0 4px;background:none;color:inherit;font:inherit;resize:none;overflow:auto hidden;white-space:pre;display:block;position:relative}
 .editor:focus-within{outline:3px solid var(--accent);outline-offset:2px}
@@ -166,6 +171,8 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-choice>:not(input,.lesson-letter){min-width:0;overflow-wrap:anywhere}
 .lesson-letter{font-weight:700}
 .lesson-out{display:inline-block;max-width:100%;margin-top:.3rem;padding:.3rem .55rem;background:var(--paper);border:1px solid var(--soft);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top}
+/* A choice that is only output: its text stands level with the letter. */
+.lesson-choice>.lesson-out,.lesson-choice>span>.lesson-out:only-child{margin-top:-.3rem}
 .lesson-feedback,.lesson-problem{border-left:5px solid var(--done);background:var(--good-bg);border-radius:var(--round-s);padding:.7rem .9rem;margin:.7rem 0}
 .lesson-feedback.is-wrong,.lesson-problem{border-color:var(--warn);background:var(--warn-bg)}
 .lesson-feedback>strong:first-child{display:block}
@@ -177,6 +184,8 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1rem 0 0}
 .lesson-done{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;background:var(--good-bg);border:1px solid var(--done);border-radius:var(--round);padding:.8rem 1.1rem}
 .lesson-done p{margin:0}
+/* A long lesson title wraps in its button, also with large text. */
+.lesson-done .button{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .source-link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--small);font-weight:600}
 
 /* The four steps. Without scripts and on paper all are open. */
@@ -205,14 +214,16 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-try{margin-top:.6rem}
 .step-more>summary,.lesson-try>summary{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.95rem}
 .step-more>summary::before,.lesson-try>summary::before{content:"\25B8";content:"\25B8" / ""}
+/* "Show program.s" names the program, so the name does not show again under it. */
+.step-more>summary+.step-slot .bar:not(:has(button:not([hidden]))){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden}
 .step-more[open]>summary::before,.lesson-try[open]>summary::before{content:"\25BE";content:"\25BE" / ""}
 .step-slot>.lesson-card{margin-bottom:.8rem}
 .edit-note{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
 .edit-note.is-problem{color:inherit;font-weight:650}
-@media(max-width:30rem){.step-body{padding:0 .6rem .8rem}.step-title button,.step-title:not(:has(button)){padding:.5rem .6rem}.lesson-code{margin-inline:-.3rem}.lesson-code .bar{padding-inline:.3rem}}
+@media(max-width:30rem){.step-body{padding:0 .6rem .8rem}.step-title button,.step-title:not(:has(button)){padding:.5rem .6rem}.lesson-code{margin-inline:-.6rem}.lesson-code :is(.bar,.edit-note,.code-news){padding-inline:.6rem}}
 /* From 48rem the program and its output stay on the left, and the steps change beside them. */
 .steps-bench{display:none}
-.is-wide .steps-bench{display:block;position:sticky;top:.5rem;min-width:0;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.7rem}
+.is-wide .steps-bench{display:block;overflow-anchor:none;position:sticky;top:.5rem;min-width:0;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.7rem}
 .lesson-form.is-steps.is-wide{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1rem;align-items:start}
 .is-wide .steps{grid-column:2}
 .is-wide .steps-bench .lesson-run{margin-top:.8rem}
