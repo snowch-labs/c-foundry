@@ -831,3 +831,15 @@ The pages that a learner has read open again without a connection, also without 
 
 Not tried: a real phone. Export work and Import work follow in
 [issue 68](https://github.com/snowch-labs/c-foundry/issues/68).
+
+## 2026-12-24 · Lesson 3.9, A loop inside a loop
+
+The course used a loop inside a loop in a note of chapter 5 and never taught the
+idea. The owner saw the lesson before it went live. Its programs, table and texts
+are new project work under the MIT terms.
+
+- The inner loop is a `while` loop, because a second `for` line does not fit the
+  36 characters of a phone.
+- An answer whose inner loop has a counter of its own passes too.
+- Tried in Chrome with the real Linux, at the width of a phone. Not tried: Firefox,
+  Safari, a real phone and a screen reader.
