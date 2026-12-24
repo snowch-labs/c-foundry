@@ -80,17 +80,20 @@ export function mountChapterEnd({appId, repository, chapter, after, finished, te
     if (ask && !here) ask = write({...kept, chapters: [...kept.chapters, chapter]});
     box.hidden = !ask;
   }
-  function answer() {
-    write({...read(), answered: true});
+  function leave() {
     // The focus must not fall back to the top of the page.
     if (box.contains(doc.activeElement)) feedback.focus({preventScroll: true});
     box.hidden = true;
+  }
+  function answer() {
+    write({...read(), answered: true});
+    leave();
   }
   no.addEventListener('click', answer);
   // The link opens first. The box goes after it.
   open.addEventListener('click', () => setTimeout(answer));
   // The learner may have answered in another tab.
-  doc.defaultView?.addEventListener('storage', event => { if (event.key === KEY && read().answered) box.hidden = true; });
+  doc.defaultView?.addEventListener('storage', event => { if (event.key === KEY && read().answered) leave(); });
   show();
   return {show};
 }

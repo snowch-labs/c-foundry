@@ -1,0 +1,241 @@
+"""Write site/manuals.mjs: the functions and the parts of C that the Manuals button shows.
+
+Each entry says in plain words what a function or a part of C does, with a small example and a link to
+its place in the official manual. The lessons decide in which of them an entry shows and where it comes
+first: this script reads their programs and the code in their text, but not the hints and the answers.
+Run it after a change of an entry or of a lesson's program:
+
+    python3 -B manuals.py          # rewrite site/manuals.mjs
+    python3 -B manuals.py --check  # fail if site/manuals.mjs is out of date
+
+Then run build.py seal. `find` finds an entry in a program: `code` without the texts between quotation
+marks, or `text` in those texts only. `main` or `top` and `shows` make a whole program around the example. The tests
+build and run each one.
+"""
+from html import unescape
+from pathlib import Path
+import json
+import re
+import sys
+
+import contents
+
+OUT = Path('site/manuals.mjs')
+MAN = 'https://man7.org/linux/man-pages/man3/'
+GNU = 'https://www.gnu.org/software/c-intro-and-ref/manual/html_node/'
+SHOW, FORMAT, TEXT = 'Show and read', 'Conversions in the text of printf', 'Work with a text'
+KEEP, COUNT = 'Keep a value', 'Work with numbers'
+CHOOSE, REPEAT = 'Choose', 'Repeat'
+OWN, ADDRESS, TOP, BUILD = 'Functions and checks', 'Pointers', 'Lines at the top', 'Messages of the compiler'
+
+
+def function(name, group, title, what, example, **more):
+    return {'id': name, 'group': group, 'name': title, 'what': what, 'example': example,
+            'code': rf'\b{name}\b', 'manual': 'Linux', 'docs': f'{MAN}{more.pop("page", name)}.3.html', **more}
+
+
+def language(key, group, title, what, example, page, **more):
+    return {'id': key, 'group': group, 'name': title, 'what': what, 'example': example,
+            'manual': 'C', 'docs': GNU + page.replace('-', '_002d').replace('/', '_002f').replace(' ', '-') + '.html', **more}
+
+
+def sign(key, title, what, example, shows, **more):
+    return {'id': key, 'group': FORMAT, 'name': title, 'what': what, 'example': example, 'shows': shows,
+            'manual': 'Linux', 'docs': MAN + 'printf.3.html', **more}
+
+
+ENTRIES = [
+    function('printf', SHOW, 'printf(text, values)', 'Short for print formatted. Shows a text, with values in the places that start with %.',
+             'printf("%d apples\\n", 3);', shows='3 apples\n', words='print show output'),
+    function('scanf', SHOW, 'scanf(text, &variable)', 'Reads what you type and stores it in a variable.',
+             'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number.',
+             before='int apples = 0;', after='printf("%d\\n", apples);', typed='7\n', shows='7\n', words='read input type'),
+    function('fgets', SHOW, 'fgets(array, places, stdin)', 'Reads a whole line, with its spaces, into an array.',
+             'fgets(name, 20, stdin);', note='At most 19 characters go in, because the zero byte needs a place. The line break is stored too.',
+             before='char name[20];', after='printf("%s", name);', typed='Ada Lovelace\n', shows='Ada Lovelace\n', words='read input line type'),
+
+    sign('%d', '%d', 'Shows an int, a whole number.', 'printf("%d\\n", 42);', '42\n', text=r'%-?\d*d', words='number integer'),
+    sign('%u', '%u', 'Shows an unsigned int.', 'printf("%u\\n", 42u);', '42\n', text=r'%\d*u', words='number'),
+    sign('%f', '%.2f', 'Shows a double. The 2 asks for two digits after the point.', 'printf("%.2f\\n", 2.5);', '2.50\n',
+         text=r'%[\d.]*f', words='number fraction decimal'),
+    sign('%c', '%c', 'Shows one character.', 'printf("%c\\n", \'A\');', 'A\n', text=r'%c', words='letter char'),
+    sign('%s', '%s', 'Shows a text, up to its zero byte.', 'printf("%s\\n", "Ada");', 'Ada\n', text=r'%\d*s',
+         note='In scanf, write the number of letters that fit, as in %19s.', words='string word'),
+    sign('%%', '%%', 'Shows one percent sign.', 'printf("50%%\\n");', '50%\n', text=r'%%', words='percent'),
+    sign('newline', '\\n', 'Goes to the next line. The two signs stand for one character.', 'printf("one\\ntwo\\n");', 'one\ntwo\n',
+         text=r'\\n', words='newline line break'),
+
+    function('strlen', TEXT, 'strlen(text)', 'Short for string length. Counts the characters of a text, without the zero byte.',
+             'int length = strlen("Ada");', after='printf("%d\\n", length);', shows='3\n', head='string.h', words='count long'),
+    function('strcmp', TEXT, 'strcmp(a, b)', 'Short for string compare. Hands back 0 if the two texts are the same.',
+             'if (strcmp(typed, "yes") == 0) {\n    printf("Same\\n");\n}', note='Do not write typed == "yes". That line compares two addresses, and not the letters.',
+             before='char typed[] = "yes";', shows='Same\n', head='string.h', words='equal same'),
+    function('strcspn', TEXT, 'strcspn(text, signs)', 'Hands back the index of the first place in the text where one of the signs stands.',
+             'name[strcspn(name, "\\n")] = \'\\0\';', note='This line cuts off the line break that fgets stores.',
+             before='char name[] = "Ada\\n";', after='printf("%s!\\n", name);', shows='Ada!\n', head='string.h', words='find search remove newline line break'),
+    function('strchr', TEXT, 'strchr(text, character)', 'Short for string character. Hands back the address of the first place where the character stands.',
+             'char *p = strchr(name, \' \');', note='The result is NULL if the character is not in the text.',
+             before='char name[] = "Ada Lovelace";', after='printf("%s\\n", p + 1);', shows='Lovelace\n', head='string.h', words='find search'),
+    function('snprintf', TEXT, 'snprintf(array, places, text, values)', 'Works like printf, but writes the text into an array.',
+             'snprintf(badge, 6, "%s", "Margaret");', note='It never writes more than 6 characters here, and the last one is the zero byte.',
+             before='char badge[6];', after='printf("%s\\n", badge);', shows='Marga\n', loose=True, words='copy write'),
+    language('zero-byte', TEXT, "'\\0'", 'The zero byte, the character that ends every text.', "word[3] = '\\0';", 'Strings', note='The text ends at this place now, so only its first 3 characters show.',
+             before='char word[] = "carpet";', after='printf("%s\\n", word);', shows='car\n', code=r"'\\0'", words='end zero null terminator'),
+    language('text', TEXT, 'char name[] = "text"', 'Makes an array that holds a text, with a zero byte at its end.',
+             'char name[] = "Ada";', 'Strings', note='This array has 4 places: three letters and the zero byte.',
+             after='printf("%d\\n", (int)sizeof name);', shows='4\n', code=r'\bchar \w+\[', words='string array'),
+
+    language('int', KEEP, 'int name = number', 'Makes a variable for a whole number.', 'int count = 7;', 'Integer Types',
+             after='printf("%d\\n", count);', shows='7\n', code=r'\bint \w+(?: =|;|,|\[)', words='variable integer'),
+    language('unsigned', KEEP, 'unsigned int name = number', 'Makes a variable for a whole number that is never below 0.',
+             'unsigned int parts = 7;', 'Signed and Unsigned Types', after='printf("%u\\n", parts);', shows='7\n', code=r'\bunsigned\b', words='variable'),
+    language('double', KEEP, 'double name = number', 'Makes a variable for a number with a fraction.', 'double distance = 2.5;',
+             'Floating-Point Data Types', after='printf("%.1f\\n", distance);', shows='2.5\n', code=r'\bdouble\b', words='variable decimal point'),
+    language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Character Constants',
+             note='One character stands between single quotation marks.', after='printf("%c\\n", letter);', shows='A\n', code=r'\bchar \w+ =', words='variable letter'),
+    language('bool', KEEP, 'bool name = true', 'Makes a variable that is true or false.', 'bool ready = true;', 'Boolean Type',
+             note='As a number, true is 1 and false is 0.', after='printf("%d\\n", ready);', shows='1\n', head='stdbool.h', code=r'\bbool\b', words='variable yes no'),
+    language('array', KEEP, 'int name[] = {values}', 'Makes an array: several values of one type, one after the other.',
+             'int prices[] = {3, 5, 8};', 'Arrays', note='The first value is prices[0], and the last one is prices[2].',
+             after='printf("%d\\n", prices[2]);', shows='8\n', code=r'\b(?:int|double) \w+\[\w*\]', words='list index'),
+    language('const', KEEP, 'const', 'Short for constant. The program may not change the value by this name.', 'const int limit = 100;', 'const',
+             after='printf("%d\\n", limit);', shows='100\n', code=r'\bconst\b', words='fixed read only'),
+    language('assign', KEEP, 'name = value', 'Stores a new value in a variable. The old value is gone.', 'total = total + 5;', 'Simple Assignment',
+             note='The program works out the right side first.', before='int total = 7;', after='printf("%d\\n", total);', shows='12\n',
+             code=r'(?m)^\s*\w+(?:\[\w+\])? = ', words='change store'),
+
+    language('divide', COUNT, 'a / b', 'Divides a by b. For two whole numbers, the fraction is left out.', 'int each = 17 / 5;', 'Division and Remainder',
+             after='printf("%d\\n", each);', shows='3\n', code=r'[\w)] / [\w(]', words='division'),
+    language('remainder', COUNT, 'a % b', 'Gives what is left after a division, the remainder.', 'int left = 17 % 5;', 'Division and Remainder',
+             after='printf("%d\\n", left);', shows='2\n', code=r'[\w)] % [\w(]', words='modulo rest'),
+    language('cast', COUNT, '(double) value', 'Hands back the value as a double, so a division keeps its fraction.', 'double each = (double)17 / 5;',
+             'Explicit Type Conversion', after='printf("%.1f\\n", each);', shows='3.4\n', code=r'\((?:double|int)\) ?\w', words='cast convert type'),
+    language('increment', COUNT, 'name++', 'Adds 1 to the variable.', 'count++;', 'Increment/Decrement', before='int count = 7;',
+             after='printf("%d\\n", count);', shows='8\n', code=r'\w\+\+', words='plus one count'),
+    language('add-to', COUNT, 'name += value', 'Adds the value to the variable.', 'total += 5;', 'Modifying Assignment', note='It is a short form of total = total + 5.',
+             before='int total = 7;', after='printf("%d\\n", total);', shows='12\n', code=r'\+=', words='plus sum'),
+    language('limits', COUNT, 'INT_MAX, UINT_MAX', 'The largest number that an int or an unsigned int can hold.', 'printf("%d\\n", INT_MAX);',
+             'Maximum and Minimum Values', shows='2147483647\n', head='limits.h', code=r'\bU?INT_M(?:AX|IN)\b', words='largest maximum'),
+
+    language('if', CHOOSE, 'if (condition) { … }', 'Runs the lines between the braces only if the condition is true.', 'if (age >= 18) {\n    printf("Adult\\n");\n}',
+             'if Statement', before='int age = 20;', shows='Adult\n', code=r'\bif\b', words='condition decide'),
+    language('else', CHOOSE, 'else { … }', 'Runs its lines if the condition of the if is false.', 'if (age >= 18) {\n    printf("Adult\\n");\n} else {\n    printf("Child\\n");\n}',
+             'if-else Statement', before='int age = 9;', shows='Child\n', code=r'\belse\b', words='otherwise decide'),
+    language('else-if', CHOOSE, 'else if (condition) { … }', 'Tests a second condition, but only if the first one is false.', 'if (age < 13) {\n    printf("Child\\n");\n} else if (age < 20) {\n    printf("Teenager\\n");\n} else {\n    printf("Adult\\n");\n}',
+             'if-else Statement', before='int age = 15;', shows='Teenager\n', code=r'\belse if\b', words='otherwise decide chain'),
+    language('compare', CHOOSE, 'a == b, a != b', 'Asks if two numbers are the same, or if they differ.', 'if (left == 0) {\n    printf("None left\\n");\n}', 'Numeric Comparisons',
+             note='Two equals signs compare. One equals sign stores a value.', before='int left = 0;', shows='None left\n', code=r'[=!]=', words='equal same differ'),
+    language('order', CHOOSE, 'a < b, a <= b', 'Asks which number is smaller. The sign <= is also true when the two are the same.', 'if (price <= 20) {\n    printf("Cheap\\n");\n}',
+             'Numeric Comparisons', before='int price = 20;', shows='Cheap\n', code=r'\w (?:<|>|<=|>=) [\w-]', words='> >= less greater smaller larger'),
+    language('and', CHOOSE, 'a && b', 'True if both conditions are true.', 'if (age >= 13 && age <= 19) {\n    printf("Teenager\\n");\n}', 'Logical Operators',
+             before='int age = 15;', shows='Teenager\n', code=r'&&', words='both logical'),
+    language('or', CHOOSE, 'a || b', 'True if one of the conditions is true, or both.', 'if (day == 6 || day == 7) {\n    printf("Weekend\\n");\n}', 'Logical Operators',
+             before='int day = 7;', shows='Weekend\n', code=r'\|\|', words='either logical'),
+
+    language('while', REPEAT, 'while (condition) { … }', 'Repeats its lines as long as the condition is true.', 'while (left > 0) {\n    left = left - 1;\n    printf("%d left\\n", left);\n}', 'while Statement',
+             note='The program tests the condition before each pass.', before='int left = 2;', shows='1 left\n0 left\n', code=r'\bwhile\b', words='loop again'),
+    language('for', REPEAT, 'for (start; condition; step) { … }', 'Repeats its lines and keeps count in one line.', 'for (int i = 1; i <= 3; i++) {\n    printf("%d\\n", i);\n}', 'for Statement',
+             shows='1\n2\n3\n', code=r'\bfor\b', words='loop again count'),
+    language('break', REPEAT, 'break', 'Leaves the loop at once.', 'if (i == 3) {\n    break;\n}', 'break Statement', before='int i = 0;\nwhile (i < 9) {\n    i++;',
+             after='}\nprintf("%d\\n", i);', shows='3\n', code=r'\bbreak\b', words='loop stop'),
+
+    language('function', OWN, 'int name(int n) { … }', 'Makes a function of your own. It gets values as parameters and can hand back one value.', 'int twice(int n) {\n    return 2 * n;\n}',
+             'Function Definitions', top=True, after='printf("%d\\n", twice(4));', shows='8\n', code=r'(?m)^(?:int|void|double|bool) (?!main)\w+\(', words='define parameter call'),
+    language('return', OWN, 'return value', 'Ends the function and hands the value back to the call.', 'return 0;', 'return Statement', note='In main, return 0 says that all went well.',
+             last=True, shows='', code=r'\breturn\b', words='result end'),
+    language('void', OWN, 'void', 'Says that a function hands back nothing, or has no parameters.', 'void greet(void) {\n    printf("Hello\\n");\n}', 'The Void Type',
+             top=True, after='greet();', shows='Hello\n', code=r'\bvoid \w+\(', words='nothing empty'),
+    function('assert', OWN, 'assert(condition)', 'Checks a condition. If the condition is false, the program stops and names the line.', 'assert(2 + 2 == 4);',
+             note='If the condition is true, nothing happens.', shows='', head='assert.h', words='test check'),
+
+    language('address', ADDRESS, '&name', 'Gives the address of a variable, its place in memory.', 'int *p = &price;', 'Address of Data',
+             before='int price = 20;', after='printf("%d\\n", *p);', shows='20\n', code=r'&\w', words='ampersand place'),
+    language('pointer', ADDRESS, 'int *p', 'Makes a pointer, a variable that holds the address of an int.', 'int *p = &price;', 'Pointer Declarations',
+             before='int price = 20;', after='printf("%d\\n", *p);', shows='20\n', code=r'\b(?:int|char|double) \*\w', words='variable star'),
+    language('follow', ADDRESS, '*p', 'Leads to the variable whose address is in p, to read the variable or to change it.', '*p = 25;', 'Pointer Dereference',
+             before='int price = 20;\nint *p = &price;', after='printf("%d\\n", price);', shows='25\n', code=r'(?<!int )(?<!char )(?<!double )\*\w', words='star dereference'),
+    language('null', ADDRESS, 'NULL', 'The address that leads nowhere.', 'if (p == NULL) {\n    printf("Not found\\n");\n}', 'Null Pointers',
+             note='Test for NULL before you write a star in front of the pointer.', before='int *p = NULL;', shows='Not found\n', code=r'\bNULL\b', words='nothing zero'),
+
+    language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
+             top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
+             note='stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.', words='header library'),
+    language('main', TOP, 'int main(void) { … }', 'The program starts at the first line of this function.', 'int main(void) {\n    return 0;\n}', 'The main Function',
+             whole=True, shows='', code=r'\bmain\b', words='start begin'),
+    {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
+     'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
+     'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
+     'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Warnings-and-Errors.html', 'words': 'gcc fault mistake warning build'},
+]
+MANUALS = [
+    {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
+    {'name': 'Linux', 'version': 'man-pages 6.20', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
+    {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
+]
+SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words')
+
+
+def program(entry):
+    """The whole program around an example, for the tests."""
+    heads = [entry['head']] if entry.get('head') else []
+    lines = [f'#include <{name}>' for name in ['stdio.h', *heads]]
+    if entry.get('whole'):
+        return entry['example'] + '\n'
+    top = entry['example'] if entry.get('top') else ''
+    body = [entry.get('before', ''), '' if top or entry.get('last') else entry['example'], entry.get('after', '')]
+    return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}']) + '\n'
+
+
+def shown(page):
+    """The programs of a lesson page and the code in its text: (code, texts between quotation marks)."""
+    page = re.sub(r'<template\b.*?</template>', '', page, flags=re.S)
+    parts = re.findall(r'<(?:pre class="(?:code-block|[^"]*program)[^"]*"|textarea|code)[^>]*>(.*?)</(?:pre|textarea|code)>', page, re.S)
+    text = '\n'.join(unescape(re.sub(r'<[^>]+>', '', part)) for part in parts)
+    text = re.sub(r'//.*', '', text)
+    quoted = re.findall(r'"((?:[^"\\\n]|\\.)*)"', text)
+    # A sign such as %d also stands alone in a lesson's text.
+    alone = [part for part in map(unescape, parts) if re.fullmatch(r'%[\d.]*[a-z%]|\\n', part)]
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text), '\n'.join(quoted + alone)
+
+
+def uses(entry, lesson):
+    code, texts = lesson
+    return bool(re.search(entry['code'], code)) if 'code' in entry else bool(re.search(entry['text'], texts))
+
+
+def reference(site=contents.SITE):
+    """The lists that the panel shows, from the chapters in the order of the plan."""
+    lessons, first = {}, {}
+    for chapter in contents.chapters(site):
+        whole = set()
+        for unit in chapter['lessons']:
+            page = shown((site/unit['href']/'index.html').read_text())
+            own = {entry['id'] for entry in ENTRIES if uses(entry, page)}
+            whole |= own
+            task = unit['number'] == 'Task'
+            for key in own:
+                first.setdefault(key, f'the task of chapter {chapter["number"]}' if task else 'lesson ' + unit['number'])
+            # A task lists what its chapter uses.
+            lessons[unit['href']] = [entry['id'] for entry in ENTRIES if entry['id'] in (whole if task else own)]
+        lessons[f'chapters/{chapter["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in whole]
+    unused = [entry['id'] for entry in ENTRIES if entry['id'] not in first]
+    contents.require(not unused, 'No lesson uses ' + ', '.join(unused))
+    for entry in ENTRIES:
+        # A function that is not in stdio.h needs a line of its own at the top.
+        if entry.get('head'):
+            entry['needs'] = f'The program needs #include <{entry["head"]}> at its top.'
+    calls = [{**{key: entry[key] for key in SHOWN if key in entry},
+              **({'note': ' '.join(filter(None, [entry.get('note'), entry['needs']]))} if 'needs' in entry else {}), 'first': first[entry['id']]} for entry in ENTRIES]
+    return {'calls': calls, 'manuals': MANUALS, 'lessons': lessons}
+
+
+def render():
+    return ('// Written by manuals.py. Change an entry there, and not here.\nexport const REFERENCE = '
+            + json.dumps(reference(), ensure_ascii=False, indent=1) + ';\n')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--check']:
+        contents.require(OUT.is_file() and OUT.read_text() == render(), f'{OUT} is not current. Run python3 -B manuals.py')
+    else:
+        OUT.write_text(render())

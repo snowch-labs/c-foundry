@@ -127,7 +127,8 @@ const escape = value => String(value).replace(/[&<>"]/g, char => ({'&': '&amp;',
 // each command gets a button that calls runInTerminal(command); without it the
 // command is copyable text. With `reference` in place of references, the panel
 // is a short reference of calls: those of the lesson or all, with a search once
-// the list is long.
+// the list is long. `text.here` can be a function of the route, for a page such as
+// a task that lists the calls of its chapter.
 export function mountManuals({appId, references, reference, runInTerminal, getRoute = () => location.hash.slice(1),
   headerTargets = ['.site-nav', 'main>header'], text: custom = {}} = {}) {
   if (!references && !reference) return null;
@@ -164,7 +165,7 @@ ${book ? '<div data-manuals-top></div>' : `<p class="runner-setting-note" data-m
   if (book) {
     panel.classList.add('is-reference');
     const top = panel.querySelector('[data-manuals-top]'), search = book.calls.length >= SEARCH_FROM;
-    top.innerHTML = `<div class="manuals-which" role="group" aria-label="${escape(text.which)}"><button type="button" data-manuals-here>${escape(text.here)}</button><button type="button" data-manuals-all>${escape(text.all)}</button></div>
+    top.innerHTML = `<div class="manuals-which" role="group" aria-label="${escape(text.which)}"><button type="button" data-manuals-here>${typeof text.here === 'function' ? '' : escape(text.here)}</button><button type="button" data-manuals-all>${escape(text.all)}</button></div>
 ${search ? `<label class="manuals-search">${escape(text.search)}<input type="search" data-manuals-search autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>` : ''}`;
     panel.querySelector('.runner-heading').after(top);
     const sticky = document.createElement('div');
@@ -178,6 +179,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
     drawCalls = () => {
       const route = getRoute(), own = Object.hasOwn(book.lessons, route) ? book.lessons[route] : null;
       which.hidden = !own;
+      if (typeof text.here === 'function') here.textContent = text.here(route);
       const show = query.trim() ? findCalls(book.calls, query) : own && !every ? book.calls.filter(({id}) => own.includes(id)) : book.calls;
       here.setAttribute('aria-pressed', String(!query.trim() && Boolean(own) && !every));
       all.setAttribute('aria-pressed', String(!query.trim() && (!own || every)));
@@ -185,7 +187,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
       list.innerHTML = groups.map(group => `<h3>${escape(group)}</h3><ul class="manuals-calls">${show.filter(call => call.group === group).map(item).join('')}</ul>`).join('')
         || (query.trim() ? `<p data-manuals-empty>${escape(text.noneWhere)}</p><p class="manuals-foot">${book.manuals.map(outside).join('')}</p>` : `<p data-manuals-empty>${escape(text.noneHere)}</p>`);
       list.insertAdjacentHTML('beforeend', `${book.limits ? `<details class="manuals-limits"><summary><span>${escape(book.limits.title)}</span><i class="manuals-turn" aria-hidden="true"></i></summary><ul>${book.limits.items.map(line => `<li>${escape(line)}</li>`).join('')}</ul></details>` : ''}
-<p class="manuals-fine">${escape(text.offline(book.manuals.map(({name, version}) => `${name} ${version}`).join(' and ')))}</p>`);
+<p class="manuals-fine">${escape(text.offline(book.manuals.map(({name, version}) => `${name} ${version}`).join(', ').replace(/, ([^,]*)$/, ' and $1')))}</p>`);
       status.textContent = !query.trim() ? '' : show.length ? text.found(show.length) : text.none;
       fit();
     };
