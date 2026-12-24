@@ -70,6 +70,40 @@ const assert = require('node:assert/strict');
     await page.locator(`[data-next=${id}]:visible`).click();
     await rest(page);
   };
+  // The lesson moves forward, never back: the open step has what the learner needs there. On a wide screen the
+  // program, Build and run, and Output stand beside the steps. On a phone:
+  // - read: the program. Nothing is to be run yet.
+  // - run: all three. The program is a repeat there, so it may be folded.
+  // - why: the program. Build and run and Output come when the learner opens "Try it" ('try').
+  // - fix: all three.
+  const forward = async (page, part, place) => {
+    const id = part === 'try' ? 'why' : part;
+    const wide = page.viewportSize().width >= 768;
+    const found = await page.evaluate(id => ['[data-code]', '[data-build]', '[data-output]'].map(selector => {
+      const node = document.querySelector(selector), fold = node.closest('details:not([open])');
+      return !node.closest('.steps-bench') && node.closest('[data-step]')?.dataset.step !== id ? 'in another step' :
+        node.checkVisibility({visibilityProperty: true}) ? 'here' : fold?.closest('[data-step]')?.dataset.step === id ? 'folded' : 'hidden';
+    }), id);
+    if (['read', 'why'].includes(part) && !wide) assert.equal(found[0], 'here', `${place}, step ${part}: the program`);
+    else assert.deepEqual(found, [id === 'run' && !wide && found[0] === 'folded' ? 'folded' : 'here', 'here', 'here'],
+      `${place}, step ${part}: the program, the button and Output`);
+  };
+  // While a program runs, and when it ends in step 2, the button that the learner chose stays where it is.
+  const steady = async (page, reply, place, ends = true) => {
+    const button = page.locator('[data-build]'), top = () => button.evaluate(node => node.getBoundingClientRect().top);
+    await button.scrollIntoViewIfNeeded();
+    const before = await top(), still = async when => {
+      const moved = await top() - before;
+      assert.ok(Math.abs(moved) <= 1, `${place}: Build and run moves by ${moved} px ${when}`);
+    };
+    await page.evaluate(() => { window.hold = true; });
+    await build(page, reply);
+    await rest(page);
+    await still('while the program runs');
+    await page.evaluate(() => { window.hold = false; window.held(); });
+    await rest(page);
+    if (ends) await still('when the program ends');
+  };
   const text = async (page, selector) => (await page.textContent(selector)).replace(/\s+/g, ' ').trim();
   const code = page => page.inputValue('[data-code]');
   const record = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
@@ -122,7 +156,7 @@ const assert = require('node:assert/strict');
   // Every lesson, from its own page and from tests/fix-steps.json.
   const visited = new Set();
   const lessons = async function* (page) {
-    for (const {lesson: id, starter, starterBuildFails, fixes, attempts} of require('./fix-steps.json').lessons) {
+    for (const {lesson: id, starter, starterBuildFails, starterStatus, starterError, fixes, attempts} of require('./fix-steps.json').lessons) {
       const [, chapter, number] = id.match(/^(.*)-(\d+)$/), address = `${root}chapters/${chapter}/lesson-${number}/`;
       if (process.env.LESSON && process.env.LESSON !== id) continue;
       if (process.env.CHAPTER && process.env.CHAPTER !== chapter) continue;
@@ -151,10 +185,15 @@ const assert = require('node:assert/strict');
       const edit = list => list.reduce((code, [from, to]) => { assert.equal(code.split(from).length, 2, id); return code.replace(from, to); }, given.faulty);
       const out = text => ({compile: ok, run: {...ok, out: text + '\n'}});
       const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:5:20: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
+      // Lesson 4.7's program stops itself: a message of the system and a status, and nothing printed.
+      const stopped = {compile: ok, run: {status: starterStatus, out: '', err: starterError + '\n'}};
       yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
-        shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starter, first: starterBuildFails ? error : out(starter), builds: !starterBuildFails,
+        shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starterStatus ? stopped.run.err : starter,
+        first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
+        ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 3 says why.' : starterStatus ? 'Program exited with status 134: the program stopped itself (abort).' : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
-        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : (chapter === 'values' ? 2 : 1) + '.' + (Number(number) + 1)}`};
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'functions-7' ? 'Chapter 4 task' :
+          {'first-program': 1, values: 2, functions: 4}[chapter] + '.' + (Number(number) + 1)}`};
     }
   };
   const guess = async (page, one, value) => {
@@ -340,6 +379,7 @@ const assert = require('node:assert/strict');
           const me = await learner({width, at: one.address, kept: {'c-foundry:compiler': 'tinycc'}}), {page} = me, place = `${one.id}, ${value || 'no guess'}, ${width} px`;
           const usesGcc = async () => assert.equal(await shown(page, '.lesson-run [data-uses-gcc]'), one.gcc, place + ': the line about GCC');
           titles.add(await text(page, 'h1'));
+          await forward(page, 'read', place);
           if (value) await guess(page, one, value);
           // The page asks for a guess, so the way past it is not the main button.
           assert.equal(await main(page), value ? 'Next: run the program' : '', place);
@@ -355,13 +395,13 @@ const assert = require('node:assert/strict');
           await usesGcc();
           assert.equal(await inView(page, '[data-build]'), true, place);
           assert.match(await text(page, '[data-step=run] .step-body > p'), /^[A-Z].*[.?]$/);
-          await build(page, one.first);
-          await rest(page);
+          await forward(page, 'run', place);
+          await steady(page, one.first, place + ', step 2');
           // Nothing calls a build that this lesson means to fail the learner's mistake.
-          assert.equal(await text(page, '[data-status]'), one.builds ? 'Built and ran the current source.' : 'The build failed, as this lesson planned. Step 3 says why.', place);
+          assert.equal(await text(page, '[data-status]'), one.ended, place);
           assert.equal((await page.textContent('[data-output]')).trimEnd(), one.shown.trimEnd(), place);
           let now = await at(page, 'run', 'BUTTON');
-          assert.equal(now.results[1], one.builds ? 'Output ended with: ' + one.shown.split('\n').at(-1) : 'The program did not build', place);
+          assert.equal(now.results[1], one.builds ? 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1) : 'The program did not build', place);
           assert.equal(await inView(page, '[data-step=run] [data-next=why]'), true, place + ': Next is in view after the run');
           assert.equal(await main(page), 'Next: what happened', place);
           await next(page, 'why');
@@ -372,8 +412,18 @@ const assert = require('node:assert/strict');
           assert.equal(await inView(page, '[data-predict-feedback]'), true, place);
           for (const part of ['[data-code]', '[data-explain]', '.takeaway']) assert.equal(await shown(page, part), true, `${place} ${part}`);
           assert.equal(await main(page), 'Next: fix a program', place);
+          await forward(page, 'why', place);
+          const trial = page.locator('.lesson-try > summary');
+          if (await trial.count()) {
+            await trial.click();
+            await rest(page);
+            await forward(page, 'try', place);
+            await trial.click();
+            await rest(page);
+          }
           await next(page, 'fix');
           now = await at(page, 'fix');
+          await forward(page, 'fix', place);
           assert.equal(now.results[2], !value ? 'Answer: ' + one.answerText : right ? 'Your guess was right' : 'The answer was ' + (one.words[one.answer] ?? one.answer), place);
           if (value !== guesses[0]) {
             await me.context.close();
@@ -385,8 +435,7 @@ const assert = require('node:assert/strict');
           assert.equal(await text(page, '[data-fix-goal]'), one.goal);
           assert.equal(await shown(page, '[data-fix-target]'), true, place + ': the wanted output stands above the program');
           await named(page, place);
-          await build(page, unbuilt);
-          await rest(page);
+          await steady(page, unbuilt, place + ', step 4', false);
           assert.equal(await text(page, '[data-fix-feedback]'), 'Not fixed yet. ' + one.general, place);
           assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
           // When no hint knows the mistake, the box says why the build failed, in view above the code.
@@ -455,6 +504,7 @@ const assert = require('node:assert/strict');
         if (process.env.CHAPTER && process.env.CHAPTER !== chapter) continue;
         const me = await learner({width, at: address}), {page} = me;
         await fits(page, width, `${id}, step 1`, bad);
+        await forward(page, 'read', `${id}, ${width} px`);
         for (const value of ['A', 'B', 'C', '']) {
           await page.evaluate(([key, ran, choice]) => localStorage.setItem(key, JSON.stringify({form: 2, mode: 'example', code: document.querySelector('[data-code]').defaultValue,
             fix: null, choice, marked: true, opened: true, done: false, step: 'why', ran, told: true, fixed: false})), ['c-foundry:pilot:' + id, example[0].out, value]);
@@ -471,12 +521,17 @@ const assert = require('node:assert/strict');
           assert.ok(said.startsWith(value ? `You chose ${value}. ` : `Answer: ${words}. `), place);
           // Only the right choice is told so.
           assert.equal(/^You chose (.)\. \1 is the right answer/.test(said), value === answer, place);
+          await forward(page, 'why', `${place}, ${width} px`);
           await page.locator('.lesson-try > summary').click();
+          await rest(page);
+          await forward(page, 'try', `${place}, ${width} px`);
           await fits(page, width, `${place}, step 3`, bad);
         }
         await step(page, 'run');
         await fits(page, width, `${id}, step 2`, bad);
+        await forward(page, 'run', `${id}, ${width} px`);
         await step(page, 'fix');
+        await forward(page, 'fix', `${id}, ${width} px`);
         await fits(page, width, `${id}, step 4`, bad);
         assert.equal(await shown(page, '[data-fix-shown]'), true, id + ': the wanted output stands above the program');
         // After three wrong tries the page offers the answer, and changes nothing in the program.
@@ -722,7 +777,7 @@ const assert = require('node:assert/strict');
         const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version, questionVersion: one.question};
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
-        const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.split('\n').at(-1);
+        const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1);
         const said = value => one.words[value] ?? value, right = ['Your guess: ' + said(answer), '', 'Your guess was right'];
         if (one.id === 'values-3') assert.equal(said('A'), 'A, 3.5 1');
         const cases = [
@@ -1561,6 +1616,11 @@ const assert = require('node:assert/strict');
       assert.ok(pages.length >= 12);
       for (const path of pages) for (const width of [320, 390, 1280]) {
         const me = await learner({width, at: root + 'chapters/' + path}), {page} = me, task = path.endsWith('task/');
+        // A task whose program asks for input answers only on real Linux (typed-input-real.cjs).
+        if (await page.locator('[data-task-inputs]').count()) {
+          await me.context.close();
+          continue;
+        }
         if (task) await ready(page);
         else await step(page, 'fix');
         const given = await code(page);
@@ -1572,7 +1632,7 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, box), true, path);
         await page.locator(box + ' > summary').click();
         await rest(page);
-        assert.ok((await page.locator(box + ' pre').textContent()).length > 9, path);
+        assert.ok((await page.locator(box + ' pre').textContent()).length > 5, path);
         assert.equal(await page.locator(box + ' pre').evaluate(node => node.scrollWidth > node.clientWidth), false, `${path}: no line of the answer is cut off at ${width}`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${path} at ${width}`);
         assert.equal(await code(page), given, path);

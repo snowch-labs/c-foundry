@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.1 A function of your own · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Lesson 1 of 7</span></p>
+<article id="lesson-1" data-lesson="functions-1" data-compiler="gcc" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">4.1 A function of your own</h1>
+<div class="intro">
+<p>You have used the functions <code>printf</code> and <code>scanf</code> many times. You can also write a function of your own: a group of lines with a name.</p>
+<p>The function <code>sing</code> in this program prints one line. The word void means “nothing”. In front of the name, void says that the function hands no value back. In the parentheses, void says that the function needs no value to start.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-functions-1">main.c<span class="visually-hidden"> for lesson 4.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-functions-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-functions-1">#include &lt;stdio.h&gt;
+
+void sing(void) {
+    printf(&quot;la la la\n&quot;);
+}
+
+int main(void) {
+    printf(&quot;Verse 1\n&quot;);
+    sing();
+    printf(&quot;Verse 2\n&quot;);
+    sing();
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-functions-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-functions-1" data-predict data-answer="B" data-answer-text="Verse 1, la la la, Verse 2, la la la">
+<p><span class="lesson-question" id="question-functions-1">The function <code>sing</code> stands at the top of the program. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-1">
+<label class="lesson-choice"><input type="radio" name="predict-functions-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">la la la
+Verse 1
+Verse 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Verse 1
+la la la
+Verse 2
+la la la</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">la la la
+Verse 1
+la la la
+Verse 2
+la la la</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The lines of <code>sing</code> do not run where they stand. The function runs each time <code>main</code> calls it, and here that is after each verse.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Every program starts in <code>main</code> and not at the top of the file. The lines of <code>sing</code> run only when <code>main</code> calls the function.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The two calls each print the words once. The place at the top only says what the function does, and nothing runs there.</template>
+<template data-feedback=""><strong>Answer: Verse 1, la la la, Verse 2, la la la.</strong> Every program starts in <code>main</code> and not at the top of the file. The lines of <code>sing</code> run only when <code>main</code> calls the function.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Read Output from the top and find the line that prints first.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 4.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-functions-1">Output<span class="visually-hidden"> of lesson 4.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-functions-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program starts in <code>main</code> wherever that function stands in the file. A call is the name of a function, then parentheses and a semicolon. At a call, the program leaves <code>main</code> and runs the lines of the called function. Then the program goes on with the line below the call.</p>
+<div class="table-box"><table><caption>What runs, in order</caption><thead><tr><th scope="col">Line in main</th><th scope="col">What prints</th></tr></thead><tbody><tr><td><code>printf("Verse 1\n");</code></td><td>Verse 1</td></tr>
+<tr><td><code>sing();</code></td><td>la la la</td></tr>
+<tr><td><code>printf("Verse 2\n");</code></td><td>Verse 2</td></tr>
+<tr><td><code>sing();</code></td><td>la la la</td></tr></tbody></table></div>
+<h3>Watch for</h3>
+<p>GCC reads the file from the top. Write each function above the code that calls the function.</p>
+<p class="takeaway"><strong>Remember:</strong> The lines of a function run when the program calls the function. One function can run many times.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Add a third verse with a call below. Predict all six lines of Output first.</li><li>Change the words that <code>sing</code> prints. In how many places does Output change?</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-functions-1" data-fix data-fix-no-warnings data-fix-variant-pattern="void\s+rest\s*\(\s*(?:void)?\s*\)\s*\{\s*printf\s*\(\s*&quot;Rest 10 " data-fix-variant-replacement="void rest(void) {&#10;    printf(&quot;Rest 30 " data-fix-variant-find="the function rest as it was given" data-fix-variant-change="a rest of 30 seconds in the function" aria-label="Fix this code">
+<p data-fix-goal>The program should say when to rest, but the word Rest is missing from Output. The program has one fault. GCC gives a warning about the faulty line. Run the program as it is and read the warning first.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Jump 20 times
+Rest 10 seconds
+Run 1 minute</pre>
+</div>
+<p class="step-how">Choose Build and run to see the warning. Then change <code>main.c</code> and build again.</p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void rest(void) {
+    printf(&quot;Rest 10 seconds\n&quot;);
+}
+
+int main(void) {
+    printf(&quot;Jump 20 times\n&quot;);
+    rest;
+    printf(&quot;Run 1 minute\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Jump 20 times
+Rest 30 seconds
+Run 1 minute</pre>
+<template data-fix-hint data-phase="build" data-when-code="\brest\s*\(\s*void\s*\)\s*;">In this call nothing stands between the parentheses. The word void belongs only where the function is written.</template>
+<template data-fix-hint data-phase="build" data-when-error="undefined reference to \W?(?!main\b)\w">GCC found no function with the name that one of your calls uses. The name in a call must match the name of the function exactly, also in small and capital letters.</template>
+<template data-fix-hint data-phase="build" data-when-error="implicit declaration">GCC found no function with the name that one of your calls uses. The name in a call must match the name of the function exactly, also in small and capital letters.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bmain\b[\s\S]*\bvoid\s+rest\b">With the word void in front, the line only says that a function with this name exists. A call starts with the name.</template>
+<template data-fix-hint data-phase="output" data-when-warning="no effect">GCC still warns that one line has no effect: the line does nothing when the program runs. What does every other line that uses a function have after the name?</template>
+<template data-fix-hint data-phase="warning" data-when-warning="no effect">Output is right now, but one line still does nothing. The warning from GCC names the line. Take that line out.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the function <code>rest</code> as it was given. The fault is in <code>main</code> and not in the function.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the words in the function <code>rest</code> and Output did not follow. The program should call the function and not print the words itself.</template>
+<template data-hint-general>Look at the warning at the top of Output. The words “statement with no effect” mean that a line does nothing. Compare the line that the warning names with a call in the example.</template>
+<template data-fix-pass>The line is a call now. The program leaves <code>main</code> there, prints the rest line and comes back.</template>
+<template data-answer data-answer-lines="9"><p>The line between the two <code>printf</code> lines should be:</p>
+<pre class="code-block">rest();</pre>
+<p>The parentheses make the line a call, also when nothing stands between them.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 4.2 Giving a function a value</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 4 lessons</a><a rel="next" href="../lesson-2/">Next: 4.2 Giving a function a value</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

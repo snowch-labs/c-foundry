@@ -14,6 +14,8 @@ const ENGINE = process.env.BROWSER || 'chromium';
 const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-steps.json'), 'utf8'));
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
+// What each task's page says it typed.
+const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
@@ -200,7 +202,7 @@ async function main() {
       assert.match(await text('[data-output]'), /errors:\n/);
       for (const source of solutions) {
         await run(source, ['0', '4']);
-        assert.match(await verdict(), /^Task done\. .* The page typed 4; then 7; then 9; then 1; then -2, 0, 3, and your program was right each time\.$/);
+        assert.match(await verdict(), new RegExp('^Task done\\. .* The page typed ' + TYPED[lesson] + ', and your program was right each time\\.$'));
         assert.ok(await done());
         assert.ok(await inView('[data-task-feedback]'));
       }

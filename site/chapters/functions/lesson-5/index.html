@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>4.5 A function works on copies · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="functions-5" data-compiler="gcc" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">4.5 A function works on copies</h1>
+<div class="intro">
+<p>In Lesson 4.4 the call copied its values to the parameters. Here the function changes its parameter.</p>
+<p>Two variables have the name <code>n</code> here. One belongs to <code>main</code> and the other is the parameter of <code>add_one</code> at the top.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-functions-5">main.c<span class="visually-hidden"> for lesson 4.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 4.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-functions-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-functions-5">#include &lt;stdio.h&gt;
+
+void add_one(int n) {
+    n = n + 1;
+    printf(&quot;in add_one: %d\n&quot;, n);
+}
+
+int main(void) {
+    int n = 10;
+    add_one(n);
+    printf(&quot;in main: %d\n&quot;, n);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-functions-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-functions-5" data-predict data-answer="C" data-answer-text="11 in the function, then 10 in main">
+<p><span class="lesson-question" id="question-functions-5">The function adds 1 and prints. Then <code>main</code> prints. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-functions-5">
+<label class="lesson-choice"><input type="radio" name="predict-functions-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">in add_one: 10
+in main: 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">in add_one: 11
+in main: 11</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-functions-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">in add_one: 11
+in main: 10</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The function can change its own copy, so its line prints 11. Only the variable in <code>main</code> stays the same.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The function adds 1 to its own copy. The variable in <code>main</code> is another variable, and that one still holds 10.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The function adds 1 to its own copy. The variable in <code>main</code> is another variable, and that one still holds 10.</template>
+<template data-feedback=""><strong>Answer: 11 in the function, then 10 in main.</strong> The function adds 1 to its own copy. The variable in <code>main</code> is another variable, and that one still holds 10.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Compare the two numbers.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 4.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-functions-5">Output<span class="visually-hidden"> of lesson 4.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-functions-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>At the call, C makes a new variable for the parameter and copies 10 into the new variable. The function changes that copy. When the function ends, the copy is gone.</p>
+<div class="table-box"><table><caption>The two variables</caption><thead><tr><th scope="col">When</th><th scope="col">In main</th><th scope="col">In add_one</th></tr></thead><tbody><tr><td>before the call</td><td>10</td><td>—</td></tr>
+<tr><td>at the start of the call</td><td>10</td><td>10</td></tr>
+<tr><td>after the function adds 1</td><td>10</td><td>11</td></tr>
+<tr><td>after the call</td><td>10</td><td>—</td></tr></tbody></table></div>
+<p>This protects your variables: a function cannot change a variable of its caller by accident. To send a new value back, the function returns the value and the caller stores the value, as in Lesson 4.3.</p>
+<h3>Watch for</h3>
+<p>The same name in two functions does not join the two variables. Each function sees only its own.</p>
+<p class="takeaway"><strong>Remember:</strong> A function gets copies of the values in the call. To send a new value back, return the value and store it in the caller.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Let <code>n</code> in <code>main</code> start with 99. Predict both numbers first.</li><li>Add a second call directly below the first. Predict all three lines of Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-functions-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\bage\s*=\s*40\b" data-fix-variant-replacement="age = 64" data-fix-variant-find="the line that sets the age to 40" data-fix-variant-change="an age of 64" aria-label="Fix this code">
+<p data-fix-goal>On a birthday the age should go from 40 to 41, but Output shows 40. The function only changes its own copy. The fix has two halves: the function should hand the new age back, and <code>main</code> should store that age.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Age 41</pre>
+</div>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void birthday(int age) {
+    age = age + 1;
+}
+
+int main(void) {
+    int age = 40;
+    birthday(age);
+    printf(&quot;Age %d\n&quot;, age);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Age 65</pre>
+<template data-fix-hint data-phase="source" data-when-code="\bvoid\s+birthday\b[\s\S]*\bmain\b[\s\S]*(?:\bage\s*\+|\+\s*age\b)">The program adds the year in <code>main</code> now, so the function does nothing useful yet. Let the function hand the new age back, and let <code>main</code> store that age.</template>
+<template data-fix-hint data-phase="build" data-when-error="void value not ignored|invalid use of void" data-when-code="\bvoid\s+birthday\s*\([^)]*\)\s*\{[^}]*\breturn\s*\(?\s*\w">The function has a return line and <code>main</code> stores the result. One word is still in the way: void in front of the name says that the function hands nothing back.</template>
+<template data-fix-hint data-phase="build" data-when-error="void value not ignored|invalid use of void">One half is done, because <code>main</code> stores a result now. The function still hands nothing back. The function needs a return line, and the word in front of its name must say which type comes back.</template>
+<template data-fix-hint data-phase="build" data-when-error="redefinition of &#x27;age&#x27;|&#x27;age&#x27; redeclared">The variable <code>age</code> already exists there. A line without the word int stores a new value in the variable.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bvoid\s+birthday\s*\([^)]*\)\s*\{[^}]*\breturn\s*\(?\s*\w">The function has a return line now, but the word void in front of its name still says that nothing comes back. Which word says that a whole number comes back?</template>
+<template data-fix-hint data-phase="output" data-when-code="\bint\s+birthday\s*\([^)]*\)\s*\{[^}]*\breturn\s+age\s*;\s*age\s*=">The function hands the age back before the year is added. Which of the two lines should come first?</template>
+<template data-fix-hint data-phase="output" data-when-code="\bint\s+birthday\s*\([^)]*\)\s*\{[^}]*\breturn\b[^}]*\}(?![\s\S]*(?:=|,|\+)\s*birthday\s*\()">One half is done: the function hands the new age back. The other half is still missing, because <code>main</code> does nothing with the value that comes back.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bint\s+birthday\s*\([^)]*\)\s*\{(?![^}]*\breturn\b)">The function now says that a whole number comes back, but no line hands a number back. Which word did the function in Lesson 4.3 use for that?</template>
+<template data-fix-hint data-phase="warning" data-when-warning="control reaches end">The function says that a whole number comes back, but no line hands a number back. Output is right only by luck.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the age of 40 at the start of <code>main</code> as it was given. The new age should come from the function.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the age to 64, and Output did not show 65. The new age should come from the function.</template>
+<template data-hint-general>Start with the first half, in the function. Which line hands a value back, and which word in front of the name says that a whole number comes back?</template>
+<template data-fix-pass>The function hands the new age back, and the program stores that age in its own variable.</template>
+<template data-answer data-answer-lines="3-9"><p>The lines from the start of the function to the call should be:</p>
+<pre class="code-block">int birthday(int age) {
+    age = age + 1;
+    return age;
+}
+
+int main(void) {
+    int age = 40;
+    age = birthday(age);</pre>
+<p>The function hands its own copy back, and the last line stores that value in the variable that <code>main</code> prints.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 4.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 4.6 Returning early</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 4.4 Several values, in order</a><a rel="next" href="../lesson-6/">Next: 4.6 Returning early</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

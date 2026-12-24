@@ -136,7 +136,7 @@ Changed for every lesson at the same time:
 
 ### Programs that ask for input
 
-Chapter 3 is made of them, with lesson 3.1 as the pattern. They need runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this version of Linux cannot do that, and that trying again will not help.
+Chapter 3 is made of them, with lesson 3.1 as the pattern. In Chapter 4 they are lesson 4.6 and the task. They need runtime-linux v0.2.0-rc.3 or later. With an older version a build says that this version of Linux cannot do that, and that trying again will not help.
 
 - The page says so with `data-typed` on its article: the phone keyboard. Every question of chapter 3 wants a number, so it is `number`, with the switch to letters (`auto` would read the question). `[data-stop]` is Stop program. `[data-fix-inputs]` takes the place of the expected output.
 - The typing area is the shared shell's `program-input.mjs` and `.css`, copied by `shell_import.py`. `machine.mjs` drives the program with the shell's `guest.console`.
@@ -148,6 +148,12 @@ Chapter 3 is made of them, with lesson 3.1 as the pattern. They need runtime-lin
 - After three wrong tries a page offers "Show the answer", a closed line under the hint: the line or lines that change, and one sentence on why, from `<template data-answer>`. It never changes the learner's program. The chapter task has it too. A stopped program is no try. The count, `tries`, is in the lesson's record.
 - When a program crashes and no hint knows the mistake, the box says so in plain words, not the general hint about the output.
 - `tests/typed-steps.json` lists the fixes and the wrong attempts. `tests/test_typed_input.py` checks them with the host GCC, and `tests/typed-input-real.cjs` runs the lesson on real Linux. The group `asks` of `tests/steps-browser.cjs` checks each answer and its text, five widths and 200% text without Linux.
+
+### The lesson moves forward
+
+Each step has what the learner needs there. From 768 px the program, Build and run, and Output stand beside the steps. On a phone, steps 2 and 4 hold all three. Step 1 holds the program, because nothing is to be run yet. Step 3 holds the program, and Build and run and Output come into it when the learner opens "Try it". No step sends the learner back to an earlier one. When step 3 speaks of what the program printed, it shows that output, as a block (`data-step-output`) or in its table or sentences: `test_step_3_shows_the_output_it_speaks_of`. In `tests/steps-browser.cjs`, `forward` checks this for every lesson on a phone and a tablet, and `steady` measures that Build and run stays where it is while a program runs. When a check in step 4 ends, the page may still scroll to bring the hint into view.
+
+An example may stop itself on purpose, as in lesson 4.7. Its entry in `tests/fix-steps.json` then has `starterStatus`, the exit status that the page shows, and `starterError`, a part of the message.
 
 The chapter's lessons, in the order that the owner agreed on 2026-12-23. Each guess says which value the learner types, and its answer is about that value, so it stays true when the learner types another one:
 

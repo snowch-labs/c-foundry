@@ -18,6 +18,8 @@ GCC_ONLY = {
     'first-program-3': 'this lesson uses GCC for its warnings',
     'first-program-4': 'this lesson teaches GCC’s messages',
     'values-1': 'this lesson uses GCC for its warnings',
+    'functions-1': 'this lesson uses GCC for its warnings',
+    'functions-5': 'this lesson uses GCC for its warnings',
 }
 
 
@@ -106,11 +108,12 @@ LESSON_PAGES = {
     'values': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     # Its other lessons and its task follow. tests/test_typed_input.py has more for lessons that ask for input.
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
+    'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
 CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
-                  'decisions-loops': 'Chapter 3: Decisions and loops'}
+                  'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions'}
 
 
 def lesson_paths(name):
@@ -463,6 +466,48 @@ class PilotContent(unittest.TestCase):
                 self.check_steps(raw)
         self.assertEqual(found, [f'{chapter}/{folder}' for chapter, folders in LESSON_PAGES.items() for folder in folders if folder != 'task'])
 
+    def test_step_3_shows_the_output_it_speaks_of(self):
+        """On a phone Output stays in step 2. So when step 3 speaks of what the program printed, step 3 shows it:
+        as a block that is the real output, or as words and numbers in its table or sentences."""
+        text = lambda part: html.unescape(re.sub(r'<[^>]+>', ' ', part))
+        words = lambda part: set(re.findall(r'\w+|[^\w\s]+', part.lower()))
+        known = {step['lesson']: step for step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
+        asks = {step['lesson']: step for step in json.loads((ROOT/'tests/typed-steps.json').read_text())['lessons']}
+        silent = []
+        for path in all_pages():
+            raw = path.read_text()
+            if '<ol class="steps">' not in raw:
+                continue
+            name = re.search(r'data-lesson="([^"]+)"', raw)[1]
+            explain = raw.split('data-explain>\n')[1].split('\n</div>\n')[0]
+            said = text(explain + ''.join(re.findall(r'<template data-feedback="[^"]*">(.*?)</template>', raw, re.S)))
+            if not re.search(r'\bOutput\b|\bprint', said):
+                silent.append(name)
+                continue
+            with self.subTest(lesson=name):
+                block = re.search(r'<pre class="output has-output" data-step-output>(.*?)</pre>', explain, re.S)
+                if name in asks:
+                    # The question, the first number as the learner types it, and what the program prints then.
+                    first = asks[name]['example'][0]
+                    out, number = first['out'], first['lines'][0]
+                    question = re.match(r'.*?\? ', out)[0]
+                    if block:
+                        self.assertEqual(text(block[1].replace('<b class="program-typed">', '').replace('</b>', '')), f'{question}{number}\n{out[len(question):]}'.rstrip('\n'))
+                    out = out.replace(question, '')
+                else:
+                    out = known[name].get('starterBuildFails') or known[name].get('starterError') or known[name]['starter']
+                    if block:
+                        self.assertEqual(out, text(block[1]))
+                self.assertLessEqual(words(out), words(text(explain)), 'step 3 speaks of an output that it does not show')
+        # Their texts speak of the conditions and of the passes, and of nothing that is printed.
+        self.assertEqual(silent, ['decisions-loops-4', 'decisions-loops-6'])
+
+    def test_no_step_sends_the_learner_back(self):
+        """A hint or a goal never tells the learner to look at an earlier step: that step is closed."""
+        for path in all_pages():
+            with self.subTest(page=path.parent.name):
+                self.assertNotRegex(path.read_text(), r'(?i)\b(?:look at|see|read|go back to|open|in) [^.<]*\bstep [1-3]\b')
+
     def check_steps(self, raw):
         self.assertEqual(raw.count('<div class="lesson-form is-steps">\n<ol class="steps">\n'), 1)
         steps = re.findall(r'<li class="step" data-step="(\w+)">\n<h2 class="step-title" id="step-(\d)">([^<]+)</h2>\n<div class="step-body">\n(.*?)</div>\n</li>\n',
@@ -490,7 +535,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'functions') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -883,9 +928,12 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values'):
+        for chapter in ('first-program', 'values', 'functions'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
+                # A program that asks for input runs with input in tests/test_typed_input.py.
+                if lesson['id'] not in steps:
+                    continue
                 step = steps[lesson['id']]
                 with self.subTest(lesson=lesson['id']):
                     compiled, executed = host_build(gcc, lesson['code'], werror=True)
@@ -894,7 +942,11 @@ console.log(JSON.stringify({
                         self.assertIn(step['starterBuildFails'], compiled.stderr)
                         continue
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                    self.assertEqual(executed.returncode, 0, executed.stderr)
+                    # Lesson 4.7 starts with a program that stops itself. A shell reports the signal as 128 more.
+                    status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
+                    self.assertEqual(status, step.get('starterStatus', 0), executed.stderr)
+                    # In the guest the shell adds the line Aborted.
+                    self.assertIn(step.get('starterError', '').removesuffix('\nAborted'), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
 
     def test_every_answer_works_in_the_learners_own_program(self):
@@ -1009,7 +1061,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 12)
+        self.assertEqual(found, 18)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1024,7 +1076,8 @@ console.log(JSON.stringify({
             self.skipTest('GCC or Node.js is unavailable')
         steps = json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']
         self.assertEqual([step['lesson'] for step in steps], [
-            *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6))])
+            *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6)),
+            *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1066,8 +1119,8 @@ console.log(JSON.stringify({
                     self.assertGreaterEqual(verdict['hint'], 0, verdict)
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
-        # 1.3, 1.5, 2.1, 2.2, 2.3, 2.4 and 2.5 re-run with a changed value.
-        self.assertEqual(typed, 7)
+        # 1.3, 1.5, 2.1 to 2.5, 4.1 to 4.5 and 4.7 re-run with a changed value.
+        self.assertEqual(typed, 13)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
