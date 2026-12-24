@@ -8,11 +8,12 @@ from pathlib import Path
 import hashlib
 import json
 import subprocess
+import re
 import shutil
 import sys
 
 SHARED = Path('.work/shared')
-REV = '0c384081b94ee907aefc5aaa29c40c239814ba71'
+REV = '50dba55f933d29a11f9d8087bff25718027e1ec8'
 SITE = Path('.work/web/c-foundry')
 COURSE = Path('site')
 # The runtime pin, copied to the site root unchanged.
@@ -53,6 +54,19 @@ def files(root):
     return result
 
 
+def version():
+    """The version of the course's styles and scripts: twelve signs, the same for all of them."""
+    known = ''.join(f'{sha}  {name}\n' for name, sha in files(COURSE).items() if name.endswith(('.css', '.js', '.mjs')))
+    return hashlib.sha256(known.encode()).hexdigest()[:12]
+
+
+def with_version(text, mark):
+    """A page that names its styles and its own scripts with the version, so that no
+    browser uses earlier ones that it still has (GitHub Pages lets it, for ten minutes)."""
+    return re.sub(r'(<(?:link rel="stylesheet" href|script(?: type="module")? src)="[^":?]+\.(?:css|m?js))(?:\?v=\w+)?"',
+                  rf'\g<1>?v={mark}"', text)
+
+
 def course_files():
     """The list of the course's files, as site/shell/course-files.mjs makes it."""
     names = {path.relative_to(COURSE).as_posix(): path for path in COURSE.rglob('*') if path.is_file()}
@@ -67,6 +81,9 @@ def course_files():
 
 def seal():
     """Write the list and the pins again after a change of the course or the runtime pin."""
+    mark = version()
+    for page in COURSE.rglob('*.html'):
+        page.write_text(with_version(page.read_text(), mark))
     (COURSE/LIST).write_text(course_files())
     Path('course.sha256').write_text(''.join(f'{sha}  {name}\n' for name, sha in sorted(files(COURSE).items())))
     shutil.rmtree('.work/web', ignore_errors=True)
@@ -98,6 +115,10 @@ def preflight():
     licence = Path('LICENSE').read_bytes()
     require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
     require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
+    mark = version()
+    for page in COURSE.rglob('*.html'):
+        text = page.read_text()
+        require(text == with_version(text, mark), f'{page} names another version of the styles and scripts. Run build.py seal')
     require((COURSE/LIST).read_text() == course_files(), f'site/{LIST} is not current. Run build.py seal')
     require(files(COURSE) == pins(Path('course.sha256')), 'Unreviewed lesson files')
 

@@ -40,6 +40,10 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
   whenAdded(() => { if (box?.dataset.notLoaded === undefined) clearBox(); });
   let current = route(location.href);
   let sequence = 0;
+  // The version of the course that a page belongs to: it stands behind the name
+  // of the page's script (build.py). This document runs the scripts of its own.
+  const version = doc => doc.querySelector('script[type=module][src]')?.getAttribute('src').split('?')[1];
+  const own = version(document);
 
   // The address of a page within the course, or null for any other address.
   function address(href) {
@@ -334,6 +338,13 @@ export function createRouter({root, routes, renamed = {}, appId, leave, enter, l
     if (stale()) return drop();
     const show = () => {
       clearBox();
+      // A page from after an update of the course needs its new styles and
+      // scripts, so the browser loads that page in full. Linux stops, and the
+      // work is kept. Where the browser keeps no work, the page opens as it can.
+      if (version(doc) !== own && workKept()) {
+        location.reload();
+        return;
+      }
       leave();
       swap(doc, path);
       current = path;

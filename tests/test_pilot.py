@@ -273,7 +273,7 @@ class PilotContent(unittest.TestCase):
                 self.assertNotIn('Run code', raw)
                 self.assertNotIn('Editor tools', raw)
                 self.assertIn('href="../../../LICENSE.txt"', raw)
-                self.assertIn('<script type="module" src="../../../app.mjs"></script>', raw)
+                self.assertRegex(raw, r'<script type="module" src="\.\./\.\./\.\./app\.mjs\?v=[0-9a-f]{12}"></script>')
                 self.assertNotIn('Write your prediction before running.', raw)
                 # CDG-76 to CDG-86: no end-of-lesson quiz, no typed prediction and no
                 # Expected output block. The fix step marks a lesson done.
@@ -831,6 +831,7 @@ console.log(JSON.stringify({
                     if link.startswith(('https://', 'http://', '/', 'data:', 'blob:')):
                         continue
                     target, _, fragment = link.partition('#')
+                    target = target.partition('?v=')[0]
                     if not target:
                         if fragment:
                             self.assertIn(fragment, parser.ids)

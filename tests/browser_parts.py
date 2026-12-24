@@ -68,7 +68,7 @@ SHARED = {
         steps('tabs', 'early', 'motion'),
         steps('lesson', 'whole', 'saved', 'repeat', 'places', 'quiet'),
         steps('answer'),
-        [check('browser'), check('pictures-browser'), check('pilot-browser'), check('repeat-browser'), check('stay-browser')],
+        [check('browser'), check('pictures-browser'), check('pilot-browser'), check('repeat-browser'), check('stay-browser'), check('update-browser')],
     ],
     'linux': [
         [check('pilot-real-browser', PART='shared'), check('runtime-browser', '$RUNTIME_ROOT')],

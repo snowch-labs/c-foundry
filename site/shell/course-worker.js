@@ -73,13 +73,20 @@ async function from(name, href) {
   return name ? await caches.match(href, {cacheName: name}) ?? null : null;
 }
 
+// The site lets a browser use a file for some minutes without asking (GitHub
+// Pages: ten). After a new version of the course, a new page would then get the
+// old styles and scripts. So the worker asks the site about each file; for a
+// file that did not change the answer is short. A reload that already goes past
+// the browser's cache stays as it is.
+const fresh = request => ({cache: request.cache === 'default' ? 'no-cache' : request.cache});
+
 // The whole answer, or null: no connection, a site that is down, or no answer
 // within the time. ms: null for no limit.
 async function ask(request, ms) {
   const stop = new AbortController();
   const timer = ms === null ? null : setTimeout(() => stop.abort(), ms);
   try {
-    const answer = await fetch(request, {signal: stop.signal});
+    const answer = await fetch(request, {...fresh(request), signal: stop.signal});
     if (answer.status >= 500) return null;
     if (ms === null || answer.type === 'opaqueredirect') return answer;
     const body = await answer.blob();
@@ -140,7 +147,7 @@ async function file(event) {
   const href = fileAt(new URL(event.request.url));
   const found = await from(await readerOf(event.clientId), href);
   if (found) return response(found);
-  const answer = await fetch(event.request);
+  const answer = await fetch(event.request, fresh(event.request));
   event.waitUntil(keep(href, answer.clone()).catch(() => {}));
   return answer;
 }

@@ -25,14 +25,15 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   const supported = Boolean(storage && container);
   const registered = supported ? container.register(new URL(worker, base), {scope: base.href, updateViaCache: 'none'}).then(() => true, () => false)
     : Promise.resolve(false);
-  // What this page has loaded from the course: its own address, and its scripts and styles.
+  // What this page has loaded from the course: its own address, and its scripts
+  // and styles, also with the version that a page writes behind their names (?v=).
   const loaded = () => [...new Set([location.href, ...performance.getEntriesByType('resource').map(entry => entry.name)])].map(name => new URL(name))
-    .filter(url => url.origin === base.origin && url.pathname.startsWith(base.pathname) && !url.search && !/\/(course-files\.json|sw\.js)$/.test(url.pathname));
+    .filter(url => url.origin === base.origin && url.pathname.startsWith(base.pathname) && /^(\?v=\w+)?$/.test(url.search) && !/\/(course-files\.json|sw\.js)$/.test(url.pathname));
   const nameOf = url => url.origin + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
   // The SHA-256 of each of them, taken once and now, while the browser still has
-  // the very files that this page runs. null: not known, so the page counts as another version.
+  // the very files that this page runs (force-cache: not what the site has by now). null: not known, so the page counts as another version.
   const shown = !supported ? Promise.resolve(null) : Promise.all(loaded().map(async url => {
-    const answer = await fetch(url.origin + url.pathname);
+    const answer = await fetch(url.origin + url.pathname + url.search, {cache: 'force-cache'});
     if (!answer.ok) throw new Error('Not read');
     return [nameOf(url), await digest(await answer.arrayBuffer())];
   })).catch(() => null);
@@ -185,7 +186,7 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     for (const url of loaded()) {
       const file = now.get(nameOf(url));
       if (!file || await cache.match(nameOf(url))) continue;
-      const answer = await fetch(url.origin + url.pathname);
+      const answer = await fetch(url.origin + url.pathname + url.search, {cache: 'force-cache'});
       if (answer.ok && await good(answer.clone(), file)) await cache.put(nameOf(url), answer);
     }
   }
