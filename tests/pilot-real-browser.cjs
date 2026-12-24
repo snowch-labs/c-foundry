@@ -116,9 +116,10 @@ const PART = process.env.PART || 'all';
     const starters = async () => {
       for (const step of steps.filter(item => item.lesson.startsWith(chapter + '-'))) {
         const id = 'lesson-' + step.lesson.at(-1);
-        await build(id, 'Built and ran');
+        await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + ':' : 'Built and ran');
         const said = await output(id);
-        assert.ok(said === step.starter, id + ': ' + said);
+        // Lesson 7.8's program builds with a warning, which stands above the program's output.
+        assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + step.starterError) : said === step.starter, id + ': ' + said);
       }
     };
     const chapters = {
