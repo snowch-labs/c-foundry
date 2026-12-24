@@ -7,15 +7,15 @@
 <title>6.7 When the input is not a number · Chapter 6 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=68469e02cffb">
-<link rel="stylesheet" href="../../../c-foundry.css?v=68469e02cffb">
-<script src="../../../theme.js?v=68469e02cffb"></script>
-<script type="module" src="../../../app.mjs?v=68469e02cffb"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=0c23396dcc83">
+<link rel="stylesheet" href="../../../c-foundry.css?v=0c23396dcc83">
+<script src="../../../theme.js?v=0c23396dcc83"></script>
+<script type="module" src="../../../app.mjs?v=0c23396dcc83"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 7 of 7</span></p>
@@ -145,7 +145,7 @@ int main(void) {
 <template data-fix-hint data-phase="early" data-when-code="if\s*\(\s*n\s*(?:==\s*1|!=\s*0|&gt;\s*0)\s*\)">The condition in the given program is right. The call hands back 0 after a word.</template>
 <template data-fix-hint data-phase="early" data-when-source="fgets\s*\(\s*word">The function <code>fgets</code> can read the word away too. Its line must stand inside the braces, before the second call for a number.</template>
 <template data-fix-hint data-phase="early" data-when-source="scanf\s*\(\s*&quot;%d&quot;\s*,\s*&amp;cups\s*\);\s*(?:char word\[\d+\];\s*)?scanf\s*\(\s*&quot;%\d*s&quot;">Your program reads the word away, but too late. The word must be gone before the second call for a number.</template>
-<template data-fix-hint data-phase="more" data-when-code="while\s*\(\s*n\b">The loop looks at the number in <code>n</code>. Store there what the second call hands back too.</template>
+<template data-fix-hint data-phase="more" data-when-code="while\s*\(\s*n\b">The loop looks at the number in <code>n</code> each time. Store there what the second call hands back too.</template>
 <template data-fix-hint data-phase="more" data-when-source="scanf\s*\(\s*&quot;%\d*s&quot;[^;]*;\s*if\s*\(">After a number, no word waits, so your program waits for one. Read a word away only after the first call hands back 0.</template>
 <template data-hint-general>After the first call, the word still waits. An array of 20 characters can hold the word, and a call with %19s reads the word into the array. Put both before the second call for a number.</template>
 <template data-fix-pass>The program reads the word away first. The second call for a number then finds the new answer.</template>
