@@ -38,7 +38,7 @@ export const REFERENCE = {
   },
   {
    "id": "%d",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%d",
    "what": "Shows an int, a whole number.",
    "example": "printf(\"%d\\n\", 42);",
@@ -49,7 +49,7 @@ export const REFERENCE = {
   },
   {
    "id": "%u",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%u",
    "what": "Shows an unsigned int.",
    "example": "printf(\"%u\\n\", 42u);",
@@ -60,7 +60,7 @@ export const REFERENCE = {
   },
   {
    "id": "%f",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%.2f",
    "what": "Shows a double. The 2 asks for two digits after the point.",
    "example": "printf(\"%.2f\\n\", 2.5);",
@@ -71,7 +71,7 @@ export const REFERENCE = {
   },
   {
    "id": "%c",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%c",
    "what": "Shows one character.",
    "example": "printf(\"%c\\n\", 'A');",
@@ -82,7 +82,7 @@ export const REFERENCE = {
   },
   {
    "id": "%s",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%s",
    "what": "Shows a text, up to its zero byte.",
    "example": "printf(\"%s\\n\", \"Ada\");",
@@ -94,7 +94,7 @@ export const REFERENCE = {
   },
   {
    "id": "%%",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "%%",
    "what": "Shows one percent sign.",
    "example": "printf(\"50%%\\n\");",
@@ -105,7 +105,7 @@ export const REFERENCE = {
   },
   {
    "id": "newline",
-   "group": "Signs in the text of printf",
+   "group": "Conversions in the text of printf",
    "name": "\\n",
    "what": "Goes to the next line. The two signs stand for one character.",
    "example": "printf(\"one\\ntwo\\n\");",
@@ -123,6 +123,7 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strlen.3.html",
    "words": "count long",
+   "note": "The program needs #include <string.h> at its top.",
    "first": "lesson 5.5"
   },
   {
@@ -131,7 +132,7 @@ export const REFERENCE = {
    "name": "strcmp(a, b)",
    "what": "Short for string compare. Hands back 0 if the two texts are the same.",
    "example": "if (strcmp(typed, \"yes\") == 0) {\n    printf(\"Same\\n\");\n}",
-   "note": "Do not write typed == \"yes\". That line compares two addresses, and not the letters.",
+   "note": "Do not write typed == \"yes\". That line compares two addresses, and not the letters. The program needs #include <string.h> at its top.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcmp.3.html",
    "words": "equal same",
@@ -143,7 +144,7 @@ export const REFERENCE = {
    "name": "strcspn(text, signs)",
    "what": "Hands back the index of the first place in the text where one of the signs stands.",
    "example": "name[strcspn(name, \"\\n\")] = '\\0';",
-   "note": "This line cuts off the line break that fgets stores.",
+   "note": "This line cuts off the line break that fgets stores. The program needs #include <string.h> at its top.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcspn.3.html",
    "words": "find search remove newline line break",
@@ -155,7 +156,7 @@ export const REFERENCE = {
    "name": "strchr(text, character)",
    "what": "Short for string character. Hands back the address of the first place where the character stands.",
    "example": "char *p = strchr(name, ' ');",
-   "note": "The result is NULL if the character is not in the text.",
+   "note": "The result is NULL if the character is not in the text. The program needs #include <string.h> at its top.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strchr.3.html",
    "words": "find search",
@@ -172,6 +173,18 @@ export const REFERENCE = {
    "docs": "https://man7.org/linux/man-pages/man3/snprintf.3.html",
    "words": "copy write",
    "first": "lesson 6.6"
+  },
+  {
+   "id": "zero-byte",
+   "group": "Work with a text",
+   "name": "'\\0'",
+   "what": "The zero byte, the character that ends every text.",
+   "example": "word[3] = '\\0';",
+   "note": "The text ends at this place now, so only its first 3 characters show.",
+   "manual": "C",
+   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Strings.html",
+   "words": "end zero null terminator",
+   "first": "lesson 5.5"
   },
   {
    "id": "text",
@@ -226,7 +239,7 @@ export const REFERENCE = {
    "example": "char letter = 'A';",
    "note": "One character stands between single quotation marks.",
    "manual": "C",
-   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Narrow-Integers.html",
+   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Character-Constants.html",
    "words": "variable letter",
    "first": "lesson 2.1"
   },
@@ -236,7 +249,7 @@ export const REFERENCE = {
    "name": "bool name = true",
    "what": "Makes a variable that is true or false.",
    "example": "bool ready = true;",
-   "note": "As a number, true is 1 and false is 0.",
+   "note": "As a number, true is 1 and false is 0. The program needs #include <stdbool.h> at its top.",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Boolean-Type.html",
    "words": "variable yes no",
@@ -342,6 +355,7 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Maximum-and-Minimum-Values.html",
    "words": "largest maximum",
+   "note": "The program needs #include <limits.h> at its top.",
    "first": "lesson 2.5"
   },
   {
@@ -367,6 +381,17 @@ export const REFERENCE = {
    "first": "lesson 3.2"
   },
   {
+   "id": "else-if",
+   "group": "Choose",
+   "name": "else if (condition) { … }",
+   "what": "Tests a second condition, but only if the first one is false.",
+   "example": "if (age < 13) {\n    printf(\"Child\\n\");\n} else if (age < 20) {\n    printf(\"Teenager\\n\");\n} else {\n    printf(\"Adult\\n\");\n}",
+   "manual": "C",
+   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/if_002delse-Statement.html",
+   "words": "otherwise decide chain",
+   "first": "lesson 3.3"
+  },
+  {
    "id": "compare",
    "group": "Choose",
    "name": "a == b, a != b",
@@ -386,7 +411,7 @@ export const REFERENCE = {
    "example": "if (price <= 20) {\n    printf(\"Cheap\\n\");\n}",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Numeric-Comparisons.html",
-   "words": "less greater smaller larger",
+   "words": "> >= less greater smaller larger",
    "first": "lesson 3.2"
   },
   {
@@ -485,7 +510,7 @@ export const REFERENCE = {
    "name": "assert(condition)",
    "what": "Checks a condition. If the condition is false, the program stops and names the line.",
    "example": "assert(2 + 2 == 4);",
-   "note": "If the condition is true, nothing happens.",
+   "note": "If the condition is true, nothing happens. The program needs #include <assert.h> at its top.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/assert.3.html",
    "words": "test check",
@@ -542,9 +567,9 @@ export const REFERENCE = {
    "name": "#include <name.h>",
    "what": "Tells the compiler about functions that are ready to use.",
    "example": "#include <stdio.h>",
-   "note": "stdio.h has printf, scanf and fgets. string.h has the functions for texts.",
+   "note": "stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.",
    "manual": "C",
-   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Compilation.html",
+   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/include-Syntax.html",
    "words": "header library",
    "first": "lesson 1.1"
   },
@@ -558,6 +583,18 @@ export const REFERENCE = {
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/The-main-Function.html",
    "words": "start begin",
    "first": "lesson 1.1"
+  },
+  {
+   "id": "messages",
+   "group": "Messages of the compiler",
+   "name": "file:line:column: error: message",
+   "what": "Says where the compiler could not go on, and why. Look at that line first, and then at the line above.",
+   "example": "main.c:5:20: error: expected ';' before 'return'",
+   "note": "An error stops the build. After a warning the program still runs.",
+   "manual": "GCC",
+   "docs": "https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Warnings-and-Errors.html",
+   "words": "gcc fault mistake warning build",
+   "first": "lesson 1.4"
   }
  ],
  "manuals": [
@@ -606,7 +643,8 @@ export const REFERENCE = {
    "newline",
    "return",
    "include",
-   "main"
+   "main",
+   "messages"
   ],
   "chapters/first-program/lesson-5/": [
    "printf",
@@ -626,7 +664,8 @@ export const REFERENCE = {
    "int",
    "return",
    "include",
-   "main"
+   "main",
+   "messages"
   ],
   "chapters/first-program/": [
    "printf",
@@ -636,7 +675,8 @@ export const REFERENCE = {
    "int",
    "return",
    "include",
-   "main"
+   "main",
+   "messages"
   ],
   "chapters/values/lesson-1/": [
    "printf",
@@ -774,6 +814,7 @@ export const REFERENCE = {
    "int",
    "if",
    "else",
+   "else-if",
    "order",
    "return",
    "address",
@@ -882,6 +923,7 @@ export const REFERENCE = {
    "add-to",
    "if",
    "else",
+   "else-if",
    "compare",
    "order",
    "and",
@@ -904,6 +946,7 @@ export const REFERENCE = {
    "add-to",
    "if",
    "else",
+   "else-if",
    "compare",
    "order",
    "and",
@@ -1113,6 +1156,7 @@ export const REFERENCE = {
    "%s",
    "newline",
    "strlen",
+   "zero-byte",
    "text",
    "int",
    "assign",
@@ -1145,6 +1189,7 @@ export const REFERENCE = {
    "newline",
    "strlen",
    "strcmp",
+   "zero-byte",
    "text",
    "int",
    "array",
@@ -1171,6 +1216,7 @@ export const REFERENCE = {
    "newline",
    "strlen",
    "strcmp",
+   "zero-byte",
    "text",
    "int",
    "array",
@@ -1208,6 +1254,7 @@ export const REFERENCE = {
    "newline",
    "strcmp",
    "strcspn",
+   "zero-byte",
    "text",
    "int",
    "assign",
@@ -1233,6 +1280,7 @@ export const REFERENCE = {
    "fgets",
    "%d",
    "newline",
+   "zero-byte",
    "text",
    "int",
    "increment",
@@ -1274,6 +1322,7 @@ export const REFERENCE = {
    "newline",
    "strcspn",
    "snprintf",
+   "zero-byte",
    "text",
    "int",
    "assign",
@@ -1293,6 +1342,7 @@ export const REFERENCE = {
    "strcmp",
    "strcspn",
    "snprintf",
+   "zero-byte",
    "text",
    "int",
    "assign",
@@ -1324,6 +1374,7 @@ export const REFERENCE = {
    "strcmp",
    "strcspn",
    "snprintf",
+   "zero-byte",
    "text",
    "int",
    "assign",
