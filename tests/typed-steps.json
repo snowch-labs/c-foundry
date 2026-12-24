@@ -907,6 +907,7 @@
       },
       {
        "name": "a loop that never looks again",
+       "lines": ["3"],
        "replace": [
         [
          "if (n == 0) {",
