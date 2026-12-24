@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -38,6 +39,18 @@ class Verification(unittest.TestCase):
         subprocess.run(['node', 'site/shell/course-files.mjs', 'site', '--add', 'runtime.json=runtime.json', '--check'],
                        check=True, capture_output=True)
         with patch.object(build, 'course_files', lambda: 'another list'), self.assertRaisesRegex(ValueError, 'course-files.json is not current'):
+            build.preflight()
+
+    def test_every_page_names_the_version_of_its_styles_and_scripts(self):
+        # Without the version, a browser shows a new page with styles that it still has.
+        mark = build.version()
+        for page in build.COURSE.rglob('*.html'):
+            rows = re.findall(r'<(?:link rel="stylesheet" href|script[^>]* src)="([^"]+)"', page.read_text())
+            self.assertTrue(all(row.endswith('?v=' + mark) for row in rows), page)
+        old = '<link rel="stylesheet" href="../a.css?v=0123"><script src="b.js"></script><link rel="icon" href="i.svg">'
+        self.assertEqual(build.with_version(old, 'new'),
+                         '<link rel="stylesheet" href="../a.css?v=new"><script src="b.js?v=new"></script><link rel="icon" href="i.svg">')
+        with patch.object(build, 'version', lambda: 'another'), self.assertRaisesRegex(ValueError, 'another version of the styles'):
             build.preflight()
 
     def test_course_licence_matches_shared_and_shipped_notice(self):

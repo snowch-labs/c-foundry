@@ -404,7 +404,7 @@ const BOOT = 370000;
     await oneBlock();
     assert.equal(await page.locator('#source-and-licences a[href="../../LICENSE.txt"]').count(), 1);
     // The page has the shared style sheet and the course's own on.
-    assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.media.mediaText !== 'not all').map(sheet => sheet.href.split('/').at(-1)).filter(name => ['course-parts.css', 'c-foundry.css'].includes(name))),
+    assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.media.mediaText !== 'not all').map(sheet => sheet.href.split('/').at(-1).split('?')[0]).filter(name => ['course-parts.css', 'c-foundry.css'].includes(name))),
       ['course-parts.css', 'c-foundry.css']);
     await follow('.lessons a[href="lesson-1/"]', ch2 + 'lesson-1/');
     await arrived('2.1 Basic types and their printf formats');
