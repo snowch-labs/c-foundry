@@ -786,6 +786,13 @@ Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet. Its licensing was read a second time in
 [pull request 66](https://github.com/snowch-labs/c-foundry/pull/66#issuecomment-8026726548).
 
+### Lesson 6.7, When the input is not a number
+
+Added on 2026-12-24. The lesson shows what `scanf` hands back when someone types a
+word, and how a program reads that word away and asks again. Its program, question,
+hints and texts are new project work under the MIT terms. Lesson 3.6, whose question
+can come again for ever, links to it. The runtime pin does not change.
+
 ## 2026-12-24 · Chapter 7, Pointers
 
 Seven lessons and a task. The ideas of lessons 7.1, 7.2, 7.4, 7.5 and 7.7 come from
