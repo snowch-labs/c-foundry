@@ -110,12 +110,14 @@ LESSON_PAGES = {
     'decisions-loops': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
     'functions': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'lines-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
 CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 'Chapter 2: Values, types, and expressions',
                   'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions',
-                  'arrays-text': 'Chapter 5: Arrays and text'}
+                  'arrays-text': 'Chapter 5: Arrays and text',
+                  'lines-text': 'Chapter 6: Lines of text'}
 
 
 def lesson_paths(name):
@@ -618,6 +620,16 @@ class PilotContent(unittest.TestCase):
         self.assertIn('%u', unsigned)
         for operator in ('-=', '=='):
             self.assertNotIn(operator, unsigned)
+
+    def test_a_page_names_its_own_chapter(self):
+        """The link back to the list of lessons, and the place at the top, name the chapter that the page is in."""
+        for name, title in CHAPTER_TITLES.items():
+            number = title.split(':')[0]
+            for path in lesson_paths(name):
+                with self.subTest(page=f'{name}/{path.parent.name}'):
+                    text = path.read_text()
+                    self.assertEqual(set(re.findall(r'Back to (Chapter \d+) lessons', text)) - {number}, set())
+                    self.assertIn(f'<p class="place" id="lesson-place"><a href="../">{title}</a>', text)
 
     def test_inline_code_rules(self):
         """The shared guide's rules: inline code names one thing; code with a space,

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>6.6 Copying a text safely · Chapter 6 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="lines-text-6" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">6.6 Copying a text safely</h1>
+<div class="intro">
+<p>An equals sign cannot copy an array in C. The function <code>snprintf</code> works as <code>printf</code> does, but writes the text into an array. The number 6 in the call says how many places the array <code>badge</code> has.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-lines-text-6">main.c<span class="visually-hidden"> for lesson 6.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 6.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-lines-text-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-lines-text-6">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char name[20];
+    char badge[6];
+    printf(&quot;Name? &quot;);
+    fgets(name, 20, stdin);
+    int end = strcspn(name, &quot;\n&quot;);
+    name[end] = &#x27;\0&#x27;;
+    int n = snprintf(badge, 6,
+                     &quot;%s&quot;, name);
+    printf(&quot;Badge: %s\n&quot;, badge);
+    if (n &gt;= 6) {
+        printf(&quot;The name is cut\n&quot;);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-lines-text-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-lines-text-6" data-predict data-answer="B" data-answer-text="Badge: Marga, then The name is cut">
+<p><span class="lesson-question" id="question-lines-text-6">You type Margaret. What does Output show after the question?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-lines-text-6">
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Badge: Margaret</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Badge: Marga
+The name is cut</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lines-text-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Badge: Margar
+The name is cut</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The array <code>badge</code> has only 6 places. The function <code>snprintf</code> stops after 5 letters, because the zero byte needs a place too.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer for Margaret.</strong> The array <code>badge</code> has 6 places: 5 letters and the zero byte. The function <code>snprintf</code> leaves out the rest of the name and hands back 8, the length of Margaret.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The zero byte needs one of the 6 places, so only 5 letters fit.</template>
+<template data-feedback=""><strong>Answer: Badge: Marga, then The name is cut.</strong> The array <code>badge</code> has 6 places: 5 letters and the zero byte. The function <code>snprintf</code> leaves out the rest of the name and hands back 8, the length of Margaret.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>When the program asks, type Margaret and choose Enter.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 6.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 6.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-lines-text-6">Output<span class="visually-hidden"> of lesson 6.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-lines-text-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>When you type Margaret, Output shows:</p>
+<pre class="output has-output" data-step-output>Name? <b class="program-typed">Margaret</b>
+Badge: Marga
+The name is cut</pre>
+<p>The function <code>snprintf</code> knows how many places the array has, so the function never writes past the end. The last character is always the zero byte, so the copy is always a text that a program can print.</p>
+<p>The function hands back the length of the whole text, which is 8 for Margaret. The length is not less than the 6 places, so the program finds out that the name did not fit.</p>
+<h3>Watch for</h3>
+<p>The function <code>strcpy</code> copies a text too, but nothing in the call says how many places the new array has. A text that is too long can change other variables or stop the program.</p>
+<p class="takeaway"><strong>Remember:</strong> To copy a text, use <code>snprintf</code> and give the number of places of the new array. If the length that comes back is not less than that number, the text was cut.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Run the program again and type a name of 5 letters. Does the whole name fit?</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-lines-text-6" data-fix aria-label="Fix this code">
+<p data-fix-goal>The program makes a code from the first three letters of a city and counts the letters of the city. For London, Output shows Lo. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>If you type London, Output should show:</p>
+<pre data-fix-shown>City? <b class="program-typed">London</b>
+Code: Lon
+Letters: 6</pre>
+</div>
+<p class="step-how">Change <code>main.c</code> and then choose Build and run. Type London. When the program ends, the page types other cities.</p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char city[30];
+    char code[4];
+    printf(&quot;City? &quot;);
+    fgets(city, 30, stdin);
+    int end = strcspn(city, &quot;\n&quot;);
+    city[end] = &#x27;\0&#x27;;
+    int n = snprintf(code, 3,
+                     &quot;%s&quot;, city);
+    printf(&quot;Code: %s\n&quot;, code);
+    printf(&quot;Letters: %d\n&quot;, n);
+    return 0;
+}</code></pre>
+<script type="application/json" data-fix-inputs>[{"lines": ["London"], "turns": ["City? ", "Code: Lon\nLetters: 6\n"]}, {"lines": ["Oslo"], "turns": ["City? ", "Code: Osl\nLetters: 4\n"]}, {"lines": ["Rio"], "turns": ["City? ", "Code: Rio\nLetters: 3\n"]}, {"lines": ["Santiago"], "turns": ["City? ", "Code: San\nLetters: 8\n"]}]</script>
+<template data-fix-hint data-phase="source" data-when-code="code\s*\[\s*4\s*\][\s\S]*snprintf\s*\(\s*code\s*,\s*(?:[5-9]|\d{2,})\s*,">The number in the call is larger than the array <code>code</code> now, so <code>snprintf</code> could write past the end of the array.</template>
+<template data-fix-hint data-phase="output" data-when-code="code\s*\[\s*4\s*\][\s\S]*snprintf\s*\(\s*code\s*,\s*(?:[5-9]|\d{2,})\s*,">The number in the call is larger than the array <code>code</code> now, so <code>snprintf</code> could write past the end of the array.</template>
+<template data-fix-hint data-phase="output" data-when-code="code\s*\[\s*(?!4\s*\])[\s\S]*snprintf\s*\(\s*code\s*,\s*3\s*,">The array is longer now, but the call still lets <code>snprintf</code> store only 2 letters.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Code: Lond">The code has more than three letters now. Three letters and the zero byte need 4 places.</template>
+<template data-hint-general>The code should have three letters. How many places do three letters and the zero byte need?</template>
+<template data-fix-pass>The call gives all 4 places of the array now: three letters and the zero byte.</template>
+<template data-answer data-answer-lines="11"><p>The first line of the call should be:</p>
+<pre class="code-block">    int n = snprintf(code, 4,</pre>
+<p>Three letters and the zero byte need 4 places, and the array has 4 places.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 6.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 6 task: find the locker</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 6.5 From digits to a number</a><a rel="next" href="../task/">Next: Chapter 6 task: find the locker</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

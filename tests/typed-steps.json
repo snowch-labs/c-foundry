@@ -156,7 +156,629 @@
        {"name": "5 included", "replace": [["age < 5", "age <= 5"], ["euros = 2;", "return 2;"]], "phase": "output", "hint": ""},
        {"name": "the second test taken out", "replace": [["    if (age < 18) {\n        euros = 4;\n    }\n", ""]], "phase": "output", "hint": ""},
        {"name": "only the age of 3", "replace": [["age < 5", "age == 3"], ["euros = 2;", "return 2;"]], "phase": "output", "hint": ""},
-       {"name": "the answer printed in the function", "replace": [["euros = 2;", "printf(\"2 euros\\n\");"]], "phase": "output", "hint": ""}]}
+       {"name": "the answer printed in the function", "replace": [["euros = 2;", "printf(\"2 euros\\n\");"]], "phase": "output", "hint": ""}]},
+    {
+     "lesson": "lines-text-1",
+     "example": [
+      {
+       "lines": [
+        "Ada"
+       ],
+       "out": "Your name? Hello, Ada\n!\n"
+      },
+      {
+       "lines": [
+        "Ada Lovelace"
+       ],
+       "out": "Your name? Hello, Ada Lovelace\n!\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "the number of places",
+       "replace": [
+        [
+         "4, stdin",
+         "30, stdin"
+        ]
+       ]
+      },
+      {
+       "name": "the size of the array by name",
+       "replace": [
+        [
+         "4, stdin",
+         "sizeof city, stdin"
+        ]
+       ]
+      },
+      {
+       "name": "a smaller number that is enough",
+       "replace": [
+        [
+         "4, stdin",
+         "29, stdin"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "larger than the array",
+       "replace": [
+        [
+         "4, stdin",
+         "50, stdin"
+        ]
+       ],
+       "phase": "source",
+       "hint": "The array city has 30 places."
+      },
+      {
+       "name": "scanf",
+       "replace": [
+        [
+         "fgets(city, 4, stdin)",
+         "scanf(\"%29s\", city)"
+        ]
+       ],
+       "phase": "output",
+       "hint": "With %s, scanf stops at the first space"
+      },
+      {
+       "name": "a little larger",
+       "replace": [
+        [
+         "4, stdin",
+         "6, stdin"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "the array made smaller",
+       "replace": [
+        [
+         "city[30]",
+         "city[4]"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "20 places",
+       "replace": [
+        [
+         "4, stdin",
+         "20, stdin"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-2",
+     "example": [
+      {
+       "lines": [
+        "Ada"
+       ],
+       "out": "Your name? Ada 3\n"
+      },
+      {
+       "lines": [
+        "Ada Lovelace"
+       ],
+       "out": "Your name? Ada Lovelace 12\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "compared after the change",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n    int end = strcspn(word, \"\\n\");\n    word[end] = '\\0';\n",
+         "    int end = strcspn(word, \"\\n\");\n    word[end] = '\\0';\n    int diff = strcmp(word, \"open\");\n"
+        ]
+       ]
+      },
+      {
+       "name": "compared in the condition",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n",
+         ""
+        ],
+        [
+         "diff == 0",
+         "strcmp(word, \"open\") == 0"
+        ]
+       ]
+      },
+      {
+       "name": "the line break in the other text",
+       "replace": [
+        [
+         "\"open\"",
+         "\"open\\n\""
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "compared too early",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n    int end = strcspn(word, \"\\n\");\n    word[end] = '\\0';\n",
+         "    int end = strcspn(word, \"\\n\");\n    int diff = strcmp(word, \"open\");\n    word[end] = '\\0';\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "strcmp below the if",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n",
+         ""
+        ],
+        [
+         "        printf(\"Wrong word\\n\");\n    }\n",
+         "        printf(\"Wrong word\\n\");\n    }\n    int diff = strcmp(word, \"open\");\n"
+        ]
+       ],
+       "phase": "build",
+       "hint": "The condition of the if uses diff too."
+      },
+      {
+       "name": "end used before its line",
+       "replace": [
+        [
+         "    int diff = strcmp(word, \"open\");\n    int end = strcspn(word, \"\\n\");\n    word[end] = '\\0';\n",
+         "    word[end] = '\\0';\n    int end = strcspn(word, \"\\n\");\n    int diff = strcmp(word, \"open\");\n"
+        ]
+       ],
+       "phase": "build",
+       "hint": "The variable end must exist"
+      },
+      {
+       "name": "the two parts exchanged",
+       "replace": [
+        [
+         "diff == 0",
+         "diff != 0"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The door opens for a wrong word too."
+      },
+      {
+       "name": "any text after open",
+       "replace": [
+        [
+         "diff == 0",
+         "diff >= 0"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The door opens for a wrong word too."
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-3",
+     "example": [
+      {
+       "lines": [
+        "ABCDEFG"
+       ],
+       "out": "Code? First: ABCD\nThen: EFG\n"
+      },
+      {
+       "lines": [
+        "AB",
+        "CD"
+       ],
+       "out": "Code? First: AB\n\nThen: CD\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "20 places",
+       "replace": [
+        [
+         "first[4]",
+         "first[20]"
+        ],
+        [
+         "first, 4,",
+         "first, 20,"
+        ]
+       ]
+      },
+      {
+       "name": "the size of the array by name",
+       "replace": [
+        [
+         "first[4]",
+         "first[30]"
+        ],
+        [
+         "first, 4,",
+         "first, sizeof first,"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "only the array",
+       "replace": [
+        [
+         "first[4]",
+         "first[20]"
+        ]
+       ],
+       "phase": "early",
+       "hint": "The array first is longer now"
+      },
+      {
+       "name": "room for Grace only",
+       "replace": [
+        [
+         "first[4]",
+         "first[6]"
+        ],
+        [
+         "first, 4,",
+         "first, 6,"
+        ]
+       ],
+       "phase": "early",
+       "hint": "The line break needs a place too"
+      },
+      {
+       "name": "a name of nine letters does not fit",
+       "replace": [
+        [
+         "first[4]",
+         "first[10]"
+        ],
+        [
+         "first, 4,",
+         "first, 10,"
+        ]
+       ],
+       "phase": "early",
+       "hint": "The line break needs a place too"
+      },
+      {
+       "name": "the last name shorter",
+       "replace": [
+        [
+         "last, 20,",
+         "last, 4,"
+        ]
+       ],
+       "phase": "early",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-4",
+     "example": [
+      {
+       "lines": [
+        "Room 204b"
+       ],
+       "out": "Text? Digits: 3\n"
+      },
+      {
+       "lines": [
+        "no digits"
+       ],
+       "out": "Text? Digits: 0\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "0 included",
+       "replace": [
+        [
+         "x > '0'",
+         "x >= '0'"
+        ]
+       ]
+      },
+      {
+       "name": "turned round",
+       "replace": [
+        [
+         "x > '0'",
+         "'0' <= x"
+        ]
+       ]
+      },
+      {
+       "name": "the character before 0",
+       "replace": [
+        [
+         "x > '0'",
+         "x > '/'"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "without quotes",
+       "replace": [
+        [
+         "x > '0'",
+         "x >= 0"
+        ]
+       ],
+       "phase": "output",
+       "hint": "Without the single quotes"
+      },
+      {
+       "name": "or",
+       "replace": [
+        [
+         "x > '0' &&",
+         "x >= '0' ||"
+        ]
+       ],
+       "phase": "output",
+       "hint": "With “or”, one true comparison is enough"
+      },
+      {
+       "name": "9 left out",
+       "replace": [
+        [
+         "x > '0' && x <= '9'",
+         "x >= '0' && x < '9'"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "starts at 1",
+       "replace": [
+        [
+         "x > '0'",
+         "x >= '1'"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "the colon counted",
+       "replace": [
+        [
+         "x > '0' && x <= '9'",
+         "x >= '0' && x <= ':'"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-5",
+     "example": [
+      {
+       "lines": [
+        "407"
+       ],
+       "out": "Number? 4\n40\n407\nTwice: 814\n"
+      },
+      {
+       "lines": [
+        "12 eggs"
+       ],
+       "out": "Number? 1\n12\nTwice: 24\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "minus the character 0",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum * 10 + (t[i] - '0');"
+        ]
+       ]
+      },
+      {
+       "name": "without brackets",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum * 10 + t[i] - '0';"
+        ]
+       ]
+      },
+      {
+       "name": "a variable for the digit",
+       "replace": [
+        [
+         "        sum = sum * 10 + t[i];",
+         "        int d = t[i] - '0';\n        sum = sum * 10 + d;"
+        ]
+       ]
+      },
+      {
+       "name": "minus 48",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum * 10 + t[i] - 48;"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "minus the number 0",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum * 10 + (t[i] - 0);"
+        ]
+       ],
+       "phase": "output",
+       "hint": "Without the single quotes"
+      },
+      {
+       "name": "digits added",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum + (t[i] - '0');"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function adds the digits now"
+      },
+      {
+       "name": "minus the character 1",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = sum * 10 + (t[i] - '1');"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "only the last digit",
+       "replace": [
+        [
+         "sum = sum * 10 + t[i];",
+         "sum = t[i] - '0';"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function keeps only the last digit."
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-6",
+     "example": [
+      {
+       "lines": [
+        "Margaret"
+       ],
+       "out": "Name? Badge: Marga\nThe name is cut\n"
+      },
+      {
+       "lines": [
+        "Grace"
+       ],
+       "out": "Name? Badge: Grace\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "4 places",
+       "replace": [
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, 4,"
+        ]
+       ]
+      },
+      {
+       "name": "the size of the array by name",
+       "replace": [
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, sizeof code,"
+        ]
+       ]
+      },
+      {
+       "name": "a longer array",
+       "replace": [
+        [
+         "code[4]",
+         "code[10]"
+        ],
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, 4,"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "only the array",
+       "replace": [
+        [
+         "code[4]",
+         "code[10]"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The array is longer now"
+      },
+      {
+       "name": "both longer",
+       "replace": [
+        [
+         "code[4]",
+         "code[10]"
+        ],
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, 10,"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The code has more than three letters now."
+      },
+      {
+       "name": "larger than the array",
+       "replace": [
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, 5,"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The number in the call is larger than the array code now"
+      },
+      {
+       "name": "the letters typed in",
+       "replace": [
+        [
+         "\"Letters: %d\\n\", n",
+         "\"Letters: %d\\n\", 6"
+        ],
+        [
+         "snprintf(code, 3,",
+         "snprintf(code, 4,"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      }
+     ]
+    }
   ],
   "tasks": [
     {"lesson": "decisions-loops-task",
@@ -308,6 +930,137 @@
         [
          "    int a = count(word, 'a');\n    int n = find(word, 'n');\n    printf(\"Letter a: %d\\n\", a);\n    printf(\"First n: %d\\n\", n);\n",
          "    printf(\"Letter a: 3\\n\");\n    printf(\"First n: 2\\n\");\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      }
+     ]
+    },
+    {
+     "lesson": "lines-text-task",
+     "solutions": [
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    if (strlen(text) != 3) {\n        return 0;\n    }\n    for (int i = 0; i < 3; i++) {\n        if (is_digit(text[i]) == 0) {\n            return 0;\n        }\n    }\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <string.h>\n\nint is_digit(char c) {\n    return c >= '0' && c <= '9';\n}\n\nvoid show(int floor, int locker) {\n    printf(\"Floor %d\\n\", floor);\n    printf(\"Locker %d\\n\", locker);\n}\n\n// The digits of text as an int\nint number(char text[]) {\n    int a = text[0] - '0';\n    int b = text[1] - '0';\n    int c = text[2] - '0';\n    return 100 * a + 10 * b + c;\n}\n\n// Three digits and nothing else?\nint is_good(char text[]) {\n    return strlen(text) == 3 &&\n           is_digit(text[0]) &&\n           is_digit(text[1]) &&\n           is_digit(text[2]);\n}\n\nint main(void) {\n    char text[20];\n    printf(\"Number? \");\n    fgets(text, 20, stdin);\n    int end = strcspn(text, \"\\n\");\n    text[end] = '\\0';\n    if (is_good(text)) {\n        int n = number(text);\n        show(n / 100, n % 100);\n    } else {\n        printf(\"Not a locker\\n\");\n    }\n    return 0;\n}\n"
+     ],
+     "attempts": [
+      {
+       "name": "the function of 6.5 copied",
+       "replace": [
+        [
+         "        i++;\n    }\n    return n;",
+         "        printf(\"%d\\n\", n);\n        i++;\n    }\n    return n;"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function number prints the number after each pass."
+      },
+      {
+       "name": "return in the loop",
+       "replace": [
+        [
+         "        i++;\n    }\n    return n;",
+         "        i++;\n        return n;\n    }\n    return n;"
+        ]
+       ],
+       "phase": "output",
+       "hint": "For 407 the number should be 407"
+      },
+      {
+       "name": "only number written",
+       "replace": [
+        [
+         "    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n",
+         "    return is_digit(text[0]);\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The program calls a wrong text a locker."
+      },
+      {
+       "name": "only is_good written",
+       "replace": [
+        [
+         "    int n = 0;\n    int i = 0;\n    while (is_digit(text[i])) {\n        int d = text[i] - '0';\n        n = n * 10 + d;\n        i++;\n    }\n    return n;\n",
+         "    return text[0] - '0';\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "For 407 the number should be 407"
+      },
+      {
+       "name": "the digits added",
+       "replace": [
+        [
+         "n = n * 10 + d;",
+         "n = n + d;"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The function number adds the digits."
+      },
+      {
+       "name": "the end not tested",
+       "replace": [
+        [
+         "return i == 3 && text[i] == '\\0'",
+         "return i == 3"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The program calls a wrong text a locker."
+      },
+      {
+       "name": "only the length tested",
+       "replace": [
+        [
+         "    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n",
+         "    return strlen(text) == 3;\n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The program calls a wrong text a locker."
+      },
+      {
+       "name": "two digits wanted",
+       "replace": [
+        [
+         "i == 3",
+         "i == 2"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The program refuses a right locker number."
+      },
+      {
+       "name": "no counter step",
+       "replace": [
+        [
+         "    int i = 0;\n    while (is_digit(text[i])) {\n        i++;\n    }\n    return i == 3 && text[i] == '\\0';\n",
+         "    int i = 0;\n    while (is_digit(text[i])) {\n        ;\n    }\n    return i == 3 && text[i] == '\\0';\n"
+        ]
+       ],
+       "phase": "time",
+       "hint": "Your program went on and on."
+      },
+      {
+       "name": "the characters used as numbers",
+       "replace": [
+        [
+         "int d = text[i] - '0';",
+         "int d = text[i];"
+        ]
+       ],
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "minus the number 0",
+       "replace": [
+        [
+         "int d = text[i] - '0';",
+         "int d = text[i] - 0;"
         ]
        ],
        "phase": "output",

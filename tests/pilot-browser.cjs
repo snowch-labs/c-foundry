@@ -398,7 +398,7 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width:360, height:800});
     }
     // The chapter tasks' starters too.
-    for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text']) {
+    for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text']) {
       await page.goto(lesson(chapter, 'task'));
       await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
       await page.reload();

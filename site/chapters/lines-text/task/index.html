@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 6 task: find the locker · Chapter 6 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css">
+<link rel="stylesheet" href="../../../shell/code-runner.css">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css">
+<link rel="stylesheet" href="../../../shell/app-status.css">
+<link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
+<link rel="stylesheet" href="../../../c-foundry.css">
+<script src="../../../theme.js"></script>
+<script type="module" src="../../../app.mjs"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Chapter task</span></p>
+<p data-progress data-lessons="lines-text-1 lines-text-2 lines-text-3 lines-text-4 lines-text-5 lines-text-6 lines-text-task" data-finished="You have finished Chapter 6." hidden></p>
+<article id="chapter-task" data-lesson="lines-text-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 6 task: find the locker</h1>
+<div class="intro">
+<p>A locker number has three digits: first the floor, then two digits for the locker on that floor. The program asks for a locker number and says where the locker is. When the text is anything else, the program says so. Write the two functions that do the work. As given, each function looks only at the first character.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 407.</p>
+<div class="wanted-output"><pre data-task-shown>Number? <b class="program-typed">407</b>
+Floor 4
+Locker 7</pre></div>
+<section><h2>Try it</h2><ol>
+<li>Write the lines of <code>number</code> first. The function hands back the digits of the text as an int. <a href="../lesson-5/">Lesson 6.5</a> has such a function.</li>
+<li>Write the lines of <code>is_good</code> below. The function hands back 1 if the text has exactly three digits and nothing else. For every other text, the function hands back 0.</li>
+</ol><p>Keep <code>main</code> as it is. Build and run after each part. When your program ends, the page types other texts into it and says what is still missing.</p></section>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-lines-text-task">main.c<span class="visually-hidden"> for the Chapter 6 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 6 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</pre>
+<textarea id="code-lines-text-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="37" aria-describedby="position-lines-text-task">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int is_digit(char c) {
+    return c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;;
+}
+
+void show(int floor, int locker) {
+    printf(&quot;Floor %d\n&quot;, floor);
+    printf(&quot;Locker %d\n&quot;, locker);
+}
+
+// The digits of text as an int
+int number(char text[]) {
+    return text[0] - &#x27;0&#x27;;
+}
+
+// Three digits and nothing else?
+int is_good(char text[]) {
+    return is_digit(text[0]);
+}
+
+int main(void) {
+    char text[20];
+    printf(&quot;Number? &quot;);
+    fgets(text, 20, stdin);
+    int end = strcspn(text, &quot;\n&quot;);
+    text[end] = &#x27;\0&#x27;;
+    if (is_good(text)) {
+        int n = number(text);
+        show(n / 100, n % 100);
+    } else {
+        printf(&quot;Not a locker\n&quot;);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-lines-text-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 6 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 6 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-lines-text-task">Output<span class="visually-hidden"> of the Chapter 6 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-lines-text-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="14-21"><p>The two functions should be:</p>
+<pre class="code-block">int number(char text[]) {
+    int n = 0;
+    int i = 0;
+    while (is_digit(text[i])) {
+        int d = text[i] - &#x27;0&#x27;;
+        n = n * 10 + d;
+        i++;
+    }
+    return n;
+}
+
+// Three digits and nothing else?
+int is_good(char text[]) {
+    int i = 0;
+    while (is_digit(text[i])) {
+        i++;
+    }
+    return i == 3 &amp;&amp; text[i] == &#x27;\0&#x27;;
+}</pre>
+<p>The function <code>is_good</code> counts the digits at the start of the text. The text is a locker number if there are three digits and the text ends there.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["407"], "turns": ["Number? ", "Floor 4\nLocker 7\n"]}, {"lines": ["999"], "turns": ["Number? ", "Floor 9\nLocker 99\n"]}, {"lines": ["050"], "turns": ["Number? ", "Floor 0\nLocker 50\n"]}, {"lines": ["12"], "turns": ["Number? ", "Not a locker\n"]}, {"lines": ["1234"], "turns": ["Number? ", "Not a locker\n"]}, {"lines": ["5a7"], "turns": ["Number? ", "Not a locker\n"]}, {"lines": ["407b"], "turns": ["Number? ", "Not a locker\n"]}, {"lines": ["door"], "turns": ["Number? ", "Not a locker\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^4\n40\n407$"><span>The function <code>number</code> prints the number after each pass. Here the function should only hand the number back, so leave out the <code>printf</code> line.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Floor 0\nLocker [47]$"><span>For 407 the number should be 407, but the program calculates with one digit. The function <code>number</code> should use every digit of the text.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Floor 0\nLocker (?:11|27)$"><span>The function <code>number</code> adds the digits. In each pass, multiply the number so far by 10 before you add the new digit.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Floor (?:0\nLocker (?:12|5)|12\nLocker 34|4\nLocker 7)$"><span>The program calls a wrong text a locker. The function <code>is_good</code> should hand back 1 only if there are exactly three digits and the text ends after them.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Not a locker$"><span>The program refuses a right locker number. When does your <code>is_good</code> hand back 0?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. Each loop must end at the first character that is not a digit.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Each loop needs an index that grows in every pass.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Each loop needs an index that grows in every pass.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a second number. The question in <code>main</code> is enough.</span></template>
+<template data-hint-general><span>Do one function at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>One function checks the text, and the other turns the text into a number.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 6.6 Copying a text safely</a><a href="../">Back to Chapter 6 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/53b504a4e36bbf9e365ea4687654de0254d7ead2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
