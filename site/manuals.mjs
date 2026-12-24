@@ -1283,6 +1283,22 @@ export const REFERENCE = {
    "include",
    "main"
   ],
+  "chapters/lines-text/lesson-7/": [
+   "printf",
+   "scanf",
+   "fgets",
+   "%d",
+   "%s",
+   "newline",
+   "text",
+   "int",
+   "if",
+   "compare",
+   "return",
+   "address",
+   "include",
+   "main"
+  ],
   "chapters/lines-text/task/": [
    "printf",
    "scanf",

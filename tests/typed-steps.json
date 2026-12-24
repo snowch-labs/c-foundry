@@ -778,6 +778,117 @@
        "hint": ""
       }
      ]
+    },
+    {
+     "lesson": "lines-text-7",
+     "example": [
+      {
+       "lines": [
+        "ten"
+       ],
+       "out": "Pages? scanf gave 0\npages is 5\n"
+      },
+      {
+       "lines": [
+        "10"
+       ],
+       "out": "Pages? scanf gave 1\npages is 10\n"
+      },
+      {
+       "lines": [
+        "10 pages"
+       ],
+       "out": "Pages? scanf gave 1\npages is 10\n"
+      }
+     ],
+     "fixes": [
+      {
+       "name": "the word read away first",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);"
+        ]
+       ]
+      },
+      {
+       "name": "read away after the question",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits, please: \");\n        char word[20];\n        scanf(\"%19s\", word);\n        scanf(\"%d\", &cups);"
+        ]
+       ]
+      },
+      {
+       "name": "fgets",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        fgets(word, 20, stdin);\n        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);"
+        ]
+       ]
+      },
+      {
+       "name": "a loop",
+       "replace": [
+        [
+         "    if (n == 0) {",
+         "    while (n == 0) {"
+        ],
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        char word[20];\n        scanf(\"%19s\", word);\n        printf(\"In digits, please: \");\n        n = scanf(\"%d\", &cups);"
+        ]
+       ]
+      }
+     ],
+     "attempts": [
+      {
+       "name": "too late",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        scanf(\"%19s\", word);\n"
+        ]
+       ],
+       "phase": "early",
+       "hint": "Your program reads the word away, but too late"
+      },
+      {
+       "name": "condition turned",
+       "replace": [
+        [
+         "n == 0",
+         "n == 1"
+        ]
+       ],
+       "phase": "early",
+       "hint": "The condition in the given program is right"
+      },
+      {
+       "name": "asked twice",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        scanf(\"%d\", &cups);"
+        ]
+       ],
+       "phase": "early",
+       "hint": ""
+      },
+      {
+       "name": "fgets too late",
+       "replace": [
+        [
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);",
+         "        printf(\"In digits, please: \");\n        scanf(\"%d\", &cups);\n        char word[20];\n        fgets(word, 20, stdin);"
+        ]
+       ],
+       "phase": "early",
+       "hint": "The function fgets can read the word away too"
+      }
+     ]
     }
   ],
   "tasks": [
