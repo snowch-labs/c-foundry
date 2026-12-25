@@ -86,8 +86,9 @@ class InputVerdict(unittest.TestCase):
         self.assertEqual((verdict['pass'], verdict['passed'], verdict['first']), (False, [False, None], 0))
 
     def test_the_words_for_a_pass(self):
-        words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']])]
-        self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31')])
+        words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']],
+            [[str(n) for n in range(12, -1, -1)], ['7', '0']])]
+        self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31', '12, 11, 10 and so on to 0; then 7, 0')])
 
     def test_the_words_for_a_wrong_output(self):
         shown = [(('Tickets: ', 'You have 5.\n'), 1, 'The page typed 4, and your program printed “You have 5.”, not “You have 4.”.'),

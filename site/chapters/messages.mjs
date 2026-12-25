@@ -196,7 +196,7 @@ export function judgeInputs(sets, results) {
 // type the same and see it.
 export function inputFailure(set, result, {phase, turn}) {
   const before = !turn ? 'Before the page typed anything, your program ' :
-    'The page typed ' + list(set.lines.slice(0, turn).map(line => line || 'an empty line')) + ', and your program ';
+    'The page typed ' + many(set.lines.slice(0, turn).map(line => line || 'an empty line'), list) + ', and your program ';
   return before + {
     time: 'ran on without ending or asking for more input.',
     flood: 'kept printing and never stopped.',
@@ -214,8 +214,12 @@ function difference(got, want) {
   return short(mine) && short(right) && mine !== right ? 'printed “' + mine + '”, not “' + right + '”.' : 'printed something else.';
 }
 // What the page typed in all its runs, for a pass. With several lines in a run, the runs stand apart.
+// More than ten lines are too long to read: the first three and the last one stand for them.
+function many(lines, join) {
+  return lines.length > 10 ? `${lines.slice(0, 3).join(', ')} and so on to ${lines.at(-1)}` : join(lines);
+}
 export const typedSets = sets => 'The page typed ' + (sets.some(set => set.lines.length > 1) ?
-  sets.map(set => set.lines.join(', ')).join('; then ') : list(sets.map(set => set.lines[0]))) + ', and your program was right each time.';
+  sets.map(set => many(set.lines, lines => lines.join(', '))).join('; then ') : list(sets.map(set => set.lines[0]))) + ', and your program was right each time.';
 export const list = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1);
 
 // What the status line says when a program that asks for input has ended.

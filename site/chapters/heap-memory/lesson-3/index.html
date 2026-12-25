@@ -7,15 +7,15 @@
 <title>9.3 When there is no room · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a5b8637c3bc2">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a5b8637c3bc2">
-<script src="../../../theme.js?v=a5b8637c3bc2"></script>
-<script type="module" src="../../../app.mjs?v=a5b8637c3bc2"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=37ef5dafd6c0">
+<script src="../../../theme.js?v=37ef5dafd6c0"></script>
+<script type="module" src="../../../app.mjs?v=37ef5dafd6c0"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 3 of 6</span></p>
@@ -157,7 +157,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>A is there</pre>
 <template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*p\s*\))">The program does not give its memory back. Keep the line that does this.</template>
-<template data-fix-hint data-phase="status" data-when-output="No room">Output is right now. But the page takes every end with another number than 0 for an error. Leave the line <code>return 0</code> as it was.</template>
+<template data-fix-hint data-phase="status" data-when-output="No room" data-when-code="\breturn\s+[1-9]">Output is right now. But the page takes every end with another number than 0 for an error. Leave the line <code>return 0</code> as it was.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the size to 4000000000000.</template>
 <template data-fix-hint data-phase="variant-fail">The page asked for only 1000 bytes. There is room for them, so Output should show the line A is there.</template>
 <template data-hint-general>The program asks whether the address is NULL. Which line uses the address before this question?</template>
