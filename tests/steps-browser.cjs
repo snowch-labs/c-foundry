@@ -210,8 +210,8 @@ const assert = require('node:assert/strict');
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
         ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
-        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' :
-          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8}[chapter] + '.' + (Number(number) + 1)}`};
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' :
+          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9}[chapter] + '.' + (Number(number) + 1)}`};
     }
   };
   const guess = async (page, one, value) => {

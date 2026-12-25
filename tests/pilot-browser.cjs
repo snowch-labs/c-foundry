@@ -270,6 +270,7 @@ const assert = require('node:assert/strict');
     // kept, an untouched copy of an old starter gives way to the new one, and a
     // typed prediction or quiz answer is dropped without a message.
     const oldStarter = (await pageOf('../lesson-4/')).starter;
+    assert.equal(typeof oldStarter, 'string');
     await seed('first-program', 'lesson-4', {code:oldStarter, prediction:'It prints Hello', quiz:{selected:'1', tried:['1'], checked:true, revealed:true}, done:true});
     const fourth = await page.locator('#lesson-4 [data-code]').evaluate(node => node.defaultValue);
     assert.notEqual(fourth, oldStarter);
@@ -308,6 +309,7 @@ const assert = require('node:assert/strict');
     assert.deepEqual(await progress(), ['Done', 'Next', '', '', '', '']);
     // An output from an earlier visit, kept with the draft. Its program is gone from Linux.
     const secondCode = (await pageOf('lesson-2/')).code;
+    assert.equal(typeof secondCode, 'string');
     await page.evaluate(code => {
       const key = 'c-foundry:pilot:first-program-2';
       const saved = JSON.parse(localStorage.getItem(key));
@@ -420,7 +422,7 @@ const assert = require('node:assert/strict');
         if (width >= 360) await unwrapped(`${label} at ${width}`);
       }
     };
-    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n]), ['decisions-loops', 9], ...[1, 2, 3, 4, 5, 7].map(n => ['functions', n]), ...[1, 2, 3, 4, 5, 6, 7].map(n => ['arrays-text', n]), ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['pointers', n]), ...[1, 2, 3, 4, 5, 6, 7].map(n => ['number-limits', n])]) {
+    for (const [chapter, number] of [...[1, 2, 3, 4, 5].map(n => ['first-program', n]), ...[1, 2, 3, 4, 5].map(n => ['values', n]), ['decisions-loops', 9], ...[1, 2, 3, 4, 5, 7].map(n => ['functions', n]), ...[1, 2, 3, 4, 5, 6, 7].map(n => ['arrays-text', n]), ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['pointers', n]), ...[1, 2, 3, 4, 5, 6, 7].map(n => ['number-limits', n]), ...[1, 2, 3, 4, 5, 6].map(n => ['heap-memory', n])]) {
       await seed(chapter, 'lesson-' + number, null);
       await widths(`${chapter} ${number} example`);
       await step('fix');
@@ -428,7 +430,7 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width:360, height:800});
     }
     // The chapter tasks' starters too.
-    for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers', 'number-limits']) {
+    for (const chapter of ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers', 'number-limits', 'heap-memory']) {
       await visit(lesson(chapter, 'task'));
       await page.evaluate(key => localStorage.removeItem(key), KEY + chapter + '-task');
       await page.reload();

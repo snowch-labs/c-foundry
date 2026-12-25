@@ -86,8 +86,9 @@ class InputVerdict(unittest.TestCase):
         self.assertEqual((verdict['pass'], verdict['passed'], verdict['first']), (False, [False, None], 0))
 
     def test_the_words_for_a_pass(self):
-        words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']])]
-        self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31')])
+        words = [javascript('m.typedSets(input)', [{'lines': lines} for lines in sets]) for sets in ([['4'], ['6'], ['1']], [['40', '12'], ['31']],
+            [[str(n) for n in range(12, -1, -1)], ['7', '0']])]
+        self.assertEqual(words, [f'The page typed {typed}, and your program was right each time.' for typed in ('4, 6 and 1', '40, 12; then 31', '12, 11, 10 and so on to 0; then 7, 0')])
 
     def test_the_words_for_a_wrong_output(self):
         shown = [(('Tickets: ', 'You have 5.\n'), 1, 'The page typed 4, and your program printed “You have 5.”, not “You have 4.”.'),
@@ -211,6 +212,11 @@ class TypedLessons(unittest.TestCase):
     def verdict(self, source, spec):
         return fix_verdict(shutil.which('node'), checked(source, spec['inputs']), spec)
 
+    def verdicts(self, sources, spec):
+        """Most of the time goes to waiting for the programs, so several run at once."""
+        with ThreadPoolExecutor(8) as pool:
+            return list(pool.map(lambda source: self.verdict(source, spec), sources))
+
     def test_every_typed_lesson_is_listed(self):
         found = [path.read_text() for path in sorted((ROOT/'site/chapters').glob('*/*/index.html'))]
         self.assertEqual([re.search(r'data-lesson="([^"]+)"', text).group(1) for text in found if 'data-fix-inputs' in text],
@@ -266,13 +272,15 @@ class TypedLessons(unittest.TestCase):
             self.assertEqual((lines, turns), (spec['inputs'][0]['lines'], [turn.rstrip('\n') for turn in spec['inputs'][0]['turns']]))
             verdict = self.verdict(spec['faulty'], spec)
             self.assertEqual((verdict['pass'], verdict['hint']), (False, -1))
-            for case in [*lesson['fixes'], *lesson['attempts']]:
+            cases, sources = [*lesson['fixes'], *lesson['attempts']], []
+            for case in cases:
                 source = spec['faulty']
                 for old, new in case['replace']:
                     self.assertEqual(source.count(old), 1, case['name'])
                     source = source.replace(old, new)
+                sources.append(source)
+            for case, verdict in zip(cases, self.verdicts(sources, spec), strict=True):
                 with self.subTest(lesson=lesson['lesson'], case=case['name']):
-                    verdict = self.verdict(source, spec)
                     self.assertEqual(verdict['phase'], case.get('phase', 'pass'))
                     if case.get('hint'):
                         self.assertTrue(verdict['hint'] >= 0 and words[verdict['hint']].startswith(case['hint']), verdict)
@@ -286,17 +294,20 @@ class TypedLessons(unittest.TestCase):
             self.assertEqual(self.verdict(spec['faulty'], spec)['hint'], -1)
             for source in task['solutions']:
                 self.assertEqual(checked(source, [])['warnings'], '')
-                self.assertTrue(self.verdict(source, spec)['pass'])
+            for verdict in self.verdicts(task['solutions'], spec):
+                self.assertTrue(verdict['pass'])
             # The dialogue on the page is one that a right program has.
             lines, turns = dialogue(text, 'data-task-shown')
             self.assertEqual([turn.rstrip('\n') for turn in checked(task['solutions'][0], [{'lines': lines}])['results'][0]['turns']], turns)
+            sources = []
             for case in task['attempts']:
                 source = task['solutions'][0]
                 for old, new in case['replace']:
                     self.assertIn(old, source, case['name'])
                     source = source.replace(old, new)
+                sources.append(source)
+            for case, verdict in zip(task['attempts'], self.verdicts(sources, spec), strict=True):
                 with self.subTest(task=task['lesson'], case=case['name']):
-                    verdict = self.verdict(source, spec)
                     self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
                     hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
                     self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
@@ -328,10 +339,7 @@ class TypedLessons(unittest.TestCase):
                 if line.startswith('    '):
                     tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
             tries = sorted(tries - {spec['faulty']})
-            # Most of the time goes to waiting for the programs, so several run at once.
-            with ThreadPoolExecutor(8) as pool:
-                verdicts = list(pool.map(lambda source: self.verdict(source, spec), tries))
-            for source, verdict in zip(tries, verdicts, strict=True):
+            for source, verdict in zip(tries, self.verdicts(tries, spec), strict=True):
                 with self.subTest(lesson=lesson['lesson'], source=source):
                     self.assertFalse(verdict['pass'])
 

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>9.4 Memory that stays · Chapter 9 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=37ef5dafd6c0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=37ef5dafd6c0">
+<script src="../../../theme.js?v=37ef5dafd6c0"></script>
+<script type="module" src="../../../app.mjs?v=37ef5dafd6c0"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="heap-memory-4" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">9.4 Memory that stays</h1>
+<div class="intro">
+<p>The variables of a function are gone when the function ends. Memory from <code>malloc</code> stays, until <code>free</code> gives it back.</p>
+<p>The function <code>squares</code> makes room for some ints, fills the places, and hands back the address. When there is no memory, it hands back <code>NULL</code> and the program ends with 1, which means an error.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-heap-memory-4">main.c<span class="visually-hidden"> for lesson 9.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 9.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</pre>
+<textarea id="code-heap-memory-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="25" aria-describedby="position-heap-memory-4">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int *squares(int n) {
+    size_t size = n * sizeof(int);
+    int *a = malloc(size);
+    if (a == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i &lt; n; i++) {
+        a[i] = i * i;
+    }
+    return a;
+}
+
+int main(void) {
+    int *s = squares(5);
+    if (s == NULL) {
+        return 1;
+    }
+    printf(&quot;%d\n&quot;, s[4]);
+    free(s);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-heap-memory-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-heap-memory-4" data-predict data-answer="B" data-answer-text="16">
+<p><span class="lesson-question" id="question-heap-memory-4">The function has ended when main prints. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-heap-memory-4">
+<label class="lesson-choice"><input type="radio" name="predict-heap-memory-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-heap-memory-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">16</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-heap-memory-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">25</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The memory is not cleared when the function ends. It still holds the five squares, and the last one is 4 times 4.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The variable a is gone, but the memory from <code>malloc</code> is still there. Its last place holds 4 times 4.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The memory is still there. But the places count from 0, so s[4] is the last of the five places, and it holds 4 times 4.</template>
+<template data-feedback=""><strong>Answer: 16.</strong> The variable a is gone, but the memory from <code>malloc</code> is still there. Its last place holds 4 times 4.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Is the number that the function stored still there?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 9.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-heap-memory-4">Output<span class="visually-hidden"> of lesson 9.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-heap-memory-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>16</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 196" role="img" aria-label="While the function runs, its variable a holds the address of the five squares. After the function, a is gone, and the variable s in main holds the same address."><text class="fig-name" x="70" y="24" text-anchor="middle">squares: a</text><rect class="fig-box" x="20" y="34" width="100" height="40" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="70" y="60" text-anchor="middle">gone</text><text class="fig-name" x="260" y="24" text-anchor="middle">main: s</text><rect class="fig-box is-hot" x="210" y="34" width="100" height="40" rx="6"/><text class="fig-tag" x="260" y="60" text-anchor="middle">address</text><path class="fig-arrow" d="M260 74 L260 102 L68 102 L68 116"/><path class="fig-head" d="M68 128 L61.5 116 L74.5 116 Z"/><rect class="fig-box" x="40" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="159" text-anchor="middle">0</text><rect class="fig-box" x="96" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="159" text-anchor="middle">1</text><rect class="fig-box" x="152" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="159" text-anchor="middle">4</text><rect class="fig-box" x="208" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="159" text-anchor="middle">9</text><rect class="fig-box" x="264" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="292.0" y="159" text-anchor="middle">16</text><text class="fig-name" x="180" y="192" text-anchor="middle">memory from malloc</text></svg>
+<figcaption>The function is over. The address is now in the variable s, and the numbers are still there.</figcaption>
+</figure>
+<p>The function hands back only the address, so the five numbers are not copied. Now <code>main</code> has the address, and <code>main</code> gives the memory back.</p>
+<h3>Watch for</h3>
+<p>A caller cannot see how much room the function made. The caller must know the number of places in another way. Here <code>main</code> asked for five.</p>
+<p class="takeaway"><strong>Remember:</strong> A function can hand back memory from malloc. Then its caller must free this memory.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the line in <code>main</code> that prints, so that it shows the first square. Predict the number.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-heap-memory-4" data-fix data-fix-variant-pattern="&quot;Ada&quot;" data-fix-variant-replacement="&quot;Grace&quot;" data-fix-variant-find="the line with the name Ada" data-fix-variant-change="the name Grace" aria-label="Fix this code">
+<p data-fix-goal>The function copies a name into new memory. Output should show the name. But the program shows other characters or stops, because one line of main stands in the wrong place.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Ada</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;stdlib.h&gt;
+
+char *copy(const char *text) {
+    size_t size = strlen(text) + 1;
+    char *p = malloc(size);
+    if (p == NULL) {
+        return NULL;
+    }
+    strcpy(p, text);
+    return p;
+}
+
+int main(void) {
+    char *name = copy(&quot;Ada&quot;);
+    if (name == NULL) {
+        return 1;
+    }
+    free(name);
+    printf(&quot;%s\n&quot;, name);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Grace</pre>
+<template data-fix-hint data-phase="source" data-when-code="^    return\s+0\s*;[\s\S]*\bfree\s*\(">The program ends before it gives the memory back. The line with <code>free</code> has to come before the line return 0.</template>
+<template data-fix-hint data-phase="source" data-when-code="==\s*NULL\s*\)\s*\{[^}]*\bfree\s*\([^}]*\}(?![\s\S]*\bfree\s*\()">The line with <code>free</code> runs only when there is no memory now. It has to run when the name was copied.</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*\w+\s*\))">The program does not give its memory back now. The line with <code>free</code> is needed, but in another place.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the name Ada.</template>
+<template data-fix-hint data-phase="variant-fail">The page used the name Grace, and Output did not show this name. Let the program print the copy.</template>
+<template data-hint-general>After <code>free</code> the memory no longer belongs to the program. Which line still needs this memory?</template>
+<template data-fix-pass>The program prints the name first and gives the memory back afterwards.</template>
+<template data-answer data-answer-lines="20-21"><p>The two lines should change places:</p>
+<pre class="code-block">    printf(&quot;%s\n&quot;, name);
+    free(name);</pre>
+<p>The name is printed while the memory still belongs to the program.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 9.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 9.5 Making the room larger</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 9.3 When there is no room</a><a rel="next" href="../lesson-5/">Next: 9.5 Making the room larger</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/ec260beb680e7b1188d495f4affaa928ba873a5d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

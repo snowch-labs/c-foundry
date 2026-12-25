@@ -532,6 +532,68 @@
        {"name": "refuses 8, the other way round", "replace": [["strlen(code) - 8 > 0", "8 <= strlen(code)"]], "phase": "source", "hint": "A code with exactly 8 characters"},
        {"name": "the other sign", "replace": [["strlen(code) - 8 > 0", "strlen(code) - 8 < 0"]], "phase": "variant-fail", "hint": "The page used a code with 9 characters"},
        {"name": "the text exchanged", "replace": [["Too long", "Good"]], "phase": "variant-fail", "hint": "The page used a code with 9 characters"},
-       {"name": "another code", "replace": [["\"7c4\"", "\"7c4d5e6f\""]], "phase": "variant-missing", "hint": "Keep the line with the code"}]}
+       {"name": "another code", "replace": [["\"7c4\"", "\"7c4d5e6f\""]], "phase": "variant-missing", "hint": "Keep the line with the code"}]},
+    {"lesson": "heap-memory-1", "starter": "4 20",
+     "fixes": [
+       {"name": "divided by one place", "replace": [["sizeof a;", "sizeof a / sizeof a[0];"]]},
+       {"name": "divided by the type", "replace": [["sizeof a;", "sizeof a / sizeof(int);"]]},
+       {"name": "two lines", "replace": [["    int n = sizeof a;", "    int n = sizeof a;\n    n = n / sizeof a[0];"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["sizeof a;", "3;"]], "phase": "variant-fail", "hint": "The page used an array with five prices"},
+       {"name": "prints bytes", "replace": [["sizeof a;", "sizeof a / sizeof a[0];"], ["prices\\n", "bytes\\n"]], "phase": "output", "hint": "Keep the word prices"},
+       {"name": "multiplied", "replace": [["sizeof a;", "sizeof a * sizeof a[0];"]], "phase": "output", "hint": ""},
+       {"name": "four prices", "replace": [["{3, 4, 5}", "{3, 4, 5, 6}"], ["sizeof a;", "sizeof a / sizeof a[0] - 1;"]], "phase": "variant-missing", "hint": "Keep the line with the three prices."}]},
+    {"lesson": "heap-memory-2", "starter": "12 20",
+     "fixes": [
+       {"name": "the type", "replace": [["size = max;", "size = max * sizeof(int);"]]},
+       {"name": "the first place", "replace": [["size = max;", "size = max * sizeof a[0];"], ["    size_t size", "    int *a = NULL;\n    size_t size"], ["int *a = malloc", "a = malloc"]]},
+       {"name": "in the call", "replace": [["malloc(size)", "malloc(size * sizeof(int))"]]}],
+     "attempts": [
+       {"name": "the sum typed in", "replace": [["size = max;", "size = max * sizeof(int);"], ["\", sum);", "\", 500500);"]], "phase": "variant-fail", "hint": "The page used 100 values"},
+       {"name": "fewer values", "replace": [["max = 1000", "max = 10"], ["size = max;", "size = 4000;"], ["\", sum);", "\", 500500);"]], "phase": "variant-missing", "hint": "Keep the line that sets the number"},
+       {"name": "no free", "replace": [["size = max;", "size = max * sizeof(int);"], ["    free(a);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."},
+       {"name": "adds too much", "replace": [["size = max;", "size = max * sizeof(int);"], ["sum = 0", "sum = 1"]], "phase": "output", "hint": ""}]},
+    {"lesson": "heap-memory-3", "starter": "1 0",
+     "fixes": [
+       {"name": "the letter below the question", "replace": [["    p[0] = 'A';\n", ""], ["    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n", "    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n    p[0] = 'A';\n"]]},
+       {"name": "else", "replace": [["    p[0] = 'A';\n", ""], ["        return 0;\n    }\n    printf(\"%c is there\\n\", p[0]);\n    free(p);\n", "    } else {\n        p[0] = 'A';\n        printf(\"%c is there\\n\", p[0]);\n        free(p);\n    }\n"]]},
+       {"name": "not NULL", "replace": [["    p[0] = 'A';\n", "    if (p != NULL) {\n        p[0] = 'A';\n    }\n"]]}],
+     "attempts": [
+       {"name": "ends with 1", "replace": [["    p[0] = 'A';\n", ""], ["    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n", "    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 1;\n    }\n    p[0] = 'A';\n"]], "phase": "status", "hint": "Output is right now."},
+       {"name": "ends every time", "replace": [["    p[0] = 'A';\n", ""], ["p == NULL", "1 == 1"]], "phase": "variant-fail", "hint": "The page asked for only 1000 bytes."},
+       {"name": "a small picture", "replace": [["size = 4000000000000", "size = 40"], ["%c is there\\n\", p[0]", "No room\\n\""]], "phase": "variant-missing", "hint": "Keep the line that sets the size"},
+       {"name": "no free", "replace": [["    p[0] = 'A';\n", ""], ["    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n", "    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n    p[0] = 'A';\n"], ["    free(p);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."}]},
+    {"lesson": "heap-memory-4", "starter": "16",
+     "fixes": [
+       {"name": "free last", "replace": [["    free(name);\n    printf(\"%s\\n\", name);\n", "    printf(\"%s\\n\", name);\n    free(name);\n"]]},
+       {"name": "free just before the end", "replace": [["    free(name);\n", ""], ["    return 0;", "    free(name);\n    return 0;"]]}],
+     "attempts": [
+       {"name": "free after the end", "replace": [["    free(name);\n", ""], ["    return 0;\n", "    return 0;\n    free(name);\n"]], "phase": "source", "hint": "The program ends before it gives"},
+       {"name": "free only without memory", "replace": [["    free(name);\n", ""], ["        return 1;\n", "        free(name);\n        return 1;\n"]], "phase": "source", "hint": "The line with free runs only when"},
+       {"name": "no free", "replace": [["    free(name);\n", ""]], "phase": "source", "hint": "The program does not give its memory back now."},
+       {"name": "typed in", "replace": [["    free(name);\n    printf(\"%s\\n\", name);\n", "    printf(\"Ada\\n\");\n    free(name);\n"]], "phase": "variant-fail", "hint": "The page used the name Grace"},
+       {"name": "another name", "replace": [["\"Ada\"", "\"Eva\""], ["    free(name);\n    printf(\"%s\\n\", name);\n", "    printf(\"Ada\\n\");\n    free(name);\n"]], "phase": "variant-missing", "hint": "Keep the line with the name Ada."}]},
+    {"lesson": "heap-memory-5", "starter": "10 30",
+     "fixes": [
+       {"name": "doubled", "replace": [["            a = b;", "            a = b;\n            room = room * 2;"]]},
+       {"name": "doubled before", "replace": [["            s = s * 2;", "            s = s * 2;\n            room *= 2;"]]},
+       {"name": "from the size", "replace": [["            a = b;", "            a = b;\n            room = s / sizeof(int);"]]}],
+     "attempts": [
+       {"name": "all at once", "replace": [["room = 2;", "room = 2;\n    room = 1024;"]], "phase": "variant-fail", "hint": "The page started with room for three"},
+       {"name": "no free", "replace": [["            a = b;", "            a = b;\n            room = room * 2;"], ["    free(a);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."},
+       {"name": "one more place", "replace": [["            a = b;", "            a = b;\n            room = room + 1;"], ["            s = s * 2;", "            s = s + sizeof(int);"]], "phase": "output", "hint": ""},
+       {"name": "only the size, for all", "replace": [["s = s * 2;", "s = 4000;"]], "phase": "output", "hint": "The number of places is still 2"},
+       {"name": "starts larger", "replace": [["room = 2;", "room = 4;"], ["            a = b;", "            a = b;\n            room = room * 2;"]], "phase": "variant-missing", "hint": "Keep the line that sets the first room"}]},
+    {"lesson": "heap-memory-6", "starter": "8",
+     "fixes": [
+       {"name": "without the third", "replace": [["    free(best);\n", ""]]},
+       {"name": "the third is NULL first", "replace": [["    free(best);\n", "    best = NULL;\n    free(best);\n"]]}],
+     "attempts": [
+       {"name": "ends too early", "replace": [["    free(best);\n", "    return 0;\n"]], "phase": "source", "hint": "The program ends before it gives"},
+       {"name": "new memory", "replace": [["    free(best);\n", "    best = malloc(20);\n"]], "phase": "source", "hint": "The program needs no new memory in main."},
+       {"name": "without a", "replace": [["    free(s1);\n", ""]], "phase": "source", "hint": "For some words, the memory of the first word"},
+       {"name": "without b", "replace": [["    free(s2);\n", ""], ["    free(best);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
+       {"name": "typed in", "replace": [["    free(best);\n", ""], ["\", best)", "\", \"tea\")"]], "phase": "variant-fail", "hint": "The page used the word chocolate"},
+       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["%s\\n", "%sa\\n"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]}
   ]
 }

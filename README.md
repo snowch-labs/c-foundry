@@ -114,7 +114,7 @@ mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
 git -C .work/shared checkout --detach ec260beb680e7b1188d495f4affaa928ba873a5d
 python3 -B build.py preflight
-python3 -B -m unittest discover -s tests
+python3 -B tests/run_tests.py
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
 python3 -B build.py
 export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
