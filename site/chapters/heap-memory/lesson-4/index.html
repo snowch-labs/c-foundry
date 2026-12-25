@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">9.4 Memory that stays</h1>
 <div class="intro">
 <p>The variables of a function are gone when the function ends. Memory from <code>malloc</code> stays, until <code>free</code> gives it back.</p>
-<p>The function <code>squares</code> makes room for some ints, fills the places, and hands back the address.</p>
+<p>The function <code>squares</code> makes room for some ints, fills the places, and hands back the address. When there is no memory, it hands back <code>NULL</code> and the program ends with 1, which means an error.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -122,7 +122,7 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>16</pre>
 <figure class="lesson-figure">
-<svg viewBox="0 0 360 196" role="img" aria-label="While the function runs, its variable a holds the address of the five squares. After the function, a is gone, and the variable s in main holds the same address."><text class="fig-name" x="70" y="24" text-anchor="middle">squares: a</text><rect class="fig-box" x="20" y="34" width="100" height="40" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="70" y="60" text-anchor="middle">gone</text><text class="fig-name" x="260" y="24" text-anchor="middle">main: s</text><rect class="fig-box is-hot" x="210" y="34" width="100" height="40" rx="6"/><text class="fig-tag" x="260" y="60" text-anchor="middle">address</text><path class="fig-arrow" d="M260 74 L260 116"/><path class="fig-head" d="M260 128 L253.5 116 L266.5 116 Z"/><rect class="fig-box" x="40" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="159" text-anchor="middle">0</text><rect class="fig-box" x="96" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="159" text-anchor="middle">1</text><rect class="fig-box" x="152" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="159" text-anchor="middle">4</text><rect class="fig-box" x="208" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="159" text-anchor="middle">9</text><rect class="fig-box" x="264" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="292.0" y="159" text-anchor="middle">16</text><text class="fig-name" x="180" y="192" text-anchor="middle">memory from malloc</text></svg>
+<svg viewBox="0 0 360 196" role="img" aria-label="While the function runs, its variable a holds the address of the five squares. After the function, a is gone, and the variable s in main holds the same address."><text class="fig-name" x="70" y="24" text-anchor="middle">squares: a</text><rect class="fig-box" x="20" y="34" width="100" height="40" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="70" y="60" text-anchor="middle">gone</text><text class="fig-name" x="260" y="24" text-anchor="middle">main: s</text><rect class="fig-box is-hot" x="210" y="34" width="100" height="40" rx="6"/><text class="fig-tag" x="260" y="60" text-anchor="middle">address</text><path class="fig-arrow" d="M260 74 L260 102 L68 102 L68 116"/><path class="fig-head" d="M68 128 L61.5 116 L74.5 116 Z"/><rect class="fig-box" x="40" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="159" text-anchor="middle">0</text><rect class="fig-box" x="96" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="159" text-anchor="middle">1</text><rect class="fig-box" x="152" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="159" text-anchor="middle">4</text><rect class="fig-box" x="208" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="159" text-anchor="middle">9</text><rect class="fig-box" x="264" y="130" width="56" height="44" rx="6"/><text class="fig-value" x="292.0" y="159" text-anchor="middle">16</text><text class="fig-name" x="180" y="192" text-anchor="middle">memory from malloc</text></svg>
 <figcaption>The function is over. The address is now in the variable s, and the numbers are still there.</figcaption>
 </figure>
 <p>The function hands back only the address, so the five numbers are not copied. Now <code>main</code> has the address, and <code>main</code> gives the memory back.</p>
@@ -170,6 +170,8 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Grace</pre>
+<template data-fix-hint data-phase="source" data-when-code="^    return\s+0\s*;[\s\S]*\bfree\s*\(">The program ends before it gives the memory back. The line with <code>free</code> has to come before the line return 0.</template>
+<template data-fix-hint data-phase="source" data-when-code="==\s*NULL\s*\)\s*\{[^}]*\bfree\s*\([^}]*\}(?![\s\S]*\bfree\s*\()">The line with <code>free</code> runs only when there is no memory now. It has to run when the name was copied.</template>
 <template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*\w+\s*\))">The program does not give its memory back now. The line with <code>free</code> is needed, but in another place.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the name Ada.</template>
 <template data-fix-hint data-phase="variant-fail">The page used the name Grace, and Output did not show this name. Let the program print the copy.</template>

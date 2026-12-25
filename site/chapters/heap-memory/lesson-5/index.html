@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">9.5 Making the room larger</h1>
 <div class="intro">
 <p>When the memory is full, a program can ask for a larger piece. The function <code>realloc</code> gets the old address and the new size, and hands back a new address. The name is short for reallocate.</p>
-<p>This program asks for 8 bytes, which is room for two ints. Then it asks for 16 bytes, room for four.</p>
+<p>This program asks for room for two ints, and then for room for four. When there is no room, the answer is <code>NULL</code> and the program ends.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -52,18 +52,20 @@
 18
 19
 20
-21</pre>
-<textarea id="code-heap-memory-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="21" aria-describedby="position-heap-memory-5">#include &lt;stdio.h&gt;
+21
+22</pre>
+<textarea id="code-heap-memory-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="22" aria-describedby="position-heap-memory-5">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
 int main(void) {
-    int *a = malloc(8);
+    size_t s = 2 * sizeof(int);
+    int *a = malloc(s);
     if (a == NULL) {
         return 1;
     }
     a[0] = 10;
     a[1] = 20;
-    int *b = realloc(a, 16);
+    int *b = realloc(a, 2 * s);
     if (b == NULL) {
         free(a);
         return 1;
@@ -115,19 +117,19 @@ int main(void) {
 <pre class="output has-output" data-step-output>10 30</pre>
 <figure class="lesson-figure" data-frames aria-label="How realloc makes room">
 <ol class="fig-frames">
-<li><pre class="fig-code"><code><span class="is-now"><b>11</b>int *b = realloc(a, 16);</span><span><b>16</b>b[2] = 30;</span></code></pre>
+<li><pre class="fig-code"><code><span class="is-now"><b>12</b>int *b = realloc(a, 2 * s);</span><span><b>17</b>b[2] = 30;</span></code></pre>
 <svg viewBox="0 0 360 212" role="img" aria-label="The old piece of memory holds 10 and 20. A new piece with four places stands below. Arrows lead from the two numbers to the first two new places."><text class="fig-name" x="40" y="28" text-anchor="start">a</text><rect class="fig-box" x="40" y="38" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="67" text-anchor="middle">10</text><rect class="fig-box" x="96" y="38" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="67" text-anchor="middle">20</text><path class="fig-arrow" d="M68 82 L68 124"/><path class="fig-head" d="M68 136 L61.5 124 L74.5 124 Z"/><path class="fig-arrow" d="M124 82 L124 124"/><path class="fig-head" d="M124 136 L117.5 124 L130.5 124 Z"/><rect class="fig-box is-hot" x="40" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="167" text-anchor="middle">10</text><rect class="fig-box is-hot" x="96" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="167" text-anchor="middle">20</text><rect class="fig-box" x="152" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="167" text-anchor="middle">?</text><rect class="fig-box" x="208" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="167" text-anchor="middle">?</text><text class="fig-name" x="40" y="204" text-anchor="start">b</text></svg>
-<p>The function finds a larger piece of memory and copies the two numbers. The new places have no value yet.</p></li>
-<li><pre class="fig-code"><code><span class="is-now"><b>11</b>int *b = realloc(a, 16);</span><span><b>16</b>b[2] = 30;</span></code></pre>
-<svg viewBox="0 0 360 212" role="img" aria-label="The old piece of memory is given back. The new piece holds 10, 20 and two places without a value."><text class="fig-name" x="40" y="28" text-anchor="start">a</text><rect class="fig-box" x="40" y="38" width="56" height="44" rx="6" stroke-dasharray="5 5"/><rect class="fig-box" x="96" y="38" width="56" height="44" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="96" y="66" text-anchor="middle">given back</text><rect class="fig-box" x="40" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="167" text-anchor="middle">10</text><rect class="fig-box" x="96" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="167" text-anchor="middle">20</text><rect class="fig-box" x="152" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="167" text-anchor="middle">?</text><rect class="fig-box" x="208" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="167" text-anchor="middle">?</text><text class="fig-name" x="40" y="204" text-anchor="start">b</text></svg>
+<p>Here the memory has to move. The function finds a larger piece and copies the two numbers. The new places have no value yet.</p></li>
+<li><pre class="fig-code"><code><span class="is-now"><b>12</b>int *b = realloc(a, 2 * s);</span><span><b>17</b>b[2] = 30;</span></code></pre>
+<svg viewBox="0 0 360 212" role="img" aria-label="The old piece of memory is given back. The new piece holds 10, 20 and two places without a value."><text class="fig-name" x="40" y="28" text-anchor="start">a</text><rect class="fig-box" x="40" y="38" width="112" height="44" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="96" y="66" text-anchor="middle">given back</text><rect class="fig-box" x="40" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="167" text-anchor="middle">10</text><rect class="fig-box" x="96" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="167" text-anchor="middle">20</text><rect class="fig-box" x="152" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="167" text-anchor="middle">?</text><rect class="fig-box" x="208" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="167" text-anchor="middle">?</text><text class="fig-name" x="40" y="204" text-anchor="start">b</text></svg>
 <p>Then <code>realloc</code> gives the old memory back itself. The old address in a must not be used any more.</p></li>
-<li><pre class="fig-code"><code><span><b>11</b>int *b = realloc(a, 16);</span><span class="is-now"><b>16</b>b[2] = 30;</span></code></pre>
-<svg viewBox="0 0 360 212" role="img" aria-label="The third place of the new piece now holds 30."><text class="fig-name" x="40" y="28" text-anchor="start">a</text><rect class="fig-box" x="40" y="38" width="56" height="44" rx="6" stroke-dasharray="5 5"/><rect class="fig-box" x="96" y="38" width="56" height="44" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="96" y="66" text-anchor="middle">given back</text><rect class="fig-box" x="40" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="167" text-anchor="middle">10</text><rect class="fig-box" x="96" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="167" text-anchor="middle">20</text><rect class="fig-box is-hot" x="152" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="167" text-anchor="middle">30</text><rect class="fig-box" x="208" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="167" text-anchor="middle">?</text><text class="fig-name" x="40" y="204" text-anchor="start">b</text></svg>
+<li><pre class="fig-code"><code><span><b>12</b>int *b = realloc(a, 2 * s);</span><span class="is-now"><b>17</b>b[2] = 30;</span></code></pre>
+<svg viewBox="0 0 360 212" role="img" aria-label="The third place of the new piece now holds 30."><text class="fig-name" x="40" y="28" text-anchor="start">a</text><rect class="fig-box" x="40" y="38" width="112" height="44" rx="6" stroke-dasharray="5 5"/><text class="fig-tag" x="96" y="66" text-anchor="middle">given back</text><rect class="fig-box" x="40" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="68.0" y="167" text-anchor="middle">10</text><rect class="fig-box" x="96" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="124.0" y="167" text-anchor="middle">20</text><rect class="fig-box is-hot" x="152" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="180.0" y="167" text-anchor="middle">30</text><rect class="fig-box" x="208" y="138" width="56" height="44" rx="6"/><text class="fig-value" x="236.0" y="167" text-anchor="middle">?</text><text class="fig-name" x="40" y="204" text-anchor="start">b</text></svg>
 <p>The program fills the new places through the new address.</p></li>
 </ol>
 <div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
 </figure>
-<p>Sometimes there is free memory right behind the old piece. Then the address can stay the same, and nothing is copied. A program cannot know this, so it always uses the new address.</p>
+<p>The picture shows memory that has to move. In a small program like this one, there is often free memory right behind the old piece. Then the address stays the same, and nothing is copied. A program cannot know this, so it always uses the new address.</p>
 <h3>Watch for</h3>
 <p>When there is no room, <code>realloc</code> hands back NULL, and the old memory still belongs to the program. So store the new address in a second variable first. Otherwise the old address is lost.</p>
 <p>A list that grows often takes twice as many places each time. From 2 places to 1024 it then needs only 9 steps.</p>

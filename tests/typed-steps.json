@@ -1512,6 +1512,21 @@
        "hint": "The page typed other numbers"
       },
       {
+       "name": "the address stored too early",
+       "replace": [
+        [
+         "            int *b = realloc(a, size);\n",
+         "            int *b = realloc(a, size);\n            a = b;\n"
+        ],
+        [
+         "            }\n            a = b;\n",
+         "            }\n"
+        ]
+       ],
+       "phase": "source",
+       "hint": "Your program stores the new address over the old one."
+      },
+      {
        "name": "the old address lost",
        "replace": [
         [

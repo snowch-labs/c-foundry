@@ -135,7 +135,8 @@ int main(void) {
 #include &lt;stdlib.h&gt;
 
 char *copy(const char *text) {
-    char *p = malloc(20);
+    size_t size = strlen(text) + 1;
+    char *p = malloc(size);
     if (p != NULL) {
         strcpy(p, text);
     }
@@ -167,7 +168,7 @@ int main(void) {
 <template data-fix-hint data-phase="variant-fail">The page used the word chocolate in place of tea. Then coffee is the shorter word, and the program should print it.</template>
 <template data-hint-general>The program asks for memory twice, once for each word. How often does it give memory back?</template>
 <template data-fix-pass>The program asks for memory twice and gives memory back twice. The third pointer only holds one of the two addresses.</template>
-<template data-answer data-answer-lines="24-26"><p>Two of these three lines stay:</p>
+<template data-answer data-answer-lines="25-27"><p>Two of these three lines stay:</p>
 <pre class="code-block">    free(one);
     free(two);</pre>
 <p>The pointer best holds the address of one of the two words. It has no memory of its own.</p></template>

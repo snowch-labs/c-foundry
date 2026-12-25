@@ -113,7 +113,7 @@ int main(void) {
 <pre class="code-block"><code>if (p == NULL) {
     return 0;
 }</code></pre>
-<p>A program that uses the address without this question stops with a segmentation fault. The person who runs the program then sees no reason. With the question, the program can say what is wrong, or go on with less memory.</p>
+<p>Without this question, a program whose request failed usually stops with a segmentation fault. The person who runs the program then sees no reason. With the question, the program can say what is wrong, or go on with less memory.</p>
 <h3>What works</h3>
 <p>In <code>main</code> a program often prints a message and ends. The 1 tells the system that something went wrong:</p>
 <pre class="code-block"><code>if (p == NULL) {
@@ -157,6 +157,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>A is there</pre>
 <template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*p\s*\))">The program does not give its memory back. Keep the line that does this.</template>
+<template data-fix-hint data-phase="status" data-when-output="No room">Output is right now. But the page takes every end with another number than 0 for an error. Leave the line <code>return 0</code> as it was.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the size to 4000000000000.</template>
 <template data-fix-hint data-phase="variant-fail">The page asked for only 1000 bytes. There is room for them, so Output should show the line A is there.</template>
 <template data-hint-general>The program asks whether the address is NULL. Which line uses the address before this question?</template>
