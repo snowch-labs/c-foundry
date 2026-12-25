@@ -97,7 +97,7 @@ class HomeContents(unittest.TestCase):
         self.assertIn(f'</p>\n<p class="how-link"><a href="{folder}">{question}</a></p>\n<ul class="home-facts">', home)
         page = (ROOT/'site'/folder/'index.html').read_text()
         self.assertIn(f'<h1>{question}</h1>', page)
-        for words in ('What is real', 'What is different', 'Where your work is kept'):
+        for words in ('What is real', 'What is different', 'What makes this possible in a browser?', 'Where your work is kept'):
             self.assertIn(f'<h2>{words}</h2>', page)
         self.assertIn('have no part in this course', page)
         # Every machine names a chapter of the plan, and says Planned until that chapter has pages.
