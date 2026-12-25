@@ -185,6 +185,8 @@ export function mount(main, {runner, environment, built}) {
     article,
     form: formOf(article),
     task: taskOf(article),
+    // Where a chapter task says whether the program is right.
+    result: article.querySelector('[data-task-feedback]'),
     // A lesson in steps: where the learner is, from its record, then the steps
     // themselves, and what each program last showed, kept while the other is in the editor.
     stepped: article.querySelector('.steps') !== null,
@@ -529,7 +531,7 @@ export function mount(main, {runner, environment, built}) {
         lesson.compiled = true;
         lesson.source = held.source;
         lesson.warnings = held.warnings;
-        calm(lesson, 'Built before you left this page.', false);
+        calm(lesson, 'Built before you left this page.' + (lesson.result && !lesson.done ? ' To check your program again, choose Build and run.' : ''), false);
       }
       // Otherwise the output is from an earlier Linux, and is marked as earlier.
       if (draft.output && typeof draft.output.text === 'string') {
@@ -550,6 +552,7 @@ export function mount(main, {runner, environment, built}) {
           if (!lesson.compiled) calm(lesson, 'Not built on this visit.', false);
         }
       }
+      tellPassed(lesson);
       kept(lesson, 'Draft restored in this browser.');
       // Records from before the lesson form also held a typed prediction and a
       // quiz answer. Both are dropped; the draft, the output and the done mark stay.
@@ -593,6 +596,26 @@ export function mount(main, {runner, environment, built}) {
       'A lesson is done when you fix the program in its last step, and the task when your program passes its check.';
     progressText.hidden = false;
     chapterEnd?.show();
+  }
+
+  const notYet = lesson => lesson.done ? 'This program does not pass the check.' : 'Not finished yet.';
+  // Says in the task's own box whether the program is right.
+  function tell(lesson, right, words) {
+    const heading = document.createElement('strong');
+    heading.textContent = right ? 'Task done.' : notYet(lesson);
+    lesson.result.classList.toggle('is-wrong', !right);
+    lesson.result.replaceChildren(heading, ' ', words);
+    lesson.result.hidden = false;
+  }
+  function clearResult(lesson) {
+    if (!lesson.result) return;
+    lesson.result.hidden = true;
+    lesson.result.classList.remove('is-wrong');
+    lesson.result.replaceChildren();
+  }
+  // A task that was done stays done, also after a later program that does not pass.
+  function tellPassed(lesson) {
+    if (lesson.result && lesson.done) tell(lesson, true, 'You passed this task before.');
   }
 
   function complete(lesson) {
@@ -958,10 +981,12 @@ export function mount(main, {runner, environment, built}) {
     const ended = result.status ? exitMessage(result.status) :
       lesson.tinycc ? 'Built with TinyCC and ran the current source.' : 'Built and ran the current source.';
     // In steps the result of a check stands with the fix, and the status line does not repeat it.
-    lesson.status.textContent = !lesson.stepped ? ended + verdict : spec && !result.status ? '' : ended;
+    lesson.status.textContent = lesson.stepped && spec && !result.status ? '' : ended;
     lesson.compared = verdict.trim();
-    if (spec?.task && verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran your program with ')))
-      complete(lesson);
+    if (!spec?.task) return;
+    const right = verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran your program with '));
+    tell(lesson, right, verdict.trim() || failedRun(result.status));
+    if (right) complete(lesson);
   }
 
   // The runtime's sentences already say what to do next (reload, start
@@ -1025,7 +1050,7 @@ export function mount(main, {runner, environment, built}) {
       timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
     // The last check of a task was about another build.
-    if (lesson.task) lesson.task.feedback.hidden = true;
+    clearResult(lesson);
     // A program that still waits goes when the next one starts.
     if (lesson.session) endSession(lesson);
     const session = lesson.input ? openSession(lesson, data, text, timeout) : null;
@@ -1094,7 +1119,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.warnings = '';
     lesson.saved = undefined;
     lesson.missed = null;
-    if (lesson.task) lesson.task.feedback.hidden = true;
+    clearResult(lesson);
     setHint(lesson, '');
   }
 
@@ -1129,8 +1154,8 @@ export function mount(main, {runner, environment, built}) {
   }
 
   // The prediction: a radio group, or one typed number. It never blocks Build
-  // and run. Before the first run the box cannot be collapsed. After it, the
-  // choices hide and the box shows the marked choice and why, then the
+  // and run. Before the first run the box cannot be collapsed. After it, outside
+  // a lesson in steps, the choices hide and the box shows the marked choice and why, then the
   // walkthrough. Loading the faulty program closes it to a short summary.
   // "Try again" shows the choices again (askAgain).
   function renderPredict(lesson) {
@@ -1144,7 +1169,11 @@ export function mount(main, {runner, environment, built}) {
       if (opened) form.summary.removeAttribute('aria-disabled');
       else form.summary.setAttribute('aria-disabled', 'true');
     }
-    form.choices.hidden = marked;
+    // In steps the choices stay, and say which one was the answer (steps.mjs). Then
+    // the line that says the same is not needed.
+    const kept = lesson.stepped && form.radios.length > 0;
+    form.choices.hidden = marked && !kept;
+    form.result.hidden = kept;
     if (form.skip) form.skip.hidden = marked;
     for (const input of form.radios) input.checked = input.value === lesson.choice;
     if (form.guess) form.guess.value = lesson.choice;
@@ -1422,7 +1451,7 @@ export function mount(main, {runner, environment, built}) {
     const {check, feedback, general, hints, pass} = lesson.task;
     const verdict = fixVerdict({...reply, warnings: lesson.warnings, source: text}, check);
     const heading = document.createElement('strong');
-    heading.textContent = verdict.pass ? 'Task done.' : 'Not finished yet.';
+    heading.textContent = verdict.pass ? 'Task done.' : notYet(lesson);
     feedback.classList.toggle('is-wrong', !verdict.pass);
     feedback.hidden = false;
     feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
@@ -1786,6 +1815,7 @@ export function mount(main, {runner, environment, built}) {
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
       calm(lesson, (lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
+      tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
         // A record with no work is written too, so that another tab follows the reset.

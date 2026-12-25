@@ -238,6 +238,21 @@ export function mountSteps(lesson, {bring, moved}) {
     return value + ', ' + (words.length > 40 ? words.slice(0, 39).trimEnd() + '…' : words);
   }
 
+  // Once the learner has seen what happened, the choices say which one is the answer
+  // and which one was the guess. After the run they take no other guess: Try again does.
+  function markChoices() {
+    for (const label of form.choices?.querySelectorAll('.lesson-choice') ?? []) {
+      const input = label.querySelector('input'), guessed = told && input.value === lesson.choice, answer = told && input.value === form.answer;
+      input.disabled = lesson.marked;
+      label.classList.toggle('is-answer', answer);
+      label.classList.toggle('is-guess', guessed && !answer);
+      let mark = label.querySelector('.lesson-verdict');
+      if (!answer && !guessed) { mark?.remove(); continue; }
+      if (!mark) label.append(mark = make('span', 'lesson-verdict'));
+      write(mark, answer ? guessed ? 'Your guess was right' : 'The answer' : 'Your guess');
+    }
+  }
+
   function render() {
     const {marked, choice, done} = lesson, right = !choice || !form.feedback.classList.contains('is-wrong');
     // What happened gives the answer, so its row shows it only once it was read.
@@ -245,7 +260,8 @@ export function mountSteps(lesson, {bring, moved}) {
     const ended = ran.trimEnd().split('\n').at(-1).slice(0, 60);
     const asks = mode => lesson.session?.waiting && lesson.mode === mode;
     const running = mode => (lesson.busy || lesson.session) && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
-    const seen = {read: Boolean(choice) || marked, run: marked, why: told && current !== 'why', fix: done};
+    // A tick beside a guess would say that the guess was right, so it waits for the answer.
+    const seen = {read: told && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
     const result = {
       read: choice ? 'Your guess: ' + spelled(choice) : marked ? 'No guess' : '',
       run: asks('example') ? 'Waiting for you' : running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
@@ -259,6 +275,7 @@ export function mountSteps(lesson, {bring, moved}) {
       write(word, seen[id] ? ', done' : '');
       write(line, result[id]);
     }
+    markChoices();
     // A result line that comes in a step above moves the open step down. Not
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;

@@ -186,8 +186,10 @@ const assert = require('node:assert/strict');
       assert.equal(await page.textContent('#lesson-1 [data-output]'), starterOutput);
       assert.equal(await visible('#lesson-1 [data-stale]'), true);
       await step('read');
-      assert.equal(await visible('#lesson-1 [data-choices]'), false);
-      assert.equal(await visible('#lesson-1 [data-predict-result]'), true);
+      // The choices themselves say which one is the answer (CDG-174).
+      assert.equal(await visible('#lesson-1 [data-choices]'), true);
+      assert.equal(await visible('#lesson-1 [data-predict-result]'), false);
+      assert.equal(await page.locator('#lesson-1 .is-answer .lesson-verdict').innerText(), choice === answer ? 'Your guess was right' : 'The answer');
     }
     await fits('lesson 1.1 after the first run');
     // Output from an earlier visit stays hidden while the choice is not marked (CDG-83).

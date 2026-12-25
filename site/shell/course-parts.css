@@ -177,6 +177,16 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-out{display:inline-block;max-width:100%;margin-top:.3rem;padding:.3rem .55rem;background:var(--paper);border:1px solid var(--soft);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top}
 /* A choice that is only output: its text stands level with the letter. */
 .lesson-choice>.lesson-out,.lesson-choice>span>.lesson-out:only-child{margin-top:-.3rem}
+/* After the run: the right choice, the learner's own, and a line in it that says which it is. */
+.lesson-choice:has(.lesson-verdict){display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:.3rem .7rem}
+.lesson-choice:has(.lesson-verdict):has(.lesson-letter){grid-template-columns:auto auto minmax(0,1fr)}
+.lesson-choice:has(.lesson-verdict)>*{max-width:100%}
+.lesson-choice:has(input:disabled){cursor:default}
+.lesson-choice>.lesson-verdict{grid-column:1/-1;padding-left:clamp(0rem,100% - 11rem,1.9rem);font-weight:700;font-size:.95rem}
+.lesson-choice.is-guess:has(input){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lesson-choice.is-answer:has(input){border-color:var(--done);background:var(--good-bg);box-shadow:inset 0 0 0 1px var(--done)}
+.is-answer>.lesson-verdict{color:var(--done)}
+.is-answer>.lesson-verdict::before{content:"\2713";content:"\2713" / "";margin-right:.3rem}
 .lesson-feedback,.lesson-problem{border-left:5px solid var(--done);background:var(--good-bg);border-radius:var(--round-s);padding:.7rem .9rem;margin:.7rem 0}
 .lesson-feedback.is-wrong,.lesson-problem{border-color:var(--warn);background:var(--warn-bg)}
 .lesson-feedback>strong:first-child{display:block}
