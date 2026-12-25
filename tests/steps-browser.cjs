@@ -1546,6 +1546,38 @@ const assert = require('node:assert/strict');
       }
     },
 
+    // The text above the steps is about the example. In the fix step it is one closed line, which the learner can open.
+    async start() {
+      const line = '.lesson-start', words = '.intro';
+      for (const width of [320, 390, 820, 1280]) {
+        const me = await learner({width}), {page} = me, place = word => where(width, word);
+        const state = async () => [await shown(page, line), await shown(page, words)];
+        assert.deepEqual(await state(), [false, true], place('step 1'));
+        for (const id of ['run', 'why']) { await step(page, id); assert.deepEqual(await state(), [false, true], place(id)); }
+        await step(page, 'fix');
+        assert.deepEqual(await state(), [true, false], place('the fix'));
+        assert.equal(await inView(page, '[data-step=fix] .step-title'), true, place('the title of the step is in view'));
+        assert.equal(await text(page, line), 'From the start of this lesson');
+        assert.ok((await page.locator(line).boundingBox()).height >= 44, place('easy to tap'));
+        await page.locator(line).click();
+        assert.deepEqual([await page.getAttribute(line, 'aria-expanded'), await state()], ['true', [true, true]], place('opened'));
+        // A try in the same step leaves the text as the learner has it.
+        await build(page, short);
+        await rest(page);
+        assert.deepEqual(await state(), [true, true], place('after a try'));
+        await step(page, 'read');
+        assert.deepEqual(await state(), [false, true], place('back in step 1'));
+        await step(page, 'fix');
+        assert.deepEqual(await state(), [true, false], place('the fix again'));
+        await page.reload();
+        await ready(page);
+        assert.deepEqual(await state(), [true, false], place('after a reload'));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, place('fits'));
+        assert.deepEqual(me.errors, []);
+        await me.context.close();
+      }
+    },
+
     // What the page does not say, and what must not move.
     // After three wrong tries the page offers the answer, and the learner still has to run it.
     async answer() {
