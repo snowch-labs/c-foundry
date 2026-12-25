@@ -24,6 +24,23 @@ const assert = require('node:assert/strict');
       }
       assert.equal(answer.status(), 200, `${answer.status()} "${await page.title()}" at ${address}`);
     };
+    // The programs in another lesson's page, with the same second try.
+    const pageOf = async address => {
+      const get = () => page.evaluate(url => fetch(url).then(async answer => {
+        const other = new DOMParser().parseFromString(await answer.text(), 'text/html');
+        return {status:answer.status, code:other.querySelector('[data-code]')?.value,
+          starter:other.querySelector('template[data-old-starter]')?.content.textContent};
+      }), address);
+      let answer = await get();
+      if (answer.status >= 500 && again) {
+        again = false;
+        console.log(`::warning::${answer.status} for the programs in ${address}. Asking once more.`);
+        await page.waitForTimeout(3000);
+        answer = await get();
+      }
+      assert.equal(answer.status, 200, `${answer.status} for the programs in ${address}`);
+      return answer;
+    };
     const lesson = (chapter, folder) => root + 'chapters/' + chapter + '/' + folder + '/';
     const KEY = 'c-foundry:pilot:';
     const stored = id => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY + id);
@@ -252,8 +269,7 @@ const assert = require('node:assert/strict');
     // Work saved before the lesson form: a done lesson stays done, a draft is
     // kept, an untouched copy of an old starter gives way to the new one, and a
     // typed prediction or quiz answer is dropped without a message.
-    const oldStarter = await page.evaluate(() => fetch('../lesson-4/').then(r => r.text())
-      .then(text => new DOMParser().parseFromString(text, 'text/html').querySelector('template[data-old-starter]').content.textContent));
+    const oldStarter = (await pageOf('../lesson-4/')).starter;
     await seed('first-program', 'lesson-4', {code:oldStarter, prediction:'It prints Hello', quiz:{selected:'1', tried:['1'], checked:true, revealed:true}, done:true});
     const fourth = await page.locator('#lesson-4 [data-code]').evaluate(node => node.defaultValue);
     assert.notEqual(fourth, oldStarter);
@@ -291,8 +307,7 @@ const assert = require('node:assert/strict');
     assert.equal(await done('first-program-2'), false);
     assert.deepEqual(await progress(), ['Done', 'Next', '', '', '', '']);
     // An output from an earlier visit, kept with the draft. Its program is gone from Linux.
-    const secondCode = await page.evaluate(() => fetch('lesson-2/').then(r => r.text())
-      .then(text => new DOMParser().parseFromString(text, 'text/html').querySelector('[data-code]').value));
+    const secondCode = (await pageOf('lesson-2/')).code;
     await page.evaluate(code => {
       const key = 'c-foundry:pilot:first-program-2';
       const saved = JSON.parse(localStorage.getItem(key));
