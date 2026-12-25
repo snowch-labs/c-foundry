@@ -7,15 +7,15 @@
 <title>Project: a list you can ask · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../shell/app-status.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../shell/manuals.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../shell/program-input.css?v=625acd865ab9">
-<link rel="stylesheet" href="../../c-foundry.css?v=625acd865ab9">
-<script src="../../theme.js?v=625acd865ab9"></script>
-<script type="module" src="../../app.mjs?v=625acd865ab9"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=b0f553617012">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=b0f553617012">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=b0f553617012">
+<link rel="stylesheet" href="../../shell/app-status.css?v=b0f553617012">
+<link rel="stylesheet" href="../../shell/manuals.css?v=b0f553617012">
+<link rel="stylesheet" href="../../shell/program-input.css?v=b0f553617012">
+<link rel="stylesheet" href="../../c-foundry.css?v=b0f553617012">
+<script src="../../theme.js?v=b0f553617012"></script>
+<script type="module" src="../../app.mjs?v=b0f553617012"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../../">Contents</a> <span>Part 1: Start with C</span></p>
@@ -55,6 +55,11 @@ What now? <b class="program-typed">stop</b></pre></div>
 <p>The functions at the top are ready to use. The function <code>ask</code> prints a question and reads the answer into an array with 20 places. The function <code>number</code> turns digits into an int.</p>
 <details class="step-more"><summary>Hint 1</summary><p>Put a new <code>else if</code> between the test for stop and the last <code>else</code>. The test for stop shows how to compare the command.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>The branch needs two arrays of its own: one for the item, and one for the digits of the price. Call <code>ask</code> once for each of them.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>The new branch, before the last else:</p><pre class="code-block">} else if (same(word, &quot;add&quot;)) {
+    // make room for two texts
+    // ask for the item
+    // ask for the price
+    // print both in one line</pre></details>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "2", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", ""]}, {"lines": ["add", "brown bread", "13", "add", "tea", "7", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "brown bread costs 13\nWhat now? ", "Item? ", "Price? ", "tea costs 7\nWhat now? ", ""]}, {"lines": ["help", "stop"], "turns": ["What now? ", "Unknown: help\nWhat now? ", ""]}, {"lines": ["stop"], "turns": ["What now? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Unknown: add\b"><span>Your program does not know the command add yet. Hint 1 says where to start.</span></template>
@@ -93,6 +98,16 @@ What now? <b class="program-typed">stop</b></pre></div>
 <details class="step-more"><summary>Hint 1</summary><p>You need a list of texts for the items, a list of ints for the prices, and an int that counts the items so far. All three must keep their values while the loop runs, so they belong above the loop.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>The count is also the index of the next free place. Store the new item there, and then add 1 to the count.</p></details>
 <details class="step-more"><summary>Hint 3</summary><p>One index into a list of texts gives one whole text. So <code>ask</code> can read the item straight into its place: <code>names[count]</code>.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above the loop:</p><pre class="code-block">// a list of five texts
+// a list of five prices
+// how many items there are so far</pre><p>The two branches:</p><pre class="code-block">} else if (same(word, &quot;add&quot;)) {
+    // ask for the item and the price
+    // store both at the next place
+    // print both in one line
+    // count the new item
+} else if (same(word, &quot;show&quot;)) {
+    // for each item so far:
+    //     print its name and price</pre></details>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "2", "add", "tea", "7", "show", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", "Item? ", "Price? ", "tea costs 7\nWhat now? ", "milk 2\ntea 7\nWhat now? ", ""]}, {"lines": ["show", "add", "rice", "12", "show", "add", "brown bread", "3", "show", "stop"], "turns": ["What now? ", "What now? ", "Item? ", "Price? ", "rice costs 12\nWhat now? ", "rice 12\nWhat now? ", "Item? ", "Price? ", "brown bread costs 3\nWhat now? ", "rice 12\nbrown bread 3\nWhat now? ", ""]}, {"lines": ["add", "a", "1", "add", "b", "2", "add", "c", "3", "add", "d", "4", "add", "e", "5", "show", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "a costs 1\nWhat now? ", "Item? ", "Price? ", "b costs 2\nWhat now? ", "Item? ", "Price? ", "c costs 3\nWhat now? ", "Item? ", "Price? ", "d costs 4\nWhat now? ", "Item? ", "Price? ", "e costs 5\nWhat now? ", "a 1\nb 2\nc 3\nd 4\ne 5\nWhat now? ", ""]}, {"lines": ["help", "stop"], "turns": ["What now? ", "Unknown: help\nWhat now? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Unknown: show\b"><span>Your program does not know the command show yet. Hint 1 says where to start.</span></template>
@@ -139,6 +154,12 @@ What now? <b class="program-typed">stop</b></pre></div>
 <p>For an empty list the total is 0. Write a function that does the adding, so that <code>main</code> stays easy to read.</p>
 <details class="step-more"><summary>Hint 1</summary><p>The function needs the list of prices and the number of items. It hands back the sum.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>Start the sum at 0 inside the function. A loop then adds one price in each pass.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>The function, above main:</p><pre class="code-block">int total(int prices[], int count) {
+    // start a sum at 0
+    // add each price in a loop
+    // hand back the sum
+}</pre><p>The new branch:</p><pre class="code-block">} else if (same(word, &quot;total&quot;)) {
+    // call total and print the result</pre></details>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "2", "add", "tea", "7", "total", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", "Item? ", "Price? ", "tea costs 7\nWhat now? ", "Total: 9\nWhat now? ", ""]}, {"lines": ["total", "add", "rice", "120", "total", "total", "stop"], "turns": ["What now? ", "Total: 0\nWhat now? ", "Item? ", "Price? ", "rice costs 120\nWhat now? ", "Total: 120\nWhat now? ", "Total: 120\nWhat now? ", ""]}, {"lines": ["add", "a", "1", "add", "b", "20", "add", "c", "300", "add", "d", "4", "add", "e", "5", "total", "show", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "a costs 1\nWhat now? ", "Item? ", "Price? ", "b costs 20\nWhat now? ", "Item? ", "Price? ", "c costs 300\nWhat now? ", "Item? ", "Price? ", "d costs 4\nWhat now? ", "Item? ", "Price? ", "e costs 5\nWhat now? ", "Total: 330\nWhat now? ", "a 1\nb 20\nc 300\nd 4\ne 5\nWhat now? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Unknown: total\b"><span>Your program does not know the command total yet. Hint 1 says where to start.</span></template>
@@ -178,6 +199,14 @@ What now? <b class="program-typed">stop</b></pre></div>
 <p>Only the whole name counts: a search for mil does not find milk.</p>
 <details class="step-more"><summary>Hint 1</summary><p>Go through the list in a loop, and compare each name with the one that someone typed. The function <code>same</code> compares two texts.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>Only after the loop do you know that an item is missing. Keep the index of the item in an int that starts at -1, and look at that int after the loop.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>The new branch, before the last else:</p><pre class="code-block">} else if (same(word, &quot;find&quot;)) {
+    // ask for the item
+    // start with &quot;not found&quot;: -1
+    // for each item so far:
+    //     same name? keep its index
+    // after the loop:
+    //     found? print its price
+    //     if not, say so</pre></details>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "2", "add", "tea", "7", "find", "tea", "find", "milk", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", "Item? ", "Price? ", "tea costs 7\nWhat now? ", "Item? ", "tea costs 7\nWhat now? ", "Item? ", "milk costs 2\nWhat now? ", ""]}, {"lines": ["find", "milk", "stop"], "turns": ["What now? ", "Item? ", "No milk\nWhat now? ", ""]}, {"lines": ["add", "rice", "12", "find", "ric", "find", "rice", "find", "brown bread", "show", "total", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "rice costs 12\nWhat now? ", "Item? ", "No ric\nWhat now? ", "Item? ", "rice costs 12\nWhat now? ", "Item? ", "No brown bread\nWhat now? ", "rice 12\nWhat now? ", "Total: 12\nWhat now? ", ""]}, {"lines": ["add", "a", "1", "add", "b", "2", "add", "c", "3", "add", "d", "4", "add", "e", "5", "find", "e", "find", "a", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "a costs 1\nWhat now? ", "Item? ", "Price? ", "b costs 2\nWhat now? ", "Item? ", "Price? ", "c costs 3\nWhat now? ", "Item? ", "Price? ", "d costs 4\nWhat now? ", "Item? ", "Price? ", "e costs 5\nWhat now? ", "Item? ", "e costs 5\nWhat now? ", "Item? ", "a costs 1\nWhat now? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Unknown: find\b"><span>Your program does not know the command find yet. Hint 1 says where to start.</span></template>
@@ -220,6 +249,19 @@ The list is full</pre></div>
 <details class="step-more"><summary>Hint 1</summary><p>Write a function that looks at the text of the price and hands back 1 or 0. It counts the digits at the start, and then checks that the text ends there.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>An item is in the list only when the count grows. If the price is wrong, print the message and leave the count as it is.</p></details>
 <details class="step-more"><summary>Hint 3</summary><p>Test for the full list before the program asks for the item. Otherwise the sixth name is written past the end of the list.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>The function, above main:</p><pre class="code-block">int is_price(char text[]) {
+    // count the digits at the start
+    // hand back 1 if there are 1 to 4
+    // and the text ends after them
+}</pre><p>The two branches for add:</p><pre class="code-block">} else if (same(word, &quot;add&quot;)
+           &amp;&amp; count == 5) {
+    // say that the list is full
+} else if (same(word, &quot;add&quot;)) {
+    // ask for the item and the price
+    // a good price?
+    //     store, print and count
+    // if not:
+    //     say so, and do not count</pre></details>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "two", "show", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "What now? ", ""]}, {"lines": ["add", "milk", "2", "add", "tea", "", "add", "jam", "5x", "add", "egg", "12345", "show", "total", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "milk 2\nWhat now? ", "Total: 2\nWhat now? ", ""]}, {"lines": ["add", "a", "1", "add", "b", "2", "add", "c", "3", "add", "d", "4", "add", "e", "9999", "add", "show", "total", "find", "e", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "a costs 1\nWhat now? ", "Item? ", "Price? ", "b costs 2\nWhat now? ", "Item? ", "Price? ", "c costs 3\nWhat now? ", "Item? ", "Price? ", "d costs 4\nWhat now? ", "Item? ", "Price? ", "e costs 9999\nWhat now? ", "The list is full\nWhat now? ", "a 1\nb 2\nc 3\nd 4\ne 9999\nWhat now? ", "Total: 10009\nWhat now? ", "Item? ", "e costs 9999\nWhat now? ", ""]}, {"lines": ["add", "jam", "x", "find", "jam", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "No jam\nWhat now? ", ""]}, {"lines": ["add", "soap", "0", "show", "help", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "soap costs 0\nWhat now? ", "soap 0\nWhat now? ", "Unknown: help\nWhat now? ", ""]}]</script>
 <template data-hint-general><span>Try your program with the price 5x, with an empty price, with 12345, and with six items.</span></template>
@@ -303,14 +345,23 @@ int is_price(char text[]) {
 43
 44
 45
-46</pre>
-<textarea id="code-part-1-project" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="46" aria-describedby="position-part-1-project">#include &lt;stdio.h&gt;
+46
+47
+48
+49
+50
+51
+52</pre>
+<textarea id="code-part-1-project" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="52" aria-describedby="position-part-1-project">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 // Ask, and read one line into text
 void ask(char what[], char text[]) {
+    // Show the question
     printf(&quot;%s &quot;, what);
+    // Read one line
     fgets(text, 20, stdin);
+    // End the text at the line break
     int end = strcspn(text, &quot;\n&quot;);
     text[end] = &#x27;\0&#x27;;
 }
@@ -320,6 +371,7 @@ int same(char a[], char b[]) {
     return strcmp(a, b) == 0;
 }
 
+// Is the character one of 0 to 9?
 int is_digit(char c) {
     return c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;;
 }
@@ -329,7 +381,9 @@ int number(char text[]) {
     int n = 0;
     int i = 0;
     while (is_digit(text[i])) {
+        // From the character to its digit
         int d = text[i] - &#x27;0&#x27;;
+        // Move the others left, add d
         n = n * 10 + d;
         i++;
     }
