@@ -38,7 +38,9 @@ const LESSONS = {
 // leads here without scripts; links to it move in place.
 const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
-const ROUTES = ['', 'how-it-works/', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
+// The projects at the end of a part.
+const PROJECTS = ['projects/list-you-can-ask/'];
+const ROUTES = ['', 'how-it-works/', ...PROJECTS, ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 
 export const shell = defineShell({
   appId: 'c-foundry',
@@ -106,7 +108,7 @@ export const shell = defineShell({
     text: {
       which: 'Which entries', search: 'Search all entries',
       // A task and a chapter's page list what the whole chapter uses.
-      here: route => /\/lesson-\d+\/$/.test(route) ? 'In this lesson' : 'In this chapter',
+      here: route => /\/lesson-\d+\/$/.test(route) ? 'In this lesson' : route.startsWith('projects/') ? 'In this project' : 'In this chapter',
       found: count => count === 1 ? '1 entry found.' : `${count} entries found.`, none: 'Nothing found.',
     },
   },

@@ -100,3 +100,9 @@
 .look-up{margin:.4rem 0}
 html:not(.has-manuals) .look-up{visibility:hidden}
 @media print{.look-up{display:none}}
+/* A project: the editor and Output stand in the open step. */
+.project-steps{margin-top:var(--gap)}
+.project-steps .lesson-form{margin-top:1rem}
+.project-steps .lesson-form>.lesson-card{border:0;padding:0;background:none}
+.project-steps .lesson-run{margin-top:1rem}
+.project-text>:first-child{margin-top:.2rem}

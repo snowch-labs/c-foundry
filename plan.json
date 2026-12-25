@@ -2,6 +2,7 @@
   "parts": [
     {
       "title": "Start with C",
+      "project": {"folder": "list-you-can-ask", "id": "part-1-project", "title": "A list you can ask"},
       "summary": "Write small programs that decide, repeat, and work with lists and text.",
       "chapters": [
         {"folder": "first-program", "title": "Your first C program",

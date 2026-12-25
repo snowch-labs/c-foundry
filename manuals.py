@@ -240,6 +240,11 @@ def reference(site=contents.SITE):
             lessons[unit['href']] = [entry['id'] for entry in ENTRIES if entry['id'] in (whole if task else own)]
         lessons[f'chapters/{chapter["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in whole]
     unused = [entry['id'] for entry in ENTRIES if entry['id'] not in first]
+    # A project uses what the chapters of its part use.
+    for part in contents.read_plan():
+        if 'project' in part:
+            known = {name for chapter in part['chapters'] for name in lessons[f'chapters/{chapter["folder"]}/']}
+            lessons[f'projects/{part["project"]["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in known]
     contents.require(not unused, 'No lesson uses ' + ', '.join(unused))
     for entry in ENTRIES:
         # A function that is not in stdio.h needs a line of its own at the top.
