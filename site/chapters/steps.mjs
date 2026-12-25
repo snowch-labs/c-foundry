@@ -238,11 +238,11 @@ export function mountSteps(lesson, {bring, moved}) {
     return value + ', ' + (words.length > 40 ? words.slice(0, 39).trimEnd() + '…' : words);
   }
 
-  // Once the learner has seen what happened, the choices say which one is the answer
-  // and which one was the guess. After the run they take no other guess: Try again does.
+  // Once the program has run, the choices say which one is the answer and which one
+  // was the guess. They take no other guess then: Try again does.
   function markChoices() {
     for (const label of form.choices?.querySelectorAll('.lesson-choice') ?? []) {
-      const input = label.querySelector('input'), guessed = told && input.value === lesson.choice, answer = told && input.value === form.answer;
+      const input = label.querySelector('input'), guessed = lesson.marked && input.value === lesson.choice, answer = lesson.marked && input.value === form.answer;
       input.disabled = lesson.marked;
       label.classList.toggle('is-answer', answer);
       label.classList.toggle('is-guess', guessed && !answer);
@@ -260,10 +260,12 @@ export function mountSteps(lesson, {bring, moved}) {
     const ended = ran.trimEnd().split('\n').at(-1).slice(0, 60);
     const asks = mode => lesson.session?.waiting && lesson.mode === mode;
     const running = mode => (lesson.busy || lesson.session) && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
-    // A tick beside a guess would say that the guess was right, so it waits for the answer.
-    const seen = {read: told && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
+    // The run answers the question, so from then on its step says whether the guess was right.
+    const wrong = marked && !right;
+    const verdict = (/[.!?…]$/.test(spelled(choice)) ? ' ' : '. ') + (right ? 'It was right.' : 'It was not right.');
+    const seen = {read: marked && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
     const result = {
-      read: choice ? 'Your guess: ' + spelled(choice) : marked ? 'No guess' : '',
+      read: choice ? 'Your guess: ' + spelled(choice) + (marked ? verdict : '') : marked ? 'No guess' : '',
       run: asks('example') ? 'Waiting for you' : running('example') ? 'Still running' : !marked && missed('example') ? 'The program did not finish' :
         !marked || !ran ? '' : /(^|\n\n)\w+ errors:\n/.test(ran) ? 'The program did not build' : 'Output ended with: ' + ended,
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + spelled(form.answer),
@@ -272,7 +274,9 @@ export function mountSteps(lesson, {bring, moved}) {
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
-      write(word, seen[id] ? ', done' : '');
+      item.classList.toggle('is-missed', id === 'read' && wrong);
+      // While the step is closed its line says the same.
+      write(word, seen[id] ? ', done' : id === 'read' && wrong && current === id ? ', not right' : '');
       write(line, result[id]);
     }
     markChoices();

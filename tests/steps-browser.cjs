@@ -367,7 +367,7 @@ const assert = require('node:assert/strict');
         assert.deepEqual(now.done, ['run', 'why', 'fix'], 'a tick never stands beside a wrong answer');
         await fits('fixed');
         // A finished step says so to a screen reader. The step with a wrong guess does not.
-        assert.equal(await page.getByRole('button', {name: /^Step 1 of 4: Read the program and guess ?Your guess: Yes$/}).count(), 1);
+        assert.equal(await page.getByRole('button', {name: /^Step 1 of 4: Read the program and guess ?Your guess: Yes\. It was not right\.$/}).count(), 1);
         assert.equal(await page.getByRole('button', {name: /^Step 2 of 4: Run the program ?, done Output ended with: Second$/}).count(), 1);
         // Nothing covers the controls at the end of the page.
         await page.evaluate(() => scrollTo(0, 99999));
@@ -739,16 +739,16 @@ const assert = require('node:assert/strict');
       const cases = [
         ['a choice', {...long, choice: 'Yes'}, 'read', ['Your guess: Yes', '', '', '']],
         ['a changed example', {...long, code: starter + '// mine\n'}, 'read', ['', '', '', '']],
-        ['a marked guess', {...long, choice: 'Yes', marked: true, opened: true, output}, 'why', ['Your guess: Yes', 'Output ended with: Second', 'The answer was No', '']],
+        ['a marked guess', {...long, choice: 'Yes', marked: true, opened: true, output}, 'why', ['Your guess: Yes. It was not right.', 'Output ended with: Second', 'The answer was No', '']],
         ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', 'Output ended with: Second', 'Answer: no third line', '']],
         ['a question asked again', {...long, opened: true, fix: faulty + '// mine\n'}, 'read', ['', '', '', 'Not fixed yet']],
         ['a fix while the question is open again', {...long, mode: 'fix', opened: true, fix: faulty + '// mine\n'}, 'fix', ['', '', '', 'Not fixed yet']],
         ['a fix not finished', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: faulty + '// mine\n',
-          output: {text: 'Ready\nSet', source: faulty, last: 'Ready\nSet'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Not fixed yet']],
+          output: {text: 'Ready\nSet', source: faulty, last: 'Ready\nSet'}}, 'fix', ['Your guess: No. It was right.', '', 'Your guess was right', 'Not fixed yet']],
         ['a finished lesson', {...long, mode: 'fix', choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true,
-          output: {text: 'Ready\nSet\nGo', source: FIXED(faulty), last: 'Ready\nSet\nGo'}}, 'fix', ['Your guess: No', '', 'Your guess was right', 'Fixed']],
+          output: {text: 'Ready\nSet\nGo', source: FIXED(faulty), last: 'Ready\nSet\nGo'}}, 'fix', ['Your guess: No. It was right.', '', 'Your guess was right', 'Fixed']],
         ['a finished lesson at the example', {...long, choice: 'No', marked: true, opened: true, fix: FIXED(faulty), done: true}, 'why',
-          ['Your guess: No', '', 'Your guess was right', 'Fixed']],
+          ['Your guess: No. It was right.', '', 'Your guess was right', 'Fixed']],
         ['a record without the form', {code: starter + '// old\n', done: true}, 'read', ['', '', '', 'Fixed']],
       ];
       for (const [name, value, id, results] of cases) for (const width of [390, 820]) {
@@ -796,20 +796,20 @@ const assert = require('node:assert/strict');
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
         const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1);
-        const said = value => one.words[value] ?? value, right = ['Your guess: ' + said(answer), '', 'Your guess was right'];
+        const said = value => one.words[value] ?? value, ends = (words, end) => words + (/[.!?…]$/.test(words) ? ' ' : '. ') + end, right = [ends('Your guess: ' + said(answer), 'It was right.'), '', 'Your guess was right'];
         if (one.id === 'values-3') assert.equal(said('A'), 'A, 3.5 1');
         const cases = [
           ['a choice', {...long, choice: wrong}, 'read', ['Your guess: ' + said(wrong), '', '', '']],
           ['a changed example', {...long, code: one.starter + '// mine\n'}, 'read', ['', '', '', '']],
-          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', '']],
-          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', ['Your guess: ' + said(wrong), ended, 'The answer was ' + said(answer), '']],
+          ['a right guess', {...long, choice: answer, marked: true, opened: true, output}, 'why', [right[0], ended, 'Your guess was right', '']],
+          ['a wrong guess', {...long, choice: wrong, marked: true, opened: true, output}, 'why', [ends('Your guess: ' + said(wrong), 'It was not right.'), ended, 'The answer was ' + said(answer), '']],
           ['a run without a guess', {...long, marked: true, opened: true, output}, 'why', ['No guess', ended, 'Answer: ' + one.answerText, '']],
           ['a question asked again', {...long, opened: true, fix: mine}, 'read', ['', '', '', 'Not fixed yet']],
           ['a fix not finished', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: mine, output: {text: 'x', source: mine, last: 'x'}}, 'fix', [...right, 'Not fixed yet']],
           ['the faulty program loaded', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty}, 'fix', [...right, '']],
           ['a finished lesson', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output: {text: one.target, source: one.fixed, last: one.target}}, 'fix', [...right, 'Fixed']],
           ['a finished lesson with the fault back', {...long, mode: 'fix', choice: answer, marked: true, opened: true, fix: one.faulty, done: true}, 'fix', [...right, 'Fixed']],
-          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', ['Your guess: ' + said(answer), ended, 'Your guess was right', 'Fixed']],
+          ['a finished lesson at the example', {...long, choice: answer, marked: true, opened: true, fix: one.fixed, done: true, output}, 'why', [right[0], ended, 'Your guess was right', 'Fixed']],
           ['a restart', {started: 'x'}, 'read', ['', '', '', '']],
           ...one.old.map(old => ['an untouched old starter', {...long, code: old, done: true}, 'read', ['', '', '', 'Fixed']]),
         ];
@@ -974,7 +974,7 @@ const assert = require('node:assert/strict');
         await build(page, good);
         // Also beside the question. Changed code is not cleared without asking.
         await step(page, 'read');
-        assert.deepEqual(await marks(page), [{}, true, ['run']], 'the answer is not read yet');
+        assert.deepEqual(await marks(page), [{No: 'Your guess was right'}, true, ['read', 'run']], 'right after the run');
         await next(page, 'why');
         await step(page, 'read');
         assert.deepEqual(await marks(page), [{No: 'Your guess was right'}, true, ['read', 'run', 'why']]);
@@ -1114,7 +1114,7 @@ const assert = require('node:assert/strict');
         await same(page, old);
         if (!deaf) {
           const now = await state(old);
-          assert.deepEqual([now.open, now.results], [['read'], ['Your guess: No', 'Output ended with: Second', 'Answer', 'Fixed'].map((words, index) => index === 2 ? now.results[2] : words)], place);
+          assert.deepEqual([now.open, now.results], [['read'], ['Your guess: No. It was right.', 'Output ended with: Second', 'Answer', 'Fixed'].map((words, index) => index === 2 ? now.results[2] : words)], place);
           assert.equal(await old.locator('input[value=Yes]').isDisabled(), true, 'the question is answered there too');
         } else await old.check('input[value=Yes]');
         if (deaf) await next(old, 'run');
@@ -1468,7 +1468,7 @@ const assert = require('node:assert/strict');
           if (choice) await beside.page.check(`input[value="${choice}"]`);
           await build(beside.page, good);
           await at(beside.page, 'read', null);
-          assert.deepEqual((await state(beside.page)).done, ['run']);
+          assert.deepEqual((await state(beside.page)).done, ['read', 'run']);
           assert.equal(await main(beside.page), 'Next: what happened', where(width, 'run from step 1, guess: ' + choice));
           await next(beside.page, 'why');
           await at(beside.page, 'why');

@@ -1225,7 +1225,8 @@ export function mount(main, {runner, environment, built}) {
     fold(form.explain, true);
     lesson.steps?.answered(lesson.output.textContent);
     // Heard where it is seen: in steps the answer has a step of its own.
-    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'why' ? 'The answer is in step 3.' :
+    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'why' ? !lesson.choice ? 'The answer is in step 3.' :
+      `Your guess was ${form.feedback.classList.contains('is-wrong') ? 'not ' : ''}right. Step 3 says why.` :
       form.feedback.textContent.replace(/\s+/g, ' ').trim();
     save(lesson);
   }

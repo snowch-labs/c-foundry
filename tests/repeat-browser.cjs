@@ -272,7 +272,7 @@ const assert = require('node:assert/strict');
     // The new guess is marked by the next run.
     await page.check('input[value="C"]');
     await build('3 1\n');
-    assert.equal(await text('[data-announce]'), 'The answer is in step 3.');
+    assert.match(await text('[data-announce]'), /^Your guess was (not )?right\. Step 3 says why\.$/);
     await step('why');
     assert.match(await text('[data-predict-feedback]'), /^You chose C\. Output matches\./);
     assert.equal(await visible('[data-explain]'), true);

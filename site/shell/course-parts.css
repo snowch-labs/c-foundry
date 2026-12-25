@@ -228,6 +228,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .step:has([aria-current=step]){border-color:var(--accent)}
 .step-title [aria-current=step]::before{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 .step.is-done .step-title button::before{content:"\2713";content:"\2713" / "";color:var(--paper);background:var(--done);border-color:var(--done)}
+.step.is-missed .step-title button::before{content:"\2717";content:"\2717" / "";color:var(--paper);background:var(--warn);border-color:var(--warn)}
 .step-body{padding:0 .9rem .9rem}
 .step-body>:first-child,.step-body>:is(.lesson-fix,.lesson-explain)>:first-child{margin-top:.2rem}
 .step-next,.step-need{margin:1rem 0 0}

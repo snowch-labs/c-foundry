@@ -1166,7 +1166,11 @@
     },
     "CDG-174": {
       "verdict": "meets",
-      "evidence": "Step 1 gets a tick only after a right guess, once the learner has read what happened. The choices say The answer, Your guess, or Your guess was right (site/chapters/steps.mjs, tests/steps-browser.cjs)."
+      "evidence": "As soon as the example has run, step 1 shows a tick after a right guess and a cross after a wrong one, and its line says which. The choices say The answer, Your guess, or Your guess was right (site/chapters/steps.mjs, tests/steps-browser.cjs)."
+    },
+    "CDG-175": {
+      "verdict": "meets",
+      "evidence": "The result of Run and check stands in a box of its own, in fix steps and in chapter tasks. A task that passed still says so after coming back (site/chapters/pilot.mjs, tests/pilot-browser.cjs)."
     }
   }
 }
