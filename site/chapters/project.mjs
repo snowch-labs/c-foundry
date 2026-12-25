@@ -40,7 +40,7 @@ export function projectOf(article, hintRules) {
     get hints() { return project.step.hints; },
     get general() { return project.step.general; },
     get pass() { return project.step.pass; },
-    get check() { return {...project.step.check, faulty: project.base ?? article.querySelector('[data-code]').defaultValue}; },
+    get check() { return project.step.check; },
     // The step that a record names, or the first one.
     enter(draft) {
       const stage = Number.isSafeInteger(draft?.stage) ? Math.min(Math.max(draft.stage, 0), steps.length - 1) : 0;
