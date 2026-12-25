@@ -22,13 +22,13 @@
 <h1>How can a browser run real C programs?</h1>
 <p class="lead">Your browser runs a program that behaves like a computer. Real Linux runs on that computer, with a real C compiler.</p>
 <figure class="how-map">
-<p class="how-you">You press Run</p>
+<p class="how-you">You press Build and run</p>
 <div class="how-browser">
 <p class="how-label">All of this happens in your browser</p>
 <ol>
-<li><strong>GCC builds your program</strong><span>GCC 12.2 is a C compiler, and many Linux programs are built with it. It turns your text into instructions for the processor.</span></li>
+<li><strong>GCC builds your program</strong><span>GCC 12.2 is a C compiler, and many Linux programs are built with it. It turns your text into instructions for the processor. In Settings you can choose TinyCC, a smaller compiler, instead.</span></li>
 <li><strong>Linux starts your program</strong><span>It gives the program memory, and passes on what you type.</span></li>
-<li><strong>v64, the simulated computer, runs the instructions</strong><span>Your program runs until it ends, or until you stop it.</span></li>
+<li><strong>v64, the simulated computer, runs the instructions</strong><span>The program ends by itself, or you stop it, or the page stops it when it runs too long.</span></li>
 </ol>
 </div>
 <p class="how-you">You see the output, or the message of the compiler</p>
@@ -36,12 +36,14 @@
 <div class="how-two">
 <section><h2>What is real</h2><ul>
 <li><strong>The compiler.</strong> You get the errors and warnings that GCC 12.2 gives on any Linux computer.</li>
-<li><strong>Linux.</strong> It is Debian 12, one of the well-known kinds of Linux. It can stop a program that uses memory of others.</li>
+<li><strong>Linux.</strong> It is Debian 12, one of the well-known kinds of Linux. It can stop a program that uses memory it may not use.</li>
 <li><strong>Your programs.</strong> You can build the same text with GCC on a computer of your own.</li>
 </ul></section>
 <section><h2>What is different</h2><ul>
 <li><strong>Speed.</strong> Building and running take longer than on a computer of your own.</li>
-<li><strong>The start.</strong> Linux needs some seconds to start before your first program runs.</li>
+<li><strong>The first start.</strong> It downloads Linux, and can take a few minutes. Later starts are faster.</li>
+<li><strong>Long runs.</strong> The page stops a program that still runs after 30 seconds. In some lessons it does so after 10.</li>
+<li><strong>The computer.</strong> It has one processor, no network and no screen for pictures, so programs read and print text.</li>
 </ul></section>
 </div>
 <h2>What is v64?</h2>
