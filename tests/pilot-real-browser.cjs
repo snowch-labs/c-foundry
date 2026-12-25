@@ -106,7 +106,10 @@ const PART = process.env.PART || 'all';
         await fill(id, code);
         await build(id, edit.status ? 'Program exited with status ' + edit.status + '.' : 'Built and ran');
         assert.equal(await ended(), edit.status ? 'program-failed' : 'done');
-        assert.equal(await output(id), edit.output, edit.lesson);
+        const shown = await output(id);
+        // Lesson 8.7 is about a warning of GCC, which stands above what the program prints.
+        if (edit.warns) assert.ok(shown.includes(edit.warns) && shown.endsWith('\n\n' + edit.output), shown);
+        else assert.equal(shown, edit.output, edit.lesson);
         await fill(id, original);
       }
     };

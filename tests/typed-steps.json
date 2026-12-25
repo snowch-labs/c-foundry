@@ -1353,7 +1353,7 @@
         ]
        ],
        "phase": "output",
-       "hint": "The page typed a number that is too large, and your program printed a negative number."
+       "hint": "The page typed a number that is too large, and your program printed another number."
       },
       {
        "name": "refuses the largest int",
@@ -1391,6 +1391,44 @@
         [
          "        *n = *n + d;",
          "        *n = *n + d;\n        if (*n < 0) {\n            return 0;\n        }"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The page typed a number that is too large, and your program printed another number."
+      },
+      {
+       "name": "a check of the sum afterwards",
+       "replace": [
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        *n = *n + d;",
+         "        *n = *n + d;\n        if (*n < 0) {\n            return 0;\n        }"
+        ]
+       ],
+       "phase": "source",
+       "hint": "Your program looks at the number after a calculation."
+      },
+      {
+       "name": "smaller than before",
+       "replace": [
+        [
+         "        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        *n = *n * 10;",
+         "        int old = *n;\n        *n = *n * 10;"
+        ],
+        [
+         "        *n = *n + d;",
+         "        *n = *n + d;\n        if (*n < old) {\n            return 0;\n        }"
         ]
        ],
        "phase": "output",

@@ -109,7 +109,7 @@ int main(void) {
 <pre class="code-block"><code>return b &lt;= INT_MAX - a;</code></pre>
 <p>With 1500000000 bytes in use, the room is 647483647. This subtraction cannot overflow when <code>a</code> is 0 or more.</p>
 <h3>Watch for</h3>
-<p>This check is for numbers that are 0 or more. The sum of two negative numbers can go past the other end of the range. For two negative numbers, compare with the smallest int:</p>
+<p>This check is for numbers that are 0 or more. The sum of two negative numbers can go past the other end of the range. One negative and one positive number always have a sum that fits. For two negative numbers, compare with the smallest int:</p>
 <pre class="code-block"><code>return b &gt;= INT_MIN - a;</code></pre>
 <p class="takeaway"><strong>Remember:</strong> Ask before you add. The sum fits when the second number is not larger than the room that the first number leaves.</p>
 </div>
@@ -149,11 +149,11 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>2147483647</pre>
-<template data-fix-hint data-phase="source" data-when-code="(?:\*sum\s*\+\s*cents|cents\s*\+\s*\*sum)\s*&lt;=?\s*(?:0|\*sum|cents)">Your program looks at the sum after the addition. When the sum is too large, C does not say what comes out. Ask before the program adds.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?:\*sum\s*\+\s*cents|cents\s*\+\s*\*sum)\s*\)?\s*(?:&lt;=?\s*(?:0|\*sum|cents)|/)|(?:0|\*sum|cents)\s*&gt;=?\s*\(?\s*(?:\*sum\s*\+\s*cents|cents\s*\+\s*\*sum)|(\*?\w+)\s*(?:=[^;]*\+[^;]*|\+=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))">Your program looks at the sum after the addition. When the sum is too large, C does not say what comes out. Ask before the program adds.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the call that pays 500.</template>
 <template data-fix-hint data-phase="variant-fail">The page paid 47 cents in place of 500. This payment still fits exactly, so Output should show 2147483647 and no Full.</template>
 <template data-hint-general>The condition adds first and compares afterwards, so the sum has already gone past the largest int. How much room is left before the payment?</template>
-<template data-fix-pass>The program asks whether the payment fits before it adds.</template>
+<template data-fix-pass>Your program refused the payment that does not fit, and took the payment that fits exactly. With a check before the addition, the sum never goes past the largest int.</template>
 <template data-answer data-answer-lines="5"><p>The condition should be:</p>
 <pre class="code-block">    if (cents &gt; INT_MAX - *sum) {</pre>
 <p>The largest int minus the sum is the room that is left. A payment that is larger than this room does not fit.</p></template>

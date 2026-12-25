@@ -188,18 +188,12 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. Here the last chapter is put in the second part.
+  // The part with the lesson to continue with is open. The last chapter is in the second part.
   {
     const last = LESSONS.at(-1).replace('-task', '');
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
-    await page.route(root, async route => {
-      const reply = await route.fetch(), html = await reply.text();
-      const row = new RegExp(`<li><a href="chapters/${last}/"[^\n]*\n`).exec(html)[0];
-      const part = `<details class="home-part"><summary><h3>Second</h3></summary><ol class="home-rows">${row}</ol></details>\n`;
-      await route.fulfill({response: reply, body: html.replace(row, '').replace(/<\/details>\n/, found => found + part)});
-    });
     await page.goto(root);
-    await page.locator('main > details.home-part').nth(1).locator('[data-chapter]').waitFor();
+    await page.locator('main > details.home-part').nth(1).locator(`[data-chapter="${last}"]`).waitFor();
     assert.equal((await state(page)).href, `chapters/${last}/lesson-1/`);
     assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(part => part.open)), [false, true, ...Array(await page.locator('main > details.home-part').count() - 2).fill(false)]);
     assert.ok(await page.locator(`[data-chapter="${last}"]`).isVisible());

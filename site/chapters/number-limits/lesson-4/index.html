@@ -95,9 +95,9 @@ int main(void) {
 <svg viewBox="0 0 360 152" role="img" aria-label="A line from 0 to the largest int. The numbers a, middle and b lie on the line. The sum a plus b lies far to the right of its end."><rect class="fig-box" x="20" y="62" width="202" height="16" rx="6"/><path class="fig-arrow is-copy" d="M222 70 L340 70"/><circle class="fig-dot" cx="133" cy="70" r="6"/><circle class="fig-dot" cx="171" cy="70" r="6"/><circle class="fig-dot" cx="208" cy="70" r="6"/><circle class="fig-dot" cx="321" cy="70" r="6"/><text class="fig-name" x="133" y="46" text-anchor="middle">a</text><text class="fig-name" x="208" y="46" text-anchor="middle">b</text><text class="fig-name" x="321" y="46" text-anchor="middle">a + b</text><text class="fig-name" x="171" y="104" text-anchor="middle">middle</text><text class="fig-name" x="20" y="104" text-anchor="start">0</text><path class="fig-arrow is-copy" d="M222 54 L222 124"/><text class="fig-under" x="222" y="144" text-anchor="middle">largest int</text></svg>
 <figcaption>Both numbers and their middle fit in an int. The sum does not.</figcaption>
 </figure>
-<p>The right result is 1600000000, and an int has room for this number. But on the way to the result, the program needs the sum, and the sum is past the largest int.</p>
+<p>The right result is 1600000000, and an int has room for this number. But on the way to the result, the program needs the sum, and the sum is past the largest int. C does not say what comes out then, so another compiler could print another number.</p>
 <h3>What works</h3>
-<p>Start at the smaller number and add half of the distance:</p>
+<p>For numbers that are 0 or more, start at the smaller number and add half of the distance:</p>
 <pre class="code-block"><code>int middle = a + (b - a) / 2;</code></pre>
 <p>The distance is 800000000, and half of the distance is 400000000. Every part fits now.</p>
 <h3>Watch for</h3>
@@ -132,6 +132,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>90 percent</pre>
 <template data-fix-hint data-phase="output" data-when-output="^0 percent$">The division comes first now. In a division of two ints C drops the fraction, so a number divided by a larger one gives 0. Which other number could the program make smaller first?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the bytes so far to 30000000.</template>
+<template data-fix-hint data-phase="variant-fail" data-when-code="\bunsigned\b">The page used 45000000 bytes. An unsigned int has more room, but 45000000 times 100 is too large for an unsigned int too. Which other number could the program make smaller first?</template>
 <template data-fix-hint data-phase="variant-fail">The page used 45000000 bytes, and Output did not show 90 percent. Let the program calculate the percent.</template>
 <template data-hint-general>The program multiplies by 100 first, and 3000000000 is too large for an int. How many bytes are 1 percent of the size?</template>
 <template data-fix-pass>Every part of the calculation fits in an int now.</template>

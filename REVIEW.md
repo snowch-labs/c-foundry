@@ -872,6 +872,13 @@ pictures, hints and texts are new. All of this is project work under the MIT ter
 - The checks in lessons 8.2 and 8.3 are for numbers that are 0 or more. Lesson 8.2
   shows the check for two negative numbers.
 - Manuals has three new entries: `long long`, `unsigned char` and `%lld`.
+- Pictures (CDG-165): 8.1, 8.2, 8.4 and 8.7 have a still picture of the range, because
+  the idea is a place on a line. Lesson 8.5 has a picture in two steps, because the order
+  of the two actions is the idea. Lessons 8.3 and 8.6 have a table: the learner
+  compares numbers there, and a picture would add nothing.
+- The page refuses a program that looks at a result after the calculation, also when
+  its output is right. No rule finds every such program, so the text for a pass says
+  only what the page tried.
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet.

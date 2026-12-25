@@ -145,11 +145,11 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>2147460000</pre>
-<template data-fix-hint data-phase="source" data-when-code="(?:price\s*\*\s*count|count\s*\*\s*price)\s*&lt;=?\s*(?:0|price|count)">Your program looks at the product after the multiplication. When the product is too large, C does not say what comes out. Ask before the program multiplies.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?:price\s*\*\s*count|count\s*\*\s*price)\s*\)?\s*(?:&lt;=?\s*(?:0|price|count)|/)|(?:0|price|count)\s*&gt;=?\s*\(?\s*(?:price\s*\*\s*count|count\s*\*\s*price)|(\*?\w+)\s*(?:=[^;]*\*[^;]*|\*=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))">Your program looks at the product after the multiplication. When the product is too large, C does not say what comes out. Ask before the program multiplies.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the count to 80000.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 71582 chairs. All of them cost 2147460000 cents, which fits in an int, so the program should print this number.</template>
 <template data-hint-general>The condition belongs to an addition, and the program multiplies. Which calculation gives the highest price that is still allowed for 80000 chairs?</template>
-<template data-fix-pass>The program finds the highest price that is allowed, and never multiplies when the product is too large.</template>
+<template data-fix-pass>Your program refused the price that does not fit, and showed the price that fits. With a check before the multiplication, the product never goes past the largest int.</template>
 <template data-answer data-answer-lines="7"><p>The condition should be:</p>
 <pre class="code-block">    if (price &gt; INT_MAX / count) {</pre>
 <p>The largest int divided by the count is the highest price that still fits.</p></template>

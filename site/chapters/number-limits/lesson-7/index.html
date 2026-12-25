@@ -22,7 +22,7 @@
 <article id="lesson-7" data-lesson="number-limits-7" data-compiler="gcc" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">8.7 When an int meets an unsigned number</h1>
 <div class="intro">
-<p>The function <code>strlen</code> hands back how many characters a text has. The number has the type <code>size_t</code> which is an unsigned type: it has no negative numbers.</p>
+<p>The function <code>strlen</code> hands back how many characters a text has. The number has an unsigned type called <code>size_t</code> and this type has no negative numbers.</p>
 <p>A program often uses −1 as the place of something that it did not find.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -141,7 +141,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Too long</pre>
-<template data-fix-hint data-phase="source" data-when-code="(?:&gt;=\s*8\b|&gt;\s*7\b)">A code with exactly 8 characters is still allowed. Your condition refuses it.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?:&gt;=\s*8\b|&gt;\s*7\b|\b8\s*&lt;=|\b7\s*&lt;(?!=)|-\s*8\s*&gt;=\s*0)">A code with exactly 8 characters is still allowed. Your condition refuses it.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the code 7c4.</template>
 <template data-fix-hint data-phase="variant-fail">The page used a code with 9 characters, and Output did not show Too long.</template>
 <template data-hint-general>The length has an unsigned type, so 3 minus 8 is a huge number and not −5. Can the program compare without a subtraction?</template>

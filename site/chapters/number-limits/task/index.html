@@ -22,7 +22,7 @@
 <article id="chapter-task" data-lesson="number-limits-task" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 8 task: does the number fit?</h1>
 <div class="intro">
-<p>The program asks for a number and reads the digits as a text. The function <code>number</code> turns the digits into an int. As given, a number that is too large comes out wrong. Write the two checks that are missing.</p>
+<p>The program asks for a number and reads the digits as a text. Type digits only. The function <code>number</code> turns the digits into an int. As given, a number that is too large comes out wrong. Write the two checks that are missing.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed 3000000000.</p>
@@ -121,7 +121,8 @@ int main(void) {
 <p>The first check is for the multiplication, and the second is for the addition.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["3000000000"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["407"], "turns": ["Number? ", "407 fits\n"]}, {"lines": ["2147483647"], "turns": ["Number? ", "2147483647 fits\n"]}, {"lines": ["2147483648"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["2147483650"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["99999999999"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["0"], "turns": ["Number? ", "0 fits\n"]}, {"lines": ["1234567890123456"], "turns": ["Number? ", "Too large\n"]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["3000000000"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["407"], "turns": ["Number? ", "407 fits\n"]}, {"lines": ["2147483647"], "turns": ["Number? ", "2147483647 fits\n"]}, {"lines": ["2147483648"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["2147483650"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["5000000000"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["99999999999"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["0"], "turns": ["Number? ", "0 fits\n"]}, {"lines": ["1234567890123456"], "turns": ["Number? ", "Too large\n"]}]</script>
+<template data-task-hint data-phase="source" data-when-code="(?:\*n\s*\*\s*10\s*\+\s*d)\s*\)?\s*(?:&lt;=?\s*(?:0|\*n)|/)|(?:0|\*n)\s*&gt;=?\s*\(?\s*(?:\*n\s*\*\s*10\s*\+\s*d)|(\*?\w+)\s*(?:=[^;]*[+*][^;]*|[+*]=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))|\*n\s*&lt;\s*0|0\s*&gt;\s*\*n"><span>Your program looks at the number after a calculation. When the result is too large, C does not say what comes out. Ask before the program multiplies, and ask again before the program adds.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^-2147483648 fits$"><span>The number 2147483648 is one more than the largest int. The product fits here, but the sum with the last digit does not. Ask about the addition too.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^-"><span>The page typed a number that is too large, and your program printed a negative number. Which calculation went past the largest int before the program asked?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Too large$"><span>Your program refuses a number that fits. The largest int itself, 2147483647, is allowed.</span></template>
@@ -131,7 +132,7 @@ int main(void) {
 <template data-task-hint data-phase="time"><span>Your program went on and on. The loop needs the line that makes the index larger.</span></template>
 <template data-task-hint data-phase="more"><span>Your program asked for a second number. The question in <code>main</code> is enough.</span></template>
 <template data-hint-general><span>Do one check at a time, in the order of the list above.</span></template>
-<template data-task-pass><span>Your function asks before each calculation, so no number goes past the largest int.</span></template>
+<template data-task-pass><span>Your program was right for every number.</span></template>
 </article>
 <p data-progress data-lessons="number-limits-1 number-limits-2 number-limits-3 number-limits-4 number-limits-5 number-limits-6 number-limits-7 number-limits-task" data-finished="You have finished Chapter 8." hidden></p>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 8.7 When an int meets an unsigned number</a><a href="../">Back to Chapter 8 lessons</a></nav>
