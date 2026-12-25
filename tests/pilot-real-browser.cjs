@@ -394,7 +394,7 @@ const PART = process.env.PART || 'all';
     // The result of a check stands with the fix, and the status line is empty.
     await build('lesson-1', '');
     assert.match(await page.textContent('#lesson-1 [data-fix-feedback]'), /^Fixed\. /);
-    await step('lesson-1', 'why');
+    await step('lesson-1', 'run');
     // The example was edited above, so this asks first.
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#lesson-1 [data-predict-feedback] + .lesson-again [data-again]').click();

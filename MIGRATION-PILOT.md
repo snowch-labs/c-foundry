@@ -9,7 +9,7 @@ Draft for owner review. Under [RELEASE.md](RELEASE.md), merging this pull reques
 - Source: the owner's earlier private C Foundry repository at `91694df43ddf08da9c0ed27a93d9068ee6a72a2a`. Its name is not recorded here because it is private.
 - Target: `snowch-labs/c-foundry`. The pilot was first written against `183eee68bf7164696f8a4a17d40416e6ce3e8602` and has since been merged with `main`, including the release pipeline.
 - Runtime: the runtime-linux release pinned in `runtime.json`. The pilot was written on `snowch-labs/course-and-lab-shared`'s Browser Linux `v0.1.0-rc.4`, v64 c-dev.
-- App shell and test harness: `snowch-labs/course-and-lab-shared` at `52c503697a5281c1483b1c9af9e6da5ec37567d1`.
+- App shell and test harness: `snowch-labs/course-and-lab-shared` at `ec260beb680e7b1188d495f4affaa928ba873a5d`.
 - The old repository's `LICENSE` at the source revision says “All rights reserved” for original material. The repository owner, who administers both repositories, requested this limited migration pilot, then asked to adopt shared's MIT licence and checks. The target `LICENSE` and shipped `site/LICENSE.txt` record that request for original course work; third-party material retains its terms. The owner's statement of 2026-12-20 on authorship and scope is recorded in `REVIEW.md`.
 - On 2026-12-20 the owner stated that they wrote the original lessons with AI tools and that no other person contributed. Which tools were used is not recorded. The owner was not sure whether any material derives from a textbook, another course or a website. A search-based originality check that day found no copied or closely paraphrased text. It cannot prove originality. `REVIEW.md` records its limits.
 - No third-party manual texts, CUDA material, old emulator binaries or old generated course archives are included.
@@ -197,7 +197,7 @@ The first owner test on a phone found a dead end: What happened, opened before a
 | 2 | The run ended | Output | Next: what happened |
 | 2 | Changed code, before a run | You have changed the program. The question is about the program as given. | Build and run, with Reset example as a second button |
 | 2 | Changed code ran | Output is from the changed program. The question is about the program as given. | Reset example |
-| 2 | The program as given did not build, as planned (lesson 1.4) | The build failed, as this lesson planned. Step 3 says why. | Next: what happened |
+| 2 | The program as given did not build, as planned (lesson 1.4) | The build failed, as this lesson planned. Step 2 says why. | Next: what happened |
 | 2 | Changed code did not build | The status line, and main.c opens with its own Reset example | Build and run |
 | 2 | Stopped, or Linux failed | The status line says why | Build and run |
 | 2 | The fix is being checked | The example comes back when this build ends. | Next: what happened, or Build and run, dimmed, before the first run |
@@ -235,7 +235,7 @@ A program that asks for input adds these. While it runs, Stop program stands in 
 - A reload, and work that the long form saved, come back to one of these states. There are no others.
 - The editor never changes during a build. So a step whose program is not there yet says when it comes.
 - A closed row shows "Still running" or "The program did not finish" too.
-- The answer is read out in step 3. In step 2 a screen reader hears "The answer is in step 3."
+- The result stands in step 2, and a screen reader hears it there when the run ends. In another step it hears "Your guess was right. Step 2 says why."
 - On paper the question has the example beside it, also when it is printed from step 4, and Try it is open.
 
 Every lesson is in steps, so the script that turned the long form into steps is gone. `pilot.mjs` still has code for the long form's layout. It can go in a change of its own; reading work that the long form saved has to stay.
