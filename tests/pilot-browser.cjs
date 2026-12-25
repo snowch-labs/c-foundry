@@ -270,6 +270,7 @@ const assert = require('node:assert/strict');
     // kept, an untouched copy of an old starter gives way to the new one, and a
     // typed prediction or quiz answer is dropped without a message.
     const oldStarter = (await pageOf('../lesson-4/')).starter;
+    assert.equal(typeof oldStarter, 'string');
     await seed('first-program', 'lesson-4', {code:oldStarter, prediction:'It prints Hello', quiz:{selected:'1', tried:['1'], checked:true, revealed:true}, done:true});
     const fourth = await page.locator('#lesson-4 [data-code]').evaluate(node => node.defaultValue);
     assert.notEqual(fourth, oldStarter);
@@ -308,6 +309,7 @@ const assert = require('node:assert/strict');
     assert.deepEqual(await progress(), ['Done', 'Next', '', '', '', '']);
     // An output from an earlier visit, kept with the draft. Its program is gone from Linux.
     const secondCode = (await pageOf('lesson-2/')).code;
+    assert.equal(typeof secondCode, 'string');
     await page.evaluate(code => {
       const key = 'c-foundry:pilot:first-program-2';
       const saved = JSON.parse(localStorage.getItem(key));
