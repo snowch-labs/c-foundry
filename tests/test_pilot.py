@@ -137,7 +137,7 @@ def all_pages():
     pages = [ROOT/'site/index.html', ROOT/'site/how-it-works/index.html']
     for name in LESSON_PAGES:
         pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
-    return pages
+    return pages + sorted((ROOT/'site/projects').glob('*/index.html'))
 
 
 def parse_chapter(name):
@@ -432,7 +432,7 @@ class PilotContent(unittest.TestCase):
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, walked: walked || undefined, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record(lesson.code.value)};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
