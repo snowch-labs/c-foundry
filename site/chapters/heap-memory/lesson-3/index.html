@@ -157,7 +157,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>A is there</pre>
 <template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*p\s*\))">The program does not give its memory back. Keep the line that does this.</template>
-<template data-fix-hint data-phase="status" data-when-output="No room" data-when-code="\breturn\s+[1-9]">Output is right now. But the page takes every end with another number than 0 for an error. Leave the line <code>return 0</code> as it was.</template>
+<template data-fix-hint data-phase="status" data-when-output="No room" data-when-code="\breturn\s+[1-9]">Output is right now. But the page takes every end with another number than 0 for an error. Leave the line return 0 as it was.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the size to 4000000000000.</template>
 <template data-fix-hint data-phase="variant-fail">The page asked for only 1000 bytes. There is room for them, so Output should show the line A is there.</template>
 <template data-hint-general>The program asks whether the address is NULL. Which line uses the address before this question?</template>

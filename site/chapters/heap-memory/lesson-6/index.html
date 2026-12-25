@@ -144,33 +144,33 @@ char *copy(const char *text) {
 }
 
 int main(void) {
-    char *one = copy(&quot;tea&quot;);
-    char *two = copy(&quot;coffee&quot;);
-    if (one == NULL || two == NULL) {
+    char *s1 = copy(&quot;tea&quot;);
+    char *s2 = copy(&quot;coffee&quot;);
+    if (s1 == NULL || s2 == NULL) {
         return 1;
     }
-    char *best = one;
-    if (strlen(two) &lt; strlen(one)) {
-        best = two;
+    char *best = s1;
+    if (strlen(s2) &lt; strlen(s1)) {
+        best = s2;
     }
     printf(&quot;%s\n&quot;, best);
     free(best);
-    free(one);
-    free(two);
+    free(s1);
+    free(s2);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>coffee</pre>
 <template data-fix-hint data-phase="source" data-when-code="^    return\s+0\s*;[\s\S]*\bfree\s*\(">The program ends before it gives the memory back. Every free has to come before the line return 0.</template>
 <template data-fix-hint data-phase="source" data-when-code="\bmain\b[\s\S]*\bmalloc\s*\(">The program needs no new memory in main. Take one line out, and put nothing in its place.</template>
-<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*one\s*\))">For some words, the memory of the first word is never given back now. The program has two pieces of memory and three pointers. Which pointer has no memory of its own?</template>
-<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*two\s*\))">For some words, the memory of the second word is never given back now. The program has two pieces of memory and three pointers. Which pointer has no memory of its own?</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*s1\s*\))">For some words, the memory of the first word is never given back now. The program has two pieces of memory and three pointers. Which pointer has no memory of its own?</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*s2\s*\))">For some words, the memory of the second word is never given back now. The program has two pieces of memory and three pointers. Which pointer has no memory of its own?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the word tea.</template>
 <template data-fix-hint data-phase="variant-fail">The page used the word chocolate in place of tea. Then coffee is the shorter word, and the program should print it.</template>
 <template data-hint-general>The program asks for memory twice, once for each word. How often does it give memory back?</template>
 <template data-fix-pass>The program asks for memory twice and gives memory back twice. The third pointer only holds one of the two addresses.</template>
 <template data-answer data-answer-lines="25-27"><p>Two of these three lines stay:</p>
-<pre class="code-block">    free(one);
-    free(two);</pre>
+<pre class="code-block">    free(s1);
+    free(s2);</pre>
 <p>The pointer best holds the address of one of the two words. It has no memory of its own.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

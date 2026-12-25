@@ -129,11 +129,14 @@ int main(void) {
 </ol>
 <div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
 </figure>
+<div class="whole-program">
+<p class="whole-label">Good to know</p>
 <p>The picture shows memory that has to move. In a small program like this one, there is often free memory right behind the old piece. Then the address stays the same, and nothing is copied. A program cannot know this, so it always uses the new address.</p>
 <h3>Watch for</h3>
 <p>When there is no room, <code>realloc</code> hands back NULL, and the old memory still belongs to the program. So store the new address in a second variable first. Otherwise the old address is lost.</p>
 <p>A list that grows often takes twice as many places each time. From 2 places to 1024 it then needs only 9 steps.</p>
 <p class="takeaway"><strong>Remember:</strong> After realloc, use only the new address. The old values stand in the same order in the larger room.</p>
+</div>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>

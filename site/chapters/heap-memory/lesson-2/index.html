@@ -121,7 +121,7 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-heap-memory-2" data-fix data-fix-variant-pattern="\bcount\s*=\s*1000\b" data-fix-variant-replacement="count = 100" data-fix-variant-find="the line that sets the number of values to 1000" data-fix-variant-change="100 values in place of 1000" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-heap-memory-2" data-fix data-fix-variant-pattern="\bmax\s*=\s*1000\b" data-fix-variant-replacement="max = 100" data-fix-variant-find="the line that sets the number of values to 1000" data-fix-variant-change="100 values in place of 1000" aria-label="Fix this code">
 <p data-fix-goal>The program stores the numbers from 1 to 1000 and adds them up. Output should show their sum. But the program stops with an error. It has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -132,14 +132,14 @@ int main(void) {
 #include &lt;stdlib.h&gt;
 
 int main(void) {
-    int count = 1000;
-    size_t size = count;
+    int max = 1000;
+    size_t size = max;
     int *a = malloc(size);
-    for (int i = 0; i &lt; count; i++) {
+    for (int i = 0; i &lt; max; i++) {
         a[i] = i + 1;
     }
     int sum = 0;
-    for (int i = 0; i &lt; count; i++) {
+    for (int i = 0; i &lt; max; i++) {
         sum += a[i];
     }
     printf(&quot;%d\n&quot;, sum);
@@ -153,7 +153,7 @@ int main(void) {
 <template data-hint-general>The program asks for 1000 bytes. How many ints of 4 bytes fit into them?</template>
 <template data-fix-pass>The program has room for all 1000 numbers now. Before, the program wrote far past the end of its memory.</template>
 <template data-answer data-answer-lines="6"><p>The line should be:</p>
-<pre class="code-block">    size_t size = count * sizeof(int);</pre>
+<pre class="code-block">    size_t size = max * sizeof(int);</pre>
 <p>The program needs 1000 places, and each place takes 4 bytes.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
