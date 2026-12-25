@@ -17,6 +17,7 @@
 // headings has the steps.
 
 import { push as pushEntry, revise as reviseEntry } from '../entries.mjs';
+import { mountLessonStart } from '../shell/lesson-start.mjs';
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
@@ -194,6 +195,8 @@ export function mountSteps(lesson, {bring, moved}) {
   const asking = () => Boolean(lesson.session?.begun) && lesson.session.mode === program() && here().run !== undefined;
   const edited = () => (lesson.mode === 'fix' ? lesson.example : code.querySelector('textarea').value) !== lesson.code.defaultValue;
 
+  // The text above the steps is about the example, and the fix has a program of its own.
+  const opening = mountLessonStart(root.parentElement.querySelector(':scope > .intro'));
   const wide = matchMedia(WIDE), path = location.pathname;
   let current = 'read', ran = '', told = false, walked = false, wasBusy = false, left = false;
   let quiet = -Infinity, gliding = false, rest = 0, drawn = false;
@@ -514,6 +517,11 @@ export function mountSteps(lesson, {bring, moved}) {
       if (other === step) other.button.setAttribute('aria-current', 'step');
       else other.button.removeAttribute('aria-current');
     }
+    // The text above the steps may close or open. The steps keep their place on the screen.
+    const at = root.getBoundingClientRect().top;
+    opening.fold(id === 'fix');
+    const slid = root.getBoundingClientRect().top - at;
+    if (place && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
     arrange();
     rightProgram();
     render();

@@ -269,6 +269,10 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .edit-note{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
 .edit-note.is-problem{color:inherit;font-weight:650}
 @media(max-width:30rem){.step-body{padding:0 .6rem .8rem}.step-title button,.step-title:not(:has(button)){padding:.5rem .6rem}.lesson-code{margin-inline:-.6rem}.lesson-code :is(.bar,.edit-note,.code-news){padding-inline:.6rem}}
+/* The text above the steps, folded into one line in the step with a program of its own (lesson-start.mjs). */
+.lesson-start{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.2rem 0 .6rem;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.lesson-start::before{content:"\25B8";content:"\25B8" / ""}
+.lesson-start[aria-expanded=true]::before{content:"\25BE";content:"\25BE" / ""}
 /* From 48rem the program and its output stay on the left, and the steps change beside them. */
 .steps-bench{display:none}
 .is-wide .steps-bench{display:block;overflow-anchor:none;position:sticky;top:.5rem;min-width:0;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.7rem}
@@ -289,6 +293,8 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 
 /* On paper every step is open, and what only works on a screen is left out. */
 @media print{
+.lesson-start{display:none!important}
+.intro[hidden]{display:block!important}
 .site-header,.pager,.controls,.lesson-done,.chapter-end,.step-next,.step-need,.step-wait,.step-more,.lesson-quiet{display:none}
 .is-steps .steps-bench{position:static;max-height:none}
 .lesson-form.is-steps.is-wide{display:block;min-height:0!important}
