@@ -28,7 +28,7 @@
 <ol>
 <li><strong>A compiler builds your program</strong><span>It turns your text into instructions. GCC 12.2 does this for the processor, and many Linux programs are built with GCC. In Settings you can choose TinyCC, a smaller compiler, instead.</span></li>
 </ol>
-<p class="how-pick">Your C runs in three ways</p>
+<p class="how-pick">What runs the instructions</p>
 <div class="how-machines">
 <div class="how-machine" data-from="first-program">
 <p class="how-name"><strong>Plain C</strong></p>
@@ -36,7 +36,7 @@
 <div class="how-part">Linux</div>
 <div class="how-part">Processor: one value at a time</div>
 <div class="how-part">Memory</div>
-<p class="how-text">v64, the simulated computer, runs Linux. Linux starts your program, gives it memory, and passes on what you type.</p>
+<p class="how-text">v64, the simulated computer, runs Linux. Linux starts your program, gives it memory, and passes on what you type. You can stop the program at any time.</p>
 </div>
 <div class="how-machine" data-from="lanes">
 <p class="how-name"><strong>C with SIMD</strong> <span class="how-planned">Planned</span></p>
@@ -44,13 +44,13 @@
 <div class="how-part">Linux</div>
 <div class="how-part">Processor: several values at once<div class="how-row"><div class="how-part">4</div><div class="how-part">7</div><div class="how-part">1</div><div class="how-part">9</div></div></div>
 <div class="how-part">Memory</div>
-<p class="how-text">One instruction works on several values at once, so a query of your database needs fewer steps.</p>
+<p class="how-text">SIMD is short for single instruction, multiple data. One instruction works on several values at once, so a query of the database that you build needs fewer steps.</p>
 </div>
 <div class="how-machine" data-from="first-gpu">
 <p class="how-name"><strong>C on a GPU</strong> <span class="how-planned">Planned</span></p>
 <div class="how-part is-yours">Your database</div>
 <div class="how-part">Simulated GPU<div class="how-part">Cores</div><div class="how-part">Memory</div></div>
-<p class="how-text">A GPU, short for graphics processing unit, runs many threads. The threads choose, group and join the rows of your database.</p>
+<p class="how-text">A GPU, short for graphics processing unit, runs many threads. The threads choose, group and join the rows of the database that you build.</p>
 </div>
 </div>
 </div>
