@@ -177,12 +177,12 @@ const assert = require('node:assert/strict');
     for (const choice of ['A', 'B', 'C', '']) {
       await seed('first-program', 'lesson-1', ran(choice));
       assert.equal(await text('#lesson-1 [data-predict-feedback]'), feedbacks[choice], choice);
+      await step('run');
       assert.equal(await visible('#lesson-1 [data-predict-feedback]'), true);
       assert.equal(await text('#lesson-1 [data-predict-result]'), (choice ? `You chose ${choice}. ` : '') + `Answer: ${answerText}.`);
       assert.equal(await page.locator('#lesson-1 [data-predict-feedback]').evaluate(node => node.classList.contains('is-wrong')),
         Boolean(choice) && choice !== answer, choice);
       // Output from an earlier visit shows once the choice is marked, marked as earlier.
-      await step('run');
       assert.equal(await page.textContent('#lesson-1 [data-output]'), starterOutput);
       assert.equal(await visible('#lesson-1 [data-stale]'), true);
       await step('read');

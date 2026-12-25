@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "52c503697a5281c1483b1c9af9e6da5ec37567d1",
+  "shared_revision": "ec260beb680e7b1188d495f4affaa928ba873a5d",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -488,7 +488,7 @@
     },
     "CDG-32": {
       "verdict": "meets",
-      "evidence": "A failed build says so and keeps the older text under \"Earlier output:\", and the guess has its own answer in step 3. When a fix crashes or hands back a number other than 0, the box says that first, or gives the hint for its cause, and not a hint about the output (pull request 46, site/chapters/messages.mjs failedRun; tests/steps-browser.cjs)."
+      "evidence": "A failed build says so and keeps the older text under \"Earlier output:\", and the guess has its own result in step 2. When a fix crashes or hands back a number other than 0, the box says that first, or gives the hint for its cause, and not a hint about the output (pull request 46, site/chapters/messages.mjs failedRun; tests/steps-browser.cjs)."
     },
     "CDG-33": {
       "verdict": "partly",
@@ -702,7 +702,7 @@
     },
     "CDG-82": {
       "verdict": "meets",
-      "evidence": "After the run the answer stands in step 3, What happened, with the choice marked and a reason of one or two sentences. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
+      "evidence": "After the run the result stands in step 2, right below Output on a phone and beside it on a wide screen, with a reason of one or two sentences and Try again. Step 1 has the choices marked, and step 3 has the longer explanation. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
     },
     "CDG-83": {
       "verdict": "partly",
@@ -1166,7 +1166,11 @@
     },
     "CDG-174": {
       "verdict": "meets",
-      "evidence": "Step 1 gets a tick only after a right guess, once the learner has read what happened. The choices say The answer, Your guess, or Your guess was right (site/chapters/steps.mjs, tests/steps-browser.cjs)."
+      "evidence": "As soon as the example has run, step 1 shows a tick after a right guess and a cross after a wrong one, and its line says which. The choices say The answer, Your guess, or Your guess was right (site/chapters/steps.mjs, tests/steps-browser.cjs)."
+    },
+    "CDG-175": {
+      "verdict": "meets",
+      "evidence": "The result of Run and check stands in a box of its own, in fix steps and in chapter tasks. A task that passed still says so after coming back (site/chapters/pilot.mjs, tests/pilot-browser.cjs)."
     }
   }
 }
