@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>8.7 When an int meets an unsigned number · Chapter 8 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=ba12ef05965d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=ba12ef05965d">
+<script src="../../../theme.js?v=ba12ef05965d"></script>
+<script type="module" src="../../../app.mjs?v=ba12ef05965d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Lesson 7 of 7</span></p>
+<article id="lesson-7" data-lesson="number-limits-7" data-compiler="gcc" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">8.7 When an int meets an unsigned number</h1>
+<div class="intro">
+<p>The function <code>strlen</code> hands back how many characters a text has. The number has the type <code>size_t</code> which is an unsigned type: it has no negative numbers.</p>
+<p>A program often uses −1 as the place of something that it did not find.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-number-limits-7">main.c<span class="visually-hidden"> for lesson 8.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 8.7</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</pre>
+<textarea id="code-number-limits-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="13" aria-describedby="position-number-limits-7">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    int place = -1;
+    if (place &lt; strlen(&quot;cat&quot;)) {
+        printf(&quot;smaller\n&quot;);
+    } else {
+        printf(&quot;not smaller\n&quot;);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-number-limits-7" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-number-limits-7" data-predict data-answer="B" data-answer-text="not smaller">
+<p><span class="lesson-question" id="question-number-limits-7">The word has 3 characters. The program compares −1 with 3. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-number-limits-7">
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">smaller</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">not smaller</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> In mathematics, −1 is smaller than 3. But C first gives both numbers the unsigned type, and −1 becomes the largest number of that type.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> C first gives both numbers the unsigned type. That type has no −1, so −1 becomes its largest number.</template>
+<template data-feedback=""><strong>Answer: not smaller.</strong> C first gives both numbers the unsigned type. That type has no −1, so −1 becomes its largest number.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>GCC gives a warning while it builds the program. Which line does the warning name?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 8.7</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-number-limits-7">Output<span class="visually-hidden"> of lesson 8.7</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-number-limits-7">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>not smaller</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 150" role="img" aria-label="The numbers of the unsigned type begin at 0 and end at the largest number. The number -1 lies to the left of 0. An arrow leads from -1 to the right end."><path class="fig-arrow" d="M30 90 L30 36 L330 36 L330 76"/><path class="fig-head" d="M330 88 L323.5 76 L336.5 76 Z"/><circle class="fig-dot" cx="30" cy="98" r="6"/><rect class="fig-box" x="60" y="90" width="280" height="16" rx="6"/><circle class="fig-dot" cx="76" cy="98" r="6"/><text class="fig-name" x="30" y="130" text-anchor="middle">-1</text><text class="fig-name" x="58" y="130" text-anchor="start">0</text><text class="fig-name" x="92" y="130" text-anchor="end">3</text><text class="fig-name" x="340" y="130" text-anchor="end">largest number</text></svg>
+<figcaption>The unsigned type has no place for −1, so C uses the number at the other end.</figcaption>
+</figure>
+<p>The program prints the words not smaller. GCC warns about line 6:</p>
+<pre class="code-block"><code>comparison of integer
+expressions of different
+signedness</code></pre>
+<p>Signedness says whether a type has negative numbers. An int has them, and <code>size_t</code> does not.</p>
+<h3>What works</h3>
+<p>Store the length in an int first. Then the program compares two ints:</p>
+<pre class="code-block"><code>int length = strlen(&quot;cat&quot;);
+if (place &lt; length) {</code></pre>
+<h3>Watch for</h3>
+<p>A subtraction has the same trap. The length of a word minus 5 is never negative. For a word with 3 characters, the result is a huge number.</p>
+<p class="takeaway"><strong>Remember:</strong> Store a length in an int before you compare it with an int, or subtract from it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change −1 to 1. Predict what the program prints.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-number-limits-7" data-fix data-fix-variant-pattern="&quot;7c4&quot;" data-fix-variant-replacement="&quot;7c4d5e6f9&quot;" data-fix-variant-find="the line with the code 7c4" data-fix-variant-change="a code with 9 characters" aria-label="Fix this code">
+<p data-fix-goal>A code may have at most 8 characters. The code in this program has only 3, but the program prints Too long. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Good</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char code[10] = &quot;7c4&quot;;
+    if (strlen(code) - 8 &gt; 0) {
+        printf(&quot;Too long\n&quot;);
+    } else {
+        printf(&quot;Good\n&quot;);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Too long</pre>
+<template data-fix-hint data-phase="source" data-when-code="(?:&gt;=\s*8\b|&gt;\s*7\b)">A code with exactly 8 characters is still allowed. Your condition refuses it.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the code 7c4.</template>
+<template data-fix-hint data-phase="variant-fail">The page used a code with 9 characters, and Output did not show Too long.</template>
+<template data-hint-general>The length has an unsigned type, so 3 minus 8 is a huge number and not −5. Can the program compare without a subtraction?</template>
+<template data-fix-pass>The program compares the length itself, and no result goes below 0.</template>
+<template data-answer data-answer-lines="6"><p>The condition should be:</p>
+<pre class="code-block">    if (strlen(code) &gt; 8) {</pre>
+<p>Both numbers are 0 or more, so the comparison is right. A code with 8 characters is still allowed.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 8.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 8 task: does the number fit?</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 8.6 A number that gets cut</a><a rel="next" href="../task/">Next: Chapter 8 task: does the number fit?</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/52c503697a5281c1483b1c9af9e6da5ec37567d1">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

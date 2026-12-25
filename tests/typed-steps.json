@@ -1309,6 +1309,113 @@
        "hint": "Your program went on and on."
       }
      ]
+    },
+    {
+     "lesson": "number-limits-task",
+     "solutions": [
+      "#include <stdio.h>\n#include <limits.h>\n\n// Put the digits of text into n.\n// Hand back 1 if the number fits,\n// and 0 if it is too large.\nint number(char *text, int *n) {\n    *n = 0;\n    int i = 0;\n    while (text[i] != '\\0') {\n        int d = text[i] - '0';\n        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n        *n = *n * 10;\n        if (d > INT_MAX - *n) {\n            return 0;\n        }\n        *n = *n + d;\n        i++;\n    }\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    int n = 0;\n    printf(\"Number? \");\n    scanf(\"%19s\", text);\n    if (number(text, &n)) {\n        printf(\"%d fits\\n\", n);\n    } else {\n        printf(\"Too large\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <limits.h>\n\n// Put the digits of text into n.\n// Hand back 1 if the number fits,\n// and 0 if it is too large.\nint number(char *text, int *n) {\n    *n = 0;\n    int i = 0;\n    while (text[i] != '\\0') {\n        int d = text[i] - '0';\n        if (*n > (INT_MAX - d) / 10) {\n            return 0;\n        }\n        *n = *n * 10 + d;\n        i++;\n    }\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    int n = 0;\n    printf(\"Number? \");\n    scanf(\"%19s\", text);\n    if (number(text, &n)) {\n        printf(\"%d fits\\n\", n);\n    } else {\n        printf(\"Too large\\n\");\n    }\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <limits.h>\n\n// Put the digits of text into n.\n// Hand back 1 if the number fits,\n// and 0 if it is too large.\nint number(char *text, int *n) {\n    long long big = 0;\n    int i = 0;\n    while (text[i] != '\\0') {\n        int d = text[i] - '0';\n        big = big * 10 + d;\n        if (big > INT_MAX) {\n            return 0;\n        }\n        i++;\n    }\n    *n = big;\n    return 1;\n}\n\nint main(void) {\n    char text[20];\n    int n = 0;\n    printf(\"Number? \");\n    scanf(\"%19s\", text);\n    if (number(text, &n)) {\n        printf(\"%d fits\\n\", n);\n    } else {\n        printf(\"Too large\\n\");\n    }\n    return 0;\n}\n"
+     ],
+     "attempts": [
+      {
+       "name": "as given",
+       "replace": [
+        [
+         "        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ]
+       ],
+       "phase": "output",
+       "hint": "The page typed a number that is too large, and your program printed a negative number."
+      },
+      {
+       "name": "only the check for the product",
+       "replace": [
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ]
+       ],
+       "phase": "output",
+       "hint": "The number 2147483648 is one more"
+      },
+      {
+       "name": "only the check for the sum",
+       "replace": [
+        [
+         "        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n",
+         ""
+        ]
+       ],
+       "phase": "output",
+       "hint": "The page typed a number that is too large, and your program printed a negative number."
+      },
+      {
+       "name": "refuses the largest int",
+       "replace": [
+        [
+         "*n > INT_MAX / 10",
+         "*n >= INT_MAX / 10"
+        ]
+       ],
+       "phase": "output",
+       "hint": "Your program refuses a number that fits."
+      },
+      {
+       "name": "refuses the largest digit",
+       "replace": [
+        [
+         "d > INT_MAX - *n",
+         "d >= INT_MAX - *n"
+        ]
+       ],
+       "phase": "output",
+       "hint": "Your program refuses a number that fits."
+      },
+      {
+       "name": "looks for a negative number afterwards",
+       "replace": [
+        [
+         "        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        *n = *n + d;",
+         "        *n = *n + d;\n        if (*n < 0) {\n            return 0;\n        }"
+        ]
+       ],
+       "phase": "output",
+       "hint": "The page typed a number that is too large, and your program printed another number."
+      },
+      {
+       "name": "no counter step",
+       "replace": [
+        [
+         "        if (*n > INT_MAX / 10) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "        if (d > INT_MAX - *n) {\n            return 0;\n        }\n",
+         ""
+        ],
+        [
+         "i++",
+         "i = 0"
+        ]
+       ],
+       "phase": "time",
+       "hint": "Your program went on and on."
+      }
+     ]
     }
   ]
 }

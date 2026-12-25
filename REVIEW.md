@@ -857,3 +857,21 @@ are new project work under the MIT terms.
 - An answer whose inner loop has a counter of its own passes too.
 - Tried in Chrome with the real Linux, at the width of a phone. Not tried: Firefox,
   Safari, a real phone and a screen reader.
+
+## 2026-12-25 · Chapter 8, Numbers at their limits
+
+Seven lessons and a task about numbers that are too large for their type. The
+topics come from the project's own earlier course. The programs, questions,
+pictures, hints and texts are new. All of this is project work under the MIT terms.
+
+- The lessons have the form of the other chapters. Lesson 8.7 always builds with
+  GCC, because its warning is one that only GCC gives. The runtime pin does not change.
+- C does not say what an overflow of an int does. Lessons 8.1, 8.4 and 8.5 show
+  what this system prints, and lesson 8.1 says that another compiler may differ.
+  GCC and TinyCC print the same numbers here.
+- The checks in lessons 8.2 and 8.3 are for numbers that are 0 or more. Lesson 8.2
+  shows the check for two negative numbers.
+- Manuals has three new entries: `long long`, `unsigned char` and `%lld`.
+
+Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
+tried the chapter yet.

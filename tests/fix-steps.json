@@ -448,6 +448,77 @@
        {"name": "always the second", "replace": [["return &best", "return list + 1"]], "phase": "variant-fail", "hint": "The page put 90"},
        {"name": "the numbers changed", "replace": [["40, 75, 60", "75, 40, 60"], ["return &best", "return list"]], "phase": "variant-missing", "hint": "Keep the line with the three numbers"},
        {"name": "the number and not an address", "replace": [["return &best", "return list[best]"]], "phase": "status", "hint": "The function hands back a number now"},
-       {"name": "the index and not an address", "replace": [["return &best", "return best"]], "phase": "status", "hint": "The function hands back a number now"}]}
+       {"name": "the index and not an address", "replace": [["return &best", "return best"]], "phase": "status", "hint": "The function hands back a number now"}]},
+    {"lesson": "number-limits-1", "starter": "-2147483648 views",
+     "fixes": [
+       {"name": "smaller than the largest", "replace": [["<= INT_MAX", "< INT_MAX"]]},
+       {"name": "not the largest", "replace": [["<= INT_MAX", "!= INT_MAX"]]},
+       {"name": "one below", "replace": [["<= INT_MAX", "<= INT_MAX - 1"]]}],
+     "attempts": [
+       {"name": "the start number changed", "replace": [["= 2147483647", "= 2147483646"]], "phase": "variant-missing", "hint": "Keep the line that sets the views"},
+       {"name": "never adds", "replace": [["<= INT_MAX", "> INT_MAX"]], "phase": "variant-fail", "hint": "The page started with 41 views"},
+       {"name": "typed in printf", "replace": [["\", views)", "\", 2147483647)"]], "phase": "variant-fail", "hint": "The page started with 41 views"},
+       {"name": "compared with the smallest", "replace": [["<= INT_MAX", ">= INT_MIN"]], "phase": "output", "hint": ""}]},
+    {"lesson": "number-limits-2", "starter": "1 0",
+     "fixes": [
+       {"name": "the room that is left", "replace": [["*sum + cents > INT_MAX", "cents > INT_MAX - *sum"]]},
+       {"name": "the other way round", "replace": [["*sum + cents > INT_MAX", "*sum > INT_MAX - cents"]]},
+       {"name": "a sum of its own type", "replace": [["*sum + cents > INT_MAX", "(long long)*sum + cents > INT_MAX"]]}],
+     "attempts": [
+       {"name": "looks for a negative sum", "replace": [["*sum + cents > INT_MAX", "*sum + cents < 0"]], "phase": "source", "hint": "Your program looks at the sum after the addition."},
+       {"name": "a sum smaller than before", "replace": [["*sum + cents > INT_MAX", "*sum + cents < *sum"]], "phase": "source", "hint": "Your program looks at the sum after the addition."},
+       {"name": "refuses an exact fit", "replace": [["*sum + cents > INT_MAX", "cents >= INT_MAX - *sum"]], "phase": "variant-fail", "hint": "The page paid 47 cents"},
+       {"name": "the wrong way round", "replace": [["*sum + cents > INT_MAX", "cents < INT_MAX - *sum"]], "phase": "output", "hint": ""},
+       {"name": "the payment changed", "replace": [["pay(&sum, 500);", "printf(\"Full\\n\");"]], "phase": "variant-missing", "hint": "Keep the call that pays 500"}]},
+    {"lesson": "number-limits-3", "starter": "0 1",
+     "fixes": [
+       {"name": "divided by the count", "replace": [["price > INT_MAX - count", "price > INT_MAX / count"]]},
+       {"name": "divided by the price", "replace": [["price > INT_MAX - count", "count > INT_MAX / price"]]}],
+     "attempts": [
+       {"name": "looks for a negative product", "replace": [["price > INT_MAX - count", "price * count < 0"]], "phase": "source", "hint": "Your program looks at the product after"},
+       {"name": "multiplies first", "replace": [["price > INT_MAX - count", "price * count > INT_MAX"]], "phase": "output", "hint": ""},
+       {"name": "refuses an exact fit", "replace": [["price > INT_MAX - count", "price >= INT_MAX / count"]], "phase": "variant-fail", "hint": "The page used 71582 chairs"},
+       {"name": "always too large", "replace": [["price > INT_MAX - count", "price > 0"]], "phase": "variant-fail", "hint": "The page used 71582 chairs"},
+       {"name": "the count changed", "replace": [["count = 80000", "count = 70000"]], "phase": "output", "hint": ""}]},
+    {"lesson": "number-limits-4", "starter": "-547483648",
+     "fixes": [
+       {"name": "1 percent first", "replace": [["done * 100 / size", "done / (size / 100)"]]},
+       {"name": "thousands on both sides", "replace": [["done * 100 / size", "done / 1000 * 100 / (size / 1000)"]]},
+       {"name": "a double", "replace": [["done * 100 / size", "(int)(100.0 * done / size)"]]}],
+     "attempts": [
+       {"name": "the division first", "replace": [["done * 100 / size", "done / size * 100"]], "phase": "output", "hint": "The division comes first now."},
+       {"name": "typed in", "replace": [["done * 100 / size", "60"]], "phase": "variant-fail", "hint": "The page used 45000000 bytes"},
+       {"name": "brackets around the division by the size", "replace": [["done * 100 / size", "done * (100 / size)"]], "phase": "output", "hint": "The division comes first now."},
+       {"name": "typed, and the line gone", "replace": [["    int done = 30000000;\n", ""], ["done * 100 / size", "60"]], "phase": "variant-missing", "hint": "Keep the line that sets the bytes"}]},
+    {"lesson": "number-limits-5", "starter": "-1141367296",
+     "fixes": [
+       {"name": "a larger type for the people", "replace": [["int people", "long long people"]]},
+       {"name": "a larger type for the grams", "replace": [["int grams", "long long grams"]]},
+       {"name": "a cast", "replace": [["people * grams", "(long long)people * grams"]]},
+       {"name": "two lines", "replace": [["    long long all = people * grams;", "    long long all = people;\n    all = all * grams;"]]}],
+     "attempts": [
+       {"name": "a cast of the product", "replace": [["people * grams", "(long long)(people * grams)"]], "phase": "output", "hint": "The cast stands in front of the whole product"},
+       {"name": "typed in", "replace": [["\", all)", "\", 3600000000)"]], "phase": "variant-fail", "hint": "The page used 5000000 people"},
+       {"name": "the people changed", "replace": [["3000000", "1000000"]], "phase": "output", "hint": ""}]},
+    {"lesson": "number-limits-6", "starter": "4",
+     "fixes": [
+       {"name": "an int parameter", "replace": [["unsigned char n", "int n"]]},
+       {"name": "an unsigned int parameter", "replace": [["unsigned char n", "unsigned int n"]]},
+       {"name": "checked in main too", "replace": [["    int loud = limit(wanted);", "    if (wanted > 200) {\n        wanted = 200;\n    }\n    int loud = limit(wanted);"]]}],
+     "attempts": [
+       {"name": "a lower limit", "replace": [["n > 200", "n > 40"]], "phase": "variant-fail", "hint": "The page asked for 90"},
+       {"name": "typed in", "replace": [["\", loud)", "\", 200)"]], "phase": "variant-fail", "hint": "The page asked for 90"},
+       {"name": "a signed char", "replace": [["unsigned char n", "signed char n"]], "phase": "output", "hint": ""},
+       {"name": "the wish changed", "replace": [["= 300", "= 200"]], "phase": "variant-missing", "hint": "Keep the line that sets the wish"}]},
+    {"lesson": "number-limits-7", "starter": "not smaller", "starterWarns": "different signedness",
+     "fixes": [
+       {"name": "compared with 8", "replace": [["strlen(code) - 8 > 0", "strlen(code) > 8"]]},
+       {"name": "the length in an int", "replace": [["    if (strlen(code) - 8 > 0) {", "    int n = strlen(code);\n    if (n - 8 > 0) {"]]},
+       {"name": "a cast", "replace": [["strlen(code) - 8 > 0", "(int)strlen(code) - 8 > 0"]]}],
+     "attempts": [
+       {"name": "refuses 8 characters", "replace": [["strlen(code) - 8 > 0", "strlen(code) >= 8"]], "phase": "source", "hint": "A code with exactly 8 characters"},
+       {"name": "the other sign", "replace": [["strlen(code) - 8 > 0", "strlen(code) - 8 < 0"]], "phase": "variant-fail", "hint": "The page used a code with 9 characters"},
+       {"name": "the text exchanged", "replace": [["Too long", "Good"]], "phase": "variant-fail", "hint": "The page used a code with 9 characters"},
+       {"name": "another code", "replace": [["\"7c4\"", "\"7c4d5e6f\""]], "phase": "variant-missing", "hint": "Keep the line with the code"}]}
   ]
 }

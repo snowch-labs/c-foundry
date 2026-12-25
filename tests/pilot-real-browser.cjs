@@ -177,6 +177,7 @@ const PART = process.env.PART || 'all';
       },
       'arrays-text': async () => starters(),
       pointers: async () => starters(),
+      'number-limits': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;
