@@ -47,6 +47,12 @@
     {"lesson": "number-limits-4", "replace": [["(a + b) / 2", "a + (b - a) / 2"]], "output": "1600000000", "status": 0},
     {"lesson": "number-limits-5", "replace": [["    long long s = days * 86400;", "    long long s = days;\n    s = s * 86400;"]], "output": "3153600000", "status": 0},
     {"lesson": "number-limits-6", "replace": [["260", "512"]], "output": "0", "status": 0},
-    {"lesson": "number-limits-7", "warns": "different signedness", "replace": [["-1", "1"]], "output": "smaller", "status": 0}
+    {"lesson": "number-limits-7", "warns": "different signedness", "replace": [["-1", "1"]], "output": "smaller", "status": 0},
+    {"lesson": "heap-memory-1", "replace": [["int a[5]", "double a[5]"], ["sizeof(int)", "sizeof(double)"]], "output": "8 40", "status": 0},
+    {"lesson": "heap-memory-2", "replace": [["n = 3", "n = 5"]], "output": "20 20", "status": 0},
+    {"lesson": "heap-memory-3", "replace": [["4000000000", "4000"]], "output": "1 1", "status": 0},
+    {"lesson": "heap-memory-4", "replace": [["s[4]", "s[0]"]], "output": "0", "status": 0},
+    {"lesson": "heap-memory-5", "replace": [["b[0], b[2]", "b[1], b[2]"]], "output": "20 30", "status": 0},
+    {"lesson": "heap-memory-6", "replace": [["    printf", "    *a = 9;\n    printf"]], "output": "9", "status": 0}
   ]
 }

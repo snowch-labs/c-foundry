@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers', 'number-limits-task': '3000000000, 407, 2147483647, 2147483648, 2147483650, 5000000000, 99999999999, 0 and 1234567890123456'};
+const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers', 'number-limits-task': '3000000000, 407, 2147483647, 2147483648, 2147483650, 5000000000, 99999999999, 0 and 1234567890123456', 'heap-memory-task': '5, 8, 2 and 0; then 7 and 0; then 4, 3 and 0; then the numbers from 1 to 9 and 0; then 0; then the numbers from 40 down to 0'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
