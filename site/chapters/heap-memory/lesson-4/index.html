@@ -7,22 +7,22 @@
 <title>9.4 Memory that stays · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8aac14a9416e">
-<script src="../../../theme.js?v=8aac14a9416e"></script>
-<script type="module" src="../../../app.mjs?v=8aac14a9416e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../c-foundry.css?v=cf9f29c5c7a9">
+<script src="../../../theme.js?v=cf9f29c5c7a9"></script>
+<script type="module" src="../../../app.mjs?v=cf9f29c5c7a9"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 4 of 6</span></p>
 <article id="lesson-4" data-lesson="heap-memory-4" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">9.4 Memory that stays</h1>
 <div class="intro">
-<p>The variables of a function are gone when the function ends. Memory from <code>malloc</code> stays, until the program gives it back with <code>free</code>.</p>
+<p>The variables of a function are gone when the function ends. Memory from <code>malloc</code> stays, until <code>free</code> gives it back.</p>
 <p>The function <code>squares</code> makes room for some ints, fills the places, and hands back the address.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -170,7 +170,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Grace</pre>
-<template data-fix-hint data-phase="source" data-when-code="^(?![\s\S]*\bfree\s*\(\s*\w+\s*\))">The program does not give its memory back now. The line with <code>free</code> is needed, but in another place.</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*\w+\s*\))">The program does not give its memory back now. The line with <code>free</code> is needed, but in another place.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the name Ada.</template>
 <template data-fix-hint data-phase="variant-fail">The page used the name Grace, and Output did not show this name. Let the program print the copy.</template>
 <template data-hint-general>After <code>free</code> the memory no longer belongs to the program. Which line still needs this memory?</template>

@@ -1459,8 +1459,8 @@
     {
      "lesson": "heap-memory-task",
      "solutions": [
-      "#include <stdio.h>\n#include <stdlib.h>\n\nint ask(void) {\n    int x = 0;\n    printf(\"Number? \");\n    scanf(\"%d\", &x);\n    return x;\n}\n\nint main(void) {\n    int n = 0;\n    int room = 2;\n    size_t size = room * sizeof(int);\n    int *a = malloc(size);\n    if (a == NULL) {\n        return 1;\n    }\n    int x = ask();\n    while (x != 0) {\n        if (n == room) {\n            size = 2 * size;\n            int *b = realloc(a, size);\n            if (b == NULL) {\n                printf(\"No room\\n\");\n                free(a);\n                return 1;\n            }\n            a = b;\n            room = room * 2;\n        }\n        a[n] = x;\n        n++;\n        x = ask();\n    }\n    for (int i = n - 1; i >= 0; i--) {\n        printf(\"%d\\n\", a[i]);\n    }\n    printf(\"%d of %d places\\n\", n, room);\n    free(a);\n    return 0;\n}\n",
-      "#include <stdio.h>\n#include <stdlib.h>\n\nint ask(void) {\n    int x = 0;\n    printf(\"Number? \");\n    scanf(\"%d\", &x);\n    return x;\n}\n\nint main(void) {\n    int n = 0;\n    int room = 2;\n    size_t size = room * sizeof(int);\n    int *a = malloc(size);\n    if (a == NULL) {\n        return 1;\n    }\n    int x = ask();\n    while (x != 0) {\n        if (n >= room) {\n            room = room * 2;\n            int *b = malloc(room * sizeof(int));\n            if (b == NULL) {\n                printf(\"No room\\n\");\n                return 1;\n            }\n            for (int i = 0; i < n; i++) {\n                b[i] = a[i];\n            }\n            free(a);\n            a = b;\n        }\n        a[n] = x;\n        n++;\n        x = ask();\n    }\n    for (int i = n - 1; i >= 0; i--) {\n        printf(\"%d\\n\", a[i]);\n    }\n    printf(\"%d of %d places\\n\", n, room);\n    free(a);\n    return 0;\n}\n"
+      "#include <stdio.h>\n#include <stdlib.h>\n\nint ask(void) {\n    int x = 0;\n    printf(\"Number? \");\n    scanf(\"%d\", &x);\n    return x;\n}\n\nint main(void) {\n    int n = 0;\n    int room = 2;\n    size_t size = 2 * sizeof(int);\n    int *a = malloc(size);\n    if (a == NULL) {\n        return 1;\n    }\n    int x = ask();\n    while (x != 0) {\n        if (n == room) {\n            size = 2 * size;\n            int *b = realloc(a, size);\n            if (b == NULL) {\n                printf(\"No room\\n\");\n                free(a);\n                return 1;\n            }\n            a = b;\n            room = room * 2;\n        }\n        a[n] = x;\n        n++;\n        x = ask();\n    }\n    for (int i = n; i > 0; i--) {\n        printf(\"%d\\n\", a[i - 1]);\n    }\n    printf(\"%d of \", n);\n    printf(\"%d places\\n\", room);\n    free(a);\n    return 0;\n}\n",
+      "#include <stdio.h>\n#include <stdlib.h>\n\nint ask(void) {\n    int x = 0;\n    printf(\"Number? \");\n    scanf(\"%d\", &x);\n    return x;\n}\n\nint main(void) {\n    int n = 0;\n    int room = 2;\n    size_t size = 2 * sizeof(int);\n    int *a = malloc(size);\n    if (a == NULL) {\n        return 1;\n    }\n    int x = ask();\n    while (x != 0) {\n        if (n >= room) {\n            room = room * 2;\n            int *b = malloc(room * sizeof(int));\n            if (b == NULL) {\n                printf(\"No room\\n\");\n                return 1;\n            }\n            for (int i = 0; i < n; i++) {\n                b[i] = a[i];\n            }\n            free(a);\n            a = b;\n        }\n        a[n] = x;\n        n++;\n        x = ask();\n    }\n    for (int i = n; i > 0; i--) {\n        printf(\"%d\\n\", a[i - 1]);\n    }\n    printf(\"%d of \", n);\n    printf(\"%d places\\n\", room);\n    free(a);\n    return 0;\n}\n"
      ],
      "attempts": [
       {
@@ -1489,8 +1489,8 @@
        "name": "one place more",
        "replace": [
         [
-         "size = 2 * size",
-         "size = size + sizeof(int)"
+         "            size = 2 * size",
+         "            size = size + sizeof(int)"
         ],
         [
          "room = room * 2",

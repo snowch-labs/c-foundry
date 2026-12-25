@@ -7,15 +7,15 @@
 <title>9.2 Asking for memory · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8aac14a9416e">
-<script src="../../../theme.js?v=8aac14a9416e"></script>
-<script type="module" src="../../../app.mjs?v=8aac14a9416e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../c-foundry.css?v=cf9f29c5c7a9">
+<script src="../../../theme.js?v=cf9f29c5c7a9"></script>
+<script type="module" src="../../../app.mjs?v=cf9f29c5c7a9"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 2 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">9.2 Asking for memory</h1>
 <div class="intro">
 <p>Often a program learns only while it runs how many values it has to keep. Then it can ask for memory. The function <code>malloc</code> finds a free piece of memory and hands back its address. The name is short for memory allocation.</p>
-<p>The function needs the number of bytes. When the program is done with this memory, <code>free</code> gives it back. Both functions come from <code>&lt;stdlib.h&gt;</code>.</p>
+<p>The function needs the number of bytes. When the program is done with this memory, <code>free</code> gives it back. The line with <code>&lt;stdlib.h&gt;</code> tells the compiler about both.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -105,7 +105,7 @@ int main(void) {
 <svg viewBox="0 0 360 190" role="img" aria-label="The variable a holds an address. An arrow leads from it to a row of three places with 0, 10 and 20, which is the memory from malloc."><text class="fig-name" x="60" y="24" text-anchor="middle">a</text><rect class="fig-box" x="20" y="34" width="80" height="44" rx="6"/><text class="fig-tag" x="60" y="61" text-anchor="middle">address</text><path class="fig-arrow" d="M60 78 L60 134 L116 134"/><path class="fig-head" d="M130 134 L118 127.5 L118 140.5 Z"/><rect class="fig-box" x="130" y="112" width="66" height="44" rx="6"/><text class="fig-value" x="163.0" y="141" text-anchor="middle">0</text><rect class="fig-box" x="196" y="112" width="66" height="44" rx="6"/><text class="fig-value" x="229.0" y="141" text-anchor="middle">10</text><rect class="fig-box" x="262" y="112" width="66" height="44" rx="6"/><text class="fig-value" x="295.0" y="141" text-anchor="middle">20</text><text class="fig-name" x="229" y="102" text-anchor="middle">12 bytes from malloc</text><text class="fig-name" x="163" y="178" text-anchor="middle">a[0]</text><text class="fig-name" x="229" y="178" text-anchor="middle">a[1]</text><text class="fig-name" x="295" y="178" text-anchor="middle">a[2]</text></svg>
 <figcaption>The variable a holds the address of the first place.</figcaption>
 </figure>
-<p>The program uses the pointer like an array: <code>a[0]</code> is the first place, and <code>a[2]</code> is the last. An array has a fixed length. The size for <code>malloc</code> can come from a calculation.</p>
+<p>The program uses the pointer like an array, with a place number between square brackets. The first place has the number 0, and the last one 2. An array has a fixed length. The size for <code>malloc</code> can come from a calculation.</p>
 <h3>Watch for</h3>
 <p>The new memory is not set to 0. Store a value in each place before the program reads it.</p>
 <p>The program must remember the number of places itself. For a pointer, <code>sizeof</code> gives only 8, the size of an address.</p>
@@ -146,7 +146,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>5050</pre>
-<template data-fix-hint data-phase="source" data-when-code="^(?![\s\S]*\bfree\s*\(\s*a\s*\))">The program does not give its memory back. Keep the line that does this.</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*a\s*\))">The program does not give its memory back. Keep the line that does this.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the number of values to 1000.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 100 values, and Output did not show 5050. Let the program work out the size and the sum.</template>
 <template data-hint-general>The program asks for 1000 bytes. How many ints of 4 bytes fit into them?</template>

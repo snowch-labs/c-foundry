@@ -560,7 +560,7 @@
        {"name": "not NULL", "replace": [["    p[0] = 'A';\n", "    if (p != NULL) {\n        p[0] = 'A';\n    }\n"]]}],
      "attempts": [
        {"name": "ends every time", "replace": [["    p[0] = 'A';\n", ""], ["p == NULL", "1 == 1"]], "phase": "variant-fail", "hint": "The page asked for only 1000 bytes."},
-       {"name": "a small picture", "replace": [["size = 4000000000", "size = 40"], ["%c is there\\n\", p[0]", "No room\\n\""]], "phase": "variant-missing", "hint": "Keep the line that sets the size"},
+       {"name": "a small picture", "replace": [["size = 4000000000000", "size = 40"], ["%c is there\\n\", p[0]", "No room\\n\""]], "phase": "variant-missing", "hint": "Keep the line that sets the size"},
        {"name": "no free", "replace": [["    p[0] = 'A';\n", ""], ["    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n", "    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n    p[0] = 'A';\n"], ["    free(p);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."}]},
     {"lesson": "heap-memory-4", "starter": "16",
      "fixes": [
@@ -587,8 +587,8 @@
        {"name": "the third is NULL first", "replace": [["    free(best);\n", "    best = NULL;\n    free(best);\n"]]}],
      "attempts": [
        {"name": "without a", "replace": [["    free(a);\n", ""]], "phase": "source", "hint": "For some words, the memory of the first word"},
-       {"name": "without b, and best twice", "replace": [["    free(b);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
+       {"name": "without b", "replace": [["    free(b);\n", ""], ["    free(best);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
        {"name": "typed in", "replace": [["    free(best);\n", ""], ["\", best)", "\", \"tea\")"]], "phase": "variant-fail", "hint": "The page used the word chocolate"},
-       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["\", best)", "\", \"tea\")"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]}
+       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["%s\\n", "%sa\\n"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]}
   ]
 }

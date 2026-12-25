@@ -7,22 +7,22 @@
 <title>9.3 When there is no room · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8aac14a9416e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8aac14a9416e">
-<script src="../../../theme.js?v=8aac14a9416e"></script>
-<script type="module" src="../../../app.mjs?v=8aac14a9416e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=cf9f29c5c7a9">
+<link rel="stylesheet" href="../../../c-foundry.css?v=cf9f29c5c7a9">
+<script src="../../../theme.js?v=cf9f29c5c7a9"></script>
+<script type="module" src="../../../app.mjs?v=cf9f29c5c7a9"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 3 of 6</span></p>
 <article id="lesson-3" data-lesson="heap-memory-3" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">9.3 When there is no room</h1>
 <div class="intro">
-<p>A request for memory can fail. Then <code>malloc</code> hands back <code>NULL</code>, the address that leads nowhere.</p>
+<p>A request for memory can fail. Then <code>malloc</code> hands back <code>NULL</code> instead, the address that leads nowhere.</p>
 <p>The function in this program hands back 1 if the memory is there, and 0 if it is not.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -65,7 +65,7 @@ int room(size_t size) {
 
 int main(void) {
     int one = room(1000);
-    int two = room(4000000000);
+    int two = room(4000000000000);
     printf(&quot;%d %d\n&quot;, one, two);
     return 0;
 }
@@ -74,7 +74,7 @@ int main(void) {
 <p class="code-place" id="position-heap-memory-3" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-heap-memory-3" data-predict data-answer="B" data-answer-text="1 0">
-<p><span class="lesson-question" id="question-heap-memory-3">The program asks for 1000 bytes and for 4000000000 bytes. The Linux on this page has much less memory than that. What does Output show?</span></p>
+<p><span class="lesson-question" id="question-heap-memory-3">The program asks for 1000 bytes, and then for 4000000000000 bytes. No home computer has that much memory. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-heap-memory-3">
 <label class="lesson-choice"><input type="radio" name="predict-heap-memory-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1 1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-heap-memory-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">1 0</code></span></label>
@@ -126,14 +126,14 @@ int main(void) {
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change 4000000000 to 4000. Predict the two numbers.</li></ol>
+<ol><li>Change 4000000000000 to 4000. Predict the two numbers.</li></ol>
 </details>
 </div>
 </li>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-heap-memory-3" data-fix data-fix-variant-pattern="\bsize\s*=\s*4000000000\b" data-fix-variant-replacement="size = 1000" data-fix-variant-find="the line that sets the size to 4000000000" data-fix-variant-change="a size of 1000 bytes" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-heap-memory-3" data-fix data-fix-variant-pattern="\bsize\s*=\s*4000000000000\b" data-fix-variant-replacement="size = 1000" data-fix-variant-find="the line that sets the size to 4000000000000" data-fix-variant-change="a size of 1000 bytes" aria-label="Fix this code">
 <p data-fix-goal>There is no room for a picture of this size, so the program should print No room. But the program stops with an error. One line stands in the wrong place.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -144,7 +144,7 @@ int main(void) {
 #include &lt;stdlib.h&gt;
 
 int main(void) {
-    size_t size = 4000000000;
+    size_t size = 4000000000000;
     char *p = malloc(size);
     p[0] = &#x27;A&#x27;;
     if (p == NULL) {
@@ -156,8 +156,8 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>A is there</pre>
-<template data-fix-hint data-phase="source" data-when-code="^(?![\s\S]*\bfree\s*\(\s*p\s*\))">The program does not give its memory back. Keep the line that does this.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line that sets the size to 4000000000.</template>
+<template data-fix-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfree\s*\(\s*p\s*\))">The program does not give its memory back. Keep the line that does this.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the size to 4000000000000.</template>
 <template data-fix-hint data-phase="variant-fail">The page asked for only 1000 bytes. There is room for them, so Output should show the line A is there.</template>
 <template data-hint-general>The program asks whether the address is NULL. Which line uses the address before this question?</template>
 <template data-fix-pass>The program asks first and writes afterwards. So it can say what is wrong.</template>

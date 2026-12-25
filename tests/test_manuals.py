@@ -51,7 +51,7 @@ class Manuals(unittest.TestCase):
             if entry.get('head'):
                 self.assertIn(f'#include <{entry["head"]}>', call['note'])
         named = {name for call in manuals.reference()['calls'] for name in re.findall(r'\w+\.h', call.get('note', '') + call['example'])}
-        self.assertEqual(named, {'stdio.h', 'stdbool.h', 'string.h', 'limits.h', 'assert.h'})
+        self.assertEqual(named, {'stdio.h', 'stdbool.h', 'string.h', 'limits.h', 'assert.h', 'stdlib.h'})
 
     def test_every_library_function_of_a_lesson_has_an_entry(self):
         """A function that a program calls is one of its own, or in Manuals."""

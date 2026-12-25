@@ -78,6 +78,8 @@ ENTRIES = [
     function('strchr', TEXT, 'strchr(text, character)', 'Short for string character. Hands back the address of the first place where the character stands.',
              'char *p = strchr(name, \' \');', note='The result is NULL if the character is not in the text.',
              before='char name[] = "Ada Lovelace";', after='printf("%s\\n", p + 1);', shows='Lovelace\n', head='string.h', words='find search'),
+    function('strcpy', TEXT, 'strcpy(array, text)', 'Short for string copy. Copies a text into an array.', 'strcpy(name, "Ada");',
+             note='The array must have room for all the characters and the zero byte. The function does not check this.', before='char name[4];', after='printf("%s\\n", name);', shows='Ada\n', head='string.h', words='string copy'),
     function('snprintf', TEXT, 'snprintf(array, places, text, values)', 'Works like printf, but writes the text into an array.',
              'snprintf(badge, 6, "%s", "Margaret");', note='It never writes more than 6 characters here, and the last one is the zero byte.',
              before='char badge[6];', after='printf("%s\\n", badge);', shows='Marga\n', loose=True, words='copy write'),
