@@ -85,6 +85,15 @@ async function verify(browser) {
     assert.equal(await page.textContent('main h1'), 'Learn C by running it');
     assert.deepEqual(await state(page), fresh);
     assert.equal(await page.getByRole('link', {name: 'Start: 1.1 Run your first C program'}).count(), 1);
+    // The question under the description leads to its answer in the same window, and back.
+    await page.evaluate(() => { window.sameWindow = true; });
+    await page.click('main .how-link a');
+    await page.waitForURL(root + 'how-it-works/');
+    await page.waitForFunction(() => document.querySelector('main h1').textContent === 'How can a browser run real C programs?');
+    await noOverflow(page);
+    await page.click('main a.button');
+    await page.waitForFunction(() => document.querySelector('main h1').textContent === 'Learn C by running it');
+    assert.equal(await page.evaluate(() => window.sameWindow), true);
     // The page lists chapters and no lessons. It has them as data, in order, and each is
     // a link on its chapter's page, to a page whose heading matches the entry.
     assert.equal(await page.locator('main a[href*="/lesson-"]').count(), 1, 'Start');

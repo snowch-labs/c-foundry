@@ -134,7 +134,7 @@ def lesson_paths(name):
 
 
 def all_pages():
-    pages = [ROOT/'site/index.html']
+    pages = [ROOT/'site/index.html', ROOT/'site/how-it-works/index.html']
     for name in LESSON_PAGES:
         pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
     return pages

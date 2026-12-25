@@ -38,7 +38,7 @@ const LESSONS = {
 // leads here without scripts; links to it move in place.
 const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
-const ROUTES = ['', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
+const ROUTES = ['', 'how-it-works/', ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 
 export const shell = defineShell({
   appId: 'c-foundry',

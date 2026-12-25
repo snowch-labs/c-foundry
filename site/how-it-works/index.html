@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How can a browser run real C programs? · C Foundry</title>
+<meta name="c-foundry-base" content="../">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../shell/course-parts.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../shell/code-runner.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../shell/runtime-recovery.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../shell/app-status.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../shell/manuals.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../shell/program-input.css?v=a4755961a2b7">
+<link rel="stylesheet" href="../c-foundry.css?v=a4755961a2b7">
+<script src="../theme.js?v=a4755961a2b7"></script>
+<script type="module" src="../app.mjs?v=a4755961a2b7"></script>
+<header class="site-header"><a class="brand" href="../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main data-how>
+<p class="place"><a href="../">Contents</a></p>
+<h1>How can a browser run real C programs?</h1>
+<p class="lead">Your browser runs a program that behaves like a computer. Real Linux runs on that computer, with a real C compiler.</p>
+<figure class="how-map">
+<p class="how-you">You press Run</p>
+<div class="how-browser">
+<p class="how-label">All of this happens in your browser</p>
+<ol>
+<li><strong>GCC builds your program</strong><span>GCC 12.2 is a C compiler, and many Linux programs are built with it. It turns your text into instructions for the processor.</span></li>
+<li><strong>Linux starts your program</strong><span>It gives the program memory, and passes on what you type.</span></li>
+<li><strong>v64, the simulated computer, runs the instructions</strong><span>Your program runs until it ends, or until you stop it.</span></li>
+</ol>
+</div>
+<p class="how-you">You see the output, or the message of the compiler</p>
+</figure>
+<div class="how-two">
+<section><h2>What is real</h2><ul>
+<li><strong>The compiler.</strong> You get the errors and warnings that GCC 12.2 gives on any Linux computer.</li>
+<li><strong>Linux.</strong> It is Debian 12, one of the well-known kinds of Linux. It can stop a program that uses memory of others.</li>
+<li><strong>Your programs.</strong> You can build the same text with GCC on a computer of your own.</li>
+</ul></section>
+<section><h2>What is different</h2><ul>
+<li><strong>Speed.</strong> Building and running take longer than on a computer of your own.</li>
+<li><strong>The start.</strong> Linux needs some seconds to start before your first program runs.</li>
+</ul></section>
+</div>
+<h2>What is v64?</h2>
+<p>v64 is an open source program that behaves like a computer. The makers of v64, GCC and Debian have no part in this course.</p>
+<p class="how-link"><a href="https://github.com/speedyHKjournalist/v64">v64 on GitHub</a></p>
+<h2>Where your work is kept</h2>
+<p>Your programs run on your own device, and the course does not send them anywhere. Your work is kept in this browser. In Settings you can export your work to a file, and save the course to use it without a connection.</p>
+<p><a class="button primary" href="../">Go to the lessons</a></p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../LICENSE.txt">MIT licence</a> <a href="../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e277881aa26d95fac4d16a3e493225e33e4a2a11">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

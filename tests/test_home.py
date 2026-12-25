@@ -90,6 +90,17 @@ class HomeContents(unittest.TestCase):
         self.assertEqual(main.count('<details class="home-part" open>'), 1)
         self.assertEqual(main.count('<details class="home-part'), len(plan))
 
+    def test_the_question_of_a_new_learner(self):
+        home = (ROOT/'site/index.html').read_text()
+        folder, question = contents.HOW
+        # Right under the description, and its words are the title of the page behind it.
+        self.assertIn(f'</p>\n<p class="how-link"><a href="{folder}">{question}</a></p>\n<ul class="home-facts">', home)
+        page = (ROOT/'site'/folder/'index.html').read_text()
+        self.assertIn(f'<h1>{question}</h1>', page)
+        for words in ('What is real', 'What is different', 'Where your work is kept'):
+            self.assertIn(f'<h2>{words}</h2>', page)
+        self.assertIn('have no part in this course', page)
+
     def test_the_plan_alone_changes_the_page(self):
         found = contents.chapters(ROOT/'site')
         def part(title, *folders, **more):
