@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "ec260beb680e7b1188d495f4affaa928ba873a5d",
+  "shared_revision": "e277881aa26d95fac4d16a3e493225e33e4a2a11",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -646,6 +646,10 @@
     "CDG-68": {
       "verdict": "meets",
       "evidence": "The first screen says what the course teaches, \"New to C? Start here\", \"Nothing to install\" and \"No sign-up\", and rightly does not promise offline use."
+    },
+    "CDG-176": {
+      "verdict": "meets",
+      "evidence": "Under the description of the home page stands the link \"How can a browser run real C programs?\". Its page (site/how-it-works/) shows what happens after Run, sets what is real beside what is different, says what the simulated computer cannot do (long runs, a network, pictures), names GCC, Debian and v64, says that their makers have no part in the course, and says where the work is kept."
     },
     "CDG-69": {
       "verdict": "meets",

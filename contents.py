@@ -32,6 +32,8 @@ PLAN = Path(__file__).parent/'plan.json'
 HEADING = 'Learn C by running it'
 LEAD = ('Start with your first program, and go on until you have built your own database. '
         'In every lesson you run a short program, change it and run it again, here in your browser.')
+# The question of a new learner, and the page that answers it (site/how-it-works/).
+HOW = ('how-it-works/', 'How can a browser run real C programs?')
 FACTS = ('New to C? Start here', 'Nothing to install', 'No sign-up')
 
 
@@ -180,6 +182,7 @@ def main_html(found, plan=None):
     waiting = [chapter['number'] for part in plan for chapter in part['chapters'] if chapter['folder'] not in live]
     later = f' data-planned="Chapter {waiting[0]}"' if waiting else ''
     out = [START, f'<h1>{escape(HEADING)}</h1>', f'<p class="lead">{escape(LEAD)}</p>',
+           f'<p class="how-link"><a href="{HOW[0]}">{escape(HOW[1])}</a></p>',
            '<ul class="home-facts">' + ''.join(f'<li>{escape(fact)}</li>' for fact in FACTS) + '</ul>',
            # home.mjs changes this card for a returning learner. Without scripts it starts the course.
            f'<section class="home-next" aria-labelledby="home-next-label"{later}>',

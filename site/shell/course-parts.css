@@ -114,6 +114,27 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-rows .is-done .state::before{content:"\2713" / "";margin-right:.3rem}
 .home-planned{color:var(--muted)}
 
+/* The question under the description, and the page that answers it: what happens after Run, inside the
+   browser, then what is real beside what is different. */
+.how-link a{display:inline-flex;align-items:center;min-height:44px}
+.how-map{margin:var(--gap-l) 0}
+.how-you{margin:0;text-align:center;font-weight:700}
+.how-browser{position:relative;border:2px solid var(--accent);border-radius:var(--round);background:var(--paper);padding:.8rem 1rem 1rem;margin:1.6rem 0}
+.how-label{margin:0 0 .6rem;font-size:var(--small);font-weight:700;color:var(--muted)}
+.how-browser ol{list-style:none;margin:0;padding:0}
+.how-browser li{position:relative;border:1px solid var(--soft);border-radius:var(--round-s);background:var(--page);padding:.6rem .8rem;margin:0}
+.how-browser li+li{margin-top:1.5rem}
+.how-browser li strong,.how-browser li span{display:block}
+.how-browser::before,.how-browser::after,.how-browser li+li::before{content:"\2193" / "";position:absolute;left:0;right:0;text-align:center;font-weight:700;line-height:1.4rem;color:var(--muted)}
+.how-browser::before{top:-1.6rem}
+.how-browser::after{bottom:-1.6rem}
+.how-browser li+li::before{top:-1.5rem}
+@media(max-width:24rem){.how-browser,.how-browser li{padding-inline:.5rem}}
+.how-two{display:grid;gap:var(--gap);margin:var(--gap-l) 0}
+.how-two section{border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.2rem 1rem .6rem;min-width:0}
+.how-two h2{font-size:1.05rem;margin:var(--gap) 0 .35rem}
+@media(min-width:44rem){.how-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
 /* A list of lessons: on the home page and, with what each one is for, on the chapter page. */
 .lessons{list-style:none;margin:var(--gap) 0;padding:0;border-top:1px solid var(--soft)}
 .lessons li{border-bottom:1px solid var(--soft);margin:0}

@@ -35,9 +35,11 @@ def run(name):
 
 def main(files):
     sys.path[:0] = [str(TESTS), str(TESTS.parent)]
-    found = [name for file in files or sorted(path.name for path in TESTS.glob('test_*.py'))
-             for name in names(unittest.defaultTestLoader.loadTestsFromName(Path(file).stem))]
-    assert found, 'no test found'
+    found = []
+    for file in files or sorted(path.name for path in TESTS.glob('test_*.py')):
+        own = list(names(unittest.defaultTestLoader.loadTestsFromName(Path(file).stem)))
+        assert own, f'{file} holds no test'
+        found += own
     # The tests of the longest files start first.
     found.sort(key=lambda name: not name.startswith(('test_typed_input', 'test_pilot')))
     with ThreadPoolExecutor(4) as pool:
