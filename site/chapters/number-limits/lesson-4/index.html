@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>8.4 Too large in the middle · Chapter 8 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../../app.mjs?v=6bb3ded8dc7c"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Lesson 4 of 7</span></p>
+<article id="lesson-4" data-lesson="number-limits-4" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">8.4 Too large in the middle</h1>
+<div class="intro">
+<p>This program calculates the number that lies in the middle between two large numbers. C calculates the part in the brackets first.</p>
+<p>The largest int is 2147483647.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-number-limits-4">main.c<span class="visually-hidden"> for lesson 8.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 8.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="code-number-limits-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-number-limits-4">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a = 1200000000;
+    int b = 2000000000;
+    int middle = (a + b) / 2;
+    printf(&quot;%d\n&quot;, middle);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-number-limits-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-number-limits-4" data-predict data-answer="B" data-answer-text="-547483648">
+<p><span class="lesson-question" id="question-number-limits-4">What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-number-limits-4">
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1600000000</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">-547483648</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">3200000000</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> This is the right middle, and an int has room for the number. But the program adds first, and the sum 3200000000 is too large.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The sum 3200000000 is too large for an int. So the part in the brackets is already wrong, and the program divides a wrong number by 2.</template>
+<template data-feedback="C"><strong>You chose C.</strong> This is the sum of the two numbers. An int has no room for the sum, and the program still divides by 2 afterwards.</template>
+<template data-feedback=""><strong>Answer: -547483648.</strong> The sum 3200000000 is too large for an int. So the part in the brackets is already wrong, and the program divides a wrong number by 2.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Does the number lie between the two others?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 8.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-number-limits-4">Output<span class="visually-hidden"> of lesson 8.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-number-limits-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>-547483648</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 152" role="img" aria-label="A line from 0 to the largest int. The numbers a, middle and b lie on the line. The sum a plus b lies far to the right of its end."><rect class="fig-box" x="20" y="62" width="202" height="16" rx="6"/><path class="fig-arrow is-copy" d="M222 70 L340 70"/><circle class="fig-dot" cx="133" cy="70" r="6"/><circle class="fig-dot" cx="171" cy="70" r="6"/><circle class="fig-dot" cx="208" cy="70" r="6"/><circle class="fig-dot" cx="321" cy="70" r="6"/><text class="fig-name" x="133" y="46" text-anchor="middle">a</text><text class="fig-name" x="208" y="46" text-anchor="middle">b</text><text class="fig-name" x="321" y="46" text-anchor="middle">a + b</text><text class="fig-name" x="171" y="104" text-anchor="middle">middle</text><text class="fig-name" x="20" y="104" text-anchor="start">0</text><path class="fig-arrow is-copy" d="M222 54 L222 124"/><text class="fig-under" x="222" y="144" text-anchor="middle">largest int</text></svg>
+<figcaption>Both numbers and their middle fit in an int. The sum does not.</figcaption>
+</figure>
+<p>The right result is 1600000000, and an int has room for this number. But on the way to the result, the program needs the sum, and the sum is past the largest int. C does not say what comes out then, so another compiler could print another number.</p>
+<h3>What works</h3>
+<p>For numbers that are 0 or more, start at the smaller number and add half of the distance:</p>
+<pre class="code-block"><code>int middle = a + (b - a) / 2;</code></pre>
+<p>The distance is 800000000, and half of the distance is 400000000. Every part fits now.</p>
+<h3>Watch for</h3>
+<p>Tests with small numbers do not find this fault. With 10 and 20, both ways give 15.</p>
+<p class="takeaway"><strong>Remember:</strong> Every part of a calculation must fit, and not only the result.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the line with the brackets so that the program adds half of the distance to the smaller number. Predict the result.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-number-limits-4" data-fix data-fix-variant-pattern="\bdone\s*=\s*30000000\b" data-fix-variant-replacement="done = 45000000" data-fix-variant-find="the line that sets the bytes so far to 30000000" data-fix-variant-change="45000000 bytes in place of 30000000" aria-label="Fix this code">
+<p data-fix-goal>A download has 30000000 of 50000000 bytes, which is 60 percent. But Output shows -25 percent. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>60 percent</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int size = 50000000;
+    int done = 30000000;
+    int part = done * 100 / size;
+    printf(&quot;%d percent\n&quot;, part);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>90 percent</pre>
+<template data-fix-hint data-phase="output" data-when-output="^0 percent$">The division comes first now. In a division of two ints C drops the fraction, so a number divided by a larger one gives 0. Which other number could the program make smaller first?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the bytes so far to 30000000.</template>
+<template data-fix-hint data-phase="variant-fail" data-when-code="\bunsigned\b">The page used 45000000 bytes. An unsigned int has more room, but 45000000 times 100 is too large for an unsigned int too. Which other number could the program make smaller first?</template>
+<template data-fix-hint data-phase="variant-fail">The page used 45000000 bytes, and Output did not show 90 percent. Let the program calculate the percent.</template>
+<template data-hint-general>The program multiplies by 100 first, and 3000000000 is too large for an int. How many bytes are 1 percent of the size?</template>
+<template data-fix-pass>Every part of the calculation fits in an int now.</template>
+<template data-answer data-answer-lines="6"><p>The line should be:</p>
+<pre class="code-block">    int part = done / (size / 100);</pre>
+<p>The size divided by 100 is 500000, the number of bytes in 1 percent. The bytes so far hold this number 60 times.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 8.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 8.5 A larger type</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 8.3 Check before you multiply</a><a rel="next" href="../lesson-5/">Next: 8.5 A larger type</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/52c503697a5281c1483b1c9af9e6da5ec37567d1">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -106,7 +106,10 @@ const PART = process.env.PART || 'all';
         await fill(id, code);
         await build(id, edit.status ? 'Program exited with status ' + edit.status + '.' : 'Built and ran');
         assert.equal(await ended(), edit.status ? 'program-failed' : 'done');
-        assert.equal(await output(id), edit.output, edit.lesson);
+        const shown = await output(id);
+        // Lesson 8.7 is about a warning of GCC, which stands above what the program prints.
+        if (edit.warns) assert.ok(shown.includes(edit.warns) && shown.endsWith('\n\n' + edit.output), shown);
+        else assert.equal(shown, edit.output, edit.lesson);
         await fill(id, original);
       }
     };
@@ -118,8 +121,8 @@ const PART = process.env.PART || 'all';
         const id = 'lesson-' + step.lesson.at(-1);
         await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + ':' : 'Built and ran');
         const said = await output(id);
-        // Lesson 7.8's program builds with a warning, which stands above the program's output.
-        assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + step.starterError) : said === step.starter, id + ': ' + said);
+        // The programs of lessons 7.8 and 8.7 build with a warning, which stands above the program's output.
+        assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + (step.starterError || step.starter)) : said === step.starter, id + ': ' + said);
       }
     };
     const chapters = {
@@ -177,6 +180,7 @@ const PART = process.env.PART || 'all';
       },
       'arrays-text': async () => starters(),
       pointers: async () => starters(),
+      'number-limits': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

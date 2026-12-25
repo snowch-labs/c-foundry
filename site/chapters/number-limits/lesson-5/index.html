@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>8.5 A larger type · Chapter 8 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../../app.mjs?v=6bb3ded8dc7c"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="number-limits-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">8.5 A larger type</h1>
+<div class="intro">
+<p>The type long long is for whole numbers that are too large for an int. The conversion <code>%lld</code> prints such a number.</p>
+<p>This program calculates the seconds in 100 years of 365 days. One day has 86400 seconds.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-number-limits-5">main.c<span class="visually-hidden"> for lesson 8.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 8.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</pre>
+<textarea id="code-number-limits-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="9" aria-describedby="position-number-limits-5">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int days = 36500;
+    long long s = days * 86400;
+    printf(&quot;%lld\n&quot;, s);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-number-limits-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-number-limits-5" data-predict data-answer="C" data-answer-text="-1141367296">
+<p><span class="lesson-question" id="question-number-limits-5">The right number is 3153600000, and a long long has room for this number. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-number-limits-5">
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">3153600000</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">2147483647</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">-1141367296</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The variable has room for this number. But C multiplies two ints here, and the product is wrong before the program stores it.</template>
+<template data-feedback="B"><strong>You chose B.</strong> This is the largest int, and the product does not stop there. C multiplies two ints here, and the product is too large for an int.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> C multiplies two ints here. The product is too large for an int, so the number is wrong before the program stores it.</template>
+<template data-feedback=""><strong>Answer: -1141367296.</strong> C multiplies two ints here. The product is too large for an int, so the number is wrong before the program stores it.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Does Output show the right number of seconds?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 8.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-number-limits-5">Output<span class="visually-hidden"> of lesson 8.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-number-limits-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>-1141367296</pre>
+<figure class="lesson-figure" data-frames aria-label="How the wrong number gets into the variable">
+<ol class="fig-frames">
+<li><pre class="fig-code"><code><span class="is-now"><b>5</b>long long s = days * 86400;</span><span><b>6</b>printf(&quot;%lld\n&quot;, s);</span></code></pre>
+<svg viewBox="0 0 360 212" role="img" aria-label="The two ints 36500 and 86400 are multiplied. The result, also an int, is -1141367296."><text class="fig-name" x="84" y="28" text-anchor="middle">days</text><rect class="fig-box" x="14" y="38" width="140" height="44" rx="6"/><text class="fig-value" x="84" y="67" text-anchor="middle">36500</text><text class="fig-value" x="180" y="67" text-anchor="middle">×</text><rect class="fig-box" x="206" y="38" width="140" height="44" rx="6"/><text class="fig-value" x="276" y="67" text-anchor="middle">86400</text><text class="fig-name" x="180" y="118" text-anchor="middle">the product, an int</text><rect class="fig-box is-hot" x="80" y="130" width="200" height="48" rx="6"/><text class="fig-value" x="180" y="162" text-anchor="middle">-1141367296</text></svg>
+<p>Both numbers are ints, so C calculates an int. The product is too large for an int.</p></li>
+<li><pre class="fig-code"><code><span class="is-now"><b>5</b>long long s = days * 86400;</span><span><b>6</b>printf(&quot;%lld\n&quot;, s);</span></code></pre>
+<svg viewBox="0 0 360 212" role="img" aria-label="The variable s, a long long, now holds the same wrong number, -1141367296."><text class="fig-name" x="180" y="32" text-anchor="middle">the product, an int</text><rect class="fig-box" x="80" y="44" width="200" height="44" rx="6"/><text class="fig-value" x="180" y="73" text-anchor="middle">-1141367296</text><path class="fig-arrow" d="M180 90 L180 118"/><path class="fig-head" d="M180 130 L173.5 118 L186.5 118 Z"/><rect class="fig-box is-hot" x="60" y="132" width="240" height="48" rx="6"/><text class="fig-value" x="180" y="164" text-anchor="middle">-1141367296</text><text class="fig-name" x="180" y="202" text-anchor="middle">s, a long long</text></svg>
+<p>Only now does the number go into the large variable. It is already wrong.</p></li>
+</ol>
+<div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
+</figure>
+<div class="whole-program">
+<p class="whole-label">The program as a whole</p>
+<p>C looks at the two numbers of a multiplication, and not at the variable that gets the result. When both numbers are ints, the result is an int too.</p>
+<p>C does not say what comes out when this int is too large, so another compiler could print another number.</p>
+<h3>What works</h3>
+<p>Put the first number into the large variable, and multiply afterwards:</p>
+<pre class="code-block"><code>long long s = days;
+s = s * 86400;</code></pre>
+<p>When one of the two numbers is a long long, C calculates in long long. The result is then 3153600000.</p>
+<h3>Watch for</h3>
+<p>A long long has a largest value too: 9223372036854775807. This is enough for almost every count, but a calculation can still go past the end.</p>
+<p class="takeaway"><strong>Remember:</strong> Make one of the numbers a long long before you calculate, and not only the variable for the result.</p>
+</div>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the program so that <code>s</code> first gets the days and then the product. Predict the number.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-number-limits-5" data-fix data-fix-variant-pattern="\bpeople\s*=\s*3000000(?:LL|ll)?\b" data-fix-variant-replacement="people = 5000000" data-fix-variant-find="the line that sets the people to 3000000" data-fix-variant-change="5000000 people in place of 3000000" aria-label="Fix this code">
+<p data-fix-goal>A bakery needs 1200 grams of flour a year for each of 3000000 people. This makes 3600000000 grams, but Output shows a negative number. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>3600000000 grams</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int people = 3000000;
+    int grams = 1200;
+    long long all = people * grams;
+    printf(&quot;%lld grams\n&quot;, all);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>6000000000 grams</pre>
+<template data-fix-hint data-phase="output" data-when-code="\(\s*long\s+long\s*\)\s*\(\s*(?:people|grams)\s*\*">The cast stands in front of the whole product, so C still multiplies two ints first. One of the two numbers needs the larger type before the multiplication.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the people to 3000000.</template>
+<template data-fix-hint data-phase="variant-fail" data-when-code="\bunsigned\b">The page used 5000000 people. An unsigned int has more room, but 6000000000 is too large for an unsigned int too. Which type has room for this number?</template>
+<template data-fix-hint data-phase="variant-fail">The page used 5000000 people, and Output did not show 6000000000 grams. Let the program calculate the grams.</template>
+<template data-hint-general>The result has the larger type already. Which types do the two numbers have that the program multiplies?</template>
+<template data-fix-pass>One of the two numbers is a long long, so C calculates in long long.</template>
+<template data-answer data-answer-lines="4"><p>The line should be:</p>
+<pre class="code-block">    long long people = 3000000;</pre>
+<p>Now one of the two numbers is a long long, so the product is a long long too.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 8.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 8.6 A number that gets cut</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 8.4 Too large in the middle</a><a rel="next" href="../lesson-6/">Next: 8.6 A number that gets cut</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/52c503697a5281c1483b1c9af9e6da5ec37567d1">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

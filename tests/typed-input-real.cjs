@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers'};
+const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers', 'number-limits-task': '3000000000, 407, 2147483647, 2147483648, 2147483650, 5000000000, 99999999999, 0 and 1234567890123456'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
@@ -188,7 +188,8 @@ async function main() {
         await run(item.replace.reduce((source, [old, now]) => source.replaceAll(old, () => now), solutions[0]), ['4']);
         const said = await verdict();
         assert.ok(said.startsWith('Not finished yet. ' + item.hint), item.name + ': ' + said);
-        assert.ok(said.includes('Compare with the expected output'), item.name);
+        // A program that is right for every line, but works in a way that the task refuses, has nothing to compare.
+        assert.equal(said.includes('Compare with the expected output'), item.phase !== 'source', item.name);
       }
       assert.equal(await done(), false);
       // Stop, and a program that does not build, leave no old result.

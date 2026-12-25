@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>8.2 Check before you add · Chapter 8 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../../app.mjs?v=6bb3ded8dc7c"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Lesson 2 of 7</span></p>
+<article id="lesson-2" data-lesson="number-limits-2" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">8.2 Check before you add</h1>
+<div class="intro">
+<p>After an addition that is too large, the number is already wrong. So a program must ask first whether the sum fits.</p>
+<p>The name <code>INT_MAX</code> stands for the largest int, 2147483647. The function in this program hands back 1 for yes and 0 for no.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-number-limits-2">main.c<span class="visually-hidden"> for lesson 8.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 8.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+<textarea id="code-number-limits-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-number-limits-2">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int fits(int a, int b) {
+    return b &lt;= INT_MAX - a;
+}
+
+int main(void) {
+    int used = 1500000000;
+    int one = fits(used, 600000000);
+    int two = fits(used, 700000000);
+    printf(&quot;%d %d\n&quot;, one, two);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-number-limits-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-number-limits-2" data-predict data-answer="B" data-answer-text="1 0">
+<p><span class="lesson-question" id="question-number-limits-2">A disk has 1500000000 bytes in use. The program asks about two new files. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-number-limits-2">
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1 1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">1 0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-number-limits-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">0 0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> With the second file, the sum is 2200000000. The largest int is 2147483647, so this sum does not fit.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The room up to the largest int is 647483647. The first file fits into this room, and the second file is too large.</template>
+<template data-feedback="C"><strong>You chose C.</strong> With the first file, the sum is 2100000000. The largest int is 2147483647, so this sum still fits.</template>
+<template data-feedback=""><strong>Answer: 1 0.</strong> The room up to the largest int is 647483647. The first file fits into this room, and the second file is too large.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which of the two files fits?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 8.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-number-limits-2">Output<span class="visually-hidden"> of lesson 8.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-number-limits-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>1 0</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 196" role="img" aria-label="A bar as long as the largest int. The number a fills 1500000000 of it, and 647483647 are left as room. The first file, 600000000, is shorter than the room. The second file, 700000000, is longer."><text class="fig-name" x="20" y="26" text-anchor="start">a</text><text class="fig-name" x="243" y="26" text-anchor="start">room</text><rect class="fig-box" x="20" y="38" width="223" height="34" rx="6"/><rect class="fig-box is-hot" x="243" y="38" width="97" height="34" rx="6"/><text class="fig-name" x="231" y="112" text-anchor="end">600000000</text><rect class="fig-box" x="243" y="95" width="89" height="24" rx="6"/><text class="fig-name" x="231" y="152" text-anchor="end">700000000</text><rect class="fig-box" x="243" y="135" width="104" height="24" rx="6"/><path class="fig-arrow is-copy" d="M340 30 L340 172"/><text class="fig-under" x="340" y="190" text-anchor="end">largest int</text></svg>
+<figcaption>The first file is shorter than the room that is left. The second file goes past the largest int.</figcaption>
+</figure>
+<p>The function never adds the two numbers. The largest int minus <code>a</code> is the room that is left, and the function compares <code>b</code> with this room:</p>
+<pre class="code-block"><code>return b &lt;= INT_MAX - a;</code></pre>
+<p>With 1500000000 bytes in use, the room is 647483647. This subtraction cannot overflow when <code>a</code> is 0 or more.</p>
+<h3>Watch for</h3>
+<p>This check is for numbers that are 0 or more. The sum of two negative numbers can go past the other end of the range. One negative and one positive number always have a sum that fits. For two negative numbers, compare with the smallest int:</p>
+<pre class="code-block"><code>return b &gt;= INT_MIN - a;</code></pre>
+<p class="takeaway"><strong>Remember:</strong> Ask before you add. The sum fits when the second number is not larger than the room that the first number leaves.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 600000000 to 647483648, which is one more than the room. Predict the two numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-number-limits-2" data-fix data-fix-variant-pattern="pay\(\s*&amp;sum\s*,\s*500\s*\)" data-fix-variant-replacement="pay(&amp;sum, 47)" data-fix-variant-find="the call that pays 500" data-fix-variant-change="47 cents in place of 500" aria-label="Fix this code">
+<p data-fix-goal>A machine adds up payments in cents. When a payment no longer fits in the int, the machine should print Full and keep the old sum. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Full
+2147483600</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+void pay(int *sum, int cents) {
+    if (*sum + cents &gt; INT_MAX) {
+        printf(&quot;Full\n&quot;);
+        return;
+    }
+    *sum = *sum + cents;
+}
+
+int main(void) {
+    int sum = 2147483000;
+    pay(&amp;sum, 600);
+    pay(&amp;sum, 500);
+    printf(&quot;%d\n&quot;, sum);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>2147483647</pre>
+<template data-fix-hint data-phase="source" data-when-code="(?:\*sum\s*\+\s*cents|cents\s*\+\s*\*sum)\s*\)?\s*(?:&lt;=?\s*(?:0|\*sum|cents)|/)|(?:0|\*sum|cents)\s*&gt;=?\s*\(?\s*(?:\*sum\s*\+\s*cents|cents\s*\+\s*\*sum)|(\*?\w+)\s*(?:=(?!\s*\(?\s*INT_MAX)[^;]*\+[^;]*|\+=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))">Your program looks at the sum after the addition. When the sum is too large, C does not say what comes out. Ask before the program adds.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the call that pays 500.</template>
+<template data-fix-hint data-phase="variant-fail">The page paid 47 cents in place of 500. This payment still fits exactly, so Output should show 2147483647 and no Full.</template>
+<template data-hint-general>The condition adds first and compares afterwards, so the sum has already gone past the largest int. How much room is left before the payment?</template>
+<template data-fix-pass>Your program refused the payment that does not fit, and took the payment that fits exactly. With a check before the addition, the sum never goes past the largest int.</template>
+<template data-answer data-answer-lines="5"><p>The condition should be:</p>
+<pre class="code-block">    if (cents &gt; INT_MAX - *sum) {</pre>
+<p>The largest int minus the sum is the room that is left. A payment that is larger than this room does not fit.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 8.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 8.3 Check before you multiply</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 8.1 Past the largest int</a><a rel="next" href="../lesson-3/">Next: 8.3 Check before you multiply</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/52c503697a5281c1483b1c9af9e6da5ec37567d1">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

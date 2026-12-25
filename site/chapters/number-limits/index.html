@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 8: Numbers at their limits · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../app.mjs?v=6bb3ded8dc7c"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main data-chapter-lessons>
+<p class="place"><a href="../../">Contents</a></p>
+<h1>Chapter 8: Numbers at their limits</h1>
+<p class="lead">Every number type has a largest value. Notice when a calculation would go past the end, before the result is wrong.</p>
+<ol class="lessons">
+<li id="lesson-1" data-moved data-lesson="number-limits-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">8.1</span> <span class="what"><span class="name">Past the largest int</span> <span class="objective">See what happens when a count goes past the largest int.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="number-limits-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">8.2</span> <span class="what"><span class="name">Check before you add</span> <span class="objective">Find out whether a sum fits in an int, without an overflow.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="number-limits-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">8.3</span> <span class="what"><span class="name">Check before you multiply</span> <span class="objective">Find out whether a product fits in an int.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="number-limits-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">8.4</span> <span class="what"><span class="name">Too large in the middle</span> <span class="objective">Make sure that every part of a calculation fits.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="number-limits-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">8.5</span> <span class="what"><span class="name">A larger type</span> <span class="objective">Use a long long for a number that is too large for an int.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="number-limits-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">8.6</span> <span class="what"><span class="name">A number that gets cut</span> <span class="objective">Check a number before it goes into a smaller type.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-7" data-moved data-lesson="number-limits-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">8.7</span> <span class="what"><span class="name">When an int meets an unsigned number</span> <span class="objective">Compare a negative number with the length of a text.</span></span><span class="state" data-state></span></a></li>
+<li id="chapter-task" data-moved data-lesson="number-limits-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Does the number fit?</span> <span class="objective">Turn digits into a number, and refuse a number that is too large for an int.</span></span><span class="state" data-state></span></a></li>
+</ol>
+<p class="small">The examples were checked with the C compiler GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>. The manual page describes the current GNU C Library.</p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/52c503697a5281c1483b1c9af9e6da5ec37567d1">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

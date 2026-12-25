@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
 # builds every lesson's code and Try it edits with both compilers in the guest.
 GCC_ONLY = {
+    'number-limits-7': 'this lesson teaches a warning of GCC',
     'pointers-7': 'this lesson teaches a message of GCC',
     'pointers-8': 'this lesson teaches a warning of GCC',
     'first-program-3': 'this lesson uses GCC for its warnings',
@@ -114,6 +115,7 @@ LESSON_PAGES = {
     'arrays-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'lines-text': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
+    'number-limits': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -121,7 +123,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'decisions-loops': 'Chapter 3: Decisions and loops', 'functions': 'Chapter 4: Functions',
                   'arrays-text': 'Chapter 5: Arrays and text',
                   'lines-text': 'Chapter 6: Lines of text',
-                  'pointers': 'Chapter 7: Pointers'}
+                  'pointers': 'Chapter 7: Pointers',
+                  'number-limits': 'Chapter 8: Numbers at their limits'}
 
 
 def lesson_paths(name):
@@ -547,7 +550,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -557,8 +560,10 @@ class PilotContent(unittest.TestCase):
             with self.subTest(lesson=edit['lesson'], output=edit['output']), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 (root/'main.c').write_text(code)
-                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', *([] if 'warns' in edit else ['-Werror']), str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
+                # Lesson 8.7 is about a warning of GCC, and its edit keeps the line that gets it.
+                self.assertIn(edit.get('warns', ''), compiled.stderr)
                 executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
                 self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
 
@@ -951,7 +956,7 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1086,7 +1091,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 34)
+        self.assertEqual(found, 41)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1103,7 +1108,8 @@ console.log(JSON.stringify({
         self.assertEqual([step['lesson'] for step in steps], [
             *('first-program-%d' % n for n in range(1, 6)), *('values-%d' % n for n in range(1, 6)), 'decisions-loops-9',
             *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7)), *('arrays-text-%d' % n for n in range(1, 8)),
-            *('pointers-%d' % n for n in range(1, 9))])
+            *('pointers-%d' % n for n in range(1, 9)),
+            *('number-limits-%d' % n for n in range(1, 8))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1146,7 +1152,7 @@ console.log(JSON.stringify({
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7 and 7.8 re-run with a changed value.
-        self.assertEqual(typed, 29)
+        self.assertEqual(typed, 36)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be

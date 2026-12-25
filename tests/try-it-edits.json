@@ -40,6 +40,13 @@
     {"lesson": "pointers-4", "replace": [["    *a = *b;\n    *b = *a;", "    int saved = *a;\n    *a = *b;\n    *b = saved;"]], "output": "42 10", "status": 0},
     {"lesson": "pointers-5", "replace": [["p + 1", "p + 2"]], "output": "60", "status": 0},
     {"lesson": "pointers-6", "replace": [["Ada Lovelace", "Ada"]], "output": "No space", "status": 0},
-    {"lesson": "pointers-8", "replace": [["int *next", "int next"], ["return &result", "return result"], ["int *p", "int p"], ["*p)", "p)"]], "output": "42", "status": 0}
+    {"lesson": "pointers-8", "replace": [["int *next", "int next"], ["return &result", "return result"], ["int *p", "int p"], ["*p)", "p)"]], "output": "42", "status": 0},
+    {"lesson": "number-limits-1", "replace": [["2147483647", "2147483646"]], "output": "2147483647 views", "status": 0},
+    {"lesson": "number-limits-2", "replace": [["600000000", "647483648"]], "output": "0 0", "status": 0},
+    {"lesson": "number-limits-3", "replace": [["40000", "42950"]], "output": "0 0", "status": 0},
+    {"lesson": "number-limits-4", "replace": [["(a + b) / 2", "a + (b - a) / 2"]], "output": "1600000000", "status": 0},
+    {"lesson": "number-limits-5", "replace": [["    long long s = days * 86400;", "    long long s = days;\n    s = s * 86400;"]], "output": "3153600000", "status": 0},
+    {"lesson": "number-limits-6", "replace": [["260", "512"]], "output": "0", "status": 0},
+    {"lesson": "number-limits-7", "warns": "different signedness", "replace": [["-1", "1"]], "output": "smaller", "status": 0}
   ]
 }
