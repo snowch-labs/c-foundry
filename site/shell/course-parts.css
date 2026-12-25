@@ -129,7 +129,26 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .how-browser::before{top:-1.6rem}
 .how-browser::after{bottom:-1.6rem}
 .how-browser li+li::before{top:-1.5rem}
-@media(max-width:24rem){.how-browser,.how-browser li{padding-inline:.5rem}}
+/* The machines that run the program, side by side on a wide page. A machine is drawn as boxes. One without a lesson yet says Planned. */
+.how-pick{margin:1.4rem 0 .6rem;font-weight:700;text-align:center}
+.how-browser ol+.how-pick{margin-top:.2rem}
+.how-browser ol+.how-pick::before{content:"\2193" / "";display:block;color:var(--muted)}
+.how-machines{display:grid;gap:1rem}
+.how-machine{break-inside:avoid;border:1px solid var(--soft);border-radius:var(--round-s);background:var(--page);padding:.7rem .8rem;min-width:0}
+.how-name{display:flex;flex-wrap:wrap;gap:.2rem .6rem;justify-content:space-between;align-items:baseline;margin:0 0 .6rem}
+.how-planned{font-size:var(--small);color:var(--muted)}
+.how-machine .how-text{margin:.7rem 0 0}
+.how-part{border:1px solid var(--muted);border-radius:var(--round-s);background:var(--paper);padding:.4rem .5rem;text-align:center;font-size:var(--small);min-width:0}
+.how-part.is-yours{border:2px solid var(--accent);font-weight:700}
+.how-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}
+:is(.how-part,.how-row)+:is(.how-part,.how-row),.how-part>:is(.how-part,.how-row){margin-top:.4rem}
+.how-row>.how-part{margin-top:0;padding-inline:.2rem}
+.how-link-between{margin:.3rem 0 0;text-align:center;font-size:var(--small);color:var(--muted)}
+.how-desk{border:2px solid var(--line);border-radius:var(--round);background:var(--paper);padding:.8rem 1rem 1rem;margin:0 0 1.6rem}
+.how-map:has(.how-desk) .how-browser{margin-bottom:0}
+.how-map:has(.how-desk) .how-browser::after{content:none}
+@media(min-width:44rem){.how-machines{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}}
+@media(max-width:24rem){.how-browser,.how-browser li,.how-desk,.how-machine{padding-inline:.5rem}}
 .how-two{display:grid;gap:var(--gap);margin:var(--gap-l) 0}
 .how-two section{border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.2rem 1rem .6rem;min-width:0}
 .how-two h2{font-size:1.05rem;margin:var(--gap) 0 .35rem}

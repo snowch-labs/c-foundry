@@ -100,6 +100,13 @@ class HomeContents(unittest.TestCase):
         for words in ('What is real', 'What is different', 'Where your work is kept'):
             self.assertIn(f'<h2>{words}</h2>', page)
         self.assertIn('have no part in this course', page)
+        # Every machine names a chapter of the plan, and says Planned until that chapter has pages.
+        machines = re.findall(r'<div class="how-machine" data-from="([^"]+)">\n<p class="how-name"><strong>[^<]+</strong>( <span class="how-planned">Planned</span>)?</p>', page)
+        self.assertEqual(len(machines), page.count('class="how-machine"'))
+        chapters = [chapter['folder'] for part in contents.read_plan() for chapter in part['chapters']]
+        for folder, planned in machines:
+            self.assertIn(folder, chapters)
+            self.assertEqual(bool(planned), not (ROOT/'site/chapters'/folder).is_dir(), folder)
 
     def test_the_plan_alone_changes_the_page(self):
         found = contents.chapters(ROOT/'site')
