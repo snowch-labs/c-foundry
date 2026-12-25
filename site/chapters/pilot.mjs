@@ -17,7 +17,7 @@ const EDITS = 'Edits are saved in this browser.';
 const EDITS_KEY = 'c-foundry:edits-said';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
-const PLANNED = 'The build failed, as this lesson planned. Step 3 says why.';
+const PLANNED = 'The build failed, as this lesson planned. Step 2 says why.';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update the output.';
 const asText = value => typeof value === 'string' ? value : '';
 // Each lesson's last successful build, with the Linux that made it. While that

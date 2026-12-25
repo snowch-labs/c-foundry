@@ -108,7 +108,13 @@ const assert = require('node:assert/strict');
     await still('while the program runs');
     await page.evaluate(() => { window.hold = false; window.held(); });
     await rest(page);
-    if (ends) await still('when the program ends');
+    if (!ends) return;
+    // On a phone the page may move up when it ends, just far enough for Next, with Build and run in view.
+    const next = page.locator('[data-step=run] [data-next=why]');
+    if (page.viewportSize().width < 768 && await top() < before - 1 && await next.isVisible()) {
+      const [low, height] = [await next.evaluate(node => node.parentNode.getBoundingClientRect().bottom), page.viewportSize().height];
+      assert.ok(await top() >= 7 && Math.abs(low - (height - 8)) <= 2 || Math.abs(await top() - 8) <= 1, `${place}: the page moves no further than it needs, ${low} of ${height}`);
+    } else await still('when the program ends');
   };
   const text = async (page, selector) => (await page.textContent(selector)).replace(/\s+/g, ' ').trim();
   const code = page => page.inputValue('[data-code]');
@@ -202,7 +208,7 @@ const assert = require('node:assert/strict');
       yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
         shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starterStatus ? stopped.run.err : starter,
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
-        ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 3 says why.' : starterStatus ? {134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
+        ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
         next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' :
           {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8}[chapter] + '.' + (Number(number) + 1)}`};
