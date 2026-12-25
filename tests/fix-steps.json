@@ -545,14 +545,14 @@
        {"name": "four prices", "replace": [["{3, 4, 5}", "{3, 4, 5, 6}"], ["sizeof a;", "sizeof a / sizeof a[0] - 1;"]], "phase": "variant-missing", "hint": "Keep the line with the three prices."}]},
     {"lesson": "heap-memory-2", "starter": "12 20",
      "fixes": [
-       {"name": "the type", "replace": [["size = n;", "size = n * sizeof(int);"]]},
-       {"name": "the first place", "replace": [["size = n;", "size = n * sizeof a[0];"], ["    size_t size", "    int *a = NULL;\n    size_t size"], ["int *a = malloc", "a = malloc"]]},
+       {"name": "the type", "replace": [["size = count;", "size = count * sizeof(int);"]]},
+       {"name": "the first place", "replace": [["size = count;", "size = count * sizeof a[0];"], ["    size_t size", "    int *a = NULL;\n    size_t size"], ["int *a = malloc", "a = malloc"]]},
        {"name": "in the call", "replace": [["malloc(size)", "malloc(size * sizeof(int))"]]}],
      "attempts": [
-       {"name": "the sum typed in", "replace": [["size = n;", "size = n * sizeof(int);"], ["\", sum);", "\", 500500);"]], "phase": "variant-fail", "hint": "The page used 100 values"},
-       {"name": "fewer values", "replace": [["n = 1000", "n = 10"], ["size = n;", "size = 4000;"], ["\", sum);", "\", 500500);"]], "phase": "variant-missing", "hint": "Keep the line that sets the number"},
-       {"name": "no free", "replace": [["size = n;", "size = n * sizeof(int);"], ["    free(a);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."},
-       {"name": "adds too much", "replace": [["size = n;", "size = n * sizeof(int);"], ["sum = 0", "sum = 1"]], "phase": "output", "hint": ""}]},
+       {"name": "the sum typed in", "replace": [["size = count;", "size = count * sizeof(int);"], ["\", sum);", "\", 500500);"]], "phase": "variant-fail", "hint": "The page used 100 values"},
+       {"name": "fewer values", "replace": [["count = 1000", "count = 10"], ["size = count;", "size = 4000;"], ["\", sum);", "\", 500500);"]], "phase": "variant-missing", "hint": "Keep the line that sets the number"},
+       {"name": "no free", "replace": [["size = count;", "size = count * sizeof(int);"], ["    free(a);\n", ""]], "phase": "source", "hint": "The program does not give its memory back."},
+       {"name": "adds too much", "replace": [["size = count;", "size = count * sizeof(int);"], ["sum = 0", "sum = 1"]], "phase": "output", "hint": ""}]},
     {"lesson": "heap-memory-3", "starter": "1 0",
      "fixes": [
        {"name": "the letter below the question", "replace": [["    p[0] = 'A';\n", ""], ["    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n", "    if (p == NULL) {\n        printf(\"No room\\n\");\n        return 0;\n    }\n    p[0] = 'A';\n"]]},
@@ -586,8 +586,10 @@
        {"name": "without the third", "replace": [["    free(best);\n", ""]]},
        {"name": "the third is NULL first", "replace": [["    free(best);\n", "    best = NULL;\n    free(best);\n"]]}],
      "attempts": [
-       {"name": "without a", "replace": [["    free(a);\n", ""]], "phase": "source", "hint": "For some words, the memory of the first word"},
-       {"name": "without b", "replace": [["    free(b);\n", ""], ["    free(best);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
+       {"name": "ends too early", "replace": [["    free(best);\n", "    return 0;\n"]], "phase": "source", "hint": "The program ends before it gives"},
+       {"name": "new memory", "replace": [["    free(best);\n", "    best = malloc(20);\n"]], "phase": "source", "hint": "The program needs no new memory in main."},
+       {"name": "without a", "replace": [["    free(one);\n", ""]], "phase": "source", "hint": "For some words, the memory of the first word"},
+       {"name": "without b", "replace": [["    free(two);\n", ""], ["    free(best);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
        {"name": "typed in", "replace": [["    free(best);\n", ""], ["\", best)", "\", \"tea\")"]], "phase": "variant-fail", "hint": "The page used the word chocolate"},
        {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["%s\\n", "%sa\\n"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]}
   ]

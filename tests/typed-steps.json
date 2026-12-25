@@ -1471,7 +1471,18 @@
          "        // Is the room full?\n\n"
         ]
        ],
-       "phase": "source",
+       "phase": "output",
+       "hint": ""
+      },
+      {
+       "name": "only the number of places grows",
+       "replace": [
+        [
+         "        if (n == room) {\n            size = 2 * size;\n            int *b = realloc(a, size);\n            if (b == NULL) {\n                printf(\"No room\\n\");\n                free(a);\n                return 1;\n            }\n            a = b;\n            room = room * 2;\n        }\n",
+         "        if (n == room) {\n            room = room * 2;\n        }\n"
+        ]
+       ],
+       "phase": "output",
        "hint": "Your program asks for memory only once"
       },
       {
