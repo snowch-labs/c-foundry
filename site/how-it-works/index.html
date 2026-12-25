@@ -7,15 +7,15 @@
 <title>How can a browser run real C programs? · C Foundry</title>
 <meta name="c-foundry-base" content="../">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
-<link rel="stylesheet" href="../shell/course-parts.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../shell/code-runner.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../shell/runtime-recovery.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../shell/app-status.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../shell/manuals.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../shell/program-input.css?v=a3b1996f383f">
-<link rel="stylesheet" href="../c-foundry.css?v=a3b1996f383f">
-<script src="../theme.js?v=a3b1996f383f"></script>
-<script type="module" src="../app.mjs?v=a3b1996f383f"></script>
+<link rel="stylesheet" href="../shell/course-parts.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../shell/code-runner.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../shell/runtime-recovery.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../shell/app-status.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../shell/manuals.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../shell/program-input.css?v=61f40cd363e8">
+<link rel="stylesheet" href="../c-foundry.css?v=61f40cd363e8">
+<script src="../theme.js?v=61f40cd363e8"></script>
+<script type="module" src="../app.mjs?v=61f40cd363e8"></script>
 <header class="site-header"><a class="brand" href="../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-how>
 <p class="place"><a href="../">Contents</a></p>
@@ -26,10 +26,33 @@
 <div class="how-browser">
 <p class="how-label">All of this happens in your browser</p>
 <ol>
-<li><strong>GCC builds your program</strong><span>GCC 12.2 is a C compiler, and many Linux programs are built with it. It turns your text into instructions for the processor. In Settings you can choose TinyCC, a smaller compiler, instead.</span></li>
-<li><strong>Linux starts your program</strong><span>It gives the program memory, and passes on what you type.</span></li>
-<li><strong>v64, the simulated computer, runs the instructions</strong><span>The program ends by itself, or you stop it, or the page stops it when it runs too long.</span></li>
+<li><strong>A compiler builds your program</strong><span>It turns your text into instructions. GCC 12.2 does this for the processor, and many Linux programs are built with GCC. In Settings you can choose TinyCC, a smaller compiler, instead.</span></li>
 </ol>
+<p class="how-pick">What runs the instructions</p>
+<div class="how-machines">
+<div class="how-machine" data-from="first-program">
+<p class="how-name"><strong>Plain C</strong></p>
+<div class="how-part is-yours">Your program</div>
+<div class="how-part">Linux</div>
+<div class="how-part">Processor: one value at a time</div>
+<div class="how-part">Memory</div>
+<p class="how-text">v64, the simulated computer, runs Linux. Linux starts your program, gives it memory, and passes on what you type. You can stop the program at any time.</p>
+</div>
+<div class="how-machine" data-from="lanes">
+<p class="how-name"><strong>C with SIMD</strong> <span class="how-planned">Planned</span></p>
+<div class="how-part is-yours">Your database</div>
+<div class="how-part">Linux</div>
+<div class="how-part">Processor: several values at once<div class="how-row"><div class="how-part">4</div><div class="how-part">7</div><div class="how-part">1</div><div class="how-part">9</div></div></div>
+<div class="how-part">Memory</div>
+<p class="how-text">SIMD is short for single instruction, multiple data. One instruction works on several values at once, so a query of the database that you build needs fewer steps.</p>
+</div>
+<div class="how-machine" data-from="first-gpu">
+<p class="how-name"><strong>C on a GPU</strong> <span class="how-planned">Planned</span></p>
+<div class="how-part is-yours">Your database</div>
+<div class="how-part">Simulated GPU<div class="how-part">Cores</div><div class="how-part">Memory</div></div>
+<p class="how-text">A GPU, short for graphics processing unit, runs many threads. The threads choose, group and join the rows of the database that you build.</p>
+</div>
+</div>
 </div>
 <p class="how-you">You see the output, or the message of the compiler</p>
 </figure>
@@ -71,7 +94,7 @@
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../LICENSE.txt">MIT licence</a> <a href="../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/56bcba6da9cc8efd7eb10e4a7f542941fa97e180">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../LICENSE.txt">MIT licence</a> <a href="../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/895724ef5136dfcbd891bab2ab693c945d8c6e90">App shell source</a></p>
 </section>
 </details>
 </footer>
