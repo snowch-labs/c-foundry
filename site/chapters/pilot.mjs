@@ -1455,7 +1455,8 @@ export function mount(main, {runner, environment, built}) {
     feedback.classList.toggle('is-wrong', !verdict.pass);
     feedback.hidden = false;
     feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
-      ...verdict.pass ? [typedSets(check.inputs)] : failedInput(check, reply.results, verdict.judged, verdict.hint < 0));
+      // A program can be right for every line and still do what the task asks the learner not to do.
+      ...verdict.pass ? [typedSets(check.inputs)] : verdict.judged.pass ? [] : failedInput(check, reply.results, verdict.judged, verdict.hint < 0));
     if (verdict.pass) complete(lesson);
     else if (!lesson.done) wrongTry(lesson, reply);
     // Below Output, which a phone may show alone.

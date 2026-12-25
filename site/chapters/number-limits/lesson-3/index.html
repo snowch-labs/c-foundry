@@ -7,15 +7,15 @@
 <title>8.3 Check before you multiply · Chapter 8 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=ba12ef05965d">
-<script src="../../../theme.js?v=ba12ef05965d"></script>
-<script type="module" src="../../../app.mjs?v=ba12ef05965d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../../app.mjs?v=6bb3ded8dc7c"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Lesson 3 of 7</span></p>
@@ -145,7 +145,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>2147460000</pre>
-<template data-fix-hint data-phase="source" data-when-code="(?:price\s*\*\s*count|count\s*\*\s*price)\s*\)?\s*(?:&lt;=?\s*(?:0|price|count)|/)|(?:0|price|count)\s*&gt;=?\s*\(?\s*(?:price\s*\*\s*count|count\s*\*\s*price)|(\*?\w+)\s*(?:=[^;]*\*[^;]*|\*=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))">Your program looks at the product after the multiplication. When the product is too large, C does not say what comes out. Ask before the program multiplies.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?:price\s*\*\s*count|count\s*\*\s*price)\s*\)?\s*(?:&lt;=?\s*(?:0|price|count)|/)|(?:0|price|count)\s*&gt;=?\s*\(?\s*(?:price\s*\*\s*count|count\s*\*\s*price)|(\*?\w+)\s*(?:=(?!\s*\(?\s*INT_MAX)[^;]*\*[^;]*|\*=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))">Your program looks at the product after the multiplication. When the product is too large, C does not say what comes out. Ask before the program multiplies.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the count to 80000.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 71582 chairs. All of them cost 2147460000 cents, which fits in an int, so the program should print this number.</template>
 <template data-hint-general>The condition belongs to an addition, and the program multiplies. Which calculation gives the highest price that is still allowed for 80000 chairs?</template>

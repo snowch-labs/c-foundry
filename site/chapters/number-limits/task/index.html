@@ -7,15 +7,15 @@
 <title>Chapter 8 task: does the number fit? · Chapter 8 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=ba12ef05965d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=ba12ef05965d">
-<script src="../../../theme.js?v=ba12ef05965d"></script>
-<script type="module" src="../../../app.mjs?v=ba12ef05965d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6bb3ded8dc7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6bb3ded8dc7c">
+<script src="../../../theme.js?v=6bb3ded8dc7c"></script>
+<script type="module" src="../../../app.mjs?v=6bb3ded8dc7c"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Chapter task</span></p>
@@ -122,7 +122,7 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["3000000000"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["407"], "turns": ["Number? ", "407 fits\n"]}, {"lines": ["2147483647"], "turns": ["Number? ", "2147483647 fits\n"]}, {"lines": ["2147483648"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["2147483650"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["5000000000"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["99999999999"], "turns": ["Number? ", "Too large\n"]}, {"lines": ["0"], "turns": ["Number? ", "0 fits\n"]}, {"lines": ["1234567890123456"], "turns": ["Number? ", "Too large\n"]}]</script>
-<template data-task-hint data-phase="source" data-when-code="(?:\*n\s*\*\s*10\s*\+\s*d)\s*\)?\s*(?:&lt;=?\s*(?:0|\*n)|/)|(?:0|\*n)\s*&gt;=?\s*\(?\s*(?:\*n\s*\*\s*10\s*\+\s*d)|(\*?\w+)\s*(?:=[^;]*[+*][^;]*|[+*]=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))|\*n\s*&lt;\s*0|0\s*&gt;\s*\*n"><span>Your program looks at the number after a calculation. When the result is too large, C does not say what comes out. Ask before the program multiplies, and ask again before the program adds.</span></template>
+<template data-task-hint data-phase="source" data-when-code="(?:\*n\s*\*\s*10\s*\+\s*d)\s*\)?\s*(?:&lt;=?\s*(?:0|\*n)|/)|(?:0|\*n)\s*&gt;=?\s*\(?\s*(?:\*n\s*\*\s*10\s*\+\s*d)|(\*?\w+)\s*(?:=(?!\s*\(?\s*INT_MAX)[^;]*[+*][^;]*|[+*]=[^;]*);\s*if\s*\(\s*(?:\1\s*(?:&lt;=?\s*(?!\(?\s*INT_MAX)|/)|(?!\(?\s*INT_MAX)[\w*]+\s*&gt;=?\s*\1\s*\))|\*n\s*&lt;\s*0|0\s*&gt;\s*\*n"><span>Your program looks at the number after a calculation. When the result is too large, C does not say what comes out. Ask before the program multiplies, and ask again before the program adds.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^-2147483648 fits$"><span>The number 2147483648 is one more than the largest int. The product fits here, but the sum with the last digit does not. Ask about the addition too.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^-"><span>The page typed a number that is too large, and your program printed a negative number. Which calculation went past the largest int before the program asked?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Too large$"><span>Your program refuses a number that fits. The largest int itself, 2147483647, is allowed.</span></template>
