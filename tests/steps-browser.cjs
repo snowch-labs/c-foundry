@@ -1682,6 +1682,8 @@ const assert = require('node:assert/strict');
           // A change after that is no try.
           for (let i = 0; i < 3; i += 1) await build(page, bad);
           assert.equal(await shown(page, box), false, path + ' done, and changed');
+          const [head] = (await told()).split('\n');
+          assert.doesNotMatch(head, /Task done|Not finished/, path);
         }
         assert.deepEqual(me.errors, []);
         await me.context.close();

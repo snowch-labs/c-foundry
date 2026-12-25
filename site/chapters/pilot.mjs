@@ -552,7 +552,7 @@ export function mount(main, {runner, environment, built}) {
           if (!lesson.compiled) calm(lesson, 'Not built on this visit.', false);
         }
       }
-      if (lesson.result && lesson.done) tell(lesson, true, 'You wrote a program that passed the check.');
+      tellPassed(lesson);
       kept(lesson, 'Draft restored in this browser.');
       // Records from before the lesson form also held a typed prediction and a
       // quiz answer. Both are dropped; the draft, the output and the done mark stay.
@@ -598,14 +598,18 @@ export function mount(main, {runner, environment, built}) {
     chapterEnd?.show();
   }
 
+  const notYet = lesson => lesson.done ? 'This program does not pass the check.' : 'Not finished yet.';
   // Says in the task's own box whether the program is right.
   function tell(lesson, right, words) {
     const heading = document.createElement('strong');
-    // A task that was done stays done, so a program changed after that is not unfinished.
-    heading.textContent = right ? 'Task done.' : lesson.done ? 'Not the target output.' : 'Not finished yet.';
+    heading.textContent = right ? 'Task done.' : notYet(lesson);
     lesson.result.classList.toggle('is-wrong', !right);
     lesson.result.replaceChildren(heading, ' ', words);
     lesson.result.hidden = false;
+  }
+  // A task that was done stays done, also after a later program that does not pass.
+  function tellPassed(lesson) {
+    if (lesson.result && lesson.done) tell(lesson, true, 'You passed this task before.');
   }
 
   function complete(lesson) {
@@ -975,7 +979,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.compared = verdict.trim();
     if (!spec?.task) return;
     const right = verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran your program with '));
-    tell(lesson, right, verdict.trim() || 'Your program must end by returning 0 from main.');
+    tell(lesson, right, verdict.trim() || (result.status > 128 ? 'Your program crashed before its end.' : 'Your program must end by returning 0 from main.'));
     if (right) complete(lesson);
   }
 
@@ -1441,7 +1445,7 @@ export function mount(main, {runner, environment, built}) {
     const {check, feedback, general, hints, pass} = lesson.task;
     const verdict = fixVerdict({...reply, warnings: lesson.warnings, source: text}, check);
     const heading = document.createElement('strong');
-    heading.textContent = verdict.pass ? 'Task done.' : 'Not finished yet.';
+    heading.textContent = verdict.pass ? 'Task done.' : notYet(lesson);
     feedback.classList.toggle('is-wrong', !verdict.pass);
     feedback.hidden = false;
     feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
@@ -1805,6 +1809,7 @@ export function mount(main, {runner, environment, built}) {
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
       calm(lesson, (lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
+      tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
         // A record with no work is written too, so that another tab follows the reset.

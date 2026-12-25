@@ -427,7 +427,7 @@ const BOOT = 370000;
       await page.waitForURL(url);
     }
     // The choice made before the build was marked by it, and is kept.
-    await page.locator('#lesson-2 [data-predict-result]').waitFor();
+    await page.locator('#lesson-2 [data-predict-result]').waitFor({state: 'attached'});
     assert.equal(await page.textContent('#lesson-2 [data-predict-result]'), 'You chose Yes. Answer: no third line.');
     await page.goBack();
     await page.waitForURL(ch1 + 'lesson-1/');
