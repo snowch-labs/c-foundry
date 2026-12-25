@@ -1573,6 +1573,14 @@ const assert = require('node:assert/strict');
         await ready(page);
         assert.deepEqual(await state(), [true, false], place('after a reload'));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, place('fits'));
+        // The text above the steps closes and opens, and the steps stay where they are on the screen.
+        if (width >= 820) for (const id of ['fix', 'read', 'fix', 'read']) {
+          await page.evaluate(() => scrollBy({top: document.querySelector('.lesson-form').getBoundingClientRect().top - 8, behavior: 'instant'}));
+          await page.waitForTimeout(100);
+          const [before, after] = await page.evaluate(id => { const top = () => document.querySelector('.lesson-form').getBoundingClientRect().top, was = top(); document.querySelector(`[data-step=${id}] .step-title button`).click(); return [was, top()]; }, id);
+          assert.ok(Math.abs(after - before) < 2, place(`the steps moved from ${before} to ${after} (${id})`));
+          await rest(page);
+        }
         assert.deepEqual(me.errors, []);
         await me.context.close();
       }

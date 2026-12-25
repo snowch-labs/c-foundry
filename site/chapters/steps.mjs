@@ -517,7 +517,11 @@ export function mountSteps(lesson, {bring, moved}) {
       if (other === step) other.button.setAttribute('aria-current', 'step');
       else other.button.removeAttribute('aria-current');
     }
+    // The text above the steps may close or open. The steps keep their place on the screen.
+    const at = root.getBoundingClientRect().top;
     opening.fold(id === 'fix');
+    const slid = root.getBoundingClientRect().top - at;
+    if (place && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
     arrange();
     rightProgram();
     render();
