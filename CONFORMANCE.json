@@ -702,7 +702,7 @@
     },
     "CDG-82": {
       "verdict": "meets",
-      "evidence": "After the run the answer stands in step 3, What happened, with the choice marked and a reason of one or two sentences. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
+      "evidence": "After the run the result stands in step 2, below Output, with a reason of one or two sentences and Try again. Step 1 has the choices marked, and step 3 has the longer explanation. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
     },
     "CDG-83": {
       "verdict": "partly",

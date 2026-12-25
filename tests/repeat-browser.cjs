@@ -232,12 +232,12 @@ const assert = require('node:assert/strict');
     await visit(path);
     const starter = await code();
     const again = page.locator('[data-predict-feedback] + .lesson-again [data-again]');
-    await step('why');
+    await step('run');
     assert.equal(await again.isVisible(), false);
     await step('read');
     await page.check('input[value="A"]');
     await build('3 1\n');
-    await step('why');
+    await step('run');
     assert.match(await text('[data-predict-feedback]'), /^You chose A\. /);
     assert.equal(await again.textContent(), 'Try again with this question');
     await fits('an answered question');
@@ -272,10 +272,11 @@ const assert = require('node:assert/strict');
     // The new guess is marked by the next run.
     await page.check('input[value="C"]');
     await build('3 1\n');
-    assert.match(await text('[data-announce]'), /^Your guess was (not )?right\. Step 3 says why\.$/);
+    assert.match(await text('[data-announce]'), /^You chose C\. Output matches\.|^Your guess was right\. Step 2 says why\.$/);
     await step('why');
     assert.match(await text('[data-predict-feedback]'), /^You chose C\. Output matches\./);
     assert.equal(await visible('[data-explain]'), true);
+    await step('run');
     // Changed code is not cleared without asking.
     await page.fill('[data-code]', starter + '/* mine */\n');
     accept = false;

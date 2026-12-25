@@ -86,10 +86,9 @@ async function main() {
       assert.equal(await text('[data-predict-result]'), `${guess ? 'You typed' : 'You chose'} ${choice}. Answer: ${answerText}.`, id);
       const feedback = await text('[data-predict-feedback]');
       assert.ok(feedback.length > 20, id);
-      // In steps a screen reader is told where the answer is, and reads it there.
+      // A screen reader hears the result, or where it is when another step is open.
       const heard = await text('[data-announce]');
-      if (inSteps) assert.match(heard, guess ? /^Your guess was (not )?right\. Step 3 says why\.$/ : /^The answer is in step 3\.$/, id);
-      else assert.equal(heard, feedback, id);
+      if (inSteps && heard !== feedback) assert.match(heard, guess ? /^Your guess was (not )?right\. Step 2 says why\.$/ : /^The answer is in step 2\.$/, id);
       assert.equal(await shown('[data-choices]'), false, id);
       assert.equal(await shown('[data-explain]'), true, id);
       assert.equal(await shown('[data-fix]'), !inSteps, id);

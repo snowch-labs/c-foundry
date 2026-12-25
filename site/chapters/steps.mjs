@@ -121,7 +121,9 @@ export function mountSteps(lesson, {bring, moved}) {
   });
   again.lastChild.textContent = 'Reset example';
   const onward = next('why');
-  row('run').body.append(again, onward, ...typed ? [] : [listing]);
+  // The result of the guess stands below Output, as soon as the program has run.
+  const verdictLine = form.feedback.nextElementSibling;
+  row('run').body.append(again, form.feedback, verdictLine, onward, ...typed ? [] : [listing]);
   const why = row('why').body, trial = why.querySelector('.lesson-try');
   const first = need(() => { if (!tooSoon()) open('run'); });
   first.lastChild.className = 'primary';
@@ -289,10 +291,10 @@ export function mountSteps(lesson, {bring, moved}) {
     if (current === 'read' && !asked.hidden) lesson.unasked = false;
     // Without a guess the way on is there, but it is not what the page asks for.
     // Once the program ran, as with Build and run beside this step on a wide
-    // screen, the way on is what happened, not a run again.
+    // screen, the way on is the result, not a run again.
     const leave = row('read').body.querySelector('[data-next]');
-    leave.dataset.next = marked ? 'why' : 'run';
-    write(leave, marked ? ONWARD.why : choice ? ONWARD.run : 'Go to step 2 without a guess');
+    leave.dataset.next = 'run';
+    write(leave, marked ? 'Next: see the result' : choice ? ONWARD.run : 'Go to step 2 without a guess');
     leave.classList.toggle('primary', Boolean(choice || marked) && !asking());
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
@@ -310,10 +312,10 @@ export function mountSteps(lesson, {bring, moved}) {
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
     const [words, name] = edited() ? ['The question is about the program as given. You have changed the program.', running('example') ? 'See the program run' : 'Reset and run'] :
-      asks('example') ? ['The program is waiting for you to type. The answer comes here when the program ends.', 'Type your answer'] :
-      running('example') ? ['The program has not finished. The answer comes here when the program ends.', 'See the program run'] :
+      asks('example') ? ['The program is waiting for you to type. The explanation comes here when the program ends.', 'Type your answer'] :
+      running('example') ? ['The program has not finished. The explanation comes here when the program ends.', 'See the program run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
-      ['Run the program first. The answer comes here when the program ends.', 'Run the program'];
+      ['Run the program first. The explanation comes here when the program ends.', 'Run the program'];
     write(first.firstChild, words);
     write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
@@ -384,7 +386,7 @@ export function mountSteps(lesson, {bring, moved}) {
     offerReset();
     tidyFix();
     if (came && form.announce) form.announce.textContent = (current === 'fix' ? 'The program to fix' : 'The example') + ' is in the editor now.';
-    if (ended) showOutput();
+    if (ended) { showOutput(); showNext(); }
     if (checked) showResult();
   }
 
@@ -413,10 +415,18 @@ export function mountSteps(lesson, {bring, moved}) {
     root.style.minHeight = more > 0 ? natural + more + 'px' : '';
   }
 
-  // Below Build and run: room for a short Output and for the button that comes
-  // after it. A page whose Output is long, as with compiler errors, says so.
+  // On a phone, what a program printed and the result of the guess can take more room
+  // than step 2 made when it opened. Build and run stays in view.
+  function showNext() {
+    if (wide.matches || current !== 'run' || onward.hidden) return;
+    const over = onward.getBoundingClientRect().bottom - height() + 8;
+    if (over > 0) glide(Math.min(over, run.querySelector('.controls').getBoundingClientRect().top - 8));
+  }
+
+  // Below Build and run: room for a short Output, the result of the guess and the
+  // button that comes after it. A page whose Output is long, as with compiler errors, says so.
   // A lesson that always uses GCC says so there when the learner chose TinyCC.
-  const room = run.hasAttribute('data-long-output') ? 470 : 296;
+  const long = run.hasAttribute('data-long-output') ? 174 : 0, room = 480 + long;
   const note = () => {
     const line = run.querySelector('[data-uses-gcc]');
     return line ? line.offsetHeight + 12 : 0;
@@ -438,7 +448,7 @@ export function mountSteps(lesson, {bring, moved}) {
     if (wide.matches) {
       // The code and Output line up with the screen once, and then stay.
       const place = bench.getBoundingClientRect();
-      const line = place.top > 9 && place.bottom + room - 296 > height() || place.top < 0 ? place.top - 8 : 0;
+      const line = place.top > 9 && place.bottom + long > height() || place.top < 0 ? place.top - 8 : 0;
       by = top() - line < 8 ? top() - 8 : line;
     } else {
       const kept = top() - before;

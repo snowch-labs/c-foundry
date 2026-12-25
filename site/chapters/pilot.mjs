@@ -1224,9 +1224,9 @@ export function mount(main, {runner, environment, built}) {
     fold(form.box, true);
     fold(form.explain, true);
     lesson.steps?.answered(lesson.output.textContent);
-    // Heard where it is seen: in steps the answer has a step of its own.
-    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'why' ? !lesson.choice ? 'The answer is in step 3.' :
-      `Your guess was ${form.feedback.classList.contains('is-wrong') ? 'not ' : ''}right. Step 3 says why.` :
+    // Heard where it is seen: in steps the result stands in the step of the run.
+    if (form.announce) form.announce.textContent = lesson.steps && lesson.steps.current !== 'run' ? !lesson.choice ? 'The answer is in step 2.' :
+      `Your guess was ${form.feedback.classList.contains('is-wrong') ? 'not ' : ''}right. Step 2 says why.` :
       form.feedback.textContent.replace(/\s+/g, ' ').trim();
     save(lesson);
   }
@@ -1402,7 +1402,8 @@ export function mount(main, {runner, environment, built}) {
         if (form.box && !lesson.stepped) lesson.status.textContent += ' Your guess is about the program as given. Choose Reset example, then Build and run, to see the answer.';
         return;
       }
-      if (compile.status || reply.run) mark(lesson);
+      // A program that the page stopped for time has not shown its answer.
+      if (compile.status || reply.run && !reply.run.expired && reply.run.status !== 124) mark(lesson);
       return;
     }
     const spec = form.fix;
