@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "52edfa886e7cea6d2f7d1fce5d5bb3a854eed258",
+  "shared_revision": "52c503697a5281c1483b1c9af9e6da5ec37567d1",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -1159,6 +1159,14 @@
     "CDG-172": {
       "verdict": "meets",
       "evidence": "The page of each chapter's task has the feedback line, and the question about a star once every part of the chapter is done (site/shell/chapter-end.mjs, tests/chapter-end-browser.cjs)."
+    },
+    "CDG-173": {
+      "verdict": "meets",
+      "evidence": "Twelve lessons whose question speaks of parts that a learner cannot see have a small still picture before the guess. It does not show the answer (tests/pictures-browser.cjs). Every lesson was checked on 2026-12-24."
+    },
+    "CDG-174": {
+      "verdict": "meets",
+      "evidence": "Step 1 gets a tick only after a right guess, once the learner has read what happened. The choices say The answer, Your guess, or Your guess was right (site/chapters/steps.mjs, tests/steps-browser.cjs)."
     }
   }
 }

@@ -65,7 +65,7 @@ const PART = process.env.PART || 'all';
     const wait = async (id, text) => {
       await page.waitForFunction(({id, text}) => {
         const article = document.getElementById(id);
-        return article.querySelector('[data-build]').getAttribute('aria-disabled') !== 'true' && article.querySelector('[data-status]').textContent.includes(text);
+        return article.querySelector('[data-build]').getAttribute('aria-disabled') !== 'true' && (article.querySelector('[data-status]').textContent + ' ' + (article.querySelector('[data-task-feedback]:not([hidden])')?.textContent ?? '')).includes(text);
       }, {id, text}, {timeout:370000});
     };
     const build = async (id, expected) => {
@@ -270,7 +270,7 @@ const PART = process.env.PART || 'all';
     await fill('chapter-task', battery.replace('Charging\\n', 'Charging'));
     await build('chapter-task', 'Your output matches the target, apart from no newline at the end of the last line, which the check ignores.');
     await fill('chapter-task', battery);
-    await build('chapter-task', 'Built and ran the current source. Your output matches the target.');
+    await build('chapter-task', 'Task done. Your output matches the target.');
     await open('lesson-2');
     await page.locator('#lesson-2').evaluate(article => { article.dataset.timeout = '1'; });
     await fill('lesson-2', '#include <stdio.h>\n\nint main(void) {\n    for (;;) {\n    }\n    return 0;\n}\n');

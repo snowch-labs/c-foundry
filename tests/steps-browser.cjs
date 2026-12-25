@@ -158,6 +158,12 @@ const assert = require('node:assert/strict');
       .flatMap(words => ['Build and run', 'Reset example', 'Reset faulty program', 'Show main.c', 'Try again', 'Next:'].filter(name => words.includes(name) && !buttons.includes(name)).map(name => name + ' in: ' + words));
   }), [], where);
   const where = (width, words) => `${width} px: ${words}`;
+  // What the choices say, whether they take no other guess, and the steps with a tick.
+  const marks = async page => [...await page.evaluate(() => {
+    const choices = [...document.querySelectorAll('.lesson-choice')].filter(label => label.checkVisibility());
+    return [Object.fromEntries(choices.filter(label => label.querySelector('.lesson-verdict')).map(label => [label.querySelector('input').value, label.querySelector('.lesson-verdict').textContent])),
+      choices.length > 0 && choices.every(label => label.querySelector('input').disabled)];
+  }), (await state(page)).done];
   const shown = (page, selector) => page.locator(selector).first().isVisible();
   // Every lesson, from its own page and from tests/fix-steps.json.
   const visited = new Set();
@@ -283,7 +289,7 @@ const assert = require('node:assert/strict');
         await fits('step 1');
         await page.locator('.lesson-choice').first().tap();
         now = await state(page);
-        assert.deepEqual([now.open, now.done], [['read'], ['read']], 'a choice does not close the step');
+        assert.deepEqual([now.open, now.done], [['read'], []], 'a choice does not close the step, and a guess gets no tick before its answer');
         assert.equal(await text(page, '[data-next=run]'), 'Next: run the program');
         await next(page, 'run');
         now = await at(page, 'run');
@@ -358,10 +364,11 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, '.step-how'), false);
         assert.equal(await shown(page, '.step-more:has([aria-label="The example"])'), false);
         now = await state(page);
-        assert.deepEqual(now.done, ['read', 'run', 'why', 'fix']);
+        assert.deepEqual(now.done, ['run', 'why', 'fix'], 'a tick never stands beside a wrong answer');
         await fits('fixed');
-        // A finished step says so to a screen reader.
-        assert.equal(await page.getByRole('button', {name: /^Step 1 of 4: Read the program and guess ?, done Your guess: Yes$/}).count(), 1);
+        // A finished step says so to a screen reader. The step with a wrong guess does not.
+        assert.equal(await page.getByRole('button', {name: /^Step 1 of 4: Read the program and guess ?Your guess: Yes$/}).count(), 1);
+        assert.equal(await page.getByRole('button', {name: /^Step 2 of 4: Run the program ?, done Output ended with: Second$/}).count(), 1);
         // Nothing covers the controls at the end of the page.
         await page.evaluate(() => scrollTo(0, 99999));
         assert.equal(await page.locator('.lesson-restart button').evaluate(node => {
@@ -940,12 +947,18 @@ const assert = require('node:assert/strict');
         await next(page, 'run');
         await build(page, good);
         await next(page, 'why');
+        // The choices say which one was right, and take no other guess.
+        await step(page, 'read');
+        assert.deepEqual(await marks(page), [{Yes: 'Your guess', No: 'The answer'}, true, ['run', 'why']]);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await next(page, 'why');
         // From What happened, back to the question, which is open again.
         await page.locator('[data-step=why] [data-again]').click();
         await rest(page);
         let now = await at(page, 'read', 'INPUT');
         assert.deepEqual(now.results, ['', '', '', '']);
         assert.deepEqual(now.done, []);
+        assert.deepEqual(await marks(page), [{}, false, []]);
         assert.equal(await page.locator('[data-predict] input:checked').count(), 0);
         assert.equal(await page.textContent('[data-output]'), EMPTY);
         assert.deepEqual(me.asked, []);
@@ -961,7 +974,10 @@ const assert = require('node:assert/strict');
         await build(page, good);
         // Also beside the question. Changed code is not cleared without asking.
         await step(page, 'read');
-        assert.equal(await text(page, '[data-predict-result]'), 'You chose No. Answer: no third line.');
+        assert.deepEqual(await marks(page), [{}, true, ['run']], 'the answer is not read yet');
+        await next(page, 'why');
+        await step(page, 'read');
+        assert.deepEqual(await marks(page), [{No: 'Your guess was right'}, true, ['read', 'run', 'why']]);
         await page.fill('[data-code]', starter + '// mine\n');
         me.accept = false;
         await page.locator('[data-step=read] [data-again]').click();
@@ -1099,7 +1115,7 @@ const assert = require('node:assert/strict');
         if (!deaf) {
           const now = await state(old);
           assert.deepEqual([now.open, now.results], [['read'], ['Your guess: No', 'Output ended with: Second', 'Answer', 'Fixed'].map((words, index) => index === 2 ? now.results[2] : words)], place);
-          assert.equal(await shown(old, 'input[value=Yes]'), false, 'the question is answered there too');
+          assert.equal(await old.locator('input[value=Yes]').isDisabled(), true, 'the question is answered there too');
         } else await old.check('input[value=Yes]');
         if (deaf) await next(old, 'run');
         else await step(old, 'run');
@@ -1452,7 +1468,7 @@ const assert = require('node:assert/strict');
           if (choice) await beside.page.check(`input[value="${choice}"]`);
           await build(beside.page, good);
           await at(beside.page, 'read', null);
-          assert.deepEqual((await state(beside.page)).done, ['read', 'run']);
+          assert.deepEqual((await state(beside.page)).done, ['run']);
           assert.equal(await main(beside.page), 'Next: what happened', where(width, 'run from step 1, guess: ' + choice));
           await next(beside.page, 'why');
           await at(beside.page, 'why');
@@ -1655,7 +1671,13 @@ const assert = require('node:assert/strict');
           await page.fill('[data-code]', 'int biscuits = 10;\n');
           await build(page, {compile: ok, run: {...ok, out: target + '\n'}, ...await other.count() ? {variant: {compile: ok, run: {...ok, out: await other.textContent() + '\n'}}} : {}});
           await rest(page);
-          assert.match(await text(page, '[data-status]'), /matches the target/, path);
+          const told = () => page.locator('[data-task-feedback]').innerText(), wrong = () => page.locator('[data-task-feedback]').evaluate(node => node.classList.contains('is-wrong'));
+          if (await page.locator('[data-target]').count()) assert.match(await told(), /matches the target/, path);
+          assert.match(await told(), /^Task done\./, path);
+          assert.equal(await wrong(), false, path);
+          await page.reload();
+          await ready(page);
+          assert.match(await told(), /^Task done\./, path + ' still says so after coming back');
           assert.equal(await shown(page, box), false, path + ' done');
           // A change after that is no try.
           for (let i = 0; i < 3; i += 1) await build(page, bad);
