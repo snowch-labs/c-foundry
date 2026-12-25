@@ -607,6 +607,12 @@ export function mount(main, {runner, environment, built}) {
     lesson.result.replaceChildren(heading, ' ', words);
     lesson.result.hidden = false;
   }
+  function clearResult(lesson) {
+    if (!lesson.result) return;
+    lesson.result.hidden = true;
+    lesson.result.classList.remove('is-wrong');
+    lesson.result.replaceChildren();
+  }
   // A task that was done stays done, also after a later program that does not pass.
   function tellPassed(lesson) {
     if (lesson.result && lesson.done) tell(lesson, true, 'You passed this task before.');
@@ -979,7 +985,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.compared = verdict.trim();
     if (!spec?.task) return;
     const right = verdict.startsWith(' Your output matches the target') && (!spec.variant || verdict.includes(' The page also ran your program with '));
-    tell(lesson, right, verdict.trim() || (result.status > 128 ? 'Your program crashed before its end.' : 'Your program must end by returning 0 from main.'));
+    tell(lesson, right, verdict.trim() || failedRun(result.status));
     if (right) complete(lesson);
   }
 
@@ -1044,7 +1050,7 @@ export function mount(main, {runner, environment, built}) {
       timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
     // The last check of a task was about another build.
-    if (lesson.result) lesson.result.hidden = true;
+    clearResult(lesson);
     // A program that still waits goes when the next one starts.
     if (lesson.session) endSession(lesson);
     const session = lesson.input ? openSession(lesson, data, text, timeout) : null;
@@ -1113,7 +1119,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.warnings = '';
     lesson.saved = undefined;
     lesson.missed = null;
-    if (lesson.result) lesson.result.hidden = true;
+    clearResult(lesson);
     setHint(lesson, '');
   }
 
