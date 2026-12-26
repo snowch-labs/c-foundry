@@ -117,7 +117,8 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: 500000000\n?(?![\s\S])"><span>The program prints the number as it was typed. The next part is the loop that doubles the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\n?(?![\s\S])"><span>The last number is there. The line that says how many times is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\nDoubled: \d+\n?(?![\s\S])"><span>Compare both lines with the expected output. A number that is exactly half of the largest int can still be doubled.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^1$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop end when the number is larger than half of the largest int?</span></template>

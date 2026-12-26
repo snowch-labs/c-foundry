@@ -140,7 +140,8 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 4\.5\n?(?![\s\S])"><span>The average is there. The line with the numbers above it is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 4\.5\nAbove: [013-9]\n?(?![\s\S])"><span>The average is right, but the count is not. Does your program compare each number with the average?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: [-\d.]+\nAbove: \d+\n?(?![\s\S])"><span>Compare both lines with the expected output. A number that is equal to the average does not count.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^5$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the count in each loop grow, and does each loop end after the last number?</span></template>

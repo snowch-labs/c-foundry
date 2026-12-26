@@ -133,7 +133,8 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*\n\*\n\*\n\*\n"><span>Each star stands on a line of its own. The line break belongs after the loop, not in the loop.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*{3}\n\*{5}\n\*{2}\n?(?![\s\S])"><span>The bars are there. The last line, with the longest walk, is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])[*\n]+Longest: \d+\n?(?![\s\S])"><span>Compare the bars and the last number with the expected output. Does your program compare all three walks to find the longest?</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the count in your loop grow, and does the loop stop at the number?</span></template>
