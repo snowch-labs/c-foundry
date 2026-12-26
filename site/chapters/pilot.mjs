@@ -525,7 +525,7 @@ export function mount(main, {runner, environment, built}) {
   function save(lesson) {
     try {
       if (!write(lesson)) return;
-      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : 'Draft saved in this browser. Reset example clears the draft.');
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : lesson.code.defaultValue ? 'Draft saved in this browser. Reset example clears the draft.' : 'Your program is saved in this browser.');
       lesson.steps?.render();
     } catch {
       kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
@@ -638,11 +638,12 @@ export function mount(main, {runner, environment, built}) {
   function progress() {
     // The rows of a chapter page: done, and the first that is not done once one is.
     const rows = [...main.querySelectorAll('.lessons > [data-lesson]')], done = rows.map(row => isDone(row.dataset.lesson));
-    const next = done.includes(true) ? done.indexOf(false) : -1;
+    // An optional row is never the next one.
+    const next = done.includes(true) ? rows.findIndex((row, i) => !done[i] && !('optional' in row.dataset)) : -1;
     for (const [i, row] of rows.entries()) {
       row.classList.toggle('is-done', done[i]);
       row.classList.toggle('is-next', i === next);
-      row.querySelector('[data-state]').textContent = done[i] ? 'Done' : i === next ? 'Next' : '';
+      row.querySelector('[data-state]').textContent = done[i] ? 'Done' : i === next ? 'Next' : 'optional' in row.dataset ? 'Optional' : '';
     }
     if (!progressText) return;
     const count = chapterIds.filter(isDone).length;

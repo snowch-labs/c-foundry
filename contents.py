@@ -60,7 +60,10 @@ class ChapterPage(HTMLParser):
         elif tag == 'ol' and 'lessons' in (attrs.get('class') or '').split():
             self.in_list = True
         elif self.in_list and tag == 'li':
-            self.lessons.append({'id': attrs.get('data-lesson')})
+            # An optional row counts for itself, and not towards the course.
+            self.in_list = 'data-optional' not in attrs
+            if self.in_list:
+                self.lessons.append({'id': attrs.get('data-lesson')})
         elif self.in_list and tag == 'a':
             require(self.lessons and 'href' not in self.lessons[-1], 'A row with no lesson, or with two links')
             self.lessons[-1]['href'] = attrs.get('href')

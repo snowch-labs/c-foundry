@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: a star chart · Chapter 4 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=bc9c5e3a1451">
+<link rel="stylesheet" href="../../../c-foundry.css?v=bc9c5e3a1451">
+<script src="../../../theme.js?v=bc9c5e3a1451"></script>
+<script type="module" src="../../../app.mjs?v=bc9c5e3a1451"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="functions-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: a star chart</h1>
+<div class="intro">
+<p>So far, each program was partly written for you. Now you start with an empty file and write every line. You need only what chapters 1 to 4 have shown.</p>
+<p>The program asks how many kilometres you walked on three days. Then it draws one star for each kilometre, and prints the longest walk.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 3, 5 and 2.</p>
+<div class="wanted-output"><pre data-task-shown>Day 1? <b class="program-typed">3</b>
+Day 2? <b class="program-typed">5</b>
+Day 3? <b class="program-typed">2</b>
+***
+*****
+**
+Longest: 5</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Write a program that asks for the three numbers and then ends. Build and run it.</li>
+<li>Write a function that takes a number and prints this many stars in one line. Call the function for each day. A day with 0 kilometres gets an empty line.</li>
+<li>Write a function that takes two numbers and hands back the larger one. With this function, find the longest of the three walks.</li>
+</ol><p>You choose the names of your functions and variables. You can also build it in another way. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines for the questions go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the three questions</summary><p>Each day needs a variable, a <code>printf</code> with the question, and a <code>scanf</code> that stores the number. The question has no line break, so the answer stands beside it.</p></details>
+<details class="step-more"><summary>Hint 3: the stars</summary><p>A <code>for</code> loop can print one star each time round. The line break comes once, after the loop.</p></details>
+<details class="step-more"><summary>Hint 4: the longest walk</summary><p>Find the larger number of day 1 and day 2 first, and store it. Then compare the stored number with day 3 in the same way.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+
+// a function that takes a number:
+//     print one star, that many times
+//     end the line
+
+// a function that takes two numbers:
+//     hand back the larger one
+
+// main:
+//     ask for three numbers
+//     draw three bars
+//     find the longest walk, print it
+//     return line</pre></div></details>
+</section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-functions-write">main.c<span class="visually-hidden"> for your star chart</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your star chart</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-functions-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-functions-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-functions-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your star chart</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your star chart</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-functions-write">Output<span class="visually-hidden"> of your star chart</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-functions-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+void bar(int km) {
+    for (int i = 0; i &lt; km; i++) {
+        printf(&quot;*&quot;);
+    }
+    printf(&quot;\n&quot;);
+}
+
+int larger(int a, int b) {
+    if (a &gt; b) {
+        return a;
+    }
+    return b;
+}
+
+int main(void) {
+    int one = 0;
+    int two = 0;
+    int three = 0;
+    printf(&quot;Day 1? &quot;);
+    scanf(&quot;%d&quot;, &amp;one);
+    printf(&quot;Day 2? &quot;);
+    scanf(&quot;%d&quot;, &amp;two);
+    printf(&quot;Day 3? &quot;);
+    scanf(&quot;%d&quot;, &amp;three);
+    bar(one);
+    bar(two);
+    bar(three);
+    int most = larger(one, two);
+    most = larger(most, three);
+    printf(&quot;Longest: %d\n&quot;, most);
+    return 0;
+}</pre>
+<p>The function <code>bar</code> is written once and called three times. The function <code>larger</code> compares only two numbers, so main calls it twice.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["3", "5", "2"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "***\n*****\n**\nLongest: 5\n"]}, {"lines": ["1", "1", "1"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "*\n*\n*\nLongest: 1\n"]}, {"lines": ["0", "4", "7"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "\n****\n*******\nLongest: 7\n"]}, {"lines": ["9", "2", "6"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "*********\n**\n******\nLongest: 9\n"]}, {"lines": ["2", "8", "8"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "**\n********\n********\nLongest: 8\n"]}, {"lines": ["0", "0", "0"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "\n\n\nLongest: 0\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])\*{4}\n\*{6}\n"><span>Each bar has one star too many. A loop that starts at 0 should go on only while its count is less than the number.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])\*{10}"><span>The stars of all three days stand in one line. Each bar should end its own line, after its loop.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])\*\n\*\n\*\n\*\n"><span>Each star stands on a line of its own. The line break belongs after the loop, not in the loop.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])[*\n]+(?![\s\S])"><span>The bars are there. The last line, with the longest walk, is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])[*\n]+Longest: \d+\n?(?![\s\S])"><span>Compare the bars and the last number with the expected output. Does your program compare all three walks to find the longest?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?<![\s\S])\s*(?![\s\S])"><span>The program prints nothing after the third number yet. Draw the bars next.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the count in your loop grow, and does the loop stop at the number?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the count in your loop grow, and does the loop stop at the number?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a fourth number. It should ask for three.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program, from an empty file.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 4 task: the parking ticket</a><a rel="next" href="../../arrays-text/lesson-1/">Next: 5.1 Several values under one name</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
