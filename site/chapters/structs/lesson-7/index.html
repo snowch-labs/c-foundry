@@ -7,15 +7,15 @@
 <title>10.7 One of two kinds · Chapter 10 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
-<script src="../../../theme.js?v=46e46a84c17e"></script>
-<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f59122e66513">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f59122e66513">
+<script src="../../../theme.js?v=f59122e66513"></script>
+<script type="module" src="../../../app.mjs?v=f59122e66513"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 7 of 7</span></p>
@@ -181,10 +181,10 @@ void show(struct value v) {
 }
 
 int main(void) {
-    struct value v;
-    v.kind = NUMBER;
-    strcpy(v.text, &quot;tea&quot;);
-    show(v);
+    struct value cell;
+    cell.kind = NUMBER;
+    strcpy(cell.text, &quot;tea&quot;);
+    show(cell);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>soup</pre>
@@ -193,7 +193,7 @@ int main(void) {
 <template data-hint-general>The function looks at the kind before it prints. Which kind does the program store?</template>
 <template data-fix-pass>The kind and the value belong together again.</template>
 <template data-answer data-answer-lines="24"><p>The line should be:</p>
-<pre class="code-block">    v.kind = TEXT;</pre>
+<pre class="code-block">    cell.kind = TEXT;</pre>
 <p>The record holds a text, so the kind has to say this. Then the function reads the bytes as a text.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

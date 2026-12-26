@@ -649,10 +649,10 @@
     {"lesson": "structs-7", "starter": "tea",
      "fixes": [
        {"name": "the kind", "replace": [["kind = NUMBER;", "kind = TEXT;"]]},
-       {"name": "after the text", "replace": [["    v.kind = NUMBER;\n", ""], ["\"tea\");", "\"tea\");\n    v.kind = TEXT;"]]}],
+       {"name": "after the text", "replace": [["    cell.kind = NUMBER;\n", ""], ["\"tea\");", "\"tea\");\n    cell.kind = TEXT;"]]}],
      "attempts": [
-       {"name": "typed in", "replace": [["    show(v);", "    printf(\"tea\\n\");"]], "phase": "variant-fail", "hint": "The page used the word soup"},
-       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    show(v);", "    printf(\"tea\\n\");"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."},
-       {"name": "a number", "replace": [["    strcpy(v.text, \"tea\");", "    v.number = 7;"]], "phase": "output", "hint": ""}]}
+       {"name": "typed in", "replace": [["    show(cell);", "    printf(\"tea\\n\");"]], "phase": "variant-fail", "hint": "The page used the word soup"},
+       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    show(cell);", "    printf(\"tea\\n\");"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."},
+       {"name": "a number", "replace": [["    strcpy(cell.text, \"tea\");", "    cell.number = 7;"]], "phase": "output", "hint": ""}]}
   ]
 }
