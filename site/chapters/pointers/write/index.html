@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: three numbers in order · Chapter 7 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
+<script src="../../../theme.js?v=23d0cd3e009d"></script>
+<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="pointers-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: three numbers in order</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what chapters 1 to 7 have shown.</p>
+<p>The program asks for three numbers, puts them in order, and prints them from the smallest to the largest. The last line says how far apart the smallest and the largest are.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 9, 2 and 5.</p>
+<div class="wanted-output"><pre data-task-shown>First? <b class="program-typed">9</b>
+Second? <b class="program-typed">2</b>
+Third? <b class="program-typed">5</b>
+2 5 9
+Apart: 7</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Ask for the three numbers.</li>
+<li>Write a function that takes pointers to two ints. If the first int is larger than the second, the function swaps the two values.</li>
+<li>Call the function for the first two numbers, for the last two, and for the first two again. Then print the numbers.</li>
+<li>Print how far apart the smallest and the largest are.</li>
+</ol><p>You choose the names of your variables and functions. You can also build the program in another way. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the function</summary><p>The function changes variables of main, so it takes two addresses. A star in front of the pointer means the int at this place.</p></details>
+<details class="step-more"><summary>Hint 3: the swap</summary><p>Store the first value in a variable of its own before you write over it.</p></details>
+<details class="step-more"><summary>Hint 4: three calls</summary><p>The first two calls bring the largest number to the end. The third call puts the other two in order.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+
+// a function with two pointers:
+//     first value larger?
+//     then swap the two values
+
+// main:
+//     ask for three numbers
+//     order the first and second
+//     order the second and third
+//     order the first and second
+//     print two lines
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li><code>printf</code> prints text and numbers (<a href="../../values/lesson-1/">Lesson 2.1</a>)</li>
+<li><code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+<li>The word <code>if</code> chooses (<a href="../../decisions-loops/lesson-2/">Lesson 3.2</a>)</li>
+<li>With a pointer, a function can change a variable in main (<a href="../../pointers/lesson-2/">Lesson 7.2</a>)</li>
+<li>Swapping two values needs a third variable (<a href="../../pointers/lesson-4/">Lesson 7.4</a>)</li>
+</ul>
+<p>The library functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-pointers-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-pointers-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-pointers-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-pointers-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-pointers-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pointers-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+void order(int *a, int *b) {
+    if (*a &gt; *b) {
+        int saved = *a;
+        *a = *b;
+        *b = saved;
+    }
+}
+
+int main(void) {
+    int x = 0;
+    int y = 0;
+    int z = 0;
+    printf(&quot;First? &quot;);
+    scanf(&quot;%d&quot;, &amp;x);
+    printf(&quot;Second? &quot;);
+    scanf(&quot;%d&quot;, &amp;y);
+    printf(&quot;Third? &quot;);
+    scanf(&quot;%d&quot;, &amp;z);
+    order(&amp;x, &amp;y);
+    order(&amp;y, &amp;z);
+    order(&amp;x, &amp;y);
+    printf(&quot;%d %d %d\n&quot;, x, y, z);
+    printf(&quot;Apart: %d\n&quot;, z - x);
+    return 0;
+}</pre>
+<p>The function <code>order</code> gets the addresses, so it changes the variables of main and not copies.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["9", "2", "5"], "turns": ["First? ", "Second? ", "Third? ", "2 5 9\nApart: 7\n"]}, {"lines": ["1", "2", "3"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["3", "2", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["4", "4", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 4 4\nApart: 3\n"]}, {"lines": ["-5", "0", "-9"], "turns": ["First? ", "Second? ", "Third? ", "-9 -5 0\nApart: 9\n"]}, {"lines": ["2", "9", "2"], "turns": ["First? ", "Second? ", "Third? ", "2 2 9\nApart: 7\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])9 2 5\n"><span>The numbers have not moved. Does your function get the addresses of the variables, and does it change the ints at these places?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 5 9\n?(?![\s\S])"><span>The numbers are in order. The last line, with how far apart they are, is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(\d+) \1 \d+\n|(?&lt;![\s\S])\d+ (\d+) \2\n"><span>One of the numbers is gone, and another one is there twice. Store a value before you write over it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 9 5\n"><span>Only the first two numbers are in order so far. The other calls are still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])-?\d+ -?\d+ -?\d+\nApart: -?\d+\n?(?![\s\S])"><span>Compare both lines with the expected output. Is each pair in order after your three calls?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. This program needs no loop.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. This program needs no loop.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a fourth number. It should ask for three.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program with pointers, from an empty file.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 7 task: turn a word round</a><a rel="next" href="../../number-limits/lesson-1/">Next: 8.1 Past the largest int</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

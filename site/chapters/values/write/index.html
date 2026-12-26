@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: a shop receipt · Chapter 2 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
+<script src="../../../theme.js?v=23d0cd3e009d"></script>
+<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 2: Values, types, and expressions</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="values-write" data-variant-pattern="\bshirts\s*=\s*3\b" data-variant-replacement="shirts = 2" data-variant-find="the line that sets shirts to 3" data-variant-change="2 shirts" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: a shop receipt</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what chapters 1 and 2 have shown.</p>
+<p>Someone buys 3 shirts for 12.50 euros each, and pays with 50 euros. The program prints the receipt and works out the numbers.</p>
+</div>
+<h2>What your program should show</h2>
+<div class="wanted-output"><pre data-target>Size: M
+3 shirts: 37.50
+Paid: 50.00
+Back: 12.50</pre></div>
+<pre data-variant-target hidden>Size: M
+2 shirts: 25.00
+Paid: 50.00
+Back: 25.00</pre>
+<section><h2>A way to build it</h2><ol>
+<li>Create the variables. The number of shirts is an int called <code>shirts</code> with the value 3. The page needs this name for its check. Choose the other names yourself.</li>
+<li>Print the size and the price of all the shirts.</li>
+<li>Work out the money that goes back, and print the last two lines.</li>
+</ol><p>Let the program work out 37.50 and 12.50 from your variables. When your output matches, the page runs a copy of your program with 2 shirts.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the variables</summary><p>Money has digits after the point, so the price and the 50 euros are doubles. The size is one letter, so it is a char.</p></details>
+<details class="step-more"><summary>Hint 3: two digits after the point</summary><p>The format <code>%.2f</code> prints a double with two digits after the point.</p></details>
+<details class="step-more"><summary>Hint 4: the calculations</summary><p>Multiply the shirts by the price, and store the result in a new double. What goes back is the paid money minus this result.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+
+// main:
+//     how many shirts, the price
+//     the size, the money paid
+//     work out the cost
+//     print four lines
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>The types int, double and char, and how <code>printf</code> prints each one (<a href="../../values/lesson-1/">Lesson 2.1</a>)</li>
+<li>A variable keeps a value, and you can calculate with it (<a href="../../values/lesson-2/">Lesson 2.2</a>)</li>
+<li>An int and a double in one calculation give a double (<a href="../../values/lesson-4/">Lesson 2.4</a>)</li>
+</ul>
+<p>The library function <code>printf</code> comes from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-values-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-values-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-values-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-values-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<h2 class="output-title" id="output-values-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-values-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<template data-answer data-answer-lines="all"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int shirts = 3;
+    double price = 12.5;
+    char size = 'M';
+    double paid = 50;
+    double cost = shirts * price;
+    printf(&quot;Size: %c\n&quot;, size);
+    printf(&quot;%d shirts: %.2f\n&quot;,
+           shirts, cost);
+    printf(&quot;Paid: %.2f\n&quot;, paid);
+    double back = paid - cost;
+    printf(&quot;Back: %.2f\n&quot;, back);
+    return 0;
+}</pre>
+<p>The program works out the cost once, stores it, and uses it two times.</p></template>
+</div>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 2 task: share the biscuits</a><a rel="next" href="../../decisions-loops/lesson-1/">Next: 3.1 A program that asks</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

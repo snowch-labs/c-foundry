@@ -140,7 +140,7 @@ def all_pages():
     pages = [ROOT/'site/index.html', ROOT/'site/how-it-works/index.html']
     for name in LESSON_PAGES:
         pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
-    return pages + sorted((ROOT/'site/projects').glob('*/index.html'))
+    return pages + sorted((ROOT/'site/projects').glob('*/index.html')) + sorted((ROOT/'site/chapters').glob('*/write/index.html'))
 
 
 def parse_chapter(name):

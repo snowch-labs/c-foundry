@@ -41,8 +41,8 @@ const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/les
 const CHAPTERS = Object.keys(LESSONS);
 // The projects at the end of a part.
 const PROJECTS = ['projects/list-you-can-ask/'];
-// An optional page after a chapter's task: a whole program, from an empty file.
-const WRITE = ['chapters/functions/write/'];
+// An optional page after each chapter's task: a whole program, from an empty file.
+const WRITE = CHAPTERS.map(chapter => chapter + 'write/');
 const ROUTES = ['', 'how-it-works/', ...PROJECTS, ...WRITE, ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 
 export const shell = defineShell({

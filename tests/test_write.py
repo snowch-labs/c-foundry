@@ -16,15 +16,17 @@ PAGES = sorted((ROOT/'site/chapters').glob('*/write/index.html'))
 
 class Write(unittest.TestCase):
     def test_the_answer_passes_every_input_and_uses_only_what_was_shown(self):
-        self.assertTrue(PAGES)
+        self.assertEqual(len(PAGES), len(contents.chapters()))
         for path in PAGES:
             page, chapter = path.read_text(), path.parent.parent
             self.assertEqual(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S)[1], '')
-            answer = unescape(re.search(r'<template data-answer>.*?<pre class="code-block">(.*?)</pre>', page, re.S)[1])
+            answer = unescape(re.search(r'<template data-answer[^>]*>.*?<pre class="code-block">(.*?)</pre>', page, re.S)[1])
             with tempfile.TemporaryDirectory() as folder:
                 (Path(folder)/'main.c').write_text(answer)
                 subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', '-Werror', '-o', 'p', 'main.c'], cwd=folder, check=True)
-                for item in json.loads(re.search(r'data-task-inputs>(.*?)</script>', page, re.S)[1]):
+                typed = re.search(r'data-task-inputs>(.*?)</script>', page, re.S)
+                target = re.search(r'<pre data-target>(.*?)</pre>', page, re.S)
+                for item in json.loads(typed[1]) if typed else [{'lines': [], 'turns': [unescape(target[1]) + '\n']}]:
                     out = subprocess.run([f'{folder}/p'], input='\n'.join(item['lines']) + '\n', capture_output=True, text=True, timeout=10)
                     self.assertEqual((out.returncode, out.stdout), (0, ''.join(item['turns'])))
             order = [item['folder'] for part in contents.read_plan() for item in part['chapters']]
@@ -41,7 +43,7 @@ class Write(unittest.TestCase):
         for path in PAGES:
             href = path.parent.relative_to(ROOT/'site').as_posix() + '/'
             self.assertNotIn(href, lessons)
-            self.assertIn(f"'{href}'", (ROOT/'site/app.mjs').read_text())
+            self.assertIn('data-extra', (path.parent.parent/'task/index.html').read_text())
             self.assertRegex((path.parent.parent/'index.html').read_text(), r'data-optional data-lesson="[^"]+"><a href="write/"')
 
 

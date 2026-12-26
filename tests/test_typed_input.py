@@ -108,7 +108,7 @@ class InputVerdict(unittest.TestCase):
 
 def page(lesson):
     chapter, number = lesson.rsplit('-', 1)
-    return (ROOT/f"site/chapters/{chapter}/{'task' if number == 'task' else 'lesson-' + number}/index.html").read_text()
+    return (ROOT/f"site/chapters/{chapter}/{number if number in ('task', 'write') else 'lesson-' + number}/index.html").read_text()
 
 
 def fix_spec(text):
@@ -204,7 +204,8 @@ def checked(source, sets):
 
 
 CASES = json.loads((ROOT/'tests/typed-steps.json').read_text())
-LESSONS, TASKS = CASES['lessons'], CASES['tasks']
+# The optional pages ("writes") work like a chapter's task.
+LESSONS, TASKS = CASES['lessons'], CASES['tasks'] + CASES['writes']
 
 
 @unittest.skipUnless(shutil.which('gcc') and shutil.which('node'), 'GCC or Node.js is unavailable')

@@ -60,6 +60,9 @@ def chapter(folder):
         # The group goes through lessons only, and a chapter may ask in its task alone.
         asks = [steps('asks', CHAPTER=folder)] if listed('typed-steps.json', folder, 'lessons') else []
         lanes += [*asks, *(real[start::5] for start in range(5) if real[start::5])]
+    # The optional page after the task: its answer, typed into the page.
+    if (ROOT / 'site/chapters' / folder / 'write/index.html').is_file():
+        lanes.append([check('write-browser', CHAPTER=folder)])
     return lanes
 
 
