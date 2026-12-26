@@ -39,7 +39,7 @@ class Parts(unittest.TestCase):
                  if path.suffix in ('.cjs', '.mjs', '.js', '.ts')}
         self.assertEqual({item['file'] for _, item in self.items}, files - NOT_A_CHECK)
         for part, item in self.items:
-            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}, 'typed-input-real.cjs': {'LESSON', 'WIDTH'}}.get(item['file'], set())
+            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}, 'typed-input-real.cjs': {'LESSON', 'WIDTH'}, 'write-browser.cjs': {'CHAPTER'}}.get(item['file'], set())
             self.assertLessEqual(item['env'].keys(), allowed)
         whole = Counter(item['file'] for _, item in self.items if not item['env'])
         self.assertEqual(set(whole.values()), {1}, whole)
@@ -68,6 +68,10 @@ class Parts(unittest.TestCase):
         root = 'http://127.0.0.1:8156/c-foundry/'
         self.assertEqual(item['args'], [root + page for page in (
             '', 'chapters/first-program/', 'chapters/first-program/lesson-1/', 'chapters/values/', 'chapters/values/task/')])
+
+    def test_every_optional_page_is_checked_once(self):
+        self.assertEqual(Counter(item['env']['CHAPTER'] for _, item in self.items if item['file'] == 'write-browser.cjs'),
+                         Counter(path.parent.parent.name for path in (ROOT / 'site/chapters').glob('*/write/index.html')))
 
     def test_every_lesson_and_task_belongs_to_a_part(self):
         lessons = [lesson['id'] for chapter in self.course for lesson in chapter['lessons']]

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: guess the number · Chapter 3 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 3: Decisions and loops</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="decisions-loops-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: guess the number</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what chapters 1 to 3 have shown.</p>
+<p>The program has a secret number, 7. It asks for a guess until the guess is right, and says each time whether the guess is too small or too large. At the end it prints how many guesses it took.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 3, 9 and 7.</p>
+<div class="wanted-output"><pre data-task-shown>Guess? <b class="program-typed">3</b>
+Too small
+Guess? <b class="program-typed">9</b>
+Too large
+Guess? <b class="program-typed">7</b>
+Right
+Guesses: 3</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Write a program that asks once, and prints whether the guess is too small or too large.</li>
+<li>Put your lines in a loop that ends when the guess is 7.</li>
+<li>Count the guesses, and print the last two lines after the loop.</li>
+</ol><p>You choose the names of your variables. You can also build the program in another way. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the first guess</summary><p>Give the guess a value that is wrong, such as 0, before the loop. Then the loop runs at least once.</p></details>
+<details class="step-more"><summary>Hint 3: too small, too large or right</summary><p>Inside the loop the guess can also be right. Then the program prints neither of the two lines.</p></details>
+<details class="step-more"><summary>Hint 4: the count</summary><p>The count starts at 0 before the loop, and grows by 1 each time someone types a guess.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+
+// main:
+//     a guess, and a count
+//     while the guess is not 7:
+//         ask for a guess
+//         count it
+//         too small? say so
+//         too large? say so
+//     print Right and the count
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li><code>printf</code> prints text and numbers (<a href="../../values/lesson-1/">Lesson 2.1</a>)</li>
+<li><code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+<li>The words <code>if</code> and <code>else if</code> choose between cases (<a href="../../decisions-loops/lesson-2/">Lesson 3.2</a>, <a href="../../decisions-loops/lesson-3/">Lesson 3.3</a>)</li>
+<li>A <code>while</code> loop can ask again until an answer is right (<a href="../../decisions-loops/lesson-5/">Lesson 3.5</a>, <a href="../../decisions-loops/lesson-6/">Lesson 3.6</a>)</li>
+</ul>
+<p>The first line of your program includes <code>stdio.h</code> because the library functions <code>printf</code> and <code>scanf</code> come from this file.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-decisions-loops-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-decisions-loops-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-decisions-loops-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-decisions-loops-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-decisions-loops-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-decisions-loops-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int guess = 0;
+    int count = 0;
+    while (guess != 7) {
+        printf(&quot;Guess? &quot;);
+        scanf(&quot;%d&quot;, &amp;guess);
+        count = count + 1;
+        if (guess &lt; 7) {
+            printf(&quot;Too small\n&quot;);
+        } else if (guess &gt; 7) {
+            printf(&quot;Too large\n&quot;);
+        }
+    }
+    printf(&quot;Right\n&quot;);
+    printf(&quot;Guesses: %d\n&quot;, count);
+    return 0;
+}</pre>
+<p>The loop goes on for as long as the guess is wrong, so the lines after the loop run only when the guess is right.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["3", "9", "7"], "turns": ["Guess? ", "Too small\nGuess? ", "Too large\nGuess? ", "Right\nGuesses: 3\n"]}, {"lines": ["7"], "turns": ["Guess? ", "Right\nGuesses: 1\n"]}, {"lines": ["8", "6", "7"], "turns": ["Guess? ", "Too large\nGuess? ", "Too small\nGuess? ", "Right\nGuesses: 3\n"]}, {"lines": ["1", "2", "3", "4", "5", "6", "7"], "turns": ["Guess? ", "Too small\nGuess? ", "Too small\nGuess? ", "Too small\nGuess? ", "Too small\nGuess? ", "Too small\nGuess? ", "Too small\nGuess? ", "Right\nGuesses: 7\n"]}, {"lines": ["100", "-4", "7"], "turns": ["Guess? ", "Too large\nGuess? ", "Too small\nGuess? ", "Right\nGuesses: 3\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="Guesses: 2\n?(?![\s\S])"><span>The count is one too low. Count each guess, also the one that is right.</span></template>
+<template data-task-hint data-phase="output" data-when-output="Guesses: 4\n?(?![\s\S])"><span>The count is one too high. Does your count start at 0?</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="Too (?:small|large)\nRight"><span>The program says too small or too large for the right guess as well. The number 7 is neither.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Right\n?(?![\s\S])"><span>The last line, with the number of guesses, is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before the guess was right. The loop goes on for as long as the guess is not 7.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop ask for a new guess each time, and does it end when the guess is 7?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop ask for a new guess each time, and does it end when the guess is 7?</span></template>
+<template data-task-hint data-phase="more"><span>Your program still waits for input after the right guess. The loop should end when the guess is 7.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole game, from an empty file.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 3 task: the coffee card</a><a rel="next" href="../../functions/lesson-1/">Next: 4.1 A function of your own</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

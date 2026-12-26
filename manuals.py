@@ -249,6 +249,9 @@ def reference(site=contents.SITE):
                 first.setdefault(key, f'the task of chapter {chapter["number"]}' if task else 'lesson ' + unit['number'])
             # A task lists what its chapter uses.
             lessons[unit['href']] = [entry['id'] for entry in ENTRIES if entry['id'] in (whole if task else own)]
+        # An optional page to write a whole program uses what the lessons so far have shown.
+        if (site/'chapters'/chapter['folder']/'write/index.html').is_file():
+            lessons[f'chapters/{chapter["folder"]}/write/'] = [entry['id'] for entry in ENTRIES if entry['id'] in first]
         lessons[f'chapters/{chapter["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in whole]
     unused = [entry['id'] for entry in ENTRIES if entry['id'] not in first]
     # A project uses what the chapters of its part use.

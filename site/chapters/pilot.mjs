@@ -525,7 +525,7 @@ export function mount(main, {runner, environment, built}) {
   function save(lesson) {
     try {
       if (!write(lesson)) return;
-      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : 'Draft saved in this browser. Reset example clears the draft.');
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : lesson.code.defaultValue ? 'Draft saved in this browser. Reset example clears the draft.' : 'Your program is saved in this browser.');
       lesson.steps?.render();
     } catch {
       kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
@@ -638,11 +638,12 @@ export function mount(main, {runner, environment, built}) {
   function progress() {
     // The rows of a chapter page: done, and the first that is not done once one is.
     const rows = [...main.querySelectorAll('.lessons > [data-lesson]')], done = rows.map(row => isDone(row.dataset.lesson));
-    const next = done.includes(true) ? done.indexOf(false) : -1;
+    // An optional row is never the next one.
+    const next = done.includes(true) ? rows.findIndex((row, i) => !done[i] && !('optional' in row.dataset)) : -1;
     for (const [i, row] of rows.entries()) {
       row.classList.toggle('is-done', done[i]);
       row.classList.toggle('is-next', i === next);
-      row.querySelector('[data-state]').textContent = done[i] ? 'Done' : i === next ? 'Next' : '';
+      row.querySelector('[data-state]').textContent = done[i] ? 'Done' : i === next ? 'Next' : 'optional' in row.dataset ? 'Optional' : '';
     }
     if (!progressText) return;
     const count = chapterIds.filter(isDone).length;
@@ -1923,14 +1924,14 @@ export function mount(main, {runner, environment, built}) {
       if (takeIn(lesson)) return;
       const original = startOf(lesson);
       if ((lesson.code.value !== original || lesson.saved) &&
-          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
+          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : original ? 'Reset this example and clear its saved draft?' : 'Empty the file and delete the program you wrote?')) return;
       lesson.code.value = original;
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
-      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
+      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : original ? 'Example restored.' : 'The file is empty.') + (lesson.stepped || !original ? '' : ' Choose Build and run.'));
       tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
