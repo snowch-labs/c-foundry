@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 10: Structs · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../shell/app-status.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../shell/manuals.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../shell/program-input.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../c-foundry.css?v=e9797a6f0b86">
+<script src="../../theme.js?v=e9797a6f0b86"></script>
+<script type="module" src="../../app.mjs?v=e9797a6f0b86"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main data-chapter-lessons>
+<p class="place"><a href="../../">Contents</a></p>
+<h1>Chapter 10: Structs</h1>
+<p class="lead">Put values that belong together into one record. Keep a list of records, find the right one, and give a name to each kind.</p>
+<ol class="lessons">
+<li id="lesson-1" data-moved data-lesson="structs-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">10.1</span> <span class="what"><span class="name">One record</span> <span class="objective">Keep values that belong together in one variable.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="structs-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">10.2</span> <span class="what"><span class="name">A copy of a record</span> <span class="objective">Copy a whole record at once, and know which of the two you change.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="structs-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">10.3</span> <span class="what"><span class="name">A function that changes a record</span> <span class="objective">Give a function the address of a record, and reach the members with an arrow.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="structs-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">10.4</span> <span class="what"><span class="name">A list of records</span> <span class="objective">Keep many records in an array, and find one of them.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="structs-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">10.5</span> <span class="what"><span class="name">How large is a record?</span> <span class="objective">Find out why a record can take more bytes than its members.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="structs-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">10.6</span> <span class="what"><span class="name">A name for each kind</span> <span class="objective">Give the kinds of a thing names, and choose the lines for each kind.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-7" data-moved data-lesson="structs-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">10.7</span> <span class="what"><span class="name">One of two kinds</span> <span class="objective">Let one record hold a number or a text, and remember which.</span></span><span class="state" data-state></span></a></li>
+<li id="chapter-task" data-moved data-lesson="structs-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">A price list</span> <span class="objective">Find records by their name, and add up their prices.</span></span><span class="state" data-state></span></a></li>
+</ol>
+<p class="small">The examples were checked with the C compiler GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>. The manual page describes the current GNU C Library.</p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -594,6 +594,65 @@
        {"name": "without a", "replace": [["    free(s1);\n", ""]], "phase": "source", "hint": "For some words, the memory of the first word"},
        {"name": "without b", "replace": [["    free(s2);\n", ""], ["    free(best);\n", ""]], "phase": "source", "hint": "For some words, the memory of the second word"},
        {"name": "typed in", "replace": [["    free(best);\n", ""], ["\", best)", "\", \"tea\")"]], "phase": "variant-fail", "hint": "The page used the word chocolate"},
-       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["%s\\n", "%sa\\n"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]}
+       {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    free(best);\n", ""], ["%s\\n", "%sa\\n"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."}]},
+    {"lesson": "structs-1", "starter": "4500 3.2",
+     "fixes": [
+       {"name": "the eggs grow", "replace": [["    s.boxes = s.boxes + 6;", "    s.eggs = s.eggs + 6;"]]},
+       {"name": "short form", "replace": [["    s.boxes = s.boxes + 6;", "    s.eggs += 6;"]]}],
+     "attempts": [
+       {"name": "only the boxes", "replace": [["    s.boxes = s.boxes + 6;\n", ""]], "phase": "output", "hint": "The boxes are right now."},
+       {"name": "one line changed too much", "replace": [["    s.boxes = s.boxes + 1;", "    s.eggs = s.eggs + 6;"], ["    s.boxes = s.boxes + 6;\n", ""]], "phase": "output", "hint": "The eggs may be right now."},
+       {"name": "typed in", "replace": [["    s.boxes = s.boxes + 1;\n    s.boxes = s.boxes + 6;\n", "    s.boxes = 3;\n    s.eggs = 18;\n"]], "phase": "variant-fail", "hint": "The page started with 5 boxes"},
+       {"name": "starts with the result", "replace": [["{2, 12}", "{2, 18}"], ["    s.boxes = s.boxes + 6;\n", ""]], "phase": "variant-missing", "hint": "Keep the line that starts with 2 boxes"}]},
+    {"lesson": "structs-2", "starter": "4000 100",
+     "fixes": [
+       {"name": "stored", "replace": [["    more(a);", "    a = more(a);"]]},
+       {"name": "in a second walk", "replace": [["    more(a);", "    struct walk b = more(a);"], ["a.steps);", "b.steps);"]]},
+       {"name": "in the call that prints", "replace": [["    more(a);\n", ""], ["a.steps);", "more(a).steps);"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    more(a);", "    a.steps = 4500;"]], "phase": "variant-fail", "hint": "The page started with 1000 steps"},
+       {"name": "starts higher", "replace": [["{4000", "{4500"]], "phase": "variant-missing", "hint": "Keep the line that starts with 4000"},
+       {"name": "added twice", "replace": [["    more(a);", "    a = more(a);\n    a = more(a);"]], "phase": "output", "hint": ""}]},
+    {"lesson": "structs-3", "starter": "5000",
+     "fixes": [
+       {"name": "through the pointer", "replace": [["    struct box c = *b;\n    c.eggs = c.eggs - 1;", "    b->eggs = b->eggs - 1;"]]},
+       {"name": "the copy goes back", "replace": [["c.eggs - 1;\n", "c.eggs - 1;\n    *b = c;\n"]]},
+       {"name": "star and dot", "replace": [["    struct box c = *b;\n    c.eggs = c.eggs - 1;", "    (*b).eggs = (*b).eggs - 1;"]]}],
+     "attempts": [
+       {"name": "one call only", "replace": [["    struct box c = *b;\n    c.eggs = c.eggs - 1;", "    b->eggs = b->eggs - 1;"], ["    take(&b);\n    take(&b);", "    take(&b);"]], "phase": "output", "hint": "One egg is gone."},
+       {"name": "typed in", "replace": [["    struct box c = *b;\n    c.eggs = c.eggs - 1;", "    b->eggs = 4;"]], "phase": "variant-fail", "hint": "The page started with 10 eggs"},
+       {"name": "starts lower", "replace": [["{6}", "{4}"]], "phase": "variant-missing", "hint": "Keep the line that starts with 6 eggs"}]},
+    {"lesson": "structs-4", "starter": "milk",
+     "fixes": [
+       {"name": "the best so far", "replace": [["list[0].price", "list[best].price"]]}],
+     "attempts": [
+       {"name": "the other sign", "replace": [["p > list[0]", "p < list[best]"]], "phase": "output", "hint": "Now the program prints the name with the lowest"},
+       {"name": "typed in", "replace": [["list[best].name", "list[1].name"]], "phase": "variant-fail", "hint": "The page gave the milk a price of 12"},
+       {"name": "another price", "replace": [["\"milk\", 6", "\"milk\", 2"]], "phase": "variant-missing", "hint": "Keep the line with the milk for 6."}]},
+    {"lesson": "structs-5", "starter": "8",
+     "fixes": [
+       {"name": "two steps", "replace": [["    int n = sizeof list / 5;", "    int one = sizeof list[0];\n    int n = sizeof list / one;"]]},
+       {"name": "the type", "replace": [["/ 5;", "/ sizeof(struct mark);"]]},
+       {"name": "eight", "replace": [["/ 5;", "/ 8;"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["sizeof list / 5", "3"]], "phase": "variant-fail", "hint": "The page used a list with five records"},
+       {"name": "word gone", "replace": [["/ 5;", "/ 8;"], ["%d marks", "%d"]], "phase": "output", "hint": "Keep the word marks"},
+       {"name": "shorter list", "replace": [["{'C', 5}", "{'C', 6}"], ["/ 5;", "/ 8;"]], "phase": "variant-missing", "hint": "Keep the line with the letter C"},
+       {"name": "one place", "replace": [["/ 5;", "/ 4;"]], "phase": "output", "hint": ""}]},
+    {"lesson": "structs-6", "starter": "1 3",
+     "fixes": [
+       {"name": "break", "replace": [["            euros = 3;\n", "            euros = 3;\n            break;\n"]]}],
+     "attempts": [
+       {"name": "jumps to default", "replace": [["w = CHILD", "w = SENIOR"]], "phase": "output", "hint": "That is the price for a senior."},
+       {"name": "typed in", "replace": [["euros = 8;", "euros = 3;"]], "phase": "variant-fail", "hint": "The page asked for the ticket of an adult"},
+       {"name": "another kind", "replace": [["w = CHILD", "w = ADULT"], ["euros = 8;", "euros = 3;"]], "phase": "variant-missing", "hint": "Keep the line that chooses CHILD."}]},
+    {"lesson": "structs-7", "starter": "tea",
+     "fixes": [
+       {"name": "the kind", "replace": [["kind = NUMBER;", "kind = TEXT;"]]},
+       {"name": "after the text", "replace": [["\"soup\");", "\"soup\");\n    cell.kind = TEXT;"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    show(cell);", "    printf(\"soup\\n\");"]], "phase": "variant-fail", "hint": "The page used the word bread"},
+       {"name": "another word", "replace": [["\"soup\"", "\"tea\""], ["    show(cell);", "    printf(\"soup\\n\");"]], "phase": "variant-missing", "hint": "Keep the line with the word soup."},
+       {"name": "a number", "replace": [["    strcpy(cell.text, \"soup\");", "    cell.number = 7;"]], "phase": "output", "hint": ""}]}
   ]
 }

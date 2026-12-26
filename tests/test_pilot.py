@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
+import taught
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -117,6 +118,7 @@ LESSON_PAGES = {
     'pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'lesson-8', 'task'],
     'number-limits': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'heap-memory': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'structs': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -126,7 +128,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'lines-text': 'Chapter 6: Lines of text',
                   'pointers': 'Chapter 7: Pointers',
                   'number-limits': 'Chapter 8: Numbers at their limits',
-                  'heap-memory': 'Chapter 9: Memory you ask for'}
+                  'heap-memory': 'Chapter 9: Memory you ask for',
+                  'structs': 'Chapter 10: Structs'}
 
 
 def lesson_paths(name):
@@ -552,7 +555,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -958,7 +961,7 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1093,7 +1096,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 47)
+        self.assertEqual(found, 54)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1112,7 +1115,8 @@ console.log(JSON.stringify({
             *('functions-%d' % n for n in (1, 2, 3, 4, 5, 7)), *('arrays-text-%d' % n for n in range(1, 8)),
             *('pointers-%d' % n for n in range(1, 9)),
             *('number-limits-%d' % n for n in range(1, 8)),
-            *('heap-memory-%d' % n for n in range(1, 7))])
+            *('heap-memory-%d' % n for n in range(1, 7)),
+            *('structs-%d' % n for n in range(1, 8))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1155,7 +1159,7 @@ console.log(JSON.stringify({
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7 and 7.8 re-run with a changed value.
-        self.assertEqual(typed, 42)
+        self.assertEqual(typed, 49)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
@@ -1176,6 +1180,31 @@ console.log(JSON.stringify({
                 text = html.unescape(re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])) if verdict['hint'] >= 0 else ''
                 self.assertEqual(verdict['phase'], item['phase'], text)
                 self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
+
+    def test_the_marked_answer_is_the_right_choice(self):
+        """The page marks a guess by data-answer. It names the choice whose words say that Output matches."""
+        checked = 0
+        for page in sorted((ROOT/'site/chapters').glob('*/lesson-*/index.html')):
+            raw = page.read_text()
+            right = re.findall(r'<template data-feedback="([A-C])"><strong>You chose [A-C]\. Output matches\.', raw)
+            if not right:
+                continue
+            answer = re.search(r'data-answer="([A-C])"', raw)[1]
+            with self.subTest(page=page.parent.name, chapter=page.parent.parent.name):
+                self.assertEqual([answer], right)
+            checked += 1
+        self.assertGreater(checked, 40)
+
+    def test_manuals_say_which_lesson_has_a_struct_first(self):
+        """The dot of a struct is not the dot of a file name such as string.h."""
+        shown = (ROOT/'site/manuals.mjs').read_text()
+        for entry, lesson in (('struct', '10.1'), ('dot', '10.1'), ('arrow', '10.3')):
+            first = re.search(r'"first": "lesson ([^"]*)"', shown[shown.index(f'"id": "{entry}"'):])[1]
+            self.assertEqual(first, lesson, entry)
+
+    def test_a_program_uses_only_what_was_shown(self):
+        """A fix step or a task needs no part of C that no lesson before it, nor its own page, has shown."""
+        self.assertEqual(taught.untaught(list(LESSON_PAGES)), [])
 
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any

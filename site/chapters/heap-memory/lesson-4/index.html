@@ -7,15 +7,15 @@
 <title>9.4 Memory that stays · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
-<script src="../../../theme.js?v=46e46a84c17e"></script>
-<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9797a6f0b86">
+<script src="../../../theme.js?v=e9797a6f0b86"></script>
+<script type="module" src="../../../app.mjs?v=e9797a6f0b86"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 4 of 6</span></p>
@@ -144,7 +144,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-heap-memory-4" data-fix data-fix-variant-pattern="&quot;Ada&quot;" data-fix-variant-replacement="&quot;Grace&quot;" data-fix-variant-find="the line with the name Ada" data-fix-variant-change="the name Grace" aria-label="Fix this code">
-<p data-fix-goal>The function copies a name into new memory. Output should show the name. But the program shows other characters or stops, because one line of main stands in the wrong place.</p>
+<p data-fix-goal>The function copies a name into new memory. The function <code>strcpy</code> copies the text to the place that p points to. Output should show the name. But the program shows other characters or stops, because one line of main stands in the wrong place.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Ada</pre>

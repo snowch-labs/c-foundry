@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 10 task: a price list · Chapter 10 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9797a6f0b86">
+<script src="../../../theme.js?v=e9797a6f0b86"></script>
+<script type="module" src="../../../app.mjs?v=e9797a6f0b86"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="structs-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 10 task: a price list</h1>
+<div class="intro">
+<p>A shop has a list of things with a name and a price. The program asks what you want to buy, until you type end. Then it prints what you have to pay. As given, it finds nothing and every thing costs 0. Write the function that finds a record and the function that gives its price.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed soup, jam, tea and end.</p>
+<div class="wanted-output"><pre data-task-shown>What? <b class="program-typed">soup</b>
+What? <b class="program-typed">jam</b>
+No such thing
+What? <b class="program-typed">tea</b>
+What? <b class="program-typed">end</b>
+8 euros</pre></div>
+<section><h2>Try it</h2><ol>
+<li>In <code>find</code> go through the records. If a record has the wanted name, hand back its place in the list. With the square brackets you have the record itself, so write a dot after them.</li>
+<li>If no record has this name, hand back -1. No place has this number.</li>
+<li>In <code>price</code> call the function find. If it hands back -1, print No such thing and hand back 0. Otherwise hand back the price of the record at this place.</li>
+</ol><p>Keep the function <code>main</code> as it is. Build and run after each part. When your program ends, the page types other words into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-structs-task">main.c<span class="visually-hidden"> for the Chapter 10 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 10 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45</pre>
+<textarea id="code-structs-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="45" aria-describedby="position-structs-task">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+struct item {
+    char name[12];
+    int price;
+};
+
+// Hands back the place of a name.
+int find(struct item *list, int n,
+         char *name) {
+    return -1;
+}
+
+// Hands back the price for a name.
+int price(struct item *list, int n,
+          char *name) {
+    return 0;
+}
+
+// Asks for a word and stores it.
+void ask(char word[]) {
+    printf(&quot;What? &quot;);
+    scanf(&quot;%11s&quot;, word);
+}
+
+int main(void) {
+    struct item list[] = {
+        {&quot;tea&quot;, 3},
+        {&quot;soup&quot;, 5},
+        {&quot;milk&quot;, 2},
+        {&quot;bread&quot;, 4}
+    };
+    int sum = 0;
+    char word[12];
+    ask(word);
+    // Until you type end
+    while (strcmp(word, &quot;end&quot;)) {
+        sum += price(list, 4, word);
+        ask(word);
+    }
+    printf(&quot;%d euros\n&quot;, sum);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-structs-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 10 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 10 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-structs-task">Output<span class="visually-hidden"> of the Chapter 10 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-structs-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="10-19"><p>The two functions should be:</p>
+<pre class="code-block">int find(struct item *list, int n,
+         char *name) {
+    for (int i = 0; i &lt; n; i++) {
+        char *a = list[i].name;
+        if (strcmp(a, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Hands back the price for a name.
+int price(struct item *list, int n,
+          char *name) {
+    int i = find(list, n, name);
+    if (i == -1) {
+        printf(&quot;No such thing\n&quot;);
+        return 0;
+    }
+    return list[i].price;
+}</pre>
+<p>The function find compares the names and hands back a place. The function price asks about -1 before it looks at the record.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["soup", "jam", "tea", "end"], "turns": ["What? ", "What? ", "No such thing\nWhat? ", "What? ", "8 euros\n"]}, {"lines": ["milk", "end"], "turns": ["What? ", "What? ", "2 euros\n"]}, {"lines": ["bread", "bread", "tea", "end"], "turns": ["What? ", "What? ", "What? ", "What? ", "11 euros\n"]}, {"lines": ["jam", "end"], "turns": ["What? ", "No such thing\nWhat? ", "0 euros\n"]}, {"lines": ["end"], "turns": ["What? ", "0 euros\n"]}, {"lines": ["tea", "soup", "milk", "bread", "cake", "milk", "end"], "turns": ["What? ", "What? ", "What? ", "What? ", "What? ", "No such thing\nWhat? ", "What? ", "16 euros\n"]}, {"lines": ["te", "teas", "end"], "turns": ["What? ", "No such thing\nWhat? ", "No such thing\nWhat? ", "0 euros\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfind\s*\([\s\S]*\bfind\s*\()"><span>The function price does not call find yet. Call find with the list, the number of records and the name.</span></template>
+<template data-task-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfind\s*\([\s\S]*\bfind\s*\()"><span>The function price does not call find yet. Call find with the list, the number of records and the name.</span></template>
+<template data-task-hint data-phase="source" data-when-code="==\s*name\b|\bname\s*==(?!\s*NULL)"><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
+<template data-task-hint data-phase="output" data-when-code="==\s*name\b|\bname\s*==(?!\s*NULL)"><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
+<template data-task-hint data-phase="output" data-when-code="main" data-when-source-not="No such thing"><span>When the name is not in the list, your program should print No such thing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^No such thing.*What"><span>The words No such thing should stand on a line of their own. Look at the end of the text in printf.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^No such thing"><span>Output says No such thing for a word that is in the list. The function find should look at every record, and hand back the place of the one with this name.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. Does it look at place -1 of the list? Ask about -1 before you use the place.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for a word after end. Keep the condition of the loop in main.</span></template>
+<template data-task-hint data-phase="output"><span>The page typed other words, and the lines or the sum were not right. Does find look at every record, from place 0 to the last one? And does price hand back 0 after it prints No such thing?</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>Your program finds each record by its name, and it says so when a name is not in the list.</span></template>
+</article>
+<p data-progress data-lessons="structs-1 structs-2 structs-3 structs-4 structs-5 structs-6 structs-7 structs-task" data-finished="You have finished Chapter 10." hidden></p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 10.7 One of two kinds</a><a href="../">Back to Chapter 10 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

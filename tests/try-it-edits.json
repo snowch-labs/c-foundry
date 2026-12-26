@@ -53,6 +53,13 @@
     {"lesson": "heap-memory-3", "replace": [["4000000000000", "4000"]], "output": "1 1", "status": 0},
     {"lesson": "heap-memory-4", "replace": [["s[4]", "s[0]"]], "output": "0", "status": 0},
     {"lesson": "heap-memory-5", "replace": [["b[0], b[2]", "b[1], b[2]"]], "output": "20 30", "status": 0},
-    {"lesson": "heap-memory-6", "replace": [["    printf", "    *a = 9;\n    printf"]], "output": "9", "status": 0}
+    {"lesson": "heap-memory-6", "replace": [["    printf", "    *a = 9;\n    printf"]], "output": "9", "status": 0},
+    {"lesson": "structs-1", "replace": [["    printf(\"%d \", a.steps);", "    a.km = 3.6;\n    printf(\"%d \", a.steps);"]], "output": "4500 3.6", "status": 0},
+    {"lesson": "structs-2", "replace": [["    struct walk b = a;\n    b.steps = 100;", "    a.steps = 100;\n    struct walk b = a;"]], "output": "100 100", "status": 0},
+    {"lesson": "structs-3", "replace": [["w->steps + 500;", "w->steps + 500;\n    w->km = w->km + 0.4;"], ["a.steps);", "a.steps);\n    printf(\"%.1f\\n\", a.km);"]], "output": "5000\n4.0", "status": 0},
+    {"lesson": "structs-4", "replace": [["(p < ", "(p > "]], "output": "soup", "status": 0},
+    {"lesson": "structs-5", "replace": [["int points", "char points"]], "output": "2", "status": 0},
+    {"lesson": "structs-6", "replace": [["k = RUN", "k = REST"]], "output": "2 0", "status": 0},
+    {"lesson": "structs-7", "replace": [["    v.kind = TEXT;\n    strcpy(v.text, \"tea\");\n", ""]], "output": "7", "status": 0}
   ]
 }

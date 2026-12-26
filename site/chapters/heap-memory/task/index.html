@@ -7,15 +7,15 @@
 <title>Chapter 9 task: the numbers backwards · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
-<script src="../../../theme.js?v=46e46a84c17e"></script>
-<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9797a6f0b86">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9797a6f0b86">
+<script src="../../../theme.js?v=e9797a6f0b86"></script>
+<script type="module" src="../../../app.mjs?v=e9797a6f0b86"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Chapter task</span></p>
@@ -23,6 +23,7 @@
 <h1 aria-describedby="lesson-place">Chapter 9 task: the numbers backwards</h1>
 <div class="intro">
 <p>The program asks for numbers until you type 0. Then it prints them backwards. Nobody knows before how many numbers will come. As given, the program has room for only two of them. Write the part that makes the room larger.</p>
+<p>The last loop counts down, because <code>i--</code> takes 1 away from i.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed 5, 8, 2 and 0.</p>
@@ -157,7 +158,7 @@ int main(void) {
 <template data-task-pass><span>Your program keeps any number of values, and its room grew only when it was full.</span></template>
 </article>
 <p data-progress data-lessons="heap-memory-1 heap-memory-2 heap-memory-3 heap-memory-4 heap-memory-5 heap-memory-6 heap-memory-task" data-finished="You have finished Chapter 9." hidden></p>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 9.6 Give the memory back once</a><a href="../">Back to Chapter 9 lessons</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 9.6 Give the memory back once</a><a rel="next" href="../../structs/lesson-1/">Next: 10.1 One record</a></nav>
 </main>
 <footer>
 <details class="source-details">
