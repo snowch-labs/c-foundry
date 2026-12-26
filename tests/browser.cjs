@@ -57,7 +57,7 @@ async function state(page) {
       href: link.getAttribute('href'),
       progress: card.querySelector('[data-next-progress]').textContent,
       meter: visible(card.querySelector('[data-next-meter]')) ? card.querySelector('[data-next-meter]').style.getPropertyValue('--part') : null,
-      rows: [...document.querySelectorAll('.home-rows [data-state]')].map(node => node.textContent),
+      rows: [...document.querySelectorAll('.home-rows [data-chapter] [data-state]')].map(node => node.textContent),
       done: [...document.querySelectorAll('.home-rows .is-done')].map(row => row.dataset.chapter),
     };
   });
