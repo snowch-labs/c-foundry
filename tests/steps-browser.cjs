@@ -1613,6 +1613,7 @@ const assert = require('node:assert/strict');
         await build(page, bad);
         await rest(page);
         assert.equal(await shown(page, box), true, place('the answer is offered'));
+        assert.equal(await inView(page, box + ' > summary'), true, place('in view'));
         assert.equal(await page.locator(box).evaluate(node => node.open), false, 'and is closed');
         const [link, hint, editor] = await Promise.all([box + ' > summary', '[data-fix-feedback]', '.lesson-code'].map(part => page.locator(part).boundingBox()));
         assert.equal(await text(page, box + ' > summary'), 'Show the answer');
