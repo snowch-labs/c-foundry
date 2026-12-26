@@ -87,6 +87,13 @@ const WAIT = {timeout: 300_000};
       if (step === 3) {
         await page.click('.step-next button');
         await now(5);
+        // Newer work of the next step stays when a key is pressed in the tab where a program still waits.
+        await page.fill(code, programs[4] + '// newer');
+        await third.locator('[data-code]').press('x');
+        await third.waitForSelector('.project-steps > .step:nth-child(5) [aria-current=step]');
+        assert.equal(await third.inputValue('[data-code]'), programs[4] + '// newer');
+        await page.waitForTimeout(300);
+        assert.equal(await page.inputValue(code), programs[4] + '// newer');
         await third.locator('[data-code]').press('End');
         await third.keyboard.type('// kept');
         await third.waitForSelector('.project-steps > .step:nth-child(5) [aria-current=step]');

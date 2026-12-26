@@ -367,7 +367,7 @@ export function mount(main, {runner, environment, built}) {
     try {
       const [now, before] = [localStorage.getItem(lesson.key), lesson.known].map(text => JSON.parse(text) ?? {}), own = lesson.project.record();
       const same = (a, b) => (a.stage ?? 0) === (b.stage ?? 0) && a.base === b.base;
-      return (now.stage ?? 0) > own.stage || same(before, own) && !same(now, own);
+      return (now.stage ?? 0) > own.stage || lesson.project.next && now.done === true || same(before, own) && !same(now, own);
     } catch {
       return false;
     }
@@ -443,6 +443,7 @@ export function mount(main, {runner, environment, built}) {
         code.scrollIntoView({block: 'nearest', behavior: 'instant'});
       }
       lesson.status.textContent = '';
+      if (lesson.project.done) tellPassed(lesson);
       if (lesson.code.value === shown) lesson.newer.textContent = 'You went on in another tab, so this page did too.';
     }
     // A tab that still shows an earlier version of the page has another program to
@@ -497,6 +498,13 @@ export function mount(main, {runner, environment, built}) {
     return changed;
   }
 
+  // The learner is about to change the program here. What another tab wrote for a later step counts
+  // more than a program that waits for a line, so that program ends first.
+  function takeIn(lesson) {
+    if (!lesson.busy && lesson.session && behind(lesson)) forget(lesson);
+    return catchUp(lesson);
+  }
+
   // Every write of a record goes through here, so work from before a restart
   // in another tab is never written over it, and newer work there is taken in
   // first. Returns false when it was not written.
@@ -505,13 +513,8 @@ export function mount(main, {runner, environment, built}) {
       follow(lesson);
       return false;
     }
-    catchUp(lesson);
-    if (behind(lesson)) {
-      if (lesson.busy) return false;
-      // The learner types here while a program waits. What is typed counts more than that program.
-      forget(lesson);
-      catchUp(lesson);
-    }
+    takeIn(lesson);
+    if (behind(lesson)) return false;
     const text = JSON.stringify(record(lesson));
     localStorage.setItem(lesson.key, text);
     lesson.known = text;
@@ -1873,7 +1876,7 @@ export function mount(main, {runner, environment, built}) {
     // A key pressed in an older copy would make it look like the newer one. The
     // newer one comes instead, and the key is not typed into it.
     lesson.code.addEventListener('beforeinput', event => {
-      if (catchUp(lesson)) event.preventDefault();
+      if (takeIn(lesson)) event.preventDefault();
     });
     lesson.newer = document.createElement('p');
     lesson.newer.className = 'code-news';
@@ -1916,7 +1919,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
       // What another tab saved shows first: the question is about that program.
-      if (catchUp(lesson)) return;
+      if (takeIn(lesson)) return;
       const original = startOf(lesson);
       if ((lesson.code.value !== original || lesson.saved) &&
           !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
