@@ -7,15 +7,15 @@
 <title>10.4 A list of records · Chapter 10 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f59122e66513">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f59122e66513">
-<script src="../../../theme.js?v=f59122e66513"></script>
-<script type="module" src="../../../app.mjs?v=f59122e66513"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=891aa321a85e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=891aa321a85e">
+<script src="../../../theme.js?v=891aa321a85e"></script>
+<script type="module" src="../../../app.mjs?v=891aa321a85e"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 4 of 7</span></p>
@@ -141,7 +141,7 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-structs-4" data-fix data-fix-variant-pattern="\{\s*&quot;milk&quot;\s*,\s*5\s*\}" data-fix-variant-replacement="{&quot;milk&quot;, 12}" data-fix-variant-find="the line with the milk for 5" data-fix-variant-change="a price of 12 for the milk" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-structs-4" data-fix data-fix-variant-pattern="\{\s*&quot;milk&quot;\s*,\s*6\s*\}" data-fix-variant-replacement="{&quot;milk&quot;, 12}" data-fix-variant-find="the line with the milk for 6" data-fix-variant-change="a price of 12 for the milk" aria-label="Fix this code">
 <p data-fix-goal>The program should print the name with the highest price, and this is soup. But Output shows milk. The program has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -159,7 +159,7 @@ int main(void) {
     struct item list[] = {
         {&quot;tea&quot;, 3},
         {&quot;soup&quot;, 9},
-        {&quot;milk&quot;, 5}
+        {&quot;milk&quot;, 6}
     };
     int best = 0;
     for (int i = 1; i &lt; 3; i++) {
@@ -173,7 +173,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>milk</pre>
 <template data-fix-hint data-phase="output" data-when-output="^tea">Now the program prints the name with the lowest price, or the first one. The highest price is wanted.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the milk for 5.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the milk for 6.</template>
 <template data-fix-hint data-phase="variant-fail">The page gave the milk a price of 12, so Output should show milk. Let the loop find the place.</template>
 <template data-hint-general>Milk costs more than tea, but less than soup. With which record does the loop compare the milk?</template>
 <template data-fix-pass>The loop compares each price with the highest one so far, and not with the first one.</template>

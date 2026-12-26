@@ -628,7 +628,7 @@
      "attempts": [
        {"name": "the other sign", "replace": [["p > list[0]", "p < list[best]"]], "phase": "output", "hint": "Now the program prints the name with the lowest"},
        {"name": "typed in", "replace": [["list[best].name", "list[1].name"]], "phase": "variant-fail", "hint": "The page gave the milk a price of 12"},
-       {"name": "another price", "replace": [["\"milk\", 5", "\"milk\", 2"]], "phase": "variant-missing", "hint": "Keep the line with the milk for 5."}]},
+       {"name": "another price", "replace": [["\"milk\", 6", "\"milk\", 2"]], "phase": "variant-missing", "hint": "Keep the line with the milk for 6."}]},
     {"lesson": "structs-5", "starter": "8",
      "fixes": [
        {"name": "two steps", "replace": [["    int n = sizeof list / 5;", "    int one = sizeof list[0];\n    int n = sizeof list / one;"]]},
@@ -649,7 +649,7 @@
     {"lesson": "structs-7", "starter": "tea",
      "fixes": [
        {"name": "the kind", "replace": [["kind = NUMBER;", "kind = TEXT;"]]},
-       {"name": "after the text", "replace": [["    cell.kind = NUMBER;\n", ""], ["\"tea\");", "\"tea\");\n    cell.kind = TEXT;"]]}],
+       {"name": "after the text", "replace": [["\"tea\");", "\"tea\");\n    cell.kind = TEXT;"]]}],
      "attempts": [
        {"name": "typed in", "replace": [["    show(cell);", "    printf(\"tea\\n\");"]], "phase": "variant-fail", "hint": "The page used the word soup"},
        {"name": "another word", "replace": [["\"tea\"", "\"te\""], ["    show(cell);", "    printf(\"tea\\n\");"]], "phase": "variant-missing", "hint": "Keep the line with the word tea."},
