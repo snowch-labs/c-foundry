@@ -599,6 +599,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // The words of a run make the left side taller. It keeps its place then too.
   const grown = new ResizeObserver(() => { if (wide.matches && !left) reserve(); });
   grown.observe(bench);
+  cleanup.push(() => grown.disconnect());
   listen(window, 'scrollend', arrived);
   listen(wide, 'change', () => {
     arrange();

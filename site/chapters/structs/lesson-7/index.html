@@ -7,15 +7,15 @@
 <title>10.7 One of two kinds · Chapter 10 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=891aa321a85e">
-<script src="../../../theme.js?v=891aa321a85e"></script>
-<script type="module" src="../../../app.mjs?v=891aa321a85e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6c80b6eda535">
+<script src="../../../theme.js?v=6c80b6eda535"></script>
+<script type="module" src="../../../app.mjs?v=6c80b6eda535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 7 of 7</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">10.7 One of two kinds</h1>
 <div class="intro">
 <p>In a table, one cell can hold a number and the next one a text. One type for both cells needs a <strong>union</strong>. The members of a union share the same place in memory, so only one of them can be there at a time.</p>
-<p>The union does not know which member it holds. So the record in this program has a member for the kind as well. The function <code>show</code> looks at the kind first.</p>
+<p>The union does not know which member it holds. So the record in this program has a member for the kind as well. In line 7 the first word kind is the type, and the second one is the name of the member. The union needs no name of its own here. The function <code>show</code> looks at the kind first.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -97,7 +97,7 @@ int main(void) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-structs-7" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-structs-7" data-predict data-answer="B" data-answer-text="1 0">
+<div class="lesson-predict" id="predict-structs-7" data-predict data-answer="B" data-answer-text="tea">
 <p><span class="lesson-question" id="question-structs-7">The program stores a number, and then a text. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-structs-7">
 <label class="lesson-choice"><input type="radio" name="predict-structs-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">7</code></span></label>
@@ -152,11 +152,11 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-structs-7" data-fix data-fix-variant-pattern="&quot;tea&quot;" data-fix-variant-replacement="&quot;soup&quot;" data-fix-variant-find="the line with the word tea" data-fix-variant-change="the word soup in place of tea" aria-label="Fix this code">
-<p data-fix-goal>The record holds the text tea, and Output should show it. But Output shows a large number. The program has one fault.</p>
+<section class="lesson-fix" id="fix-structs-7" data-fix data-fix-variant-pattern="&quot;soup&quot;" data-fix-variant-replacement="&quot;bread&quot;" data-fix-variant-find="the line with the word soup" data-fix-variant-change="the word bread in place of soup" aria-label="Fix this code">
+<p data-fix-goal>The record holds the text soup, and Output should show it. But Output shows a large number. The program has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>tea</pre>
+<pre data-fix-target>soup</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -183,13 +183,13 @@ void show(struct value c) {
 int main(void) {
     struct value cell;
     cell.kind = NUMBER;
-    strcpy(cell.text, &quot;tea&quot;);
+    strcpy(cell.text, &quot;soup&quot;);
     show(cell);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>soup</pre>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the word tea.</template>
-<template data-fix-hint data-phase="variant-fail">The page used the word soup in place of tea, and Output did not show it. Let the function print the text from the record.</template>
+<pre data-fix-variant-target hidden>bread</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the word soup.</template>
+<template data-fix-hint data-phase="variant-fail">The page used the word bread in place of soup, and Output did not show it. Let the function print the text from the record.</template>
 <template data-hint-general>The function looks at the kind before it prints. Which kind does the program store?</template>
 <template data-fix-pass>The kind and the value belong together again.</template>
 <template data-answer data-answer-lines="24"><p>The line should be:</p>

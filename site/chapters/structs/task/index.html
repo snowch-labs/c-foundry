@@ -7,15 +7,15 @@
 <title>Chapter 10 task: a price list · Chapter 10 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=891aa321a85e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=891aa321a85e">
-<script src="../../../theme.js?v=891aa321a85e"></script>
-<script type="module" src="../../../app.mjs?v=891aa321a85e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6c80b6eda535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6c80b6eda535">
+<script src="../../../theme.js?v=6c80b6eda535"></script>
+<script type="module" src="../../../app.mjs?v=6c80b6eda535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Chapter task</span></p>
@@ -170,9 +170,10 @@ int price(struct item *list, int n,
 <script type="application/json" data-task-inputs>[{"lines": ["soup", "jam", "tea", "end"], "turns": ["What? ", "What? ", "No such thing\nWhat? ", "What? ", "8 euros\n"]}, {"lines": ["milk", "end"], "turns": ["What? ", "What? ", "2 euros\n"]}, {"lines": ["bread", "bread", "tea", "end"], "turns": ["What? ", "What? ", "What? ", "What? ", "11 euros\n"]}, {"lines": ["jam", "end"], "turns": ["What? ", "No such thing\nWhat? ", "0 euros\n"]}, {"lines": ["end"], "turns": ["What? ", "0 euros\n"]}, {"lines": ["tea", "soup", "milk", "bread", "cake", "milk", "end"], "turns": ["What? ", "What? ", "What? ", "What? ", "What? ", "No such thing\nWhat? ", "What? ", "16 euros\n"]}, {"lines": ["te", "teas", "end"], "turns": ["What? ", "No such thing\nWhat? ", "No such thing\nWhat? ", "0 euros\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfind\s*\([\s\S]*\bfind\s*\()"><span>The function price does not call find yet. Call find with the list, the number of records and the name.</span></template>
 <template data-task-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bfind\s*\([\s\S]*\bfind\s*\()"><span>The function price does not call find yet. Call find with the list, the number of records and the name.</span></template>
-<template data-task-hint data-phase="source" data-when-code="==\s*name\b|\bname\s*=="><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
-<template data-task-hint data-phase="output" data-when-code="==\s*name\b|\bname\s*=="><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
+<template data-task-hint data-phase="source" data-when-code="==\s*name\b|\bname\s*==(?!\s*NULL)"><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
+<template data-task-hint data-phase="output" data-when-code="==\s*name\b|\bname\s*==(?!\s*NULL)"><span>Two equals signs compare the addresses of two texts, and not their letters. Use <code>strcmp</code> to compare the letters.</span></template>
 <template data-task-hint data-phase="output" data-when-code="main" data-when-source-not="No such thing"><span>When the name is not in the list, your program should print No such thing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^No such thing.*What"><span>The words No such thing should stand on a line of their own. Look at the end of the text in printf.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^No such thing"><span>Output says No such thing for a word that is in the list. The function find should look at every record, and hand back the place of the one with this name.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped before its end. Does it look at place -1 of the list? Ask about -1 before you use the place.</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>

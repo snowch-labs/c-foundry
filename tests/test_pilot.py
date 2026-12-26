@@ -1180,6 +1180,20 @@ console.log(JSON.stringify({
                 self.assertEqual(verdict['phase'], item['phase'], text)
                 self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
 
+    def test_the_marked_answer_is_the_right_choice(self):
+        """The page marks a guess by data-answer. It names the choice whose words say that Output matches."""
+        checked = 0
+        for page in sorted((ROOT/'site/chapters').glob('*/lesson-*/index.html')):
+            raw = page.read_text()
+            right = re.findall(r'<template data-feedback="([A-C])"><strong>You chose [A-C]\. Output matches\.', raw)
+            if not right:
+                continue
+            answer = re.search(r'data-answer="([A-C])"', raw)[1]
+            with self.subTest(page=page.parent.name, chapter=page.parent.parent.name):
+                self.assertEqual([answer], right)
+            checked += 1
+        self.assertGreater(checked, 40)
+
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any
         one of its lines, put over a line of the faulty program, passes the check: the
