@@ -25,8 +25,8 @@
 <p>A function gets a copy of each argument. To change a variable of its caller, the function needs the address of the variable.</p>
 <p>A pointer is a variable too. So a function that should change a pointer of main gets the address of the pointer. Its parameter has two stars, as in line 7.</p>
 <figure class="intro-picture">
-<svg viewBox="0 0 360 118" role="img" aria-label="Three boxes. p in make_pear holds the address of fruit. fruit in main holds the address of the text apple."><rect class="fig-box" x="20" y="40" width="70" height="44" rx="6"/><circle class="fig-dot" cx="55" cy="62" r="6"/><path class="fig-arrow" d="M61 62 L128 62"/><path class="fig-head" d="M140 62 L128 55.5 L128 68.5 Z"/><text class="fig-under" x="55" y="28" text-anchor="middle">p</text><text class="fig-under" x="55" y="106" text-anchor="middle">in make_pear</text><rect class="fig-box" x="140" y="40" width="90" height="44" rx="6"/><circle class="fig-dot" cx="185" cy="62" r="6"/><path class="fig-arrow" d="M191 62 L250 62"/><path class="fig-head" d="M262 62 L250 55.5 L250 68.5 Z"/><text class="fig-under" x="185" y="28" text-anchor="middle">fruit</text><text class="fig-under" x="185" y="106" text-anchor="middle">in main</text><rect class="fig-box is-hot" x="262" y="40" width="94" height="44" rx="6"/><text class="fig-value" x="309" y="68" text-anchor="middle">apple</text></svg>
-<figcaption>fruit holds the address of the text apple. In make_pear the star leads from p to fruit.</figcaption>
+<svg viewBox="0 0 360 118" role="img" aria-label="Three boxes. The pointer p in make_pear holds the address of fruit. The pointer fruit in main holds the address of the text apple."><rect class="fig-box" x="20" y="40" width="70" height="44" rx="6"/><circle class="fig-dot" cx="55" cy="62" r="6"/><path class="fig-arrow" d="M61 62 L128 62"/><path class="fig-head" d="M140 62 L128 55.5 L128 68.5 Z"/><text class="fig-under" x="55" y="28" text-anchor="middle">p</text><text class="fig-under" x="55" y="106" text-anchor="middle">in make_pear</text><rect class="fig-box" x="140" y="40" width="90" height="44" rx="6"/><circle class="fig-dot" cx="185" cy="62" r="6"/><path class="fig-arrow" d="M191 62 L250 62"/><path class="fig-head" d="M262 62 L250 55.5 L250 68.5 Z"/><text class="fig-under" x="185" y="28" text-anchor="middle">fruit</text><text class="fig-under" x="185" y="106" text-anchor="middle">in main</text><rect class="fig-box is-hot" x="262" y="40" width="94" height="44" rx="6"/><text class="fig-value" x="309" y="68" text-anchor="middle">apple</text></svg>
+<figcaption>The pointer fruit holds the address of the text apple. In make_pear the star leads from p to fruit.</figcaption>
 </figure>
 </div>
 <div class="lesson-form is-steps">
@@ -84,10 +84,10 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-more-pointers-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">apple pear</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-more-pointers-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">apple apple</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> make_plum gets a copy of the address in fruit. Line 4 changes only this copy, and fruit still leads to apple.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> make_plum changes only its own copy. make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
-<template data-feedback="C"><strong>You chose C.</strong> make_pear gets the address of fruit, with the ampersand in line 15. The star in line 8 leads to fruit, so line 8 changes fruit.</template>
-<template data-feedback=""><strong>Answer: apple pear.</strong> make_plum changes only its own copy. make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The function make_plum gets a copy of the address in fruit. Line 4 changes only this copy, and fruit still leads to apple.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The function make_plum changes only its own copy. The function make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The function make_pear gets the address of fruit, with the ampersand in line 15. The star in line 8 leads to fruit, so line 8 changes fruit.</template>
+<template data-feedback=""><strong>Answer: apple pear.</strong> The function make_plum changes only its own copy. The function make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
