@@ -31,6 +31,8 @@
          "summary": "Ask for memory while the program runs, make the room larger, and give the memory back."},
         {"folder": "structs", "title": "Structs",
          "summary": "Group values that belong together, and find one record among many."},
+        {"folder": "more-pointers", "title": "More with pointers",
+         "summary": "Call a function through a pointer, sort with a function of your own, and let a function change a pointer."},
         {"folder": "bits-bytes", "title": "Bits and bytes",
          "summary": "Read and change single bits, and store a number in an agreed order of bytes."},
         {"folder": "files", "title": "Files",

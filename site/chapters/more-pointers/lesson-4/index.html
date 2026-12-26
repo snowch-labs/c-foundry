@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>11.4 An address without a type · Chapter 11 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
+<script src="../../../theme.js?v=6a66785b6b0f"></script>
+<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="more-pointers-4" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">11.4 An address without a type</h1>
+<div class="intro">
+<p>A void pointer holds an address and nothing more. It does not know the type of the value at this address.</p>
+<p>The function <code>show</code> in line 3 gets such an address. Its letter <code>kind</code> says how to read the value: c for a character, and another letter for an int.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-more-pointers-4">main.c<span class="visually-hidden"> for lesson 11.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 11.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</pre>
+<textarea id="code-more-pointers-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="18" aria-describedby="position-more-pointers-4">#include &lt;stdio.h&gt;
+
+void show(void *p, char kind) {
+    if (kind == &#x27;c&#x27;) {
+        char *c = p;
+        printf(&quot;%c\n&quot;, *c);
+    } else {
+        int *n = p;
+        printf(&quot;%d\n&quot;, *n);
+    }
+}
+
+int main(void) {
+    int n = 65;
+    show(&amp;n, &#x27;c&#x27;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-more-pointers-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-more-pointers-4" data-predict data-answer="B" data-answer-text="A">
+<p><span class="lesson-question" id="question-more-pointers-4">Line 15 gives show the address of an int, with the letter c. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-more-pointers-4">
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">65</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">A</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The void pointer does not remember that n is an int. Line 5 reads the address as the address of a character.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Line 5 reads the address as the address of a character, and the character with the number 65 is A.</template>
+<template data-feedback=""><strong>Answer: A.</strong> Line 5 reads the address as the address of a character, and the character with the number 65 is A.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Did the program print a number or a letter?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 11.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-more-pointers-4">Output<span class="visually-hidden"> of lesson 11.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-more-pointers-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>A</pre>
+<p>The int takes 4 bytes. On this system its first byte holds 65, and the other three hold 0. A char pointer reads one byte, and an int pointer reads four:</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 140" role="img" aria-label="The four bytes of n: 65, 0, 0 and 0. The char pointer reads only the first byte. The int pointer reads all four."><rect class="fig-box is-hot" x="60" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="90.0" y="73" text-anchor="middle">65</text><rect class="fig-box" x="120" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="150.0" y="73" text-anchor="middle">0</text><rect class="fig-box" x="180" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="210.0" y="73" text-anchor="middle">0</text><rect class="fig-box" x="240" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="270.0" y="73" text-anchor="middle">0</text><text class="fig-under" x="90" y="30" text-anchor="middle">*c reads 1 byte</text><path class="fig-arrow" d="M60 98 L60 106 L300 106 L300 98"/><text class="fig-under" x="180" y="128" text-anchor="middle">*n reads 4 bytes</text></svg>
+<figcaption>The bytes of the int n on this system.</figcaption>
+</figure>
+<p>A void pointer can go into a pointer of every type, as in lines 5 and 8. The type of that pointer decides how many bytes the program reads, and what they mean.</p>
+<h3>Why malloc hands back a void pointer</h3>
+<p>The function <code>malloc</code> does not know what you will keep in the memory. So it hands back a void pointer, and the pointer that you store it in gives the type:</p>
+<pre class="code-block"><code>int *a = malloc(3 * sizeof(int));</code></pre>
+<h3>Watch for</h3>
+<p>You cannot write a star in front of a void pointer, because the compiler does not know how many bytes to read. Store the address in a pointer with a type first.</p>
+<p class="takeaway"><strong>Remember:</strong> A void pointer holds an address without a type. Store it in a pointer with a type before you read through it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 15, write the letter i in place of the letter c. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-more-pointers-4" data-fix data-fix-variant-pattern="price\s*=\s*3\.75" data-fix-variant-replacement="price = 8.25" data-fix-variant-find="the line that sets the price to 3.75" data-fix-variant-change="a price of 8.25" aria-label="Fix this code">
+<p data-fix-goal>The program should show the count and then the price. The letter in each call tells the function <code>show</code> how to read the address: d for a double, and i for an int. Output shows a wrong price. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>4
+3.75</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void show(void *p, char kind) {
+    if (kind == &#x27;d&#x27;) {
+        double *d = p;
+        printf(&quot;%.2f\n&quot;, *d);
+    } else {
+        int *n = p;
+        printf(&quot;%d\n&quot;, *n);
+    }
+}
+
+int main(void) {
+    int count = 4;
+    double price = 3.75;
+    show(&amp;count, &#x27;i&#x27;);
+    show(&amp;price, &#x27;i&#x27;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>4
+8.25</pre>
+<template data-fix-hint data-phase="build" data-when-code="show\s*\(\s*price">The function show needs the address of the price. Which sign gives the address?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the price to 3.75.</template>
+<template data-fix-hint data-phase="variant-fail">The page set the price to 8.25, and Output did not show 8.25. Let the function show read the price.</template>
+<template data-hint-general>The price is a double, but the program reads its bytes as an int. Which letter does the call for the price need?</template>
+<template data-fix-pass>The function reads the bytes of the price as a double now.</template>
+<template data-answer data-answer-lines="17"><p>The line should be:</p>
+<pre class="code-block">    show(&amp;price, &#x27;d&#x27;);</pre>
+<p>The letter d makes the function read the address as the address of a double.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 11.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 11.5 Sorting with qsort</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 11.3 A table of functions</a><a rel="next" href="../lesson-5/">Next: 11.5 Sorting with qsort</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

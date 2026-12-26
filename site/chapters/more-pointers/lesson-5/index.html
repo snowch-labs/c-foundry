@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>11.5 Sorting with qsort · Chapter 11 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
+<script src="../../../theme.js?v=6a66785b6b0f"></script>
+<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="more-pointers-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">11.5 Sorting with qsort</h1>
+<div class="intro">
+<p>The library function <code>qsort</code> sorts an array of any type. It cannot know your order, so it gets a function of yours that compares two values.</p>
+<p>The function <code>order</code> gets the addresses of two values. It hands back a number below 0 if the value at <code>a</code> should come first, and a number above 0 if the value at <code>b</code> should come first.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-more-pointers-5">main.c<span class="visually-hidden"> for lesson 11.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 11.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</pre>
+<textarea id="code-more-pointers-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="18" aria-describedby="position-more-pointers-5">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int order(const void *a,
+          const void *b) {
+    const int *x = a;
+    const int *y = b;
+    return *y - *x;
+}
+
+int main(void) {
+    int n[] = {3, 9, 1, 7};
+    qsort(n, 4, sizeof n[0], order);
+    printf(&quot;%d %d %d %d\n&quot;,
+           n[0], n[1], n[2], n[3]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-more-pointers-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-more-pointers-5" data-predict data-answer="B" data-answer-text="9 7 3 1">
+<p><span class="lesson-question" id="question-more-pointers-5">Line 8 takes the value at x away from the value at y. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-more-pointers-5">
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1 3 7 9</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">9 7 3 1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">3 9 1 7</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> qsort has no order of its own. It follows the function. Here a result above 0 means that the larger value comes first.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> When the value at b is larger, the result is above 0, so the larger value comes first.</template>
+<template data-feedback="C"><strong>You chose C.</strong> qsort changes the array itself. The loop then prints the sorted array.</template>
+<template data-feedback=""><strong>Answer: 9 7 3 1.</strong> When the value at b is larger, the result is above 0, so the larger value comes first.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Are the numbers from small to large?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 11.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-more-pointers-5">Output<span class="visually-hidden"> of lesson 11.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-more-pointers-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>9 7 3 1</pre>
+<div class="table-box"><table><caption>The four values in line 13</caption><thead><tr><th scope="col">In the call</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>n</code></td><td>the array</td></tr>
+<tr><td><code>4</code></td><td>the number of values</td></tr>
+<tr><td><code>sizeof n[0]</code></td><td>the bytes of one value</td></tr>
+<tr><td><code>order</code></td><td>the function that compares two values</td></tr></tbody></table></div>
+<p>qsort knows only addresses and bytes. So it gives your function two void pointers, and lines 6 and 7 store them in pointers to an int. The word <code>const</code> says that the function only reads the values.</p>
+<div class="table-box"><table><caption>What the function hands back</caption><thead><tr><th scope="col">Result</th><th scope="col">Then</th></tr></thead><tbody><tr><td>below 0</td><td>the value at a comes first</td></tr>
+<tr><td>0</td><td>the two values are equal</td></tr>
+<tr><td>above 0</td><td>the value at b comes first</td></tr></tbody></table></div>
+<div class="table-box"><table><caption>Two ways to write line 8</caption><thead><tr><th scope="col">Line 8</th><th scope="col">Order</th></tr></thead><tbody><tr><td><code>return *x - *y;</code></td><td>small numbers first</td></tr>
+<tr><td><code>return *y - *x;</code></td><td>large numbers first, as here</td></tr></tbody></table></div>
+<h3>Watch for</h3>
+<p>The subtraction works for numbers like these. For numbers near <code>INT_MAX</code> it can overflow, so then compare the two values with &lt; and &gt;, and hand back -1, 0 or 1.</p>
+<p class="takeaway"><strong>Remember:</strong> qsort sorts in the order that your function gives. A result below 0 puts the value at a first.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 8, swap x and y. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-more-pointers-5" data-fix data-fix-variant-pattern="\{\s*&quot;Bo&quot;\s*,\s*12\s*\}" data-fix-variant-replacement="{&quot;Bo&quot;, 2}" data-fix-variant-find="the line with Bo and 12 points" data-fix-variant-change="2 points for Bo" aria-label="Fix this code">
+<p data-fix-goal>The program sorts the players so that the most points come first. Then it prints the names of the first two players. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Bo Ana</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct player {
+    char name[8];
+    int points;
+};
+
+int most(const void *a,
+         const void *b) {
+    const struct player *x = a;
+    const struct player *y = b;
+    return x-&gt;points - y-&gt;points;
+}
+
+int main(void) {
+    struct player t[] = {
+        {&quot;Ana&quot;, 7},
+        {&quot;Bo&quot;, 12},
+        {&quot;Cy&quot;, 3}
+    };
+    qsort(t, 3, sizeof t[0], most);
+    printf(&quot;%s %s\n&quot;, t[0].name,
+           t[1].name);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Ana Cy</pre>
+<template data-fix-hint data-phase="source" data-when-code="\bt\[[23]\]">Keep the line that prints t[0] and t[1]. Let the function <code>most</code> put the player with more points first.</template>
+<template data-fix-hint data-phase="output" data-when-output="^Cy Ana$">The players with the fewest points come first now. The function <code>most</code> decides the order.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with Bo and 12 points.</template>
+<template data-fix-hint data-phase="variant-fail">The page gave Bo 2 points, and Output did not show Ana and Cy. Let qsort sort the players, and print the first two.</template>
+<template data-hint-general>The function hands back a number above 0 when x has more points. Then the player at y comes first. Which player should come first?</template>
+<template data-fix-pass>The function puts the player with more points first.</template>
+<template data-answer data-answer-lines="13"><p>The line should be:</p>
+<pre class="code-block">    return y-&gt;points - x-&gt;points;</pre>
+<p>When y has more points, the result is above 0, so y comes first.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 11.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 11.6 A pointer to a pointer</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 11.4 An address without a type</a><a rel="next" href="../lesson-6/">Next: 11.6 A pointer to a pointer</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

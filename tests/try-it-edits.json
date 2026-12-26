@@ -60,6 +60,12 @@
     {"lesson": "structs-4", "replace": [["(p < ", "(p > "]], "output": "soup", "status": 0},
     {"lesson": "structs-5", "replace": [["int points", "char points"]], "output": "2", "status": 0},
     {"lesson": "structs-6", "replace": [["k = RUN", "k = REST"]], "output": "2 0", "status": 0},
-    {"lesson": "structs-7", "replace": [["    v.kind = TEXT;\n    strcpy(v.text, \"tea\");\n", ""]], "output": "7", "status": 0}
+    {"lesson": "structs-7", "replace": [["    v.kind = TEXT;\n    strcpy(v.text, \"tea\");\n", ""]], "output": "7", "status": 0},
+    {"lesson": "more-pointers-1", "replace": [["rule = bigger;", "rule = add;"]], "output": "7 7", "status": 0},
+    {"lesson": "more-pointers-2", "replace": [["show(square)", "show(twice)"]], "output": "2 4 6", "status": 0},
+    {"lesson": "more-pointers-3", "replace": [["int key = 2;", "int key = 0;"]], "output": "Hello", "status": 0},
+    {"lesson": "more-pointers-4", "replace": [["show(&n, 'c')", "show(&n, 'i')"]], "output": "65", "status": 0},
+    {"lesson": "more-pointers-5", "replace": [["*y - *x", "*x - *y"]], "output": "1 3 7 9", "status": 0},
+    {"lesson": "more-pointers-6", "replace": [["    printf(\"%s\\n\", fruit);", "    make_plum(fruit);\n    printf(\"%s\\n\", fruit);"]], "output": "apple pear", "status": 0, "warns": "set but not used"}
   ]
 }

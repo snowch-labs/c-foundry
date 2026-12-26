@@ -653,6 +653,55 @@
      "attempts": [
        {"name": "typed in", "replace": [["    show(cell);", "    printf(\"soup\\n\");"]], "phase": "variant-fail", "hint": "The page used the word bread"},
        {"name": "another word", "replace": [["\"soup\"", "\"tea\""], ["    show(cell);", "    printf(\"soup\\n\");"]], "phase": "variant-missing", "hint": "Keep the line with the word soup."},
-       {"name": "a number", "replace": [["    strcpy(cell.text, \"soup\");", "    cell.number = 7;"]], "phase": "output", "hint": ""}]}
+       {"name": "a number", "replace": [["    strcpy(cell.text, \"soup\");", "    cell.number = 7;"]], "phase": "output", "hint": ""}]},
+    {"lesson": "more-pointers-1", "starter": "7 4",
+     "fixes": [
+       {"name": "the pointer moves", "replace": [["    printf(\"Tue", "    deal = minus_one;\n    printf(\"Tue"]]},
+       {"name": "a call by name", "replace": [["\"Tue %d\\n\", deal(price)", "\"Tue %d\\n\", minus_one(price)"]]}],
+     "attempts": [
+       {"name": "both days", "replace": [["= half;", "= minus_one;"]], "phase": "output", "hint": "Now Monday takes 1 euro off too."},
+       {"name": "typed in", "replace": [["    printf(\"Tue %d\\n\", deal(price));", "    printf(\"Tue 9\\n\");"]], "phase": "variant-fail", "hint": "The page set the price to 30"},
+       {"name": "another price", "replace": [["price = 10", "price = 5 + 5"], ["    printf(\"Tue", "    deal = minus_one;\n    printf(\"Tue"]], "phase": "variant-missing", "hint": "Keep the line that sets the price to 10."},
+       {"name": "called", "replace": [["    printf(\"Tue", "    deal = minus_one();\n    printf(\"Tue"]], "phase": "build", "hint": "With parentheses the program calls"}]},
+    {"lesson": "more-pointers-2", "starter": "1 4 9",
+     "fixes": [
+       {"name": "the rule", "replace": [["sum + list[i]", "sum + rule(list[i])"]]},
+       {"name": "short form", "replace": [["        sum = sum + list[i];", "        sum += rule(list[i]);"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    total(sale);\n    total(tax);", "    printf(\"35\\n84\\n\");"]], "phase": "variant-fail", "hint": "The page used the prices 30"},
+       {"name": "another list", "replace": [["{10, 20, 40}", "{10, 20, 20 + 20}"], ["sum + list[i]", "sum + rule(list[i])"]], "phase": "variant-missing", "hint": "Keep the line with the prices 10, 20 and 40."},
+       {"name": "called empty", "replace": [["sum + list[i]", "sum + rule()"]], "phase": "build", "hint": "The function in rule needs"},
+       {"name": "one rule for both", "replace": [["sum + list[i]", "sum + sale(list[i])"]], "phase": "output", "hint": ""}]},
+    {"lesson": "more-pointers-3", "starter": "Bye",
+     "fixes": [
+       {"name": "minus one", "replace": [["op[key](9, 4)", "op[key - 1](9, 4)"]]},
+       {"name": "the key first", "replace": [["    int n = op[key](9, 4);", "    key = key - 1;\n    int n = op[key](9, 4);"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    int n = op[key](9, 4);", "    int n = 13 + 0 * key;"]], "phase": "variant-fail", "hint": "The page pressed key 2"},
+       {"name": "key 0", "replace": [["key = 1", "key = 0"]], "phase": "variant-missing", "hint": "Keep the line that sets the key to 1."},
+       {"name": "first place", "replace": [["op[key](9, 4)", "op[0](9, 4)"]], "phase": "variant-fail", "hint": "The page pressed key 2"}]},
+    {"lesson": "more-pointers-4", "starter": "A",
+     "fixes": [
+       {"name": "the letter d", "replace": [["show(&price, 'i')", "show(&price, 'd')"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    show(&price, 'i');", "    printf(\"3.75\\n\");"]], "phase": "variant-fail", "hint": "The page set the price to 8.25"},
+       {"name": "no address", "replace": [["show(&price, 'i')", "show(price, 'd')"]], "phase": "build", "hint": "The function show needs the address"},
+       {"name": "another price", "replace": [["3.75", "3.5 + 0.25"], ["show(&price, 'i')", "show(&price, 'd')"]], "phase": "variant-missing", "hint": "Keep the line that sets the price to 3.75."}]},
+    {"lesson": "more-pointers-5", "starter": "9 7 3 1",
+     "fixes": [
+       {"name": "the other way", "replace": [["x->points - y->points", "y->points - x->points"]]},
+       {"name": "minus", "replace": [["return x->points - y->points;", "return -(x->points - y->points);"]]}],
+     "attempts": [
+       {"name": "from the end", "replace": [["t[0].name", "t[2].name"]], "phase": "source", "hint": "Keep the line that prints t[0] and t[1]."},
+       {"name": "typed in", "replace": [["    printf(\"%s %s\\n\", t[0].name,\n           t[1].name);", "    printf(\"Bo Ana\\n\");"]], "phase": "variant-fail", "hint": "The page gave Bo 2 points"},
+       {"name": "another score", "replace": [["{\"Bo\", 12}", "{\"Bo\", 12 + 0}"], ["x->points - y->points", "y->points - x->points"]], "phase": "variant-missing", "hint": "Keep the line with Bo and 12 points."},
+       {"name": "still small first", "replace": [["x->points - y->points", "(x->points - y->points)"]], "phase": "output", "hint": "The players with the fewest points"}]},
+    {"lesson": "more-pointers-6", "starter": "apple pear", "starterWarns": "set but not used",
+     "fixes": [
+       {"name": "the star", "replace": [["        best = b;", "        *best = b;"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    printf(\"%d\\n\", *p);", "    printf(\"3\\n\");"]], "phase": "variant-fail", "hint": "The page set the soup to 6"},
+       {"name": "another soup", "replace": [["soup = 3", "soup = 2 + 1"], ["        best = b;", "        *best = b;"]], "phase": "variant-missing", "hint": "Keep the line that sets the soup to 3."},
+       {"name": "tea first", "replace": [["cheaper(&tea, &soup, &p)", "cheaper(&soup, &tea, &p)"]], "phase": "variant-fail", "hint": "The page set the soup to 6"}]}
   ]
 }

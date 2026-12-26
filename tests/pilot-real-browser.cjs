@@ -183,6 +183,7 @@ const PART = process.env.PART || 'all';
       'number-limits': async () => starters(),
       'heap-memory': async () => starters(),
       structs: async () => starters(),
+      'more-pointers': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;
