@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "06eadac54a06010128891ac848141d86e7a0a82776f7500d16f5301a3e0d3b03",
+ "id": "545be0d416ad5269fdaee907acc04e7069e05c3ceece7d989bb5217184159516",
  "runtime": "v0.2.0-rc.3",
- "bytes": 1893159,
+ "bytes": 1893597,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -61,8 +61,8 @@
   },
   {
    "path": "chapters/arrays-text/task/index.html",
-   "bytes": 11828,
-   "sha256": "a305078847588a19c35587d59159bb122e261754f39eef731361eb9014e0a005"
+   "bytes": 11960,
+   "sha256": "51c36a2c04444901ddd0e2170fce28fc4ea90967f0c40584f56a0a773fd5daf8"
   },
   {
    "path": "chapters/decisions-loops/index.html",
@@ -226,8 +226,8 @@
   },
   {
    "path": "chapters/heap-memory/lesson-4/index.html",
-   "bytes": 16744,
-   "sha256": "c6c0ad076588f7c45db3e1dd0dd9eba4a9f02e711167bf55baa0595561ce6e63"
+   "bytes": 16824,
+   "sha256": "f38ad7369e728b77afaba5fd1796c957b4f5c4d6997007b20f6afe5d7d0f7e8c"
   },
   {
    "path": "chapters/heap-memory/lesson-5/index.html",
@@ -236,13 +236,13 @@
   },
   {
    "path": "chapters/heap-memory/lesson-6/index.html",
-   "bytes": 15008,
-   "sha256": "920f831edaa106a396614ab0f5aea839e3d8d23d0c56069ccbd317a2f2df0824"
+   "bytes": 15086,
+   "sha256": "f2692158886e44abae818556a39c838333b7746ce40738c851fabf58073eb4f8"
   },
   {
    "path": "chapters/heap-memory/task/index.html",
-   "bytes": 13535,
-   "sha256": "a89b5b60738037bd1fc5bd9b510b722c4dacccdf3c3d57652cffefbccbc60a8b"
+   "bytes": 13615,
+   "sha256": "f20ef2fe28c222afcfc531951f0231d90d9cdb2838495e365b7cf4ec37f6ad95"
   },
   {
    "path": "chapters/lines-text/index.html",
@@ -446,13 +446,13 @@
   },
   {
    "path": "chapters/structs/lesson-7/index.html",
-   "bytes": 13828,
-   "sha256": "b9722526a357eb5bd3d8b39d64aa365c220ea25a43bd6f65cd58ed7028ff6995"
+   "bytes": 13867,
+   "sha256": "25f6b621ed0d319eebbb9c2dc274f763fef8d60a195a2f425c57a0dbf3a483b0"
   },
   {
    "path": "chapters/structs/task/index.html",
-   "bytes": 13166,
-   "sha256": "4e598b28f435f22d5373dfa6850479dbe5b4886e7664a17ebca0d72ecf8136a1"
+   "bytes": 13195,
+   "sha256": "7dcdbbf507af40f549ce04970e7a5dd70e9a8d44b2ff2ede03ee0502c3fe7b22"
   },
   {
    "path": "chapters/values/index.html",

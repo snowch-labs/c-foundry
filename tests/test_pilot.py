@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
+import taught
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -1193,6 +1194,10 @@ console.log(JSON.stringify({
                 self.assertEqual([answer], right)
             checked += 1
         self.assertGreater(checked, 40)
+
+    def test_a_program_uses_only_what_was_shown(self):
+        """A fix step or a task needs no part of C that no lesson before it, nor its own page, has shown."""
+        self.assertEqual(taught.untaught(list(LESSON_PAGES)), [])
 
     def test_copying_the_example_does_not_pass(self):
         """The learner sees the example again in step 4. Neither the whole example nor any

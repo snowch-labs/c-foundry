@@ -124,7 +124,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-heap-memory-6" data-fix data-fix-variant-pattern="&quot;tea&quot;" data-fix-variant-replacement="&quot;chocolate&quot;" data-fix-variant-find="the line with the word tea" data-fix-variant-change="the word chocolate in place of tea" aria-label="Fix this code">
-<p data-fix-goal>The program should print the shorter of two words. But it stops with an error, because it gives a piece of memory back twice. Take one line out.</p>
+<p data-fix-goal>The program should print the shorter of two words. The function <code>strcpy</code> copies a word to the place that p points to. But it stops with an error, because it gives a piece of memory back twice. Take one line out.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>tea</pre>

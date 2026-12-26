@@ -84,8 +84,9 @@ What? <b class="program-typed">end</b>
 41
 42
 43
-44</pre>
-<textarea id="code-structs-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="44" aria-describedby="position-structs-task">#include &lt;stdio.h&gt;
+44
+45</pre>
+<textarea id="code-structs-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="45" aria-describedby="position-structs-task">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 struct item {
@@ -121,6 +122,7 @@ int main(void) {
     int sum = 0;
     char word[12];
     ask(word);
+    // Until you type end
     while (strcmp(word, &quot;end&quot;)) {
         sum += price(list, 4, word);
         ask(word);
