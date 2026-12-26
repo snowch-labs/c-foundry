@@ -70,7 +70,7 @@
 .fig-name,.fig-title{font:600 16px var(--mono);fill:var(--ink)}
 .fig-title{fill:var(--muted)}
 .fig-value{font:600 23px var(--mono);fill:var(--ink)}
-.fig-under{font:500 14.5px system-ui,sans-serif;fill:var(--muted)}
+.fig-under{font:500 15px system-ui,sans-serif;fill:var(--muted)}
 .fig-under.is-hot,.fig-tag{fill:var(--accent)}
 .fig-tag{font:600 16px var(--mono)}
 .fig-dot,.fig-head{fill:var(--accent)}
