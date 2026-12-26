@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>10.6 A name for each kind · Chapter 10 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
+<script src="../../../theme.js?v=46e46a84c17e"></script>
+<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 6 of 7</span></p>
+<article id="lesson-6" data-lesson="structs-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">10.6 A name for each kind</h1>
+<div class="intro">
+<p>Is this day for a walk, for a run, or for a rest? A program could use the numbers 0, 1 and 2, but nobody remembers what they mean. An <strong>enum</strong> gives a name to each number. The first name gets 0, and each further name gets 1 more.</p>
+<p>A <code>switch</code> looks at one value and jumps to the <code>case</code> with this value. The program goes on from there until <code>break</code> ends the switch. If no case fits, it jumps to <code>default</code> instead.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-structs-6">main.c<span class="visually-hidden"> for lesson 10.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 10.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</pre>
+<textarea id="code-structs-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="21" aria-describedby="position-structs-6">#include &lt;stdio.h&gt;
+
+enum kind { WALK, RUN, REST };
+
+int main(void) {
+    enum kind k = RUN;
+    int points = 0;
+    switch (k) {
+        case WALK:
+            points = 1;
+            break;
+        case RUN:
+            points = 3;
+            break;
+        default:
+            points = 0;
+    }
+    printf(&quot;%d %d\n&quot;, k, points);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-structs-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-structs-6" data-predict data-answer="B" data-answer-text="1 0">
+<p><span class="lesson-question" id="question-structs-6">The last line prints the number of the kind, and then the points. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-structs-6">
+<label class="lesson-choice"><input type="radio" name="predict-structs-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">2 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">1 0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The names count from 0, so RUN is 1. The switch jumps to the case RUN and stores 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The points are right. But the names count from 0, so RUN is 1 and REST is 2.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The number of the kind is right. The switch stores 3 in the case RUN. Then <code>break</code> ends the switch, so the line that stores 0 does not run.</template>
+<template data-feedback=""><strong>Answer: 1 3.</strong> The names count from 0, so RUN is 1. The switch jumps to the case RUN and stores 3.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which number stands for RUN?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 10.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-structs-6">Output<span class="visually-hidden"> of lesson 10.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-structs-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>1 3</pre>
+<p>Only the lines from the case RUN up to its <code>break</code> have run. The names are there for people. In the program, each of them is an int.</p>
+<div class="table-box"><table><caption>The names of this enum</caption><thead><tr><th scope="col">Name</th><th scope="col">Number</th></tr></thead><tbody><tr><td>WALK</td><td>0</td></tr>
+<tr><td>RUN</td><td>1</td></tr>
+<tr><td>REST</td><td>2</td></tr></tbody></table></div>
+<p>A row of questions with <code>if</code> and <code>else</code> would do the same. A switch is easier to read when all questions are about one value. The values after <code>case</code> must be fixed whole numbers, and the names of an enum are.</p>
+<h3>Watch for</h3>
+<p>Without <code>break</code> the program does not stop at the next case. It runs the lines of the next case too. This is called falling through.</p>
+<p class="takeaway"><strong>Remember:</strong> A switch jumps to the case with the value, and break ends the switch.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change RUN to REST in the first line of <code>main</code> only. Predict the two numbers.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-structs-6" data-fix data-fix-variant-pattern="\bw\s*=\s*CHILD\b" data-fix-variant-replacement="w = ADULT" data-fix-variant-find="the line that chooses CHILD" data-fix-variant-change="a ticket for an adult" aria-label="Fix this code">
+<p data-fix-goal>A ticket for a child costs 3 euros. But Output shows 8 euros, the price for an adult. One line is missing.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>3 euros</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+enum who { CHILD, ADULT, SENIOR };
+
+int main(void) {
+    enum who w = CHILD;
+    int euros = 0;
+    switch (w) {
+        case CHILD:
+            euros = 3;
+        case ADULT:
+            euros = 8;
+            break;
+        default:
+            euros = 5;
+    }
+    printf(&quot;%d euros\n&quot;, euros);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>8 euros</pre>
+<template data-fix-hint data-phase="output" data-when-output="^5 euros">That is the price for a senior. The switch should jump to the case CHILD, as before.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that chooses CHILD.</template>
+<template data-fix-hint data-phase="variant-fail">The page asked for the ticket of an adult, and Output did not show 8 euros. Leave the prices as they were.</template>
+<template data-hint-general>The switch jumps to the case CHILD and stores 3. Which line runs after that?</template>
+<template data-fix-pass>The switch ends after the case CHILD now, so the price stays 3.</template>
+<template data-answer data-answer-lines="after 10"><p>Below the line that stores 3, one line is missing:</p>
+<pre class="code-block">            break;</pre>
+<p>It ends the switch. Without it, the program goes on into the case ADULT and stores 8.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 10.6 done.</strong></p><a class="button primary done-next" href="../lesson-7/">Next: 10.7 One of two kinds</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 10.5 How large is a record?</a><a rel="next" href="../lesson-7/">Next: 10.7 One of two kinds</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

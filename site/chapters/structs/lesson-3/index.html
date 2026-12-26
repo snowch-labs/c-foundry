@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>10.3 A function that changes a record · Chapter 10 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
+<script src="../../../theme.js?v=46e46a84c17e"></script>
+<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 3 of 7</span></p>
+<article id="lesson-3" data-lesson="structs-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">10.3 A function that changes a record</h1>
+<div class="intro">
+<p>A function that gets a struct works on a copy. To change the record itself, the function needs its address.</p>
+<p>The function in this program gets a pointer. To reach a member through a pointer, you write an arrow in place of the dot: a minus sign and a greater-than sign.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 360 140" role="img" aria-label="The pointer w stands on the left. An arrow leads from w to the variable a in main, which has the members steps and km."><text class="fig-name" x="48" y="46" text-anchor="middle">w</text><rect class="fig-box" x="14" y="56" width="68" height="40" rx="6"/><path class="fig-arrow" d="M48 76 L132 76"/><path class="fig-head" d="M146 76 L134 69.5 L134 82.5 Z"/><rect class="fig-frame" x="148" y="4" width="192" height="126" rx="8"/><text class="fig-name" x="160" y="24" text-anchor="start">a</text><text class="fig-under" x="208" y="62" text-anchor="end">steps</text><rect class="fig-box" x="214" y="34" width="112" height="40" rx="6"/><text class="fig-value" x="270.0" y="62" text-anchor="middle">4000</text><text class="fig-under" x="208" y="110" text-anchor="end">km</text><rect class="fig-box" x="214" y="82" width="112" height="40" rx="6"/><text class="fig-value" x="270.0" y="110" text-anchor="middle">3.2</text></svg>
+<figcaption>While the function runs: the pointer leads to the walk in main.</figcaption>
+</figure>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-structs-3">main.c<span class="visually-hidden"> for lesson 10.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 10.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-structs-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-structs-3">#include &lt;stdio.h&gt;
+
+struct walk {
+    int steps;
+    double km;
+};
+
+void add(struct walk *w) {
+    w-&gt;steps = w-&gt;steps + 500;
+}
+
+int main(void) {
+    struct walk a = {4000, 3.2};
+    add(&amp;a);
+    add(&amp;a);
+    printf(&quot;%d\n&quot;, a.steps);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-structs-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-structs-3" data-predict data-answer="B" data-answer-text="1 0">
+<p><span class="lesson-question" id="question-structs-3">The program calls the function two times. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-structs-3">
+<label class="lesson-choice"><input type="radio" name="predict-structs-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">4000</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4500</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">5000</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> A function that gets a copy would leave the walk as it was. This function gets the address, so it changes the walk in <code>main</code> each time.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The first call stores 4500 in the walk itself. So the second call starts from 4500.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The function gets the address of the walk. So each call adds 500 to the walk in <code>main</code> itself.</template>
+<template data-feedback=""><strong>Answer: 5000.</strong> The function gets the address of the walk. So each call adds 500 to the walk in <code>main</code> itself.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How much did each call add?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 10.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-structs-3">Output<span class="visually-hidden"> of lesson 10.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-structs-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>5000</pre>
+<p>In the function, the pointer holds the address of the walk in <code>main</code>. The arrow does two things at once: it goes to this address, and it picks a member there.</p>
+<div class="table-box"><table><caption>Dot or arrow</caption><thead><tr><th scope="col">Before it stands</th><th scope="col">You write</th></tr></thead><tbody><tr><td>a struct</td><td>a.steps</td></tr>
+<tr><td>a pointer to a struct</td><td>w-&gt;steps</td></tr></tbody></table></div>
+<p>The arrow is a short form. This line does the same:</p>
+<pre class="code-block"><code>(*w).steps = 0;</code></pre>
+<h3>Why programs do this</h3>
+<p>An address takes 8 bytes, whatever the size of the record. So programs often pass the address of a large record, even when the function only reads it.</p>
+<h3>Watch for</h3>
+<p>If you mix up the two signs, the compiler reports an error. The message often names the sign that you need.</p>
+<p class="takeaway"><strong>Remember:</strong> With a struct you write a dot. With a pointer to a struct you write an arrow.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In the function, add 0.4 to the kilometres as well, and print them at the end. Predict the kilometres.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-structs-3" data-fix data-fix-variant-pattern="\{\s*6\s*\}" data-fix-variant-replacement="{10}" data-fix-variant-find="the line that starts with 6 eggs" data-fix-variant-change="a box with 10 eggs" aria-label="Fix this code">
+<p data-fix-goal>Each call of the function should take one egg out of the box. After two calls, 4 eggs should be left. But Output shows 6. Something is wrong inside the function.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>4 eggs</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+struct box {
+    int eggs;
+};
+
+void take(struct box *b) {
+    struct box c = *b;
+    c.eggs = c.eggs - 1;
+}
+
+int main(void) {
+    struct box b = {6};
+    take(&amp;b);
+    take(&amp;b);
+    printf(&quot;%d eggs\n&quot;, b.eggs);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>8 eggs</pre>
+<template data-fix-hint data-phase="output" data-when-output="^5 eggs">One egg is gone. Each of the two calls should take one.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that starts with 6 eggs.</template>
+<template data-fix-hint data-phase="variant-fail">The page started with 10 eggs, and Output did not show 8 eggs. Let the function change the box that the pointer leads to.</template>
+<template data-hint-general>The first line of the function makes a second box. Which box does the function change?</template>
+<template data-fix-pass>The function changes the box in main now, and not a copy of it.</template>
+<template data-answer data-answer-lines="8-9"><p>One line takes the place of these two:</p>
+<pre class="code-block">    b-&gt;eggs = b-&gt;eggs - 1;</pre>
+<p>The pointer leads to the box in main. No copy is needed.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 10.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 10.4 A list of records</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 10.2 A copy of a record</a><a rel="next" href="../lesson-4/">Next: 10.4 A list of records</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

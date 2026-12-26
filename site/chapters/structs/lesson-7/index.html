@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>10.7 One of two kinds · Chapter 10 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
+<script src="../../../theme.js?v=46e46a84c17e"></script>
+<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Lesson 7 of 7</span></p>
+<article id="lesson-7" data-lesson="structs-7" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">10.7 One of two kinds</h1>
+<div class="intro">
+<p>In a table, one cell can hold a number and the next one a text. One type for both cells needs a <strong>union</strong>. The members of a union share the same place in memory, so only one of them can be there at a time.</p>
+<p>The union does not know which member it holds. So the record in this program has a member for the kind as well. The function <code>show</code> looks at the kind first.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-structs-7">main.c<span class="visually-hidden"> for lesson 10.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 10.7</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</pre>
+<textarea id="code-structs-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-structs-7">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+enum kind { NUMBER, TEXT };
+
+struct value {
+    enum kind kind;
+    union {
+        int number;
+        char text[8];
+    };
+};
+
+void show(struct value v) {
+    if (v.kind == NUMBER) {
+        printf(&quot;%d\n&quot;, v.number);
+    } else {
+        printf(&quot;%s\n&quot;, v.text);
+    }
+}
+
+int main(void) {
+    struct value v;
+    v.kind = NUMBER;
+    v.number = 7;
+    v.kind = TEXT;
+    strcpy(v.text, &quot;tea&quot;);
+    show(v);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-structs-7" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-structs-7" data-predict data-answer="B" data-answer-text="1 0">
+<p><span class="lesson-question" id="question-structs-7">The program stores a number, and then a text. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-structs-7">
+<label class="lesson-choice"><input type="radio" name="predict-structs-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">7</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">tea</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-structs-7" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">7 tea</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The text went to the same place in memory, so the number is gone. The kind says TEXT now.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The text went to the same place in memory as the number. The kind says TEXT, so the function prints the text.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The number and the text share one place. After the text is stored, the number is gone.</template>
+<template data-feedback=""><strong>Answer: tea.</strong> The text went to the same place in memory as the number. The kind says TEXT, so the function prints the text.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Is the number still there?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 10.7</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-structs-7">Output<span class="visually-hidden"> of lesson 10.7</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-structs-7">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>tea</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 188" role="img" aria-label="The record after each store. First the kind is NUMBER and the shared place holds 7. Then the kind is TEXT and the same place holds tea."><text class="fig-under" x="92" y="22" text-anchor="middle">kind</text><text class="fig-under" x="250" y="22" text-anchor="middle">the shared place</text><rect class="fig-box" x="24" y="34" width="136" height="44" rx="6"/><text class="fig-name" x="92" y="63" text-anchor="middle">NUMBER</text><rect class="fig-box" x="166" y="34" width="168" height="44" rx="6"/><text class="fig-value" x="250" y="63" text-anchor="middle">7</text><rect class="fig-box is-hot" x="24" y="98" width="136" height="44" rx="6"/><text class="fig-name" x="92" y="127" text-anchor="middle">TEXT</text><rect class="fig-box is-hot" x="166" y="98" width="168" height="44" rx="6"/><text class="fig-value" x="250" y="127" text-anchor="middle">tea</text><text class="fig-under" x="180" y="176" text-anchor="middle">first, and then</text></svg>
+<figcaption>One record, first with the number and then with the text.</figcaption>
+</figure>
+<p>The text was stored over the number. The two members never stand side by side, so the union needs only the room of its largest member. Here this is 8 bytes.</p>
+<p>A database needs this for its cells. The kind says how to read the bytes.</p>
+<h3>Watch for</h3>
+<p>Always store the kind together with the value. If the kind is wrong, the program reads the bytes of a text as a number. The result means nothing, and no error is reported.</p>
+<p class="takeaway"><strong>Remember:</strong> A union holds one of its members. A second member has to say which one.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Take out the two lines that store TEXT and the text. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-structs-7" data-fix data-fix-variant-pattern="&quot;tea&quot;" data-fix-variant-replacement="&quot;soup&quot;" data-fix-variant-find="the line with the word tea" data-fix-variant-change="the word soup in place of tea" aria-label="Fix this code">
+<p data-fix-goal>The record holds the text tea, and Output should show it. But Output shows a large number. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>tea</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+enum kind { NUMBER, TEXT };
+
+struct value {
+    enum kind kind;
+    union {
+        int number;
+        char text[8];
+    };
+};
+
+void show(struct value v) {
+    if (v.kind == NUMBER) {
+        printf(&quot;%d\n&quot;, v.number);
+    } else {
+        printf(&quot;%s\n&quot;, v.text);
+    }
+}
+
+int main(void) {
+    struct value v;
+    v.kind = NUMBER;
+    strcpy(v.text, &quot;tea&quot;);
+    show(v);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>soup</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the word tea.</template>
+<template data-fix-hint data-phase="variant-fail">The page used the word soup in place of tea, and Output did not show it. Let the function print the text from the record.</template>
+<template data-hint-general>The function looks at the kind before it prints. Which kind does the program store?</template>
+<template data-fix-pass>The kind and the value belong together again.</template>
+<template data-answer data-answer-lines="24"><p>The line should be:</p>
+<pre class="code-block">    v.kind = TEXT;</pre>
+<p>The record holds a text, so the kind has to say this. Then the function reads the bytes as a text.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 10.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 10 task: a price list</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 10.6 A name for each kind</a><a rel="next" href="../task/">Next: Chapter 10 task: a price list</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
