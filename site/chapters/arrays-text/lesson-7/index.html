@@ -7,15 +7,15 @@
 <title>5.7 A list of texts · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=510b12260dac">
-<link rel="stylesheet" href="../../../c-foundry.css?v=510b12260dac">
-<script src="../../../theme.js?v=510b12260dac"></script>
-<script type="module" src="../../../app.mjs?v=510b12260dac"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=46e46a84c17e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=46e46a84c17e">
+<script src="../../../theme.js?v=46e46a84c17e"></script>
+<script type="module" src="../../../app.mjs?v=46e46a84c17e"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 7 of 7</span></p>
@@ -25,7 +25,7 @@
 <p>Some programs need several texts, such as the names of all your pets. An array can hold a list of texts, in the same way as a list of numbers.</p>
 <p>The array in this program has two pairs of square brackets. The first number, 3, says how many texts there are. The second number, 5, says how many characters each text has room for.</p>
 <figure class="intro-picture">
-<svg viewBox="0 0 360 164" role="img" aria-label="Three rows with five places each. Each row is the room for one text."><text class="fig-under" x="114" y="58" text-anchor="end">one text</text><text class="fig-under" x="114" y="100" text-anchor="end">one text</text><text class="fig-under" x="114" y="142" text-anchor="end">one text</text><text class="fig-under" x="237" y="22" text-anchor="middle">room for 5 characters</text><rect class="fig-box" x="126" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="126" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="126" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="118" width="41" height="36" rx="6"/></svg>
+<svg viewBox="22 0 360 164" role="img" aria-label="Three rows with five places each. Each row is the room for one text."><text class="fig-under" x="114" y="58" text-anchor="end">one text</text><text class="fig-under" x="114" y="100" text-anchor="end">one text</text><text class="fig-under" x="114" y="142" text-anchor="end">one text</text><text class="fig-under" x="237" y="22" text-anchor="middle">room for 5 characters</text><rect class="fig-box" x="126" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="34" width="41" height="36" rx="6"/><rect class="fig-box" x="126" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="76" width="41" height="36" rx="6"/><rect class="fig-box" x="126" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="171" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="216" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="261" y="118" width="41" height="36" rx="6"/><rect class="fig-box" x="306" y="118" width="41" height="36" rx="6"/></svg>
 <figcaption>Each box is the place of one character.</figcaption>
 </figure>
 </div>
@@ -179,7 +179,7 @@ jam</pre>
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/895724ef5136dfcbd891bab2ab693c945d8c6e90">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
 </section>
 </details>
 </footer>

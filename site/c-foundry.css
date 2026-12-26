@@ -64,16 +64,13 @@
 .lesson-figure svg{display:block;width:100%;max-width:26rem;height:auto;margin:0 auto;padding:.5rem}
 .lesson-figure figcaption,.fig-frames p{margin:0;padding:.25rem 1rem 1rem}
 /* A small still picture before the program shows parts that the learner cannot see in the code. */
-.intro-picture{max-width:22rem;margin:.8rem 0}
-.intro-picture svg{display:block;width:100%;height:auto}
-.intro-picture figcaption{color:var(--muted);font-size:.95rem;margin-top:.3rem}
-.fig-box{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.fig-box{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
 .fig-box.is-hot{fill:var(--warn-bg);stroke:var(--accent);stroke-width:3}
 .fig-frame{fill:var(--page);stroke:var(--line)}
 .fig-name,.fig-title{font:600 16px var(--mono);fill:var(--ink)}
 .fig-title{fill:var(--muted)}
 .fig-value{font:600 23px var(--mono);fill:var(--ink)}
-.fig-under{font:600 15px var(--mono);fill:var(--muted)}
+.fig-under{font:500 15px system-ui,sans-serif;fill:var(--muted)}
 .fig-under.is-hot,.fig-tag{fill:var(--accent)}
 .fig-tag{font:600 16px var(--mono)}
 .fig-dot,.fig-head{fill:var(--accent)}

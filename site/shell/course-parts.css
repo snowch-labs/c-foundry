@@ -292,6 +292,15 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-start{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.2rem 0 .6rem;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:650;text-align:left;cursor:pointer}
 .lesson-start::before{content:"\25B8";content:"\25B8" / ""}
 .lesson-start[aria-expanded=true]::before{content:"\25BE";content:"\25BE" / ""}
+/* A small still picture of the parts that a lesson is about, in the text above the steps (CDG-173). On a wide
+   screen it stands beside the text, as wide as the steps below it. The colours inside the drawing are the course's. */
+.intro-picture{margin:.9rem 0;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);overflow:hidden}
+.intro-picture svg{display:block;box-sizing:border-box;width:100%;max-width:26rem;height:auto;margin:0 auto;padding:.9rem}
+.intro-picture figcaption{padding:.55rem 1rem .6rem;border-top:1px solid var(--soft);color:var(--muted);font-size:.95rem;text-align:center;text-wrap:balance}
+@media(min-width:48rem){.intro:has(>.intro-picture):not([hidden]){display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:repeat(12,auto) 1fr;column-gap:1rem;margin-bottom:1rem}
+.intro:has(>.intro-picture)>:not(.intro-picture){grid-column:1}
+.intro:has(>.intro-picture)>:not(.intro-picture)~:not(.intro-picture){margin-top:0}
+.intro>.intro-picture{grid-column:2;grid-row:1/span 13;align-self:start;margin:.3rem 0 0}}
 /* From 48rem the program and its output stay on the left, and the steps change beside them. */
 .steps-bench{display:none}
 .is-wide .steps-bench{display:block;overflow-anchor:none;position:sticky;top:.5rem;min-width:0;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.7rem}

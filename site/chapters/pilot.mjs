@@ -298,8 +298,9 @@ export function mount(main, {runner, environment, built}) {
     }
     for (const button of lesson.article.querySelectorAll('[data-again]')) button.setAttribute('aria-disabled', String(lesson.busy));
     if (!lesson.busy && lesson.wait) lesson.wait.textContent = '';
-    lesson.steps?.changed();
+    // The steps bring the result into view, and the answer that is offered with it.
     offerAnswer(lesson);
+    lesson.steps?.changed();
     if (!lesson.project || lesson.busy || lesson.session) return;
     // What waited for the build to end: a step from another tab, and the way on from a step that passed.
     if (behind(lesson)) catchUp(lesson);
