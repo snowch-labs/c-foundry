@@ -46,7 +46,7 @@
 .chapter-close>p{margin:.5rem 0}
 .chapter-close.is-finished{border-color:var(--done);background:var(--good-bg)}
 .chapter-close.is-finished [data-progress]{font-weight:650}
-.chapter-close.is-finished [data-progress]::before{content:"\2713\00a0";color:var(--done)}
+.chapter-close.is-finished [data-progress]::before{content:"\2713\00a0";content:"\2713\00a0" / "";color:var(--done)}
 .chapter-close .chapter-end{margin:.9rem 0 0;padding-top:.5rem;border-top:1px solid var(--soft)}
 .chapter-close .chapter-end>p{margin:0}
 .step-copy{margin:.4rem 0 .6rem}
