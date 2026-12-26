@@ -1195,6 +1195,13 @@ console.log(JSON.stringify({
             checked += 1
         self.assertGreater(checked, 40)
 
+    def test_manuals_say_which_lesson_has_a_struct_first(self):
+        """The dot of a struct is not the dot of a file name such as string.h."""
+        shown = (ROOT/'site/manuals.mjs').read_text()
+        for entry, lesson in (('struct', '10.1'), ('dot', '10.1'), ('arrow', '10.3')):
+            first = re.search(r'"first": "lesson ([^"]*)"', shown[shown.index(f'"id": "{entry}"'):])[1]
+            self.assertEqual(first, lesson, entry)
+
     def test_a_program_uses_only_what_was_shown(self):
         """A fix step or a task needs no part of C that no lesson before it, nor its own page, has shown."""
         self.assertEqual(taught.untaught(list(LESSON_PAGES)), [])

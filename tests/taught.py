@@ -1,6 +1,6 @@
 """What a learner has seen of C before a program that they must change.
 
-Every fix step, task and project may use only what a lesson before it, or the words on its own page, has shown."""
+Every fix step and task may use only what a lesson before it, or the words on its own page, has shown."""
 import html
 import re
 from pathlib import Path
