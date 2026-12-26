@@ -62,6 +62,8 @@ class Manuals(unittest.TestCase):
                 page = (ROOT/'site'/unit['href']/'index.html').read_text()
                 code, _ = manuals.shown(page)
                 own = set(re.findall(r'(?m)^(?:\w+ )+\*?(\w+)\(', code))
+                # A pointer to a function, or an array of them, is called by its own name.
+                own |= set(re.findall(r'\(\*(\w+)(?:\[\])?\)\s*\(', code))
                 called = set(re.findall(r'(?m)^ +(?:.*\W)?(\w+)\(', code))
                 self.assertEqual(called - own - known - words, set(), unit['href'])
 

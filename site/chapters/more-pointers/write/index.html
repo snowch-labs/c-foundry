@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: words in order · Chapter 11 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="more-pointers-write" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: words in order</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what chapters 1 to 11 have shown.</p>
+<p>The program asks for words until you type end, and keeps at most 10 of them. Then it prints the words in the order of a dictionary, one on each line. A database sorts its rows in the same way.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed pear, apple, fig and end.</p>
+<div class="wanted-output"><pre data-task-shown>Word? <b class="program-typed">pear</b>
+Word? <b class="program-typed">apple</b>
+Word? <b class="program-typed">fig</b>
+Word? <b class="program-typed">end</b>
+apple
+fig
+pear</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Make an array for 10 words of at most 11 letters. Ask for words in a loop, and leave the loop when the word is end. Count the other words.</li>
+<li>Write a function that compares two words for <code>qsort</code>. It gets the addresses of two words, and hands back what <code>strcmp</code> hands back.</li>
+<li>Call qsort with the words, their count, the size of one word and your function. Then print the words.</li>
+</ol><p>You choose the names of your variables and functions. You can also build the program in another way. The loop also ends when all 10 places are full. When your program ends, the page types other words into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the words</summary><p><code>char words[10][12]</code> keeps 10 words of at most 11 letters. <code>scanf</code> can read into <code>words[n]</code> without an ampersand, because each row is an array.</p></details>
+<details class="step-more"><summary>Hint 3: the end</summary><p>Read each word into the next free row. Compare it with end before you count it.</p></details>
+<details class="step-more"><summary>Hint 4: the function</summary><p>Store each of the two addresses in a <code>const char *</code>, and hand back what strcmp says about the two words.</p><div class="project-code"><pre class="code-block">int alpha(const void *a,
+          const void *b) {
+    const char *x = a;
+    // the same for b, then strcmp
+}</pre></div></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+
+// alpha: takes two addresses
+//     compare the two words
+
+// main:
+//     room for 10 words, a count
+//     ask until end or 10 words
+//     sort with qsort and alpha
+//     print each word
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li><code>scanf</code> with <code>%11s</code> reads a word of at most 11 letters (<a href="../../lines-text/lesson-1/">Lesson 6.1</a>)</li>
+<li><code>strcmp</code> compares two texts (<a href="../../arrays-text/lesson-6/">Lesson 5.6</a>)</li>
+<li>An array can hold several texts, one in each row (<a href="../../arrays-text/lesson-7/">Lesson 5.7</a>)</li>
+<li>A void pointer can go into a pointer with a type (<a href="../../more-pointers/lesson-4/">Lesson 11.4</a>)</li>
+<li><code>qsort</code> sorts with a function of yours that compares two values (<a href="../../more-pointers/lesson-5/">Lesson 11.5</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and scanf, <code>string.h</code> for strcmp, and <code>stdlib.h</code> for qsort.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-more-pointers-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-more-pointers-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-more-pointers-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-more-pointers-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-more-pointers-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-more-pointers-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+int alpha(const void *a,
+          const void *b) {
+    const char *x = a;
+    const char *y = b;
+    return strcmp(x, y);
+}
+
+int main(void) {
+    char words[10][12];
+    int n = 0;
+    while (n &lt; 10) {
+        printf(&quot;Word? &quot;);
+        char *w = words[n];
+        scanf(&quot;%11s&quot;, w);
+        if (strcmp(w, &quot;end&quot;) == 0) {
+            break;
+        }
+        n++;
+    }
+    qsort(words, n, sizeof words[0],
+          alpha);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot;%s\n&quot;, words[i]);
+    }
+    return 0;
+}</pre>
+<p>qsort gives the function the address of a row, and a row is a word. So strcmp can compare the two words through these addresses.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["pear", "apple", "fig", "end"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "apple\nfig\npear\n"]}, {"lines": ["kiwi", "end"], "turns": ["Word? ", "Word? ", "kiwi\n"]}, {"lines": ["end"], "turns": ["Word? ", ""]}, {"lines": ["bob", "al", "cy", "al", "end"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "al\nal\nbob\ncy\n"]}, {"lines": ["j", "i", "h", "g", "f", "e", "d", "c", "b", "a"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^end$"><span>The word end is in your list. Compare each word with end before you count it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])pear\napple\nfig\n?(?![\s\S])"><span>The words are in the order that you typed them. Call qsort before you print them.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])pear\nfig\napple\n?(?![\s\S])"><span>The words are in reverse order. Hand back what strcmp hands back, without a change.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^4$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another word after end, or after 10 words. Leave the loop at the word end, and when all 10 places are full.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program that sorts with a function of your own, from an empty file.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 11 task: sort by a column</a><a href="../">Back to Chapter 11 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

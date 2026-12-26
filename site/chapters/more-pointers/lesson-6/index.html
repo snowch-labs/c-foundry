@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>11.6 A pointer to a pointer · Chapter 11 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="more-pointers-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">11.6 A pointer to a pointer</h1>
+<div class="intro">
+<p>A function gets a copy of each argument. To change a variable of its caller, the function needs the address of the variable.</p>
+<p>A pointer is a variable too. So a function that should change a pointer of main gets the address of the pointer. Its parameter has two stars, as in line 7.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 360 118" role="img" aria-label="Three boxes. p in make_pear holds the address of fruit. fruit in main holds the address of the text apple."><rect class="fig-box" x="20" y="40" width="70" height="44" rx="6"/><circle class="fig-dot" cx="55" cy="62" r="6"/><path class="fig-arrow" d="M61 62 L128 62"/><path class="fig-head" d="M140 62 L128 55.5 L128 68.5 Z"/><text class="fig-under" x="55" y="28" text-anchor="middle">p</text><text class="fig-under" x="55" y="106" text-anchor="middle">in make_pear</text><rect class="fig-box" x="140" y="40" width="90" height="44" rx="6"/><circle class="fig-dot" cx="185" cy="62" r="6"/><path class="fig-arrow" d="M191 62 L250 62"/><path class="fig-head" d="M262 62 L250 55.5 L250 68.5 Z"/><text class="fig-under" x="185" y="28" text-anchor="middle">fruit</text><text class="fig-under" x="185" y="106" text-anchor="middle">in main</text><rect class="fig-box is-hot" x="262" y="40" width="94" height="44" rx="6"/><text class="fig-value" x="309" y="68" text-anchor="middle">apple</text></svg>
+<figcaption>fruit holds the address of the text apple. In make_pear the star leads from p to fruit.</figcaption>
+</figure>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-more-pointers-6">main.c<span class="visually-hidden"> for lesson 11.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 11.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-more-pointers-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-more-pointers-6">#include &lt;stdio.h&gt;
+
+void make_plum(char *p) {
+    p = &quot;plum&quot;;
+}
+
+void make_pear(char **p) {
+    *p = &quot;pear&quot;;
+}
+
+int main(void) {
+    char *fruit = &quot;apple&quot;;
+    make_plum(fruit);
+    printf(&quot;%s &quot;, fruit);
+    make_pear(&amp;fruit);
+    printf(&quot;%s\n&quot;, fruit);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-more-pointers-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-more-pointers-6" data-predict data-answer="B" data-answer-text="apple pear">
+<p><span class="lesson-question" id="question-more-pointers-6">Lines 13 and 15 both try to change the pointer fruit. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-more-pointers-6">
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">plum pear</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">apple pear</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-more-pointers-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">apple apple</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> make_plum gets a copy of the address in fruit. Line 4 changes only this copy, and fruit still leads to apple.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> make_plum changes only its own copy. make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
+<template data-feedback="C"><strong>You chose C.</strong> make_pear gets the address of fruit, with the ampersand in line 15. The star in line 8 leads to fruit, so line 8 changes fruit.</template>
+<template data-feedback=""><strong>Answer: apple pear.</strong> make_plum changes only its own copy. make_pear gets the address of fruit, so line 8 changes fruit itself.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which of the two functions changed fruit?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 11.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-more-pointers-6">Output<span class="visually-hidden"> of lesson 11.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-more-pointers-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>apple pear</pre>
+<p>A text in quotation marks is an array of characters, and <code>fruit</code> holds the address of its first character. Line 8 stores the address of another text in fruit.</p>
+<div class="table-box"><table><caption>The names in make_pear</caption><thead><tr><th scope="col">In make_pear</th><th scope="col">What it is</th></tr></thead><tbody><tr><td><code>p</code></td><td>the address of fruit</td></tr>
+<tr><td><code>*p</code></td><td>fruit itself, which holds an address</td></tr>
+<tr><td><code>**p</code></td><td>the first letter that fruit leads to</td></tr></tbody></table></div>
+<p>The compiler warns about line 4: the function sets p, and nothing uses p afterwards. Such a warning often means that a change gets lost.</p>
+<h3>Watch for</h3>
+<p>In make_pear, a line without the star would change only the copy again:</p>
+<pre class="code-block"><code>p = &quot;pear&quot;;</code></pre>
+<p class="takeaway"><strong>Remember:</strong> To let a function change a pointer of its caller, give the function the address of the pointer. The parameter then has two stars.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Above line 16, call make_plum with fruit once more. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-more-pointers-6" data-fix data-fix-variant-pattern="soup\s*=\s*3\b" data-fix-variant-replacement="soup = 6" data-fix-variant-find="the line that sets the soup to 3" data-fix-variant-change="soup for 6" aria-label="Fix this code">
+<p data-fix-goal>The function <code>cheaper</code> should set the pointer <code>p</code> of main to the cheaper of two prices. The soup is cheaper, but Output shows 0. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>3</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void cheaper(int *a, int *b,
+             int **best) {
+    if (*a &lt; *b) {
+        *best = a;
+    } else {
+        best = b;
+    }
+}
+
+int main(void) {
+    int tea = 4;
+    int soup = 3;
+    int none = 0;
+    int *p = &amp;none;
+    cheaper(&amp;tea, &amp;soup, &amp;p);
+    printf(&quot;%d\n&quot;, *p);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>4</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the soup to 3.</template>
+<template data-fix-hint data-phase="variant-fail">The page set the soup to 6, and Output did not show 4. Let the function choose the cheaper price.</template>
+<template data-hint-general>In line 6 the star leads from best to the pointer p. What does line 8 change?</template>
+<template data-fix-pass>Both branches of cheaper change the pointer p of main now.</template>
+<template data-answer data-answer-lines="8"><p>The line should be:</p>
+<pre class="code-block">        *best = b;</pre>
+<p>Without the star, the line changed only the copy of the address in best.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 11.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 11 task: sort by a column</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 11.5 Sorting with qsort</a><a rel="next" href="../task/">Next: Chapter 11 task: sort by a column</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
