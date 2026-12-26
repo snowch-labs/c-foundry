@@ -414,6 +414,11 @@ export function mount(main, {runner, environment, built}) {
     const lost = form && !('fixed' in now) && theirs.fix === null && was.fix !== null;
     lesson.known = text;
     lesson.done ||= now.done === true;
+    if (lesson.project && lesson.done && !lesson.project.done) {
+      lesson.project.done = true;
+      lesson.project.render();
+      if (!lesson.busy && !lesson.session) tellPassed(lesson);
+    }
     if ((!form || now.fixVersion === form.fix.version) && triesOf(now) !== triesOf(before)) lesson.tries = triesOf(now);
     if (form && now.questionVersion === form.question) lesson.unasked &&= now.newQuestion === true;
     if (form && now.fixVersion === form.fix.version) {
@@ -425,11 +430,18 @@ export function mount(main, {runner, environment, built}) {
       if (lesson.mode === 'example') lesson.code.value = theirs.code;
     }
     if (moved) {
+      // The editor goes to another place on the page, and keeps the learner's cursor there.
+      const {code} = lesson, typing = document.activeElement === code, {selectionStart, selectionEnd} = code;
       forget(lesson);
       lesson.input?.reset();
       show(lesson, EMPTY_TASK, undefined);
       lesson.tries = triesOf(now);
       atStep(lesson, now);
+      if (typing) {
+        code.focus({preventScroll: true});
+        code.setSelectionRange(selectionStart, selectionEnd);
+        code.scrollIntoView({block: 'nearest', behavior: 'instant'});
+      }
       lesson.status.textContent = '';
       if (lesson.code.value === shown) lesson.newer.textContent = 'You went on in another tab, so this page did too.';
     }
@@ -494,7 +506,12 @@ export function mount(main, {runner, environment, built}) {
       return false;
     }
     catchUp(lesson);
-    if (behind(lesson)) return false;
+    if (behind(lesson)) {
+      if (lesson.busy) return false;
+      // The learner types here while a program waits. What is typed counts more than that program.
+      forget(lesson);
+      catchUp(lesson);
+    }
     const text = JSON.stringify(record(lesson));
     localStorage.setItem(lesson.key, text);
     lesson.known = text;
@@ -954,7 +971,10 @@ export function mount(main, {runner, environment, built}) {
     if (!lesson.input.text) lesson.input.note('(no output)');
     lesson.lastOutput = lesson.input.text.trimEnd();
     lesson.saved = {text: lesson.lastOutput, source: text, last: lesson.lastOutput};
+    const stage = lesson.project?.stage;
     save(lesson);
+    // The learner is at another step by now. This program was for the step before.
+    if (lesson.project?.stage !== stage) return;
     const message = endMessage(turn, timeout);
     if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
     lesson.status.textContent = message;

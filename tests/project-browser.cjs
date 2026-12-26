@@ -37,7 +37,14 @@ const WAIT = {timeout: 300_000};
       return page.innerText('[data-task-feedback]');
     };
     assert.match(await run(['add', 'stop']), /^Not finished yet[^]*does not know the command add yet/);
+    let third;
     for (let step = 0; step < 5; step += 1) {
+      // A program still waits in the other tab while this one goes on. What the learner types there is kept.
+      if (step === 3) {
+        await third.waitForFunction(text => document.querySelector('[data-code]').value === text, programs[3]);
+        await third.click('[data-build]');
+        await third.waitForSelector('.program-input.is-waiting', WAIT);
+      }
       await page.fill('[data-code]', programs[step + 1]);
       assert.match(await run(TYPED[step]), step < 4 ? new RegExp(`^Step ${step + 1} done`) : /^Project done/);
       console.log(name, 'step', step + 1, 'passed');
@@ -71,13 +78,24 @@ const WAIT = {timeout: 300_000};
         assert.equal(await other.locator('.step-next button').count(), 0);
         await page.waitForFunction(text => document.querySelector('[data-code]').value === text, programs[3] + '// more');
         await now(4);
-        await other.close();
         await page.click('[data-reset]');
         assert.equal(await page.inputValue(code), programs[3]);
+        third = other;
         continue;
       }
       // The next step opens from the button, and also after the learner left the page.
-      if (step === 1) await page.reload();
+      if (step === 3) {
+        await page.click('.step-next button');
+        await now(5);
+        await third.locator('[data-code]').press('End');
+        await third.keyboard.type('// kept');
+        await third.waitForSelector('.project-steps > .step:nth-child(5) [aria-current=step]');
+        assert.match(await third.inputValue('[data-code]'), /\/\/ kept/);
+        const typed = await third.inputValue('[data-code]');
+        await page.waitForFunction(text => document.querySelector('[data-code]').value === text, typed);
+        await third.fill('[data-code]', programs[4]);
+        await page.waitForFunction(text => document.querySelector('[data-code]').value === text, programs[4]);
+      } else if (step === 1) await page.reload();
       else if (step < 4) await page.click('.step-next button');
       if (step < 4) {
         await page.waitForSelector(`.project-steps > .step:nth-child(${step + 2}) [aria-current=step]`);
@@ -87,6 +105,7 @@ const WAIT = {timeout: 300_000};
         assert.equal(await page.inputValue('[data-code]'), programs[step + 1]);
       }
     }
+    assert.match(await third.innerText('[data-task-feedback]'), /^Project done/);
     await page.goto(ROOT);
     assert.equal(await page.textContent('[data-project] [data-state]'), 'Done');
     assert.deepEqual(errors, []);

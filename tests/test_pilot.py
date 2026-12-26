@@ -432,7 +432,7 @@ class PilotContent(unittest.TestCase):
         steps = (ROOT/'site/chapters/steps.mjs').read_text()
         self.assertIn('record: () => ({step: current, ran, told, walked: walked || undefined, fixed: finished()}),', steps)
         self.assertNotIn('localStorage', steps)
-        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record(lesson.code.value)};', pilot)
+        self.assertIn('return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record()};', pilot)
         self.assertNotIn('quiz:lesson', pilot)
         self.assertNotIn('prediction:lesson', pilot)
         # The home page reads the same records for its done marks and keeps none of its own.
