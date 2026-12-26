@@ -144,13 +144,21 @@ def planned_html(chapter):
             f'<span class="what">{escape(chapter["title"])}</span> <span class="state">Planned</span></span></li>')
 
 
+def project_html(project):
+    """The optional project at the end of a part: a row that leads to it."""
+    return [] if not project else [
+        f'<li><a href="projects/{project["folder"]}/" data-project="{project["id"]}"><span class="n"></span> '
+        f'<span class="what">Project: {escape(project["title"][0].lower() + project["title"][1:])}</span> '
+        f'<span class="state" data-state>Optional</span></a></li>']
+
+
 def part_html(number, part, live, opened):
     """A part of the course: one line. Opened, it has a row for each chapter."""
     return [f'<details class="home-part"{" open" if opened else ""}>',
             f'<summary><span><span class="home-label">Part {number}</span> <h3>{escape(part["title"])}</h3></span></summary>',
             f'<p class="home-small">{escape(part["summary"])}</p>', '<ol class="home-rows">',
             *(live_html(live[chapter['folder']]) if chapter['folder'] in live else planned_html(chapter) for chapter in part['chapters']),
-            '</ol>', '</details>']
+            *project_html(part.get('project')), '</ol>', '</details>']
 
 
 def parts_html(plan, live):

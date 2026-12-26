@@ -57,7 +57,7 @@ async function state(page) {
       href: link.getAttribute('href'),
       progress: card.querySelector('[data-next-progress]').textContent,
       meter: visible(card.querySelector('[data-next-meter]')) ? card.querySelector('[data-next-meter]').style.getPropertyValue('--part') : null,
-      rows: [...document.querySelectorAll('.home-rows [data-state]')].map(node => node.textContent),
+      rows: [...document.querySelectorAll('.home-rows [data-chapter] [data-state]')].map(node => node.textContent),
       done: [...document.querySelectorAll('.home-rows .is-done')].map(row => row.dataset.chapter),
     };
   });
@@ -335,7 +335,7 @@ async function verify(browser) {
     // Settings still has the whole Linux part when the browser blocks storage.
     if (options.blocked) await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert.deepEqual(await state(page), fresh);
-    assert.deepEqual(await page.locator('.home-rows a').evaluateAll(all => all.map(a => a.getAttribute('href'))), CHAPTERS.map(folder => `chapters/${folder}/`));
+    assert.deepEqual(await page.locator('.home-rows a[data-chapter]').evaluateAll(all => all.map(a => a.getAttribute('href'))), CHAPTERS.map(folder => `chapters/${folder}/`));
     // The Source and licences line opens without scripts too, and the warnings start it.
     await page.locator('footer .source-details > summary').click();
     assert.ok(await page.locator('#source-and-licences').getByText(WARNINGS, {exact: true}).isVisible());

@@ -100,3 +100,7 @@
 .look-up{margin:.4rem 0}
 html:not(.has-manuals) .look-up{visibility:hidden}
 @media print{.look-up{display:none}}
+/* A project: its steps, and the size of the code that it shows, which fits a phone. */
+.project-steps{margin-top:var(--gap)}
+.project-text>:first-child{margin-top:.2rem}
+.project-code{font-size:.78rem}
