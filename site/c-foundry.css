@@ -39,7 +39,16 @@
 .lesson-result{font-size:.92rem;color:var(--muted)}
 .lesson-result:empty{display:none}
 .lesson-again{margin:.3rem 0 0}
-.lesson-restart{margin-top:1rem}
+.lesson-restart{margin-top:.25rem}
+/* The end of a chapter's task page: progress, the optional practice and the way to say what was unclear, in one box. */
+.chapter-close{margin:2rem 0 1rem;padding:1rem 1.25rem;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper)}
+.chapter-close h2{margin:0 0 .5rem;font-size:1.15rem}
+.chapter-close>p{margin:.5rem 0}
+.chapter-close.is-finished{border-color:var(--done);background:var(--good-bg)}
+.chapter-close.is-finished [data-progress]{font-weight:650}
+.chapter-close.is-finished [data-progress]::before{content:"\2713\00a0";color:var(--done)}
+.chapter-close .chapter-end{margin:.9rem 0 0;padding-top:.5rem;border-top:1px solid var(--soft)}
+.chapter-close .chapter-end>p{margin:0}
 .step-copy{margin:.4rem 0 .6rem}
 /* Reset keeps its place when there is nothing to reset. */
 /* The button takes two lines before it goes below the name, so that the program stays where it is. */
