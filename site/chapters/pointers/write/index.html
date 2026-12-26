@@ -7,15 +7,15 @@
 <title>Write it yourself: three numbers in order · Chapter 7 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Optional</span></p>
@@ -68,7 +68,7 @@ int main(void) {
 <li>With a pointer, a function can change a variable in main (<a href="../../pointers/lesson-2/">Lesson 7.2</a>)</li>
 <li>Swapping two values needs a third variable (<a href="../../pointers/lesson-4/">Lesson 7.4</a>)</li>
 </ul>
-<p>The library functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p>The first line of your program includes <code>stdio.h</code> because the library functions <code>printf</code> and <code>scanf</code> come from this file.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -122,7 +122,7 @@ int main(void) {
 <script type="application/json" data-task-inputs>[{"lines": ["9", "2", "5"], "turns": ["First? ", "Second? ", "Third? ", "2 5 9\nApart: 7\n"]}, {"lines": ["1", "2", "3"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["3", "2", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["4", "4", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 4 4\nApart: 3\n"]}, {"lines": ["-5", "0", "-9"], "turns": ["First? ", "Second? ", "Third? ", "-9 -5 0\nApart: 9\n"]}, {"lines": ["2", "9", "2"], "turns": ["First? ", "Second? ", "Third? ", "2 2 9\nApart: 7\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])9 2 5\n"><span>The numbers have not moved. Does your function get the addresses of the variables, and does it change the ints at these places?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 5 9\n?(?![\s\S])"><span>The numbers are in order. The last line, with how far apart they are, is still missing.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(\d+) \1 \d+\n|(?&lt;![\s\S])\d+ (\d+) \2\n"><span>One of the numbers is gone, and another one is there twice. Store a value before you write over it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?!4 4 1\n|1 4 4\n|2 2 9\n)(?:(\d+) \1 \d+|\d+ (\d+) \2)\n"><span>One of the numbers is gone, and another one is there twice. Store a value before you write over it.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 9 5\n"><span>Only the first two numbers are in order so far. The other calls are still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])-?\d+ -?\d+ -?\d+\nApart: -?\d+\n?(?![\s\S])"><span>Compare both lines with the expected output. Is each pair in order after your three calls?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>

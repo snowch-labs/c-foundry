@@ -96,7 +96,7 @@ const BOOT = 370000;
       assert.equal(await page.evaluate(() => document.querySelector(':target')?.closest('li')?.id), 'lesson-5');
       await page.goto(ch1 + '#lesson-3');
       assert.equal(await page.locator('article[data-lesson]').count(), 0);
-      assert.equal(await page.locator('.lessons li > a').count(), 6);
+      assert.equal(await page.locator('.lessons li:not([data-optional]) > a').count(), 6);
       await page.click('#lesson-3 > a');
       await page.waitForURL(ch1 + 'lesson-3/');
       assert.equal(await page.locator('article[data-lesson]').count(), 1);

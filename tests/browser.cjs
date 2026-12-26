@@ -103,7 +103,7 @@ async function verify(browser) {
     assert.deepEqual(entries.map(entry => entry.id), LESSONS);
     for (const {folder, lessons} of course) {
       const listed = await page.evaluate(async url => [...new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html')
-        .querySelectorAll('.lessons li > a')].map(a => a.getAttribute('href')), `chapters/${folder}/`);
+        .querySelectorAll('.lessons li:not([data-optional]) > a')].map(a => a.getAttribute('href')), `chapters/${folder}/`);
       assert.deepEqual(lessons.map(lesson => lesson.href), listed.map(href => `chapters/${folder}/${href}`));
     }
     for (const {href, text} of entries) {

@@ -94,11 +94,11 @@ const assert = require('node:assert/strict');
     // The chapter page lists its lessons. It holds none of them.
     await visit(root + 'chapters/first-program/');
     assert.equal(await page.locator('article[data-lesson]').count(), 0);
-    assert.deepEqual(await page.locator('.lessons li > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    assert.deepEqual(await page.locator('.lessons li:not([data-optional]) > a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
       ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/']);
-    assert.equal(await page.locator('.lessons .objective').count(), 6);
+    assert.equal(await page.locator('.lessons li:not([data-optional]) .objective').count(), 6);
     // A new visitor sees no marks.
-    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['', '', '', '', '', '']);
+    assert.deepEqual(await page.locator('.lessons li:not([data-optional]) [data-state]').allTextContents(), ['', '', '', '', '', '']);
     await page.locator('.lessons a[href="lesson-1/"]').click();
     await page.waitForURL(lesson('first-program', 'lesson-1'));
     await ready('lesson-1');
@@ -300,7 +300,7 @@ const assert = require('node:assert/strict');
     await page.fill('#lesson-1 [data-code]', original.replace('Hello, C!', 'Hello, Ada!'));
     // Lesson 1.1's fix step passed, so it is done. Lesson 1.2 is not.
     // The chapter page shows the marks and the progress.
-    const progress = () => page.locator('.lessons [data-state]').allTextContents();
+    const progress = () => page.locator('.lessons li:not([data-optional]) [data-state]').allTextContents();
     const done = id => page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible();
     await page.locator('.place a').click();
     await page.waitForURL(root + 'chapters/first-program/');
@@ -455,7 +455,7 @@ const assert = require('node:assert/strict');
       await moved.evaluate(([key, value]) => localStorage.setItem(key, value), [OLD, JSON.stringify(saved)]);
       await moved.goto(root + 'chapters/first-program/');
       assert.equal(await moved.locator('.lessons .is-done[data-lesson="first-program-5"]').isVisible(), true);
-      assert.deepEqual(await moved.locator('.lessons [data-state]').allTextContents(), ['Next', '', '', '', 'Done', '']);
+      assert.deepEqual(await moved.locator('.lessons li:not([data-optional]) [data-state]').allTextContents(), ['Next', '', '', '', 'Done', '']);
       assert.deepEqual(await keys(), [null, saved.code, null]);
       await moved.locator('.lessons a[href="lesson-5/"]').click();
       await moved.waitForURL(lesson('first-program', 'lesson-5'));

@@ -7,15 +7,15 @@
 <title>Write it yourself: a week of rain · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Optional</span></p>
@@ -72,7 +72,7 @@ int main(void) {
 <li>A <code>for</code> loop can go through an array (<a href="../../arrays-text/lesson-2/">Lesson 5.2</a>)</li>
 <li>A function can take an array (<a href="../../arrays-text/lesson-4/">Lesson 5.4</a>)</li>
 </ul>
-<p>The library functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p>The first line of your program includes <code>stdio.h</code> because the library functions <code>printf</code> and <code>scanf</code> come from this file.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -140,7 +140,8 @@ int main(void) {
 <script type="application/json" data-task-inputs>[{"lines": ["4", "0", "9", "2", "5"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "Day 4? ", "Day 5? ", "Total: 20\nWettest: day 3\nDry days: 1\n"]}, {"lines": ["1", "2", "3", "4", "5"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "Day 4? ", "Day 5? ", "Total: 15\nWettest: day 5\nDry days: 0\n"]}, {"lines": ["8", "3", "8", "0", "1"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "Day 4? ", "Day 5? ", "Total: 20\nWettest: day 1\nDry days: 1\n"]}, {"lines": ["0", "0", "0", "0", "0"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "Day 4? ", "Day 5? ", "Total: 0\nWettest: day 1\nDry days: 5\n"]}, {"lines": ["7", "6", "5", "4", "30"], "turns": ["Day 1? ", "Day 2? ", "Day 3? ", "Day 4? ", "Day 5? ", "Total: 52\nWettest: day 5\nDry days: 0\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Total: 20\nWettest: day 2\n"><span>The day is one too low. The first day has the index 0.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Total: 20\nWettest: day 9\n"><span>The program prints the amount of rain. The line should name the day.</span></template>
-<template data-task-hint data-phase="output" data-when-output="Total: (?!20\n)\d+\n"><span>Compare the total with the expected output. Does your sum start at 0, and does the loop reach all five days?</span></template>
+<template data-task-hint data-phase="output" data-when-output="Total: 0\nWettest: day 0\n"><span>In this week no day had rain, so all five days are the same. Then the first day counts as the wettest.</span></template>
+<template data-task-hint data-phase="output" data-when-output="Total: (?!(?:20|15|0|52)\n)-?\d+\n"><span>Compare the total with the expected output. Does your sum start at 0, and does the loop reach all five days?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Total: \d+\n?(?![\s\S])"><span>The total is there. The line with the wettest day comes next.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Total: \d+\nWettest: day \d+\n?(?![\s\S])"><span>Two lines are there. The number of dry days is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Wettest: day \d+\nDry days: \d+\n?(?![\s\S])"><span>Compare the last two lines with the expected output. If two days have the same rain, the first of them counts.</span></template>

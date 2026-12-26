@@ -7,15 +7,15 @@
 <title>Write it yourself: above the average · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Optional</span></p>
@@ -73,7 +73,7 @@ int main(void) {
 <li><code>malloc</code> asks for memory, and <code>free</code> gives it back (<a href="../../heap-memory/lesson-2/">Lesson 9.2</a>)</li>
 <li><code>malloc</code> hands back <code>NULL</code> when there is no room (<a href="../../heap-memory/lesson-3/">Lesson 9.3</a>)</li>
 </ul>
-<p>The functions <code>malloc</code> and <code>free</code> come from <code>stdlib.h</code> and <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so your program includes both files.</p>
+<p>Your program includes two files. The file <code>stdio.h</code> has <code>printf</code> and <code>scanf</code> in it, and <code>stdlib.h</code> has <code>malloc</code> and <code>free</code> in it.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -135,8 +135,9 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["4", "3", "8", "1", "6"], "turns": ["How many? ", "Number? ", "Number? ", "Number? ", "Number? ", "Average: 4.5\nAbove: 2\n"]}, {"lines": ["1", "5"], "turns": ["How many? ", "Number? ", "Average: 5.0\nAbove: 0\n"]}, {"lines": ["3", "2", "2", "2"], "turns": ["How many? ", "Number? ", "Number? ", "Number? ", "Average: 2.0\nAbove: 0\n"]}, {"lines": ["5", "10", "0", "0", "0", "1"], "turns": ["How many? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Average: 2.2\nAbove: 1\n"]}, {"lines": ["2", "-3", "4"], "turns": ["How many? ", "Number? ", "Number? ", "Average: 0.5\nAbove: 1\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="Average: 4\.50"><span>The page wants one digit after the point. The format is <code>%.1f</code> here.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 4\.0\n"><span>The fraction is lost, because an int was divided by an int. Make the sum a double first.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: [-\d.]+\n?(?![\s\S])"><span>The average is there. The line with the numbers above it is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 4\.5\n?(?![\s\S])"><span>The average is there. The line with the numbers above it is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 4\.5\nAbove: [013-9]\n?(?![\s\S])"><span>The average is right, but the count is not. Does your program compare each number with the average?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: [-\d.]+\nAbove: \d+\n?(?![\s\S])"><span>Compare both lines with the expected output. A number that is equal to the average does not count.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>

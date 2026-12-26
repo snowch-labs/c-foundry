@@ -7,15 +7,15 @@
 <title>Write it yourself: double or stop · Chapter 8 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 8: Numbers at their limits</a> <span>Optional</span></p>
@@ -62,11 +62,11 @@ int main(void) {
 <li><code>printf</code> prints text and numbers (<a href="../../values/lesson-1/">Lesson 2.1</a>)</li>
 <li><code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
 <li>A <code>while</code> loop goes on for as long as a condition is true (<a href="../../decisions-loops/lesson-5/">Lesson 3.5</a>)</li>
-<li>A function can answer yes or no with 1 or 0 (<a href="../../functions/lesson-3/">Lesson 4.3</a>)</li>
+<li>A function can hand back a result (<a href="../../functions/lesson-3/">Lesson 4.3</a>)</li>
 <li><code>INT_MAX</code> is the largest int (<a href="../../number-limits/lesson-1/">Lesson 8.1</a>)</li>
 <li>A program can check before it multiplies (<a href="../../number-limits/lesson-3/">Lesson 8.3</a>)</li>
 </ul>
-<p>The functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> and <code>INT_MAX</code> comes from <code>limits.h</code> so your program includes both files.</p>
+<p>Your program includes two files. The file <code>stdio.h</code> has <code>printf</code> and <code>scanf</code> in it, and <code>limits.h</code> has <code>INT_MAX</code> in it.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -114,6 +114,7 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="Last: -\d+"><span>The last number is below 0, so the program went past the largest int. Check before you double the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Last: 0\n"><span>The last number is 0, so the program went past the largest int. Check before you double the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Last: 1000000000\n"><span>The number can be doubled once more. Compare with half of the largest int, and let the number be equal to it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: 500000000\n?(?![\s\S])"><span>The program prints the number as it was typed. The next part is the loop that doubles the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\n?(?![\s\S])"><span>The last number is there. The line that says how many times is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\nDoubled: \d+\n?(?![\s\S])"><span>Compare both lines with the expected output. A number that is exactly half of the largest int can still be doubled.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>

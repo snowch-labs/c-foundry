@@ -7,15 +7,15 @@
 <title>Write it yourself: the winner of a game · Chapter 10 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 10: Structs</a> <span>Optional</span></p>
@@ -76,7 +76,7 @@ int main(void) {
 <li>With a pointer, a function can change a record (<a href="../../structs/lesson-3/">Lesson 10.3</a>)</li>
 <li>An array can hold records (<a href="../../structs/lesson-4/">Lesson 10.4</a>)</li>
 </ul>
-<p>The library functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p>The first line of your program includes <code>stdio.h</code> because the library functions <code>printf</code> and <code>scanf</code> come from this file.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -146,7 +146,8 @@ int main(void) {
 <script type="application/json" data-task-inputs>[{"lines": ["Ada", "12", "Ben", "15", "Cleo", "9"], "turns": ["Name? ", "Points? ", "Name? ", "Points? ", "Name? ", "Points? ", "Winner: Ben\nAda 12\nBen 25\nCleo 9\n"]}, {"lines": ["Mia", "30", "Bo", "2", "Lin", "3"], "turns": ["Name? ", "Points? ", "Name? ", "Points? ", "Name? ", "Points? ", "Winner: Mia\nMia 40\nBo 2\nLin 3\n"]}, {"lines": ["Al", "1", "Jo", "5", "Kim", "5"], "turns": ["Name? ", "Points? ", "Name? ", "Points? ", "Name? ", "Points? ", "Winner: Jo\nAl 1\nJo 15\nKim 5\n"]}, {"lines": ["Sam", "0", "Pat", "0", "Zoe", "4"], "turns": ["Name? ", "Points? ", "Name? ", "Points? ", "Name? ", "Points? ", "Winner: Zoe\nSam 0\nPat 0\nZoe 14\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Winner: Ben\nAda 12\nBen 15\n"><span>The winner still has 15 points. Does your function change the record in the array, or only a copy?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Winner: \w+\n?(?![\s\S])"><span>The winner is there. The lines with all the players are still missing.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Winner: (?!Ben\n)\w+\nAda"><span>Ben has the most points here. Does your function compare the points of all three players?</span></template>
+<template data-task-hint data-phase="output" data-when-output="Winner: \d"><span>The line should name the winner. The index leads to the record, and the record has the name.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Winner: (?:Ada|Cleo)\nAda"><span>Ben has the most points here. Does your function compare the points of all three players?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Winner: \w+\n(?:\w+ \d+\n){3}(?![\s\S])"><span>Compare all the lines with the expected output. If two players have the same points, the first of them wins.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>

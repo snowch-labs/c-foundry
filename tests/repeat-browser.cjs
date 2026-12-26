@@ -7,6 +7,8 @@ const assert = require('node:assert/strict');
 (async () => {
   const root = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
+  // A chapter's task and its optional page.
+  const TASK = /(?:task|write)\/$/;
   const KEY = 'c-foundry:pilot:';
   // What a restart leaves in place of the work: an id, so other tabs can tell.
   const MARK = /^\{"started":"[^"]+"\}$/;
@@ -145,7 +147,7 @@ const assert = require('node:assert/strict');
     const others = {'c-foundry:compiler': 'tinycc', 'c-foundry:code-runner-idle-minutes': '20', 'c-foundry-pilot': 'x',
       'sandbox:typed-input:lesson-1': '{"done":true}', 'c-foundry:pilotage': 'y'};
     for (const path of pages) {
-      const id = path.replace('/lesson-', '-').replace('/task', '-task').replace(/\/$/, '');
+      const id = path.replace('/lesson-', '-').replace(/\/(task|write)/, '-$1').replace(/\/$/, '');
       await visit(path);
       await page.evaluate(() => localStorage.clear());
       await visit(path);
@@ -158,7 +160,7 @@ const assert = require('node:assert/strict');
       await step('read');
       const restart = page.locator('.lesson-restart button');
       assert.equal(await restart.count(), 1, path);
-      assert.equal(await restart.textContent(), path.endsWith('task/') ? 'Start this task again' : 'Start this lesson again');
+      assert.equal(await restart.textContent(), TASK.test(path) ? 'Start this task again' : 'Start this lesson again');
       assert.equal(await page.evaluate(() => {
         const place = node => document.querySelector('.lesson-restart').compareDocumentPosition(document.querySelector(node));
         return Boolean(place('.pager') & Node.DOCUMENT_POSITION_FOLLOWING) &&
@@ -170,10 +172,10 @@ const assert = require('node:assert/strict');
       assert.deepEqual(await storage(), before, path);
       // With work of every kind on it, and other work and settings saved, only this lesson's record goes.
       const starter = await code();
-      const work = path.endsWith('task/') ? {code:'/* mine */\n', output:{text:'x', source:'/* mine */\n', last:'x'}, done:true} :
+      const work = TASK.test(path) ? {code:'/* mine */\n', output:{text:'x', source:'/* mine */\n', last:'x'}, done:true} :
         {form:2, mode:'fix', code:starter, fix:'/* my fix */\n', choice:await page.locator('[data-predict]').getAttribute('data-answer'),
           marked:true, output:{text:'x', source:'/* my fix */\n', last:'x'}, done:true};
-      const saved = Object.fromEntries(pages.map(item => item.replace('/lesson-', '-').replace('/task', '-task').replace(/\/$/, ''))
+      const saved = Object.fromEntries(pages.map(item => item.replace('/lesson-', '-').replace(/\/(task|write)/, '-$1').replace(/\/$/, ''))
         .filter(item => item !== id).map((item, index) => [KEY + item, ` {"done" : true, "code":"kept ${index}"} `]));
       await page.goto(root + 'chapters/' + path.split('/')[0] + '/');
       await page.evaluate(entries => entries.forEach(([key, value]) => localStorage.setItem(key, value)),
@@ -204,11 +206,13 @@ const assert = require('node:assert/strict');
       await page.locator('.lessons').waitFor();
       assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), false, path);
       assert.deepEqual(await storage(), left, path);
-      const [doneHere, total] = await page.evaluate(() => [document.querySelectorAll('.lessons .is-done').length,
-        document.querySelectorAll('.lessons > li').length]);
-      assert.equal(doneHere, total - 1, path);
+      const [doneHere, total] = await page.evaluate(() => [document.querySelectorAll('.lessons li:not([data-optional]).is-done').length,
+        document.querySelectorAll('.lessons > li:not([data-optional])').length]);
+      // The optional page does not count.
+      const less = path.endsWith('write/') ? 0 : 1;
+      assert.equal(doneHere, total - less, path);
       await page.goto(root);
-      assert.equal(await page.locator(`main [data-chapter="${path.split('/')[0]}"] [data-state]`).textContent(), `${total - 1} of ${total} done`, path);
+      assert.equal(await page.locator(`main [data-chapter="${path.split('/')[0]}"] [data-state]`).textContent(), less ? `${total - 1} of ${total} done` : 'Done', path);
       // The page is as on a first visit, with the settings of a first visit.
       await page.evaluate(() => localStorage.clear());
       await page.evaluate(([key, value]) => localStorage.setItem(key, value), [KEY + id, JSON.stringify(work)]);

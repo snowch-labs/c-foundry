@@ -7,15 +7,15 @@
 <title>Write it yourself: a birthday card · Chapter 6 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 6: Lines of text</a> <span>Optional</span></p>
@@ -50,7 +50,7 @@ int main(void) {
     return 0;
 }</pre></div></details>
 <details class="step-more"><summary>Hint 2: only digits</summary><p>Go through the text. When a character is not a digit, hand back 0 at once. After the loop hand back whether the text has at least one character.</p></details>
-<details class="step-more"><summary>Hint 3: asking again</summary><p>Give the text for the age no characters before the loop. An empty text has no digits, so the loop runs at least once.</p></details>
+<details class="step-more"><summary>Hint 3: asking again</summary><p>Give the text for the age no characters before the loop. An empty text has no digits, so the loop runs at least once.</p><div class="project-code"><pre class="code-block">char age[30] = &quot;&quot;;</pre></div></details>
 <details class="step-more"><summary>Hint 4: the number</summary><p>Start with 0. For each digit, multiply the number by 10 and add the digit. The value of a digit is the character minus the character 0.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// two include lines
 
@@ -77,7 +77,7 @@ int main(void) {
 <li>A loop turns digits into a number (<a href="../../lines-text/lesson-5/">Lesson 6.5</a>)</li>
 <li>A <code>while</code> loop can ask again (<a href="../../decisions-loops/lesson-6/">Lesson 3.6</a>)</li>
 </ul>
-<p>The functions <code>printf</code> and <code>fgets</code> come from <code>stdio.h</code> and <code>strcspn</code> comes from <code>string.h</code> so your program includes both files.</p>
+<p>Your program includes two files. The file <code>stdio.h</code> has <code>printf</code> and <code>fgets</code> in it, and <code>string.h</code> has <code>strcspn</code> in it.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -155,7 +155,7 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Happy birthday [^\n]+\n?(?![\s\S])"><span>The first line is there. The line with the age of next year is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Next year: 10\n"><span>The number should be the age of next year, one more than the age that was typed.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
-<template data-task-hint data-phase="early"><span>Your program took an age that is not made of digits only. It should ask for the age again.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before it had an age made of digits only. If your program does not ask for the age yet, this is the next part to write. If it does, it should ask again.</span></template>
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop read a new line each time, and does it end when the age has only digits?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop read a new line each time, and does it end when the age has only digits?</span></template>

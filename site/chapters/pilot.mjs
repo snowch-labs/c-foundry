@@ -1924,14 +1924,14 @@ export function mount(main, {runner, environment, built}) {
       if (takeIn(lesson)) return;
       const original = startOf(lesson);
       if ((lesson.code.value !== original || lesson.saved) &&
-          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
+          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : original ? 'Reset this example and clear its saved draft?' : 'Empty the file and delete the program you wrote?')) return;
       lesson.code.value = original;
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
-      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
+      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : original ? 'Example restored.' : 'The file is empty.') + (lesson.stepped || !original ? '' : ' Choose Build and run.'));
       tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.

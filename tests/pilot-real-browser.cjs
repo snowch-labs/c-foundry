@@ -422,7 +422,7 @@ const PART = process.env.PART || 'all';
     await page.waitForURL(root + 'chapters/first-program/');
     for (const id of ['first-program-1', 'first-program-task'])
       assert.equal(await page.locator(`.lessons .is-done[data-lesson="${id}"]`).isVisible(), true, id);
-    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
+    assert.deepEqual(await page.locator('.lessons li:not([data-optional]) [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
     if (PART === 'all') for (const name of Object.keys(chapters)) await chapterChecks(name);
     await open('lesson-3', 'first-program');
     const kept = await output('lesson-3');
@@ -438,7 +438,7 @@ const PART = process.env.PART || 'all';
     await page.locator('.place a').click();
     await page.locator('.home-rows a[href="chapters/first-program/"]').click();
     await page.waitForURL(root + 'chapters/first-program/');
-    assert.deepEqual(await page.locator('.lessons [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
+    assert.deepEqual(await page.locator('.lessons li:not([data-optional]) [data-state]').allTextContents(), ['Done', 'Next', '', '', '', 'Done']);
     await open('lesson-3', 'first-program');
     assert.equal(await output('lesson-3'), kept);
     assert.equal(await page.textContent('#lesson-3 [data-stale]'), 'This output is from an earlier visit. Choose Build and run to update the output.');

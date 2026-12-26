@@ -7,15 +7,15 @@
 <title>Write it yourself: a star chart · Chapter 4 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=23d0cd3e009d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=23d0cd3e009d">
-<script src="../../../theme.js?v=23d0cd3e009d"></script>
-<script type="module" src="../../../app.mjs?v=23d0cd3e009d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6484a4f5c198">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6484a4f5c198">
+<script src="../../../theme.js?v=6484a4f5c198"></script>
+<script type="module" src="../../../app.mjs?v=6484a4f5c198"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 4: Functions</a> <span>Optional</span></p>
@@ -69,7 +69,7 @@ int main(void) {
 <li>A <code>for</code> loop repeats lines (<a href="../../decisions-loops/lesson-7/">Lesson 3.7</a>)</li>
 <li>A function can take a value and hand back a result (<a href="../../functions/lesson-2/">Lesson 4.2</a>, <a href="../../functions/lesson-3/">Lesson 4.3</a>)</li>
 </ul>
-<p>The library functions <code>printf</code> and <code>scanf</code> come from <code>stdio.h</code> so the first line of your program includes this file.</p>
+<p>The first line of your program includes <code>stdio.h</code> because the library functions <code>printf</code> and <code>scanf</code> come from this file.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -131,7 +131,7 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*{4}\n\*{6}\n"><span>Each bar has one star too many. A loop that starts at 0 should go on only while its count is less than the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*{10}"><span>The stars of all three days stand in one line. Each bar should end its own line, after its loop.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*\n\*\n\*\n\*\n"><span>Each star stands on a line of its own. The line break belongs after the loop, not in the loop.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])[*\n]+(?![\s\S])"><span>The bars are there. The last line, with the longest walk, is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*{3}\n\*{5}\n\*{2}\n?(?![\s\S])"><span>The bars are there. The last line, with the longest walk, is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])[*\n]+Longest: \d+\n?(?![\s\S])"><span>Compare the bars and the last number with the expected output. Does your program compare all three walks to find the longest?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
