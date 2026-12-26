@@ -122,7 +122,7 @@ int main(void) {
     }
     return 0;
 }</pre>
-<p>qsort gives the function the address of a row, and a row is a word. So strcmp can compare the two words through these addresses.</p></template>
+<p>The function qsort gives your compare function the address of a row, and a row is a word. So strcmp can compare the two words through these addresses.</p></template>
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["pear", "apple", "fig", "end"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "apple\nfig\npear\n"]}, {"lines": ["kiwi", "end"], "turns": ["Word? ", "Word? ", "kiwi\n"]}, {"lines": ["end"], "turns": ["Word? ", ""]}, {"lines": ["bob", "al", "cy", "al", "end"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "al\nal\nbob\ncy\n"]}, {"lines": ["j", "i", "h", "g", "f", "e", "d", "c", "b", "a"], "turns": ["Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "Word? ", "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\n"]}]</script>

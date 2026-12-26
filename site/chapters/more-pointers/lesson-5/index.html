@@ -111,7 +111,7 @@ int main(void) {
 <tr><td><code>4</code></td><td>the number of values</td></tr>
 <tr><td><code>sizeof n[0]</code></td><td>the bytes of one value</td></tr>
 <tr><td><code>order</code></td><td>the function that compares two values</td></tr></tbody></table></div>
-<p>qsort knows only addresses and bytes. So it gives your function two void pointers, and lines 6 and 7 store them in pointers to an int. The word <code>const</code> says that the function only reads the values.</p>
+<p>The function qsort knows only addresses and bytes. So it gives your function two void pointers, and lines 6 and 7 store them in pointers to an int. The word <code>const</code> says that the function only reads the values.</p>
 <div class="table-box"><table><caption>What the function hands back</caption><thead><tr><th scope="col">Result</th><th scope="col">Then</th></tr></thead><tbody><tr><td>below 0</td><td>the value at a comes first</td></tr>
 <tr><td>0</td><td>the two values are equal</td></tr>
 <tr><td>above 0</td><td>the value at b comes first</td></tr></tbody></table></div>
