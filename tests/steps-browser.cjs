@@ -358,8 +358,8 @@ const assert = require('node:assert/strict');
         assert.equal(await page.locator('[data-fix-feedback] pre').isVisible(), true, 'the general hint knows nothing about this output, so the comparison is open');
         assert.equal(await page.evaluate(() => {
           const [box, editor] = [document.querySelector('[data-fix-feedback]'), document.querySelector('.lesson-code')].map(node => node.getBoundingClientRect());
-          return document.querySelector('.is-wide') ? box.left >= editor.right : box.bottom <= editor.top;
-        }), true, 'the hint stands above the code, or beside it');
+          return document.querySelector('.is-wide') ? box.left >= editor.right : box.top >= editor.bottom;
+        }), true, 'the hint stands below the code and Output, or beside them');
         await fits('a hint');
         const example = page.locator('.step-more:has([aria-label="The example"])');
         await example.locator('summary').click();
@@ -465,7 +465,7 @@ const assert = require('node:assert/strict');
           await steady(page, unbuilt, place + ', step 4', false);
           assert.equal(await text(page, '[data-fix-feedback]'), 'Not fixed yet. ' + one.general, place);
           assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
-          // When no hint knows the mistake, the box says why the build failed, in view above the code.
+          // When no hint knows the mistake, the box says why the build failed, in view.
           for (const [compiler, err, words] of [
             ['gcc', 'main.c: In function \u2018main\u2019:\nmain.c:9:2: error: expected \u2018;\u2019 before \u2018}\u2019\nmain.c:9:3: error: another\n', 'The first error names line 9: expected \u2018;\u2019 before \u2018}\u2019'],
             ['tinycc', "main.c:9: error: ';' expected (got \"}\")\n", "The first error names line 9: ';' expected (got \"}\")"],
@@ -1617,7 +1617,7 @@ const assert = require('node:assert/strict');
         const [link, hint, editor] = await Promise.all([box + ' > summary', '[data-fix-feedback]', '.lesson-code'].map(part => page.locator(part).boundingBox()));
         assert.equal(await text(page, box + ' > summary'), 'Show the answer');
         assert.ok(link.y >= hint.y + hint.height && link.y - hint.y - hint.height < 30, place('under the hint'));
-        if (width < 820) assert.ok(link.y + link.height <= editor.y, place('and above the code'));
+        if (width < 820) assert.ok(hint.y >= editor.y + editor.height, place('and both below the code'));
         assert.ok(link.height >= 44 && link.height < 60, place('one line, easy to tap'));
         await page.locator(box + ' > summary').click();
         await rest(page);

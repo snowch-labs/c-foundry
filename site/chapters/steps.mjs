@@ -151,9 +151,9 @@ export function mountSteps(lesson, {bring, moved}) {
   end.append(form.fixFeedback, ...lesson.answer ? [lesson.answer] : [], form.redo.parentNode, form.donebar);
   // The program is in the editor. On paper it is here too.
   const given = form.section.querySelector('[data-fix-source]');
-  given.before(end);
   given.hidden = true;
-  row('fix').body.append(example, slots.fix.code, slots.fix.run);
+  // Below the program, Build and run and Output: the result comes last, where the learner looks after a run.
+  row('fix').body.append(example, slots.fix.code, slots.fix.run, end);
   // The fix step's program changed since the learner's last visit.
   const news = make('p', 'step-news');
   form.goal.before(news);
@@ -464,10 +464,10 @@ export function mountSteps(lesson, {bring, moved}) {
     reserve(by);
     glide(by);
   }
-  // The check's result stands above the code that its hint is about.
+  // The check's result stands last, below Output.
   function showResult() {
     const box = form.fixFeedback.getBoundingClientRect();
-    const part = form.donebar.hidden ? wide.matches ? form.fixFeedback : code : form.donebar;
+    const part = form.donebar.hidden ? form.fixFeedback : form.donebar;
     const over = part.getBoundingClientRect().bottom - height() + 8;
     const by = box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0;
     reserve(by);
