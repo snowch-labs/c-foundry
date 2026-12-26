@@ -656,9 +656,9 @@
        {"name": "a number", "replace": [["    strcpy(cell.text, \"soup\");", "    cell.number = 7;"]], "phase": "output", "hint": ""}]},
     {"lesson": "more-pointers-1", "starter": "7 4",
      "fixes": [
-       {"name": "the pointer moves", "replace": [["    printf(\"Tue", "    deal = minus_one;\n    printf(\"Tue"]]},
-       {"name": "a call by name", "replace": [["\"Tue %d\\n\", deal(price)", "\"Tue %d\\n\", minus_one(price)"]]}],
+       {"name": "the pointer moves", "replace": [["    printf(\"Tue", "    deal = minus_one;\n    printf(\"Tue"]]}],
      "attempts": [
+       {"name": "by name", "replace": [["\"Tue %d\\n\", deal(price)", "\"Tue %d\\n\", minus_one(price)"]], "phase": "source", "hint": "Let the call for Tuesday go through"},
        {"name": "both days", "replace": [["= half;", "= minus_one;"]], "phase": "output", "hint": "Now Monday takes 1 euro off too."},
        {"name": "typed in", "replace": [["    printf(\"Tue %d\\n\", deal(price));", "    printf(\"Tue 9\\n\");"]], "phase": "variant-fail", "hint": "The page set the price to 30"},
        {"name": "another price", "replace": [["price = 10", "price = 5 + 5"], ["    printf(\"Tue", "    deal = minus_one;\n    printf(\"Tue"]], "phase": "variant-missing", "hint": "Keep the line that sets the price to 10."},
@@ -668,9 +668,10 @@
        {"name": "the rule", "replace": [["sum + list[i]", "sum + rule(list[i])"]]},
        {"name": "short form", "replace": [["        sum = sum + list[i];", "        sum += rule(list[i]);"]]}],
      "attempts": [
-       {"name": "typed in", "replace": [["    total(sale);\n    total(tax);", "    printf(\"35\\n84\\n\");"]], "phase": "variant-fail", "hint": "The page used the prices 30"},
-       {"name": "another list", "replace": [["{10, 20, 40}", "{10, 20, 20 + 20}"], ["sum + list[i]", "sum + rule(list[i])"]], "phase": "variant-missing", "hint": "Keep the line with the prices 10, 20 and 40."},
+       {"name": "typed in", "replace": [["    total(sale);\n    total(tax);", "    printf(\"39\\n97\\n\");"]], "phase": "variant-fail", "hint": "The page used the prices 30"},
+       {"name": "another list", "replace": [["{15, 25, 41}", "{15, 25, 40 + 1}"], ["sum + list[i]", "sum + rule(list[i])"]], "phase": "variant-missing", "hint": "Keep the line with the prices 15, 25 and 41."},
        {"name": "called empty", "replace": [["sum + list[i]", "sum + rule()"]], "phase": "build", "hint": "The function in rule needs"},
+       {"name": "rule after the sum", "replace": [["    printf(\"%d\\n\", sum);", "    printf(\"%d\\n\", rule(sum));"]], "phase": "output", "hint": ""},
        {"name": "one rule for both", "replace": [["sum + list[i]", "sum + sale(list[i])"]], "phase": "output", "hint": ""}]},
     {"lesson": "more-pointers-3", "starter": "Bye",
      "fixes": [
@@ -684,6 +685,7 @@
      "fixes": [
        {"name": "the letter d", "replace": [["show(&price, 'i')", "show(&price, 'd')"]]}],
      "attempts": [
+       {"name": "printed directly", "replace": [["    show(&price, 'i');", "    printf(\"%.2f\\n\", price);"]], "phase": "source", "hint": "Let the function show print the price."},
        {"name": "typed in", "replace": [["    show(&price, 'i');", "    printf(\"3.75\\n\");"]], "phase": "variant-fail", "hint": "The page set the price to 8.25"},
        {"name": "no address", "replace": [["show(&price, 'i')", "show(price, 'd')"]], "phase": "build", "hint": "The function show needs the address"},
        {"name": "another price", "replace": [["3.75", "3.5 + 0.25"], ["show(&price, 'i')", "show(&price, 'd')"]], "phase": "variant-missing", "hint": "Keep the line that sets the price to 3.75."}]},

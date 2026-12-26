@@ -7,15 +7,15 @@
 <title>11.6 A pointer to a pointer · Chapter 11 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
-<script src="../../../theme.js?v=6a66785b6b0f"></script>
-<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 6 of 6</span></p>
@@ -26,7 +26,7 @@
 <p>A pointer is a variable too. So a function that should change a pointer of main gets the address of the pointer. Its parameter has two stars, as in line 7.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 360 118" role="img" aria-label="Three boxes. p in make_pear holds the address of fruit. fruit in main holds the address of the text apple."><rect class="fig-box" x="20" y="40" width="70" height="44" rx="6"/><circle class="fig-dot" cx="55" cy="62" r="6"/><path class="fig-arrow" d="M61 62 L128 62"/><path class="fig-head" d="M140 62 L128 55.5 L128 68.5 Z"/><text class="fig-under" x="55" y="28" text-anchor="middle">p</text><text class="fig-under" x="55" y="106" text-anchor="middle">in make_pear</text><rect class="fig-box" x="140" y="40" width="90" height="44" rx="6"/><circle class="fig-dot" cx="185" cy="62" r="6"/><path class="fig-arrow" d="M191 62 L250 62"/><path class="fig-head" d="M262 62 L250 55.5 L250 68.5 Z"/><text class="fig-under" x="185" y="28" text-anchor="middle">fruit</text><text class="fig-under" x="185" y="106" text-anchor="middle">in main</text><rect class="fig-box is-hot" x="262" y="40" width="94" height="44" rx="6"/><text class="fig-value" x="309" y="68" text-anchor="middle">apple</text></svg>
-<figcaption>In make_pear the star leads from p to fruit.</figcaption>
+<figcaption>fruit holds the address of the text apple. In make_pear the star leads from p to fruit.</figcaption>
 </figure>
 </div>
 <div class="lesson-form is-steps">

@@ -7,15 +7,15 @@
 <title>11.2 A function given to another function · Chapter 11 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
-<script src="../../../theme.js?v=6a66785b6b0f"></script>
-<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 2 of 6</span></p>
@@ -128,12 +128,12 @@ int main(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-more-pointers-2" data-fix data-fix-variant-pattern="\{\s*10\s*,\s*20\s*,\s*40\s*\}" data-fix-variant-replacement="{30, 20, 40}" data-fix-variant-find="the line with the prices 10, 20 and 40" data-fix-variant-change="the prices 30, 20 and 40" aria-label="Fix this code">
-<p data-fix-goal>The function <code>total</code> should add up the three prices after the rule <code>rule</code> that it gets. In the sale each price is half, and with tax each price is a fifth more. Output shows 70 twice. The program has one fault.</p>
+<section class="lesson-fix" id="fix-more-pointers-2" data-fix data-fix-variant-pattern="\{\s*15\s*,\s*25\s*,\s*41\s*\}" data-fix-variant-replacement="{30, 25, 41}" data-fix-variant-find="the line with the prices 15, 25 and 41" data-fix-variant-change="the prices 30, 25 and 41" aria-label="Fix this code">
+<p data-fix-goal>The function <code>total</code> should add up the three prices after the rule <code>rule</code> that it gets. In the sale each price is half, and with tax each price is a fifth more. Output shows 81 twice. The program has one fault.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>35
-84</pre>
+<pre data-fix-target>39
+97</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -147,7 +147,7 @@ int tax(int euros) {
 }
 
 void total(int (*rule)(int)) {
-    int list[] = {10, 20, 40};
+    int list[] = {15, 25, 41};
     int sum = 0;
     for (int i = 0; i &lt; 3; i++) {
         sum = sum + list[i];
@@ -160,11 +160,11 @@ int main(void) {
     total(tax);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>45
-108</pre>
+<pre data-fix-variant-target hidden>47
+115</pre>
 <template data-fix-hint data-phase="build" data-when-code="rule\s*\(\s*\)">The function in <code>rule</code> needs a price between its parentheses.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 10, 20 and 40.</template>
-<template data-fix-hint data-phase="variant-fail">The page used the prices 30, 20 and 40, and Output did not show 45 and 108. Let the loop add up the prices of the list.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 15, 25 and 41.</template>
+<template data-fix-hint data-phase="variant-fail">The page used the prices 30, 25 and 41, and Output did not show 47 and 115. Let the loop add up the prices of the list.</template>
 <template data-hint-general>Both calls add up the same numbers. In the loop, where does the program use the function in <code>rule</code>?</template>
 <template data-fix-pass>The loop gives each price to the rule, and adds up what the rule hands back.</template>
 <template data-answer data-answer-lines="15"><p>The line in the loop should be:</p>

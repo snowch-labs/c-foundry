@@ -7,15 +7,15 @@
 <title>Chapter 11 task: sort by a column · Chapter 11 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
-<script src="../../../theme.js?v=6a66785b6b0f"></script>
-<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Chapter task</span></p>
@@ -23,6 +23,9 @@
 <h1 aria-describedby="lesson-place">Chapter 11 task: sort by a column</h1>
 <div class="intro">
 <p>A small table has a name, an age and points in each row. The program asks for a column, sorts the rows by this column, and prints the table. As given, it finds no column. Write the three functions that compare two rows, and the function that sorts.</p>
+<p>The table of the three functions has a type like the menu in Lesson 11.3. Its first line is:</p>
+<pre class="code-block"><code>int (*rule[])(const void *,
+              const void *) = {</code></pre>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed 2.</p>
@@ -216,7 +219,7 @@ int sort_by(struct row *t, int k) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ada 44 80\nMia 31 70\nBen 25 90\nZoe 19 40"><span>The oldest row comes first. The function <code>by_age</code> should hand back a number below 0 when the first row is younger.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Zoe 19 40\nMia 31 70\nAda 44 80\nBen 25 90"><span>The row with the fewest points comes first. The row with the most points should come first.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Zoe 19 40\nMia 31 70\nBen 25 90\nAda 44 80"><span>The names are in reverse order. With strcmp, a name that comes first in a dictionary gives a number below 0.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ben 25 90\nAda 44 80\nMia 31 70\nZoe 19 40\n?(?![\s\S])"><span>The rows are sorted by points, but this column is another one. Place 0 of the table holds the function for column 1.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ben 25 90\nAda 44 80\nMia 31 70\nZoe 19 40\n?(?![\s\S])"><span>The rows are sorted by points, but column 2 is the age. Place 0 of the table holds the function for column 1.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped before its end. Does it use place k - 1 of the table only when k is 1, 2 or 3?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>

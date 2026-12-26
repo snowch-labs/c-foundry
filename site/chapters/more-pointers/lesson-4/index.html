@@ -7,15 +7,15 @@
 <title>11.4 An address without a type · Chapter 11 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=6a66785b6b0f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=6a66785b6b0f">
-<script src="../../../theme.js?v=6a66785b6b0f"></script>
-<script type="module" src="../../../app.mjs?v=6a66785b6b0f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9dac9e0dfffb">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9dac9e0dfffb">
+<script src="../../../theme.js?v=9dac9e0dfffb"></script>
+<script type="module" src="../../../app.mjs?v=9dac9e0dfffb"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 4 of 6</span></p>
@@ -110,7 +110,7 @@ int main(void) {
 <svg viewBox="0 0 360 140" role="img" aria-label="The four bytes of n: 65, 0, 0 and 0. The char pointer reads only the first byte. The int pointer reads all four."><rect class="fig-box is-hot" x="60" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="90.0" y="73" text-anchor="middle">65</text><rect class="fig-box" x="120" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="150.0" y="73" text-anchor="middle">0</text><rect class="fig-box" x="180" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="210.0" y="73" text-anchor="middle">0</text><rect class="fig-box" x="240" y="44" width="60" height="44" rx="6"/><text class="fig-value" x="270.0" y="73" text-anchor="middle">0</text><text class="fig-under" x="90" y="30" text-anchor="middle">*c reads 1 byte</text><path class="fig-arrow" d="M60 98 L60 106 L300 106 L300 98"/><text class="fig-under" x="180" y="128" text-anchor="middle">*n reads 4 bytes</text></svg>
 <figcaption>The bytes of the int n on this system.</figcaption>
 </figure>
-<p>A void pointer can go into a pointer of every type, as in lines 5 and 8. The type of that pointer decides how many bytes the program reads, and what they mean.</p>
+<p>A void pointer can go into a pointer to any type of value, as in lines 5 and 8. The type of that pointer decides how many bytes the program reads, and what they mean.</p>
 <h3>Why malloc hands back a void pointer</h3>
 <p>The function <code>malloc</code> does not know what you will keep in the memory. So it hands back a void pointer, and the pointer that you store it in gives the type:</p>
 <pre class="code-block"><code>int *a = malloc(3 * sizeof(int));</code></pre>
@@ -156,6 +156,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>4
 8.25</pre>
+<template data-fix-hint data-phase="source" data-when-code="printf\s*\([^;]*\bprice\b">Let the function show print the price. Change the letter in the call for the price.</template>
 <template data-fix-hint data-phase="build" data-when-code="show\s*\(\s*price">The function show needs the address of the price. Which sign gives the address?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets the price to 3.75.</template>
 <template data-fix-hint data-phase="variant-fail">The page set the price to 8.25, and Output did not show 8.25. Let the function show read the price.</template>
