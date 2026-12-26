@@ -467,7 +467,8 @@ export function mountSteps(lesson, {bring, moved}) {
   // The check's result stands last, below Output.
   function showResult() {
     const box = form.fixFeedback.getBoundingClientRect();
-    const part = form.donebar.hidden ? form.fixFeedback : form.donebar;
+    // With what comes after it: the finished message, or the answer when that is offered.
+    const part = [form.donebar, lesson.answer].find(node => node && visible(node)) ?? form.fixFeedback;
     const over = part.getBoundingClientRect().bottom - height() + 8;
     const by = box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0;
     reserve(by);
