@@ -300,6 +300,10 @@ export function mount(main, {runner, environment, built}) {
     if (!lesson.busy && lesson.wait) lesson.wait.textContent = '';
     lesson.steps?.changed();
     offerAnswer(lesson);
+    if (!lesson.project || lesson.busy || lesson.session) return;
+    // What waited for the build to end: a step from another tab, and the way on from a step that passed.
+    if (behind(lesson)) catchUp(lesson);
+    else if (lesson.project.next && lesson.result.hidden) tellPassed(lesson);
   }
 
   // In steps, Reset shows only when there is something to reset.
@@ -309,7 +313,7 @@ export function mount(main, {runner, environment, built}) {
   }
 
   function record(lesson) {
-    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record(lesson.code.value)};
+    if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done, started:lesson.started, tries:lesson.tries || undefined, ...lesson.project?.record()};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, fixVersion:lesson.form.fix.version, choice:lesson.choice, marked:lesson.marked,
       opened:lesson.opened, output:lesson.saved, done:lesson.done, started:lesson.started,
@@ -357,6 +361,18 @@ export function mount(main, {runner, environment, built}) {
     }
   }
 
+  // Whether another tab went on to another step of this project, which this tab has not taken in.
+  function behind(lesson) {
+    if (!lesson.project || !newerWork(lesson)) return false;
+    try {
+      const [now, before] = [localStorage.getItem(lesson.key), lesson.known].map(text => JSON.parse(text) ?? {}), own = lesson.project.record();
+      const same = (a, b) => (a.stage ?? 0) === (b.stage ?? 0) && a.base === b.base;
+      return (now.stage ?? 0) > own.stage || same(before, own) && !same(now, own);
+    } catch {
+      return false;
+    }
+  }
+
   // What a record says of each part of the lesson, as this page would show it.
   function partsOf(lesson, saved) {
     const {form} = lesson, given = lesson.code.defaultValue;
@@ -380,6 +396,9 @@ export function mount(main, {runner, environment, built}) {
       return true;
     }
     if (!newerWork(lesson)) return false;
+    // A build or a program that runs is for the step on this page. The page follows when it has ended.
+    const moved = behind(lesson);
+    if (moved && (lesson.busy || lesson.session)) return false;
     let now, before;
     const text = localStorage.getItem(lesson.key);
     try {
@@ -402,9 +421,17 @@ export function mount(main, {runner, environment, built}) {
       lesson.oldFix ||= asText(now.oldFix);
     } else if (lesson.stepped && typeof now.fix === 'string' && !form.oldFaulty.includes(now.fix)) lesson.oldFix = now.fix;
     if (theirsIsNew('code')) {
-      if (lesson.project && !lesson.session) atStep(lesson, now);
       lesson.example = theirs.code;
       if (lesson.mode === 'example') lesson.code.value = theirs.code;
+    }
+    if (moved) {
+      forget(lesson);
+      lesson.input?.reset();
+      show(lesson, EMPTY_TASK, undefined);
+      lesson.tries = triesOf(now);
+      atStep(lesson, now);
+      lesson.status.textContent = '';
+      if (lesson.code.value === shown) lesson.newer.textContent = 'You went on in another tab, so this page did too.';
     }
     // A tab that still shows an earlier version of the page has another program to
     // fix. Work on it was kept above, as on a visit after the change.
@@ -467,6 +494,7 @@ export function mount(main, {runner, environment, built}) {
       return false;
     }
     catchUp(lesson);
+    if (behind(lesson)) return false;
     const text = JSON.stringify(record(lesson));
     localStorage.setItem(lesson.key, text);
     lesson.known = text;
@@ -619,7 +647,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.input?.reset();
     show(lesson, EMPTY_TASK, undefined);
     lesson.tries = 0;
-    atStep(lesson, {stage: project.stage + 1, base: lesson.code.value, done: lesson.done});
+    atStep(lesson, {stage: project.stage + 1, base: project.passed, done: lesson.done});
     save(lesson);
     controls(lesson);
     lesson.status.textContent = '';
@@ -627,7 +655,7 @@ export function mount(main, {runner, environment, built}) {
     project.step.item.scrollIntoView({block: 'start', behavior: 'instant'});
   }
   const doneWords = ({project}) => project ? 'Project done.' : 'Task done.';
-  const notYet = lesson => lesson.done ? 'This program does not pass the check.' : 'Not finished yet.';
+  const notYet = lesson => lesson.project?.next ? 'Step ' + (lesson.project.stage + 1) + ' is done, but this program does not pass its check.' : lesson.done ? 'This program does not pass the check.' : 'Not finished yet.';
   // Says in the task's own box whether the program is right.
   function tell(lesson, right, words) {
     const heading = document.createElement('strong');
@@ -645,6 +673,24 @@ export function mount(main, {runner, environment, built}) {
   // A task that was done stays done, also after a later program that does not pass.
   function tellPassed(lesson) {
     if (lesson.result && lesson.done) tell(lesson, true, lesson.project ? 'You finished this project before.' : 'You passed this task before.');
+    else if (lesson.project?.next) {
+      tell(lesson, true, 'You can go on.');
+      lesson.result.firstChild.textContent = stepDone(lesson);
+      offerNext(lesson);
+    }
+  }
+  const stepDone = ({project}) => 'Step ' + (project.stage + 1) + ' done.';
+  // The way to the next step of a project, for as long as the learner has not taken it.
+  function offerNext(lesson) {
+    if (!lesson.project?.next) return;
+    const on = document.createElement('button'), line = document.createElement('p');
+    on.type = 'button';
+    on.className = 'primary';
+    on.textContent = 'Go to step ' + (lesson.project.stage + 2);
+    on.addEventListener('click', () => nextStep(lesson));
+    line.className = 'step-next';
+    line.append(on);
+    lesson.result.append(line);
   }
 
   function complete(lesson) {
@@ -1135,7 +1181,7 @@ export function mount(main, {runner, environment, built}) {
 
   // The program the editor starts from in the current mode.
   function startOf(lesson) {
-    return lesson.mode === 'fix' ? lesson.form.fix.faulty : lesson.project?.base ?? lesson.code.defaultValue;
+    return lesson.mode === 'fix' ? lesson.form.fix.faulty : lesson.project?.start ?? lesson.code.defaultValue;
   }
 
   // The build in Linux and the output belong to the program that made them.
@@ -1479,32 +1525,28 @@ export function mount(main, {runner, environment, built}) {
 
   // After the page has typed its lines into a task's program.
   function afterTask(lesson, text, reply) {
+    if (behind(lesson)) {
+      catchUp(lesson);
+      return;
+    }
     const {project} = lesson, {check, feedback, general, hints, pass} = lesson.task;
     const verdict = fixVerdict({...reply, warnings: lesson.warnings, source: text}, check);
     const heading = document.createElement('strong');
-    const more = verdict.pass && project && !project.last;
-    heading.textContent = more ? 'Step ' + (project.stage + 1) + ' done.' : verdict.pass ? doneWords(lesson) : notYet(lesson);
+    if (verdict.pass && project) {
+      project.passed = text;
+      if (project.last) project.done = true;
+      project.render();
+    }
+    const more = verdict.pass && project?.next;
+    heading.textContent = more ? stepDone(lesson) : verdict.pass ? doneWords(lesson) : notYet(lesson);
     feedback.classList.toggle('is-wrong', !verdict.pass);
     feedback.hidden = false;
     feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
       // A program can be right for every line and still do what the task asks the learner not to do.
       ...verdict.pass ? [project ? 'The page also typed ' + check.inputs.length + ' rows of commands of its own, and your program was right each time.' : typedSets(check.inputs)] : verdict.judged.pass ? [] : failedInput(check, reply.results, verdict.judged, verdict.hint < 0));
-    if (verdict.pass && project) {
-      project.passed = true;
-      if (project.last) project.done = true;
-      project.render();
-    }
-    if (more) {
-      const on = document.createElement('button'), line = document.createElement('p');
-      on.type = 'button';
-      on.className = 'primary';
-      on.textContent = 'Go to step ' + (project.stage + 2);
-      on.addEventListener('click', () => nextStep(lesson));
-      line.className = 'step-next';
-      line.append(on);
-      feedback.append(line);
-      save(lesson);
-    } else if (verdict.pass) complete(lesson);
+    offerNext(lesson);
+    if (more) save(lesson);
+    else if (verdict.pass) complete(lesson);
     else if (!lesson.done) wrongTry(lesson, reply);
     // Below Output, which a phone may show alone.
     feedback.scrollIntoView?.({block: 'nearest'});
@@ -1538,7 +1580,7 @@ export function mount(main, {runner, environment, built}) {
   // only when the learner runs a right one. The count is in the lesson's record.
   function wrongTry(lesson, {compile}) {
     // A compiler that ran out of time says nothing about the program.
-    if (!compile || compile.expired || compile.status === 124) return;
+    if (!compile || compile.expired || compile.status === 124 || lesson.project?.next) return;
     lesson.tries += 1;
     save(lesson);
   }
@@ -1857,14 +1899,14 @@ export function mount(main, {runner, environment, built}) {
       if (catchUp(lesson)) return;
       const original = startOf(lesson);
       if ((lesson.code.value !== original || lesson.saved) &&
-          !confirm(lesson.project ? 'Bring back your program as it was when this step began?' : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
+          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : 'Reset this example and clear its saved draft?')) return;
       lesson.code.value = original;
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
-      calm(lesson, (lesson.project ? 'Your program is back as it was when this step began.' : lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
+      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : 'Example restored.') + (lesson.stepped ? '' : ' Choose Build and run.'));
       tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.

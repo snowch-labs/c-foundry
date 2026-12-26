@@ -32,9 +32,15 @@ export function projectOf(article, hintRules) {
   }
   const project = {
     feedback: article.querySelector('[data-task-feedback]'),
-    steps, stage: 0, passed: false, done: false,
-    // The learner's program as it was when this step began. Undo this step brings it back.
+    steps, stage: 0, done: false,
+    // The program that passed this step, until the learner goes on. A step that passed stays passed:
+    // what the learner changes after that is work on the next step.
+    passed: null,
+    // The learner's program as it was when this step began.
     base: undefined,
+    // Whether the learner may go on, and what Undo this step brings back.
+    get next() { return project.passed !== null && !project.last; },
+    get start() { return project.next ? project.passed : project.base; },
     get step() { return steps[project.stage]; },
     get last() { return project.stage === steps.length - 1; },
     get hints() { return project.step.hints; },
@@ -44,14 +50,14 @@ export function projectOf(article, hintRules) {
     // The step that a record names, or the first one.
     enter(draft) {
       const stage = Number.isSafeInteger(draft?.stage) ? Math.min(Math.max(draft.stage, 0), steps.length - 1) : 0;
-      Object.assign(project, {stage, passed: false, done: draft?.done === true, base: typeof draft?.base === 'string' ? draft.base : undefined});
+      Object.assign(project, {stage, passed: null, done: draft?.done === true, base: typeof draft?.base === 'string' ? draft.base : undefined});
       project.step.body.append(bench);
       project.render();
       for (const step of steps) unfold(step, step === project.step);
     },
     render() {
       for (const [i, step] of steps.entries()) {
-        const done = i < project.stage || i === project.stage && project.passed || project.done;
+        const done = i < project.stage || i === project.stage && project.passed !== null || project.done;
         step.item.classList.toggle('is-done', done);
         step.result.textContent = done ? 'Done' : '';
         if (i === project.stage) step.button.setAttribute('aria-current', 'step');
@@ -59,9 +65,9 @@ export function projectOf(article, hintRules) {
       }
     },
     // A step that passed is kept at once, so a learner who leaves now comes back to the next one.
-    record(code) {
-      const next = project.passed && !project.last;
-      return {stage: project.stage + (next ? 1 : 0), base: next ? code : project.base, ...next && {output: undefined, tries: undefined}};
+    record() {
+      const {next} = project;
+      return {stage: project.stage + (next ? 1 : 0), base: project.start, ...next && {output: undefined, tries: undefined}};
     },
   };
   return project;

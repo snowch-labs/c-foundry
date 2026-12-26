@@ -7,15 +7,15 @@
 <title>Project: a list you can ask · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../shell/app-status.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../shell/manuals.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../shell/program-input.css?v=c3e51682b1f7">
-<link rel="stylesheet" href="../../c-foundry.css?v=c3e51682b1f7">
-<script src="../../theme.js?v=c3e51682b1f7"></script>
-<script type="module" src="../../app.mjs?v=c3e51682b1f7"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../shell/app-status.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../shell/manuals.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../shell/program-input.css?v=1b51c51dc547">
+<link rel="stylesheet" href="../../c-foundry.css?v=1b51c51dc547">
+<script src="../../theme.js?v=1b51c51dc547"></script>
+<script type="module" src="../../app.mjs?v=1b51c51dc547"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../../">Contents</a> <span>Part 1: Start with C</span></p>
@@ -52,7 +52,7 @@ Item? <b class="program-typed">milk</b>
 Price? <b class="program-typed">2</b>
 milk costs 2
 What now? <b class="program-typed">stop</b></pre></div>
-<p>The functions at the top are ready to use. The function <code>ask</code> prints a question and reads the answer into an array with 20 places. The function <code>number</code> turns digits into an int.</p>
+<p>The functions at the top are ready to use. The function <code>ask</code> prints a question and reads the answer into an array with 20 places. So the item and the price can each have 18 characters at most. The function <code>number</code> turns digits into an int.</p>
 <details class="step-more"><summary>Hint 1</summary><p>Put a new <code>else if</code> between the test for stop and the last <code>else</code>. The test for stop shows how to compare the command.</p></details>
 <details class="step-more"><summary>Hint 2</summary><p>The branch needs two arrays of its own: one for the item, and one for the digits of the price. Call <code>ask</code> once for each of them.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>The new branch, before the last else:</p><div class="project-code"><pre class="code-block">} else if (same(word, &quot;add&quot;)) {
@@ -265,7 +265,7 @@ The list is full</pre></div>
 </div>
 <script type="application/json" data-project-inputs>[{"lines": ["add", "milk", "two", "show", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "What now? ", ""]}, {"lines": ["add", "milk", "2", "add", "tea", "", "add", "jam", "5x", "add", "egg", "12345", "show", "total", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "milk costs 2\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "milk 2\nWhat now? ", "Total: 2\nWhat now? ", ""]}, {"lines": ["add", "a", "1", "add", "b", "2", "add", "c", "3", "add", "d", "4", "add", "e", "9999", "add", "show", "total", "find", "e", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "a costs 1\nWhat now? ", "Item? ", "Price? ", "b costs 2\nWhat now? ", "Item? ", "Price? ", "c costs 3\nWhat now? ", "Item? ", "Price? ", "d costs 4\nWhat now? ", "Item? ", "Price? ", "e costs 9999\nWhat now? ", "The list is full\nWhat now? ", "a 1\nb 2\nc 3\nd 4\ne 9999\nWhat now? ", "Total: 10009\nWhat now? ", "Item? ", "e costs 9999\nWhat now? ", ""]}, {"lines": ["add", "jam", "x", "find", "jam", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "Not a price\nWhat now? ", "Item? ", "No jam\nWhat now? ", ""]}, {"lines": ["add", "soap", "0", "show", "help", "stop"], "turns": ["What now? ", "Item? ", "Price? ", "soap costs 0\nWhat now? ", "soap 0\nWhat now? ", "Unknown: help\nWhat now? ", ""]}]</script>
 <template data-hint-general><span>Try your program with the price 5x, with an empty price, with 12345, and with six items.</span></template>
-<template data-task-pass><span>Your program keeps rows, adds them up, finds one of them and refuses a wrong one. That is what a database does. In part 5 you build a real one, with more columns, a way to ask for just the rows you want, and a file that keeps the data.</span></p><p><span>Would you like to go on? Add a command that names the dearest item, or one that takes an item off the list. The page does not check these.</span></template>
+<template data-task-pass><span>Your program keeps rows, adds them up, finds one of them and refuses a wrong one. That is what a database does. In part 5 you build a real one, with more columns, a way to ask for just the rows you want, and a file that keeps the data. Would you like to go on? Add a command that names the dearest item, or one that takes an item off the list. The page does not check these.</span></template>
 <template data-answer><p>Put this function above main, but below <code>is_digit</code>:</p>
 <div class="project-code"><pre class="code-block">// One to four digits and nothing else?
 int is_price(char text[]) {

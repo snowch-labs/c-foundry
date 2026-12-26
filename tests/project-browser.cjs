@@ -11,7 +11,7 @@ const WAIT = {timeout: 300_000};
   const name = process.env.BROWSER || 'chromium';
   const browser = await {chromium, firefox, webkit}[name].launch({executablePath: process.env.CHROMIUM || undefined});
   try {
-    const page = await browser.newPage({viewport: {width: 390, height: 844}}), errors = [];
+    const context = await browser.newContext({viewport: {width: 390, height: 844}}), page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
     await page.goto(ROOT);
@@ -41,6 +41,41 @@ const WAIT = {timeout: 300_000};
       await page.fill('[data-code]', programs[step + 1]);
       assert.match(await run(TYPED[step]), step < 4 ? new RegExp(`^Step ${step + 1} done`) : /^Project done/);
       console.log(name, 'step', step + 1, 'passed');
+      const code = '[data-code]', now = n => page.waitForSelector(`.project-steps > .step:nth-child(${n}) [aria-current=step]`), next = page.locator('.step-next button');
+      // A step that passed stays passed. Later changes are work on the next step, and Undo brings back what passed.
+      if (step === 0) {
+        await page.fill(code, 'int broken');
+        await page.click('[data-build]');
+        await page.waitForFunction(() => /Build failed/.test(document.querySelector('[data-status]').textContent), null, WAIT);
+        assert.equal(await next.innerText(), 'Go to step 2');
+        await page.click('[data-reset]');
+        assert.equal(await page.inputValue(code), programs[1]);
+        assert.match(await page.innerText('[data-task-feedback]'), /^Step 1 done/);
+        await page.fill(code, 'int changed');
+        await page.reload();
+        await now(2);
+        assert.equal(await page.inputValue(code), 'int changed');
+        await page.click('[data-reset]');
+        assert.equal(await page.inputValue(code), programs[1]);
+        continue;
+      }
+      // Another tab that stands at this step too follows when the learner goes on here, and writes nothing old back.
+      if (step === 2) {
+        const other = await context.newPage();
+        other.on('pageerror', error => errors.push(error.message));
+        await other.goto(page.url());
+        await other.waitForSelector('.step-title button');
+        await next.click();
+        await now(4);
+        await other.fill(code, programs[3] + '// more');
+        assert.equal(await other.locator('.step-next button').count(), 0);
+        await page.waitForFunction(text => document.querySelector('[data-code]').value === text, programs[3] + '// more');
+        await now(4);
+        await other.close();
+        await page.click('[data-reset]');
+        assert.equal(await page.inputValue(code), programs[3]);
+        continue;
+      }
       // The next step opens from the button, and also after the learner left the page.
       if (step === 1) await page.reload();
       else if (step < 4) await page.click('.step-next button');
