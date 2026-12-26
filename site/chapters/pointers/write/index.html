@@ -120,10 +120,11 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["9", "2", "5"], "turns": ["First? ", "Second? ", "Third? ", "2 5 9\nApart: 7\n"]}, {"lines": ["1", "2", "3"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["3", "2", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 2 3\nApart: 2\n"]}, {"lines": ["4", "4", "1"], "turns": ["First? ", "Second? ", "Third? ", "1 4 4\nApart: 3\n"]}, {"lines": ["-5", "0", "-9"], "turns": ["First? ", "Second? ", "Third? ", "-9 -5 0\nApart: 9\n"]}, {"lines": ["2", "9", "2"], "turns": ["First? ", "Second? ", "Third? ", "2 2 9\nApart: 7\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])9 2 5\n"><span>The numbers have not moved. Does your function get the addresses of the variables, and does it change the ints at these places?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:9 2 5|2 9 5)\nApart: 7\n?(?![\s\S])"><span>The program prints the three numbers too early. They belong after the last call of your function.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])9 2 5\n(?:Apart: -?\d+\n?)?(?![\s\S])"><span>The numbers have not moved. Does your function get the addresses of the variables, and does it change the ints at these places?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 5 9\n?(?![\s\S])"><span>The numbers are in order. The last line, with how far apart they are, is still missing.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?!4 4 1\n|1 4 4\n|2 2 9\n)(?:(\d+) \1 \d+|\d+ (\d+) \2)\n"><span>One of the numbers is gone, and another one is there twice. Store a value before you write over it.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 9 5\n"><span>Only the first two numbers are in order so far. The other calls are still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?!4 4 1\n|1 4 4\n|2 2 9\n)(?:(\d+) \1 \d+|\d+ (\d+) \2)\n(?:Apart: -?\d+\n?)?(?![\s\S])"><span>One of the numbers is gone, and another one is there twice. Store a value before you write over it.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])2 9 5\n(?:Apart: -?\d+\n?)?(?![\s\S])"><span>Only the first two numbers are in order. The function needs three calls: for the first two numbers, for the last two, and for the first two again.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])-?\d+ -?\d+ -?\d+\nApart: -?\d+\n?(?![\s\S])"><span>Compare both lines with the expected output. Is each pair in order after your three calls?</span></template>
 <template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
@@ -131,7 +132,7 @@ int main(void) {
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. This program needs no loop.</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. This program needs no loop.</span></template>
-<template data-task-hint data-phase="more"><span>Your program asked for a fourth number. It should ask for three.</span></template>
+<template data-task-hint data-phase="more"><span>Your program waits for a fourth number. It should ask for three.</span></template>
 <template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
 <template data-task-pass><span>You wrote a whole program with pointers, from an empty file.</span></template>
 </article>

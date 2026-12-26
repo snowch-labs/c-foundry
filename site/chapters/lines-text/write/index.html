@@ -152,7 +152,7 @@ int main(void) {
 <script type="application/json" data-task-inputs>[{"lines": ["Ada Lovelace", "ten", "10"], "turns": ["Name? ", "Age? ", "Age? ", "Happy birthday Ada Lovelace\nNext year: 11\n"]}, {"lines": ["Bo", "7"], "turns": ["Name? ", "Age? ", "Happy birthday Bo\nNext year: 8\n"]}, {"lines": ["Mia Li", "4x", "x4", "41"], "turns": ["Name? ", "Age? ", "Age? ", "Age? ", "Happy birthday Mia Li\nNext year: 42\n"]}, {"lines": ["Max", "-1", "99"], "turns": ["Name? ", "Age? ", "Age? ", "Happy birthday Max\nNext year: 100\n"]}, {"lines": ["Jo Ann Lee", "0"], "turns": ["Name? ", "Age? ", "Happy birthday Jo Ann Lee\nNext year: 1\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="Happy birthday Ada\n"><span>The card has only the first name. The function <code>fgets</code> reads the whole line, with its spaces.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Happy birthday [^\n]+\n\n"><span>An empty line stands after the name. The line break that was typed is still in the text.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?![^\n]*Next year)Happy birthday [^\n]+\n?(?![\s\S])"><span>The first line is there. The line with the age of next year is still missing.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="(?&lt;![\s\S])(?![^\n]*Next year)Happy birthday [^\n]+\n?(?![\s\S])"><span>The first line is there. The line with the age of next year is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="Next year: 10\n"><span>The number should be the age of next year, one more than the age that was typed.</span></template>
 <template data-task-hint data-phase="output" data-when-turn="^3$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
@@ -160,7 +160,7 @@ int main(void) {
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop read a new line each time, and does it end when the age has only digits?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop read a new line each time, and does it end when the age has only digits?</span></template>
-<template data-task-hint data-phase="more"><span>Your program asked again for an age that has only digits.</span></template>
+<template data-task-hint data-phase="more"><span>Your program still waits for input after an age that has only digits.</span></template>
 <template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
 <template data-task-pass><span>You wrote a whole program that checks what people type, from an empty file.</span></template>
 </article>

@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "4e7ed686d9e2265bfc31c5986486daab0118e46e2378d7257c371a5ebc6be535",
+ "id": "2c28be89782d1130b59dc7567f409552ca11a34e7d59b19d1d92c96761849949",
  "runtime": "v0.2.0-rc.3",
- "bytes": 2040238,
+ "bytes": 2040932,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -66,8 +66,8 @@
   },
   {
    "path": "chapters/arrays-text/write/index.html",
-   "bytes": 15227,
-   "sha256": "7a00f01ea09006df9ffdeac418987e9b61c49954d5d5b60cd4ea22b7cd70440d"
+   "bytes": 15309,
+   "sha256": "e2ad08feba4b438bd1fd7257ccff4789c46ab66a48702ede8baaabff6b5938c2"
   },
   {
    "path": "chapters/decisions-loops/index.html",
@@ -126,8 +126,8 @@
   },
   {
    "path": "chapters/decisions-loops/write/index.html",
-   "bytes": 13682,
-   "sha256": "421f85ee68503cecbb4e4a147e33839857b186ad13bd540e0ebd2aaf2038232e"
+   "bytes": 13713,
+   "sha256": "3233c289554695b14be45c43b6536c6af0948516f0157bb4287d5f524126d854"
   },
   {
    "path": "chapters/first-program/index.html",
@@ -222,7 +222,7 @@
   {
    "path": "chapters/functions/write/index.html",
    "bytes": 14350,
-   "sha256": "5a1b3eccbf6ecd32e4888eb45071f53d48cbb380b1ccc0e7d35bd8d335807bc2"
+   "sha256": "cd131c0ba4ba7b2e542c14ab6cf23a58503465c15175abc2a8d76a575777ec21"
   },
   {
    "path": "chapters/heap-memory/index.html",
@@ -267,7 +267,7 @@
   {
    "path": "chapters/heap-memory/write/index.html",
    "bytes": 14857,
-   "sha256": "63ca1f35af498cdf58c946eecf36b04bd2f4c64727e563c314c4c8b30fc6c0be"
+   "sha256": "b3d13bcc8030252e0a8056bbeeb50e0688a93403c13a353578d0c75e9250381f"
   },
   {
    "path": "chapters/lines-text/index.html",
@@ -316,8 +316,8 @@
   },
   {
    "path": "chapters/lines-text/write/index.html",
-   "bytes": 14827,
-   "sha256": "41a3ea339b14ab7c99851d318067a261a0a3a0e61f6f7dd86ede263fbcd704b1"
+   "bytes": 14860,
+   "sha256": "d790f8447589eeebc7227d5b889c8d8b9f6607677693a187025e081444ecce49"
   },
   {
    "path": "chapters/messages.mjs",
@@ -371,8 +371,8 @@
   },
   {
    "path": "chapters/number-limits/write/index.html",
-   "bytes": 13929,
-   "sha256": "88c7f6818c06b7e10709e4bf39b96998650482e83799301d053986ce3327d953"
+   "bytes": 14084,
+   "sha256": "32e616fb08e983c68a0ca9664efb9bd876918376537b9a37902b373a25b7bde7"
   },
   {
    "path": "chapters/pictures.mjs",
@@ -436,8 +436,8 @@
   },
   {
    "path": "chapters/pointers/write/index.html",
-   "bytes": 14048,
-   "sha256": "1e25e01b290f4bf7974d954ddcd360c5dd56e97685f9af74e5a9d606429b0f20"
+   "bytes": 14441,
+   "sha256": "cf6ab230a7dcb1b9a0879b5a02485686dcf0965e0a99777632b995dc4d35cd75"
   },
   {
    "path": "chapters/project.mjs",
@@ -497,7 +497,7 @@
   {
    "path": "chapters/structs/write/index.html",
    "bytes": 14951,
-   "sha256": "a5d7bff4f142b7bf7a7e5741a906615c3315e5d7716cd669078e937bdf73817f"
+   "sha256": "8d1b25e6d3e3f8fa6eb2e18735e161a8d475e78cfd76c289781aad1a71c713f8"
   },
   {
    "path": "chapters/values/index.html",

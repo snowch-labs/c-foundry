@@ -111,9 +111,9 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["500000000"], "turns": ["Number? ", "Last: 2000000000\nDoubled: 2\n"]}, {"lines": ["1"], "turns": ["Number? ", "Last: 1073741824\nDoubled: 30\n"]}, {"lines": ["3"], "turns": ["Number? ", "Last: 1610612736\nDoubled: 29\n"]}, {"lines": ["2147483647"], "turns": ["Number? ", "Last: 2147483647\nDoubled: 0\n"]}, {"lines": ["1073741823"], "turns": ["Number? ", "Last: 2147483646\nDoubled: 1\n"]}, {"lines": ["1073741824"], "turns": ["Number? ", "Last: 1073741824\nDoubled: 0\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="Last: -\d+"><span>The last number is below 0, so the program went past the largest int. Check before you double the number.</span></template>
-<template data-task-hint data-phase="output" data-when-output="Last: 0\n"><span>The last number is 0, so the program went past the largest int. Check before you double the number.</span></template>
-<template data-task-hint data-phase="output" data-when-output="Last: 1000000000\n"><span>The number can be doubled once more. Compare with half of the largest int, and let the number be equal to it.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^1$" data-when-output="Last: -\d+"><span>The last number is below 0, so the program went past the largest int. Check before you double the number.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^1$" data-when-output="(?&lt;![\s\S])Last: 0\n?(?:Doubled: \d+\n?)?(?![\s\S])"><span>The last number is 0, so the program went past the largest int. Check before you double the number.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: 1000000000\n?(?:Doubled: \d+\n?)?(?![\s\S])"><span>The number can be doubled once more. Does the program double in a loop, and does it compare the number with half of the largest int?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: 500000000\n?(?![\s\S])"><span>The program prints the number as it was typed. The next part is the loop that doubles the number.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\n?(?![\s\S])"><span>The last number is there. The line that says how many times is still missing.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Last: \d+\nDoubled: \d+\n?(?![\s\S])"><span>Compare both lines with the expected output. A number that is exactly half of the largest int can still be doubled.</span></template>
@@ -123,7 +123,7 @@ int main(void) {
 <template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop end when the number is larger than half of the largest int?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop end when the number is larger than half of the largest int?</span></template>
-<template data-task-hint data-phase="more"><span>Your program asked for a second number. It should ask once.</span></template>
+<template data-task-hint data-phase="more"><span>Your program waits for a second number. It should ask once.</span></template>
 <template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
 <template data-task-pass><span>You wrote a whole program that stays inside the limits of an int, from an empty file.</span></template>
 </article>
