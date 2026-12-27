@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: MIT */
+/* The tabs of a program of several files (file-tabs.mjs). The colour names come from
+   course-parts.css. The chosen tab looks like the top of the editor below it, and is
+   bold with a bar on top, so the choice does not depend on colour. The tabs wrap onto
+   more rows on a narrow screen or with large text; a long name breaks. */
+.file-tabs { display:flex; flex-wrap:wrap; gap:4px; margin:.6rem 0 0 }
+.file-tabs[hidden], .file-note[hidden] { display:none }
+.file-tab { display:inline-flex; align-items:center; gap:.4rem; min-width:44px; min-height:44px; max-width:100%; padding:0 .6rem;
+  font:max(15px,.9rem)/1.2 var(--mono,ui-monospace,monospace); color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-bottom:0; border-radius:var(--round-s,.5rem) var(--round-s,.5rem) 0 0;
+  box-shadow:inset 0 3px 0 transparent; cursor:pointer; touch-action:manipulation }
+.file-name { overflow-wrap:anywhere; text-align:start }
+.file-tab[aria-selected=true] { font-weight:700; color:var(--code-ink); background:var(--code-bg); border-color:var(--code-bg);
+  box-shadow:inset 0 3px 0 var(--code-mark) }
+.file-tab:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.file-fault { flex:none; width:.6rem; height:.6rem; border-radius:50%; background:var(--accent) }
+.file-tab[aria-selected=true] .file-fault { background:var(--code-mark) }
+.file-tab .visually-hidden { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.file-note { margin:.5rem 0 0; font-size:var(--small,.9rem); color:var(--muted) }
+@media (forced-colors:active) {
+  .file-tab[aria-selected=true] { border:2px solid Highlight; border-bottom:0 }
+  .file-fault { background:CanvasText }
+}
