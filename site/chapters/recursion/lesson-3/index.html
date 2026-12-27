@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>18.3 Handing the answer back · Chapter 18 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../c-foundry.css?v=8d422d38e392">
+<script src="../../../theme.js?v=8d422d38e392"></script>
+<script type="module" src="../../../app.mjs?v=8d422d38e392"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="recursion-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">18.3 Handing the answer back</h1>
+<div class="intro">
+<p>The binary search of <a href="../../searching/lesson-1/">Lesson 17.1</a> can also call itself. find looks at the middle of the places lo to hi - 1, and then calls find on the half that can hold x. Line 5 shows lo and hi at the start of each call.</p>
+<p>The search is for 12. The first call looks at 25, in place 4.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-recursion-3">main.c<span class="visually-hidden"> for lesson 18.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 18.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</pre>
+<textarea id="code-recursion-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="26" aria-describedby="position-recursion-3">#include &lt;stdio.h&gt;
+
+int find(int *a, int lo, int hi,
+         int x) {
+    printf(&quot;lo=%d hi=%d\n&quot;, lo, hi);
+    if (lo &gt;= hi) {
+        return -1;
+    }
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) {
+        return mid;
+    }
+    if (a[mid] &lt; x) {
+        return find(a, mid + 1,
+                    hi, x);
+    }
+    return find(a, lo, mid, x);
+}
+
+int main(void) {
+    int a[8] = {3, 8, 12, 20,
+                25, 31, 40, 47};
+    int at = find(a, 0, 8, 12);
+    printf(&quot;place %d\n&quot;, at);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-recursion-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-recursion-3" data-predict data-answer="A" data-answer-text="place 2">
+<p><span class="lesson-question" id="question-recursion-3">The first call does not find 12 in place 4. What does line 24 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-recursion-3">
+<label class="lesson-choice"><input type="radio" name="predict-recursion-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">place 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">place -1</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The second call finds 12 in place 2 and hands back 2. The first call hands back that same 2 on line 17, which hands on the answer of the call.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The first call does not find 12 in its middle place, but it does not hand back -1. Line 17 hands back what the next call hands back, and that call finds 12 in place 2.</template>
+<template data-feedback=""><strong>Answer: place 2.</strong> The second call finds 12 in place 2 and hands back 2. The first call hands back that same 2 on line 17.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which place does the last line show?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 18.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-recursion-3">Output<span class="visually-hidden"> of lesson 18.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recursion-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>lo=0 hi=8
+lo=0 hi=4
+place 2</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 176" role="img" aria-label="Three open calls: main called find(a, 0, 8, 12), and that call called find(a, 0, 4, 12), which finds 12 in place 2. Arrows go up: the last call hands back 2 to the first, and the first hands back the same 2 to main."><rect class="fig-box" x="6" y="8" width="196" height="36" rx="3"/><text class="fig-name" x="16" y="32" text-anchor="start">main</text><rect class="fig-box" x="6" y="60" width="196" height="36" rx="3"/><text class="fig-name" x="16" y="84" text-anchor="start">find(a, 0, 8, 12)</text><rect class="fig-box is-hot" x="6" y="112" width="196" height="36" rx="3"/><text class="fig-name" x="16" y="136" text-anchor="start">find(a, 0, 4, 12)</text><text class="fig-under" x="104" y="166" text-anchor="middle">finds 12 in place 2</text><path class="fig-arrow" d="M226 78 L226 44"/><path class="fig-head" d="M226 32 L232.5 44.0 L219.5 44.0 Z"/><text class="fig-tag" x="248" y="61" text-anchor="start">2</text><path class="fig-arrow" d="M226 130 L226 96"/><path class="fig-head" d="M226 84 L232.5 96.0 L219.5 96.0 Z"/><text class="fig-tag" x="248" y="113" text-anchor="start">2</text><text class="fig-under" x="294" y="166" text-anchor="end">hands back</text></svg>
+<figcaption>The last call finds 12 and hands back 2. The first call hands back the same 2 to main.</figcaption>
+</figure>
+<p>Each call hands back an answer, and the call that made it gets that answer. Line 17 hands back, unchanged, what the next call hands back. So the place that the last call finds goes back through each open call, to main.</p>
+<p>Lines 6 to 8 are the base case for a value that is not in the list: with no place left, find hands back -1, and that -1 goes back in the same way. Each call has half the places of the call before it, so for n values there are only about log₂ n calls, as the loop of Lesson 17.1 needs only about log₂ n looks.</p>
+<p>A call can also change the answer on the way back. sum in <a href="../lesson-1/">Lesson 18.1</a> added its own n to the answer of its call.</p>
+<h3>Watch for</h3>
+<p>An answer that a call does not hand back is lost. Without return on line 17, the call still runs, but find ends without handing back a value: GCC warns, and the place that comes back is wrong, or right only by luck.</p>
+<p class="takeaway"><strong>Remember:</strong> The answer of the last call goes back through each open call. A call hands it on unchanged, as find does, or changes it on the way, as sum does.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 23, change 12 to 13. Predict the last line.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-recursion-3" data-fix data-fix-no-warnings data-fix-variant-pattern="\{10, 7, 10, 9," data-fix-variant-replacement="{10, 10, 10, 9," data-fix-variant-find="the line with the scores 10, 7, 10, 9" data-fix-variant-change="the second score to 10" aria-label="Fix this code">
+<p data-fix-goal>The function tens should count how many of the first n scores are 10: as many as among the first n - 1 scores, and one more if score n is 10. Four scores are 10, but the program shows 1: one line throws away the answer of the call on line 9.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>tens: 4</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// How many of the first n scores
+// are 10.
+int tens(int *s, int n) {
+    if (n == 0) {
+        return 0;
+    }
+    int rest = tens(s, n - 1);
+    if (s[n - 1] == 10) {
+        return 1;
+    }
+    return rest;
+}
+
+int main(void) {
+    int s[7] = {10, 7, 10, 9,
+                10, 8, 10};
+    int t = tens(s, 7);
+    printf(&quot;tens: %d\n&quot;, t);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>tens: 5</pre>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])tens: 7(?![\s\S])">Now every score counts. Add 1 to rest only when score n is 10.</template>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call of tens hand on a smaller n, and does line 6 stop the calls at 0?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the scores 10, 7, 10, 9.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the second score to 10, and Output did not show tens: 5. Does tens add 1 to the answer of its call when score n is 10?</template>
+<template data-hint-general>Follow tens(s, 3) on paper: rest is the count for the first two scores, 1. The third score is 10, so what should the call hand back?</template>
+<template data-fix-pass>When score n is 10, tens hands back rest + 1: the answer of its call, with one more.</template>
+<template data-answer data-answer-lines="11"><p>Hand back the answer of the call, with one more:</p>
+<pre class="code-block">        return rest + 1;</pre>
+<p>return 1; threw away rest, the count of the scores before.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 18.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 18.4 How deep the calls go</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 18.2 The calls that are still open</a><a rel="next" href="../lesson-4/">Next: 18.4 How deep the calls go</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

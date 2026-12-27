@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 18 task: everyone in a team · Chapter 18 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../c-foundry.css?v=8d422d38e392">
+<script src="../../../theme.js?v=8d422d38e392"></script>
+<script type="module" src="../../../app.mjs?v=8d422d38e392"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="recursion-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 18 task: everyone in a team</h1>
+<div class="intro">
+<p>A table of staff names the boss of each person by row number, in the array boss, outside every function as in <a href="../lesson-6/">Lesson 18.6</a>. Ada, in row 0, has no boss. The program asks for a row until you type a number that is not a row, such as -1. For each row it shows the person and everyone under them, and the size of their team: everyone under them, at any depth.</p>
+<p>Write show, which prints the people as show printed the rows in <a href="../lesson-6/">Lesson 18.6</a>, and team, which counts them.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 4 and -1. Eve, in row 4, is the boss of Gus and Hal, and Gus is the boss of Ivy.</p>
+<div class="wanted-output"><pre data-task-shown>Row? <b class="program-typed">4</b>
+Eve
+  Gus
+    Ivy
+  Hal
+Team: 3
+Row? <b class="program-typed">-1</b></pre></div>
+<section><h2>Try it</h2><ol>
+<li>Write show: two spaces for each step of d, then the name of row on a line of its own. Then call show for each person whose boss is row, with d + 1. Build and run: Team still shows 0.</li>
+<li>Write team: start a count at 0. For each person i whose boss is row, add 1 for that person and team(i) for everyone under them. Then hand back the count.</li>
+</ol><p>Keep the function main as it is. Build and run after each part. When your program ends, the page types other rows into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-recursion-task">main.c<span class="visually-hidden"> for the Chapter 18 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 18 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36</pre>
+<textarea id="code-recursion-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="36" aria-describedby="position-recursion-task">#include &lt;stdio.h&gt;
+
+char *name[9] = {&quot;Ada&quot;, &quot;Ben&quot;, &quot;Cy&quot;,
+                 &quot;Dee&quot;, &quot;Eve&quot;,
+                 &quot;Finn&quot;, &quot;Gus&quot;,
+                 &quot;Hal&quot;, &quot;Ivy&quot;};
+int boss[9] = {-1, 0, 0, 1, 1, 2,
+               4, 4, 6};
+
+// Shows the name of row, and under
+// it everyone under row, with two
+// spaces for each step down. d is
+// the depth of row.
+void show(int row, int d) {
+}
+
+// How many people are under row:
+// the people whose boss is row, and
+// everyone under each of them.
+int team(int row) {
+    return 0;
+}
+
+int main(void) {
+    int row = 0;
+    printf(&quot;Row? &quot;);
+    scanf(&quot;%d&quot;, &amp;row);
+    while (row &gt;= 0 &amp;&amp; row &lt; 9) {
+        show(row, 0);
+        int n = team(row);
+        printf(&quot;Team: %d\n&quot;, n);
+        printf(&quot;Row? &quot;);
+        scanf(&quot;%d&quot;, &amp;row);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-recursion-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 18 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 18 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-recursion-task">Output<span class="visually-hidden"> of the Chapter 18 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recursion-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="15-21"><p>These lines go in place of lines 15 to 21, from the closing brace of show to the return line of team:</p>
+<pre class="code-block">    for (int i = 0; i &lt; d; i++) {
+        printf(&quot;  &quot;);
+    }
+    printf(&quot;%s\n&quot;, name[row]);
+    for (int i = 0; i &lt; 9; i++) {
+        if (boss[i] == row) {
+            show(i, d + 1);
+        }
+    }
+}
+
+// How many people are under row:
+// the people whose boss is row, and
+// everyone under each of them.
+int team(int row) {
+    int n = 0;
+    for (int i = 0; i &lt; 9; i++) {
+        if (boss[i] == row) {
+            n = n + 1 + team(i);
+        }
+    }
+    return n;</pre>
+<p>Each function handles one person, and calls itself for each person under them, so it reaches everyone below, at any depth.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["4", "-1"], "turns": ["Row? ", "Eve\n  Gus\n    Ivy\n  Hal\nTeam: 3\nRow? ", ""]}, {"lines": ["-1"], "turns": ["Row? ", ""]}, {"lines": ["3", "-1"], "turns": ["Row? ", "Dee\nTeam: 0\nRow? ", ""]}, {"lines": ["0", "-1"], "turns": ["Row? ", "Ada\n  Ben\n    Dee\n    Eve\n      Gus\n        Ivy\n      Hal\n  Cy\n    Finn\nTeam: 8\nRow? ", ""]}, {"lines": ["1", "2", "-1"], "turns": ["Row? ", "Ben\n  Dee\n  Eve\n    Gus\n      Ivy\n    Hal\nTeam: 5\nRow? ", "Cy\n  Finn\nTeam: 1\nRow? ", ""]}, {"lines": ["8", "6", "-1"], "turns": ["Row? ", "Ivy\nTeam: 0\nRow? ", "Gus\n  Ivy\nTeam: 1\nRow? ", ""]}, {"lines": ["9"], "turns": ["Row? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n    Ivy\n  Hal\nTeam: 2\nRow\? (?![\s\S])"><span>Your Team line leaves out some people under the row. Does team look at every person, and add 1 and team(i) for each person i whose boss is row?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n  Hal\nTeam: \d+\nRow\? (?![\s\S])"><span>Your program leaves out people further down. Does show look at every person, and call itself for each person whose boss is row?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?!Eve\n  Gus\n    Ivy\n  Hal\n) *Eve\n *Gus\n *Ivy\n *Hal\nTeam: \d+\nRow\? (?![\s\S])"><span>Each name is right, but the spaces are not. Each call of show for a person under row gets d + 1, and the line starts with two spaces for each step.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does each loop stay inside the arrays, and does each call of show and team go to a person under row?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end, and each call go to a person under row?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end, and each call go to a person under row?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another row after the last one. Keep the function main as it is.</span></template>
+<template data-task-hint data-phase="output"><span>Some lines did not come out right for the rows that the page typed. Compare each line with the example at the top.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>show and team each handle one person, and call themselves for each person under them, so they reach everyone in the team.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 18</h2>
+<p data-progress data-lessons="recursion-1 recursion-2 recursion-3 recursion-4 recursion-5 recursion-6 recursion-task" data-finished="You have finished Chapter 18." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: the path to a row</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 18.6 A tree in a table</a><a href="../">Back to Chapter 18 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
