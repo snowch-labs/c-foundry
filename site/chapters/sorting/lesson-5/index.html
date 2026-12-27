@@ -75,7 +75,7 @@ int main(void) {
 <p class="code-place" id="position-sorting-5" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-sorting-5" data-predict data-answer="A" data-answer-text="From n = 8">
-<p><span class="lesson-question" id="question-sorting-5">From which n on does merge sort make fewer moves than insertion sort?</span></p>
+<p><span class="lesson-question" id="question-sorting-5">In Output, from which n on does merge sort make fewer moves than insertion sort?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-sorting-5">
 <label class="lesson-choice"><input type="radio" name="predict-sorting-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>From n = 8</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-sorting-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>From n = 2, for every n</span></label>
@@ -113,12 +113,12 @@ int main(void) {
 16: 120 64
 32: 496 160
 64: 2016 384</pre>
-<p>Up to n = 4 insertion sort makes fewer moves. From n = 8 on, merge sort makes fewer, and the gap grows: at n = 64, 384 moves against 2016.</p>
-<p>That is what O says, and also what it does not say. Here is its exact meaning. A count f(n) is O(g(n)) if there are a number c, the constant, and a number n₀, the threshold, such that f(n) ≤ c × g(n) for every n from n₀ on. Small n below n₀ do not count, and neither does the constant.</p>
+<p>In Output, up to n = 4 insertion sort makes fewer moves. From n = 8 on, merge sort makes fewer, and the gap grows: at n = 64, 384 moves against 2016.</p>
+<p>That is what O of <a href="../../counting-work/lesson-2/">Lesson 16.2</a> says, and also what it does not say. Here is its exact meaning. A count f(n) is O(g(n)) if there are a number c, the constant, and a number n₀, the threshold, such that f(n) ≤ c × g(n) for every n from n₀ on. Small n below n₀ do not count, and neither does the constant.</p>
 <div class="table-box"><table><caption>Two counts in this exact form</caption><thead><tr><th scope="col">Count</th><th scope="col">Is at most</th><th scope="col">So it is</th></tr></thead><tbody><tr><td>n(n - 1) / 2</td><td>½ × n², for every n from 1</td><td>O(n²), with c = ½ and n₀ = 1</td></tr>
 <tr><td>n log₂ n</td><td>1 × n log₂ n, for every n from 1</td><td>O(n log n), with c = 1 and n₀ = 1</td></tr></tbody></table></div>
 <p>A count that is O(n log n) falls below one that grows like n² from some n on, whatever the constants, because n / log₂ n grows without end. Below that n, the other count can be smaller.</p>
-<p>Merge sort also copies each value into t before it copies it back. Count those copies too, and its moves double: 2 n log₂ n, so c = 2. Then insertion sort makes fewer moves up to n = 16, and merge sort wins only from n = 32. The constant moves the threshold. It does not change which sort wins for large n.</p>
+<p>Merge sort also copies each value into t before it copies it back. Count those copies too, and its moves double: 2 n log₂ n, so c = 2. Then, for the n of Output, insertion sort makes fewer moves up to n = 16, and merge sort makes fewer only from n = 32. The constant moves the threshold. It does not change which sort wins for large n.</p>
 <p>So choose by the data. For a few values, insertion sort is short, needs no second array, and makes few moves. Sort functions of real libraries often sort the small parts of a large list with insertion sort.</p>
 <h3>Watch for</h3>
 <p>O(n log n) does not mean fewer steps for every n. When the lists of your program are small, compare the counts for the sizes it really has.</p>

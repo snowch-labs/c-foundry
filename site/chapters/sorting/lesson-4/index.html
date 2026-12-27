@@ -24,6 +24,7 @@
 <div class="intro">
 <p>msort sorts a list in three steps: it sorts the first half by calling itself, then the second half, which starts at a + h, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>, and then it merges the two halves into t. merge.c holds the loops of <a href="../lesson-3/">Lesson 19.3</a> as the function merge, for na and nb values.</p>
 <p>A part with fewer than 2 values is in order already: that is the base case, on line 6 of main.c. Line 15 of main.c counts each value that msort copies back from t after a merge, and line 22 shows the first and the last value of the sorted list, then the moves.</p>
+<p>The program is in three files, as in <a href="../../several-files/lesson-1/">Lesson 14.1</a> and <a href="../../several-files/lesson-2/">Lesson 14.2</a>. t and moves are outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>, so every call of msort uses the same t and adds to the same moves.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -198,7 +199,7 @@ void merge(int *a, int na, int *b,
 <p>For n values that is n × log₂ n moves, written n log₂ n, and the looks are fewer than the moves. This way to sort is called merge sort. Its work for n values, T(n), is the work for two halves and one merge of n values: T(n) = 2T(n/2) + n. Each level adds n, and there are log₂ n levels: n log₂ n, O(n log n), whatever the order of the values.</p>
 <div class="table-box"><table><caption>Moves for n values</caption><thead><tr><th scope="col">n</th><th scope="col">Insertion sort, reversed</th><th scope="col">Merge sort</th></tr></thead><tbody><tr><td>8</td><td>28</td><td>24</td></tr>
 <tr><td>1,024</td><td>about 520,000</td><td>10,240</td></tr>
-<tr><td>about 1 million</td><td>about 550,000 million</td><td>about 21 million</td></tr></tbody></table></div>
+<tr><td>2²⁰, about 1 million</td><td>about 550,000 million</td><td>about 21 million</td></tr></tbody></table></div>
 <p>Merge sort needs t, a second array as large as the list: memory that insertion sort does not need.</p>
 <h3>Watch for</h3>
 <p>The second half starts at a + h. A call msort(a, n - h) would sort the first values again, and merge would get a second half that is not in order.</p>
