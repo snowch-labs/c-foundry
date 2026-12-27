@@ -1171,7 +1171,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('more-pointers-%d' % n for n in range(1, 7)),
             *('bits-bytes-%d' % n for n in range(1, 8)),
             *('files-%d' % n for n in range(1, 8)),
-            *('several-files-%d' % n for n in range(1, 7,
+            *('several-files-%d' % n for n in range(1, 7)),
             *('counting-work-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
