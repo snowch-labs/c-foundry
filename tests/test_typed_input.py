@@ -10,6 +10,7 @@ import json
 import os
 import pty
 import re
+import resource
 import select
 import shutil
 import subprocess
@@ -21,6 +22,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from test_pilot import fix_verdict
+
+# No core dumps from the programs under test, as in the guest. A crash that hands its
+# core to a collector (a core_pattern that is a pipe, as on some CI machines) sleeps
+# while the core is written, and typed() would take it for a program waiting to read.
+# The limit 1, not 0, also stops a core sent to a pipe.
+resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
 
 ROOT = Path(__file__).resolve().parent.parent
 
