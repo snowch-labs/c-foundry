@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>18.2 The calls that are still open · Chapter 18 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../c-foundry.css?v=deca042d6127">
+<script src="../../../theme.js?v=deca042d6127"></script>
+<script type="module" src="../../../app.mjs?v=deca042d6127"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 2 of 6</span></p>
+<article id="lesson-2" data-lesson="recursion-2" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">18.2 The calls that are still open</h1>
+<div class="intro">
+<p>In <a href="../lesson-1/">Lesson 18.1</a> each call of sum waited for the call it made. The function down prints a line when it starts, on line 4, and a line before it ends, on line 8. A call is open from the moment it starts until it ends.</p>
+<p>The first three lines that the program prints are open 3, open 2 and open 1.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-recursion-2">main.c<span class="visually-hidden"> for lesson 18.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 18.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-recursion-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-recursion-2">#include &lt;stdio.h&gt;
+
+void down(int n) {
+    printf(&quot;open %d\n&quot;, n);
+    if (n &gt; 1) {
+        down(n - 1);
+    }
+    printf(&quot;close %d\n&quot;, n);
+}
+
+int main(void) {
+    down(3);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-recursion-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-recursion-2" data-predict data-answer="A" data-answer-text="close 1, close 2, close 3">
+<p><span class="lesson-question" id="question-recursion-2">Line 8 prints the last three lines. What are they?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-recursion-2">
+<label class="lesson-choice"><input type="radio" name="predict-recursion-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">close 1
+close 2
+close 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">close 3
+close 2
+close 1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">close 1
+close 1
+close 1</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> down(1) is the last call to start and the first to end. Then down(2) goes on after line 6 and prints close 2, and then down(3) prints close 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> down(3) started first, but it cannot end before the call it made on line 6 has ended. The newest call ends first: close 1, then close 2, then close 3.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Each call has its own n. In down(1), n holds 1, but the n of down(2) still holds 2 when down(2) goes on after line 6.</template>
+<template data-feedback=""><strong>Answer: close 1, close 2, close 3.</strong> The newest call ends first, and each call has its own n.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>In which order do the close lines come?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 18.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-recursion-2">Output<span class="visually-hidden"> of lesson 18.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recursion-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>open 3
+open 2
+open 1
+close 1
+close 2
+close 3</pre>
+<figure class="lesson-figure" data-frames aria-label="The open calls of down, from open 1 to close 3">
+<ol class="fig-frames">
+<li><pre class="fig-code"><code><span class="is-now"><b>4</b>printf(&quot;open %d\n&quot;, n);</span><span><b>6</b>down(n - 1);</span><span><b>8</b>printf(&quot;close %d\n&quot;, n);</span></code></pre>
+<svg viewBox="0 0 300 184" role="img" aria-label="Three open calls of down, newest first: n is 1, and it has printed open 1; n is 2, waiting at line 6; n is 3, waiting at line 6. Below them main, waiting at line 12."><rect class="fig-box is-hot" x="6" y="8" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="32" text-anchor="start">down  n = 1</text><text class="fig-under" x="284" y="31" text-anchor="end">prints open 1</text><rect class="fig-box" x="6" y="52" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="76" text-anchor="start">down  n = 2</text><text class="fig-under" x="284" y="75" text-anchor="end">waits at line 6</text><rect class="fig-box" x="6" y="96" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="120" text-anchor="start">down  n = 3</text><text class="fig-under" x="284" y="119" text-anchor="end">waits at line 6</text><rect class="fig-box" x="6" y="140" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="164" text-anchor="start">main</text><text class="fig-under" x="284" y="163" text-anchor="end">waits at line 12</text></svg>
+<p>down(1) has printed open 1. Three calls of down are open, each with its own n. down(2) and down(3) wait at line 6.</p></li>
+<li><pre class="fig-code"><code><span><b>4</b>printf(&quot;open %d\n&quot;, n);</span><span><b>6</b>down(n - 1);</span><span class="is-now"><b>8</b>printf(&quot;close %d\n&quot;, n);</span></code></pre>
+<svg viewBox="0 0 300 184" role="img" aria-label="The same three open calls of down. The newest, with n 1, prints close 1. The calls with n 2 and n 3 still wait at line 6."><rect class="fig-box is-hot" x="6" y="8" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="32" text-anchor="start">down  n = 1</text><text class="fig-under" x="284" y="31" text-anchor="end">prints close 1</text><rect class="fig-box" x="6" y="52" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="76" text-anchor="start">down  n = 2</text><text class="fig-under" x="284" y="75" text-anchor="end">waits at line 6</text><rect class="fig-box" x="6" y="96" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="120" text-anchor="start">down  n = 3</text><text class="fig-under" x="284" y="119" text-anchor="end">waits at line 6</text><rect class="fig-box" x="6" y="140" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="164" text-anchor="start">main</text><text class="fig-under" x="284" y="163" text-anchor="end">waits at line 12</text></svg>
+<p>In down(1), n is 1, so line 5 skips the call. down(1) prints close 1, and then it ends: its n is gone.</p></li>
+<li><pre class="fig-code"><code><span><b>4</b>printf(&quot;open %d\n&quot;, n);</span><span><b>6</b>down(n - 1);</span><span class="is-now"><b>8</b>printf(&quot;close %d\n&quot;, n);</span></code></pre>
+<svg viewBox="0 0 300 184" role="img" aria-label="Two open calls of down are left. The newest, with n 2, goes on after line 6 and prints close 2. The call with n 3 still waits at line 6."><rect class="fig-box is-hot" x="6" y="8" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="32" text-anchor="start">down  n = 2</text><text class="fig-under" x="284" y="31" text-anchor="end">prints close 2</text><rect class="fig-box" x="6" y="52" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="76" text-anchor="start">down  n = 3</text><text class="fig-under" x="284" y="75" text-anchor="end">waits at line 6</text><rect class="fig-box" x="6" y="96" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="120" text-anchor="start">main</text><text class="fig-under" x="284" y="119" text-anchor="end">waits at line 12</text></svg>
+<p>down(2) goes on after line 6, with its own n, which still holds 2, and prints close 2.</p></li>
+<li><pre class="fig-code"><code><span><b>4</b>printf(&quot;open %d\n&quot;, n);</span><span><b>6</b>down(n - 1);</span><span class="is-now"><b>8</b>printf(&quot;close %d\n&quot;, n);</span></code></pre>
+<svg viewBox="0 0 300 184" role="img" aria-label="One open call of down is left, with n 3. It prints close 3 and ends. Then only main is open."><rect class="fig-box is-hot" x="6" y="8" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="32" text-anchor="start">down  n = 3</text><text class="fig-under" x="284" y="31" text-anchor="end">prints close 3</text><rect class="fig-box" x="6" y="52" width="288" height="36" rx="3"/><text class="fig-name" x="16" y="76" text-anchor="start">main</text><text class="fig-under" x="284" y="75" text-anchor="end">waits at line 12</text></svg>
+<p>down(3) prints close 3 and ends. Only main is open now.</p></li>
+</ol>
+<div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
+</figure>
+<p>Just after open 1, three calls of down are open. Each open call has its own n: when down(1) ends, the n of down(2) still holds 2.</p>
+<p>The newest open call always ends first. That is why the close lines come in the opposite order to the open lines. In <a href="../../find-faults/lesson-5/">Lesson 15.5</a>, the GDB command backtrace listed the calls that are still open in the same way: the newest first.</p>
+<h3>Watch for</h3>
+<p>A line after the call, such as line 8, runs only when the call has ended, and every call that it made has ended too. A line before the call, such as line 4, runs on the way in.</p>
+<p class="takeaway"><strong>Remember:</strong> A call stays open until it ends, and each open call keeps its own variables. The newest open call ends first.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 12, change down(3) to down(4). Predict how many lines Output shows.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-recursion-2" data-fix data-fix-variant-pattern="up\(4\);" data-fix-variant-replacement="up(6);" data-fix-variant-find="the line that calls up(4)" data-fix-variant-change="the call to up(6)" aria-label="Fix this code">
+<p data-fix-goal>The function up should print the numbers from 1 to k, one on each line, the smallest first. It prints them the largest first, because one line runs on the way in, and not on the way back.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>1
+2
+3
+4</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+void up(int k) {
+    if (k &gt; 0) {
+        printf(&quot;%d\n&quot;, k);
+        up(k - 1);
+    }
+}
+
+int main(void) {
+    up(4);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>1
+2
+3
+4
+5
+6</pre>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])4\n3\n2\n1(?![\s\S])">Output still shows the largest number first. Which line prints k, and does it run before or after the call that prints the smaller numbers?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])0\n1\n2\n3\n4(?![\s\S])">Output starts with 0: the call up(0) printed too. Keep the line that prints k inside the if, so that up(0) prints nothing.</template>
+<template data-fix-hint data-phase="timeout">The program ran on and on. Does each call of up hand on a smaller number, and does the if stop the calls at 0?</template>
+<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Does each call of up hand on a smaller number, and does the if stop the calls at 0?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that calls up(4).</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the call to up(6), and Output did not show the numbers from 1 to 6. Does up print each number after the call that prints the smaller numbers?</template>
+<template data-hint-general>Follow up(2) on paper. Which line prints 2, and does it run before or after the call up(1) has printed 1?</template>
+<template data-fix-pass>Now up prints k on the way back: after up(k - 1) has printed the smaller numbers.</template>
+<template data-answer data-answer-lines="5-6"><p>Make the call first, and print k after it:</p>
+<pre class="code-block">        up(k - 1);
+        printf(&quot;%d\n&quot;, k);</pre>
+<p>The line that prints k runs only when up(k - 1) has ended, and that call has printed 1 to k - 1.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 18.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 18.3 Handing the answer back</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 18.1 A function that calls itself</a><a rel="next" href="../lesson-3/">Next: 18.3 Handing the answer back</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

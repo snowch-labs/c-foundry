@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>18.5 Two calls: a tree of calls · Chapter 18 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=deca042d6127">
+<link rel="stylesheet" href="../../../c-foundry.css?v=deca042d6127">
+<script src="../../../theme.js?v=deca042d6127"></script>
+<script type="module" src="../../../app.mjs?v=deca042d6127"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="recursion-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">18.5 Two calls: a tree of calls</h1>
+<div class="intro">
+<p>A function can call itself more than once. total adds up the values from place lo up to, but not with, place hi. It splits the places into two halves, and calls itself for each half. A part with one value is the base case.</p>
+<p>Line 5 counts each call in the variable calls of main, through a pointer, as in <a href="../../pointers/lesson-2/">Lesson 7.2</a>.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-recursion-5">main.c<span class="visually-hidden"> for lesson 18.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 18.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</pre>
+<textarea id="code-recursion-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="22" aria-describedby="position-recursion-5">#include &lt;stdio.h&gt;
+
+int total(int *a, int lo, int hi,
+          int *calls) {
+    *calls = *calls + 1;
+    if (hi - lo == 1) {
+        return a[lo];
+    }
+    int mid = (lo + hi) / 2;
+    return total(a, lo, mid, calls)
+         + total(a, mid, hi, calls);
+}
+
+int main(void) {
+    int a[8] = {4, 1, 7, 3,
+                9, 2, 6, 5};
+    int calls = 0;
+    int t = total(a, 0, 8, &amp;calls);
+    printf(&quot;total %d\n&quot;, t);
+    printf(&quot;calls %d\n&quot;, calls);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-recursion-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-recursion-5" data-predict data-answer="A" data-answer-text="calls 15">
+<p><span class="lesson-question" id="question-recursion-5">Line 20 shows how many times total was called for the 8 values. What does it show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-recursion-5">
+<label class="lesson-choice"><input type="radio" name="predict-recursion-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">calls 15</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">calls 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">calls 4</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> There is 1 call for all 8 values, 2 calls for the halves of 4 values, 4 calls for the parts of 2, and 8 calls for single values: 1 + 2 + 4 + 8 = 15.</template>
+<template data-feedback="B"><strong>You chose B.</strong> There is one call for each value, 8 in all, but also a call for each part that is split in two: 1 + 2 + 4 more. In all, 15.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Halving 8 values takes 4 levels, as in a binary search. But here each call splits, and calls itself twice, so each level has twice as many calls as the level above: 1 + 2 + 4 + 8 = 15.</template>
+<template data-feedback=""><strong>Answer: calls 15.</strong> There is 1 call for all 8 values, 2 calls for the halves, 4 for the parts of 2, and 8 for single values: 1 + 2 + 4 + 8 = 15.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which number does the last line show?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 18.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-recursion-5">Output<span class="visually-hidden"> of lesson 18.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recursion-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>total 37
+calls 15</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 180" role="img" aria-label="The calls of total as a tree, with the total each call hands back. At the top one call for all 8 values hands back 37. It makes two calls, for the halves, which hand back 15 and 22. They make four calls, which hand back 5, 10, 11 and 11. At the bottom are eight calls, one for each value: 4, 1, 7, 3, 9, 2, 6 and 5. The counts of calls are 1, 2, 4 and 8."><path class="fig-arrow is-copy" d="M124.5 52 L64.5 64"/><path class="fig-arrow is-copy" d="M124.5 52 L184.5 64"/><path class="fig-arrow is-copy" d="M64.5 92 L34.5 104"/><path class="fig-arrow is-copy" d="M64.5 92 L94.5 104"/><path class="fig-arrow is-copy" d="M184.5 92 L154.5 104"/><path class="fig-arrow is-copy" d="M184.5 92 L214.5 104"/><path class="fig-arrow is-copy" d="M34.5 132 L19.5 144"/><path class="fig-arrow is-copy" d="M34.5 132 L49.5 144"/><path class="fig-arrow is-copy" d="M94.5 132 L79.5 144"/><path class="fig-arrow is-copy" d="M94.5 132 L109.5 144"/><path class="fig-arrow is-copy" d="M154.5 132 L139.5 144"/><path class="fig-arrow is-copy" d="M154.5 132 L169.5 144"/><path class="fig-arrow is-copy" d="M214.5 132 L199.5 144"/><path class="fig-arrow is-copy" d="M214.5 132 L229.5 144"/><text class="fig-under" x="276" y="16" text-anchor="middle">calls</text><rect class="fig-box" x="6" y="24" width="237" height="28" rx="3"/><text class="fig-name" x="124.5" y="43" text-anchor="middle">37</text><text class="fig-tag" x="276" y="43" text-anchor="middle">1</text><rect class="fig-box" x="6" y="64" width="117" height="28" rx="3"/><text class="fig-name" x="64.5" y="83" text-anchor="middle">15</text><rect class="fig-box" x="126" y="64" width="117" height="28" rx="3"/><text class="fig-name" x="184.5" y="83" text-anchor="middle">22</text><text class="fig-tag" x="276" y="83" text-anchor="middle">2</text><rect class="fig-box" x="6" y="104" width="57" height="28" rx="3"/><text class="fig-name" x="34.5" y="123" text-anchor="middle">5</text><rect class="fig-box" x="66" y="104" width="57" height="28" rx="3"/><text class="fig-name" x="94.5" y="123" text-anchor="middle">10</text><rect class="fig-box" x="126" y="104" width="57" height="28" rx="3"/><text class="fig-name" x="154.5" y="123" text-anchor="middle">11</text><rect class="fig-box" x="186" y="104" width="57" height="28" rx="3"/><text class="fig-name" x="214.5" y="123" text-anchor="middle">11</text><text class="fig-tag" x="276" y="123" text-anchor="middle">4</text><rect class="fig-box is-hot" x="6" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="19.5" y="163" text-anchor="middle">4</text><rect class="fig-box is-hot" x="36" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="49.5" y="163" text-anchor="middle">1</text><rect class="fig-box is-hot" x="66" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="79.5" y="163" text-anchor="middle">7</text><rect class="fig-box is-hot" x="96" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="109.5" y="163" text-anchor="middle">3</text><rect class="fig-box is-hot" x="126" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="139.5" y="163" text-anchor="middle">9</text><rect class="fig-box is-hot" x="156" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="169.5" y="163" text-anchor="middle">2</text><rect class="fig-box is-hot" x="186" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="199.5" y="163" text-anchor="middle">6</text><rect class="fig-box is-hot" x="216" y="144" width="27" height="28" rx="3"/><text class="fig-name" x="229.5" y="163" text-anchor="middle">5</text><text class="fig-tag" x="276" y="163" text-anchor="middle">8</text></svg>
+<figcaption>Each box is one call of total, with the total it hands back. Each call above the last row makes two calls: 1 + 2 + 4 + 8 = 15 calls.</figcaption>
+</figure>
+<p>When a function calls itself twice, the calls form a tree: each call above the base case has two calls below it. For n values there are n calls with one value, and n - 1 calls that split, so 2n - 1 calls in all. The work grows as n, as for a loop over the values.</p>
+<p>Not all 15 calls are open at the same time. The calls for the left half end before the call for the right half starts, so at most 4 calls are open: one on each level, log₂ 8 + 1.</p>
+<p>Chapter 19, Sorting, splits a list in the same way to sort it.</p>
+<h3>Watch for</h3>
+<p>Two calls do not always split the work. A function that calls itself twice on n - 1 makes 2 calls, then 4, then 8, for each step down: for n equal to 30, more than two billion calls. Chapter 20 shows how to avoid such work.</p>
+<p class="takeaway"><strong>Remember:</strong> A function that calls itself twice makes a tree of calls. Count all the calls level by level, and count the open calls along one path from the top.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 18, change 8 to 4. Predict the two lines.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-recursion-5" data-fix data-fix-variant-pattern="30, 9, 14" data-fix-variant-replacement="3, 9, 14" data-fix-variant-find="the line with the prices 30, 9, 14" data-fix-variant-change="30 to 3" aria-label="Fix this code">
+<p data-fix-goal>The function top should hand back the largest price: the larger of the largest in each half. It shows largest 12, because one of its two calls looks at the wrong places.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>largest 30</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// The largest price from place lo
+// up to, but not with, place hi.
+int top(int *p, int lo, int hi) {
+    if (hi - lo == 1) {
+        return p[lo];
+    }
+    int m = (lo + hi) / 2;
+    int a = top(p, lo, m);
+    int b = top(p, lo, m);
+    if (a &gt; b) {
+        return a;
+    }
+    return b;
+}
+
+int main(void) {
+    int price[6] = {12, 5, 8,
+                    30, 9, 14};
+    printf(&quot;largest %d\n&quot;,
+           top(price, 0, 6));
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>largest 14</pre>
+<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Does each call get fewer places than the call before it, and at least one? The two halves are lo to m - 1 and m to hi - 1.</template>
+<template data-fix-hint data-phase="timeout">The program ran on and on. Does each call get fewer places than the call before it?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 30, 9, 14.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed 30 to 3, and Output did not show largest 14. Do the two calls together look at every price, each one once?</template>
+<template data-hint-general>Which places do the two calls on lines 10 and 11 look at? Together they should cover lo to hi - 1, each place once.</template>
+<template data-fix-pass>The two calls now look at the two halves, lo to m - 1 and m to hi - 1, and together they see every price.</template>
+<template data-answer data-answer-lines="11"><p>The second call looks at the second half, from m up to, but not with, hi:</p>
+<pre class="code-block">    int b = top(p, m, hi);</pre>
+<p>Both calls looked at the first half, so the prices from place 3 on were never seen.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 18.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 18.6 A tree in a table</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 18.4 How deep the calls go</a><a rel="next" href="../lesson-6/">Next: 18.6 A tree in a table</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
