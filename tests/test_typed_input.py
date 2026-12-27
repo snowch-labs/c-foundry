@@ -20,6 +20,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from program_files import write_program
 from test_pilot import fix_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -196,8 +197,8 @@ def typed_sets(program, sets):
 def checked(source, sets):
     """A build with the guest's flags, and the check's result for each set of lines."""
     with tempfile.TemporaryDirectory() as folder:
-        (Path(folder)/'main.c').write_text(source)
-        built = subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', 'main.c', '-o', 'program'], cwd=folder,
+        sources = write_program(folder, source)
+        built = subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', *sources, '-o', 'program'], cwd=folder,
                                env={**os.environ, 'LC_ALL': 'C'}, capture_output=True, text=True, timeout=30)
         return {'compile': {'status': built.returncode, 'err': built.stderr}, 'source': source,
                 'warnings': '' if built.returncode else built.stderr.rstrip(),

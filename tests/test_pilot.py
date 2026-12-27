@@ -11,6 +11,7 @@ from pathlib import Path
 
 import build
 import taught
+from program_files import write_program
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -161,10 +162,10 @@ def host_build(gcc, source, werror=False, limit=3):
     """Builds and runs a program with the host GCC, or TinyCC, and the guest's flags."""
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        (root/'main.c').write_text(source)
+        sources = write_program(root, source)
         flags = ['-Wall'] if Path(gcc).name == 'tcc' else ['-std=c17', '-Wall', '-Wextra'] + (['-Werror'] if werror else [])
         # Plain quotes and a bare file name, as GCC prints them in the guest.
-        compiled = subprocess.run([gcc, *flags, 'main.c', '-o', 'program'], cwd=root, env={**os.environ, 'LC_ALL': 'C'},
+        compiled = subprocess.run([gcc, *flags, *sources, '-o', 'program'], cwd=root, env={**os.environ, 'LC_ALL': 'C'},
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
@@ -571,8 +572,8 @@ class PilotContent(unittest.TestCase):
                 code = code.replace(old, new)
             with self.subTest(lesson=edit['lesson'], output=edit['output']), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
-                (root/'main.c').write_text(code)
-                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', *([] if 'warns' in edit else ['-Werror']), str(root/'main.c'), '-o', str(root/'program')], capture_output=True, text=True, timeout=30)
+                sources = write_program(root, code)
+                compiled = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', *([] if 'warns' in edit else ['-Werror']), *sources, '-o', 'program'], cwd=root, capture_output=True, text=True, timeout=30)
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 # Lesson 8.7 is about a warning of GCC, and its edit keeps the line that gets it.
                 self.assertIn(edit.get('warns', ''), compiled.stderr)
@@ -955,11 +956,48 @@ console.log(JSON.stringify({
         self.assertIn('1 MB', values['limitOutput'])
         self.assertEqual(values['compilerKb'], 1024)
         machine = (ROOT/'site/machine.mjs').read_text()
-        self.assertIn("'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
+        self.assertIn("'cat > main.c') +\n      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
         # The editor must not cut long files short.
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
             self.assertNotIn('maxlength', raw)
+
+    def test_the_guest_gets_one_file_as_before_and_several_one_by_one(self):
+        node = shutil.which('node')
+        if node is None:
+            self.skipTest('Node.js is unavailable')
+        script = """
+import {compileCommand, guestInput} from './site/machine.mjs';
+const several = '#file main.c\\nint twice(int n);\\nint main(void) { return twice(0); }\\n#file twice.h\\n#file twice.c\\nint twice(int n) { return 2 * n; }';
+let refused = '';
+try { guestInput('#file main.c\\nint x;\\n#file ../x.c\\nint y;'); } catch (error) { refused = error.message; }
+console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('values-1', 'tinycc')], plain: guestInput('int x;'),
+  several: guestInput(several), command: compileCommand('several-files-1', 'gcc', true), refused}));"""
+        values = json.loads(subprocess.run([node, '--input-type=module', '-e', script], cwd=ROOT, capture_output=True, text=True, check=True, timeout=30).stdout)
+        # A program of one file: main.c from standard input, exactly as before Chapter 14.
+        self.assertEqual(values['one'][0], 'mkdir -p /tmp/c-foundry-pilot/values-1 && cd /tmp/c-foundry-pilot/values-1 || exit 1\n'
+                         'cat > main.c && (ulimit -f 2048 2>/dev/null; timeout -s TERM -k 5 120 gcc -std=c17 -Wall -Wextra main.c -o next) && mv -f next program')
+        self.assertIn(' -o next main.c -lc ', values['one'][1])
+        self.assertEqual(values['plain'], {'several': False, 'text': 'int x;\n'})
+        # Several files: each after its #file line, ending in a line break; an empty file has no line.
+        self.assertEqual(values['several'], {'several': True, 'text': '#file main.c\nint twice(int n);\nint main(void) { return twice(0); }\n'
+                                             '#file twice.h\n#file twice.c\nint twice(int n) { return 2 * n; }\n'})
+        self.assertIn('rm -f -- *.c *.h && awk ', values['command'])
+        self.assertIn('gcc -std=c17 -Wall -Wextra *.c -o next', values['command'])
+        self.assertIn('../x.c', values['refused'])
+        # The guest's split, with the host's awk: every file, no #file line, no file of an earlier build.
+        awk = shutil.which('awk')
+        if awk:
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder)/'old.c').write_text('int broken(')
+                split = values['command'].split('\n')[1].split(' && (ulimit')[0]
+                subprocess.run(['sh', '-c', split], cwd=folder, input=values['several']['text'], text=True, check=True)
+                self.assertEqual(sorted(path.name for path in Path(folder).iterdir()), ['main.c', 'twice.c', 'twice.h'])
+                self.assertEqual((Path(folder)/'twice.h').read_text(), '')
+                self.assertNotIn('#file', (Path(folder)/'main.c').read_text())
+                bad = subprocess.run(['sh', '-c', split], cwd=folder, input='#file ../x.c\nint y;\n', text=True)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertFalse((Path(folder).parent/'x.c').exists())
 
     def test_all_examples_compile_and_match_expected_output(self):
         """Each lesson's program gives the output its walkthrough and question rely on.

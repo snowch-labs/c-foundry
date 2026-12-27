@@ -6,7 +6,7 @@
 // lessons keep their own saved work; this file keeps none.
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
 import { followProgram } from './shell/program-input.mjs';
-import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
+import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing, files } from './chapters/messages.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 
@@ -71,18 +71,37 @@ export function runtime() {
   return opened;
 }
 
-export function compileCommand(id, compiler = 'gcc') {
+// A program of several files reaches the guest as one text on standard input, as one
+// file does. awk writes each file under its name, never the `#file` lines, after the
+// .c and .h files of an earlier build are gone, and GCC builds every .c file. The page
+// checked the names (programFiles), and awk checks them again, so no other file is written.
+const SPLIT = "awk '/^#file /{n=$0; sub(/^#file +/, \"\", n); sub(/ +$/, \"\", n); " +
+  "if (n !~ /^[A-Za-z_][A-Za-z0-9_-]*[.][ch]$/) exit 3; if (f != \"\") close(f); f=n; printf \"\" > f; next} " +
+  "f != \"\" {print > f}'";
+
+export function compileCommand(id, compiler = 'gcc', several = false) {
   const directory = '/tmp/c-foundry-pilot/' + id;
+  const sources = several ? '*.c' : 'main.c';
   const build = compiler === 'tinycc'
-    ? TINYCC.command + ' -o next main.c' + TINYCC.libraries
-    : 'gcc -std=c17 -Wall -Wextra main.c -o next';
+    ? TINYCC.command + ' -o next ' + sources + TINYCC.libraries
+    : 'gcc -std=c17 -Wall -Wextra ' + sources + ' -o next';
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
     // main.c is written under the guest's 48 KB file limit. Only the compiler
     // step may write larger files; if the limit cannot be raised, the compiler
     // runs under the guest's limit and a large program gets the plain limit message.
-    'cat > main.c && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 120 ' + build + ') && mv -f next program'
+    (several ? 'rm -f -- *.c *.h && ' + SPLIT : 'cat > main.c') +
+      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 120 ' + build + ') && mv -f next program'
   ].join('\n');
+}
+
+// What goes on standard input: the program, and for several files each file after its
+// `#file` line, ending in a line break. A program whose files have problems is refused:
+// the page says what is wrong before it asks for a build.
+export function guestInput(source) {
+  const program = files.program(source);
+  return program.files ? {several: true, text: program.files.map(file => '#file ' + file.name + '\n' + file.text).join('')} :
+    {several: false, text: source + '\n'};
 }
 
 const runCommand = (id, timeout) => 'cd /tmp/c-foundry-pilot/' + id + ' && timeout -s TERM -k 5 ' + timeout + ' ./program';
@@ -103,8 +122,9 @@ const tasks = {
     const result = {compiler};
     // Its own reply: not compiler output, and not "fix the first error".
     if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
-    stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
-    result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
+    const input = guestInput(source);
+    stage('Compiling ' + (input.several ? 'the program' : 'main.c') + ' with ' + NAMES[compiler] + '…', 'compiling');
+    result.compile = await guest.run(compileCommand(lesson, compiler, input.several), input.text);
     // Not a mistake in the code, and this Linux cannot read the file again. The
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
@@ -127,7 +147,8 @@ const tasks = {
       stage('Your output matches the target. Checking your program again with ' + variant.change + '…', 'running');
       const id = lesson + '-check';
       const usable = compiler === 'tinycc' && !machine.restored ? 'gcc' : compiler;
-      result.variant = {compile: await guest.run(compileCommand(id, usable), variant.source.replace(pattern, variant.replacement) + '\n')};
+      const copy = guestInput(variant.source.replace(pattern, variant.replacement));
+      result.variant = {compile: await guest.run(compileCommand(id, usable, copy.several), copy.text)};
       if (!result.variant.compile.status && !result.variant.compile.expired)
         result.variant.run = await guest.run(runCommand(id, 30));
     }

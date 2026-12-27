@@ -9,6 +9,7 @@ import unittest
 
 import contents
 import taught
+from program_files import split, write_program
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = sorted((ROOT/'site/chapters').glob('*/write/index.html'))
@@ -22,8 +23,8 @@ class Write(unittest.TestCase):
             self.assertEqual(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S)[1], '')
             answer = unescape(re.search(r'<template data-answer[^>]*>.*?<pre class="code-block">(.*?)</pre>', page, re.S)[1])
             with tempfile.TemporaryDirectory() as folder:
-                (Path(folder)/'main.c').write_text(answer)
-                subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', '-Werror', '-o', 'p', 'main.c'], cwd=folder, check=True)
+                sources = write_program(folder, answer)
+                subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', '-Werror', '-o', 'p', *sources], cwd=folder, check=True)
                 typed = re.search(r'data-task-inputs>(.*?)</script>', page, re.S)
                 target = re.search(r'<pre data-target>(.*?)</pre>', page, re.S)
                 for item in json.loads(typed[1]) if typed else [{'lines': [], 'turns': [unescape(target[1]) + '\n']}]:

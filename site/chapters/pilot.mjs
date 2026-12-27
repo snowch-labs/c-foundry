@@ -1,10 +1,11 @@
 import { projectOf } from './project.mjs';
-import { asGiven, buildHint, compareOutput, curlyQuotes, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets } from './messages.mjs';
+import { asGiven, buildHint, compareOutput, curlyQuotes, errorFiles, errorPlace, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets, where } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
 import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
+import { mountProgramTabs } from './program-tabs.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update the output.';
 // So many tries that came back not fixed bring the answer.
@@ -250,6 +251,15 @@ export function mount(main, {runner, environment, built}) {
     asked: -Infinity,
   }));
   for (const lesson of lessons) lesson.task ??= lesson.project;
+  // A lesson whose programs have several files (data-files) shows one tab for each file.
+  // Before anything puts a program into the editor: from then on the editor's value is
+  // the whole program, as one text, and the tabs show its files.
+  for (const lesson of lessons)
+    lesson.tabs = lesson.article.hasAttribute('data-files') ? mountProgramTabs(lesson.code, {changed: () => position(lesson)}) : null;
+  // The file in view, which the line numbers and the caret's place are about.
+  const inView = lesson => lesson.tabs ? lesson.tabs.raw.get() : lesson.code.value;
+  // What the page calls the program in its sentences.
+  const programName = lesson => lesson.tabs?.several ? 'the program' : 'main.c';
 
   // The course-wide compiler, which the learner chooses in Settings. A lesson
   // marked data-compiler="gcc" always builds with GCC, and Settings says so.
@@ -729,7 +739,7 @@ export function mount(main, {runner, environment, built}) {
   // The editor is as tall as its program, so that no line is out of sight, and each
   // line has its number.
   function number(lesson) {
-    const lines = lesson.code.value.split('\n').length, rows = Math.max(lines, lesson.rows);
+    const lines = inView(lesson).split('\n').length, rows = Math.max(lines, lesson.rows);
     if (lesson.code.rows !== rows) lesson.code.rows = rows;
     if (lesson.numbers && lesson.numbers.textContent.split('\n').length !== lines)
       lesson.numbers.textContent = Array.from({length: lines}, (_, i) => i + 1).join('\n');
@@ -737,7 +747,7 @@ export function mount(main, {runner, environment, built}) {
 
   function position(lesson) {
     number(lesson);
-    const before = lesson.code.value.slice(0, lesson.code.selectionStart);
+    const before = inView(lesson).slice(0, lesson.code.selectionStart);
     const line = before.split('\n').length;
     const column = before.length - before.lastIndexOf('\n');
     lesson.position.textContent = 'Line ' + line + ', column ' + column;
@@ -789,8 +799,8 @@ export function mount(main, {runner, environment, built}) {
   cleanup.push(() => resized.disconnect());
 
   // While a program runs, Stop program stands in the place of Build and run.
-  const edited = lesson => lesson.session ? 'You have edited main.c, but the program from before your edit is still running. To run your new program, stop the running program first.' :
-    'You have edited main.c since this output. Choose Build and run to update the output.';
+  const edited = lesson => lesson.session ? 'You have edited ' + programName(lesson) + ', but the program from before your edit is still running. To run your new program, stop the running program first.' :
+    'You have edited ' + programName(lesson) + ' since this output. Choose Build and run to update the output.';
   function markStale(lesson, stale, message = edited(lesson)) {
     lesson.isStale = stale;
     lesson.output.classList.toggle('is-stale', stale);
@@ -803,6 +813,26 @@ export function mount(main, {runner, environment, built}) {
     if (!lesson.hint) return;
     lesson.hint.hidden = !text;
     lesson.hint.textContent = text;
+  }
+
+  // A build of several files failed. The tabs of the files with an error get a mark,
+  // and the note under Output names the first error's file and line, with a button that
+  // opens that file there.
+  function showPlace(lesson, errors) {
+    lesson.tabs.mark(errorFiles(errors));
+    const place = errorPlace(errors);
+    if (!place || !lesson.hint) return;
+    const words = 'The first error is on ' + where(place.line, place.file) + '.';
+    lesson.hint.hidden = false;
+    lesson.hint.append(lesson.hint.textContent ? ' ' + words + ' ' : words + ' ', openButton(lesson, place));
+  }
+  function openButton(lesson, {file, line}) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lesson-quiet open-file';
+    button.textContent = 'Show ' + where(line, file);
+    button.addEventListener('click', () => lesson.tabs.open(file, line));
+    return button;
   }
 
   // Linux stopped: from the header, after the idle time, or after a failure.
@@ -1058,12 +1088,14 @@ export function mount(main, {runner, environment, built}) {
     if (compile.status) {
       show(lesson, earlier + (reply.compiler === 'tinycc' ? 'TinyCC errors:\n' : 'Compiler errors:\n') + (compile.err || 'Build failed.'), text);
       setHint(lesson, buildHint(text, compile.err, reply.compiler));
+      if (lesson.tabs?.several) showPlace(lesson, compile.err);
       // In steps, a program as given that does not build is there to be read, not fixed.
       lesson.status.textContent = lesson.stepped && lesson.mode === 'example' && text === lesson.code.defaultValue ? PLANNED :
         'Build failed. Fix the first error and build again.';
       return;
     }
     accepted(lesson, text, compile, reply.compiler);
+    lesson.tabs?.mark([]);
     const result = reply.run;
     if (result.expired || result.status === 124) {
       const output = programOutput(lesson, result);
@@ -1105,7 +1137,8 @@ export function mount(main, {runner, environment, built}) {
   function request(lesson) {
     if (lesson.busy) return;
     const text = lesson.code.value;
-    const refusal = sizeMessage(text);
+    // A wrong name or a stray #file line: words, not a build. The work is saved as it is.
+    const refusal = lesson.tabs?.problems().join(' ') || sizeMessage(text, lesson.tabs?.files);
     if (refusal) {
       lesson.status.textContent = refusal;
       return;
@@ -1541,10 +1574,12 @@ export function mount(main, {runner, environment, built}) {
       // The general hint is about the output. A program that crashed has another problem first.
       // The faulty program as given crashes in lesson 3.1, and there the general hint is about the crash.
       const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && !asGiven(text, spec);
-      box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (lesson.hint.textContent || firstError(compile)) :
+      const several = lesson.tabs?.several, place = several ? errorPlace(compile?.err) : null;
+      box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (several ? firstError(compile, true) : lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');
+      if (unknown && place) box.append(' ', openButton(lesson, place));
       if (verdict.judged && !verdict.judged.pass) box.append(' ', ...failedInput(spec, reply.results, verdict.judged, verdict.hint < 0));
       else if (lesson.stepped && !['build', 'timeout'].includes(verdict.phase) && lesson.compared) box.append(comparison(lesson, reply.run?.out ?? '', verdict.hint < 0));
       wrongTry(lesson, reply);
@@ -1895,7 +1930,8 @@ export function mount(main, {runner, environment, built}) {
         const stale = lesson.code.value !== lesson.shown;
         if (stale !== lesson.isStale) {
           markStale(lesson, stale);
-          calm(lesson, stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.');
+          const name = programName(lesson);
+          calm(lesson, stale ? name[0].toUpperCase() + name.slice(1) + ' changed since this output.' : name[0].toUpperCase() + name.slice(1) + ' matches the code that made this output.');
         }
       }
       save(lesson);
