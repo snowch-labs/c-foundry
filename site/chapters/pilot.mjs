@@ -1575,7 +1575,7 @@ export function mount(main, {runner, environment, built}) {
       // The faulty program as given crashes in lesson 3.1, and there the general hint is about the crash.
       const failed = lesson.stepped && verdict.phase === 'status' && verdict.hint < 0 && !asGiven(text, spec);
       const several = lesson.tabs?.several, place = several ? errorPlace(compile?.err) : null;
-      box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (several ? firstError(compile, true) : lesson.hint.textContent || firstError(compile)) :
+      box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (place ? firstError(compile, true) : lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));
       if (unknown) setHint(lesson, '');

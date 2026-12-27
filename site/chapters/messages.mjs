@@ -81,6 +81,17 @@ export function buildHint(source, errors, compiler = 'gcc') {
   if (curly)
     return curly.name + ' contains curly quotation marks (“ ” or ‘ ’). Curly quotation marks often come from copying code out of a document. ' +
       'C needs straight quotation marks, so retype the curly ones in the editor.';
+  // The linker's two messages in a program of several files. They name a function and the
+  // files, but no line. A program of one file gets no such words, as before Chapter 14.
+  const several = files.split(source) !== null;
+  const [, caller, missing] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): undefined reference to `(\w+)'/m.exec(errors) ?? [] : [];
+  if (missing && missing !== 'main')
+    return 'The linker found no function called ' + missing + ' in any file of the program. ' + caller + ' calls it. ' +
+      'This message comes after every file was compiled, so it names no line.';
+  const [, again, twice, first] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): multiple definition of `(\w+)'; (?:\S*?:)?([A-Za-z_][\w-]*\.c):/m.exec(errors) ?? [] : [];
+  if (twice)
+    return 'The linker found two functions or variables called ' + twice + ': one in ' + first + ' and one in ' + again + '. ' +
+      'This message comes after every file was compiled, so it names no line.';
   if (NO_MAIN.test(errors))
     return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
       'The error message in Output has no line number. ' +
