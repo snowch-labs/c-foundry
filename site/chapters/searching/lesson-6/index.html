@@ -193,7 +193,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>Price: 30</pre>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets key to {310, 0}: the key holds only the code.</template>
 <template data-fix-hint data-phase="variant-fail">The page set the code in key to 101, and Output did not show Price: 30. Compare the member that the key holds, in the order of the shop.</template>
-<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning. It names the line: mend that line.</template>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-hint-general>The key holds the code 310 and the price 0. Which member does by_code compare, and which member are the items sorted by?</template>
 <template data-fix-pass>by_code compares the codes, the member that the key holds and the items are sorted by.</template>
 <template data-answer data-answer-lines="13"><p>Compare the codes:</p>
