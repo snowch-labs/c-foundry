@@ -518,7 +518,7 @@
     },
     "CDG-38": {
       "verdict": "meets",
-      "evidence": "The pinned runtime-linux v0.2.0-rc.3 runs v64 (its notices page, linked from every page). The course ships no emulator: build.py's inventory lists 46 files, none of them wasm."
+      "evidence": "The pinned runtime-linux v0.2.0-rc.4 runs v64 (its notices page, linked from every page). The course ships no emulator: build.py's inventory lists 46 files, none of them wasm."
     },
     "CDG-39": {
       "verdict": "meets",
@@ -859,7 +859,7 @@
     },
     "CDG-107": {
       "verdict": "meets",
-      "evidence": "The course pins runtime-linux v0.2.0-rc.3, which takes typed input. With an older one the shared shell says that this version of Linux cannot do that and that trying again will not help, and keeps Linux and the code (site/shell/runtime-frame.mjs, no-typing)."
+      "evidence": "The course pins runtime-linux v0.2.0-rc.4, which takes typed input. With an older one the shared shell says that this version of Linux cannot do that and that trying again will not help, and keeps Linux and the code (site/shell/runtime-frame.mjs, no-typing)."
     },
     "LR-1": {
       "verdict": "meets",
@@ -938,7 +938,7 @@
     },
     "RP-1": {
       "verdict": "meets",
-      "evidence": "v64 only, through runtime-linux v0.2.0-rc.3. The combination is tested in CI with the real release files."
+      "evidence": "v64 only, through runtime-linux v0.2.0-rc.4. The combination is tested in CI with the real release files."
     },
     "RP-2": {
       "verdict": "meets",
@@ -1019,7 +1019,7 @@
     },
     "PLT-4": {
       "verdict": "meets",
-      "evidence": "The snapshot comes with each runtime version. The one of runtime-linux v0.2.0-rc.3 is in its inventory. If it does not fit, Linux boots normally (runtime-browser.cjs)."
+      "evidence": "The snapshot comes with each runtime version. The one of runtime-linux v0.2.0-rc.4 is in its inventory. If it does not fit, Linux boots normally (runtime-browser.cjs)."
     },
     "CAL-1": {
       "verdict": "partly",
@@ -1105,7 +1105,7 @@
     },
     "RRC-14": {
       "verdict": "meets",
-      "evidence": "With v0.2.0-rc.3 the browser kept no runtime file before every notice and licence text was kept, also when a notice failed or the browser closed in between. After a first build it held 276 files (licensing look at pull request 50, in Chrome)."
+      "evidence": "With v0.2.0-rc.3 the browser kept no runtime file before every notice and licence text was kept, also when a notice failed or the browser closed in between. After a first build it held 276 files (licensing look at pull request 50, in Chrome). The worker that keeps files, sw.js, is the same in v0.2.0-rc.4."
     },
     "RRC-15": {
       "verdict": "meets",

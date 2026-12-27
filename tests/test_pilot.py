@@ -400,7 +400,7 @@ class PilotContent(unittest.TestCase):
                 for gone in ('safety-note', 'compiler-choice', 'pilot-runtime', 'data-run ', 'Run last build', 'App status'):
                     self.assertNotIn(gone, raw)
                 self.assertIn(f'<div class="runtime-sources" data-runtime="{runtime["tag"]}">', block)
-                for link in (release + 'download/' + runtime['tag'] + '/complete-corresponding-source.tar.gz',
+                for link in (release + 'download/' + runtime['tag'] + '/linux-base-source.tar',
                              release + 'tag/' + runtime['tag'], runtime['runtime_url'] + 'index.html',
                              prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern',
                              'https://github.com/snowch-labs/course-and-lab-shared/tree/' + build.REV):
@@ -408,7 +408,7 @@ class PilotContent(unittest.TestCase):
                 # The v0.1 runtime's folder is not part of the course any more.
                 self.assertNotRegex(raw, r'href="[^"]*linux/site/|href="(\.\./)*linux/|v0\.1\.0-rc')
                 # No source links in the reading path.
-                for admin in ('complete-corresponding-source', 'releases/tag', 'pilot-runtime-links',
+                for admin in ('linux-base-source', 'releases/tag', 'pilot-runtime-links',
                               'runtime-status', 'Stop Linux'):
                     self.assertNotIn(admin, main)
                 # The link to the block is beside Build and run, not in the header.

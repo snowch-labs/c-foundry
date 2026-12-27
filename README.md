@@ -126,7 +126,7 @@ export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
 # The pinned runtime release's offline archive, as verify.yml fetches it:
 # SHA256SUMS and runtime-linux/<version>/ from its tar.
-export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.3
+export RUNTIME_ROOT=/path/to/runtime-linux-v0.2.0-rc.4
 bash tests/check-browser.sh          # all parts, or name one: values, pages, linux
 python3 -B build.py verify
 ~~~
