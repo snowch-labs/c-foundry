@@ -73,9 +73,9 @@ int main(void) {
 <div class="lesson-predict" id="predict-files-3" data-predict data-answer="B" data-answer-text="Output shows No file box.txt">
 <p><span class="lesson-question" id="question-files-3">What happens when you run the program?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-files-3">
-<label class="lesson-choice"><input type="radio" name="predict-files-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Output is empty, because fopen makes an empty box.txt</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Output is empty: "r" makes box.txt</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-files-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Output shows<br><code class="lesson-out">No file box.txt</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-files-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>The program stops with an error in line 4</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>The program stops in line 4</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A.</strong> Only "w" and "a" make a new file. With "r", fopen hands back NULL when the file is not there.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> fopen handed back NULL, so the if in line 5 printed the message and ended the program.</template>
@@ -144,7 +144,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Items: 1</pre>
-<template data-fix-hint data-phase="status">The program still stops with an error. While f is NULL, no line may give f to fgets or fclose.</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program still stops with an error. While f is NULL, no line may give f to fgets or fclose.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that opens bag.txt with "r".</template>
 <template data-fix-hint data-phase="variant-fail">The page made a bag.txt that holds one item, and Output did not show Items: 1. When the file is there, read it.</template>
 <template data-hint-general>When bag.txt is not there, fopen hands back NULL, and line 7 gives NULL to fgets. Read the file only when f is not NULL.</template>

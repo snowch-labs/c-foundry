@@ -77,11 +77,11 @@ int main(void) {
 &gt; eggs 6</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-files-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">&gt; milk 2
 eggs 6</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-files-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing, because the reading starts at the end, where the writing stopped</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing: reading starts at the end</span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> Each call of fgets reads one line, so the loop prints &gt; in front of each line.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The function fgets stops after one line break, so it reads one line in each call. The loop prints &gt; in front of each line.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The writing stopped at the end, but line 9 opens the file again, and each fopen starts at the first line.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The writing stopped at the end, but line 9 opens the file again, and each fopen with "r" starts at the first line.</template>
 <template data-feedback=""><strong>Answer: &gt; milk 2 and &gt; eggs 6.</strong> Each call of fgets reads one line, so the loop prints &gt; in front of each line.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>

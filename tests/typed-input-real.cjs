@@ -178,8 +178,8 @@ async function main() {
             document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
           if (!await page.locator('.program-input.is-waiting').count()) break;
           assert.equal(await page.isVisible('[data-build]'), false);
-          // The task of chapter 9 asks until it gets a 0.
-          await say(lines[turn] ?? (lesson === 'heap-memory-task' && turn > 2 ? '0' : lesson === 'structs-task' ? 'end' : '4'));
+          // The tasks of chapters 9 and 13 ask until they get a 0.
+          await say(lines[turn] ?? (['heap-memory-task', 'files-task'].includes(lesson) && turn > 2 ? '0' : lesson === 'structs-task' ? 'end' : '4'));
         }
       };
       const starter = await code(), done = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + lesson);
