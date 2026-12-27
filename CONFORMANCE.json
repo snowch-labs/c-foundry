@@ -769,7 +769,7 @@
     },
     "CDG-180": {
       "verdict": "partly",
-      "evidence": "Part 1 ends with the optional project \"A list you can ask\": a row of its own marked Optional at the end of the part on the home page, five steps that the page checks, hints and an outline that stay closed until asked for, and the answer after three wrong tries. Part 2 is open without it (pull request 95; tests/test_project.py, tests/project-browser.cjs). plan.json names no project for Parts 2 to 13: Part 2 is open with Chapters 7 to 13, and Parts 3 to 13 are not written yet. Parts 9 to 13 are optional parts, but each is still a part under its own heading, so each needs its project too. Read again for the conditional text at shared dd8802b.",
+      "evidence": "Part 1 ends with the optional project \"A list you can ask\" (pull request 95), and Part 2 with \"High scores in a file\" (pull request 116): each has a row of its own marked Optional at the end of its part on the home page, five steps that the page checks, hints and an outline that stay closed until asked for, and the answer after three wrong tries. The next part is open without it (tests/test_project.py, tests/project-browser.cjs). Parts 3 and 4 get theirs when their chapters are written; plan.json names no project for them yet, because contents.py makes every project a link to its page. By the owner's decision of 2026-12-27 (issue 105), Parts 5 to 8 build one database and count as one long project, and the optional Parts 9 to 13 have no project. The rule still asks for a project in every part, so the answer stays partly. Read again for the conditional text at shared dd8802b.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/105"
     },
     "CDG-181": {
@@ -781,13 +781,12 @@
       "evidence": "A chapter is done without \"Write it yourself\", and the row says Optional until it is done. The next row offered skips optional rows (site/chapters/pilot.mjs:643-648). The project has its own row on the home page, marked Optional, and does not count towards the lessons of the course (site/home.mjs:74-78). The pages are not in the list of lessons (tests/test_write.py, test_the_page_is_optional; tests/test_home.py)."
     },
     "CDG-183": {
-      "verdict": "partly",
-      "evidence": "tests/test_pilot.py, test_a_program_uses_only_what_was_shown, finds parts of C that a fix step, a chapter task or their answers use before a lesson or their own page has shown them (tests/taught.py). tests/test_write.py does the same for every \"Write it yourself\" answer. No test reads the project; a one-off run of the same check over its programs and answers found nothing new on 2026-12-27. No task sends the learner to a manual (CDG-166).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/106"
+      "verdict": "meets",
+      "evidence": "tests/test_pilot.py, test_a_program_uses_only_what_was_shown, finds parts of C that a fix step, a chapter task or their answers use before a lesson or their own page has shown them (tests/taught.py). tests/test_write.py does the same for every \"Write it yourself\" answer. tests/test_project.py, test_each_program_uses_only_what_its_part_has_shown, does it for the program of each step of each project, against the lessons of its part and the parts before it and the words of its own page (tests/taught.py, seen; its pattern for ?: no longer reaches across lines of output); each answer is part of the program of its step (test_each_answer_is_in_the_program_of_its_step). No task sends the learner to a manual (CDG-166)."
     },
     "CDG-184": {
       "verdict": "partly",
-      "evidence": "Hints chosen by output use data-when-output patterns, tested with the m flag (site/chapters/messages.mjs:159). On 2026-12-27, 59 of the 210 patterns were anchored to the whole output; the other 151 match one line or a piece of one, so a program that prints that line among others gets the hint for the one mistake too. tests/fix-tries.json checks the reply for 139 programs, but none whose output fits only in part.",
+      "evidence": "Hints chosen by output use data-when-output patterns, tested with the m flag (site/chapters/messages.mjs:159). On 2026-12-27, 59 of the 210 patterns were anchored to the whole output; the other 151 match one line or a piece of one, so a program that prints that line among others gets the hint for the one mistake too. tests/fix-tries.json checks the reply for 139 programs, but none whose output fits only in part. The project of Part 2 has 14 such patterns, each anchored to the whole turn, and tests/test_project.py checks the reply that 19 wrong programs get from the page's own fixVerdict (tests/project-tries.json); one of them gets the general hint, because its output fits no single mistake.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/107"
     },
     "CDG-185": {

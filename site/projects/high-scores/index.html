@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Project: high scores in a file · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../shell/app-status.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../shell/manuals.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../shell/program-input.css?v=ad047ada2e11">
+<link rel="stylesheet" href="../../c-foundry.css?v=ad047ada2e11">
+<script src="../../theme.js?v=ad047ada2e11"></script>
+<script type="module" src="../../app.mjs?v=ad047ada2e11"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../../">Contents</a> <span>Part 2: Memory and files</span></p>
+<article id="part-project" data-lesson="part-2-project" data-timeout="10" data-typed="text" data-compiler="gcc" data-files="scores.c" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Project: high scores in a file</h1>
+<div class="intro">
+<p>In this project you write the table of high scores that a game keeps, with what you learned in chapters 7 to 15. The table lives in memory that grows, keeps the best score at the top, and stays in a file when the program ends. In part 5 you keep the rows of a database in a file in the same way.</p>
+<p>The program has three files. main.c asks for commands and checks what you type, and scores.h says what each function of scores.c does. Both are given, and right. scores.c is yours: you build it in five steps. After each step the program runs, and the page checks your work. The project is optional. You can stop at any time, because your program is kept in this browser.</p>
+</div>
+<h2>What your finished program can do</h2>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ben</b>
+Points? <b class="program-typed">300</b>
+What now? <b class="program-typed">show</b>
+Ben 300
+Ann 70
+What now? <b class="program-typed">save</b>
+File? <b class="program-typed">top.bin</b>
+Saved
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Cy</b>
+Points? <b class="program-typed">5</b>
+What now? <b class="program-typed">load</b>
+File? <b class="program-typed">top.bin</b>
+Loaded
+What now? <b class="program-typed">show</b>
+Ben 300
+Ann 70
+What now? <b class="program-typed">stop</b></pre></div>
+<p>Four more commands help you test your program. <code>places</code> shows how many rows fit in the memory now. <code>bytes</code> shows the bytes of a file, <code>flip</code> changes the lowest bit of one byte, and <code>cut</code> takes off the last byte. They are in main.c, and ready to use.</p>
+<ol class="steps project-steps">
+<li class="step">
+<h2 class="step-title"><span class="step-name">Keep each row</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>As given, <code>add</code> checks its name and its points with assert, and keeps nothing. So <code>show</code> prints no row. Make <code>add</code> keep each row in memory that grows:</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ben</b>
+Points? <b class="program-typed">300</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Cy</b>
+Points? <b class="program-typed">5</b>
+What now? <b class="program-typed">show</b>
+Ann 70
+Ben 300
+Cy 5
+What now? <b class="program-typed">stop</b></pre></div>
+<p>A row is a <code>struct score</code>. At the top of scores.c, <code>rows</code> points at the rows, <code>count</code> says how many there are, and <code>room</code> how many fit. At the start, <code>rows</code> is NULL and <code>room</code> is 0. When the room is full, ask for twice as many places with realloc, or for 2 places the first time. With NULL in place of an address, realloc asks for new memory, as malloc does. The command <code>places</code> shows <code>room</code>.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Before the row goes in, compare <code>count</code> with <code>room</code>. If they are the same, every place is taken.</p></details><details class="step-more"><summary>Hint 2</summary><p>Keep the address from realloc in a new pointer first, as in Lesson 9.5. Only when it is not NULL does it go into <code>rows</code>. Then <code>room</code> grows too.</p></details><details class="step-more"><summary>Hint 3</summary><p>The name is text: copy it into <code>rows[count].name</code> with strcpy. The first assert makes sure that it fits.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In add, between the assert lines and the return:</p><div class="project-code"><pre class="code-block">    // is the room full?
+    //     twice the room, or 2 the first time
+    //     realloc into a new pointer
+    //     NULL? hand back 0
+    //     keep the new address and room
+    // copy the name and the points
+    //     into rows[count]
+    // count the new row</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "add", "Cy", "5", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Ann 70\nBen 300\nCy 5\nWhat now? ", ""]}, {"lines": ["show", "add", "Mo", "12", "show", "places", "stop"], "turns": ["What now? ", "What now? ", "Name? ", "Points? ", "What now? ", "Mo 12\nWhat now? ", "Places: 2\nWhat now? ", ""]}, {"lines": ["add", "Ann", "1", "add", "Ben", "2", "add", "Cy", "3", "add", "Dee", "4", "add", "Charlie", "9999", "add", "Flo", "0", "add", "Gus", "7", "add", "Hal", "8", "add", "Ida", "9", "show", "places", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Ann 1\nBen 2\nCy 3\nDee 4\nCharlie 9999\nFlo 0\nGus 7\nHal 8\nIda 9\nWhat now? ", "Places: 16\nWhat now? ", ""]}, {"lines": ["add", "Bob", "ten", "add", "Bartholomew", "5", "add", "", "5", "add", "Bob", "10", "show", "help", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "Points: 0 to 9999\nWhat now? ", "Name? ", "Points? ", "A name has 1 to 7 characters\nWhat now? ", "Name? ", "Points? ", "A name has 1 to 7 characters\nWhat now? ", "Name? ", "Points? ", "What now? ", "Bob 10\nWhat now? ", "Unknown: help\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])What now\? ?(?![\s\S])"><span><code>show</code> printed no row. <code>add</code> must store the row in <code>rows[count]</code>, and then add 1 to <code>count</code>.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Places: 0\nWhat now\? ?(?![\s\S])"><span>Your table keeps its rows, but <code>room</code> is still 0. After realloc, <code>room</code> must become the new number of places.</span></template><template data-task-hint data-phase="status"><span>Your program stopped with an error. Before <code>add</code> writes a row, <code>rows</code> must point at memory with a free place: <code>count</code> must be less than <code>room</code>.</span></template>
+<template data-hint-general><span>Compare each line that <code>show</code> printed with the example. Each row keeps the name and the points that you typed.</span></template>
+<template data-task-pass><span>Your table keeps its rows on the heap, and its memory grows when it is full. With twice the room each time, nine rows need 2, 4, 8 and then 16 places.</span></template>
+<template data-answer><p><code>add</code> should be:</p>
+<div class="project-code"><pre class="code-block">int add(char *name, int points) {
+    assert(strlen(name) &lt; 8);
+    assert(points &gt;= 0);
+    // Is the room full?
+    if (count == room) {
+        int more = 2 * room;
+        if (room == 0) {
+            more = 2;
+        }
+        size_t size = more * sizeof rows[0];
+        struct score *bigger =
+            realloc(rows, size);
+        if (bigger == NULL) {
+            return 0;
+        }
+        rows = bigger;
+        room = more;
+    }
+    strcpy(rows[count].name, name);
+    rows[count].points = points;
+    count++;
+    return 1;
+}</pre></div>
+<p>The new address goes into <code>bigger</code> first, so the rows are not lost when there is no memory. The places from <code>count</code> to <code>room</code> are free.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Highest first</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>A table of high scores shows the best score first. Keep the rows in that order: after <code>add</code> has counted a new row, sort the rows with qsort.</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ben</b>
+Points? <b class="program-typed">300</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Cy</b>
+Points? <b class="program-typed">5</b>
+What now? <b class="program-typed">show</b>
+Ben 300
+Ann 70
+Cy 5
+What now? <b class="program-typed">stop</b></pre></div>
+<p>Rows with the same points stand in the dictionary order of their names: Ada 50 comes before Mia 50. qsort may put rows that compare the same in any order, so the function that compares must decide.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write a function that compares two rows, as in Lesson 11.5. It gets two <code>const void</code> pointers: store them in pointers to <code>const struct score</code> first.</p></details><details class="step-more"><summary>Hint 2</summary><p>The function hands back a number below 0 when the first row should come first. <code>y-&gt;points - x-&gt;points</code> does that for more points first. Points are at most 9999, so the subtraction cannot overflow.</p></details><details class="step-more"><summary>Hint 3</summary><p>Only when the points are the same, compare the names with strcmp.</p></details><details class="step-more"><summary>Hint 4</summary><p>Make the function static. Only scores.c needs it, and main.c then cannot call it by mistake.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above add:</p><div class="project-code"><pre class="code-block">static int by_points(const void *a,
+                     const void *b) {
+    // a and b as pointers to rows
+    // other points? more points first
+    // the same points? compare the names
+}</pre></div><p>In add, after count++:</p><div class="project-code"><pre class="code-block">    // sort the count rows with qsort</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "add", "Cy", "5", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Ben 300\nAnn 70\nCy 5\nWhat now? ", ""]}, {"lines": ["add", "Mia", "50", "add", "Ada", "50", "add", "Zed", "80", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Zed 80\nAda 50\nMia 50\nWhat now? ", ""]}, {"lines": ["add", "Cy", "5", "show", "add", "Bo", "9", "show", "add", "Al", "9", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Cy 5\nWhat now? ", "Name? ", "Points? ", "What now? ", "Bo 9\nCy 5\nWhat now? ", "Name? ", "Points? ", "What now? ", "Al 9\nBo 9\nCy 5\nWhat now? ", ""]}, {"lines": ["add", "Ann", "1", "add", "Ben", "2", "add", "Cy", "3", "add", "Dee", "4", "add", "Charlie", "9999", "add", "Flo", "0", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Charlie 9999\nDee 4\nCy 3\nBen 2\nAnn 1\nFlo 0\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ann 70\nBen 300\nCy 5\nWhat now\? ?(?![\s\S])"><span>The rows are still in the order in which you added them. In <code>add</code>, call qsort after the new row is counted.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Cy 5\nAnn 70\nBen 300\nWhat now\? ?(?![\s\S])"><span>The fewest points came first. Swap x and y where you compare the points.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Zed 80\nMia 50\nAda 50\nWhat now\? ?(?![\s\S])"><span>Mia and Ada have the same points, so Ada comes first, as in a dictionary. When the points are the same, compare the names with <code>strcmp(x-&gt;name, y-&gt;name)</code>.</span></template>
+<template data-hint-general><span>The most points come first. For the same points, the name that comes first in a dictionary comes first.</span></template>
+<template data-task-pass><span><code>add</code> keeps the table in order, so <code>show</code> and the file of the next step need not sort.</span></template>
+<template data-answer><p>Put this function above <code>add</code>:</p>
+<div class="project-code"><pre class="code-block">// More points first. The same points:
+// names in dictionary order.
+static int by_points(const void *a,
+                     const void *b) {
+    const struct score *x = a;
+    const struct score *y = b;
+    if (x-&gt;points != y-&gt;points) {
+        return y-&gt;points - x-&gt;points;
+    }
+    return strcmp(x-&gt;name, y-&gt;name);
+}</pre></div>
+<p>In <code>add</code>, put these lines after <code>count++</code>:</p>
+<div class="project-code"><pre class="code-block">    qsort(rows, count, sizeof rows[0],
+          by_points);</pre></div>
+<p>qsort gets the rows, how many there are, the size of one row, and the function that compares two rows.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Save the rows</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>Now make <code>save</code> write the rows into the file, in this order of bytes:</p>
+<ul>
+<li>Each row takes 12 bytes: the name in 8 bytes, with 0 in each place after its end, and then the points in 4 bytes, the highest byte first.</li>
+<li>At the end comes one check byte: the ^ of all the bytes before it.</li>
+</ul>
+<p>The command <code>bytes</code> shows what a file holds, 12 bytes in each line:</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ben</b>
+Points? <b class="program-typed">300</b>
+What now? <b class="program-typed">save</b>
+File? <b class="program-typed">top.bin</b>
+Saved
+What now? <b class="program-typed">bytes</b>
+File? <b class="program-typed">top.bin</b>
+42 65 6e 00 00 00 00 00 00 00 01 2c
+41 6e 6e 00 00 00 00 00 00 00 00 46
+63
+Size: 25
+What now? <b class="program-typed">stop</b></pre></div>
+<p>42 65 6e are the letters of Ben, and 00 00 01 2c is 300, which is 0x12c. The check byte is 63.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>pack</code> that puts one row into an array of 12 <code>uint8_t</code>, as in the Chapter 12 task. Then <code>save</code> needs only a loop over the rows.</p></details><details class="step-more"><summary>Hint 2</summary><p>The name: a place <code>k</code> below the length of the name gets its character, and every other place gets 0. In memory, the places after the zero byte can hold anything, so do not copy them.</p></details><details class="step-more"><summary>Hint 3</summary><p>Start the check at 0, and use ^ with each byte that you write. After the loop, write the check byte too: <code>fwrite(&amp;check, 1, 1, f)</code>, as in the Chapter 13 task.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above save:</p><div class="project-code"><pre class="code-block">static void pack(struct score *r,
+                 uint8_t *b) {
+    // the 8 bytes of the name:
+    //     its characters, then 0
+    // the 4 bytes of the points,
+    //     the highest byte first
+}</pre></div><p>In save, between the test for NULL and fclose:</p><div class="project-code"><pre class="code-block">    // start the check at 0
+    // for each row:
+    //     pack it into 12 bytes
+    //     write the 12 bytes
+    //     ^ each byte into the check
+    // write the check byte</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "save", "top.bin", "bytes", "top.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 00 00 01 2c\n41 6e 6e 00 00 00 00 00 00 00 00 46\n63\nSize: 25\nWhat now? ", ""]}, {"lines": ["save", "none.bin", "bytes", "none.bin", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "00\nSize: 1\nWhat now? ", ""]}, {"lines": ["add", "Flo", "0", "add", "Charlie", "9999", "add", "Cy", "5", "save", "s3.bin", "bytes", "s3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "43 68 61 72 6c 69 65 00 00 00 27 0f\n43 79 00 00 00 00 00 00 00 00 00 05\n46 6c 6f 00 00 00 00 00 00 00 00 00\n0a\nSize: 37\nWhat now? ", "Charlie 9999\nCy 5\nFlo 0\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "s4.bin", "add", "Ben", "300", "save", "s4.bin", "bytes", "s4.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 00 00 01 2c\n41 6e 6e 00 00 00 00 00 00 00 00 46\n63\nSize: 25\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file is empty: <code>save</code> opens it and closes it, and writes nothing in between.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:[0-9a-f ]+\n)*Size: 24\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file has 24 bytes, and should have 25: 12 for each row, and the check byte at the end.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])42 65 6e 00 00 00 00 00 2c 01 00 00\n41 6e 6e 00 00 00 00 00 46 00 00 00\n63\nSize: 25\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The points stand lowest byte first, as in the Chapter 13 task. In this file the highest byte comes first.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^4$"><span>A table with no rows still gets its check byte: 00, the ^ of no bytes at all. So its file has 1 byte.</span></template>
+<template data-hint-general><span>Compare each line of <code>bytes</code> with the example: first the 8 bytes of the name, with 00 after its end, then the points, the highest byte first.</span></template>
+<template data-task-pass><span>Your file holds the rows in an agreed order of bytes. Another program can read them, also on a computer that keeps an int in another order.</span></template>
+<template data-answer><p>Put this function above <code>save</code>:</p>
+<div class="project-code"><pre class="code-block">// The 12 bytes of a row in a file: the
+// name in 8 bytes, with 0 after its end,
+// then the points in 4 bytes, the
+// highest byte first.
+static void pack(struct score *r,
+                 uint8_t *b) {
+    int len = strlen(r-&gt;name);
+    for (int k = 0; k &lt; 8; k++) {
+        if (k &lt; len) {
+            b[k] = r-&gt;name[k];
+        } else {
+            b[k] = 0;
+        }
+    }
+    uint32_t p = r-&gt;points;
+    for (int k = 0; k &lt; 4; k++) {
+        int move = 8 * (3 - k);
+        b[8 + k] = (p &gt;&gt; move) &amp; 0xff;
+    }
+}</pre></div>
+<p><code>save</code> should be:</p>
+<div class="project-code"><pre class="code-block">int save(char *file) {
+    FILE *f = fopen(file, &quot;wb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    uint8_t check = 0;
+    for (int i = 0; i &lt; count; i++) {
+        uint8_t b[12];
+        pack(&amp;rows[i], b);
+        fwrite(b, 1, 12, f);
+        for (int k = 0; k &lt; 12; k++) {
+            check = check ^ b[k];
+        }
+    }
+    fwrite(&amp;check, 1, 1, f);
+    fclose(f);
+    return 1;
+}</pre></div>
+<p>Each byte that goes into the file also goes into the check, so the reader can work out the same check.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Load the rows</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>Make <code>load</code> read the file back. The rows of the file take the place of the rows in memory:</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ben</b>
+Points? <b class="program-typed">300</b>
+What now? <b class="program-typed">save</b>
+File? <b class="program-typed">top.bin</b>
+Saved
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Cy</b>
+Points? <b class="program-typed">5</b>
+What now? <b class="program-typed">show</b>
+Ben 300
+Ann 70
+Cy 5
+What now? <b class="program-typed">load</b>
+File? <b class="program-typed">top.bin</b>
+Loaded
+What now? <b class="program-typed">show</b>
+Ben 300
+Ann 70
+What now? <b class="program-typed">stop</b></pre></div>
+<p>Read 12 bytes at a time with fread, until it gets fewer: the last byte is the check byte, which step 5 uses. Each 12 bytes become a row again, as <code>pack</code> made them, backwards. For now, load only files that <code>save</code> wrote.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>unpack</code> that does what <code>pack</code> does, backwards, as in the Chapter 12 task. The name gets 7 bytes of the 8, and a zero byte in place 7, so that it always ends.</p></details><details class="step-more"><summary>Hint 2</summary><p>Empty the table with <code>clear</code> before the first row goes in. Then each row goes in with <code>add</code>, which also gives it its place.</p></details><details class="step-more"><summary>Hint 3</summary><p>fread hands back how many bytes it read. Go on while that is 12.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above load:</p><div class="project-code"><pre class="code-block">static void unpack(uint8_t *b,
+                   struct score *r) {
+    // the name: 7 bytes, then a 0
+    // the points from 4 bytes,
+    //     the highest byte first
+}</pre></div><p>In load, between the test for NULL and fclose:</p><div class="project-code"><pre class="code-block">    // empty the table
+    // while fread gets 12 bytes:
+    //     unpack them into a row
+    //     add the row</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "save", "top.bin", "add", "Cy", "5", "show", "load", "top.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "Ben 300\nAnn 70\nCy 5\nWhat now? ", "File? ", "Loaded\nWhat now? ", "Ben 300\nAnn 70\nWhat now? ", ""]}, {"lines": ["add", "Mo", "12", "load", "nofile9.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "No file nofile9.bin\nWhat now? ", "Mo 12\nWhat now? ", ""]}, {"lines": ["save", "l3.bin", "add", "Bo", "9", "load", "l3.bin", "show", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Loaded\nWhat now? ", "What now? ", ""]}, {"lines": ["add", "Charlie", "9999", "add", "Flo", "0", "add", "Ann", "70", "save", "l4.bin", "load", "l4.bin", "load", "l4.bin", "show", "add", "Ben", "300", "add", "Cy", "5", "add", "Dee", "4", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "Loaded\nWhat now? ", "File? ", "Loaded\nWhat now? ", "Charlie 9999\nAnn 70\nFlo 0\nWhat now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Charlie 9999\nBen 300\nAnn 70\nCy 5\nDee 4\nFlo 0\nWhat now? ", ""]}, {"lines": ["add", "Al", "1", "save", "j1.bin", "add", "Charlie", "2", "add", "Ben", "3", "load", "j1.bin", "show", "save", "j2.bin", "bytes", "j2.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Loaded\nWhat now? ", "Al 1\nWhat now? ", "File? ", "Saved\nWhat now? ", "File? ", "41 6c 00 00 00 00 00 00 00 00 00 01\n2c\nSize: 13\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ben 300\nAnn 70\nCy 5\nWhat now\? ?(?![\s\S])"><span><code>load</code> changed nothing: Cy is still in the table. Read each 12 bytes of the file, unpack them, and add the row.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Ben 300\nBen 300\nAnn 70\nAnn 70\nCy 5\nWhat now\? ?(?![\s\S])"><span>The rows of the file came in next to the old ones. Empty the table with <code>clear</code> first.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:[0-9a-f ]+\n)*Size: \d+\nWhat now\? ?(?![\s\S])" data-when-turn="^18$"><span>The rows are right, but their bytes in the new file are not. After <code>load</code>, the memory of the rows can hold old bytes: <code>pack</code> must put 0 after the end of a name, and not copy the rest.</span></template>
+<template data-hint-general><span>After <code>load</code>, <code>show</code> prints the rows of the file, and no other row.</span></template>
+<template data-task-pass><span>Your table now lasts longer than the program. Try it: run the program again, and load top.bin. The file stays for as long as Linux runs.</span></template>
+<template data-answer><p>Put this function above <code>load</code>:</p>
+<div class="project-code"><pre class="code-block">// The row in 12 bytes of a file
+static void unpack(uint8_t *b,
+                   struct score *r) {
+    for (int k = 0; k &lt; 7; k++) {
+        r-&gt;name[k] = b[k];
+    }
+    r-&gt;name[7] = &#x27;\0&#x27;;
+    uint32_t p = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        int move = 8 * (3 - k);
+        uint32_t part = b[8 + k];
+        p = p | (part &lt;&lt; move);
+    }
+    r-&gt;points = p;
+}</pre></div>
+<p><code>load</code> should be:</p>
+<div class="project-code"><pre class="code-block">int load(char *file) {
+    FILE *f = fopen(file, &quot;rb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    clear();
+    uint8_t b[12];
+    struct score r;
+    while (fread(b, 1, 12, f) == 12) {
+        unpack(b, &amp;r);
+        add(r.name, r.points);
+    }
+    fclose(f);
+    return 1;
+}</pre></div>
+<p><code>clear</code> gives the old memory back and sets <code>rows</code> to NULL, so <code>add</code> starts again with new memory.</p></template>
+</div>
+</li>
+<li class="step">
+<h2 class="step-title"><span class="step-name">Refuse a damaged file</span></h2>
+<div class="step-body">
+<div class="project-text">
+<p>A file can be damaged: a disk can change a bit, and a copy can stop too soon. A damaged file must change nothing in memory. Then <code>load</code> hands back -1, and main.c says so:</p>
+<div class="wanted-output"><pre>What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Ann</b>
+Points? <b class="program-typed">70</b>
+What now? <b class="program-typed">save</b>
+File? <b class="program-typed">top.bin</b>
+Saved
+What now? <b class="program-typed">flip</b>
+File? <b class="program-typed">top.bin</b>
+Byte? <b class="program-typed">11</b>
+Changed byte 11
+What now? <b class="program-typed">load</b>
+File? <b class="program-typed">top.bin</b>
+Damaged: top.bin
+What now? <b class="program-typed">add</b>
+Name? <b class="program-typed">Bo</b>
+Points? <b class="program-typed">9</b>
+What now? <b class="program-typed">show</b>
+Ann 70
+Bo 9
+What now? <b class="program-typed">stop</b></pre></div>
+<p>The command <code>flip</code> changed byte 11, the lowest byte of the points, so Ann has 71 points in the file. Check the whole file before <code>load</code> empties the table. A file is whole when:</p>
+<ul>
+<li>after the rows, fread gets exactly one byte, the check byte;</li>
+<li>the check byte is the ^ of all the bytes before it;</li>
+<li>no row has more than 9999 points.</li>
+</ul>
+<p>The check byte does not see every change, because two changes can hide each other. The last rule catches some of those, and lets only a number that fits go into the int. Try it: flip byte 8 and byte 12 of a file with one row.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>intact</code> that reads the whole file as <code>load</code> does, and works out the check on the way. It hands back 0, -1 or 1, as <code>load</code> should. <code>load</code> then asks it first.</p></details><details class="step-more"><summary>Hint 2</summary><p>In <code>unpack</code>, look at the points before they go into an int, as in Lesson 8.6. Hand back 0 if they are above 9999, and 1 if not.</p></details><details class="step-more"><summary>Hint 3</summary><p>Keep what fread hands back in <code>got</code>, as in the Chapter 13 task. After the loop, <code>got</code> says how many bytes the last fread got, and <code>b[0]</code> holds the first of them.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>unpack hands back 0 or 1 now:</p><div class="project-code"><pre class="code-block">static int unpack(uint8_t *b,
+                  struct score *r) {
+    // the name, as before
+    // the points, as before
+    // above 9999? hand back 0
+    // else store them, hand back 1
+}</pre></div><p>Above load:</p><div class="project-code"><pre class="code-block">static int intact(char *file) {
+    // open the file; NULL? hand back 0
+    // start the check at 0
+    // while fread gets 12 bytes:
+    //     unpack them; 0? not good
+    //     ^ each byte into the check
+    // close the file
+    // 1 byte left, and it is the check,
+    //     and every row good? hand back 1
+    // else hand back -1
+}</pre></div><p>At the start of load:</p><div class="project-code"><pre class="code-block">    // ask intact first
+    // not 1? hand back what it said</pre></div></details>
+</div>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "save", "top.bin", "flip", "top.bin", "11", "load", "top.bin", "add", "Bo", "9", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "Byte? ", "Changed byte 11\nWhat now? ", "File? ", "Damaged: top.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "add", "Ben", "12", "save", "d2.bin", "add", "Cy", "5", "cut", "d2.bin", "load", "d2.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Cut off byte 24\nWhat now? ", "File? ", "Damaged: d2.bin\nWhat now? ", "Ann 70\nBen 12\nCy 5\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d3.bin", "add", "Bo", "9", "flip", "d3.bin", "8", "flip", "d3.bin", "12", "load", "d3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 8\nWhat now? ", "File? ", "Byte? ", "Changed byte 12\nWhat now? ", "File? ", "Damaged: d3.bin\nWhat now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d4.bin", "add", "Bo", "9", "flip", "d4.bin", "0", "flip", "d4.bin", "0", "load", "d4.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Loaded\nWhat now? ", "Ann 70\nWhat now? ", ""]}, {"lines": ["save", "d5.bin", "load", "nofile9.bin", "add", "Mo", "12", "load", "d5.bin", "show", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "No file nofile9.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Loaded\nWhat now? ", "What now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The page changed one bit, and your program loaded the file. Work out the check as you read the rows, and compare it with the last byte.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^15$"><span>The page cut off the last byte, and your program loaded the file. After the rows, fread must get exactly one byte.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^16$"><span>The page changed two bits, so the check byte is right again. But the row now has 16777286 points. Refuse points above 9999.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Bo 9\nWhat now\? ?(?![\s\S])"><span>Ann is gone from the table. A damaged file must change nothing, so check the whole file before <code>load</code> calls <code>clear</code>.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged: d4\.bin\nWhat now\? ?(?![\s\S])"><span>The page changed byte 0 twice, so the file is whole again, and your program refused it.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged: d5\.bin\nWhat now\? ?(?![\s\S])"><span>A file with no rows holds only its check byte, 00, and it is whole.</span></template>
+<template data-hint-general><span>Spoil a file yourself: save, then flip or cut, then load. The table must stay as it was.</span></template>
+<template data-task-pass><span>Your table grows on the heap, keeps its order, and keeps itself in a file that it checks before it trusts it. In part 5 a whole database does the same. Would you like to go on? Add a command that takes a row out by its name, or one that shows only the best three. The page does not check these.</span></template>
+<template data-answer><p><code>unpack</code> should be:</p>
+<div class="project-code"><pre class="code-block">// The row in 12 bytes of a file. Hands
+// back 0 if the points are above 9999,
+// else 1.
+static int unpack(uint8_t *b,
+                  struct score *r) {
+    for (int k = 0; k &lt; 7; k++) {
+        r-&gt;name[k] = b[k];
+    }
+    r-&gt;name[7] = &#x27;\0&#x27;;
+    uint32_t p = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        int move = 8 * (3 - k);
+        uint32_t part = b[8 + k];
+        p = p | (part &lt;&lt; move);
+    }
+    if (p &gt; 9999) {
+        return 0;
+    }
+    r-&gt;points = p;
+    return 1;
+}</pre></div>
+<p>Put this function between <code>unpack</code> and <code>load</code>:</p>
+<div class="project-code"><pre class="code-block">// Hands back 0 if there is no such file,
+// -1 if it is damaged, else 1.
+static int intact(char *file) {
+    FILE *f = fopen(file, &quot;rb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    uint8_t b[12];
+    uint8_t check = 0;
+    int good = 1;
+    size_t got = fread(b, 1, 12, f);
+    while (got == 12) {
+        struct score r;
+        if (unpack(b, &amp;r) == 0) {
+            good = 0;
+        }
+        for (int k = 0; k &lt; 12; k++) {
+            check = check ^ b[k];
+        }
+        got = fread(b, 1, 12, f);
+    }
+    fclose(f);
+    // Only the check byte is left.
+    if (got != 1 || b[0] != check) {
+        good = 0;
+    }
+    if (good == 0) {
+        return -1;
+    }
+    return 1;
+}</pre></div>
+<p>The start of <code>load</code> should be:</p>
+<div class="project-code"><pre class="code-block">int load(char *file) {
+    int found = intact(file);
+    if (found != 1) {
+        return found;
+    }</pre></div>
+<p>The file is read twice: once to check it, and once to load it. Only a whole file reaches <code>clear</code>, so a damaged one changes nothing.</p></template>
+</div>
+</li>
+</ol>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-part-2-project">main.c<span class="visually-hidden"> for the project</span></label><button type="button" data-reset>Undo this step<span class="visually-hidden"> for the project</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235
+236
+237
+238
+239
+240
+241
+242
+243
+244
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255
+256
+257
+258
+259
+260
+261
+262
+263</pre>
+<textarea id="code-part-2-project" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="263" aria-describedby="position-part-2-project">#file main.c
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &quot;scores.h&quot;
+
+// Asks, and reads one line into text,
+// which has room for 20 characters.
+static void ask(char *what, char *text) {
+    printf(&quot;%s &quot;, what);
+    // No more input: as if you typed stop
+    if (fgets(text, 20, stdin) == NULL) {
+        strcpy(text, &quot;stop&quot;);
+        return;
+    }
+    // End the text at the line break
+    int end = strcspn(text, &quot;\n&quot;);
+    text[end] = &#x27;\0&#x27;;
+}
+
+// Are the two texts the same?
+static int same(char *a, char *b) {
+    return strcmp(a, b) == 0;
+}
+
+// The number in text, if it has 1 to 4
+// digits and nothing else. Else -1.
+static int number(char *text) {
+    int len = strlen(text);
+    if (len &lt; 1 || len &gt; 4) {
+        return -1;
+    }
+    int n = 0;
+    for (int i = 0; i &lt; len; i++) {
+        char c = text[i];
+        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+            return -1;
+        }
+        n = n * 10 + (c - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// Prints the bytes of a file in
+// hexadecimal, 12 in each line.
+static void bytes(char *file) {
+    FILE *f = fopen(file, &quot;rb&quot;);
+    if (f == NULL) {
+        printf(&quot;No file %s\n&quot;, file);
+        return;
+    }
+    uint8_t b[12];
+    int all = 0;
+    size_t got = fread(b, 1, 12, f);
+    while (got &gt; 0) {
+        for (size_t k = 0; k &lt; got; k++) {
+            if (k &gt; 0) {
+                printf(&quot; &quot;);
+            }
+            printf(&quot;%02x&quot;, b[k]);
+        }
+        printf(&quot;\n&quot;);
+        all = all + got;
+        got = fread(b, 1, 12, f);
+    }
+    fclose(f);
+    printf(&quot;Size: %d\n&quot;, all);
+}
+
+// Spoils a file of up to 1000 bytes,
+// as a faulty disk can. If at is 0 or
+// more, it changes the lowest bit of
+// byte at. If at is -1, it cuts off the
+// last byte.
+static void spoil(char *file, int at) {
+    uint8_t b[1001];
+    FILE *f = fopen(file, &quot;rb&quot;);
+    if (f == NULL) {
+        printf(&quot;No file %s\n&quot;, file);
+        return;
+    }
+    int n = fread(b, 1, 1001, f);
+    fclose(f);
+    if (n &gt; 1000) {
+        printf(&quot;Too large\n&quot;);
+        return;
+    }
+    if (n == 0) {
+        printf(&quot;%s is empty\n&quot;, file);
+        return;
+    }
+    if (at &gt;= n) {
+        printf(&quot;No byte %d\n&quot;, at);
+        return;
+    }
+    if (at == -1) {
+        n = n - 1;
+        printf(&quot;Cut off byte %d\n&quot;, n);
+    } else {
+        b[at] = b[at] ^ 1;
+        printf(&quot;Changed byte %d\n&quot;, at);
+    }
+    f = fopen(file, &quot;wb&quot;);
+    if (f == NULL) {
+        printf(&quot;Cannot change %s\n&quot;, file);
+        return;
+    }
+    fwrite(b, 1, n, f);
+    fclose(f);
+}
+
+int main(void) {
+    char word[20];
+    char text[20];
+    char name[20];
+    int going = 1;
+    while (going) {
+        ask(&quot;What now?&quot;, word);
+        if (same(word, &quot;stop&quot;)) {
+            going = 0;
+        } else if (same(word, &quot;add&quot;)) {
+            ask(&quot;Name?&quot;, name);
+            ask(&quot;Points?&quot;, text);
+            int len = strlen(name);
+            int points = number(text);
+            if (len &lt; 1 || len &gt; 7) {
+                printf(&quot;A name has 1 to 7 &quot;
+                       &quot;characters\n&quot;);
+            } else if (points &lt; 0) {
+                printf(&quot;Points: 0 to 9999\n&quot;);
+            } else if (add(name, points) == 0) {
+                printf(&quot;No memory\n&quot;);
+            }
+        } else if (same(word, &quot;show&quot;)) {
+            show();
+        } else if (same(word, &quot;places&quot;)) {
+            printf(&quot;Places: %d\n&quot;, places());
+        } else if (same(word, &quot;save&quot;)) {
+            ask(&quot;File?&quot;, name);
+            if (save(name)) {
+                printf(&quot;Saved\n&quot;);
+            } else {
+                printf(&quot;Cannot save %s\n&quot;,
+                       name);
+            }
+        } else if (same(word, &quot;load&quot;)) {
+            ask(&quot;File?&quot;, name);
+            int done = load(name);
+            if (done == 1) {
+                printf(&quot;Loaded\n&quot;);
+            } else if (done == 0) {
+                printf(&quot;No file %s\n&quot;, name);
+            } else {
+                printf(&quot;Damaged: %s\n&quot;, name);
+            }
+        } else if (same(word, &quot;bytes&quot;)) {
+            ask(&quot;File?&quot;, name);
+            bytes(name);
+        } else if (same(word, &quot;flip&quot;)) {
+            ask(&quot;File?&quot;, name);
+            ask(&quot;Byte?&quot;, text);
+            int at = number(text);
+            if (at &lt; 0) {
+                printf(&quot;Not a byte\n&quot;);
+            } else {
+                spoil(name, at);
+            }
+        } else if (same(word, &quot;cut&quot;)) {
+            ask(&quot;File?&quot;, name);
+            spoil(name, -1);
+        } else {
+            printf(&quot;Unknown: %s\n&quot;, word);
+        }
+    }
+    clear();
+    return 0;
+}
+#file scores.h
+#ifndef SCORES_H
+#define SCORES_H
+// Adds a row: a name of 1 to 7
+// characters, and 0 to 9999 points.
+// Hands back 0 if there is no memory,
+// else 1.
+int add(char *name, int points);
+// Prints every row, one in each line.
+void show(void);
+// How many rows fit in the memory now.
+int places(void);
+// Writes every row into the file.
+// Hands back 0 if it cannot, else 1.
+int save(char *file);
+// Puts the rows of the file in place of
+// the rows in memory. Hands back 0 if
+// there is no such file, and 1 if it
+// worked. A damaged file changes
+// nothing: then it hands back -1.
+int load(char *file);
+// Gives the memory back.
+void clear(void);
+#endif
+#file scores.c
+#include &lt;assert.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &quot;scores.h&quot;
+
+// One row of the table
+struct score {
+    char name[8];
+    int points;
+};
+
+// The rows, how many there are, and how
+// many fit in the memory from realloc.
+// static: only this file can use them.
+static struct score *rows = NULL;
+static int count = 0;
+static int room = 0;
+
+int add(char *name, int points) {
+    assert(strlen(name) &lt; 8);
+    assert(points &gt;= 0);
+    return 1;
+}
+
+int places(void) {
+    return room;
+}
+
+void show(void) {
+    for (int i = 0; i &lt; count; i++) {
+        printf(&quot;%s %d\n&quot;, rows[i].name,
+               rows[i].points);
+    }
+}
+
+int save(char *file) {
+    FILE *f = fopen(file, &quot;wb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    fclose(f);
+    return 1;
+}
+
+int load(char *file) {
+    FILE *f = fopen(file, &quot;rb&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    fclose(f);
+    return 1;
+}
+
+void clear(void) {
+    free(rows);
+    rows = NULL;
+    count = 0;
+    room = 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-part-2-project" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the project</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the project</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-part-2-project">Output<span class="visually-hidden"> of the project</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-part-2-project">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+</div>
+</div>
+<template data-project-hint data-phase="status"><span>Your program stopped with an error. Look at each index into <code>rows</code>, and at each pointer: is it NULL?</span></template>
+<template data-project-hint data-phase="flood"><span>Your program kept printing. Look at the loops in scores.c, and at what ends each loop.</span></template>
+<template data-project-hint data-phase="time"><span>Your program went on and on. Look for a loop that never ends: does fread, or the index, end it?</span></template>
+<template data-project-hint data-phase="more"><span>Your program asked one question too many. Keep main.c as it is.</span></template>
+<template data-project-hint data-phase="early"><span>Your program ended too soon. Only <code>stop</code> should end the program. Keep main.c as it is.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../../chapters/find-faults/task/">Previous: Chapter 15 task: seats at the edges</a><a rel="next" href="../../chapters/counting-work/lesson-1/">Next: 16.1 Counting steps</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
