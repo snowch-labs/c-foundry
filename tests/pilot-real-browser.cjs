@@ -274,6 +274,7 @@ const PART = process.env.PART || 'all';
       },
       'find-faults': async () => starters(),
       'counting-work': async () => starters(),
+      'searching': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;
