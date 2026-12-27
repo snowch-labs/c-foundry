@@ -276,6 +276,7 @@ const PART = process.env.PART || 'all';
       'counting-work': async () => starters(),
       'searching': async () => starters(),
       'recursion': async () => starters(),
+      'sorting': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

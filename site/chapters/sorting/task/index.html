@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 19 task: new rows into a table in order · Chapter 19 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b576d4d85a96">
+<script src="../../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 19: Sorting</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="sorting-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 19 task: new rows into a table in order</h1>
+<div class="intro">
+<p>A table keeps its ids in order, in the array table. New ids come in any order: the program asks for them until you type 0. Sorting all ids again is not needed. The new ids are few, so sort them with insertion sort (<a href="../lesson-5/">Lesson 19.5</a>), and then merge them with the table, which is in order already: one merge, O(n).</p>
+<p>Write sort_new and merge. main shows the new ids after sort_new, then all ids after merge.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 25, 5 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Id? <b class="program-typed">25</b>
+Id? <b class="program-typed">5</b>
+Id? <b class="program-typed">0</b>
+New: 5 25
+All: 3 5 8 15 21 25 30 42</pre></div>
+<section><h2>Try it</h2><ol>
+<li>Write sort_new: the insertion sort of <a href="../lesson-1/">Lesson 19.1</a>, for the n ids at v. Build and run: the New line is in order, and All still shows zeros.</li>
+<li>Write merge: the merge of <a href="../lesson-3/">Lesson 19.3</a>, for the na ids at a and the nb ids at b, into c. When one list is used up, copy the rest of the other.</li>
+</ol><p>Keep the function main as it is. Build and run after each part. When your program ends, the page types other ids into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-sorting-task">main.c<span class="visually-hidden"> for the Chapter 19 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 19 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</pre>
+<textarea id="code-sorting-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="42" aria-describedby="position-sorting-task">#include &lt;stdio.h&gt;
+
+// Sorts the n ids at v, smallest
+// first.
+void sort_new(int *v, int n) {
+}
+
+// Merges the na ids at a and the nb
+// ids at b, both in order, into c.
+void merge(int *a, int na, int *b,
+           int nb, int *c) {
+}
+
+int main(void) {
+    int table[6] = {3, 8, 15, 21,
+                    30, 42};
+    int fresh[10];
+    int all[16] = {0};
+    int n = 0;
+    int id = 0;
+    printf(&quot;Id? &quot;);
+    scanf(&quot;%d&quot;, &amp;id);
+    while (id != 0 &amp;&amp; n &lt; 10) {
+        fresh[n] = id;
+        n++;
+        printf(&quot;Id? &quot;);
+        scanf(&quot;%d&quot;, &amp;id);
+    }
+    sort_new(fresh, n);
+    printf(&quot;New:&quot;);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot; %d&quot;, fresh[i]);
+    }
+    merge(table, 6, fresh, n, all);
+    int m = 6 + n;
+    printf(&quot;\nAll:&quot;);
+    for (int i = 0; i &lt; m; i++) {
+        printf(&quot; %d&quot;, all[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-sorting-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 19 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 19 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-sorting-task">Output<span class="visually-hidden"> of the Chapter 19 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-sorting-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="5-12"><p>These lines go in place of lines 5 to 12, from sort_new to the closing brace of merge:</p>
+<pre class="code-block">void sort_new(int *v, int n) {
+    for (int i = 1; i &lt; n; i++) {
+        int x = v[i];
+        int j = i;
+        while (j &gt; 0 &amp;&amp;
+               v[j - 1] &gt; x) {
+            v[j] = v[j - 1];
+            j--;
+        }
+        v[j] = x;
+    }
+}
+
+// Merges the na ids at a and the nb
+// ids at b, both in order, into c.
+void merge(int *a, int na, int *b,
+           int nb, int *c) {
+    int i = 0;
+    int j = 0;
+    while (i &lt; na &amp;&amp; j &lt; nb) {
+        if (a[i] &lt;= b[j]) {
+            c[i + j] = a[i];
+            i++;
+        } else {
+            c[i + j] = b[j];
+            j++;
+        }
+    }
+    while (i &lt; na) {
+        c[i + j] = a[i];
+        i++;
+    }
+    while (j &lt; nb) {
+        c[i + j] = b[j];
+        j++;
+    }
+}</pre>
+<p>The new ids are few, so insertion sort makes few moves. The table is in order already, so one merge puts all ids in order with one look per id.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["25", "5", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 5 25\nAll: 3 5 8 15 21 25 30 42\n"]}, {"lines": ["0"], "turns": ["Id? ", "New:\nAll: 3 8 15 21 30 42\n"]}, {"lines": ["50", "1", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 1 50\nAll: 1 3 8 15 21 30 42 50\n"]}, {"lines": ["9", "8", "7", "6", "0"], "turns": ["Id? ", "Id? ", "Id? ", "Id? ", "Id? ", "New: 6 7 8 9\nAll: 3 6 7 8 8 9 15 21 30 42\n"]}, {"lines": ["21", "0"], "turns": ["Id? ", "Id? ", "New: 21\nAll: 3 8 15 21 21 30 42\n"]}, {"lines": ["4", "40", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 4 40\nAll: 3 4 8 15 21 30 40 42\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^New: 25 5$"><span>Your New line is not in order, smallest first. sort_new should be the insertion sort of Lesson 19.1, for the n ids at v.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^All:(?: 0)+$"><span>Your All line shows only zeros: merge does not fill c yet. Write merge, the second part of the list above.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 5 25\nAll: 3 5 8 15 21 25(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 20 to 27 of Lesson 19.3 do.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 1 50\nAll: 1 3 8 15 21 30 42(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 20 to 27 of Lesson 19.3 do.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Do the loops of sort_new and merge stay inside the arrays?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop of sort_new and merge come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop of sort_new and merge come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another id after the 0. Keep the function main as it is.</span></template>
+<template data-task-hint data-phase="output"><span>Some lines did not come out right for the ids that the page typed. Compare the New line and the All line with the example at the top.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>sort_new sorts the few new ids with insertion sort, and merge joins them with the table in one pass, so the table never has to be sorted again.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 19</h2>
+<p data-progress data-lessons="sorting-1 sorting-2 sorting-3 sorting-4 sorting-5 sorting-6 sorting-7 sorting-task" data-finished="You have finished Chapter 19." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: the top three</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 19.7 Rows with the same value</a><a href="../">Back to Chapter 19 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

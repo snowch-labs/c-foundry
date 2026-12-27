@@ -103,6 +103,13 @@
     {"lesson": "recursion-3", "replace": [["find(a, 0, 8, 12)", "find(a, 0, 8, 13)"]], "output": "lo=0 hi=8\nlo=0 hi=4\nlo=3 hi=4\nlo=3 hi=3\nplace -1", "status": 0},
     {"lesson": "recursion-4", "replace": [["    long long n = 10000000;", "    long long n = 1000;"]], "output": "500500", "status": 0},
     {"lesson": "recursion-5", "replace": [["total(a, 0, 8, &calls)", "total(a, 0, 4, &calls)"]], "output": "total 15\ncalls 7", "status": 0},
-    {"lesson": "recursion-6", "replace": [["int up[6] = {-1, 0, 0, 1, 2, 2};", "int up[6] = {-1, 0, 0, 1, 2, 0};"]], "output": "shop\n  food\n    bread\n  drinks\n    milk\n  tea", "status": 0}
+    {"lesson": "recursion-6", "replace": [["int up[6] = {-1, 0, 0, 1, 2, 2};", "int up[6] = {-1, 0, 0, 1, 2, 0};"]], "output": "shop\n  food\n    bread\n  drinks\n    milk\n  tea", "status": 0},
+    {"lesson": "sorting-1", "replace": [["{7, 3, 9, 1, 5}", "{5, 4, 3, 2, 1}"]], "output": "4 5 3 2 1\n3 4 5 2 1\n2 3 4 5 1\n1 2 3 4 5", "status": 0},
+    {"lesson": "sorting-2", "replace": [["int near[8] = {1, 2, 4, 3,\n                   5, 6, 7, 8};", "int near[8] = {2, 3, 4, 5,\n                   6, 7, 8, 1};"]], "output": "nearly: 7\nreversed: 28", "status": 0},
+    {"lesson": "sorting-3", "replace": [["{3, 4, 10}", "{11, 12, 13}"]], "output": "2 7 9 11 12 13\nlooks: 3", "status": 0},
+    {"lesson": "sorting-4", "replace": [["int a[8] = {5, 2, 8, 1,\n                9, 3, 7, 4};", "int a[8] = {1, 2, 3, 4,\n                5, 6, 7, 8};"]], "output": "1-8, moves: 24", "status": 0},
+    {"lesson": "sorting-5", "replace": [["int mer = n * lg;", "int mer = 2 * n * lg;"]], "output": "2: 1 4\n4: 6 16\n8: 28 48\n16: 120 128\n32: 496 320\n64: 2016 768", "status": 0},
+    {"lesson": "sorting-6", "replace": [["int a[8] = {1, 2, 3, 4,\n                5, 6, 7, 8};", "int a[8] = {5, 2, 8, 1,\n                9, 3, 7, 4};"]], "output": "looks: 16", "status": 0},
+    {"lesson": "sorting-7", "replace": [["t[j - 1].age > x.age", "t[j - 1].age >= x.age"]], "output": "5 25\n4 30\n2 30\n1 34\n3 41", "status": 0}
   ]
 }
