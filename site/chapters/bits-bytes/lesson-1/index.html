@@ -102,7 +102,7 @@ ff</pre>
 <tr><td>16</td><td><code>0x10</code></td></tr>
 <tr><td>255</td><td><code>0xff</code></td></tr></tbody></table></div>
 <p>One hex digit counts from 0 to 15, as four bits do. So each hex digit stands for four bits, and two hex digits stand for one byte of eight bits. That is why programs write bits and bytes in hexadecimal.</p>
-<p>The number is the same however you write it. Only printf decides how it looks: <code>%d</code> in decimal and <code>%x</code> in hexadecimal.</p>
+<p>The number is the same however you write it. Only printf decides how it looks, with <code>%d</code> in decimal or <code>%x</code> in hexadecimal.</p>
 <h3>Watch for</h3>
 <p>A number without 0x in front is a decimal number. So 10 is ten, but <code>0x10</code> is sixteen.</p>
 <p class="takeaway"><strong>Remember:</strong> A number that starts with 0x is written in hexadecimal. It is the same number: %d shows it in decimal, and %x in hexadecimal.</p>

@@ -65,8 +65,9 @@ Back: 1000</pre></div>
 25
 26
 27
-28</pre>
-<textarea id="code-bits-bytes-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="28" aria-describedby="position-bits-bytes-task">#include &lt;stdio.h&gt;
+28
+29</pre>
+<textarea id="code-bits-bytes-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="29" aria-describedby="position-bits-bytes-task">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
 // Puts n into b[0] to b[3],
@@ -91,7 +92,8 @@ int main(void) {
     for (int i = 0; i &lt; 4; i++) {
         printf(&quot; %02x&quot;, b[i]);
     }
-    printf(&quot;\nBack: %u\n&quot;, get_bytes(b));
+    uint32_t back = get_bytes(b);
+    printf(&quot;\nBack: %u\n&quot;, back);
     return 0;
 }
 </textarea></div>

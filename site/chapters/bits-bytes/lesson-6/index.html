@@ -27,7 +27,7 @@
 <svg viewBox="0 0 360 206" role="img" aria-label="The number 0x12345678 as four bytes: 12, 34, 56 and 78. 12 is the highest byte, and 78 the lowest. Under it, the four empty places 0 to 3 of the array b."><text class="fig-name" x="8" y="46" text-anchor="start">n</text><rect class="fig-box" x="36" y="22" width="76" height="40" rx="6"/><text class="fig-value" x="74" y="50" text-anchor="middle">12</text><rect class="fig-box" x="116" y="22" width="76" height="40" rx="6"/><text class="fig-value" x="154" y="50" text-anchor="middle">34</text><rect class="fig-box" x="196" y="22" width="76" height="40" rx="6"/><text class="fig-value" x="234" y="50" text-anchor="middle">56</text><rect class="fig-box is-hot" x="276" y="22" width="76" height="40" rx="6"/><text class="fig-value" x="314" y="50" text-anchor="middle">78</text><text class="fig-under" x="74" y="82" text-anchor="middle">highest byte</text><text class="fig-under" x="314" y="82" text-anchor="middle">lowest byte</text><text class="fig-name" x="8" y="160" text-anchor="start">b</text><rect class="fig-box" x="36" y="136" width="76" height="40" rx="6"/><text class="fig-under" x="74" y="196" text-anchor="middle">place 0</text><rect class="fig-box" x="116" y="136" width="76" height="40" rx="6"/><text class="fig-under" x="154" y="196" text-anchor="middle">place 1</text><rect class="fig-box" x="196" y="136" width="76" height="40" rx="6"/><text class="fig-under" x="234" y="196" text-anchor="middle">place 2</text><rect class="fig-box" x="276" y="136" width="76" height="40" rx="6"/><text class="fig-under" x="314" y="196" text-anchor="middle">place 3</text></svg>
 <figcaption>Two hex digits make one byte. The lowest byte is worth the least.</figcaption>
 </figure>
-<p>In each pass, line 8 moves the bits by 8 times i places to the right. Then the mask 0xff keeps the lowest 8 bits, one byte.</p>
+<p>In each pass, line 9 moves the bits by 8 times i places to the right. Then the mask 0xff keeps the lowest 8 bits, one byte.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -48,18 +48,20 @@
 10
 11
 12
-13</pre>
-<textarea id="code-bits-bytes-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="13" aria-describedby="position-bits-bytes-6">#include &lt;stdio.h&gt;
+13
+14</pre>
+<textarea id="code-bits-bytes-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-bits-bytes-6">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
 int main(void) {
     uint32_t n = 0x12345678;
     uint8_t b[4];
     for (int i = 0; i &lt; 4; i++) {
-        b[i] = (n &gt;&gt; (8 * i)) &amp; 0xff;
+        int move = 8 * i;
+        b[i] = (n &gt;&gt; move) &amp; 0xff;
     }
-    printf(&quot;%x %x %x %x\n&quot;, b[0], b[1],
-           b[2], b[3]);
+    printf(&quot;%x %x %x %x\n&quot;, b[0],
+           b[1], b[2], b[3]);
     return 0;
 }
 </textarea></div>
@@ -67,7 +69,7 @@ int main(void) {
 <p class="code-place" id="position-bits-bytes-6" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-bits-bytes-6" data-predict data-answer="B" data-answer-text="78 56 34 12">
-<p><span class="lesson-question" id="question-bits-bytes-6">Line 8 stores one byte in each place of b. What does Output show?</span></p>
+<p><span class="lesson-question" id="question-bits-bytes-6">Line 9 stores one byte in each place of b. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-bits-bytes-6">
 <label class="lesson-choice"><input type="radio" name="predict-bits-bytes-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">12 34 56 78</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-bits-bytes-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">78 56 34 12</code></span></label>

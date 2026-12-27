@@ -747,14 +747,14 @@
        {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days + (1u", "days | (1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."}]},
     {"lesson": "bits-bytes-5", "starter": "27",
      "fixes": [
-       {"name": "flipped mask", "replace": [["days & (1u", "days & ~(1u"]]},
+       {"name": "flipped mask", "replace": [["days = days & (1u", "days = days & ~(1u"]]},
        {"name": "short form", "replace": [["days = days & (1u << 2);", "days &= ~(1u << 2);"]]},
-       {"name": "mask by hand", "replace": [["days & (1u << 2)", "days & 0xfb"]]}],
+       {"name": "mask by hand", "replace": [["days = days & (1u << 2)", "days = days & 0xfb"]]}],
      "attempts": [
-       {"name": "not", "replace": [["days & (1u", "days & !(1u"]], "phase": "output", "hint": "No day is open."},
-       {"name": "taken away", "replace": [["days & (1u", "days - (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
-       {"name": "flip", "replace": [["days & (1u", "days ^ (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
-       {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days & (1u", "days & ~(1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."}]},
+       {"name": "not", "replace": [["days = days & (1u", "days = days & !(1u"]], "phase": "output", "hint": "No day is open."},
+       {"name": "taken away", "replace": [["days = days & (1u", "days = days - (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
+       {"name": "flip", "replace": [["days = days & (1u", "days = days ^ (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
+       {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days = days & (1u", "days = days & ~(1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."}]},
     {"lesson": "bits-bytes-6", "starter": "78 56 34 12",
      "fixes": [
        {"name": "a byte a pass", "replace": [["(size >> k)", "(size >> (8 * k))"]]},
