@@ -10,7 +10,7 @@ R = ROOT/'site'
 
 F={k:re.compile(v) for k,v in {
  **{w:rf'\b{w}\b' for w in 'if else while for do break continue switch case default return goto struct union enum typedef static const unsigned signed long short char double float bool void sizeof NULL true false stdin EOF INT_MAX INT_MIN UINT_MAX size_t assert extern volatile restrict'.split()},
-'&&':r'&&','||':r'\|\|','!x':r'![\w(]','!=':r'!=','==':r'==','<=':r'<=','>=':r'>=','++':r'\+\+','--':r'--','+=':r'\+=','-=':r'-=','*=':r'\*=','/=':r'/=','%=':r'%=','% op':r'[\w)] % [\w(]','?:':r'\?[^:;"\']*:','&x':r'(?<![&\w)] )(?<!&)&\w','->':r'->','.member':r'(?<!["<\w])[a-z]\w*(?:\[\w+\])?\.(?!h>)[a-z]\w*\s*[=;,)\[+-]','cast':r'\((?:double|int|char|long long|unsigned|unsigned char|size_t)\s*\*?\) ?\w','do{':r'\bdo\s*\{','#define':r'#define','2D':r'\]\[','*p':r'(?:^|[=(,;{] ?|\n\s*)\*\w',
+'&&':r'&&','||':r'\|\|','!x':r'![\w(]','!=':r'!=','==':r'==','<=':r'<=','>=':r'>=','++':r'\+\+','--':r'--','+=':r'\+=','-=':r'-=','*=':r'\*=','/=':r'/=','%=':r'%=','% op':r'[\w)] % [\w(]','?:':r'\?[^:;"\'\n]*:','&x':r'(?<![&\w)] )(?<!&)&\w','->':r'->','.member':r'(?<!["<\w])[a-z]\w*(?:\[\w+\])?\.(?!h>)[a-z]\w*\s*[=;,)\[+-]','cast':r'\((?:double|int|char|long long|unsigned|unsigned char|size_t)\s*\*?\) ?\w','do{':r'\bdo\s*\{','#define':r'#define','2D':r'\]\[','*p':r'(?:^|[=(,;{] ?|\n\s*)\*\w',
 }.items()}
 
 def un(raw):

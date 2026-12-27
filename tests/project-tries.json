@@ -1,5 +1,5 @@
 {
- "about": "Wrong programs for each step of a project, and the reply that each should get: the phase that the check stops in, and the start of the hint. An empty hint is the general hint. from is the program in tests/projects.json that the changes start from: the program as the step begins, or its answer with a mistake. Each reply was read against its program.",
+ "about": "Wrong programs for each step of a project, and the reply that each should get: the phase that the check stops in, and the start of the hint. An empty hint is the general hint. from is the program in tests/projects.json that the changes start from: the program as the step begins, or its answer with a mistake. Each reply was read against its program. A try that copies all 8 bytes of a name gets its hint only where the C library hands back used memory, as the GNU C Library does here and on the page.",
  "tries": [
   {
    "project": "high-scores",
@@ -37,6 +37,20 @@
    ],
    "phase": "output",
    "hint": "show printed no row."
+  },
+  {
+   "project": "high-scores",
+   "step": 1,
+   "name": "room not kept",
+   "from": 1,
+   "replace": [
+    [
+     "        rows = bigger;\n        room = more;",
+     "        rows = bigger;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Your table keeps its rows, but room is still 0."
   },
   {
    "project": "high-scores",
@@ -124,7 +138,21 @@
     ]
    ],
    "phase": "output",
-   "hint": ""
+   "hint": "The points stand lowest byte first"
+  },
+  {
+   "project": "high-scores",
+   "step": 3,
+   "name": "points lowest byte first",
+   "from": 3,
+   "replace": [
+    [
+     "        int move = 8 * (3 - k);\n        b[8 + k]",
+     "        int move = 8 * k;\n        b[8 + k]"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The points stand lowest byte first"
   },
   {
    "project": "high-scores",
@@ -133,7 +161,7 @@
    "from": 3,
    "replace": [],
    "phase": "output",
-   "hint": "Cy is still in the table"
+   "hint": "load changed nothing"
   },
   {
    "project": "high-scores",
@@ -147,7 +175,21 @@
     ]
    ],
    "phase": "output",
-   "hint": ""
+   "hint": "The rows of the file came in next to the old ones."
+  },
+  {
+   "project": "high-scores",
+   "step": 4,
+   "name": "all 8 bytes of the name copied",
+   "from": 4,
+   "replace": [
+    [
+     "        if (k < len) {\n            b[k] = r->name[k];\n        } else {\n            b[k] = 0;\n        }\n",
+     "        b[k] = r->name[k];\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The rows are right, but their bytes in the new file are not."
   },
   {
    "project": "high-scores",

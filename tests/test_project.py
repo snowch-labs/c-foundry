@@ -100,7 +100,7 @@ class Projects(unittest.TestCase):
         if node is None:
             self.skipTest('Node.js is unavailable')
         tries = json.loads((ROOT/'tests/project-tries.json').read_text())['tries']
-        self.assertEqual(len(tries), 16)
+        self.assertEqual(len(tries), 19)
         for item in tries:
             with self.subTest(project=item['project'], step=item['step'], name=item['name']):
                 page = PAGES[item['project']]
