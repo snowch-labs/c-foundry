@@ -15,7 +15,8 @@ import { mountFileTabs } from '../shell/file-tabs.mjs';
 
 // textarea: the lesson's editor, in a .lesson-code card with a .bar label and an .editor box.
 // changed(): called after another file is in view, so the page can number its lines.
-export function mountProgramTabs(textarea, {changed = () => {}} = {}) {
+// first: the file in view at the start, such as the one the learner writes in a task.
+export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {}) {
   const field = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   const card = textarea.closest('.lesson-code'), label = card.querySelector('.bar label'), box = textarea.closest('.editor');
   const raw = {get: () => field.get.call(textarea), set: text => field.set.call(textarea, text)};
@@ -42,7 +43,7 @@ export function mountProgramTabs(textarea, {changed = () => {}} = {}) {
     },
     set(text) {
       list = files.split(String(text));
-      tabs.show(list?.map(one => one.name));
+      tabs.show(list?.map(one => one.name), first);
       name(list ? tabs.name : 'main.c');
       raw.set(list ? list[tabs.index].text : String(text));
     },
@@ -62,7 +63,8 @@ export function mountProgramTabs(textarea, {changed = () => {}} = {}) {
     // Words for what is wrong with the names or the #file lines; [] when nothing is.
     problems() {
       store();
-      return list ? files.problems(list) : [];
+      // The shared words mark names with backticks, which no other message of the course has.
+      return list ? files.problems(list).map(words => words.replaceAll('`', '')) : [];
     },
     // Shows a file, with the caret at the start of a line (from 1), and the focus in the editor.
     open(file, line = 1) {

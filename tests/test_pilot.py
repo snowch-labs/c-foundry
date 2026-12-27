@@ -972,7 +972,7 @@ import {compileCommand, guestInput} from './site/machine.mjs';
 const several = '#file main.c\\nint twice(int n);\\nint main(void) { return twice(0); }\\n#file twice.h\\n#file twice.c\\nint twice(int n) { return 2 * n; }';
 let refused = '';
 try { guestInput('#file main.c\\nint x;\\n#file ../x.c\\nint y;'); } catch (error) { refused = error.message; }
-console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('values-1', 'tinycc')], plain: guestInput('int x;'),
+console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('values-1', 'tinycc')], plain: guestInput('int x;'), alone: guestInput('#file ../x.c\\nint y;', false),
   several: guestInput(several), command: compileCommand('several-files-1', 'gcc', true), refused}));"""
         values = json.loads(subprocess.run([node, '--input-type=module', '-e', script], cwd=ROOT, capture_output=True, text=True, check=True, timeout=30).stdout)
         # A program of one file: main.c from standard input, exactly as before Chapter 14.
@@ -980,6 +980,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                          'cat > main.c && (ulimit -f 2048 2>/dev/null; timeout -s TERM -k 5 120 gcc -std=c17 -Wall -Wextra main.c -o next) && mv -f next program')
         self.assertIn(' -o next main.c -lc ', values['one'][1])
         self.assertEqual(values['plain'], {'several': False, 'text': 'int x;\n'})
+        # A lesson without tabs sends a first line #file to GCC in main.c, as before Chapter 14.
+        self.assertEqual(values['alone'], {'several': False, 'text': '#file ../x.c\nint y;\n'})
         # Several files: each after its #file line, ending in a line break; an empty file has no line.
         self.assertEqual(values['several'], {'several': True, 'text': '#file main.c\nint twice(int n);\nint main(void) { return twice(0); }\n'
                                              '#file twice.h\n#file twice.c\nint twice(int n) { return 2 * n; }\n'})

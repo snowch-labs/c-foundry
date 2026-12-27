@@ -792,7 +792,7 @@
     },
     "CDG-185": {
       "verdict": "meets",
-      "evidence": "Only Chapter 14, Programs in several files, has programs of several files: splitting a program is its idea. Every other chapter, task, project and optional page keeps one main.c. Lesson 14.1 brings in the second file, with the one line that it needs, the declaration of the function in that file; the function itself (twice) and the code around it are as in Chapter 4. Each later lesson adds one idea: a header (14.2), the linker's message (14.3), an include guard (14.4), a static function (14.5), a static variable (14.6)."
+      "evidence": "Only Chapter 14, Programs in several files, has programs of several files: splitting a program is its idea. Every other chapter, task, project and optional page keeps one main.c. Lesson 14.1 brings in the second file, with the one new line that it needs, the declaration of the function in that file; the function itself (twice) and the code around it are as in Chapter 4. Each later lesson adds one idea: a header (14.2), the linker's message (14.3), an include guard (14.4), a static function (14.5), a static variable (14.6). 14.6 also brings the first variable outside every function, and its guess is about that lifetime; static for it follows from 14.5."
     },
     "CDG-186": {
       "verdict": "meets",

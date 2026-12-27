@@ -255,7 +255,7 @@ export function mount(main, {runner, environment, built}) {
   // Before anything puts a program into the editor: from then on the editor's value is
   // the whole program, as one text, and the tabs show its files.
   for (const lesson of lessons)
-    lesson.tabs = lesson.article.hasAttribute('data-files') ? mountProgramTabs(lesson.code, {changed: () => position(lesson)}) : null;
+    lesson.tabs = lesson.article.hasAttribute('data-files') ? mountProgramTabs(lesson.code, {changed: () => position(lesson), first: lesson.article.dataset.files || 0}) : null;
   // The file in view, which the line numbers and the caret's place are about.
   const inView = lesson => lesson.tabs ? lesson.tabs.raw.get() : lesson.code.value;
   // A page that starts from empty files, as the optional page of Chapter 14 does.
@@ -1185,7 +1185,7 @@ export function mount(main, {runner, environment, built}) {
     lesson.status.textContent = 'Waiting for Linux and the C compiler…';
     const spec = check(lesson);
     const data = {type: 'run', task: 'chapter', runId: crypto.randomUUID?.() ?? String(Math.random()), lesson: lesson.id, source: text,
-      timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
+      several: Boolean(lesson.tabs), timeout, compiler: compilerFor(lesson), variant: variantRequest(lesson, spec, text)};
     const mode = lesson.mode;
     // The last check of a task was about another build.
     clearResult(lesson);

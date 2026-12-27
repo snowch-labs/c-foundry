@@ -86,7 +86,7 @@ export function buildHint(source, errors, compiler = 'gcc') {
   const several = files.split(source) !== null;
   const [, caller, missing] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): undefined reference to `(\w+)'/m.exec(errors) ?? [] : [];
   if (missing && missing !== 'main')
-    return 'The linker found no function called ' + missing + ' in any file of the program. ' + caller + ' calls it. ' +
+    return 'The linker found no definition of ' + missing + ' in any file of the program. ' + caller + ' uses it. ' +
       'This message comes after every file was compiled, so it names no line.';
   const [, again, twice, first] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): multiple definition of `(\w+)'; (?:\S*?:)?([A-Za-z_][\w-]*\.c):/m.exec(errors) ?? [] : [];
   if (twice)

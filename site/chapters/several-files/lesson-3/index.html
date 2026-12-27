@@ -7,20 +7,20 @@
 <title>14.3 A message from the linker · Chapter 14 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../shell/file-tabs.css?v=09a9ebdd7779">
-<link rel="stylesheet" href="../../../c-foundry.css?v=09a9ebdd7779">
-<script src="../../../theme.js?v=09a9ebdd7779"></script>
-<script type="module" src="../../../app.mjs?v=09a9ebdd7779"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=acf7276083f5">
+<link rel="stylesheet" href="../../../c-foundry.css?v=acf7276083f5">
+<script src="../../../theme.js?v=acf7276083f5"></script>
+<script type="module" src="../../../app.mjs?v=acf7276083f5"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Lesson 3 of 6</span></p>
-<article id="lesson-3" data-lesson="several-files-3" data-files class="pilot-lesson">
+<article id="lesson-3" data-lesson="several-files-3" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">14.3 A message from the linker</h1>
 <div class="intro">
 <p>shape.c should define the function area, but the name of the function is spelt wrong there: aera. The files have no other mistake.</p>
@@ -162,7 +162,7 @@ int sum(int *nums, int n) {
 <template data-fix-hint data-phase="warning" data-when-warning="implicit declaration">GCC warns that a function has no declaration. Keep the name total in main.c and stats.h, and give the definition on line 3 of stats.c the same name.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the four numbers in main.c. The page changes it to check your program again.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed 5 to 6, and Output did not show Total: 20. Keep the program adding up the numbers.</template>
-<template data-hint-general>The linker found no definition of total. Choose the tab stats.c: what is the function on line 3 called?</template>
+<template data-hint-general>main.c and stats.h call the function total. Choose the tab stats.c: what is the function on line 3 called?</template>
 <template data-fix-pass>The call, the declaration and the definition have one name now, so the linker joins them.</template>
 <template data-answer data-answer-lines="19"><p>In stats.c, line 3 should be:</p>
 <pre class="code-block">int total(int *nums, int n) {</pre>

@@ -132,7 +132,7 @@ const {openStep} = require('./runtime-browser.cjs');
     await page.keyboard.type('\n#file x.c');
     await lesson.locator('[data-build]').click();
     assert.equal(await page.evaluate(() => window.sent.length), asked);
-    assert.match(await lesson.locator('[data-status]').textContent(), /starts with `#file`\. That line would start a new file, so change it\./);
+    assert.match(await lesson.locator('[data-status]').textContent(), /Line \d+ of twice\.c starts with #file\. That line would start a new file, so change it\./);
     console.log('PASS a stray #file line gets words, not a build');
 
     // Reset brings back both files as given.

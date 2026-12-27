@@ -98,8 +98,10 @@ export function compileCommand(id, compiler = 'gcc', several = false) {
 // What goes on standard input: the program, and for several files each file after its
 // `#file` line, ending in a line break. A program whose files have problems is refused:
 // the page says what is wrong before it asks for a build.
-export function guestInput(source) {
-  const program = files.program(source);
+// Only a page with tabs (data-files) asks for several files: in any other lesson a first line
+// `#file` stays part of main.c, and GCC says what it makes of it, as before Chapter 14.
+export function guestInput(source, several = true) {
+  const program = several ? files.program(source) : {source};
   return program.files ? {several: true, text: program.files.map(file => '#file ' + file.name + '\n' + file.text).join('')} :
     {several: false, text: source + '\n'};
 }
@@ -122,7 +124,7 @@ const tasks = {
     const result = {compiler};
     // Its own reply: not compiler output, and not "fix the first error".
     if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
-    const input = guestInput(source);
+    const input = guestInput(source, request.several === true);
     stage('Compiling ' + (input.several ? 'the program' : 'main.c') + ' with ' + NAMES[compiler] + '…', 'compiling');
     result.compile = await guest.run(compileCommand(lesson, compiler, input.several), input.text);
     // Not a mistake in the code, and this Linux cannot read the file again. The
@@ -147,7 +149,7 @@ const tasks = {
       stage('Your output matches the target. Checking your program again with ' + variant.change + '…', 'running');
       const id = lesson + '-check';
       const usable = compiler === 'tinycc' && !machine.restored ? 'gcc' : compiler;
-      const copy = guestInput(variant.source.replace(pattern, variant.replacement));
+      const copy = guestInput(variant.source.replace(pattern, variant.replacement), request.several === true);
       result.variant = {compile: await guest.run(compileCommand(id, usable, copy.several), copy.text)};
       if (!result.variant.compile.status && !result.variant.compile.expired)
         result.variant.run = await guest.run(runCommand(id, 30));

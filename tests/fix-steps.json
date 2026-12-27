@@ -855,9 +855,10 @@
      "fixes": [
        {"name": "quotation marks", "replace": [["#include <price.h>", "#include \"price.h\""]]},
        {"name": "no space", "replace": [["#include <price.h>", "#include\"price.h\""]]},
-       {"name": "own declaration", "replace": [["#include <price.h>", "int with_tax(int price);"]]}],
+       {"name": "with a comment", "replace": [["#include <price.h>", "// The header of price.c\n#include \"price.h\""]]}],
      "attempts": [
-       {"name": "line taken out", "replace": [["#include <price.h>\n", ""]], "phase": "warning", "hint": "GCC warns that with_tax has no declaration"},
+       {"name": "line taken out", "replace": [["#include <price.h>\n", ""]], "phase": "source", "hint": "The program works, but main.c does not include price.h"},
+       {"name": "own declaration", "replace": [["#include <price.h>", "int with_tax(int price);"]], "phase": "source", "hint": "The program works, but main.c does not include price.h"},
        {"name": "the .c file", "replace": [["#include <price.h>", "#include \"price.c\""]], "phase": "build", "hint": ""},
        {"name": "typed in", "replace": [["#include <price.h>", "#include \"price.h\""], ["    int lamp = with_tax(45);", "    int lamp = 54;"]], "phase": "variant-missing", "hint": "Keep the call with_tax(45)"}]},
     {"lesson": "several-files-3", "starterBuildFails": "undefined reference to `area'",
@@ -884,9 +885,10 @@
      "fixes": [
        {"name": "static in largest.c", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"]]},
        {"name": "static in main.c", "replace": [["// The larger of two numbers\nint bigger", "// The larger of two numbers\nstatic int bigger"]]},
-       {"name": "another name", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nint larger"], ["big = bigger(big, nums[i]);", "big = larger(big, nums[i]);"]]}],
+       {"name": "static and another name", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int larger"], ["big = bigger(big, nums[i]);", "big = larger(big, nums[i]);"], ["// The larger of two numbers\nint bigger", "// The larger of two numbers\nstatic int bigger"]]}],
      "attempts": [
-       {"name": "helper taken out", "replace": [["// A helper for largest\nint bigger(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n", ""]], "phase": "warning", "hint": "GCC warns that bigger has no declaration"},
+       {"name": "helper taken out", "replace": [["// A helper for largest\nint bigger(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n", ""]], "phase": "source", "hint": "Keep both helpers"},
+       {"name": "another name", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nint larger"], ["big = bigger(big, nums[i]);", "big = larger(big, nums[i]);"]], "phase": "source", "hint": "Keep both helpers"},
        {"name": "static on largest", "replace": [["int largest(int *nums, int n) {", "static int largest(int *nums, int n) {"]], "phase": "build", "hint": ""},
        {"name": "typed in", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"], ["    printf(\"Largest: %d\\n\", big);", "    printf(\"Largest: %d\\n\", big - big + 9);"]], "phase": "variant-fail", "hint": "The page changed 9 to 11"}]},
     {"lesson": "several-files-6", "starter": "3",
@@ -895,8 +897,9 @@
        {"name": "static inside", "replace": [["    int last = 0;", "    static int last = 0;"]]},
        {"name": "no value given", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last;\n\nint next_ticket(void) {\n"]]}],
      "attempts": [
-       {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "The tickets are right. But now any file"},
+       {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"},
        {"name": "line taken out", "replace": [["    int last = 0;\n", ""]], "phase": "build", "hint": "GCC finds no last"},
+       {"name": "copied above, kept inside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n    int last = 0;\n"]], "phase": "output", "hint": ""},
        {"name": "counted in main", "replace": [["        printf(\"Ticket %d\\n\", t);", "        printf(\"Ticket %d\\n\", t + i);"]], "phase": "variant-fail", "hint": "The page took one ticket before the loop"}]}
   ]
 }
