@@ -3,6 +3,7 @@ from html import unescape
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -90,6 +91,49 @@ class Projects(unittest.TestCase):
             for program in PROGRAMS[name]:
                 own = {found + '()' for found in re.findall(r'(?m)^(?:static )?\w+ \**(\w+)\(', program)}
                 self.assertEqual(sorted(taught.feats(program) - seen - own), [], name)
+
+
+    def test_each_wrong_program_gets_the_hint_that_fits(self):
+        """Wrong programs (tests/project-tries.json), checked as the page checks them, by its own fixVerdict.
+        A hint chosen by the output must be true for each program that gets it (CDG-184)."""
+        node = shutil.which('node')
+        if node is None:
+            self.skipTest('Node.js is unavailable')
+        tries = json.loads((ROOT/'tests/project-tries.json').read_text())['tries']
+        self.assertEqual(len(tries), 16)
+        for item in tries:
+            with self.subTest(project=item['project'], step=item['step'], name=item['name']):
+                page = PAGES[item['project']]
+                step = steps(page)[item['step'] - 1]
+                inputs = json.loads(re.search(r'data-project-inputs>(.*?)</script>', step, re.S)[1])
+                # The hints of the step, then those of the whole project, as site/chapters/project.mjs reads them.
+                found = re.findall(r'<template data-task-hint([^>]*)><span>(.*?)</span>', step, re.S) + \
+                    re.findall(r'<template data-project-hint([^>]*)><span>(.*?)</span>', page, re.S)
+                rules = [{key.replace('when-', ''): unescape(value) for key, value in re.findall(r'data-([\w-]+)="([^"]*)"', attributes)} for attributes, _ in found]
+                program = PROGRAMS[item['project']][item['from']]
+                for old, new in item['replace']:
+                    self.assertEqual(program.count(old), 1, old)
+                    program = program.replace(old, new)
+                with tempfile.TemporaryDirectory() as folder:
+                    for name, text in files(program).items():
+                        (Path(folder)/name).write_text(text)
+                    subprocess.run(['gcc', '-std=c17', '-w', '-o', 'program', *sorted(name for name in files(program) if name.endswith('.c'))], cwd=folder, check=True)
+                    results = []
+                    for one in inputs:
+                        out = subprocess.run(['./program'], cwd=folder, input='\n'.join(one['lines']) + '\n', capture_output=True, text=True, timeout=10)
+                        # Each question ends in "? ", where the page types the next line.
+                        parts = out.stdout.split('? ')
+                        results.append({'turns': [part + '? ' for part in parts[:-1]] + [parts[-1]], 'state': 'exit', 'err': '',
+                                        'status': out.returncode if out.returncode >= 0 else 128 - out.returncode})
+                script = ("import {fixVerdict} from './site/chapters/messages.mjs';"
+                          "const input = JSON.parse((await import('node:fs')).readFileSync(0, 'utf8'));"
+                          "console.log(JSON.stringify(fixVerdict(input.result, input.spec)));")
+                reply = subprocess.run([node, '--input-type=module', '-e', script], cwd=ROOT, capture_output=True, text=True, timeout=30,
+                                       input=json.dumps({'result': {'results': results, 'source': program}, 'spec': {'inputs': inputs, 'hints': rules}}))
+                verdict = json.loads(reply.stdout)
+                text = re.sub(r'<[^>]+>', '', unescape(found[verdict['hint']][1])) if verdict['hint'] >= 0 else ''
+                self.assertEqual(verdict['phase'], item['phase'], text)
+                self.assertEqual(text[:len(item['hint'])] if item['hint'] else text, item['hint'])
 
 
 if __name__ == '__main__':

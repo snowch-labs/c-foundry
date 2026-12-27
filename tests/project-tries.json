@@ -1,0 +1,204 @@
+{
+ "about": "Wrong programs for each step of a project, and the reply that each should get: the phase that the check stops in, and the start of the hint. An empty hint is the general hint. from is the program in tests/projects.json that the changes start from: the program as the step begins, or its answer with a mistake. Each reply was read against its program.",
+ "tries": [
+  {
+   "project": "high-scores",
+   "step": 1,
+   "name": "as given",
+   "from": 0,
+   "replace": [],
+   "phase": "output",
+   "hint": "show printed no row."
+  },
+  {
+   "project": "high-scores",
+   "step": 1,
+   "name": "no room before the row",
+   "from": 0,
+   "replace": [
+    [
+     "    assert(points >= 0);\n    return 1;",
+     "    assert(points >= 0);\n    strcpy(rows[count].name, name);\n    rows[count].points = points;\n    count++;\n    return 1;"
+    ]
+   ],
+   "phase": "status",
+   "hint": "Your program stopped with an error. Before add writes a row"
+  },
+  {
+   "project": "high-scores",
+   "step": 1,
+   "name": "count does not grow",
+   "from": 1,
+   "replace": [
+    [
+     "    count++;\n    return 1;",
+     "    return 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "show printed no row."
+  },
+  {
+   "project": "high-scores",
+   "step": 2,
+   "name": "not sorted",
+   "from": 1,
+   "replace": [],
+   "phase": "output",
+   "hint": "The rows are still in the order in which you added them."
+  },
+  {
+   "project": "high-scores",
+   "step": 2,
+   "name": "fewest points first",
+   "from": 2,
+   "replace": [
+    [
+     "return y->points - x->points;",
+     "return x->points - y->points;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The fewest points came first."
+  },
+  {
+   "project": "high-scores",
+   "step": 2,
+   "name": "names not compared",
+   "from": 2,
+   "replace": [
+    [
+     "    return strcmp(x->name, y->name);",
+     "    return 0;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Mia and Ada have the same points"
+  },
+  {
+   "project": "high-scores",
+   "step": 3,
+   "name": "as given",
+   "from": 2,
+   "replace": [],
+   "phase": "output",
+   "hint": "The file is empty"
+  },
+  {
+   "project": "high-scores",
+   "step": 3,
+   "name": "no check byte",
+   "from": 3,
+   "replace": [
+    [
+     "    fwrite(&check, 1, 1, f);\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The file has 24 bytes, and should have 25"
+  },
+  {
+   "project": "high-scores",
+   "step": 3,
+   "name": "a check byte after each row",
+   "from": 3,
+   "replace": [
+    [
+     "        }\n    }\n    fwrite(&check, 1, 1, f);",
+     "        }\n        fwrite(&check, 1, 1, f);\n    }"
+    ]
+   ],
+   "phase": "output",
+   "hint": ""
+  },
+  {
+   "project": "high-scores",
+   "step": 3,
+   "name": "the struct as it is in memory",
+   "from": 3,
+   "replace": [
+    [
+     "        fwrite(b, 1, 12, f);",
+     "        fwrite(&rows[i], 1, 12, f);"
+    ]
+   ],
+   "phase": "output",
+   "hint": ""
+  },
+  {
+   "project": "high-scores",
+   "step": 4,
+   "name": "as given",
+   "from": 3,
+   "replace": [],
+   "phase": "output",
+   "hint": "Cy is still in the table"
+  },
+  {
+   "project": "high-scores",
+   "step": 4,
+   "name": "no clear",
+   "from": 4,
+   "replace": [
+    [
+     "    clear();\n    uint8_t b[12];",
+     "    uint8_t b[12];"
+    ]
+   ],
+   "phase": "output",
+   "hint": ""
+  },
+  {
+   "project": "high-scores",
+   "step": 5,
+   "name": "as given",
+   "from": 4,
+   "replace": [],
+   "phase": "output",
+   "hint": "The page changed one bit"
+  },
+  {
+   "project": "high-scores",
+   "step": 5,
+   "name": "points not checked",
+   "from": 5,
+   "replace": [
+    [
+     "    if (p > 9999) {\n        return 0;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The page changed two bits"
+  },
+  {
+   "project": "high-scores",
+   "step": 5,
+   "name": "clear before the check",
+   "from": 5,
+   "replace": [
+    [
+     "    int found = intact(file);",
+     "    clear();\n    int found = intact(file);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Ann is gone from the table."
+  },
+  {
+   "project": "high-scores",
+   "step": 5,
+   "name": "the size of the last read not checked",
+   "from": 5,
+   "replace": [
+    [
+     "if (got != 1 || b[0] != check)",
+     "if (b[0] != check)"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The page cut off the last byte"
+  }
+ ]
+}

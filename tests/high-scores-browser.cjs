@@ -1,0 +1,108 @@
+// The project at the end of part 2 on real Linux: a program of three files in tabs, a
+// wrong try with its hint, the answer after three builds that fail, then each step, with
+// a reload on the way. It fits every width.
+// ROOT=http://127.0.0.1:8156/c-foundry/ CHROMIUM=... node tests/high-scores-browser.cjs
+const {chromium, firefox, webkit} = require('playwright');
+const assert = require('node:assert/strict');
+const programs = require('./projects.json')['high-scores'];
+const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
+const WAIT = {timeout: 300_000};
+// The file of a program after its line `#file NAME`.
+const file = (program, name) => program.split('#file ').find(part => part.startsWith(name + '\n')).slice(name.length + 1);
+// What the learner types in each step: the example of the step on the page.
+const add = (name, points) => ['add', name, String(points)];
+const TYPED = [
+  [...add('Ann', 70), ...add('Ben', 300), ...add('Cy', 5), 'show', 'stop'],
+  [...add('Ann', 70), ...add('Ben', 300), ...add('Cy', 5), 'show', 'stop'],
+  [...add('Ann', 70), ...add('Ben', 300), 'save', 'top.bin', 'bytes', 'top.bin', 'stop'],
+  [...add('Ann', 70), ...add('Ben', 300), 'save', 'top.bin', ...add('Cy', 5), 'load', 'top.bin', 'show', 'stop'],
+  [...add('Ann', 70), 'save', 'top.bin', 'flip', 'top.bin', '11', 'load', 'top.bin', 'show', 'stop'],
+];
+(async () => {
+  const name = process.env.BROWSER || 'chromium';
+  const browser = await {chromium, firefox, webkit}[name].launch({executablePath: name === 'chromium' ? process.env.CHROMIUM || undefined : undefined});
+  try {
+    const page = await browser.newPage({viewport: {width: 390, height: 844}}), errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('dialog', dialog => dialog.accept());
+    await page.goto(ROOT);
+    await page.click('[data-project="part-2-project"]');
+    await page.waitForSelector('.step-title button');
+    await page.waitForSelector('.build-button:not([disabled])', WAIT);
+    assert.equal(await page.locator('.step-more summary', {hasText: 'Show an outline'}).count(), 5);
+    // Three tabs, and the one that the learner writes in is open.
+    assert.deepEqual(await page.getByRole('tab').allInnerTexts(), ['main.c', 'scores.h', 'scores.c']);
+    assert.equal(await page.getByRole('tab', {selected: true}).innerText(), 'scores.c');
+    assert.equal(await page.inputValue('[data-code]'), file(programs[0], 'scores.c'));
+    for (const width of [320, 390, 820, 1280]) {
+      await page.setViewportSize({width, height: 900});
+      await page.waitForTimeout(150);
+      assert.ok(await page.evaluate(() => {
+        for (const box of document.querySelectorAll('details.step-more')) box.open = true;
+        return document.documentElement.scrollWidth <= innerWidth;
+      }), 'wide ' + width);
+      await page.evaluate(() => { for (const box of document.querySelectorAll('details.step-more')) box.open = false; });
+    }
+    await page.setViewportSize({width: 390, height: 844});
+
+    const run = async lines => {
+      await page.click('[data-build]');
+      for (const line of lines) {
+        const back = page.locator('[data-intro-back]');
+        await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') || document.querySelector('[data-intro-back]')?.checkVisibility(), null, WAIT);
+        if (await back.isVisible()) await back.click();
+        await page.waitForSelector('.program-input.is-waiting', WAIT);
+        await page.evaluate(() => { window.before = document.querySelector('[data-status]').firstChild; });
+        await page.fill('.program-row input', line);
+        await page.click('.program-enter');
+        await page.waitForFunction(() => {
+          const {firstChild} = document.querySelector('[data-status]');
+          return document.querySelector('.program-input').hidden || firstChild && firstChild !== window.before && firstChild.textContent !== 'The program is running.';
+        }, null, WAIT);
+      }
+      await page.waitForSelector('[data-task-feedback]:not([hidden])', WAIT);
+      return page.innerText('[data-task-feedback]');
+    };
+    const write = async text => {
+      await page.getByRole('tab', {name: 'scores.c', exact: true}).click();
+      await page.fill('[data-code]', text);
+    };
+    // The program as given keeps no row: the hint for that mistake.
+    assert.match(await run(TYPED[0]), /^Not finished yet[^]*show printed no row/);
+    // Three tries that do not build bring the answer, and the error names the file.
+    const answer = page.locator('.project-steps > .step:nth-child(1) [data-answer-box]');
+    assert.equal(await answer.isVisible(), false);
+    for (let n = 0; n < 2; n += 1) {
+      await write(file(programs[0], 'scores.c').replace('return 1;', 'return 1'));
+      await page.click('[data-build]');
+      await page.waitForFunction(() => /Build failed/.test(document.querySelector('[data-status]').textContent), null, WAIT);
+      await page.waitForFunction(() => !document.querySelector('[data-build]').disabled, null, WAIT);
+    }
+    assert.match(await page.innerText('.lesson-run'), /scores\.c/);
+    await answer.waitFor({state: 'visible'});
+    assert.match(await answer.innerText(), /Show the answer/);
+    for (let step = 0; step < 5; step += 1) {
+      await write(file(programs[step + 1], 'scores.c'));
+      assert.equal(await page.inputValue('[data-code]'), file(programs[step + 1], 'scores.c'));
+      assert.match(await run(TYPED[step]), step < 4 ? new RegExp(`^Step ${step + 1} done`) : /^Project done/);
+      console.log(name, 'step', step + 1, 'passed');
+      if (step === 4) break;
+      // The next step opens from its button, or after the learner left the page.
+      if (step === 2) await page.reload();
+      else await page.click('.step-next button');
+      await page.waitForSelector(`.project-steps > .step:nth-child(${step + 2}) [aria-current=step]`, WAIT);
+      await page.waitForSelector('.build-button:not([disabled])', WAIT);
+      // The program goes on in the next step, in all three files, and Undo brings it back.
+      assert.equal(await page.evaluate(() => document.querySelector('[data-code]').value), programs[step + 1]);
+      await write('int changed;');
+      await page.click('[data-reset]');
+      assert.equal(await page.evaluate(() => document.querySelector('[data-code]').value), programs[step + 1]);
+    }
+    await page.goto(ROOT);
+    assert.equal(await page.textContent('[data-project="part-2-project"] [data-state]'), 'Done');
+    assert.deepEqual(errors, []);
+    console.log(name, 'PASS');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

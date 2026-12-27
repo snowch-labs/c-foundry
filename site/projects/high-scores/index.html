@@ -70,7 +70,7 @@ Ben 300
 Cy 5
 What now? <b class="program-typed">stop</b></pre></div>
 <p>A row is a <code>struct score</code>. At the top of scores.c, <code>rows</code> points at the rows, <code>count</code> says how many there are, and <code>room</code> how many fit. At the start, <code>rows</code> is NULL and <code>room</code> is 0. When the room is full, ask for twice as many places with realloc, or for 2 places the first time. With NULL in place of an address, realloc asks for new memory, as malloc does.</p>
-<details class="step-more"><summary>Hint 1</summary><p>Before the row goes in, compare <code>count</code> with <code>room</code>. If they are the same, every place is taken.</p></details><details class="step-more"><summary>Hint 2</summary><p>Keep the address from realloc in a new pointer first, as in Lesson 9.5. Only when it is not NULL does it go into <code>rows</code>. Then <code>room</code> grows too.</p></details><details class="step-more"><summary>Hint 3</summary><p>The name is text: copy it into <code>rows[count].name</code> with strcpy. The assert above has made sure that it fits.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In add, between the assert lines and the return:</p><div class="project-code"><pre class="code-block">    // is the room full?
+<details class="step-more"><summary>Hint 1</summary><p>Before the row goes in, compare <code>count</code> with <code>room</code>. If they are the same, every place is taken.</p></details><details class="step-more"><summary>Hint 2</summary><p>Keep the address from realloc in a new pointer first, as in Lesson 9.5. Only when it is not NULL does it go into <code>rows</code>. Then <code>room</code> grows too.</p></details><details class="step-more"><summary>Hint 3</summary><p>The name is text: copy it into <code>rows[count].name</code> with strcpy. The first assert makes sure that it fits.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>In add, between the assert lines and the return:</p><div class="project-code"><pre class="code-block">    // is the room full?
     //     twice the room, or 2 the first time
     //     realloc into a new pointer
     //     NULL? hand back 0
@@ -126,7 +126,7 @@ Ben 300
 Ann 70
 Cy 5
 What now? <b class="program-typed">stop</b></pre></div>
-<p>Rows with the same points stand in the dictionary order of their names: Ada 50 comes before Mia 50. qsort does not keep rows that compare the same in any order, so the function that compares must decide.</p>
+<p>Rows with the same points stand in the dictionary order of their names: Ada 50 comes before Mia 50. qsort may put rows that compare the same in any order, so the function that compares must decide.</p>
 <details class="step-more"><summary>Hint 1</summary><p>Write a function that compares two rows, as in Lesson 11.5. It gets two <code>const void</code> pointers: store them in pointers to <code>const struct score</code> first.</p></details><details class="step-more"><summary>Hint 2</summary><p>The function hands back a number below 0 when the first row should come first. <code>y-&gt;points - x-&gt;points</code> does that for more points first.</p></details><details class="step-more"><summary>Hint 3</summary><p>Only when the points are the same, compare the names with strcmp.</p></details><details class="step-more"><summary>Hint 4</summary><p>Make the function static. Only scores.c needs it, and main.c then cannot call it by mistake.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above add:</p><div class="project-code"><pre class="code-block">static int by_points(const void *a,
                      const void *b) {
     // a and b as pointers to rows
@@ -150,7 +150,7 @@ static int by_points(const void *a,
     }
     return strcmp(x-&gt;name, y-&gt;name);
 }</pre></div>
-<p>In <code>add</code>, after <code>count++;</code>:</p>
+<p>In <code>add</code>, put these lines after <code>count++</code>:</p>
 <div class="project-code"><pre class="code-block">    qsort(rows, count, sizeof rows[0],
           by_points);</pre></div>
 <p>qsort gets the rows, how many there are, the size of one row, and the function that compares two rows.</p></template>
@@ -162,7 +162,7 @@ static int by_points(const void *a,
 <div class="project-text">
 <p>Now make <code>save</code> write the rows into the file, in this order of bytes:</p>
 <ul>
-<li>Each row takes 12 bytes: the name in 8 bytes, with 0 in each place after its end, and then the points in 4 bytes, the lowest byte first.</li>
+<li>Each row takes 12 bytes: the name in 8 bytes, with 0 in each place after its end, and then the points in 4 bytes, the highest byte first.</li>
 <li>At the end comes one check byte: the ^ of all the bytes before it.</li>
 </ul>
 <p>The command <code>bytes</code> shows what a file holds, 12 bytes in each line:</p>
@@ -177,18 +177,18 @@ File? <b class="program-typed">top.bin</b>
 Saved
 What now? <b class="program-typed">bytes</b>
 File? <b class="program-typed">top.bin</b>
-42 65 6e 00 00 00 00 00 2c 01 00 00
-41 6e 6e 00 00 00 00 00 46 00 00 00
+42 65 6e 00 00 00 00 00 00 00 01 2c
+41 6e 6e 00 00 00 00 00 00 00 00 46
 63
 Size: 25
 What now? <b class="program-typed">stop</b></pre></div>
-<p>42 65 6e are the letters of Ben, and 2c 01 00 00 is 300, which is 0x12c. The check byte is 63.</p>
-<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>pack</code> that puts one row into an array of 12 <code>uint8_t</code>, as in Lesson 12.6. Then <code>save</code> needs only a loop over the rows.</p></details><details class="step-more"><summary>Hint 2</summary><p>The name: a place <code>k</code> below the length of the name gets its character, and every other place gets 0. In memory, the places after the zero byte can hold anything, so do not copy them.</p></details><details class="step-more"><summary>Hint 3</summary><p>Start the check at 0, and use ^ with each byte that you write. After the loop, write the check byte too: <code>fwrite(&amp;check, 1, 1, f)</code>, as in the Chapter 13 task.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above save:</p><div class="project-code"><pre class="code-block">static void pack(struct score *r,
+<p>42 65 6e are the letters of Ben, and 00 00 01 2c is 300, which is 0x12c. The check byte is 63.</p>
+<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>pack</code> that puts one row into an array of 12 <code>uint8_t</code>, as in the Chapter 12 task. Then <code>save</code> needs only a loop over the rows.</p></details><details class="step-more"><summary>Hint 2</summary><p>The name: a place <code>k</code> below the length of the name gets its character, and every other place gets 0. In memory, the places after the zero byte can hold anything, so do not copy them.</p></details><details class="step-more"><summary>Hint 3</summary><p>Start the check at 0, and use ^ with each byte that you write. After the loop, write the check byte too: <code>fwrite(&amp;check, 1, 1, f)</code>, as in the Chapter 13 task.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above save:</p><div class="project-code"><pre class="code-block">static void pack(struct score *r,
                  uint8_t *b) {
     // the 8 bytes of the name:
     //     its characters, then 0
     // the 4 bytes of the points,
-    //     the lowest byte first
+    //     the highest byte first
 }</pre></div><p>In save, between the test for NULL and fclose:</p><div class="project-code"><pre class="code-block">    // start the check at 0
     // for each row:
     //     pack it into 12 bytes
@@ -196,15 +196,15 @@ What now? <b class="program-typed">stop</b></pre></div>
     //     ^ each byte into the check
     // write the check byte</pre></div></details>
 </div>
-<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "save", "top.bin", "bytes", "top.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 2c 01 00 00\n41 6e 6e 00 00 00 00 00 46 00 00 00\n63\nSize: 25\nWhat now? ", ""]}, {"lines": ["save", "none.bin", "bytes", "none.bin", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "00\nSize: 1\nWhat now? ", ""]}, {"lines": ["add", "Flo", "0", "add", "Charlie", "9999", "add", "Cy", "5", "save", "s3.bin", "bytes", "s3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "43 68 61 72 6c 69 65 00 0f 27 00 00\n43 79 00 00 00 00 00 00 05 00 00 00\n46 6c 6f 00 00 00 00 00 00 00 00 00\n0a\nSize: 37\nWhat now? ", "Charlie 9999\nCy 5\nFlo 0\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "s4.bin", "add", "Ben", "300", "save", "s4.bin", "bytes", "s4.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 2c 01 00 00\n41 6e 6e 00 00 00 00 00 46 00 00 00\n63\nSize: 25\nWhat now? ", ""]}]</script>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file is empty: <code>save</code> opens it and closes it, and writes nothing in between.</span></template><template data-task-hint data-phase="output" data-when-output="^Size: 24\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file has 24 bytes, and should have 25: 12 for each row, and the check byte at the end.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^4$"><span>A table with no rows still gets its check byte: 00, the ^ of no bytes at all. So its file has 1 byte.</span></template>
-<template data-hint-general><span>Compare each line of <code>bytes</code> with the example: first the 8 bytes of the name, with 00 after its end, then the points, the lowest byte first.</span></template>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "add", "Ben", "300", "save", "top.bin", "bytes", "top.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 00 00 01 2c\n41 6e 6e 00 00 00 00 00 00 00 00 46\n63\nSize: 25\nWhat now? ", ""]}, {"lines": ["save", "none.bin", "bytes", "none.bin", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "00\nSize: 1\nWhat now? ", ""]}, {"lines": ["add", "Flo", "0", "add", "Charlie", "9999", "add", "Cy", "5", "save", "s3.bin", "bytes", "s3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "43 68 61 72 6c 69 65 00 00 00 27 0f\n43 79 00 00 00 00 00 00 00 00 00 05\n46 6c 6f 00 00 00 00 00 00 00 00 00\n0a\nSize: 37\nWhat now? ", "Charlie 9999\nCy 5\nFlo 0\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "s4.bin", "add", "Ben", "300", "save", "s4.bin", "bytes", "s4.bin", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "42 65 6e 00 00 00 00 00 00 00 01 2c\n41 6e 6e 00 00 00 00 00 00 00 00 46\n63\nSize: 25\nWhat now? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file is empty: <code>save</code> opens it and closes it, and writes nothing in between.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:[0-9a-f ]+\n)*Size: 24\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The file has 24 bytes, and should have 25: 12 for each row, and the check byte at the end.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Size: 0\nWhat now\? ?(?![\s\S])" data-when-turn="^4$"><span>A table with no rows still gets its check byte: 00, the ^ of no bytes at all. So its file has 1 byte.</span></template>
+<template data-hint-general><span>Compare each line of <code>bytes</code> with the example: first the 8 bytes of the name, with 00 after its end, then the points, the highest byte first.</span></template>
 <template data-task-pass><span>Your file holds the rows in an agreed order of bytes. Another program can read them, also on a computer that keeps an int in another order.</span></template>
 <template data-answer><p>Put this function above <code>save</code>:</p>
 <div class="project-code"><pre class="code-block">// The 12 bytes of a row in a file: the
 // name in 8 bytes, with 0 after its end,
 // then the points in 4 bytes, the
-// lowest byte first.
+// highest byte first.
 static void pack(struct score *r,
                  uint8_t *b) {
     int len = strlen(r-&gt;name);
@@ -213,7 +213,8 @@ static void pack(struct score *r,
     }
     uint32_t p = r-&gt;points;
     for (int k = 0; k &lt; 4; k++) {
-        b[8 + k] = (p &gt;&gt; (8 * k)) &amp; 0xff;
+        int move = 8 * (3 - k);
+        b[8 + k] = (p &gt;&gt; move) &amp; 0xff;
     }
 }</pre></div>
 <p><code>save</code> should be:</p>
@@ -267,11 +268,11 @@ Ben 300
 Ann 70
 What now? <b class="program-typed">stop</b></pre></div>
 <p>Read 12 bytes at a time with fread, until it gets fewer: the last byte is the check byte, which step 5 uses. Each 12 bytes become a row again, as <code>pack</code> made them, backwards. For now, load only files that <code>save</code> wrote.</p>
-<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>unpack</code> that does what <code>pack</code> does, backwards, as in Lesson 12.7. The name gets 7 bytes of the 8, and a zero byte in place 7, so that it always ends.</p></details><details class="step-more"><summary>Hint 2</summary><p>Empty the table with <code>clear</code> before the first row goes in. Then each row goes in with <code>add</code>, which also gives it its place.</p></details><details class="step-more"><summary>Hint 3</summary><p>fread hands back how many bytes it read. Go on while that is 12.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above load:</p><div class="project-code"><pre class="code-block">static void unpack(uint8_t *b,
+<details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>unpack</code> that does what <code>pack</code> does, backwards, as in the Chapter 12 task. The name gets 7 bytes of the 8, and a zero byte in place 7, so that it always ends.</p></details><details class="step-more"><summary>Hint 2</summary><p>Empty the table with <code>clear</code> before the first row goes in. Then each row goes in with <code>add</code>, which also gives it its place.</p></details><details class="step-more"><summary>Hint 3</summary><p>fread hands back how many bytes it read. Go on while that is 12.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>Above load:</p><div class="project-code"><pre class="code-block">static void unpack(uint8_t *b,
                    struct score *r) {
     // the name: 7 bytes, then a 0
     // the points from 4 bytes,
-    //     the lowest byte first
+    //     the highest byte first
 }</pre></div><p>In load, between the test for NULL and fclose:</p><div class="project-code"><pre class="code-block">    // empty the table
     // while fread gets 12 bytes:
     //     unpack them into a row
@@ -291,8 +292,9 @@ static void unpack(uint8_t *b,
     r-&gt;name[7] = &#x27;\0&#x27;;
     uint32_t p = 0;
     for (int k = 0; k &lt; 4; k++) {
+        int move = 8 * (3 - k);
         uint32_t part = b[8 + k];
-        p = p | (part &lt;&lt; (8 * k));
+        p = p | (part &lt;&lt; move);
     }
     r-&gt;points = p;
 }</pre></div>
@@ -328,8 +330,8 @@ File? <b class="program-typed">top.bin</b>
 Saved
 What now? <b class="program-typed">flip</b>
 File? <b class="program-typed">top.bin</b>
-Byte? <b class="program-typed">8</b>
-Changed byte 8
+Byte? <b class="program-typed">11</b>
+Changed byte 11
 What now? <b class="program-typed">load</b>
 File? <b class="program-typed">top.bin</b>
 Damaged: top.bin
@@ -340,13 +342,13 @@ What now? <b class="program-typed">show</b>
 Ann 70
 Bo 9
 What now? <b class="program-typed">stop</b></pre></div>
-<p>The command <code>flip</code> changed byte 8, so Ann has 71 points in the file. Check the whole file before <code>load</code> empties the table. A file is whole when:</p>
+<p>The command <code>flip</code> changed byte 11, the lowest byte of the points, so Ann has 71 points in the file. Check the whole file before <code>load</code> empties the table. A file is whole when:</p>
 <ul>
 <li>after the rows, fread gets exactly one byte, the check byte;</li>
 <li>the check byte is the ^ of all the bytes before it;</li>
 <li>no row has more than 9999 points.</li>
 </ul>
-<p>The last rule is there because two changes can hide each other from the check byte. Try it: flip byte 11 and byte 12 of a file with one row.</p>
+<p>The last rule is there because two changes can hide each other from the check byte. Try it: flip byte 8 and byte 12 of a file with one row.</p>
 <details class="step-more"><summary>Hint 1</summary><p>Write a static function <code>intact</code> that reads the whole file as <code>load</code> does, and works out the check on the way. It hands back 0, -1 or 1, as <code>load</code> should. <code>load</code> then asks it first.</p></details><details class="step-more"><summary>Hint 2</summary><p>In <code>unpack</code>, look at the points before they go into an int, as in Lesson 8.6. Hand back 0 if they are above 9999, and 1 if not.</p></details><details class="step-more"><summary>Hint 3</summary><p>After the loop, <code>got</code> says how many bytes the last fread got, and <code>b[0]</code> holds the first of them.</p></details><details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to do. Write your own lines in their place.</p><p>unpack hands back 0 or 1 now:</p><div class="project-code"><pre class="code-block">static int unpack(uint8_t *b,
                   struct score *r) {
     // the name, as before
@@ -366,7 +368,7 @@ What now? <b class="program-typed">stop</b></pre></div>
 }</pre></div><p>At the start of load:</p><div class="project-code"><pre class="code-block">    // ask intact first
     // not 1? hand back what it said</pre></div></details>
 </div>
-<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "save", "top.bin", "flip", "top.bin", "8", "load", "top.bin", "add", "Bo", "9", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "Byte? ", "Changed byte 8\nWhat now? ", "File? ", "Damaged: top.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "add", "Ben", "300", "save", "d2.bin", "add", "Cy", "5", "cut", "d2.bin", "load", "d2.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Cut off byte 24\nWhat now? ", "File? ", "Damaged: d2.bin\nWhat now? ", "Ben 300\nAnn 70\nCy 5\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d3.bin", "add", "Bo", "9", "flip", "d3.bin", "11", "flip", "d3.bin", "12", "load", "d3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 11\nWhat now? ", "File? ", "Byte? ", "Changed byte 12\nWhat now? ", "File? ", "Damaged: d3.bin\nWhat now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d4.bin", "add", "Bo", "9", "flip", "d4.bin", "0", "flip", "d4.bin", "0", "load", "d4.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Loaded\nWhat now? ", "Ann 70\nWhat now? ", ""]}, {"lines": ["save", "d5.bin", "load", "gone.bin", "add", "Mo", "12", "load", "d5.bin", "show", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "No file gone.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Loaded\nWhat now? ", "What now? ", ""]}]</script>
+<script type="application/json" data-project-inputs>[{"lines": ["add", "Ann", "70", "save", "top.bin", "flip", "top.bin", "11", "load", "top.bin", "add", "Bo", "9", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "File? ", "Byte? ", "Changed byte 11\nWhat now? ", "File? ", "Damaged: top.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "add", "Ben", "12", "save", "d2.bin", "add", "Cy", "5", "cut", "d2.bin", "load", "d2.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Cut off byte 24\nWhat now? ", "File? ", "Damaged: d2.bin\nWhat now? ", "Ann 70\nBen 12\nCy 5\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d3.bin", "add", "Bo", "9", "flip", "d3.bin", "8", "flip", "d3.bin", "12", "load", "d3.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 8\nWhat now? ", "File? ", "Byte? ", "Changed byte 12\nWhat now? ", "File? ", "Damaged: d3.bin\nWhat now? ", "Ann 70\nBo 9\nWhat now? ", ""]}, {"lines": ["add", "Ann", "70", "save", "d4.bin", "add", "Bo", "9", "flip", "d4.bin", "0", "flip", "d4.bin", "0", "load", "d4.bin", "show", "stop"], "turns": ["What now? ", "Name? ", "Points? ", "What now? ", "File? ", "Saved\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Byte? ", "Changed byte 0\nWhat now? ", "File? ", "Loaded\nWhat now? ", "Ann 70\nWhat now? ", ""]}, {"lines": ["save", "d5.bin", "load", "gone.bin", "add", "Mo", "12", "load", "d5.bin", "show", "stop"], "turns": ["What now? ", "File? ", "Saved\nWhat now? ", "File? ", "No file gone.bin\nWhat now? ", "Name? ", "Points? ", "What now? ", "File? ", "Loaded\nWhat now? ", "What now? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^10$"><span>The page changed one bit, and your program loaded the file. Work out the check as you read the rows, and compare it with the last byte.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^15$"><span>The page cut off the last byte, and your program loaded the file. After the rows, fread must get exactly one byte.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Loaded\nWhat now\? ?(?![\s\S])" data-when-turn="^16$"><span>The page changed two bits, so the check byte is right again. But the row now has 16777286 points. Refuse points above 9999.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Bo 9\nWhat now\? ?(?![\s\S])"><span>Ann is gone from the table. A damaged file must change nothing, so check the whole file before <code>load</code> calls <code>clear</code>.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged: d4\.bin\nWhat now\? ?(?![\s\S])"><span>The page changed byte 0 twice, so the file is whole again, and your program refused it.</span></template><template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged: d5\.bin\nWhat now\? ?(?![\s\S])"><span>A file with no rows holds only its check byte, 00, and it is whole.</span></template>
 <template data-hint-general><span>Spoil a file yourself: save, then flip or cut, then load. The table must stay as it was.</span></template>
 <template data-task-pass><span>Your table grows on the heap, keeps its order, and keeps itself in a file that it checks before it trusts it. In part 5 a whole database does the same. Would you like to go on? Add a command that takes a row out by its name, or one that shows only the best three. The page does not check these.</span></template>
@@ -382,8 +384,9 @@ static int unpack(uint8_t *b,
     r-&gt;name[7] = &#x27;\0&#x27;;
     uint32_t p = 0;
     for (int k = 0; k &lt; 4; k++) {
+        int move = 8 * (3 - k);
         uint32_t part = b[8 + k];
-        p = p | (part &lt;&lt; (8 * k));
+        p = p | (part &lt;&lt; move);
     }
     if (p &gt; 9999) {
         return 0;
