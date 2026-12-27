@@ -13,9 +13,12 @@
 //
 // A browser keeps one undo history for a textarea, and writing its value, as a change of
 // tab must, empties it. So for a program of several files this keeps the history of each
-// file itself: Undo and Redo, by key or by menu, work on the file in view, also after the
-// learner has looked at another file. Writing the whole program, as Reset does, empties
-// every history, as it empties the browser's in a lesson of one file.
+// file itself: Undo and Redo by key (Cmd on a Mac, Ctrl elsewhere) work on the file in view,
+// also after the learner has looked at another file. The browser's own Undo, from a menu,
+// comes here too while the browser offers it; after a change of tab it may not, as its own
+// history is empty. A word composed with an input method is one step. Writing the whole
+// program, as Reset does, empties every history, as it empties the browser's in a lesson
+// of one file.
 //
 // On paper the editor shows one file, so a listing of every file, each under its name,
 // takes its place there.
@@ -70,35 +73,50 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
     return history.get(file);
   };
   const state = () => ({text: raw.get(), start: textarea.selectionStart, end: textarea.selectionEnd});
+  // A new step of Undo, from the state before a change.
+  const keep = (was, goesOn = false) => {
+    const record = own();
+    record.redo = [];
+    if (goesOn) return;
+    record.undo.push(was);
+    if (record.undo.length > 200) record.undo.shift();
+  };
+  // While an input method composes a word, the state from before it is kept, and the word
+  // becomes one step when it is done.
+  let composing = null;
+  textarea.addEventListener('compositionstart', () => { if (list) composing = state(); });
+  textarea.addEventListener('compositionend', () => {
+    if (list && composing && composing.text !== raw.get()) keep(composing);
+    composing = before = typing = null;
+  });
   textarea.addEventListener('beforeinput', event => {
     if (!list || !event.isTrusted) return;
     if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      // The page hears of the step once, from step().
       event.preventDefault();
+      event.stopImmediatePropagation();
       step(event.inputType === 'historyUndo');
       return;
     }
-    before = state();
+    if (!composing) before = state();
   });
   textarea.addEventListener('input', event => {
-    if (!list || !event.isTrusted || !before) return;
+    if (!list || !event.isTrusted || composing || event.isComposing || !before) return;
     const was = before, now = Date.now(), kind = event.inputType;
     before = null;
     if (was.text === raw.get()) return;
-    const files = own();
-    files.redo = [];
     // One word typed, or deleted, without a pause and without moving the caret.
-    const goesOn = typing && typing.kind === kind && typing.at === was.start && was.start === was.end && now - typing.time < 1500 &&
-      (kind === 'insertText' && !/\s/.test(event.data ?? ' ') || kind.startsWith('delete'));
-    if (!goesOn) {
-      files.undo.push(was);
-      if (files.undo.length > 200) files.undo.shift();
-    }
+    keep(was, typing && typing.kind === kind && typing.at === was.start && was.start === was.end && now - typing.time < 1500 &&
+      (kind === 'insertText' && !/\s/.test(event.data ?? ' ') || kind.startsWith('delete')));
     typing = {kind, at: textarea.selectionStart, time: now};
   });
+  // Cmd with Z, and Cmd with Shift and Z, on a Mac, where Ctrl with Y is a key of its own;
+  // elsewhere Ctrl with Z, Ctrl with Shift and Z, and Ctrl with Y.
+  const mac = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
   textarea.addEventListener('keydown', event => {
-    if (!list || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    if (!list || event.altKey || event.isComposing || composing || (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
-    const back = key === 'z' && !event.shiftKey, forward = key === 'z' && event.shiftKey || key === 'y' && event.ctrlKey && !event.shiftKey;
+    const back = key === 'z' && !event.shiftKey, forward = key === 'z' && event.shiftKey || !mac && key === 'y' && !event.shiftKey;
     if (!back && !forward) return;
     event.preventDefault();
     step(back);
@@ -106,7 +124,7 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
   // Undo (back) or Redo. Like a key typed, it first asks the page, which may refuse it.
   function step(back) {
     if (textarea.readOnly || textarea.disabled) return;
-    const files = own(), from = back ? files.undo : files.redo, to = back ? files.redo : files.undo;
+    const record = own(), from = back ? record.undo : record.redo, to = back ? record.redo : record.undo;
     if (!from.length) return;
     const inputType = back ? 'historyUndo' : 'historyRedo';
     if (!textarea.dispatchEvent(new InputEvent('beforeinput', {bubbles: true, cancelable: true, inputType}))) return;
@@ -116,6 +134,10 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
     textarea.setSelectionRange(start, end);
     typing = null;
     textarea.dispatchEvent(new InputEvent('input', {bubbles: true, inputType}));
+    // The editor is as tall as its file, so the page scrolls to the change.
+    const line = text.slice(0, start).split('\n').length, height = parseFloat(getComputedStyle(textarea).lineHeight) || 20;
+    const top = textarea.getBoundingClientRect().top + (line - 1) * height;
+    if (top < 0 || top + height > innerHeight) scrollBy({top: top - innerHeight / 3});
   }
   // The listing on paper follows every change.
   textarea.addEventListener('input', () => { if (list) { store(); print(); } });

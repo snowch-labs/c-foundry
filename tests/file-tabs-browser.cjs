@@ -38,6 +38,14 @@ const {openStep} = require('./runtime-browser.cjs');
     assert.equal(await page.getByRole('tablist').count(), 0);
     assert.equal(await editor.evaluate(node => Object.getOwnPropertyDescriptor(node, 'value')), undefined);
     assert.equal(await page.locator('.file-tabs, .file-note').count(), 0);
+    // It keeps the browser's own Undo.
+    const before1 = await editor.inputValue();
+    await editor.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('xyz');
+    await page.keyboard.press('Control+z');
+    const undone = await editor.inputValue();
+    assert.ok(undone.length < (before1 + 'xyz').length && undone.startsWith(before1), 'the browser\'s own Undo');
     console.log('PASS a lesson of one file has no tabs, and its editor is as before');
 
     // Lesson 14.1: two tabs, named for the files; the label above the editor names the file in view.
@@ -219,6 +227,29 @@ const {openStep} = require('./runtime-browser.cjs');
     await code2.click();
     await page.keyboard.press('Control+z');
     assert.equal(await code2.evaluate(node => node.value), program);
+    // A pause ends a step, so a word typed after it is a step of its own.
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('ab');
+    await page.waitForTimeout(1700);
+    await page.keyboard.type('cd');
+    await page.keyboard.press('Control+z');
+    assert.ok((await view()).endsWith('ab'), 'the pause ended the step');
+    await page.keyboard.press('Control+z');
+    assert.ok(!(await view()).endsWith('ab'));
+    // The page may refuse a step, as it refuses a key typed into an older copy.
+    await page.keyboard.type('xy');
+    const typed = await view();
+    await code2.evaluate(node => node.addEventListener('beforeinput', event => event.preventDefault(), {capture: true, once: true}));
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), typed, 'a refused step changes nothing');
+    // While the page is busy the editor is read-only, and Undo waits.
+    await code2.evaluate(node => { node.readOnly = true; });
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), typed);
+    await code2.evaluate(node => { node.readOnly = false; });
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), typed.slice(0, -2));
+    assert.equal(await code2.evaluate(node => node.value), program, 'back to the program as given');
     console.log('PASS Undo and Redo keep a history for each file across a change of tab');
 
     // On paper every file stands under its name, without its #file line, in place of the editor

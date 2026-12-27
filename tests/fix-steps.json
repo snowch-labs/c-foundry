@@ -895,9 +895,9 @@
      "fixes": [
        {"name": "static outside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n"]]},
        {"name": "static inside", "replace": [["    int last = 0;", "    static int last = 0;"]], "pass": "Your last is static, inside next_ticket."},
-       {"name": "no value given", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last;\n\nint next_ticket(void) {\n"]]}],
+       {"name": "no value given", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last;\n\nint next_ticket(void) {\n"]]}, {"name": "static outside, indented", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "    static int last = 0;\nint next_ticket(void) {\n"]]}],
      "attempts": [
-       {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"},
+       {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"}, {"name": "not static, indented", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "    int last = 0;\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"},
        {"name": "line taken out", "replace": [["    int last = 0;\n", ""]], "phase": "build", "hint": "GCC finds no last"},
        {"name": "copied above, kept inside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n    int last = 0;\n"]], "phase": "output", "hint": ""},
        {"name": "counted in main", "replace": [["        printf(\"Ticket %d\\n\", t);", "        printf(\"Ticket %d\\n\", t + i);"]], "phase": "variant-fail", "hint": "The page took one ticket before the loop"}]},
