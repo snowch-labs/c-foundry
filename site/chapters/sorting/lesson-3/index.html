@@ -27,7 +27,7 @@
 <svg viewBox="0 0 300 106" role="img" aria-label="Two lists in order. a holds 2, 7 and 9; b holds 3, 4 and 10. The first values are 2 and 3. 2 is marked: it is the smaller, so it goes first."><text class="fig-name" x="8" y="37" text-anchor="start">a</text><rect class="fig-box is-hot" x="36" y="16" width="40" height="30" rx="3"/><text class="fig-name" x="56" y="37" text-anchor="middle">2</text><rect class="fig-box" x="82" y="16" width="40" height="30" rx="3"/><text class="fig-name" x="102" y="37" text-anchor="middle">7</text><rect class="fig-box" x="128" y="16" width="40" height="30" rx="3"/><text class="fig-name" x="148" y="37" text-anchor="middle">9</text><text class="fig-name" x="8" y="89" text-anchor="start">b</text><rect class="fig-box" x="36" y="68" width="40" height="30" rx="3"/><text class="fig-name" x="56" y="89" text-anchor="middle">3</text><rect class="fig-box" x="82" y="68" width="40" height="30" rx="3"/><text class="fig-name" x="102" y="89" text-anchor="middle">4</text><rect class="fig-box" x="128" y="68" width="40" height="30" rx="3"/><text class="fig-name" x="148" y="89" text-anchor="middle">10</text><text class="fig-under" x="190" y="37" text-anchor="start">2 is smaller:</text><text class="fig-under" x="190" y="58" text-anchor="start">it goes first</text></svg>
 <figcaption>The first values not used yet are 2 in a and 3 in b. The smaller one, 2, goes first.</figcaption>
 </figure>
-<p>Line 12 counts each look: each time the program compares a value of a with a value of b.</p>
+<p>Line 11 counts each look: each time the program compares a value of a with a value of b.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -68,13 +68,8 @@
 30
 31
 32
-33
-34
-35
-36
-37
-38</pre>
-<textarea id="code-sorting-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="38" aria-describedby="position-sorting-3">#include &lt;stdio.h&gt;
+33</pre>
+<textarea id="code-sorting-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="33" aria-describedby="position-sorting-3">#include &lt;stdio.h&gt;
 
 int main(void) {
     int a[3] = {2, 7, 9};
@@ -82,33 +77,28 @@ int main(void) {
     int c[6];
     int i = 0;
     int j = 0;
-    int k = 0;
     int looks = 0;
     while (i &lt; 3 &amp;&amp; j &lt; 3) {
         looks++;
         if (a[i] &lt;= b[j]) {
-            c[k] = a[i];
+            c[i + j] = a[i];
             i++;
         } else {
-            c[k] = b[j];
+            c[i + j] = b[j];
             j++;
         }
-        k++;
     }
     while (i &lt; 3) {
-        c[k] = a[i];
+        c[i + j] = a[i];
         i++;
-        k++;
     }
     while (j &lt; 3) {
-        c[k] = b[j];
+        c[i + j] = b[j];
         j++;
-        k++;
     }
-    for (k = 0; k &lt; 5; k++) {
-        printf(&quot;%d &quot;, c[k]);
-    }
-    printf(&quot;%d\n&quot;, c[5]);
+    printf(&quot;%d %d %d %d %d %d\n&quot;,
+           c[0], c[1], c[2], c[3],
+           c[4], c[5]);
     printf(&quot;looks: %d\n&quot;, looks);
     return 0;
 }
@@ -124,7 +114,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-sorting-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">looks: 9</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> Each look puts one value into c. After five looks a is used up, and 10 goes into c without a look.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The last value needs no look. After five looks a is used up, so the loop on line 11 ends, and line 28 copies 10 without comparing it.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The last value needs no look. After five looks a is used up, so the loop on line 10 ends, and line 25 copies 10 without comparing it.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The program never compares every value of a with every value of b. Each look puts one value into c, and after five looks a is used up.</template>
 <template data-feedback=""><strong>Answer: looks: 5.</strong> Each look puts one value into c. After five looks a is used up, and 10 goes into c without a look.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -153,16 +143,16 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>2 3 4 7 9 10
 looks: 5</pre>
-<div class="table-box"><table><caption>Each look of the loop on lines 11 to 21</caption><thead><tr><th scope="col">Look</th><th scope="col">a[i]</th><th scope="col">b[j]</th><th scope="col">Into c</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>2</td></tr>
+<div class="table-box"><table><caption>Each look of the loop on lines 10 to 19</caption><thead><tr><th scope="col">Look</th><th scope="col">a[i]</th><th scope="col">b[j]</th><th scope="col">Into c</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>2</td></tr>
 <tr><td>2</td><td>7</td><td>3</td><td>3</td></tr>
 <tr><td>3</td><td>7</td><td>4</td><td>4</td></tr>
 <tr><td>4</td><td>7</td><td>10</td><td>7</td></tr>
 <tr><td>5</td><td>9</td><td>10</td><td>9</td></tr>
 <tr><td>none</td><td>used up</td><td>10</td><td>10</td></tr></tbody></table></div>
-<p>Each look puts the smaller value into c. c stays in order, because a value that comes later in a or in b is not smaller than the one before it. When one list is used up, the loop on line 11 ends, and lines 22 to 31 copy the rest of the other list without looks: here 10.</p>
-<p>So merging lists of n values in all makes at most n - 1 looks, and copies each value once: O(n). Line 13 takes from a when the two values are equal, with &lt;=. That keeps equal values in the order a, then b, which <a href="../lesson-7/">Lesson 19.7</a> needs.</p>
+<p>Each look puts the smaller value into c. i values of a and j values of b are in c already, so the next place in c is i + j. c stays in order, because a value that comes later in a or in b is not smaller than the one before it. When one list is used up, the loop on line 10 ends, and lines 20 to 27 copy the rest of the other list without looks: here 10.</p>
+<p>So merging lists of n values in all makes at most n - 1 looks, and copies each value once: O(n). Line 12 takes from a when the two values are equal, with &lt;=. That keeps equal values in the order a, then b, which <a href="../lesson-7/">Lesson 19.7</a> needs.</p>
 <h3>Watch for</h3>
-<p>When the loop on line 11 ends, one list still has values. Without the loops on lines 22 to 31, those values never reach c. Only one of the two loops runs: the other list is used up.</p>
+<p>When the loop on line 10 ends, one list still has values. Without the loops on lines 20 to 27, those values never reach c. Only one of the two loops runs: the other list is used up.</p>
 <p class="takeaway"><strong>Remember:</strong> Merging two lists in order takes the smaller of the two first values, again and again: at most n - 1 looks for n values in all, O(n).</p>
 </div>
 <details class="lesson-try" open>

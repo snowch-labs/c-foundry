@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">19.2 Work that depends on the order</h1>
 <div class="intro">
 <p>sort is the insertion sort of <a href="../lesson-1/">Lesson 19.1</a>, as a function. It counts a move each time a value moves one place right, on line 14, and hands back the count.</p>
-<p>main sorts three lists of 8 values: one in order, one in order except for two values next to each other, and one reversed.</p>
+<p>main sorts two lists of 8 values: one in order except for two values next to each other, and one reversed.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -62,12 +62,8 @@
 28
 29
 30
-31
-32
-33
-34
-35</pre>
-<textarea id="code-sorting-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="35" aria-describedby="position-sorting-2">#include &lt;stdio.h&gt;
+31</pre>
+<textarea id="code-sorting-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-sorting-2">#include &lt;stdio.h&gt;
 
 // Sorts a, and counts each value
 // that moves one place right.
@@ -88,14 +84,10 @@ int sort(int *a, int n) {
 }
 
 int main(void) {
-    int up[8] = {1, 2, 3, 4,
-                 5, 6, 7, 8};
     int near[8] = {1, 2, 4, 3,
                    5, 6, 7, 8};
     int down[8] = {8, 7, 6, 5,
                    4, 3, 2, 1};
-    printf(&quot;in order: %d\n&quot;,
-           sort(up, 8));
     printf(&quot;nearly: %d\n&quot;,
            sort(near, 8));
     printf(&quot;reversed: %d\n&quot;,
@@ -141,8 +133,7 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>in order: 0
-nearly: 1
+<pre class="output has-output" data-step-output>nearly: 1
 reversed: 28</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 300 208" role="img" aria-label="For the reversed list: round 1 makes 1 move, round 2 makes 2 moves, and so on, up to round 7 with 7 moves. The moves form a staircase: 28 moves in all."><text class="fig-under" x="6" y="15" text-anchor="start">round 1</text><rect class="fig-box is-hot" x="84" y="2" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="16" text-anchor="end">1</text><text class="fig-under" x="6" y="41" text-anchor="start">round 2</text><rect class="fig-box is-hot" x="84" y="28" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="28" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="42" text-anchor="end">2</text><text class="fig-under" x="6" y="67" text-anchor="start">round 3</text><rect class="fig-box is-hot" x="84" y="54" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="54" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="132" y="54" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="68" text-anchor="end">3</text><text class="fig-under" x="6" y="93" text-anchor="start">round 4</text><rect class="fig-box is-hot" x="84" y="80" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="80" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="132" y="80" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="156" y="80" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="94" text-anchor="end">4</text><text class="fig-under" x="6" y="119" text-anchor="start">round 5</text><rect class="fig-box is-hot" x="84" y="106" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="106" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="132" y="106" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="156" y="106" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="180" y="106" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="120" text-anchor="end">5</text><text class="fig-under" x="6" y="145" text-anchor="start">round 6</text><rect class="fig-box is-hot" x="84" y="132" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="132" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="132" y="132" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="156" y="132" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="180" y="132" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="204" y="132" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="146" text-anchor="end">6</text><text class="fig-under" x="6" y="171" text-anchor="start">round 7</text><rect class="fig-box is-hot" x="84" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="108" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="132" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="156" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="180" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="204" y="158" width="20" height="18" rx="3"/><rect class="fig-box is-hot" x="228" y="158" width="20" height="18" rx="3"/><text class="fig-name" x="294" y="172" text-anchor="end">7</text><text class="fig-under" x="6" y="200" text-anchor="start">moves in all</text><text class="fig-name" x="294" y="200" text-anchor="end">28</text></svg>
@@ -160,7 +151,7 @@ reversed: 28</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>In lines 24 and 25, change the nearly list to 2, 3, 4, 5, 6, 7, 8, 1. Predict its moves.</li></ol>
+<ol><li>In lines 22 and 23, change the nearly list to 2, 3, 4, 5, 6, 7, 8, 1. Predict its moves.</li></ol>
 </details>
 </div>
 </li>

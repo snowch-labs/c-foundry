@@ -158,26 +158,22 @@ void merge(int *a, int na, int *b,
            int nb, int *c) {
     int i = 0;
     int j = 0;
-    int k = 0;
     while (i &lt; na &amp;&amp; j &lt; nb) {
         if (a[i] &lt;= b[j]) {
-            c[k] = a[i];
+            c[i + j] = a[i];
             i++;
         } else {
-            c[k] = b[j];
+            c[i + j] = b[j];
             j++;
         }
-        k++;
     }
     while (i &lt; na) {
-        c[k] = a[i];
+        c[i + j] = a[i];
         i++;
-        k++;
     }
     while (j &lt; nb) {
-        c[k] = b[j];
+        c[i + j] = b[j];
         j++;
-        k++;
     }
 }</pre>
 <p>The new ids are few, so insertion sort makes few moves. The table is in order already, so one merge puts all ids in order with one look per id.</p></template>
@@ -186,8 +182,8 @@ void merge(int *a, int na, int *b,
 <script type="application/json" data-task-inputs>[{"lines": ["25", "5", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 5 25\nAll: 3 5 8 15 21 25 30 42\n"]}, {"lines": ["0"], "turns": ["Id? ", "New:\nAll: 3 8 15 21 30 42\n"]}, {"lines": ["50", "1", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 1 50\nAll: 1 3 8 15 21 30 42 50\n"]}, {"lines": ["9", "8", "7", "6", "0"], "turns": ["Id? ", "Id? ", "Id? ", "Id? ", "Id? ", "New: 6 7 8 9\nAll: 3 6 7 8 8 9 15 21 30 42\n"]}, {"lines": ["21", "0"], "turns": ["Id? ", "Id? ", "New: 21\nAll: 3 8 15 21 21 30 42\n"]}, {"lines": ["4", "40", "0"], "turns": ["Id? ", "Id? ", "Id? ", "New: 4 40\nAll: 3 4 8 15 21 30 40 42\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="^New: 25 5$"><span>Your New line is not in order, smallest first. sort_new should be the insertion sort of Lesson 19.1, for the n ids at v.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^All:(?: 0)+$"><span>Your All line shows only zeros: merge does not fill c yet. Write merge, the second part of the list above.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 5 25\nAll: 3 5 8 15 21 25(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 22 to 31 of Lesson 19.3 do.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 1 50\nAll: 1 3 8 15 21 30 42(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 22 to 31 of Lesson 19.3 do.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 5 25\nAll: 3 5 8 15 21 25(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 20 to 27 of Lesson 19.3 do.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])New: 1 50\nAll: 1 3 8 15 21 30 42(?: 0)*\n(?![\s\S])"><span>Your All line stops when one of the two lists is used up. After the first loop, copy the rest of the other list too, as lines 20 to 27 of Lesson 19.3 do.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Do the loops of sort_new and merge stay inside the arrays?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop of sort_new and merge come to its end?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop of sort_new and merge come to its end?</span></template>

@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">19.4 Sort the halves, then merge</h1>
 <div class="intro">
 <p>msort sorts a list in three steps: it sorts the first half by calling itself, then the second half, which starts at a + h, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>, and then it merges the two halves into t. merge.c holds the loops of <a href="../lesson-3/">Lesson 19.3</a> as the function merge, for na and nb values.</p>
-<p>A part with fewer than 2 values is in order already: that is the base case, on line 9 of main.c. Line 18 of main.c counts each value that msort copies back from t after a merge.</p>
+<p>A part with fewer than 2 values is in order already: that is the base case, on line 6 of main.c. Line 15 of main.c counts each value that msort copies back from t after a merge, and line 22 shows the first and the last value of the sorted list.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -90,26 +90,12 @@
 56
 57
 58
-59
-60
-61
-62
-63
-64
-65
-66
-67
-68
-69
-70</pre>
-<textarea id="code-sorting-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="70" aria-describedby="position-sorting-4">#file main.c
+59</pre>
+<textarea id="code-sorting-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="59" aria-describedby="position-sorting-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;merge.h&quot;
-
 int t[8];
 int moves = 0;
-
-// Sorts the n values at a.
 void msort(int *a, int n) {
     if (n &lt; 2) {
         return;
@@ -123,15 +109,11 @@ void msort(int *a, int n) {
         moves++;
     }
 }
-
 int main(void) {
     int a[8] = {5, 2, 8, 1,
                 9, 3, 7, 4};
     msort(a, 8);
-    for (int k = 0; k &lt; 7; k++) {
-        printf(&quot;%d &quot;, a[k]);
-    }
-    printf(&quot;%d\n&quot;, a[7]);
+    printf(&quot;%d-%d\n&quot;, a[0], a[7]);
     printf(&quot;moves: %d\n&quot;, moves);
     return 0;
 }
@@ -150,26 +132,22 @@ void merge(int *a, int na, int *b,
            int nb, int *c) {
     int i = 0;
     int j = 0;
-    int k = 0;
     while (i &lt; na &amp;&amp; j &lt; nb) {
         if (a[i] &lt;= b[j]) {
-            c[k] = a[i];
+            c[i + j] = a[i];
             i++;
         } else {
-            c[k] = b[j];
+            c[i + j] = b[j];
             j++;
         }
-        k++;
     }
     while (i &lt; na) {
-        c[k] = a[i];
+        c[i + j] = a[i];
         i++;
-        k++;
     }
     while (j &lt; nb) {
-        c[k] = b[j];
+        c[i + j] = b[j];
         j++;
-        k++;
     }
 }
 </textarea></div>
@@ -211,7 +189,7 @@ void merge(int *a, int na, int *b,
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>1 2 3 4 5 7 8 9
+<pre class="output has-output" data-step-output>1-9
 moves: 24</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 300 244" role="img" aria-label="Four rows. The list 5 2, 8 1, 9 3, 7 4 in parts of 2. After 4 merges of 2: 2 5, 1 8, 3 9, 4 7, 8 moves. After 2 merges of 4: 1 2 5 8 and 3 4 7 9, 8 moves. After 1 merge of 8: 1 2 3 4 5 7 8 9, 8 moves."><rect class="fig-box" x="6" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="20" text-anchor="middle">5</text><rect class="fig-box" x="39" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="20" text-anchor="middle">2</text><rect class="fig-box" x="80" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="95" y="20" text-anchor="middle">8</text><rect class="fig-box" x="113" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="128" y="20" text-anchor="middle">1</text><rect class="fig-box" x="154" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="169" y="20" text-anchor="middle">9</text><rect class="fig-box" x="187" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="202" y="20" text-anchor="middle">3</text><rect class="fig-box" x="228" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="20" text-anchor="middle">7</text><rect class="fig-box" x="261" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="20" text-anchor="middle">4</text><text class="fig-under" x="6" y="47" text-anchor="start">the list, in parts of 2</text><rect class="fig-box" x="6" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="82" text-anchor="middle">2</text><rect class="fig-box" x="39" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="82" text-anchor="middle">5</text><rect class="fig-box" x="80" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="95" y="82" text-anchor="middle">1</text><rect class="fig-box" x="113" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="128" y="82" text-anchor="middle">8</text><rect class="fig-box" x="154" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="169" y="82" text-anchor="middle">3</text><rect class="fig-box" x="187" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="202" y="82" text-anchor="middle">9</text><rect class="fig-box" x="228" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="82" text-anchor="middle">4</text><rect class="fig-box" x="261" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="82" text-anchor="middle">7</text><text class="fig-under" x="6" y="109" text-anchor="start">4 merges of 2: 8 moves</text><rect class="fig-box" x="6" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="144" text-anchor="middle">1</text><rect class="fig-box" x="39" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="144" text-anchor="middle">2</text><rect class="fig-box" x="72" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="87" y="144" text-anchor="middle">5</text><rect class="fig-box" x="105" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="120" y="144" text-anchor="middle">8</text><rect class="fig-box" x="162" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="177" y="144" text-anchor="middle">3</text><rect class="fig-box" x="195" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="210" y="144" text-anchor="middle">4</text><rect class="fig-box" x="228" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="144" text-anchor="middle">7</text><rect class="fig-box" x="261" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="144" text-anchor="middle">9</text><text class="fig-under" x="6" y="171" text-anchor="start">2 merges of 4: 8 moves</text><rect class="fig-box" x="6" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="206" text-anchor="middle">1</text><rect class="fig-box" x="39" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="206" text-anchor="middle">2</text><rect class="fig-box" x="72" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="87" y="206" text-anchor="middle">3</text><rect class="fig-box" x="105" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="120" y="206" text-anchor="middle">4</text><rect class="fig-box" x="138" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="153" y="206" text-anchor="middle">5</text><rect class="fig-box" x="171" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="186" y="206" text-anchor="middle">7</text><rect class="fig-box" x="204" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="219" y="206" text-anchor="middle">8</text><rect class="fig-box" x="237" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="252" y="206" text-anchor="middle">9</text><text class="fig-under" x="6" y="233" text-anchor="start">1 merge of 8: 8 moves</text></svg>
@@ -229,7 +207,7 @@ moves: 24</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>In lines 23 and 24 of main.c, change the list to 1, 2, 3, 4, 5, 6, 7, 8. Predict the last line of Output.</li></ol>
+<ol><li>In lines 19 and 20 of main.c, change the list to 1, 2, 3, 4, 5, 6, 7, 8. Predict the last line of Output.</li></ol>
 </details>
 </div>
 </li>
@@ -289,26 +267,22 @@ void merge(int *a, int na, int *b,
            int nb, int *c) {
     int i = 0;
     int j = 0;
-    int k = 0;
     while (i &lt; na &amp;&amp; j &lt; nb) {
         if (a[i] &lt;= b[j]) {
-            c[k] = a[i];
+            c[i + j] = a[i];
             i++;
         } else {
-            c[k] = b[j];
+            c[i + j] = b[j];
             j++;
         }
-        k++;
     }
     while (i &lt; na) {
-        c[k] = a[i];
+        c[i + j] = a[i];
         i++;
-        k++;
     }
     while (j &lt; nb) {
-        c[k] = b[j];
+        c[i + j] = b[j];
         j++;
-        k++;
     }
 }</code></pre>
 <pre data-fix-variant-target hidden>7 11 19 25 42 88 99</pre>
