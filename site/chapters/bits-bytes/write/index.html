@@ -7,15 +7,15 @@
 <title>Write it yourself: eight lamps · Chapter 12 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../c-foundry.css?v=b1d62c6f732c">
-<script src="../../../theme.js?v=b1d62c6f732c"></script>
-<script type="module" src="../../../app.mjs?v=b1d62c6f732c"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Optional</span></p>
@@ -26,14 +26,14 @@
 <p>One byte keeps eight lamps: bit 0 for lamp 1, and bit 7 for lamp 8. The program asks for lamp numbers until you type 0. A number from 1 to 8 switches that lamp on, and a number from -1 to -8 switches it off. Then the program shows the lamps, lamp 1 first, with * for a lamp that is on and . for a lamp that is off. Last, it shows the byte in hexadecimal.</p>
 </div>
 <h2>What your program should show</h2>
-<p>In this example you typed 1, 3, 8, -3 and 0.</p>
+<p>In this example you typed 1, 3, 7, -3 and 0.</p>
 <div class="wanted-output"><pre data-task-shown>Lamp? <b class="program-typed">1</b>
 Lamp? <b class="program-typed">3</b>
-Lamp? <b class="program-typed">8</b>
+Lamp? <b class="program-typed">7</b>
 Lamp? <b class="program-typed">-3</b>
 Lamp? <b class="program-typed">0</b>
-*......*
-Byte: 81</pre></div>
+*.....*.
+Byte: 41</pre></div>
 <section><h2>A way to build it</h2><ol>
 <li>Make a uint8_t for the lamps, all off. Ask for numbers in a loop, and leave the loop when the number is 0.</li>
 <li>For a number above 0, make the lamp’s bit 1. For a number below 0, make the bit of the lamp with the number without its minus sign 0.</li>
@@ -65,6 +65,7 @@ int main(void) {
 <li><code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
 <li>A <code>while</code> loop goes on for as long as a condition is true (<a href="../../decisions-loops/lesson-5/">Lesson 3.5</a>)</li>
 <li>The conversion <code>%x</code> shows a number in hexadecimal (<a href="../lesson-1/">Lesson 12.1</a>)</li>
+<li>The sign &lt;&lt; moves the bits of a number to the left (<a href="../lesson-2/">Lesson 12.2</a>)</li>
 <li>A mask with &amp; tells whether one bit is 1 (<a href="../lesson-3/">Lesson 12.3</a>)</li>
 <li>The sign | makes one bit 1 (<a href="../lesson-4/">Lesson 12.4</a>)</li>
 <li>A flipped mask with &amp; makes one bit 0 (<a href="../lesson-5/">Lesson 12.5</a>)</li>
@@ -120,10 +121,11 @@ int main(void) {
 <p>Lamp n has bit n - 1. A lamp that is switched on twice stays on, and a lamp that is off stays off when it is switched off.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["1", "3", "8", "-3", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "*......*\nByte: 81\n"]}, {"lines": ["0"], "turns": ["Lamp? ", "........\nByte: 0\n"]}, {"lines": ["2", "2", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", ".*......\nByte: 2\n"]}, {"lines": ["5", "-5", "-5", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "........\nByte: 0\n"]}, {"lines": ["1", "2", "3", "4", "5", "6", "7", "8", "-1", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", ".*******\nByte: fe\n"]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["1", "3", "7", "-3", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "*.....*.\nByte: 41\n"]}, {"lines": ["0"], "turns": ["Lamp? ", "........\nByte: 0\n"]}, {"lines": ["2", "2", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", ".*......\nByte: 2\n"]}, {"lines": ["5", "-5", "-5", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "........\nByte: 0\n"]}, {"lines": ["1", "2", "3", "4", "5", "6", "7", "8", "-1", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", ".*******\nByte: fe\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\.\.\*\.\.\.\.\.\nByte: 4\n?(?![\s\S])"><span>Lamp 2 is off, and lamp 3 is on. Switching a lamp on twice should leave it on: make its bit 1 whether it was 1 or not.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\.\.\.\.\*\.\.\.\nByte: 10\n?(?![\s\S])"><span>Switching off a lamp that was off already has switched it on. Make the bit 0, whether it was 1 or 0.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*\.\*\.\.\.\.\*\nByte: 85\n?(?![\s\S])"><span>Lamp 3 is still on. A negative number should switch its lamp off.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*\.\*\.\.\.\*\.\nByte: 45\n?(?![\s\S])"><span>Lamp 3 is still on. A negative number should switch its lamp off.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\.\*\.\.\.\.\.\*\nByte: 41|\.\.\.\.\.\.\*\.\nByte: 2)\n?(?![\s\S])"><span>The lamps stand the wrong way round. Lamp 1 comes first, on the left.</span></template>
 <template data-task-hint data-phase="output" data-when-turn="^5$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>

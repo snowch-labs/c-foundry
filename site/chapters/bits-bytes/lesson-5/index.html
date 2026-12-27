@@ -7,15 +7,15 @@
 <title>12.5 Clearing a bit · Chapter 12 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../c-foundry.css?v=b1d62c6f732c">
-<script src="../../../theme.js?v=b1d62c6f732c"></script>
-<script type="module" src="../../../app.mjs?v=b1d62c6f732c"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Lesson 5 of 7</span></p>
@@ -65,7 +65,7 @@ int main(void) {
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> The flipped mask has a 0 only for Wednesday. So &amp; makes that bit 0 and keeps the others: 31 minus 4 is 27.</template>
 <template data-feedback="B"><strong>You chose B.</strong> Without the sign ~ the mask would keep only Wednesday. The flipped mask has a 1 for every day but Wednesday, so those days stay.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The sign ~ is not the sign !, which turns any number that is not 0 into 0. The sign ~ flips each bit, so the mask keeps every day but Wednesday.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The sign ~ does not make the mask 0. It flips each bit, so the mask has a 1 for every day but Wednesday.</template>
 <template data-feedback=""><strong>Answer: 27.</strong> The flipped mask has a 0 only for Wednesday. So &amp; makes that bit 0 and keeps the others: 31 minus 4 is 27.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -142,7 +142,7 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>MT-TFSS</pre>
 <template data-fix-hint data-phase="output" data-when-output="^--W----$">Only Wednesday is open now. The mask keeps the bit for Wednesday, and it should keep every bit but that one.</template>
-<template data-fix-hint data-phase="output" data-when-output="^-------$" data-when-code="!">No day is open. The sign ! turns any number that is not 0 into 0. Which sign flips each bit?</template>
+<template data-fix-hint data-phase="output" data-when-output="^-------$">No day is open. The mask should have a 0 for Wednesday and a 1 for every other day. Which sign flips each bit of a mask?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets days to 0x1f.</template>
 <template data-fix-hint data-phase="variant-fail">The page started with Wednesday closed already, and Output did not show MT-TFSS. The line should make Wednesday’s bit 0, whether it was 1 or not.</template>
 <template data-hint-general>The mask should have a 0 for Wednesday and a 1 for every other day. Which sign flips the bits of a mask?</template>

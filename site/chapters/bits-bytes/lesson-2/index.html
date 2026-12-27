@@ -7,15 +7,15 @@
 <title>12.2 Moving bits · Chapter 12 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=b1d62c6f732c">
-<link rel="stylesheet" href="../../../c-foundry.css?v=b1d62c6f732c">
-<script src="../../../theme.js?v=b1d62c6f732c"></script>
-<script type="module" src="../../../app.mjs?v=b1d62c6f732c"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Lesson 2 of 7</span></p>
@@ -97,7 +97,7 @@ int main(void) {
 <figcaption>The 1 moves three places to the left, from place 0 to place 3.</figcaption>
 </figure>
 <p>Line 5 moves bits the other way. The number <code>0xf0</code> has its four 1 bits in places 4 to 7. Four places to the right, they stand in places 0 to 3, which is <code>0xf</code> or 15. Bits that move past place 0 are gone.</p>
-<p>One place to the left doubles a number, as long as no 1 falls off the left end. One place to the right halves it, and drops the half that is left over.</p>
+<p>One place to the left doubles a number, as long as no 1 falls off the left end. One place to the right halves it, and drops any remainder.</p>
 <h3>Watch for</h3>
 <p>Move the bits of unsigned numbers. In an int, a 1 that moves into the highest place breaks a rule of C, so this chapter writes 1u and not 1. Also move a number by fewer places than it has bits: an unsigned int has 32 bits here.</p>
 <p class="takeaway"><strong>Remember:</strong> The sign &lt;&lt; moves the bits of a number to the left, and &gt;&gt; moves them to the right. Places count from 0 at the right.</p>
