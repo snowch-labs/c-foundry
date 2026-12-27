@@ -624,8 +624,10 @@ export function mount(main, {runner, environment, built}) {
   const progressText = main.querySelector('[data-progress]');
   const chapterIds = progressText?.dataset.lessons?.split(' ').filter(Boolean) ?? lessons.map(lesson => lesson.id);
   // The last page of a chapter asks what was unclear and, once every part is done, for a star.
+  // Both stand last in the End of Chapter box, after the optional practice.
+  const closeBox = progressText?.closest('.chapter-close');
   const chapterEnd = progressText?.dataset.finished ? mountChapterEnd({appId: 'c-foundry', repository: 'https://github.com/snowch-labs/c-foundry',
-    chapter: main.querySelector('.place a').textContent, after: progressText, finished: () => chapterIds.every(isDone)}) : null;
+    chapter: main.querySelector('.place a').textContent, after: closeBox?.lastElementChild ?? progressText, finished: () => chapterIds.every(isDone)}) : null;
   function isDone(id) {
     const lesson = lessons.find(item => item.id === id);
     if (lesson) return lesson.done;
@@ -651,6 +653,7 @@ export function mount(main, {runner, environment, built}) {
       'You have done ' + count + ' of the ' + chapterIds.length + ' parts of this chapter. ' +
       'A lesson is done when you fix the program in its last step, and the task when your program passes its check.';
     progressText.hidden = false;
+    closeBox?.classList.toggle('is-finished', count === chapterIds.length);
     chapterEnd?.show();
   }
 
