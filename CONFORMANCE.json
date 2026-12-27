@@ -760,7 +760,7 @@
     },
     "CDG-92": {
       "verdict": "meets",
-      "evidence": "test_copying_the_example_does_not_pass in tests/test_pilot.py builds the whole example, and each of its lines in place of each line of the program to fix, in every lesson. None passes."
+      "evidence": "The tests test_copying_the_example_does_not_pass_<lesson> in tests/test_pilot.py, one for each lesson, build the whole example, and each of its lines in place of each line of the program to fix. None passes."
     },
     "CDG-93": {
       "verdict": "partly",
