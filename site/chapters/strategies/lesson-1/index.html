@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>20.1 Try every choice · Chapter 20 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4ee692bcbf69">
+<script src="../../../theme.js?v=4ee692bcbf69"></script>
+<script type="module" src="../../../app.mjs?v=4ee692bcbf69"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 20: Trying, choosing, remembering</a> <span>Lesson 1 of 7</span></p>
+<article id="lesson-1" data-lesson="strategies-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">20.1 Try every choice</h1>
+<div class="intro">
+<p>Can some of the values 8, 3, 5, 6 and 1 add up to 14? One way to find out is to try every choice: take each value, or leave it out. ways makes the two calls on lines 15 to 18 for the value at place i, and want is what is still to add up.</p>
+<p>When i reaches n, each value has been taken or left out: one full choice. Line 11 counts it in tries, a variable outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>. Line 12 hands back 1 if want is 0, so the choice adds up to 14, and 0 if not.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-strategies-1">main.c<span class="visually-hidden"> for lesson 20.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 20.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</pre>
+<textarea id="code-strategies-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="28" aria-describedby="position-strategies-1">#include &lt;stdio.h&gt;
+
+// Counts each full choice tried.
+int tries = 0;
+
+// How many ways can values from
+// place i on add up to want?
+int ways(int *v, int n, int i,
+         int want) {
+    if (i == n) {
+        tries++;
+        return want == 0;
+    }
+    // Take v[i], or leave it out.
+    int take = ways(v, n, i + 1,
+                    want - v[i]);
+    int skip = ways(v, n, i + 1,
+                    want);
+    return take + skip;
+}
+
+int main(void) {
+    int v[5] = {8, 3, 5, 6, 1};
+    int w = ways(v, 5, 0, 14);
+    printf(&quot;ways: %d\n&quot;, w);
+    printf(&quot;tries: %d\n&quot;, tries);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-strategies-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-strategies-1" data-predict data-answer="A" data-answer-text="tries: 32">
+<p><span class="lesson-question" id="question-strategies-1">The list has 5 values. What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-strategies-1">
+<label class="lesson-choice"><input type="radio" name="predict-strategies-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">tries: 32</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-strategies-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">tries: 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-strategies-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">tries: 25</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> Each value doubles the full choices: each choice for 8 goes with both choices for 3, and so on. 2 × 2 × 2 × 2 × 2 = 32.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Each value has 2 choices, but the choices combine: each choice for 8 goes with both choices for 3, and so on. 2 × 2 × 2 × 2 × 2 = 32.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 5 × 5 would compare each value with each value. Here each value is taken or left out, and each choice goes with every choice for the other values: 2 × 2 × 2 × 2 × 2 = 32.</template>
+<template data-feedback=""><strong>Answer: tries: 32.</strong> Each value doubles the full choices: 2 × 2 × 2 × 2 × 2 = 32.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many full choices does ways try?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 20.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-strategies-1">Output<span class="visually-hidden"> of lesson 20.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-strategies-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>ways: 3
+tries: 32</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 200" role="img" aria-label="The full choices for the first three values, 8, 3 and 5, as a tree. Each box shows want, what is still to add up. At the top want is 14. Taking 8 leaves 6, leaving it out leaves 14. On the next row: 3, 6, 11 and 14. On the last row, eight full choices: -2, 3, 1, 6, 6, 11, 9 and 14."><text class="fig-under" x="2" y="14" text-anchor="start">left: take</text><text class="fig-under" x="298" y="14" text-anchor="end">right: leave out</text><path class="fig-arrow is-copy" d="M39 148 L20.5 172"/><path class="fig-arrow is-copy" d="M39 148 L57.5 172"/><path class="fig-arrow is-copy" d="M76 98 L39 122"/><path class="fig-arrow is-copy" d="M113 148 L94.5 172"/><path class="fig-arrow is-copy" d="M113 148 L131.5 172"/><path class="fig-arrow is-copy" d="M76 98 L113 122"/><path class="fig-arrow is-copy" d="M150 48 L76 72"/><path class="fig-arrow is-copy" d="M187 148 L168.5 172"/><path class="fig-arrow is-copy" d="M187 148 L205.5 172"/><path class="fig-arrow is-copy" d="M224 98 L187 122"/><path class="fig-arrow is-copy" d="M261 148 L242.5 172"/><path class="fig-arrow is-copy" d="M261 148 L279.5 172"/><path class="fig-arrow is-copy" d="M224 98 L261 122"/><path class="fig-arrow is-copy" d="M150 48 L224 72"/><rect class="fig-box" x="3.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="20.5" y="190.72" text-anchor="middle">-2</text><rect class="fig-box" x="40.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="57.5" y="190.72" text-anchor="middle">3</text><rect class="fig-box" x="22" y="122" width="34" height="26" rx="3"/><text class="fig-name" x="39" y="140.72" text-anchor="middle">3</text><rect class="fig-box" x="77.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="94.5" y="190.72" text-anchor="middle">1</text><rect class="fig-box" x="114.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="131.5" y="190.72" text-anchor="middle">6</text><rect class="fig-box" x="96" y="122" width="34" height="26" rx="3"/><text class="fig-name" x="113" y="140.72" text-anchor="middle">6</text><rect class="fig-box" x="59" y="72" width="34" height="26" rx="3"/><text class="fig-name" x="76" y="90.72" text-anchor="middle">6</text><rect class="fig-box" x="151.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="168.5" y="190.72" text-anchor="middle">6</text><rect class="fig-box" x="188.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="205.5" y="190.72" text-anchor="middle">11</text><rect class="fig-box" x="170" y="122" width="34" height="26" rx="3"/><text class="fig-name" x="187" y="140.72" text-anchor="middle">11</text><rect class="fig-box" x="225.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="242.5" y="190.72" text-anchor="middle">9</text><rect class="fig-box" x="262.5" y="172" width="34" height="26" rx="3"/><text class="fig-name" x="279.5" y="190.72" text-anchor="middle">14</text><rect class="fig-box" x="244" y="122" width="34" height="26" rx="3"/><text class="fig-name" x="261" y="140.72" text-anchor="middle">14</text><rect class="fig-box" x="207" y="72" width="34" height="26" rx="3"/><text class="fig-name" x="224" y="90.72" text-anchor="middle">14</text><rect class="fig-box" x="133" y="22" width="34" height="26" rx="3"/><text class="fig-name" x="150" y="40.72" text-anchor="middle">14</text></svg>
+<figcaption>Three values give 2 × 2 × 2 = 8 full choices, on the last row. Each box shows want: what is still to add up after the choices above it. The values 6 and 1 double the full choices twice more: 32.</figcaption>
+</figure>
+<p>The calls form a tree, as in <a href="../../recursion/lesson-5/">Lesson 18.5</a>. Each value doubles the full choices, so n values give 2ⁿ of them: 2⁵ = 32 for 5 values. Three of the 32 add up to 14: 8 + 6, 8 + 5 + 1 and 3 + 5 + 6.</p>
+<p>Trying every choice finds every answer, but the work is O(2ⁿ): each value more doubles it. 30 values would give more than 1,000 million full choices. The next lessons show ways to do less.</p>
+<h3>Watch for</h3>
+<p>ways counts full choices, not sums. In a list with the value 4 twice, 4 + 6 with the first 4 and 4 + 6 with the second 4 are two ways. That is what you want when the values are rows, such as two bills of the same amount.</p>
+<p class="takeaway"><strong>Remember:</strong> To try every choice, make one call for each choice about a value, and go on with the next value. n values, each taken or left out, give 2ⁿ full choices.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 24, change 14 to 30. Predict both lines of Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-strategies-1" data-fix data-fix-no-warnings data-fix-variant-pattern="pay\(c, 4, 9\)" data-fix-variant-replacement="pay(c, 4, 14)" data-fix-variant-find="the line that calls pay with 9" data-fix-variant-change="the 9 to 14" aria-label="Fix this code">
+<p data-fix-goal>pay should count the ways that some of the coins 5, 4, 2 and 3 pay 9 exactly: 5 + 4, and 4 + 2 + 3. Output shows 16: pay counts every full choice, also those that do not pay 9.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>ways: 2</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// How many ways can some of the
+// first k coins pay left exactly?
+int pay(int *c, int k, int left) {
+    if (k == 0) {
+        return 1;
+    }
+    return pay(c, k - 1,
+               left - c[k - 1])
+         + pay(c, k - 1, left);
+}
+
+int main(void) {
+    int c[4] = {5, 4, 2, 3};
+    printf(&quot;ways: %d\n&quot;,
+           pay(c, 4, 9));
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>ways: 1</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that calls pay with 9.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed 9 to 14, and Output did not show ways: 1. Does pay count a full choice only when it pays exactly what was asked?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does pay stop when k is 0, before it reads c[k - 1] and calls itself again?</template>
+<template data-hint-general>When k is 0, each coin has been taken or left out. What is left then, for a choice that pays 9 exactly, and what should pay hand back?</template>
+<template data-fix-pass>A full choice counts only when nothing is left to pay.</template>
+<template data-answer data-answer-lines="7"><p>Count a full choice only when it pays exactly:</p>
+<pre class="code-block">        return left == 0;</pre>
+<p>return 1 counted all 2 × 2 × 2 × 2 = 16 full choices.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 20.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 20.2 Stop a choice that cannot work</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 20 lessons</a><a rel="next" href="../lesson-2/">Next: 20.2 Stop a choice that cannot work</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -25,7 +25,8 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'counting-work-1', 'counting-work-2', 'counting-work-3', 'counting-work-4', 'counting-work-5', 'counting-work-6', 'counting-work-task',
   'searching-1', 'searching-2', 'searching-3', 'searching-4', 'searching-5', 'searching-6', 'searching-task',
   'recursion-1', 'recursion-2', 'recursion-3', 'recursion-4', 'recursion-5', 'recursion-6', 'recursion-task',
-  'sorting-1', 'sorting-2', 'sorting-3', 'sorting-4', 'sorting-5', 'sorting-6', 'sorting-7', 'sorting-task'];
+  'sorting-1', 'sorting-2', 'sorting-3', 'sorting-4', 'sorting-5', 'sorting-6', 'sorting-7', 'sorting-task',
+  'strategies-1', 'strategies-2', 'strategies-3', 'strategies-4', 'strategies-5', 'strategies-6', 'strategies-7', 'strategies-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';
@@ -134,11 +135,11 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    // Part 2 is written to its end, Chapter 15. Part 3 starts with Chapters 16 and 17 and plans the rest.
+    // Parts 2 and 3 are written to their ends, Chapters 15 and 20; Part 3 plans its project.
     const second = await parts.nth(1).ariaSnapshot();
     assert.match(second, /link "Chapter 15 Finding faults"/);
     assert.doesNotMatch(second, /Planned/);
-    assert.match(await parts.nth(2).ariaSnapshot(), /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*Chapter 20 .* Planned/);
+    assert.match(await parts.nth(2).ariaSnapshot(), /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*link "Chapter 20 Trying, choosing, remembering"[^]*Optional project Planned/);
     // Part 2 ends with its project, a link. Parts 3 and 4 end with a planned project: text, as a planned chapter is.
     assert.match(second, /link "Project: high scores in a file Optional"'?:\s*- \/url: projects\/high-scores\/\s*$/);
     for (const n of [2, 3]) assert.match(await parts.nth(n).ariaSnapshot(), /- listitem: Optional project Planned\s*$/);
@@ -271,10 +272,10 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 20 is planned');
-    assert.equal(done.action, 'Review Chapter 19 | Review Chapter 19: Sorting');
-    assert.equal(done.href, 'chapters/sorting/');
-    assert.ok(await page.locator('main .home-rows a[href="chapters/sorting/"]').isVisible());
+    assert.equal(done.title, 'Chapter 21 is planned');
+    assert.equal(done.action, 'Review Chapter 20 | Review Chapter 20: Trying, choosing, remembering');
+    assert.equal(done.href, 'chapters/strategies/');
+    assert.ok(await page.locator('main .home-rows a[href="chapters/strategies/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.deepEqual([done.rows, done.done], [CHAPTERS.map(() => 'Done'), CHAPTERS]);
     assert.deepEqual(errors, []);

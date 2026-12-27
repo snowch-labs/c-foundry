@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>20.7 Use each row once · Chapter 20 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4ee692bcbf69">
+<script src="../../../theme.js?v=4ee692bcbf69"></script>
+<script type="module" src="../../../app.mjs?v=4ee692bcbf69"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 20: Trying, choosing, remembering</a> <span>Lesson 7 of 7</span></p>
+<article id="lesson-7" data-lesson="strategies-7" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">20.7 Use each row once</h1>
+<div class="intro">
+<p>There are 5 kB of memory, and rows of 2, 3 and 4 kB. A row in memory saves 3, 4 or 5 reads from the disk. Which rows save the most reads? best[w] is the most reads saved with w kB. add takes one row, and for each w keeps the better of two choices: leave the row out, best[w], or take it, best[w - s] + r.</p>
+<p>Each row can be in memory once. main adds the rows one by one, and line 10 goes through w from 5 down to s.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-strategies-7">main.c<span class="visually-hidden"> for lesson 20.7</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 20.7</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</pre>
+<textarea id="code-strategies-7" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="27" aria-describedby="position-strategies-7">#include &lt;stdio.h&gt;
+
+// best[w]: most reads saved with
+// w kB of memory.
+int best[6] = {0};
+
+// A row of s kB that saves r reads
+// when it is in memory.
+void add(int s, int r) {
+    for (int w = 5; w &gt;= s; w--) {
+        int take = best[w - s] + r;
+        if (take &gt; best[w]) {
+            best[w] = take;
+        }
+    }
+}
+
+int main(void) {
+    add(2, 3);
+    add(3, 4);
+    add(4, 5);
+    for (int w = 0; w &lt; 5; w++) {
+        printf(&quot;%d &quot;, best[w]);
+    }
+    printf(&quot;%d\n&quot;, best[5]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-strategies-7" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-strategies-7" data-predict data-answer="A" data-answer-text="5">
+<p><span class="lesson-question" id="question-strategies-7">What does Output show for 4 kB, the fifth number?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-strategies-7">
+<label class="lesson-choice"><input type="radio" name="predict-strategies-7" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-strategies-7" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">6</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-strategies-7" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">7</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The 2 kB row cannot be in memory twice, and the 2 kB and 3 kB rows together need 5 kB. In 4 kB the best is the 4 kB row: 5 reads.</template>
+<template data-feedback="B"><strong>You chose B.</strong> 6 would be the 2 kB row twice. When line 10 reaches w = 4, best[2] does not hold that row yet, because w goes down, so the row counts once. The best is the 4 kB row: 5.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 7 is the 2 kB and the 3 kB rows together, but they need 5 kB. In 4 kB the best is the 4 kB row: 5.</template>
+<template data-feedback=""><strong>Answer: 5.</strong> The 2 kB row cannot be in memory twice, and the 2 kB and 3 kB rows together need 5 kB. In 4 kB the best is the 4 kB row: 5.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>What is the most reads saved with 4 kB?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 20.7</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-strategies-7">Output<span class="visually-hidden"> of lesson 20.7</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-strategies-7">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>0 0 3 4 5 7</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 140" role="img" aria-label="best after the 2 kB row that saves 3 reads, for w from 0 to 5. Before: all 0. Going down, from w 5 to 2: 0, 0, 3, 3, 3, 3. Going up, from w 2 to 5: 0, 0, 3, 3, 6, 6. best[4] is marked in both rows: 3 going down, 6 going up."><text class="fig-under" x="79" y="14" text-anchor="middle">w 0</text><text class="fig-under" x="119" y="14" text-anchor="middle">w 1</text><text class="fig-under" x="159" y="14" text-anchor="middle">w 2</text><text class="fig-under" x="199" y="14" text-anchor="middle">w 3</text><text class="fig-under" x="239" y="14" text-anchor="middle">w 4</text><text class="fig-under" x="279" y="14" text-anchor="middle">w 5</text><text class="fig-under" x="4" y="42" text-anchor="start">before</text><rect class="fig-box" x="62" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="79" y="41.6" text-anchor="middle">0</text><rect class="fig-box" x="102" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="119" y="41.6" text-anchor="middle">0</text><rect class="fig-box" x="142" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="159" y="41.6" text-anchor="middle">0</text><rect class="fig-box" x="182" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="199" y="41.6" text-anchor="middle">0</text><rect class="fig-box" x="222" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="239" y="41.6" text-anchor="middle">0</text><rect class="fig-box" x="262" y="22" width="34" height="28" rx="3"/><text class="fig-name" x="279" y="41.6" text-anchor="middle">0</text><text class="fig-under" x="4" y="86" text-anchor="start">down</text><rect class="fig-box" x="62" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="79" y="85.6" text-anchor="middle">0</text><rect class="fig-box" x="102" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="119" y="85.6" text-anchor="middle">0</text><rect class="fig-box" x="142" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="159" y="85.6" text-anchor="middle">3</text><rect class="fig-box" x="182" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="199" y="85.6" text-anchor="middle">3</text><rect class="fig-box is-hot" x="222" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="239" y="85.6" text-anchor="middle">3</text><rect class="fig-box" x="262" y="66" width="34" height="28" rx="3"/><text class="fig-name" x="279" y="85.6" text-anchor="middle">3</text><text class="fig-under" x="4" y="130" text-anchor="start">up</text><rect class="fig-box" x="62" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="79" y="129.6" text-anchor="middle">0</text><rect class="fig-box" x="102" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="119" y="129.6" text-anchor="middle">0</text><rect class="fig-box" x="142" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="159" y="129.6" text-anchor="middle">3</text><rect class="fig-box" x="182" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="199" y="129.6" text-anchor="middle">3</text><rect class="fig-box is-hot" x="222" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="239" y="129.6" text-anchor="middle">6</text><rect class="fig-box" x="262" y="110" width="34" height="28" rx="3"/><text class="fig-name" x="279" y="129.6" text-anchor="middle">6</text></svg>
+<figcaption>Going down, best[4] reads best[2] before the row is added there: 0 + 3 = 3. Going up, best[2] already holds the row, so best[4] adds it a second time: 3 + 3 = 6.</figcaption>
+</figure>
+<p>Line 11 reads best[w - s], a place on the left. Going down, that place still holds the best without the row that add is adding, so each row counts at most once. Going up, the place may hold that row already, and it would count twice. One row of answers is enough, if it is filled from the top down.</p>
+<p>This puzzle, where each thing is taken once or not at all, is called the 0/1 knapsack. With 5 kB the best is the 2 kB and 3 kB rows, 7 reads. For n rows and W kB, add makes n × W steps: O(n × W).</p>
+<h3>Watch for</h3>
+<p>The loop on line 10 must go down, but the order of the rows does not matter. Adding the 4 kB row first gives the same 0 0 3 4 5 7.</p>
+<p class="takeaway"><strong>Remember:</strong> To use each row at most once with one row of answers, fill it from the top down, so each step reads answers without the row that is being added.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 10, make w go up, from s to 5. Predict the fifth number of Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-strategies-7" data-fix data-fix-no-warnings data-fix-variant-pattern="row\(3, 4\);" data-fix-variant-replacement="row(3, 6);" data-fix-variant-find="the line row(3, 4)" data-fix-variant-change="the 3 kB row to save 6 reads" aria-label="Fix this code">
+<p data-fix-goal>most[m] should be the most reads saved with m kB, with each row in memory at most once. In 7 kB the rows of 3 and 4 kB save 4 + 5 = 9 reads. Output shows 10: the loop on line 10 lets a row count twice.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>7 kB: 9</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// most[m]: most reads saved with m
+// kB of memory.
+int most[8] = {0};
+
+// A row of kb kB that saves g
+// reads.
+void row(int kb, int g) {
+    for (int m = kb; m &lt;= 7; m++) {
+        if (most[m - kb] + g &gt;
+            most[m]) {
+            most[m] =
+                most[m - kb] + g;
+        }
+    }
+}
+
+int main(void) {
+    row(3, 4);
+    row(4, 5);
+    row(2, 3);
+    printf(&quot;7 kB: %d\n&quot;, most[7]);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>7 kB: 11</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that adds the 3 kB row.</template>
+<template data-fix-hint data-phase="variant-fail">The page made the 3 kB row save 6 reads, and Output did not show 7 kB: 11. Does the loop on line 10 go down, so that each row counts once?</template>
+<template data-hint-general>Line 11 reads most[m - kb]. With m going up, has the row been added at that place already?</template>
+<template data-fix-pass>m goes down, so most[m - kb] still holds the best without this row, and each row counts once.</template>
+<template data-answer data-answer-lines="10"><p>Go through m from the top down:</p>
+<pre class="code-block">    for (int m = 7; m &gt;= kb; m--) {</pre>
+<p>Going up, the 2 kB row counted twice: with the 3 kB row, 3 + 2 + 2 = 7 kB saved 4 + 3 + 3 = 10 reads.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 20.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 20 task: which invoices a payment pays</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 20.6 A table with rows and columns</a><a rel="next" href="../task/">Next: Chapter 20 task: which invoices a payment pays</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
