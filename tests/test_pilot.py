@@ -1216,27 +1216,41 @@ console.log(JSON.stringify({
         """A fix step or a task needs no part of C that no lesson before it, nor its own page, has shown."""
         self.assertEqual(taught.untaught(list(LESSON_PAGES)), [])
 
-    def test_copying_the_example_does_not_pass(self):
+    def copying_the_example_does_not_pass(self, step):
         """The learner sees the example again in step 4. Neither the whole example nor any
         one of its lines, put over a line of the faulty program, passes the check: the
-        learner must use the idea in a new place."""
+        learner must use the idea in a new place. One test for each lesson, made below the
+        class, so that tests/run_tests.py runs the lessons side by side."""
         gcc, node = shutil.which('gcc'), shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
-        for step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']:
-            chapter, number = step['lesson'].rsplit('-', 1)
-            page = (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
-            example = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S).group(1))
-            spec = fix_spec(step['lesson'])
-            lines = spec['faulty'].split('\n')
-            tries = {example}
-            for line in example.split('\n'):
-                if line.startswith('    ') and not line.strip().startswith('//'):
-                    tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
-            for source in sorted(tries - {spec['faulty']}):
-                with self.subTest(lesson=step['lesson'], source=source):
-                    self.assertFalse(fix_verdict(node, gcc_result(gcc, source, spec), spec)['pass'])
+        chapter, number = step['lesson'].rsplit('-', 1)
+        page = (ROOT/f'site/chapters/{chapter}/lesson-{number}/index.html').read_text()
+        example = html.unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S).group(1))
+        spec = fix_spec(step['lesson'])
+        lines = spec['faulty'].split('\n')
+        tries = {example}
+        for line in example.split('\n'):
+            if line.startswith('    ') and not line.strip().startswith('//'):
+                tries |= {'\n'.join([*lines[:at], line, *lines[at + 1:]]) for at, old in enumerate(lines) if old.startswith('    ')}
+        for source in sorted(tries - {spec['faulty']}):
+            with self.subTest(lesson=step['lesson'], source=source):
+                self.assertFalse(fix_verdict(node, gcc_result(gcc, source, spec), spec)['pass'])
 
+
+def copying_test(step):
+    def test(self):
+        self.copying_the_example_does_not_pass(step)
+    test.__doc__ = f'Copying the example does not pass: lesson {step["lesson"]}.'
+    return test
+
+
+# test_copying_the_example_does_not_pass_<lesson>, one for each lesson with a fix step.
+for _step in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']:
+    _name = 'test_copying_the_example_does_not_pass_' + re.sub(r'\W', '_', _step['lesson'])
+    assert not hasattr(PilotContent, _name), _name
+    setattr(PilotContent, _name, copying_test(_step))
+del _step, _name
 
 if __name__ == '__main__':
     unittest.main()
