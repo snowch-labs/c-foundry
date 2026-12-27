@@ -21,6 +21,7 @@
     },
     {
       "title": "Memory and files",
+      "project": {"folder": "high-scores", "id": "part-2-project", "title": "High scores in a file"},
       "summary": "Work with memory directly, group values, and keep data in a file.",
       "chapters": [
         {"folder": "pointers", "title": "Pointers",

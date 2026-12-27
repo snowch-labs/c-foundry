@@ -10,7 +10,7 @@ R = ROOT/'site'
 
 F={k:re.compile(v) for k,v in {
  **{w:rf'\b{w}\b' for w in 'if else while for do break continue switch case default return goto struct union enum typedef static const unsigned signed long short char double float bool void sizeof NULL true false stdin EOF INT_MAX INT_MIN UINT_MAX size_t assert extern volatile restrict'.split()},
-'&&':r'&&','||':r'\|\|','!x':r'![\w(]','!=':r'!=','==':r'==','<=':r'<=','>=':r'>=','++':r'\+\+','--':r'--','+=':r'\+=','-=':r'-=','*=':r'\*=','/=':r'/=','%=':r'%=','% op':r'[\w)] % [\w(]','?:':r'\?[^:;"\']*:','&x':r'(?<![&\w)] )(?<!&)&\w','->':r'->','.member':r'(?<!["<\w])[a-z]\w*(?:\[\w+\])?\.(?!h>)[a-z]\w*\s*[=;,)\[+-]','cast':r'\((?:double|int|char|long long|unsigned|unsigned char|size_t)\s*\*?\) ?\w','do{':r'\bdo\s*\{','#define':r'#define','2D':r'\]\[','*p':r'(?:^|[=(,;{] ?|\n\s*)\*\w',
+'&&':r'&&','||':r'\|\|','!x':r'![\w(]','!=':r'!=','==':r'==','<=':r'<=','>=':r'>=','++':r'\+\+','--':r'--','+=':r'\+=','-=':r'-=','*=':r'\*=','/=':r'/=','%=':r'%=','% op':r'[\w)] % [\w(]','?:':r'\?[^:;"\'\n]*:','&x':r'(?<![&\w)] )(?<!&)&\w','->':r'->','.member':r'(?<!["<\w])[a-z]\w*(?:\[\w+\])?\.(?!h>)[a-z]\w*\s*[=;,)\[+-]','cast':r'\((?:double|int|char|long long|unsigned|unsigned char|size_t)\s*\*?\) ?\w','do{':r'\bdo\s*\{','#define':r'#define','2D':r'\]\[','*p':r'(?:^|[=(,;{] ?|\n\s*)\*\w',
 }.items()}
 
 def un(raw):
@@ -37,6 +37,20 @@ def words(raw):
         if re.fullmatch(r'[a-z_]\w*', piece):
             s.add(piece + '()')
     return s
+
+
+def seen(order):
+    """What the lessons of these chapters show, for a page after the last of them, such as a project."""
+    shown = set()
+    for chapter in order:
+        for path in (R/'chapters'/chapter).glob('lesson-*/index.html'):
+            raw = path.read_text()
+            given = tpl(raw, r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>')
+            intro = ''.join(re.findall(r'class="intro">(.*?)</div>', raw, re.S))
+            explain = re.search(r'data-explain>(.*?)</div>\n<details', raw, re.S)
+            blocks = tpl(explain[1], r'<(?:pre|code)[^>]*>(.*?)</(?:pre|code)>') if explain else []
+            shown |= set().union(*map(feats, given + blocks)) | words(intro) | words(explain[1] if explain else '')
+    return shown
 
 
 def untaught(order):
