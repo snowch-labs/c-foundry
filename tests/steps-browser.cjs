@@ -506,9 +506,11 @@ const assert = require('node:assert/strict');
           await put(page, one.faulty + '// other\n');
           await build(page, {compile: ok, run: {...ok, out: 'Something\nelse\n'}});
           await rest(page);
-          // In 14.4 money.h has no include guard, which a source rule names whatever the output.
-          if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + (one.id === 'several-files-4' ? 'The program builds now. But money.h' : one.general)), place);
-          assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), !['first-program-4', 'several-files-4'].includes(one.id), place);
+          // In 14.2, 14.4 and 14.5 the faulty program lacks what the lesson is about (the include line, a guard,
+          // a static helper), which a source rule names whatever the output.
+          const ruled = {'several-files-2': 'The program works, but main.c', 'several-files-4': 'The program builds now. But money.h', 'several-files-5': 'Keep both helpers'}[one.id];
+          if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + (ruled ?? one.general)), place);
+          assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4' && !ruled, place);
           assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');
           // The line under the editor counts as the compiler does, on the empty last line too. In a program
           // of several files it counts in the file in view.
