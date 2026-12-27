@@ -172,6 +172,85 @@ const {openStep} = require('./runtime-browser.cjs');
     await two.getByRole('tab', {name: 'twice.h'}).click();
     assert.equal(await two.locator('.editor').getAttribute('aria-labelledby'), await two.getByRole('tab', {name: 'twice.h'}).getAttribute('id'));
     assert.equal(await two.locator('.bar label').evaluate(node => node.textContent), 'twice.h for lesson 14.2');
+
+    // Undo and Redo keep a history for each file, also after another file was in view: the
+    // browser's own history goes whenever the editor shows another file.
+    const tab2 = name => two.getByRole('tab', {name, exact: true});
+    const code2 = two.locator('[data-code]');
+    const view = () => code2.evaluate(node => Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').get.call(node));
+    const program = await code2.evaluate(node => node.value);
+    await tab2('main.c').click();
+    const main = await view();
+    await code2.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('one');
+    await page.keyboard.type(' two');
+    assert.equal(await view(), main + 'one two');
+    await tab2('twice.h').click();
+    const header = await view();
+    await code2.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('three');
+    await tab2('main.c').click();
+    await code2.click();
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), main + 'one', 'Undo takes back the last word typed in main.c');
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), main, 'and then the first');
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), main, 'nothing more to undo');
+    await page.keyboard.press('Control+Shift+z');
+    assert.equal(await view(), main + 'one', 'Redo');
+    await page.keyboard.press('Control+y');
+    assert.equal(await view(), main + 'one two');
+    // The change is part of the program, and is saved, as a change typed is.
+    assert.equal(await code2.evaluate(node => node.value), program.replace(main, main + 'one two').replace(header, header + 'three'));
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('c-foundry:pilot:several-files-2')).code), await code2.evaluate(node => node.value));
+    await tab2('twice.h').click();
+    await code2.click();
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), header, 'twice.h has its own history');
+    await page.keyboard.press('Control+z');
+    assert.equal(await view(), header);
+    // Reset puts the program as given back, and its files start without a history.
+    page.once('dialog', dialog => dialog.accept());
+    await two.locator('[data-reset]').click();
+    assert.equal(await code2.evaluate(node => node.value), program);
+    await code2.click();
+    await page.keyboard.press('Control+z');
+    assert.equal(await code2.evaluate(node => node.value), program);
+    console.log('PASS Undo and Redo keep a history for each file across a change of tab');
+
+    // On paper every file stands under its name, without its #file line, in place of the editor
+    // that shows one file; and so does the fix step's program.
+    await tab2('twice.c').click();
+    await code2.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('// printed');
+    await page.emulateMedia({media: 'print'});
+    const listing = two.locator('.lesson-code .program-paper');
+    assert.equal(await listing.isVisible(), true);
+    assert.equal(await two.locator('.lesson-code .editor').isVisible(), false);
+    assert.equal(await two.locator('.lesson-code .file-tabs').isVisible(), false);
+    assert.deepEqual(await listing.locator('.file-listing-name').allTextContents(), ['main.c', 'twice.h', 'twice.c']);
+    const files2 = (await code2.evaluate(node => node.value)).split(/^#file .*\n/m).slice(1).map(text => text.trimEnd());
+    assert.deepEqual(await listing.locator('pre').allTextContents(), files2);
+    assert.ok(files2[2].endsWith('// printed'), 'the listing has the change');
+    const printed = () => page.evaluate(() => document.body.innerText);
+    assert.ok(!(await printed()).includes('#file'), 'no #file line on paper');
+    await page.emulateMedia({media: 'screen'});
+    assert.equal(await listing.isVisible(), false);
+    await openStep(page, '#lesson-2', 'fix');
+    await page.emulateMedia({media: 'print'});
+    const fixPaper = two.locator('.fix-paper');
+    assert.equal(await fixPaper.isVisible(), true);
+    assert.equal(await two.locator('[data-fix-source]').isVisible(), false);
+    const faulty2 = await two.locator('[data-fix-source]').textContent();
+    assert.deepEqual(await fixPaper.locator('.file-listing-name').allTextContents(), [...faulty2.matchAll(/^#file (.*)$/gm)].map(found => found[1]));
+    assert.ok(!(await printed()).includes('#file'), 'no #file line on paper in the fix step');
+    await page.emulateMedia({media: 'screen'});
+    assert.equal(await fixPaper.isVisible(), false);
+    console.log('PASS on paper each file stands under its name, without #file lines');
     assert.deepEqual(errors, []);
     console.log('PASS file-tabs-browser');
   } finally {

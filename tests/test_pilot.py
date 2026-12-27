@@ -189,7 +189,7 @@ class FixParser(HTMLParser):
     """Reads a lesson page's Fix this code section as pilot.mjs's fixSpec does."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.spec = {'hints': [], 'hintText': [], 'variant': None, 'noWarnings': False}
+        self.spec = {'hints': [], 'hintText': [], 'variant': None, 'noWarnings': False, 'passes': [], 'passText': []}
         self.capture = None
         self.buffer = []
         self.depth = 0
@@ -207,23 +207,34 @@ class FixParser(HTMLParser):
         for name in ('data-fix-source', 'data-fix-target', 'data-fix-variant-target'):
             if name in values:
                 self.capture, self.buffer, self.tag = name, [], tag
-        if tag == 'template' and 'data-fix-hint' in values:
+        if tag == 'template' and 'data-fix-pass' in values:
+            # The usual words first, then those for each other way of being right.
+            if 'data-when-code' in values:
+                self.spec['passes'].append(values['data-when-code'])
+            self.capture, self.buffer, self.tag = 'pass', [], 'template'
+            self.passWhen = values.get('data-when-code')
+        elif tag == 'template' and 'data-fix-hint' in values:
             self.spec['hints'].append({'phase': values['data-phase'], **{
                 key: values['data-when-' + name] for key, name in (('error', 'error'), ('output', 'output'),
                     ('warning', 'warning'), ('source', 'source'), ('code', 'code'), ('sourceNot', 'source-not')) if 'data-when-' + name in values}})
             self.capture, self.buffer, self.tag = 'hint', [], 'template'
-        elif self.capture == 'hint':
+        elif self.capture in ('hint', 'pass'):
             self.buffer.append(self.get_starttag_text())
 
     def handle_data(self, data):
         if self.capture:
-            self.buffer.append(data if self.capture != 'hint' else html.escape(data, quote=False))
+            self.buffer.append(data if self.capture not in ('hint', 'pass') else html.escape(data, quote=False))
 
     def handle_endtag(self, tag):
         if self.capture and tag == self.tag:
             text = ''.join(self.buffer)
             if self.capture == 'hint':
                 self.spec['hintText'].append(text)
+            elif self.capture == 'pass':
+                if self.passWhen is None:
+                    self.spec['passText'].insert(0, text)
+                else:
+                    self.spec['passText'].append(text)
             elif self.capture == 'data-fix-source':
                 self.spec['faulty'] = text + '\n'
             elif self.capture == 'data-fix-target':
@@ -231,7 +242,7 @@ class FixParser(HTMLParser):
             else:
                 self.spec['variant']['target'] = text
             self.capture = None
-        elif self.capture == 'hint':
+        elif self.capture in ('hint', 'pass'):
             self.buffer.append('</%s>' % tag)
 
 
@@ -1213,6 +1224,13 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     verdict = fix_verdict(node, gcc_result(compiler, source, spec), spec)
                     if phase == 'pass':
                         self.assertEqual(verdict['phase'], 'pass', verdict)
+                        # The words that the page gives this fix: its usual words, or those
+                        # the fix names, for a program that is right in another way.
+                        if 'pass' not in case:
+                            self.assertEqual(verdict['praise'], -1, verdict)
+                            continue
+                        words = html.unescape(re.sub(r'<[^>]+>', '', spec['passText'][verdict['praise'] + 1]))
+                        self.assertTrue(words.startswith(case['pass']), words)
                         continue
                     self.assertFalse(verdict['pass'])
                     if phase is None:

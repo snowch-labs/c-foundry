@@ -1,5 +1,5 @@
 {
-  "about": "Each lesson's starter result, and the edits to its faulty program that the approved draft lists: correct fixes, which must pass, and wrong attempts, which must fail at the stated phase with the stated hint. A typed-in answer is among the attempts wherever the draft has a changed-value re-run. tests/test_pilot.py checks them with the host GCC and the page's own check (fixVerdict); tests/lesson-form-real.cjs builds them through the pages in the guest.",
+  "about": "Each lesson's starter result, and the edits to its faulty program that the approved draft lists: correct fixes, which must pass, and wrong attempts, which must fail at the stated phase with the stated hint. A typed-in answer is among the attempts wherever the draft has a changed-value re-run. A fix with \"pass\" gets the page's other words for a program that is right in another way, which start so; any other fix gets the page's usual words. tests/test_pilot.py checks them with the host GCC and the page's own check (fixVerdict); tests/lesson-form-real.cjs builds them through the pages in the guest.",
   "lessons": [
     {"lesson": "first-program-1", "starter": "Hello, C!",
      "fixes": [
@@ -880,7 +880,7 @@
        {"name": "one include, no guard", "replace": [["#include \"money.h\"\n#include \"item.h\"", "#include \"item.h\""]], "phase": "source", "hint": "The program builds now. But money.h"},
        {"name": "no endif", "replace": [["#file money.h\nstruct money {", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {"]], "phase": "build", "hint": "An include guard has three lines"},
        {"name": "two names", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"]], "phase": "build", "hint": "The lines of money.h still come"},
-       {"name": "typed in", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"], ["    printf(\"%s: %d.%d\\n\", b.name,\n           c.euros, c.cents);", "    printf(\"Book: 12.50\\n\");"]], "phase": "variant-fail", "hint": "The page changed 50 cents to 75"}]},
+       {"name": "typed in", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"], ["    printf(\"%s: %d euros \", b.name,\n           c.euros);\n    printf(\"%d cents\\n\", c.cents);", "    printf(\"Book: 12 euros 50 cents\\n\");"]], "phase": "variant-fail", "hint": "The page changed 50 cents to 5"}]},
     {"lesson": "several-files-5", "starter": "120\n50",
      "fixes": [
        {"name": "static in largest.c", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"]]},
@@ -894,7 +894,7 @@
     {"lesson": "several-files-6", "starter": "3",
      "fixes": [
        {"name": "static outside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n"]]},
-       {"name": "static inside", "replace": [["    int last = 0;", "    static int last = 0;"]]},
+       {"name": "static inside", "replace": [["    int last = 0;", "    static int last = 0;"]], "pass": "Your last is static, inside next_ticket."},
        {"name": "no value given", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last;\n\nint next_ticket(void) {\n"]]}],
      "attempts": [
        {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"},

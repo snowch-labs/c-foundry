@@ -10,6 +10,15 @@
 // writing it shows the files of the new text. `raw` is what the textarea holds: the
 // file in view. Line numbers, the caret's place and the marks are of that file.
 // A program of one file has no tabs, and `value` is the textarea's text, as before.
+//
+// A browser keeps one undo history for a textarea, and writing its value, as a change of
+// tab must, empties it. So for a program of several files this keeps the history of each
+// file itself: Undo and Redo, by key or by menu, work on the file in view, also after the
+// learner has looked at another file. Writing the whole program, as Reset does, empties
+// every history, as it empties the browser's in a lesson of one file.
+//
+// On paper the editor shows one file, so a listing of every file, each under its name,
+// takes its place there.
 import { files } from './messages.mjs';
 import { mountFileTabs } from '../shell/file-tabs.mjs';
 
@@ -21,19 +30,95 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
   const card = textarea.closest('.lesson-code'), label = card.querySelector('.bar label'), box = textarea.closest('.editor');
   const raw = {get: () => field.get.call(textarea), set: text => field.set.call(textarea, text)};
   let list = null;
+  // Each file's history: the states before each change, and those that Undo took back.
+  // The state before the change that is coming, and the last change: letters typed one
+  // after another are one step of Undo, as in the browser's own history.
+  const history = new Map();
+  let before = null, typing = null;
   const store = () => { if (list) list[tabs.index].text = raw.get(); };
+  const paper = document.createElement('div');
+  paper.className = 'file-listing program-paper';
+  const print = () => {
+    card.classList.toggle('has-files', Boolean(list));
+    if (!list) return paper.replaceChildren();
+    paper.replaceChildren(...list.flatMap(({name: file, text}) => {
+      const title = document.createElement('p'), code = document.createElement('pre');
+      title.className = 'file-listing-name';
+      title.textContent = file;
+      code.className = 'code-block';
+      code.textContent = text.trimEnd();
+      return [title, code];
+    }));
+  };
   const name = file => { if (label.firstChild?.nodeType === Node.TEXT_NODE) label.firstChild.data = file; };
   const tabs = mountFileTabs(box, {
     label: 'Files of the program',
-    place: (strip, note) => { card.querySelector('.bar').after(strip); box.after(note); },
+    place: (strip, note) => { card.querySelector('.bar').after(strip); box.after(note, paper); },
     onChoose({name: file, previous}) {
       list.find(one => one.name === previous).text = raw.get();
       name(file);
       raw.set(list.find(one => one.name === file).text);
       textarea.setSelectionRange(0, 0);
+      typing = null;
       changed();
     },
   });
+
+  const own = () => {
+    const file = tabs.name;
+    if (!history.has(file)) history.set(file, {undo: [], redo: []});
+    return history.get(file);
+  };
+  const state = () => ({text: raw.get(), start: textarea.selectionStart, end: textarea.selectionEnd});
+  textarea.addEventListener('beforeinput', event => {
+    if (!list || !event.isTrusted) return;
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      event.preventDefault();
+      step(event.inputType === 'historyUndo');
+      return;
+    }
+    before = state();
+  });
+  textarea.addEventListener('input', event => {
+    if (!list || !event.isTrusted || !before) return;
+    const was = before, now = Date.now(), kind = event.inputType;
+    before = null;
+    if (was.text === raw.get()) return;
+    const files = own();
+    files.redo = [];
+    // One word typed, or deleted, without a pause and without moving the caret.
+    const goesOn = typing && typing.kind === kind && typing.at === was.start && was.start === was.end && now - typing.time < 1500 &&
+      (kind === 'insertText' && !/\s/.test(event.data ?? ' ') || kind.startsWith('delete'));
+    if (!goesOn) {
+      files.undo.push(was);
+      if (files.undo.length > 200) files.undo.shift();
+    }
+    typing = {kind, at: textarea.selectionStart, time: now};
+  });
+  textarea.addEventListener('keydown', event => {
+    if (!list || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    const back = key === 'z' && !event.shiftKey, forward = key === 'z' && event.shiftKey || key === 'y' && event.ctrlKey && !event.shiftKey;
+    if (!back && !forward) return;
+    event.preventDefault();
+    step(back);
+  });
+  // Undo (back) or Redo. Like a key typed, it first asks the page, which may refuse it.
+  function step(back) {
+    if (textarea.readOnly || textarea.disabled) return;
+    const files = own(), from = back ? files.undo : files.redo, to = back ? files.redo : files.undo;
+    if (!from.length) return;
+    const inputType = back ? 'historyUndo' : 'historyRedo';
+    if (!textarea.dispatchEvent(new InputEvent('beforeinput', {bubbles: true, cancelable: true, inputType}))) return;
+    to.push(state());
+    const {text, start, end} = from.pop();
+    raw.set(text);
+    textarea.setSelectionRange(start, end);
+    typing = null;
+    textarea.dispatchEvent(new InputEvent('input', {bubbles: true, inputType}));
+  }
+  // The listing on paper follows every change.
+  textarea.addEventListener('input', () => { if (list) { store(); print(); } });
 
   Object.defineProperty(textarea, 'value', {
     configurable: true,
@@ -46,6 +131,9 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
       tabs.show(list?.map(one => one.name), first);
       name(list ? tabs.name : 'main.c');
       raw.set(list ? list[tabs.index].text : String(text));
+      history.clear();
+      before = typing = null;
+      print();
     },
   });
   // The page's text: the program as given, as one text. The caret stays at the start, as in
