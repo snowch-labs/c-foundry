@@ -203,14 +203,14 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. The last chapter is in the second part.
+  // The part with the lesson to continue with is open. The last chapter is in the third part.
   {
-    const last = LESSONS.at(-1).replace('-task', '');
+    const last = LESSONS.at(-1).replace('-task', ''), part = 2;
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.goto(root);
-    await page.locator('main > details.home-part').nth(1).locator(`[data-chapter="${last}"]`).waitFor();
+    await page.locator('main > details.home-part').nth(part).locator(`[data-chapter="${last}"]`).waitFor();
     assert.equal((await state(page)).href, `chapters/${last}/lesson-1/`);
-    assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(part => part.open)), [false, true, ...Array(await page.locator('main > details.home-part').count() - 2).fill(false)]);
+    assert.deepEqual(await page.locator('main > details.home-part').evaluateAll(all => all.map(item => item.open)), [...Array(part).fill(false), true, ...Array(await page.locator('main > details.home-part').count() - part - 1).fill(false)]);
     assert.ok(await page.locator(`[data-chapter="${last}"]`).isVisible());
     assert.deepEqual(errors, []);
     await context.close();

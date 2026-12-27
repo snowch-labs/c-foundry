@@ -149,7 +149,7 @@ Steps: 5</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eights: 3\nSteps: 1(?![\s\S])">steps grew only once. Add 1 inside the loop, so that it grows for each value.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eights: 3\nSteps: 9(?![\s\S])">Now steps grows twice for each 8: 6 values and 3 eights make 9. Count each comparison once.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the loop line with i &lt; 6.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the loop to stop after 5 values, and Output did not show Steps: 5. Let the program count the steps.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the loop to stop after 5 values, and Output did not show Eights: 3 and Steps: 5. Let the program count, and do not type the numbers.</template>
 <template data-hint-general>steps should grow for every comparison, whether or not it finds an 8. Where does the program compare?</template>
 <template data-fix-pass>steps grows before each comparison, so it counts all 6. The 8s are counted on their own.</template>
 <template data-answer data-answer-lines="8-10"><p>Add 1 to steps before the comparison, and not only after an 8 is found:</p>

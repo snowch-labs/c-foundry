@@ -174,7 +174,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])20 20\n1\.0(?![\s\S])">Both counts are for 20 values now. The second one should search all 40 values.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])20 (?:[1-9]|[1-3]\d)\n">The second search stops before it has compared all 40 values. Does it look for a value that is not in the list?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with count(a, 20, -1).</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the first count to look for 30, which is in the list, and Output did not show 11 40 and 3.6. Keep the search as it is, and change only what the second count looks for.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the first count to look for 30, which is in the list, and Output did not show 11 40 and 3.6. Keep the list and the search as they are, and change only what the second count looks for.</template>
 <template data-hint-general>The two searches should differ only in the number of values. Look at what each one looks for.</template>
 <template data-fix-pass>Both searches look for a value that is not there, so only the size differs: twice the values, twice the steps.</template>
 <template data-answer data-answer-lines="22"><p>Look for a value that is not in the list:</p>

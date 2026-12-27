@@ -151,7 +151,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Rounds: 6</pre>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Rounds: 3(?![\s\S])">Now the loop stops with 2 players left. The contest ends when one player is left.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Rounds: 3(?![\s\S])">Rounds: 3 is one round too few. With 16 players the rounds go 16 to 8, 8 to 4, 4 to 2 and 2 to 1.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets players to 16.</template>
 <template data-fix-hint data-phase="variant-fail">The page started with 64 players, and Output did not show Rounds: 6. Let the loop count the rounds.</template>
 <template data-hint-general>Follow players: 16, 8, 4, 2, 1. The contest ends when one player is left. After which round is that, and when does the loop stop now?</template>
