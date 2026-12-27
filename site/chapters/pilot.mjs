@@ -966,7 +966,8 @@ export function mount(main, {runner, environment, built}) {
   }
   function gdbEnd(turn, timeout) {
     if (turn.state === 'exit') return turn.status ? exitMessage(turn.status).replace('Program', 'GDB') : 'GDB ended.';
-    if (turn.state === 'time') return 'GDB and the program ran for ' + timeout + ' seconds in all, so the page stopped GDB. The time you take to type does not count.';
+    if (turn.state === 'time') return 'GDB and the program ran for ' + timeout + ' seconds in all, so the page stopped GDB. The time you take to type does not count. ' +
+      'Look for a loop that never ends: while the program runs, GDB takes no command, and Stop program ends both.';
     if (turn.state === 'output') return 'The program kept printing, so the page stopped GDB. Look for a loop that never ends.';
     if (turn.state === 'stop') return 'You stopped GDB.';
     return 'GDB is no longer running. Choose Build and run to start GDB again.';
@@ -1930,7 +1931,7 @@ export function mount(main, {runner, environment, built}) {
         keyboard: lesson.article.dataset.typed || 'text', stop,
         onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'), onStop: () => act(lesson, 'close')});
       // GDB takes commands, not answers.
-      if (lesson.article.dataset.debugger !== undefined) lesson.input.form.querySelector('label').firstChild.textContent = 'Your command for GDB';
+      if (lesson.article.dataset.debugger !== undefined) lesson.input.form.querySelector('label').firstChild.textContent = 'Your GDB command';
       // Several lines to type: the step that names them is out of sight on a phone, so they stand above the field too.
       if (lesson.article.dataset.lines) {
         lesson.lines = document.createElement('p');

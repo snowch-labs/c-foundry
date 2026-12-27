@@ -7,7 +7,7 @@
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
 import { followProgram } from './shell/program-input.mjs';
 import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
-import { GDB_DOWNLOAD, GDB_FIRST, GDB_STARTING, gdbFiles } from './gdb.mjs';
+import { GDB_DOWNLOAD, GDB_FIRST, GDB_MISSING, GDB_STARTING, gdbFiles } from './gdb.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 
@@ -118,7 +118,9 @@ const tasks = {
       if (debug) {
         if (!machine.gdbStarted) {
           stage(GDB_DOWNLOAD, 'running');
-          await guest.run(GDB_FIRST);
+          const first = await guest.run(GDB_FIRST);
+          // Not the learner's fault: the files did not come, or not in time. Linux stays.
+          if (first.status || first.expired) return {...result, error: GDB_MISSING, programError: true, outcome: 'stopped'};
           machine.gdbStarted = true;
         }
         stage(GDB_STARTING, 'running');

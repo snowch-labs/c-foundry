@@ -86,7 +86,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: run, backtrace, up, print list[1] and quit.</p>
+<p>Choose Build and run. The first time, this downloads GDB: about 41 MB more. Then type each command when GDB waits: run, backtrace, up, print list[1] and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.5</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -125,12 +125,13 @@ $1 = 0x0
 <tr><td>up</td><td>moves to the caller, main, so that print shows the variables of main</td></tr></tbody></table></div>
 <p>In main, list[1] is 0x0: the NULL that line 14 handed to length.</p>
 <h3>Watch for</h3>
-<p>In most lessons of this course a program&#8217;s output goes to Output, not to a terminal. Then printf keeps the text and sends it on in larger parts, and a crash loses what it kept. So Output can miss the lines that a program printed just before it crashed. In GDB the output goes to a terminal, and each line comes at once.</p>
+<p>Without GDB, Output can miss the lines that a program printed just before it crashed: printf keeps text back and sends it in larger parts, and a crash loses what it kept. In GDB each line comes at once.</p>
 <p class="takeaway"><strong>Remember:</strong> After a crash in GDB, backtrace shows the line of the crash and the calls that led to it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>After up, type down to go back to length. Then type print s. Predict what GDB shows.</li></ol>
+<ol><li>After up, type down to go back to length. Then type print s. Predict what GDB shows.</li>
+<li>GDB has a short manual of its own: help and the name of a command. Type help backtrace, and find how to show only the newest call. Then try it.</li></ol>
 </details>
 </div>
 </li>

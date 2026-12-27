@@ -86,7 +86,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: break 10, run, watch p.score, continue, print i and quit.</p>
+<p>Choose Build and run. The first time, this downloads GDB: about 41 MB more. Then type each command when GDB waits: break 10, run, watch p.score, continue, print i and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -131,6 +131,7 @@ $1 = 4
 </figure>
 <p>The array name has 4 places, 0 to 3. Anna and its zero byte need 5, and the loop copies all 5, with i from 0 to 4. In this struct, score comes straight after name, so the last byte went into the first byte of score.</p>
 <p>C does not say what happens when a program writes past the end of an array. Here it changed score. Another program could change another variable, or crash.</p>
+<p>If you type continue once more, GDB deletes the watch when main ends, and names a file of the C library that it cannot show. That is not a fault.</p>
 <h3>Watch for</h3>
 <p>The name itself is right: it holds Anna. So a check of the name alone passes, and the fault shows only in another variable. When a value changes and no line seems to change it, watch it.</p>
 <p class="takeaway"><strong>Remember:</strong> watch stops the program at every change of a variable, whichever line makes it.</p>

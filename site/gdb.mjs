@@ -18,9 +18,13 @@
 //   in GDB's own words, because those lines were in the part that went nowhere.
 // - The program reads from /dev/null: GDB's commands come through its own
 //   standard input, which the program would otherwise share.
-// Commands that read more lines after their own (commands, define, python and
-// the like) would wait for a prompt that never comes, so the script refuses
-// them, as does a command that starts a shell or an editor.
+// Commands that read more lines after their own (commands, define, python,
+// guile and the like) would wait for a prompt that never comes, so the script
+// refuses them. It also refuses the commands that start a shell (shell, pipe,
+// make) or an editor, and those that turn on GDB's full-screen mode (tui,
+// layout and the like), which this terminal cannot show.
+// A run that fails before its first stop leaves quiet set; at the next prompt
+// the script then types course-loud, which turns it on again without a word.
 
 export const GDB_SETTINGS = String.raw`set confirm off
 set pagination off
@@ -30,8 +34,13 @@ python
 import gdb
 
 def ready():
+    global quiet
+    # A run that failed before its first stop leaves the output going nowhere.
+    # The script then turns it back on (GDB itself crashes if Python does).
+    said = "quiet" if quiet else ""
+    quiet = False
     with open("gdb-ready", "w") as f:
-        f.write("\n")
+        f.write(said + "\n")
 gdb.events.before_prompt.connect(ready)
 
 quiet = False
@@ -66,6 +75,15 @@ set logging redirect on
 set logging file /dev/null
 set logging enabled on
 end
+define hook-start
+python quiet = True
+set logging redirect on
+set logging file /dev/null
+set logging enabled on
+end
+define course-loud
+set logging enabled off
+end
 define hook-stop
 set logging enabled off
 python said()
@@ -78,11 +96,16 @@ rm -f gdb-in gdb-ready && mkfifo gdb-in gdb-ready || exit 1
 exec 4<> gdb-ready 3> gdb-in
 trap 'exit 0' USR1
 while IFS= read -r ok <&4; do
+  if [ "$ok" = quiet ]; then
+    printf 'course-loud\n' >&3
+    continue
+  fi
   while IFS= read -r line || exit 0; do
     set -f; set -- $line; set +f
     case "${'$'}{1:-}" in
       comm|comma|comman|command|commands|def|defi|defin|define|doc|docu|docum|docume|documen|document|\
-py|pyt|pyth|pytho|python|pi|python-interactive|if|wh|whi|whil|while|she|shel|shell|!*|ed|edi|edit|tui|\
+py|pyt|pyth|pytho|python|pi|python-i*|gu|gui|guil|guile|gr|guile-repl|if|wh|whi|whil|while|\
+she|shel|shell|!*|pipe|"|"*|make|ed|edi|edit|tui|la|lay|layo|layou|layout|focus|fs|refresh|winheight|\
 comp|compi|compil|compile|expression)
         echo "This page's GDB does not take $1. Type another command."
         printf '(gdb) ' ;;
@@ -107,3 +130,5 @@ export function gdbFiles(directory) {
 export const GDB_FIRST = 'timeout -s TERM -k 5 600 gdb -q -nx -batch -ex "python import gdb" >/dev/null 2>&1';
 export const GDB_DOWNLOAD = 'Starting GDB. The first time, Linux downloads it: about 41 MB…';
 export const GDB_STARTING = 'Starting GDB…';
+// Starts with "Linux could not", so the page adds no "Linux stopped" in front.
+export const GDB_MISSING = 'Linux could not start GDB, because its files did not arrive in time. Check your connection, then choose Build and run again.';

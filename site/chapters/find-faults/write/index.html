@@ -45,13 +45,12 @@ int main(void) {
     return 0;
 }</pre></div></details>
 <details class="step-more"><summary>Hint 2: the run at the end</summary><p>Compare the run with the longest run each time it grows, inside the loop. If you compare only when a new run starts, the last run is never compared.</p></details>
-<details class="step-more"><summary>Hint 3: the first number</summary><p>The first number has no number before it. Start the run at 0, and test the run too: while it is 0, any number starts a new run.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
 // main:
 //     longest, run and last start at 0
 //     ask for a number
 //     while it is not 0:
-//         if it equals last, and run is not 0:
+//         if it equals last:
 //             run gets one longer
 //         else:
 //             run is 1
@@ -99,7 +98,7 @@ int main(void) {
     printf(&quot;Number? &quot;);
     scanf(&quot;%d&quot;, &amp;x);
     while (x != 0) {
-        if (run &gt; 0 &amp;&amp; x == last) {
+        if (x == last) {
             run = run + 1;
         } else {
             run = 1;

@@ -62,15 +62,15 @@ int main(void) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-find-faults-3" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-find-faults-3" data-predict data-answer="A" data-answer-text="$1 = 250">
+<div class="lesson-predict" id="predict-find-faults-3" data-predict data-answer="A" data-answer-text="250">
 <p><span class="lesson-question" id="question-find-faults-3">GDB stops the program at line 5, and shows that line. What does GDB show for points?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-3">
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">$1 = 250</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">$1 = 275</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">250</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">275</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. A is the right answer.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
 <template data-feedback="B"><strong>You chose B.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
-<template data-feedback=""><strong>Answer: $1 = 250.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
+<template data-feedback=""><strong>Answer: 250.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -78,7 +78,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: break 5, run, print points and quit.</p>
+<p>Choose Build and run. The first time, this downloads GDB: about 41 MB more. Then type each command when GDB waits: break 5, run, print points and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -109,7 +109,7 @@ $1 = 250
 <tr><td>run</td><td>starts the program</td></tr>
 <tr><td>print points</td><td>shows the value of points at this moment</td></tr>
 <tr><td>quit</td><td>ends GDB, and the program with it</td></tr></tbody></table></div>
-<p>When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. The number after Breakpoint 1 at is where line 5 starts in the program. You can pass over it.</p>
+<p>(gdb) is GDB&#8217;s prompt: GDB shows it when it waits for a command. When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. The number after Breakpoint 1 at is where line 5 starts in the program. You can pass over it.</p>
 <p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. While it built, the status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
 <h3>Watch for</h3>
 <p>The line that GDB shows has not run yet. It is the line that runs next.</p>

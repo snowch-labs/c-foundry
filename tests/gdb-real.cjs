@@ -53,7 +53,7 @@ async function main() {
       await page.click('[data-next=run]');
       await page.waitForTimeout(300);
       // The step names the download before the button.
-      assert.match(await page.textContent('[data-step=run] .step-body'), /The first time, Linux first downloads GDB: about 41 MB more\./);
+      assert.match(await page.textContent('[data-step=run] .step-body'), /The first time, this downloads GDB: about 41 MB more\./);
       const commands = (await page.getAttribute('article', 'data-lines')).split(', then ');
       assert.ok((await page.textContent('[data-step=run] .step-body > p')).endsWith(commands.slice(0, -1).join(', ') + ' and quit.'));
       const expected = await page.locator('[data-step=why] pre.output.has-output').first().textContent();
@@ -62,7 +62,7 @@ async function main() {
       await page.waitForSelector('.program-input.is-waiting', WAIT);
       const ready = (Date.now() - started) / 1000;
       assert.equal(await page.textContent('.program-waiting'), 'GDB is waiting for a command.');
-      assert.match(await page.textContent('.program-input label'), /^Your command for GDB/);
+      assert.match(await page.textContent('.program-input label'), /^Your GDB command/);
       assert.equal(await page.textContent('.program-lines'), 'Type ' + commands.join(', then ') + '.');
       const said = await page.evaluate(() => window.said);
       assert.ok(said.some(text => text.includes('Compiling main.c with GCC and -g')), said.join(' | '));

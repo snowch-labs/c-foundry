@@ -896,7 +896,7 @@
        {"name": "a name with a space", "replace": [["\"Plato\"", "\"Plato X\""]], "phase": "variant-missing", "hint": "Keep the name Plato"},
        {"name": "typed in", "replace": [["    printf(\"%s\\n%s\\n\", a, b);", "    printf(\"%s\\nPlato\\n\", a);"]], "phase": "status", "hint": ""},
        {"name": "the call taken out", "replace": [["    cut_at_space(b);\n", ""]], "phase": "source", "hint": "Keep the line that cuts the name Plato"}]},
-    {"lesson": "find-faults-6", "starter": "Anna has 256 points",
+    {"lesson": "find-faults-6", "starter": "256",
      "fixes": [
        {"name": "the address of level", "replace": [["start(&lives, &score);", "start(&lives, &level);"]]},
        {"name": "spaces", "replace": [["start(&lives, &score);", "start( &lives , &level );"]]},
