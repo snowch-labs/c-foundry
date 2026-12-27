@@ -37,13 +37,46 @@ def files(program):
 
 class Projects(unittest.TestCase):
     def test_every_project_is_in_the_plan_and_on_the_home_page(self):
-        plan = [part['project'] for part in contents.read_plan() if 'project' in part]
+        plan = [project for _, project in contents.projects()]
         self.assertEqual(sorted(item['folder'] for item in plan), [path.parent.name for path in sorted((ROOT/'site/projects').glob('*/index.html'))])
         self.assertEqual(sorted(PROGRAMS), sorted(item['folder'] for item in plan))
         for item in plan:
             self.assertIn(f'data-lesson="{item["id"]}"', PAGES[item['folder']])
             self.assertIn(f"'projects/{item['folder']}/'", (ROOT/'site/app.mjs').read_text())
             self.assertIn(f'href="projects/{item["folder"]}/"', (ROOT/'site/index.html').read_text())
+
+    def test_a_planned_project_is_a_plain_row(self):
+        """Parts 3 and 4 get their project when their chapters are written (issue 105). Until then the
+        row is text marked Planned, as a planned chapter is: no link, no data-project, nothing that counts."""
+        plan = contents.read_plan()
+        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [3, 4])
+        home = (ROOT/'site/index.html').read_text()
+        row = ('<li><span class="home-planned"><span class="n"></span> <span class="what">Project</span> '
+               '<span class="state">Planned</span></span></li>')
+        self.assertEqual(home.count(row), 2)
+        for number in (3, 4):
+            part = home.split('<span class="home-label">Part ')[number]
+            rows = part[part.index('<ol class="home-rows">'):part.index('</ol>')]
+            # Last in its part, after the chapters.
+            self.assertTrue(rows.endswith(row + '\n'), number)
+        self.assertEqual(home.count('data-project='), len(contents.projects()))
+        # The counts and the card know chapters only.
+        self.assertEqual(json.loads(contents.counts(contents.chapters(ROOT/'site'))),
+                         json.loads((ROOT/'site/course.json').read_text()))
+        self.assertNotIn('Project', (ROOT/'site/course.json').read_text())
+
+    def test_a_project_in_the_plan_has_a_page_or_is_planned(self):
+        def plan(project):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder)/'plan.json'
+                path.write_text(json.dumps({'parts': [{'title': 'Main', 'summary': 'One line.', 'project': project,
+                                                       'chapters': [{'folder': 'pointers', 'title': 'A title', 'summary': 'One line.'}]}]}))
+                return contents.read_plan(path)
+        self.assertEqual(contents.projects(plan({'planned': True})), [])
+        self.assertEqual(len(contents.projects(plan({'folder': 'f', 'id': 'i', 'title': 'T'}))), 1)
+        for wrong in ({}, {'planned': False}, {'planned': True, 'title': 'A guess'}, {'folder': 'f', 'title': 'T'}):
+            with self.assertRaisesRegex(ValueError, 'or only "planned": true'):
+                plan(wrong)
 
     def test_each_step_passes_with_its_program_and_not_with_the_one_before(self):
         for name, programs in PROGRAMS.items():
@@ -83,7 +116,7 @@ class Projects(unittest.TestCase):
         # A project comes after the last chapter of its part: it may use what the chapters up to there show (CDG-183).
         parts = contents.read_plan()
         for number, part in enumerate(parts):
-            if 'project' not in part:
+            if not part.get('project') or part['project']['planned']:
                 continue
             name = part['project']['folder']
             order = [chapter['folder'] for earlier in parts[:number + 1] for chapter in earlier['chapters']]
