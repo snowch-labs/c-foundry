@@ -163,6 +163,13 @@ export function mountSteps(lesson, {bring, moved}) {
   // The program is in the editor. On paper it is here too.
   const given = form.section.querySelector('[data-fix-source]');
   given.hidden = true;
+  // A program of several files stands on paper file by file, without its #file lines.
+  if (files.split(given.textContent)) {
+    const listing = programView(given.textContent);
+    listing.classList.add('fix-paper');
+    given.classList.add('has-paper');
+    given.after(listing);
+  }
   // Below the program, Build and run and Output: the result comes last, where the learner looks after a run.
   row('fix').body.append(example, slots.fix.code, slots.fix.run, end);
   // The fix step's program changed since the learner's last visit.
