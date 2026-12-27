@@ -25,8 +25,9 @@ const TYPED = [
     const page = await browser.newPage({viewport: {width: 390, height: 844}}), errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
+    // The row of the project is at the end of part 2 on the home page.
     await page.goto(ROOT);
-    await page.click('[data-project="part-2-project"]');
+    await page.goto(new URL(await page.getAttribute('[data-project="part-2-project"]', 'href'), ROOT).href);
     await page.waitForSelector('.step-title button');
     await page.waitForSelector('.build-button:not([disabled])', WAIT);
     assert.equal(await page.locator('.step-more summary', {hasText: 'Show an outline'}).count(), 5);
@@ -64,7 +65,10 @@ const TYPED = [
       return page.innerText('[data-task-feedback]');
     };
     const write = async text => {
-      await page.getByRole('tab', {name: 'scores.c', exact: true}).click();
+      // The first start of Linux shows an introduction in place of the editor, until the learner goes back.
+      const back = page.locator('[data-intro-back]');
+      if (await back.isVisible()) await back.click();
+      await page.getByRole('tab', {name: /^scores\.c/}).click();
       await page.fill('[data-code]', text);
     };
     // The program as given keeps no row: the hint for that mistake.
