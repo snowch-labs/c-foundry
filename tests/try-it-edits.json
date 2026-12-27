@@ -97,6 +97,12 @@
     {"lesson": "searching-3", "replace": [["    int a[8] = {40, 3, 31, 12,\n                25, 8, 47, 20};", "    int a[8] = {3, 8, 12, 20,\n                25, 31, 40, 47};"]], "output": "place 5", "status": 0},
     {"lesson": "searching-4", "replace": [["    int v[3] = {10, 12, 30};", "    int v[3] = {10, 12, 1};"]], "output": "10: 2\n12: 2\n1: 0", "status": 0},
     {"lesson": "searching-5", "replace": [["    int f = place(a, 7, 3);\n    int e = place(a, 7, 4);", "    int f = place(a, 7, 5);\n    int e = place(a, 7, 6);"]], "output": "4 to 4: 0", "status": 0},
-    {"lesson": "searching-6", "replace": [["    struct row key = {7, \"\"};", "    struct row key = {14, \"\"};"]], "output": "Zoe", "status": 0}
+    {"lesson": "searching-6", "replace": [["    struct row key = {7, \"\"};", "    struct row key = {14, \"\"};"]], "output": "Zoe", "status": 0},
+    {"lesson": "recursion-1", "replace": [["sum(4)", "sum(100)"]], "output": "5050", "status": 0},
+    {"lesson": "recursion-2", "replace": [["down(3);", "down(4);"]], "output": "open 4\nopen 3\nopen 2\nopen 1\nclose 1\nclose 2\nclose 3\nclose 4", "status": 0},
+    {"lesson": "recursion-3", "replace": [["find(a, 0, 8, 12)", "find(a, 0, 8, 13)"]], "output": "lo=0 hi=8\nlo=0 hi=4\nlo=3 hi=4\nlo=3 hi=3\nplace -1", "status": 0},
+    {"lesson": "recursion-4", "replace": [["    long long n = 10000000;", "    long long n = 1000;"]], "output": "500500", "status": 0},
+    {"lesson": "recursion-5", "replace": [["total(a, 0, 8, &calls)", "total(a, 0, 4, &calls)"]], "output": "total 15\ncalls 7", "status": 0},
+    {"lesson": "recursion-6", "replace": [["int up[6] = {-1, 0, 0, 1, 2, 2};", "int up[6] = {-1, 0, 0, 1, 2, 0};"]], "output": "shop\n  food\n    bread\n  drinks\n    milk\n  tea", "status": 0}
   ]
 }
