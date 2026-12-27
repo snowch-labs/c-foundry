@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>15.2 A check inside a function · Chapter 15 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
+<script src="../../../theme.js?v=18a7abe68772"></script>
+<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 2 of 6</span></p>
+<article id="lesson-2" data-lesson="find-faults-2" data-timeout="10" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">15.2 A check inside a function</h1>
+<div class="intro">
+<p>A function often needs something from the line that calls it, such as a count above 0. An assert at the start of the function checks that before the function uses the value.</p>
+<p>The function average divides by count. Line 16 calls it with a count of 0, by mistake.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-find-faults-2">main.c<span class="visually-hidden"> for lesson 15.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 15.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-find-faults-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-find-faults-2">#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int average(const int *values, int count) {
+    assert(count &gt; 0);
+    int sum = 0;
+    for (int i = 0; i &lt; count; i++) {
+        sum = sum + values[i];
+    }
+    return sum / count;
+}
+
+int main(void) {
+    int marks[] = {6, 8, 10};
+    int all = average(marks, 3);
+    int none = average(marks, 0);
+    printf(&quot;%d %d\n&quot;, all, none);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-find-faults-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-find-faults-2" data-predict data-answer="B" data-answer-text="Line 5, the check in average">
+<p><span class="lesson-question" id="question-find-faults-2">Which line does the message in Output name?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-2">
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Line 16, the call with 0</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Line 5, the check in average</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>No line. Output shows<br><code class="lesson-out">8 0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The message names the line of the check, line 5, and the function it stands in. The call with the fault is line 16.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer.</strong> The message names the line of the check, and the function it stands in. The call with the fault is line 16.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The check in line 5 stops the program before the division. Without the check, the division by 0 would stop the program too.</template>
+<template data-feedback=""><strong>Answer: line 5, the check in average.</strong> The message names the line of the check, and the function it stands in. The call with the fault is line 16.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which function does the message name?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-find-faults-2">Output<span class="visually-hidden"> of lesson 15.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>program: main.c:5: average: Assertion `count &gt; 0&#x27; failed.
+Aborted</pre>
+<p>The message names the file, line 5, the function average and the condition that was false. The program stopped before the division.</p>
+<p>The check stands in the function, but the fault is in line 16, which called average with 0. The message shows where the wrong value arrived. From there, look at the lines that call the function.</p>
+<p>Without the check, the division by 0 would stop the program as well, with status 136. That message names no line and no function.</p>
+<h3>Watch for</h3>
+<p>An assert is for a fault in the program itself. When a person types a wrong value, the program should say so with an if, and go on.</p>
+<p class="takeaway"><strong>Remember:</strong> An assert at the start of a function stops the program at the first wrong value that the function gets.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the 0 in line 16 to 3. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-find-faults-2" data-fix data-fix-variant-pattern="\btoday\[\]\s*=\s*\{\s*7\s*\}" data-fix-variant-replacement="today[] = {9}" data-fix-variant-find="the list today with the value 7" data-fix-variant-change="the value 9 in today" aria-label="Fix this code">
+<p data-fix-goal>The function last should hand back the last value of a list that holds at least one value. The list today holds one value, and the check in line 7 stops the program. The check asks for too much. Change the check, and keep it in the function.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>4 7</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+// The last value of a list. The list
+// must hold at least one value.
+int last(const int *values, int count) {
+    assert(count &gt; 1);
+    return values[count - 1];
+}
+
+int main(void) {
+    int week[] = {3, 5, 4};
+    int today[] = {7};
+    int a = last(week, 3);
+    int b = last(today, 1);
+    printf(&quot;%d %d\n&quot;, a, b);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>4 9</pre>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bassert\s*\()">Keep an assert at the start of last. It should still stop a call with a count of 0.</template>
+<template data-fix-hint data-phase="source" data-when-code="\bassert\s*\(\s*(?:count\s*&gt;=\s*0|count\s*&gt;\s*-\s*1|0\s*&lt;=\s*count)\s*\)">This check lets a count of 0 through, and then last reads values[-1], a place before the list. Which condition is true for a count of 1 and false for 0?</template>
+<template data-fix-hint data-phase="source" data-when-code="\blast\s*\(\s*today\s*,\s*(?!1\s*\))">The list today holds one value, so its count is 1. Keep the calls as they are, and change the check.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the list today with the value 7.</template>
+<template data-hint-general>The list today holds one value, so count is 1, and 1 &gt; 1 is false. Which condition is true for every list with at least one value?</template>
+<template data-fix-pass>The check still stops a call with a count of 0, and lets a list with one value through.</template>
+<template data-answer data-answer-lines="7"><p>The check should let every count from 1 up through:</p>
+<pre class="code-block">    assert(count &gt; 0);</pre>
+<p>A list with one value has a count of 1, and 1 &gt; 0 is true. A count of 0 still stops the program.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 15.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 15.3 Stopping a program with GDB</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 15.1 The edges of a function</a><a rel="next" href="../lesson-3/">Next: 15.3 Stopping a program with GDB</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

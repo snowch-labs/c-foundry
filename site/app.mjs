@@ -37,6 +37,7 @@ const LESSONS = {
   'chapters/more-pointers/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
   'chapters/bits-bytes/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/files/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
+  'chapters/find-faults/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
 // leads here without scripts; links to it move in place.

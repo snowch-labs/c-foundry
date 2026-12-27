@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>15.3 Stopping a program with GDB · Chapter 15 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
+<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
+<script src="../../../theme.js?v=18a7abe68772"></script>
+<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="find-faults-3" data-timeout="120" data-typed="text" data-debugger data-lines="break 5, run, print points and quit" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">15.3 Stopping a program with GDB</h1>
+<div class="intro">
+<p>A debugger runs a program and stops it where you ask, so that you can look at its variables. This lesson uses GDB, the GNU debugger. Build and run starts the program in GDB, and you type GDB&#8217;s commands.</p>
+<p>The command break 5 asks GDB to stop the program when it comes to line 5.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-find-faults-3">main.c<span class="visually-hidden"> for lesson 15.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 15.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</pre>
+<textarea id="code-find-faults-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="13" aria-describedby="position-find-faults-3">#include &lt;stdio.h&gt;
+
+int with_bonus(int points) {
+    int bonus = points / 10;
+    points = points + bonus;
+    return points;
+}
+
+int main(void) {
+    int total = with_bonus(250);
+    printf(&quot;Total: %d\n&quot;, total);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-find-faults-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-find-faults-3" data-predict data-answer="A" data-answer-text="$1 = 250">
+<p><span class="lesson-question" id="question-find-faults-3">GDB stops the program at line 5, and shows that line. What does GDB show for points?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-3">
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">$1 = 250</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">$1 = 275</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. A is the right answer.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
+<template data-feedback="B"><strong>You chose B.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
+<template data-feedback=""><strong>Answer: $1 = 250.</strong> GDB stops before line 5 runs. The line that it shows is the line that runs next, so the bonus is not added yet.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. The first time, Linux downloads GDB before it starts: about 41 MB more. When GDB shows (gdb), it waits for a command. Type these four commands, one at a time, and choose Enter after each:</p>
+<pre class="code-block"><code>break 5
+run
+print points
+quit</code></pre>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-find-faults-3">Output<span class="visually-hidden"> of lesson 15.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>GDB showed:</p>
+<pre class="output has-output">Reading symbols from ./program...
+(gdb) break 5
+Breakpoint 1 at 0x115e: file main.c, line 5.
+(gdb) run
+
+Breakpoint 1, with_bonus (points=250) at main.c:5
+5	    points = points + bonus;
+(gdb) print points
+$1 = 250
+(gdb) quit</pre>
+<div class="table-box"><table><caption>The four commands</caption><thead><tr><th scope="col">Command</th><th scope="col">What GDB does</th></tr></thead><tbody><tr><td>break 5</td><td>sets a breakpoint: it will stop the program before line 5 runs</td></tr>
+<tr><td>run</td><td>starts the program</td></tr>
+<tr><td>print points</td><td>shows the value of points at this moment</td></tr>
+<tr><td>quit</td><td>ends GDB, and the program with it</td></tr></tbody></table></div>
+<p>When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. You can pass over the address after Breakpoint 1 at.</p>
+<p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. The status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
+<h3>Watch for</h3>
+<p>The line that GDB shows has not run yet. It is the line that runs next.</p>
+<p class="takeaway"><strong>Remember:</strong> break stops a program before a line runs. print shows a variable at that moment.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Build and run again, and stop at the function itself with these two commands. Predict which line GDB shows.<pre class="code-block"><code>break with_bonus
+run</code></pre></li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-find-faults-3" data-fix data-fix-variant-pattern="\bminutes\s*\(\s*2\s*,\s*30\s*\)" data-fix-variant-replacement="minutes(1, 45)" data-fix-variant-find="the call with 2 hours and 30 minutes" data-fix-variant-change="1 hour and 45 minutes in the call" aria-label="Fix this code">
+<p data-fix-goal>The function minutes should hand back the minutes in 2 hours and 30 minutes: 150. Output shows 1802. The function itself is right. Someone stopped the program in GDB at line 5. The program has one fault.</p>
+<div class="wanted-output gdb-shown">
+<p>GDB showed:</p>
+<pre>(gdb) break 5
+Breakpoint 1 at 0x114c: file main.c, line 5.
+(gdb) run
+
+Breakpoint 1, minutes (hours=30, mins=2) at main.c:5
+5	    total = total + mins;
+(gdb) print total
+$1 = 1800</pre>
+</div>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>150</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int minutes(int hours, int mins) {
+    int total = hours * 60;
+    total = total + mins;
+    return total;
+}
+
+int main(void) {
+    printf(&quot;%d\n&quot;, minutes(30, 2));
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>105</pre>
+<template data-fix-hint data-phase="source" data-when-code="\bint\s+minutes\s*\(\s*int\s+mins">Keep the function as it is: it takes the hours first. The fault is in the line that calls it.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the call with 2 hours and 30 minutes, and let the function work out the minutes.</template>
+<template data-hint-general>GDB showed hours=30 and mins=2 in the line with Breakpoint 1, so total was 1800 after line 4. Which values does line 10 hand to the function, and in which order?</template>
+<template data-fix-pass>The call hands over the hours first, as the function expects.</template>
+<template data-answer data-answer-lines="10"><p>Hand over the hours first, then the minutes:</p>
+<pre class="code-block">    printf(&quot;%d\n&quot;, minutes(2, 30));</pre>
+<p>Then hours is 2 and mins is 30, and total is 120 + 30.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 15.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 15.4 One line at a time</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 15.2 A check inside a function</a><a rel="next" href="../lesson-4/">Next: 15.4 One line at a time</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

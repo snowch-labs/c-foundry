@@ -24,6 +24,7 @@
 
 export const GDB_SETTINGS = String.raw`set confirm off
 set pagination off
+set width 0
 set exec-wrapper sh -c 'exec "$0" "$@" < /dev/null'
 python
 import gdb
