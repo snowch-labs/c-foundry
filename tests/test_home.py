@@ -79,7 +79,7 @@ class HomeContents(unittest.TestCase):
         waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
         self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
         # A planned project is a plain row too, last in its part, with no link and nothing that counts it.
-        self.assertEqual(main.count('<span class="what">Project</span> <span class="state">Planned</span>'),
+        self.assertEqual(main.count('<span class="what">Optional project</span> <span class="state">Planned</span>'),
                          sum(bool(part.get('project', {}).get('planned')) for part in plan))
         # Every part is in one list and has the same form, whether its chapters are ready or not.
         self.assertEqual(re.findall(r'<summary><span><span class="home-label">Part (\d+)</span> <h3>([^<]+)</h3></span></summary>\n'

@@ -51,7 +51,7 @@ class Projects(unittest.TestCase):
         plan = contents.read_plan()
         self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [3, 4])
         home = (ROOT/'site/index.html').read_text()
-        row = ('<li><span class="home-planned"><span class="n"></span> <span class="what">Project</span> '
+        row = ('<li><span class="home-planned"><span class="n"></span> <span class="what">Optional project</span> '
                '<span class="state">Planned</span></span></li>')
         self.assertEqual(home.count(row), 2)
         for number in (3, 4):
@@ -74,7 +74,7 @@ class Projects(unittest.TestCase):
                 return contents.read_plan(path)
         self.assertEqual(contents.projects(plan({'planned': True})), [])
         self.assertEqual(len(contents.projects(plan({'folder': 'f', 'id': 'i', 'title': 'T'}))), 1)
-        for wrong in ({}, {'planned': False}, {'planned': True, 'title': 'A guess'}, {'folder': 'f', 'title': 'T'}):
+        for wrong in ({}, {'planned': False}, {'planned': 1}, {'planned': True, 'title': 'A guess'}, {'folder': 'f', 'title': 'T'}):
             with self.assertRaisesRegex(ValueError, 'or only "planned": true'):
                 plan(wrong)
 

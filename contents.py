@@ -5,9 +5,9 @@ order, one row for each chapter. A chapter with pages in site/chapters/ is a
 link; its lessons are on the chapter page. Their titles and addresses come from
 there, and stand here as data for home.mjs. Any other chapter is plain text,
 marked Planned. A part may end with an optional project: a link to its page in
-site/projects/, or, while plan.json says "planned": true, a plain row marked
-Planned too. Projects count for themselves and not towards the course. Every
-part is in the same list, in the same form, so the page shows the whole course.
+site/projects/, or, while plan.json says "planned": true, a plain row:
+Optional project, Planned. Projects count for themselves and not towards the
+course. Every part is in the same list, in the same form, so the page shows the whole course.
 The parts with "optional": true stand last, under Optional. Run this after changing
 plan.json or a chapter's lessons:
 
@@ -97,7 +97,8 @@ def read_plan(path=PLAN):
         project = part.get('project')
         if project is not None:
             # A planned project has no page yet, so no folder, id or title (issue 105).
-            require(project == {'planned': True} or (sorted(project) == ['folder', 'id', 'title'] and all(project.values())),
+            require((project.keys() == {'planned'} and project['planned'] is True) or
+                    (sorted(project) == ['folder', 'id', 'title'] and all(project.values())),
                     f'The project of {part["title"]} needs a folder, id and title, or only "planned": true')
             project.setdefault('planned', False)
         for chapter in part['chapters']:
@@ -167,7 +168,7 @@ def project_html(project):
     """The optional project at the end of a part: a row that leads to it. A planned
     project is plain text, as a planned chapter is, and nothing counts it."""
     if project and project['planned']:
-        return ['<li><span class="home-planned"><span class="n"></span> <span class="what">Project</span> '
+        return ['<li><span class="home-planned"><span class="n"></span> <span class="what">Optional project</span> '
                 '<span class="state">Planned</span></span></li>']
     return [] if not project else [
         f'<li><a href="projects/{project["folder"]}/" data-project="{project["id"]}"><span class="n"></span> '
