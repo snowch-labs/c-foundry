@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "b27538f5739d0830db31367a6c381884163a1118",
+  "shared_revision": "dd8802bb3b5ed35d2e881672f672af83ff5e6b15",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -15,7 +15,9 @@
     "release-pipeline": false,
     "rc4-guest": false,
     "typed-input": true,
-    "several-files": false
+    "several-files": false,
+    "part-projects": true,
+    "write-it-yourself": true
   },
   "answers": {
     "HC-1": {
@@ -767,12 +769,12 @@
     },
     "CDG-180": {
       "verdict": "partly",
-      "evidence": "Part 1 ends with the optional project \"A list you can ask\": a row of its own marked Optional at the end of the part on the home page, five steps that the page checks, hints and an outline that stay closed until asked for, and the answer after three wrong tries. Part 2 is open without it (pull request 95; tests/test_project.py, tests/project-browser.cjs). plan.json names no project for Part 2, which is open with Chapters 7 to 13, nor for the later parts.",
+      "evidence": "Part 1 ends with the optional project \"A list you can ask\": a row of its own marked Optional at the end of the part on the home page, five steps that the page checks, hints and an outline that stay closed until asked for, and the answer after three wrong tries. Part 2 is open without it (pull request 95; tests/test_project.py, tests/project-browser.cjs). plan.json names no project for Parts 2 to 13: Part 2 is open with Chapters 7 to 13, and Parts 3 to 13 are not written yet. Parts 9 to 13 are optional parts, but each is still a part under its own heading, so each needs its project too. Read again for the conditional text at shared dd8802b.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/105"
     },
     "CDG-181": {
       "verdict": "meets",
-      "evidence": "Each of the 13 chapters ends with the optional page \"Write it yourself\": a whole program from an empty file that needs the chapter and a few earlier ideas. Each page lists the ideas and library functions that the learner can use, with a link to the lesson of each; the hints and the outline stay closed, and the answer comes after three wrong tries (pull request 98; tests/test_write.py, tests/write-browser.cjs)."
+      "evidence": "Each of the 13 chapters ends with the optional page \"Write it yourself\": a whole program from an empty file that needs the chapter and a few earlier ideas. Each page lists the ideas and library functions that the learner can use, with a link to the lesson of each; the hints and the outline stay closed, and the answer comes after three wrong tries (pull request 98; tests/test_write.py, tests/write-browser.cjs). Read again for the conditional text at shared dd8802b."
     },
     "CDG-182": {
       "verdict": "meets",
