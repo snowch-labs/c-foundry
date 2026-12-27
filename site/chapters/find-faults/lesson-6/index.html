@@ -147,7 +147,7 @@ $1 = 4
 <div class="step-body">
 <section class="lesson-fix" id="fix-find-faults-6" data-fix data-fix-variant-pattern="\bint\s+score\s*=\s*0\s*;" data-fix-variant-replacement="int score = 50;" data-fix-variant-find="the line that sets score to 0" data-fix-variant-change="score starting at 50" aria-label="Fix this code">
 <p data-fix-goal>A new game should start with 3 lives, level 1 and score 0. Output shows level 0 and score 1. Someone stopped the program in GDB at line 12, and watched score. The program has one fault.</p>
-<div class="wanted-output gdb-shown">
+<div class="wanted-output">
 <p>GDB showed:</p>
 <pre>(gdb) break 12
 Breakpoint 1 at 0x1179: file main.c, line 12.

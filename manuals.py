@@ -303,8 +303,8 @@ def shown(page):
     # blocks of their own, count as gdb> lines.
     asked = re.search(r'<article [^>]*data-debugger[^>]*data-lines="([^"]*)"', page)
     if asked:
-        page += '<pre class="code-block gdb-commands"><code>' + '\n'.join(re.split(r', then |, | and ', unescape(asked[1]))) + '</code></pre>'
-    page = re.sub(r'<pre class="code-block gdb-commands"><code>(.*?)</code></pre>',
+        page += '<pre class="code-block" data-gdb-commands><code>' + '\n'.join(re.split(r', then |, | and ', unescape(asked[1]))) + '</code></pre>'
+    page = re.sub(r'<pre class="code-block" data-gdb-commands><code>(.*?)</code></pre>',
                   lambda m: '<pre class="code-block">' + re.sub(r'(?m)^', 'gdb> ', m[1]) + '</pre>', page, flags=re.S)
     parts = re.findall(r'<(?:pre class="(?:code-block|[^"]*program)[^"]*"|textarea|code)[^>]*>(.*?)</(?:pre|textarea|code)>', page, re.S)
     text = '\n'.join(unescape(re.sub(r'<[^>]+>', '', part)) for part in parts)

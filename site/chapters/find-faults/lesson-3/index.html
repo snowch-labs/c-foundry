@@ -117,7 +117,7 @@ $1 = 250
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Build and run again, and stop at the function itself with these two commands. Predict which line GDB shows.<pre class="code-block gdb-commands"><code>break with_bonus
+<ol><li>Build and run again, and stop at the function itself with these two commands. Predict which line GDB shows.<pre class="code-block" data-gdb-commands><code>break with_bonus
 run</code></pre></li></ol>
 </details>
 </div>
@@ -127,7 +127,7 @@ run</code></pre></li></ol>
 <div class="step-body">
 <section class="lesson-fix" id="fix-find-faults-3" data-fix data-fix-variant-pattern="\bminutes\s*\(\s*2\s*,\s*30\s*\)" data-fix-variant-replacement="minutes(1, 45)" data-fix-variant-find="the call with 2 hours and 30 minutes" data-fix-variant-change="1 hour and 45 minutes in the call" aria-label="Fix this code">
 <p data-fix-goal>The function minutes should hand back the minutes in 2 hours and 30 minutes: 150. Output shows 1802. The function itself is right. Someone stopped the program in GDB at line 5. The program has one fault.</p>
-<div class="wanted-output gdb-shown">
+<div class="wanted-output">
 <p>GDB showed:</p>
 <pre>(gdb) break 5
 Breakpoint 1 at 0x114c: file main.c, line 5.
