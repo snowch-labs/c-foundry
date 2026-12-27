@@ -289,30 +289,31 @@ class TypedLessons(unittest.TestCase):
                     else:
                         self.assertEqual(verdict['hint'], -1)
 
-    def test_tasks(self):
-        for task in TASKS:
-            text = page(task['lesson'])
-            spec, words = task_spec(text)
-            self.assertEqual(self.verdict(spec['faulty'], spec)['hint'], -1)
-            for source in task['solutions']:
-                self.assertEqual(checked(source, [])['warnings'], '')
-            for verdict in self.verdicts(task['solutions'], spec):
-                self.assertTrue(verdict['pass'])
-            # The dialogue on the page is one that a right program has.
-            lines, turns = dialogue(text, 'data-task-shown')
-            self.assertEqual([turn.rstrip('\n') for turn in checked(task['solutions'][0], [{'lines': lines}])['results'][0]['turns']], turns)
-            sources = []
-            for case in task['attempts']:
-                source = task['solutions'][0]
-                for old, new in case['replace']:
-                    self.assertIn(old, source, case['name'])
-                    source = source.replace(old, new)
-                sources.append(source)
-            for case, verdict in zip(task['attempts'], self.verdicts(sources, spec), strict=True):
-                with self.subTest(task=task['lesson'], case=case['name']):
-                    self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
-                    hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
-                    self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
+    def check_task(self, task):
+        """A chapter task or an optional page: one test for each, made below the class,
+        so that tests/run_tests.py runs them side by side."""
+        text = page(task['lesson'])
+        spec, words = task_spec(text)
+        self.assertEqual(self.verdict(spec['faulty'], spec)['hint'], -1)
+        for source in task['solutions']:
+            self.assertEqual(checked(source, [])['warnings'], '')
+        for verdict in self.verdicts(task['solutions'], spec):
+            self.assertTrue(verdict['pass'])
+        # The dialogue on the page is one that a right program has.
+        lines, turns = dialogue(text, 'data-task-shown')
+        self.assertEqual([turn.rstrip('\n') for turn in checked(task['solutions'][0], [{'lines': lines}])['results'][0]['turns']], turns)
+        sources = []
+        for case in task['attempts']:
+            source = task['solutions'][0]
+            for old, new in case['replace']:
+                self.assertIn(old, source, case['name'])
+                source = source.replace(old, new)
+            sources.append(source)
+        for case, verdict in zip(task['attempts'], self.verdicts(sources, spec), strict=True):
+            with self.subTest(task=task['lesson'], case=case['name']):
+                self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
+                hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
+                self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
 
     def test_every_answer_is_right(self):
         """The answer that a page offers after three wrong tries: put in place of the lines
@@ -345,6 +346,21 @@ class TypedLessons(unittest.TestCase):
                 with self.subTest(lesson=lesson['lesson'], source=source):
                     self.assertFalse(verdict['pass'])
 
+
+
+def task_test(task):
+    def test(self):
+        self.check_task(task)
+    test.__doc__ = f'The task or optional page of {task["lesson"]}.'
+    return test
+
+
+# test_task_<lesson>, one for each chapter task and optional page.
+for _task in TASKS:
+    _name = 'test_task_' + re.sub(r'\W', '_', _task['lesson'])
+    assert not hasattr(TypedLessons, _name), _name
+    setattr(TypedLessons, _name, task_test(_task))
+del _task, _name
 
 if __name__ == '__main__':
     unittest.main()
