@@ -129,7 +129,7 @@ const assert = require('node:assert/strict');
       node.dispatchEvent(new Event('input', {bubbles: true}));
       return true;
     }, text);
-    if (!several) await put(page, text);
+    if (!several) await page.fill('[data-code]', text);
   };
   const record = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
   const state = page => page.evaluate(() => {
