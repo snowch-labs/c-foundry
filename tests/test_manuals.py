@@ -9,6 +9,7 @@ from pathlib import Path
 
 import contents
 import manuals
+from program_files import write_program
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,11 +30,12 @@ class Manuals(unittest.TestCase):
                     built = subprocess.run([gcc, '-std=c17', 'main.c'], cwd=folder, env={'LC_ALL': 'C', 'PATH': os.environ['PATH']}, capture_output=True, text=True)
                     self.assertIn(entry['example'], built.stderr)
                     continue
-                source, program = Path(folder, 'main.c'), Path(folder, 'program')
-                source.write_text(manuals.program(entry))
+                program = Path(folder, 'program')
+                # The entry for #include "name.h" is a program of several files, as in Chapter 14.
+                sources = write_program(folder, manuals.program(entry))
                 # The entry for snprintf cuts a text short on purpose.
                 loose = ['-Wno-format-truncation'] if entry.get('loose') else []
-                built = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', *loose, source, '-o', program], capture_output=True, text=True)
+                built = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', *loose, *sources, '-o', program], cwd=folder, capture_output=True, text=True)
                 self.assertEqual(built.returncode, 0, built.stderr)
                 ran = subprocess.run([program], cwd=folder, input=entry.get('typed', ''), capture_output=True, text=True, timeout=10)
                 self.assertEqual((ran.returncode, ran.stdout), (0, entry['shows']))
@@ -50,7 +52,7 @@ class Manuals(unittest.TestCase):
             entry = next(entry for entry in manuals.ENTRIES if entry['id'] == call['id'])
             if entry.get('head'):
                 self.assertIn(f'#include <{entry["head"]}>', call['note'])
-        named = {name for call in manuals.reference()['calls'] for name in re.findall(r'\w+\.h', call.get('note', '') + call['example'])}
+        named = {name for call in manuals.reference()['calls'] for name in re.findall(r'(?<!["\w])\w+\.h', call.get('note', '') + call['example'])}
         self.assertEqual(named, {'stdio.h', 'stdbool.h', 'string.h', 'limits.h', 'assert.h', 'stdlib.h', 'stdint.h'})
 
     def test_every_library_function_of_a_lesson_has_an_entry(self):

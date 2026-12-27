@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 14 task: an account in its own file · Chapter 14 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=adf70f27801d">
+<script src="../../../theme.js?v=adf70f27801d"></script>
+<script type="module" src="../../../app.mjs?v=adf70f27801d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="several-files-task" data-timeout="10" data-typed="number" data-compiler="gcc" data-files="account.c" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 14 task: an account in its own file</h1>
+<div class="intro">
+<p>The program keeps the money of one account. main.c asks for amounts until you type 0. An amount above 0 goes into the account, and an amount below 0 takes money out, if there is enough. Last, it shows the balance.</p>
+<p>main.c and account.h are given, and they are right. account.c is yours: as given, its functions do nothing. Write account.c, so that it does what account.h says.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 50, -80, -20 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Amount? <b class="program-typed">50</b>
+Amount? <b class="program-typed">-80</b>
+Not enough
+Amount? <b class="program-typed">-20</b>
+Amount? <b class="program-typed">0</b>
+Balance: 30</pre></div>
+<section><h2>Try it</h2><ol>
+<li>In account.c, keep the money in a variable outside every function, with static, so that only account.c can change it. It starts at 0.</li>
+<li>Let balance hand back the money in the account.</li>
+<li>Let change add amount to the money and hand back 1. If the money would go below 0, it changes nothing and hands back 0.</li>
+</ol><p>Until change uses amount, GCC warns that the parameter amount is unused. Keep main.c and account.h as they are. Build and run after each part. When your program ends, the page types other amounts into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-several-files-task">main.c<span class="visually-hidden"> for the Chapter 14 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 14 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46</pre>
+<textarea id="code-several-files-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="46" aria-describedby="position-several-files-task">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;account.h&quot;
+
+int main(void) {
+    int x = 0;
+    printf(&quot;Amount? &quot;);
+    scanf(&quot;%d&quot;, &amp;x);
+    while (x != 0) {
+        if (change(x) == 0) {
+            printf(&quot;Not enough\n&quot;);
+        }
+        printf(&quot;Amount? &quot;);
+        scanf(&quot;%d&quot;, &amp;x);
+    }
+    int money = balance();
+    printf(&quot;Balance: %d\n&quot;, money);
+    return 0;
+}
+
+#file account.h
+#ifndef ACCOUNT_H
+#define ACCOUNT_H
+
+// Adds amount to the account. An
+// amount below 0 takes money out.
+// If there is not enough money, it
+// changes nothing and hands back 0.
+// Else it hands back 1.
+int change(int amount);
+
+// The money in the account now
+int balance(void);
+
+#endif
+
+#file account.c
+#include &quot;account.h&quot;
+
+int change(int amount) {
+    return 0;
+}
+
+int balance(void) {
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-several-files-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 14 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 14 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-several-files-task">Output<span class="visually-hidden"> of the Chapter 14 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-several-files-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="38-46"><p>account.c can be:</p>
+<pre class="code-block">#include "account.h"
+
+static int money = 0;
+
+int change(int amount) {
+    if (money + amount &lt; 0) {
+        return 0;
+    }
+    money = money + amount;
+    return 1;
+}
+
+int balance(void) {
+    return money;
+}</pre>
+<p>money is outside both functions, so it lasts for the whole run, and static keeps it to account.c.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["50", "-80", "-20", "0"], "turns": ["Amount? ", "Amount? ", "Not enough\nAmount? ", "Amount? ", "Balance: 30\n"]}, {"lines": ["0"], "turns": ["Amount? ", "Balance: 0\n"]}, {"lines": ["-5", "0"], "turns": ["Amount? ", "Not enough\nAmount? ", "Balance: 0\n"]}, {"lines": ["100", "-100", "7", "0"], "turns": ["Amount? ", "Amount? ", "Amount? ", "Amount? ", "Balance: 7\n"]}, {"lines": ["30", "40", "-71", "-70", "0"], "turns": ["Amount? ", "Amount? ", "Amount? ", "Not enough\nAmount? ", "Amount? ", "Balance: 0\n"]}]</script>
+<template data-task-hint data-phase="source" data-when-code="#file account\.c\n(?:(?!#file )[^])*^(?:int|long) +[a-z_]\w*(?: *= *[^;()]*)? *;"><span>Your program is right for every amount. But any file could change the money now. Put static in front of the variable, so that only account.c can.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Balance: 0\n?(?![\s\S])"><span>The balance is 0. Does change add amount to the money, and does balance hand the money back?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Not enough"><span>The page typed an amount that fits, and your program said Not enough. change hands back 1 when it changed the money.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Amount\? ?(?![\s\S])"><span>The page typed an amount that would take the money below 0, and your program did not say Not enough. Then change should change nothing, and hand back 0.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. Keep main.c and account.h as they are, and look at account.c.</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Keep main.c as it is.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Keep main.c as it is.</span></template>
+<template data-task-hint data-phase="output"><span>The page typed other amounts, and some lines were not right. Compare each line with the example at the top.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>account.c keeps the money to itself, and main.c changes it only through change.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 14</h2>
+<p data-progress data-lessons="several-files-1 several-files-2 several-files-3 several-files-4 several-files-5 several-files-6 several-files-task" data-finished="You have finished Chapter 14." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: a stack in its own file</a> starts from empty files. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 14.6 A variable a file keeps</a><a href="../">Back to Chapter 14 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

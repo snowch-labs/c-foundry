@@ -18,6 +18,7 @@
 
 import { push as pushEntry, revise as reviseEntry } from '../entries.mjs';
 import { mountLessonStart } from '../shell/lesson-start.mjs';
+import { files } from './messages.mjs';
 
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
@@ -44,6 +45,15 @@ function make(tag, className = '', text = '') {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+// A program as text to read: a program of several files shows each file under its name.
+function programView(text) {
+  const parts = files.split(text);
+  if (!parts) return make('pre', 'code-block', text.trimEnd());
+  const box = make('div', 'file-listing');
+  for (const part of parts) box.append(make('p', 'file-listing-name', part.name), make('pre', 'code-block', part.text.trimEnd()));
+  return box;
 }
 
 // Only new words are written. A tap on a button takes the focus from the number
@@ -102,7 +112,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // A program that asks (data-typed) stands above its question, so the learner
   // sees the line that waits. Other programs fold away below their output.
   const typed = article.dataset.typed !== undefined;
-  const listing = typed ? make('div') : fold('Show main.c');
+  const listing = typed ? make('div') : fold(files.split(lesson.code.defaultValue) ? 'Show the program' : 'Show main.c');
   listing.append(slots.run.code);
   if (typed) slots.run.run.before(listing);
   // What a step needs before it can go on: a line, and the button that does it.
@@ -139,12 +149,13 @@ export function mountSteps(lesson, {bring, moved}) {
     trial.append(trying.code, trying.run);
   }
   const example = fold('Show the example again');
-  const source = make('pre', 'code-block', lesson.code.defaultValue.trimEnd());
+  const source = programView(lesson.code.defaultValue);
   // On paper the question keeps its program, also while the editor holds the other one.
   const paper = source.cloneNode(true);
   paper.classList.add('step-paper');
   slots.read.code.after(paper);
   source.tabIndex = 0;
+  if (source.matches('div')) source.setAttribute('role', 'group');
   source.setAttribute('aria-label', 'The example');
   example.append(source);
   const how = form.section.querySelector('.step-how'), end = make('div');

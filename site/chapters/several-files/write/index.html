@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: a stack in its own file · Chapter 14 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=adf70f27801d">
+<script src="../../../theme.js?v=adf70f27801d"></script>
+<script type="module" src="../../../app.mjs?v=adf70f27801d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="several-files-write" data-timeout="10" data-typed="number" data-compiler="gcc" data-files="stack.h" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: a stack in its own file</h1>
+<div class="intro">
+<p>You start with three empty files and write every line. You need only what chapters 1 to 14 have shown.</p>
+<p>The program asks for numbers until you type 0, and keeps at most 10 of them. Then it shows them the other way round, the last number first. The numbers go onto a stack: a pile where you put a number on top, and take the top one off.</p>
+<p>The stack lives in stack.c, and stack.h declares two functions. push puts a number on top. pop takes the top number off and hands it back. main.c reads the numbers, pushes each one, and pops them all.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 3, 5, 8 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Number? <b class="program-typed">3</b>
+Number? <b class="program-typed">5</b>
+Number? <b class="program-typed">8</b>
+Number? <b class="program-typed">0</b>
+Back: 8 5 3</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>In stack.h, declare push, pop and a third function that hands back how many numbers are on the stack. Give stack.h an include guard.</li>
+<li>In stack.c, keep the numbers in a static array of 10, and how many there are in a static int. Write the three functions.</li>
+<li>In main.c, ask for numbers until 0, and push each one while the stack has room. Then print Back: and pop the numbers, until the stack is empty.</li>
+</ol><p>You choose the names of your functions and variables. You can also build the program in another way. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the header</summary><p>These declarations are enough for main.c. The guard comes around them.</p><div class="project-code"><pre class="code-block">void push(int x);
+int pop(void);
+int size(void);</pre></div></details>
+<details class="step-more"><summary>Hint 2: the stack</summary><p>Two variables outside every function, which only stack.c can use:</p><div class="project-code"><pre class="code-block">static int nums[10];
+static int count = 0;</pre></div><p>push puts x into nums[count] and adds 1 to count. pop takes 1 from count and hands back nums[count].</p></details>
+<details class="step-more"><summary>Hint 3: Back:</summary><p>Print Back: once, then a space and a number for each pop, and a line break at the end.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">#file stack.h
+// guard, and the three declarations
+#file stack.c
+// include stack.h
+// the array and the count, static
+// push, pop and size
+#file main.c
+// include lines
+// main:
+//     ask for a number
+//     while it is not 0:
+//         push it, if there is room
+//         ask again
+//     print Back:
+//     while the stack is not empty:
+//         pop a number and print it
+//     print a line break
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>A declaration lets one file call a function that another file defines (<a href="../lesson-1/">Lesson 14.1</a>)</li>
+<li>A header holds the declarations that the files share (<a href="../lesson-2/">Lesson 14.2</a>)</li>
+<li>An include guard lets a header count only once (<a href="../lesson-4/">Lesson 14.4</a>)</li>
+<li>A static variable outside every function lasts for the whole run, and stays in its file (<a href="../lesson-6/">Lesson 14.6</a>)</li>
+<li>The function <code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+</ul>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-several-files-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the files<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5</pre>
+<textarea id="code-several-files-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-several-files-write">#file main.c
+
+#file stack.h
+
+#file stack.c
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-several-files-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-several-files-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-several-files-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the three files.</p>
+<p>main.c:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include "stack.h"
+
+int main(void) {
+    int x = 0;
+    printf("Number? ");
+    scanf("%d", &amp;x);
+    while (x != 0) {
+        if (size() &lt; 10) {
+            push(x);
+        }
+        printf("Number? ");
+        scanf("%d", &amp;x);
+    }
+    printf("Back:");
+    while (size() &gt; 0) {
+        printf(" %d", pop());
+    }
+    printf("\n");
+    return 0;
+}</pre>
+<p>stack.h:</p>
+<pre class="code-block">#ifndef STACK_H
+#define STACK_H
+
+void push(int x);
+int pop(void);
+int size(void);
+
+#endif</pre>
+<p>stack.c:</p>
+<pre class="code-block">#include "stack.h"
+
+static int nums[10];
+static int count = 0;
+
+void push(int x) {
+    nums[count] = x;
+    count = count + 1;
+}
+
+int pop(void) {
+    count = count - 1;
+    return nums[count];
+}
+
+int size(void) {
+    return count;
+}</pre>
+<p>Only stack.c can change nums and count.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["3", "5", "8", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Back: 8 5 3\n"]}, {"lines": ["0"], "turns": ["Number? ", "Back:\n"]}, {"lines": ["7", "0"], "turns": ["Number? ", "Number? ", "Back: 7\n"]}, {"lines": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Back: 10 9 8 7 6 5 4 3 2 1\n"]}, {"lines": ["-4", "6", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Back: 6 -4\n"]}]</script>
+<template data-task-hint data-phase="build" data-when-error="undefined reference"><span>The linker finds no definition of a function that main.c calls. Does stack.c define each function of stack.h, with the same name?</span></template>
+<template data-task-hint data-phase="build" data-when-error="multiple definition"><span>The linker found one name in two files. Define each function and variable in one file only.</span></template>
+<template data-task-hint data-phase="output" data-when-output="Back: 3 5 8"><span>The numbers come back in the order they were typed. pop should hand back the number that was pushed last.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error. Does it push only while there is room for 10 numbers, and pop only while the stack is not empty?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another number after 0. Leave the loop when the number is 0.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a program in three files, with a stack that only its own file can change.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 14 task: an account in its own file</a><a href="../">Back to Chapter 14 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

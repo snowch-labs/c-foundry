@@ -219,9 +219,10 @@ ENTRIES = [
              note='A result below 0 puts the value at a first. A result above 0 puts the value at b first.', after='int n[] = {3, 1, 2};\nqsort(n, 3, sizeof n[0], order);\nprintf("%d\\n", n[0]);', shows='1\n', head='stdlib.h', words='sort order compare'),
 
     function('bsearch', ADDRESS, 'bsearch(&key, array, count, size, compare)', 'Finds a value that is the same as key in a sorted array. Hands back its address, or NULL.',
-             'int *p = bsearch(&key, n, 4,\n        sizeof n[0], order);', above='int order(const void *a,\n          const void *b) {\n    const int *x = a;\n    const int *y = b;\n    return *x - *y;\n}',
+             'int *p = bsearch(&key, n, 4,\n        sizeof n[0], order);',
              note='The array must be sorted in the order of compare, as qsort sorts it. compare gets the address of key first.',
-             before='int n[] = {2, 5, 9, 14};\nint key = 9;', after='if (p != NULL) {\n    printf("%d\\n", *p);\n}', shows='9\n', head='stdlib.h', words='search find binary sorted lookup key'),
+             program='#include <stdio.h>\n#include <stdlib.h>\n\nint order(const void *a,\n          const void *b) {\n    const int *x = a;\n    const int *y = b;\n    return *x - *y;\n}\n\nint main(void) {\n    int n[] = {2, 5, 9, 14};\n    int key = 9;\n    int *p = bsearch(&key, n, 4,\n        sizeof n[0], order);\n    if (p != NULL) {\n        printf("%d\\n", *p);\n    }\n    return 0;\n}\n',
+             shows='9\n', head='stdlib.h', words='search find binary sorted lookup key'),
 
     language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
              top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
@@ -246,6 +247,28 @@ ENTRIES = [
              'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.', head='stdint.h',
              before='uint8_t b[4];\nFILE *f = fopen("main.c", "rb");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("%zu\\n", got);', shows='4\n', words='file read bytes binary end'),
+    language('declaration', OWN, 'int name(int n);', 'A declaration: the first line of a function, with a semicolon in place of its body.',
+             'int twice(int n);', 'Function Declarations', note='It lets a file call a function that another file defines. A header holds the declarations that the files share.',
+             top=True, after='printf("%d\\n", twice(21));', last=True, extra='int twice(int n) {\n    return n * 2;\n}', shows='42\n',
+             code=r'(?m)^(?:\w+ )+\**\w+\([^()]*\);$', words='prototype header declare'),
+    language('static', OWN, 'static', 'In front of a function, or of a variable outside every function: only its own file can use it.',
+             'static int part(int price) {\n    return price / 5;\n}', 'Static Functions', note='Another file may then have a function or a variable with the same name. '
+             'A variable outside every function lasts for the whole run.', top=True, after='printf("%d\\n", part(100));', last=True, shows='20\n',
+             code=r'\bstatic\b', words='file private hide keep'),
+    language('include-file', TOP, '#include "name.h"', 'Puts the lines of a header of your own program in this place, before GCC compiles the file.',
+             '#include "twice.h"', 'Header Files', note='Quotation marks name a file in the folder of the program. Angle brackets name a header that comes with C.',
+             program='#file main.c\n#include <stdio.h>\n#include "twice.h"\n\nint main(void) {\n    printf("%d\\n", twice(21));\n    return 0;\n}\n'
+                     '#file twice.h\nint twice(int n);\n#file twice.c\n#include "twice.h"\n\nint twice(int n) {\n    return n * 2;\n}\n',
+             shows='42\n', code=r'#include "', words='header file own several'),
+    language('include-guard', TOP, '#ifndef NAME_H … #endif', 'An include guard. The lines of a header count only once, also when the header comes in twice.',
+             '#ifndef POINT_H\n#define POINT_H\n\nstruct point {\n    int x;\n    int y;\n};\n\n#endif', 'Header Files',
+             note='The define line makes the name known. The ifndef line keeps the lines up to #endif only while the name is not known.',
+             top=True, before='struct point p = {3, 4};', after='printf("%d\\n", p.x + p.y);', last=True, shows='7\n', code=r'#ifndef\b', words='header twice once define'),
+    {'id': 'linker', 'group': BUILD, 'name': 'undefined reference to `name\'', 'what': 'A message of the linker: a file calls the function name, and no file defines it.',
+     'example': "undefined reference to `area'", 'note': 'It names no line. Look for the definition, and its spelling. Two definitions of one name give multiple definition.',
+     'code': r'undefined reference|multiple definition',
+     'faulty': '#include <stdio.h>\n\nint area(int w, int h);\n\nint main(void) {\n    printf("%d\\n", area(3, 4));\n    return 0;\n}\n',
+     'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Link-Options.html', 'words': 'gcc ld link linker fault mistake build'},
     {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
      'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
      'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
@@ -265,10 +288,11 @@ def program(entry):
     lines = [f'#include <{name}>' for name in ['stdio.h', *heads]]
     if entry.get('whole'):
         return entry['example'] + '\n'
-    # above: a function that the example calls, at the top of the program.
-    top = entry['example'] if entry.get('top') else entry.get('above', '')
-    body = [entry.get('before', ''), '' if entry.get('top') or entry.get('last') else entry['example'], entry.get('after', '')]
-    return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}']) + '\n'
+    top = entry['example'] if entry.get('top') else ''
+    body = [entry.get('before', ''), '' if top or entry.get('last') else entry['example'], entry.get('after', '')]
+    if entry.get('program'):
+        return entry['program']
+    return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}', *filter(None, [entry.get('extra')])]) + '\n'
 
 
 def shown(page):

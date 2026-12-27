@@ -28,7 +28,8 @@ const assert = require('node:assert/strict');
     const focused = selector => page.evaluate(value => document.activeElement.matches(value), selector);
     const storage = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).sort()));
     const stored = async id => JSON.parse((await storage())[KEY + id] ?? 'null');
-    const code = () => page.inputValue('[data-code]');
+    // In the page's own world, where a program of several files has its value (program-tabs.mjs).
+    const code = () => page.locator('[data-code]').evaluate(node => node.value);
     // Just after Try again a tap on a choice is ignored, as part of a double tap.
     const settle = () => page.waitForTimeout(600);
 

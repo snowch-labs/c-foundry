@@ -70,7 +70,7 @@ SHARED = {
     'pages': [
         steps('tabs', 'early', 'motion'),
         steps('lesson', 'whole', 'saved', 'repeat', 'places', 'quiet'),
-        steps('answer'), steps('start'),
+        steps('answer'), steps('start'), [check('file-tabs-browser')],
         [check('browser'), check('chapter-end-browser'), check('manuals-browser'), check('pictures-browser'), check('pilot-browser'), check('repeat-browser'), check('stay-browser'), check('update-browser')],
     ],
     'linux': [

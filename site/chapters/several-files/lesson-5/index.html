@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>14.5 A function a file keeps to itself · Chapter 14 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=adf70f27801d">
+<script src="../../../theme.js?v=adf70f27801d"></script>
+<script type="module" src="../../../app.mjs?v=adf70f27801d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="several-files-5" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">14.5 A function a file keeps to itself</h1>
+<div class="intro">
+<p>Both files have a function called part, with different bodies. In tax.c, line 2 starts with static.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-several-files-5">main.c<span class="visually-hidden"> for lesson 14.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 14.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</pre>
+<textarea id="code-several-files-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="25" aria-describedby="position-several-files-5">#file main.c
+#include &lt;stdio.h&gt;
+
+int with_tax(int price);
+
+// Half of a price
+int part(int price) {
+    return price / 2;
+}
+
+int main(void) {
+    printf(&quot;%d\n&quot;, with_tax(100));
+    printf(&quot;%d\n&quot;, part(100));
+    return 0;
+}
+
+#file tax.c
+// Only tax.c can call this part.
+static int part(int price) {
+    return price / 5;
+}
+
+int with_tax(int price) {
+    return price + part(price);
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-several-files-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-several-files-5" data-predict data-answer="A" data-answer-text="120 and 50">
+<p><span class="lesson-question" id="question-several-files-5">Two functions are called part. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-several-files-5">
+<label class="lesson-choice"><input type="radio" name="predict-several-files-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">120
+50</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">150
+50</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>The linker: part is defined twice</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> static keeps the part of tax.c to tax.c. with_tax calls that part, a fifth of the price, and main calls its own part, a half.</template>
+<template data-feedback="B"><strong>You chose B.</strong> with_tax is in tax.c, so its call goes to the part of tax.c, a fifth of the price. The part of main.c is for main.c.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Without static on line 2 of tax.c, the linker would say that. With static, the part of tax.c is not shared, so the two do not meet.</template>
+<template data-feedback=""><strong>Answer: 120 and 50.</strong> static keeps the part of tax.c to tax.c. with_tax calls that part, a fifth of the price, and main calls its own part, a half.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which line of Output comes from the part of main.c?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 14.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-several-files-5">Output<span class="visually-hidden"> of lesson 14.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-several-files-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>120
+50</pre>
+<p>A function is shared with every file of the program: the linker joins a call in one file to the definition in another, as in Lesson 14.1. So two shared functions may not have the same name.</p>
+<p>The word static in front of a function keeps it to its own file. Only calls in tax.c reach the part of tax.c, and the linker does not offer it to the other files. So main.c can have a part of its own.</p>
+<p>Make a function static when only its own file calls it, as with a helper of a function that the file shares. Then its name cannot clash with a name in another file, and a reader knows at once that no other file uses it.</p>
+<h3>Watch for</h3>
+<p>A header lists what a file shares. A static function has no place in a header.</p>
+<p class="takeaway"><strong>Remember:</strong> static in front of a function keeps it to its own file.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In tax.c, take static away from line 2. Predict what the linker says.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-several-files-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{7, 3, 9, 4\}" data-fix-variant-replacement="{7, 3, 11, 4}" data-fix-variant-find="the line with the four numbers" data-fix-variant-change="11 in place of 9" aria-label="Fix this code">
+<p data-fix-goal>Two files each have a helper called bigger. The program should show the largest of four numbers, and the larger of 5 and 8, but the linker stops the build.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Largest: 9
+Bigger: 8</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#file main.c
+#include &lt;stdio.h&gt;
+
+int largest(int *nums, int n);
+
+// The larger of two numbers
+int bigger(int a, int b) {
+    if (a &gt; b) {
+        return a;
+    }
+    return b;
+}
+
+int main(void) {
+    int nums[4] = {7, 3, 9, 4};
+    int big = largest(nums, 4);
+    printf(&quot;Largest: %d\n&quot;, big);
+    int b = bigger(5, 8);
+    printf(&quot;Bigger: %d\n&quot;, b);
+    return 0;
+}
+
+#file largest.c
+// A helper for largest
+int bigger(int a, int b) {
+    if (a &gt; b) {
+        return a;
+    }
+    return b;
+}
+
+int largest(int *nums, int n) {
+    int big = nums[0];
+    for (int i = 1; i &lt; n; i++) {
+        big = bigger(big, nums[i]);
+    }
+    return big;
+}</code></pre>
+<pre data-fix-variant-target hidden>Largest: 11
+Bigger: 8</pre>
+<template data-fix-hint data-phase="build" data-when-error="undefined reference to `bigger&#x27;">Now the linker finds no bigger for a call. Keep both helpers, and keep each to its own file.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*static int bigger)">Keep both helpers, and keep the one of largest.c to its own file with static. That is what this lesson is about.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="implicit declaration">GCC warns that bigger has no declaration in largest.c. Keep the helper of largest.c, and keep it to its own file.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the four numbers in main.c. The page changes it to check your program again.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed 9 to 11, and Output did not show Largest: 11. Keep largest looking at every number.</template>
+<template data-hint-general>main.c and largest.c each have a function called bigger: on line 6 of main.c and on line 2 of largest.c. The helper in largest.c is only for largest. Is it kept to its own file?</template>
+<template data-fix-pass>One bigger is static now, so it stays in its own file, and the two no longer meet.</template>
+<template data-answer data-answer-lines="24-25"><p>In largest.c, lines 1 and 2 should be:</p>
+<pre class="code-block">// A helper for largest
+static int bigger(int a, int b) {</pre>
+<p>Then only largest.c can call its bigger.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 14.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 14.6 A variable a file keeps</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 14.4 A header included twice</a><a rel="next" href="../lesson-6/">Next: 14.6 A variable a file keeps</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
