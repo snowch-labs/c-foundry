@@ -131,7 +131,11 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 15 .* Planned/);
+    // Part 2 is written to its end, Chapter 15. Part 3 starts with Chapter 16 and plans the rest.
+    const second = await parts.nth(1).ariaSnapshot();
+    assert.match(second, /link "Chapter 15 Finding faults"/);
+    assert.doesNotMatch(second, /Planned/);
+    assert.match(await parts.nth(2).ariaSnapshot(), /link "Chapter 16 Counting work"[^]*Chapter 17 .* Planned/);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
