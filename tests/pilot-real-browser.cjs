@@ -227,6 +227,7 @@ const PART = process.env.PART || 'all';
         assert.equal(await output('lesson-4'), 'milk\neggs');
         await fill('lesson-4', original);
       },
+      'counting-work': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>16.6 Predict, then count · Chapter 16 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d55b98a241c4">
+<script src="../../../theme.js?v=d55b98a241c4"></script>
+<script type="module" src="../../../app.mjs?v=d55b98a241c4"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="counting-work-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">16.6 Predict, then count</h1>
+<div class="intro">
+<p>A good prediction says what a count will show, so that the count can prove it wrong. Here, predict how many times more steps work(2000) takes than work(1000). Line 19 divides the two counts.</p>
+<p>Line 7 runs j only up to i. So the inner loop runs 0, 1, 2 and more times: about half the pairs of <a href="../lesson-2/">Lesson 16.2</a>.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-counting-work-6">main.c<span class="visually-hidden"> for lesson 16.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 16.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</pre>
+<textarea id="code-counting-work-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="22" aria-describedby="position-counting-work-6">#include &lt;stdio.h&gt;
+
+long long work(int n) {
+    long long steps = 0;
+    for (int i = 0; i &lt; n; i++) {
+        int j = 0;
+        while (j &lt; i) {
+            steps++;
+            j++;
+        }
+    }
+    return steps;
+}
+
+int main(void) {
+    long long a = work(1000);
+    long long b = work(2000);
+    printf(&quot;%lld %lld\n&quot;, a, b);
+    double r = (double) b / a;
+    printf(&quot;%.1f\n&quot;, r);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-counting-work-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-counting-work-6" data-predict data-answer="B" data-answer-text="4.0">
+<p><span class="lesson-question" id="question-counting-work-6">What does line 20 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-counting-work-6">
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2.0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4.0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> Half the pairs is still a loop inside a loop. Twice the n makes both loops run twice as long, so the steps grow about 4 times.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Half of n × n still grows like n × n: twice the n, four times the steps.</template>
+<template data-feedback=""><strong>Answer: 4.0.</strong> Half of n × n still grows like n × n: twice the n, four times the steps.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many times more steps did work(2000) take?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 16.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-counting-work-6">Output<span class="visually-hidden"> of lesson 16.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-counting-work-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>499500 1999000
+4.0</pre>
+<p>The inner loop runs 0, 1, 2, … up to n - 1 times: about half of n × n steps in all. Half is a fixed number, so it does not change how the steps grow. work is O(n²), like pairs in Lesson 16.2.</p>
+<p>Real times grow in the same way. This page cannot measure them well: its Linux runs inside your browser, and the browser shares the computer with other work. The times below were recorded on a computer, not on this page:</p>
+<div class="table-box"><table><caption>Recorded on 27 December 2026: work(n) built with GCC 13.3 without optimisation, on a Linux server with an Intel Xeon at 2.3 GHz. Each time is the middle one of five runs.</caption><thead><tr><th scope="col">n</th><th scope="col">Steps</th><th scope="col">Time</th></tr></thead><tbody><tr><td>10000</td><td>49995000</td><td>19 ms</td></tr>
+<tr><td>20000</td><td>199990000</td><td>76 ms</td></tr>
+<tr><td>40000</td><td>799980000</td><td>303 ms</td></tr></tbody></table></div>
+<p>Each time n doubles, the time grows about 4 times, as the counts said. On another computer the times differ, but the 4 stays.</p>
+<h3>Watch for</h3>
+<p>Change only the size. A count for the first value and a count for a value that is not there compare two cases, not two sizes (see <a href="../lesson-4/">Lesson 16.4</a>).</p>
+<p class="takeaway"><strong>Remember:</strong> Predict the growth from the loops. Then check it with counts for n and for 2n: about 2 times more means O(n), about 4 times O(n²).</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change i to n in line 7, so that the inner loop does every pair. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-counting-work-6" data-fix data-fix-variant-pattern="count\(a, 20, -1\)" data-fix-variant-replacement="count(a, 20, 30)" data-fix-variant-find="the line with count(a, 20, -1)" data-fix-variant-change="a search for 30, which is in the list, in the first count" aria-label="Fix this code">
+<p data-fix-goal>The program should compare the worst case of a search for 20 and for 40 values: a value that is not in the list. Twice the values should give twice the steps. Now line 22 looks for 0, which is the first value.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>20 40
+2.0</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int count(int *a, int n, int want) {
+    int steps = 0;
+    for (int i = 0; i &lt; n; i++) {
+        steps++;
+        if (a[i] == want) {
+            break;
+        }
+    }
+    return steps;
+}
+
+int main(void) {
+    int a[40];
+    for (int i = 0; i &lt; 40; i++) {
+        a[i] = i * 3;
+    }
+    // Worst case: a value that is
+    // not in the list
+    int s = count(a, 20, -1);
+    int b = count(a, 40, 0);
+    printf(&quot;%d %d\n&quot;, s, b);
+    double r = (double) b / s;
+    printf(&quot;%.1f\n&quot;, r);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>11 40
+3.6</pre>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])20 20\n1\.0(?![\s\S])">Both counts are for 20 values now. The second one should search all 40 values.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])20 (?:[1-9]|[1-3]\d)\n">The second search stops before it has compared all 40 values. Does it look for a value that is not in the list?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with count(a, 20, -1).</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the first count to look for 30, which is in the list, and Output did not show 11 40 and 3.6. Keep the search as it is, and change only what the second count looks for.</template>
+<template data-hint-general>The two searches should differ only in the number of values. Look at what each one looks for.</template>
+<template data-fix-pass>Both searches look for a value that is not there, so only the size differs: twice the values, twice the steps.</template>
+<template data-answer data-answer-lines="22"><p>Look for a value that is not in the list:</p>
+<pre class="code-block">    int b = count(a, 40, -1);</pre>
+<p>Both searches now look for -1, which is not in the list.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 16.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 16 task: fewer steps in order</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 16.5 A room that doubles</a><a rel="next" href="../task/">Next: Chapter 16 task: fewer steps in order</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

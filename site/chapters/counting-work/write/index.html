@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: steps for a table · Chapter 16 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d55b98a241c4">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d55b98a241c4">
+<script src="../../../theme.js?v=d55b98a241c4"></script>
+<script type="module" src="../../../app.mjs?v=d55b98a241c4"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="counting-work-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: steps for a table</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>The program asks how many rows a table has. For that many rows, twice as many and four times as many, it counts the steps of two pieces of work, and shows them on one line. The first is a search for an id that is not in the table: one step for each row. The second checks every pair of two different rows: one step for each pair.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 10.</p>
+<div class="wanted-output"><pre data-task-shown>Rows? <b class="program-typed">10</b>
+10 rows: 10 and 45
+20 rows: 20 and 190
+40 rows: 40 and 780</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Write a function that gets the number of rows, counts one step for each row in a loop, and hands back the count.</li>
+<li>Write a second function that counts one step for each pair of two different rows, with a loop inside a loop.</li>
+<li>In main, ask for the number of rows with scanf. Then show the line for that number, for twice that number and for four times it.</li>
+</ol><p>Count the steps with loops, so that the program does the work that it counts. You choose the names of your functions and variables. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your functions go above main, and the rest of main above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: each pair once</summary><p>Start the inner loop at the row after i, so that each pair of two different rows comes once:</p><div class="project-code"><pre class="code-block">int j = i + 1;</pre></div></details>
+<details class="step-more"><summary>Hint 3: three lines</summary><p>A loop that runs three times can show one line and then double the number of rows.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+// function for the search:
+//     a loop over n rows, count
+// function for the pairs:
+//     a loop inside a loop, count
+// main:
+//     ask for the number of rows
+//     three times:
+//         show the line
+//         double the number of rows
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>The function <code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+<li>Write a function that hands back a value (<a href="../../functions/lesson-1/">Lesson 4.1</a>)</li>
+<li>Count the steps of a loop (<a href="../lesson-1/">Lesson 16.1</a>)</li>
+<li>A loop inside a loop, and each pair once (<a href="../lesson-2/">Lesson 16.2</a>)</li>
+</ul>
+<p>The first line of your program includes <code>stdio.h</code> for printf and scanf.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-counting-work-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-counting-work-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-counting-work-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-counting-work-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-counting-work-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-counting-work-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+int scan(int n) {
+    int steps = 0;
+    for (int i = 0; i &lt; n; i++) {
+        steps++;
+    }
+    return steps;
+}
+
+int pairs(int n) {
+    int steps = 0;
+    for (int i = 0; i &lt; n; i++) {
+        int j = i + 1;
+        while (j &lt; n) {
+            steps++;
+            j++;
+        }
+    }
+    return steps;
+}
+
+int main(void) {
+    int n = 0;
+    printf(&quot;Rows? &quot;);
+    scanf(&quot;%d&quot;, &amp;n);
+    for (int k = 0; k &lt; 3; k++) {
+        printf(&quot;%d rows: &quot;, n);
+        printf(&quot;%d and &quot;, scan(n));
+        printf(&quot;%d\n&quot;, pairs(n));
+        n = n * 2;
+    }
+    return 0;
+}</pre>
+<p>The steps of the search double with the rows, and the steps of the pairs grow about four times.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["10"], "turns": ["Rows? ", "10 rows: 10 and 45\n20 rows: 20 and 190\n40 rows: 40 and 780\n"]}, {"lines": ["2"], "turns": ["Rows? ", "2 rows: 2 and 1\n4 rows: 4 and 6\n8 rows: 8 and 28\n"]}, {"lines": ["3"], "turns": ["Rows? ", "3 rows: 3 and 3\n6 rows: 6 and 15\n12 rows: 12 and 66\n"]}, {"lines": ["100"], "turns": ["Rows? ", "100 rows: 100 and 4950\n200 rows: 200 and 19900\n400 rows: 400 and 79800\n"]}, {"lines": ["0"], "turns": ["Rows? ", "0 rows: 0 and 0\n0 rows: 0 and 0\n0 rows: 0 and 0\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])10 rows: 10 and 100\n20 rows: 20 and 400\n40 rows: 40 and 1600\n?(?![\s\S])"><span>Your pairs count every i with every j, also a row with itself, and each pair twice. Start the inner loop after the outer one.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])10 rows: 10 and 45\n10 rows: 10 and 45\n10 rows: 10 and 45\n?(?![\s\S])"><span>The three lines are the same. Double the number of rows after each line.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the question with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does main end with return 0?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another number. Ask only once, for the number of rows.</span></template>
+<template data-hint-general><span>Compare the question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program that counts the steps of two pieces of work, from an empty file. Twice the rows: twice the steps for the search, about four times for the pairs.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 16 task: fewer steps in order</a><a href="../">Back to Chapter 16 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
