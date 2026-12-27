@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: eight lamps · Chapter 12 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="bits-bytes-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: eight lamps</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what chapters 1 to 12 have shown.</p>
+<p>One byte keeps eight lamps: bit 0 for lamp 1, and bit 7 for lamp 8. The program asks for lamp numbers until you type 0. A number from 1 to 8 switches that lamp on, and a number from -1 to -8 switches it off. Then the program shows the lamps, lamp 1 first, with * for a lamp that is on and . for a lamp that is off. Last, it shows the byte in hexadecimal.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 1, 3, 7, -3 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Lamp? <b class="program-typed">1</b>
+Lamp? <b class="program-typed">3</b>
+Lamp? <b class="program-typed">7</b>
+Lamp? <b class="program-typed">-3</b>
+Lamp? <b class="program-typed">0</b>
+*.....*.
+Byte: 41</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Make a uint8_t for the lamps, all off. Ask for numbers in a loop, and leave the loop when the number is 0.</li>
+<li>For a number above 0, make the lamp’s bit 1. For a number below 0, make the bit of the lamp with the number without its minus sign 0.</li>
+<li>After the loop, test each of the eight bits and show * or a dot. Then show the byte.</li>
+</ol><p>You choose the names of your variables. You can also build the program in another way. When your program ends, the page types other numbers into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your lines go above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the place of a lamp</summary><p>Lamp n has bit n - 1, because the bits count from 0. For a number below 0, the lamp is the number with its sign turned round:</p><div class="project-code"><pre class="code-block">int lamp = -n;</pre></div></details>
+<details class="step-more"><summary>Hint 3: on and off</summary><p>The sign | with a mask makes a bit 1. The sign &amp; with a flipped mask, made with ~, makes a bit 0. Both keep the other bits.</p></details>
+<details class="step-more"><summary>Hint 4: the line of lamps</summary><p>A loop over the places 0 to 7 tests each bit with &amp; and a mask, and prints * if the result is not 0.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// main:
+//     the lamps, all off
+//     ask for a number
+//     while it is not 0:
+//         above 0: bit on
+//         below 0: bit off
+//         ask again
+//     for each of the 8 bits:
+//         show * or .
+//     show the byte with %x
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li><code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+<li>A <code>while</code> loop goes on for as long as a condition is true (<a href="../../decisions-loops/lesson-5/">Lesson 3.5</a>)</li>
+<li>The conversion <code>%x</code> shows a number in hexadecimal (<a href="../lesson-1/">Lesson 12.1</a>)</li>
+<li>The sign &lt;&lt; moves the bits of a number to the left (<a href="../lesson-2/">Lesson 12.2</a>)</li>
+<li>A mask with &amp; tells whether one bit is 1 (<a href="../lesson-3/">Lesson 12.3</a>)</li>
+<li>The sign | makes one bit 1 (<a href="../lesson-4/">Lesson 12.4</a>)</li>
+<li>A flipped mask with &amp; makes one bit 0 (<a href="../lesson-5/">Lesson 12.5</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and scanf, and <code>stdint.h</code> for uint8_t.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-bits-bytes-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-bits-bytes-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-bits-bytes-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-bits-bytes-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-bits-bytes-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-bits-bytes-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint8_t lamps = 0;
+    int n = 0;
+    printf(&quot;Lamp? &quot;);
+    scanf(&quot;%d&quot;, &amp;n);
+    while (n != 0) {
+        if (n &gt; 0) {
+            lamps = lamps | (1u &lt;&lt; (n - 1));
+        } else {
+            lamps = lamps &amp; ~(1u &lt;&lt; (-n - 1));
+        }
+        printf(&quot;Lamp? &quot;);
+        scanf(&quot;%d&quot;, &amp;n);
+    }
+    for (int i = 0; i &lt; 8; i++) {
+        if (lamps &amp; (1u &lt;&lt; i)) {
+            printf(&quot;*&quot;);
+        } else {
+            printf(&quot;.&quot;);
+        }
+    }
+    printf(&quot;\nByte: %x\n&quot;, lamps);
+    return 0;
+}</pre>
+<p>Lamp n has bit n - 1. A lamp that is switched on twice stays on, and a lamp that is off stays off when it is switched off.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["1", "3", "7", "-3", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "*.....*.\nByte: 41\n"]}, {"lines": ["0"], "turns": ["Lamp? ", "........\nByte: 0\n"]}, {"lines": ["2", "2", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", ".*......\nByte: 2\n"]}, {"lines": ["5", "-5", "-5", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "........\nByte: 0\n"]}, {"lines": ["1", "2", "3", "4", "5", "6", "7", "8", "-1", "0"], "turns": ["Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", "Lamp? ", ".*******\nByte: fe\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\.\.\*\.\.\.\.\.\nByte: 4\n?(?![\s\S])"><span>Lamp 2 is off, and lamp 3 is on. Switching a lamp on twice should leave it on: make its bit 1 whether it was 1 or not.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\.\.\.\.\*\.\.\.\nByte: 10\n?(?![\s\S])"><span>Switching off a lamp that was off already has switched it on. Make the bit 0, whether it was 1 or 0.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\*\.\*\.\.\.\*\.\nByte: 45\n?(?![\s\S])"><span>Lamp 3 is still on. A negative number should switch its lamp off.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:\.\*\.\.\.\.\.\*\nByte: 41|\.\.\.\.\.\.\*\.\nByte: 2)\n?(?![\s\S])"><span>The lamps stand the wrong way round. Lamp 1 comes first, on the left.</span></template>
+<template data-task-hint data-phase="output" data-when-turn="^5$" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>The program asks its questions, and then prints nothing yet. The next part of the list above says what to add.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Is the last line of <code>main</code> the return line?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another lamp after 0. Leave the loop when the number is 0.</span></template>
+<template data-hint-general><span>Compare each question and each line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program that keeps eight lamps in the bits of one byte, from an empty file.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 12 task: bytes in an agreed order</a><a href="../">Back to Chapter 12 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>12.1 Numbers in hexadecimal · Chapter 12 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Lesson 1 of 7</span></p>
+<article id="lesson-1" data-lesson="bits-bytes-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">12.1 Numbers in hexadecimal</h1>
+<div class="intro">
+<p>A computer keeps every number as bits, and each bit is 0 or 1. Programs that work with bits often write numbers in hexadecimal, or hex for short, with sixteen digits: 0 to 9, and then a to f for 10 to 15.</p>
+<p>In C, a number in hexadecimal starts with <code>0x</code> in front of its digits. The conversion <code>%x</code> makes printf show a number in hexadecimal.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-bits-bytes-1">main.c<span class="visually-hidden"> for lesson 12.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 12.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-bits-bytes-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-bits-bytes-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int light = 0xff;
+    printf(&quot;%d\n&quot;, light);
+    printf(&quot;%x\n&quot;, light);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-bits-bytes-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-bits-bytes-1" data-predict data-answer="B" data-answer-text="255 ff">
+<p><span class="lesson-question" id="question-bits-bytes-1">Line 4 writes the number in hexadecimal. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-bits-bytes-1">
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">0xff
+ff</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">255
+ff</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">255
+0xff</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The variable does not remember how the number was written. It holds the number 255, and the conversion %d shows it in decimal.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The variable holds the number 255. The conversion %d shows it in decimal, and %x shows it in hexadecimal.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The conversion %x shows only the digits of the number, without 0x in front.</template>
+<template data-feedback=""><strong>Answer: 255, then ff.</strong> The variable holds the number 255. The conversion %d shows it in decimal, and %x shows it in hexadecimal.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Do the two lines of Output show the same number?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 12.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-bits-bytes-1">Output<span class="visually-hidden"> of lesson 12.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-bits-bytes-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>255
+ff</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 146" role="img" aria-label="The number 0xff as eight bits, all 1. The first f stands for the four bits on the left, worth 15 times 16. The second f stands for the four bits on the right, worth 15. Together they make 255."><text class="fig-tag" x="96" y="26" text-anchor="middle">f</text><text class="fig-tag" x="264" y="26" text-anchor="middle">f</text><rect class="fig-box" x="20" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="39" y="64" text-anchor="middle">1</text><rect class="fig-box" x="58" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="77" y="64" text-anchor="middle">1</text><rect class="fig-box" x="96" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="115" y="64" text-anchor="middle">1</text><rect class="fig-box" x="134" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="153" y="64" text-anchor="middle">1</text><rect class="fig-box" x="188" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="207" y="64" text-anchor="middle">1</text><rect class="fig-box" x="226" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="245" y="64" text-anchor="middle">1</text><rect class="fig-box" x="264" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="283" y="64" text-anchor="middle">1</text><rect class="fig-box" x="302" y="36" width="38" height="40" rx="6"/><text class="fig-value" x="321" y="64" text-anchor="middle">1</text><text class="fig-under" x="96" y="100" text-anchor="middle">worth 15 × 16</text><text class="fig-under" x="264" y="100" text-anchor="middle">worth 15</text><text class="fig-name" x="180" y="132" text-anchor="middle">15 × 16 + 15 = 255</text></svg>
+<figcaption>Each hex digit stands for four bits. Two hex digits make one byte.</figcaption>
+</figure>
+<div class="table-box"><table><caption>The same numbers in both ways</caption><thead><tr><th scope="col">Decimal</th><th scope="col">Hexadecimal</th></tr></thead><tbody><tr><td>9</td><td><code>0x9</code></td></tr>
+<tr><td>10</td><td><code>0xa</code></td></tr>
+<tr><td>15</td><td><code>0xf</code></td></tr>
+<tr><td>16</td><td><code>0x10</code></td></tr>
+<tr><td>255</td><td><code>0xff</code></td></tr></tbody></table></div>
+<p>One hex digit counts from 0 to 15, as four bits do. So each hex digit stands for four bits, and two hex digits stand for one byte of eight bits. That is why programs write bits and bytes in hexadecimal.</p>
+<p>The number is the same however you write it. Only printf decides how it looks, with <code>%d</code> in decimal or <code>%x</code> in hexadecimal.</p>
+<h3>Watch for</h3>
+<p>A number without 0x in front is a decimal number. So 10 is ten, but <code>0x10</code> is sixteen.</p>
+<p class="takeaway"><strong>Remember:</strong> A number that starts with 0x is written in hexadecimal. It is the same number: %d shows it in decimal, and %x in hexadecimal.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 0xff to 0x100. Predict both lines.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-bits-bytes-1" data-fix data-fix-variant-pattern="red\s*=\s*0xff\b" data-fix-variant-replacement="red = 0x10" data-fix-variant-find="the line that sets red to 0xff" data-fix-variant-change="red as 0x10" aria-label="Fix this code">
+<p data-fix-goal>A web page writes the colour orange as ff, 80 and 00 in hexadecimal: its red, green and blue. The program should show the three numbers in decimal. One number in the program is written wrongly.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>255 128 0</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int red = 0xff;
+    int green = 80;
+    int blue = 0x00;
+    printf(&quot;%d %d %d\n&quot;, red, green,
+           blue);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>16 128 0</pre>
+<template data-fix-hint data-phase="output" data-when-output="^ff [0-9a-f]+ 0$">Output shows the numbers in hexadecimal. The program should show them in decimal, as %d does.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets red to 0xff.</template>
+<template data-fix-hint data-phase="variant-fail">The page set red to 0x10, and Output did not show 16 128 0. Let printf show the values of the variables.</template>
+<template data-hint-general>A number without 0x in front is a decimal number. Which of the three numbers is not written in hexadecimal?</template>
+<template data-fix-pass>Each number is now written as the web page gives it, and printf shows it in decimal.</template>
+<template data-answer data-answer-lines="5"><p>Write the green part in hexadecimal:</p>
+<pre class="code-block">    int green = 0x80;</pre>
+<p>The number 0x80 is 128.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 12.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 12.2 Moving bits</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 12 lessons</a><a rel="next" href="../lesson-2/">Next: 12.2 Moving bits</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

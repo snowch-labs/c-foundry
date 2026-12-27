@@ -66,6 +66,14 @@
     {"lesson": "more-pointers-3", "replace": [["int key = 2;", "int key = 0;"]], "output": "Hello", "status": 0},
     {"lesson": "more-pointers-4", "replace": [["show(&n, 'c')", "show(&n, 'i')"]], "output": "65", "status": 0},
     {"lesson": "more-pointers-5", "replace": [["*y - *x", "*x - *y"]], "output": "1 3 7 9", "status": 0},
-    {"lesson": "more-pointers-6", "replace": [["    printf(\"%s\\n\", fruit);", "    make_plum(fruit);\n    printf(\"%s\\n\", fruit);"]], "output": "apple pear", "status": 0, "warns": "set but not used"}
+    {"lesson": "more-pointers-6", "replace": [["    printf(\"%s\\n\", fruit);", "    make_plum(fruit);\n    printf(\"%s\\n\", fruit);"]], "output": "apple pear", "status": 0, "warns": "set but not used"},
+    {"lesson": "bits-bytes-1", "replace": [["0xff", "0x100"]], "output": "256\n100", "status": 0},
+    {"lesson": "bits-bytes-2", "replace": [["1u << 3", "1u << 31"]], "output": "2147483648 f", "status": 0},
+    {"lesson": "bits-bytes-3", "replace": [["0x0d", "0x0b"]], "output": "0 2", "status": 0},
+    {"lesson": "bits-bytes-4", "replace": [["open = open | (1u << 2);", "open = open + (1u << 2);"]], "output": "7\nb", "status": 0},
+    {"lesson": "bits-bytes-5", "replace": [["0x1f", "0x1b"]], "output": "27", "status": 0},
+    {"lesson": "bits-bytes-5", "replace": [["0x1f", "0x1b"], ["open & ~(1u << 2)", "open ^ (1u << 2)"]], "output": "31", "status": 0},
+    {"lesson": "bits-bytes-6", "replace": [["0x12345678", "0x00000102"]], "output": "2 1 0 0", "status": 0},
+    {"lesson": "bits-bytes-7", "replace": [["        n = n | (part << (8 * i));", "        n = n | (part << (24 - 8 * i));"]], "output": "78563412", "status": 0}
   ]
 }

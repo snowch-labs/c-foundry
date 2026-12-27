@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>12.2 Moving bits · Chapter 12 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b8985c4fa6db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b8985c4fa6db">
+<script src="../../../theme.js?v=b8985c4fa6db"></script>
+<script type="module" src="../../../app.mjs?v=b8985c4fa6db"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Lesson 2 of 7</span></p>
+<article id="lesson-2" data-lesson="bits-bytes-2" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">12.2 Moving bits</h1>
+<div class="intro">
+<p>The bits of a number stand in places, numbered from 0 at the right. Each place is worth twice the place to its right.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 360 104" role="img" aria-label="Eight boxes for the bits of the number 1, with places 7 to 0 from left to right. Only place 0, at the right, holds a 1. Under the places their worth: 128, 64, 32, 16, 8, 4, 2 and 1."><text class="fig-under" x="313" y="22" text-anchor="middle">0</text><text class="fig-under" x="275" y="22" text-anchor="middle">1</text><text class="fig-under" x="237" y="22" text-anchor="middle">2</text><text class="fig-under" x="199" y="22" text-anchor="middle">3</text><text class="fig-under" x="161" y="22" text-anchor="middle">4</text><text class="fig-under" x="123" y="22" text-anchor="middle">5</text><text class="fig-under" x="85" y="22" text-anchor="middle">6</text><text class="fig-under" x="47" y="22" text-anchor="middle">7</text><rect class="fig-box" x="28" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="47" y="58" text-anchor="middle">0</text><rect class="fig-box" x="66" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="85" y="58" text-anchor="middle">0</text><rect class="fig-box" x="104" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="123" y="58" text-anchor="middle">0</text><rect class="fig-box" x="142" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="161" y="58" text-anchor="middle">0</text><rect class="fig-box" x="180" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="199" y="58" text-anchor="middle">0</text><rect class="fig-box" x="218" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="237" y="58" text-anchor="middle">0</text><rect class="fig-box" x="256" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="275" y="58" text-anchor="middle">0</text><rect class="fig-box" x="294" y="30" width="38" height="40" rx="6"/><text class="fig-value" x="313" y="58" text-anchor="middle">1</text><text class="fig-under" x="313" y="94" text-anchor="middle">1</text><text class="fig-under" x="275" y="94" text-anchor="middle">2</text><text class="fig-under" x="237" y="94" text-anchor="middle">4</text><text class="fig-under" x="199" y="94" text-anchor="middle">8</text><text class="fig-under" x="161" y="94" text-anchor="middle">16</text><text class="fig-under" x="123" y="94" text-anchor="middle">32</text><text class="fig-under" x="85" y="94" text-anchor="middle">64</text><text class="fig-under" x="47" y="94" text-anchor="middle">128</text></svg>
+<figcaption>The number 1 in eight bits.</figcaption>
+</figure>
+<p>The sign <code>&lt;&lt;</code> moves every bit of a number to the left by some places, and <code>&gt;&gt;</code> moves them to the right. The u in 1u makes the number unsigned.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-bits-bytes-2">main.c<span class="visually-hidden"> for lesson 12.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 12.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<textarea id="code-bits-bytes-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="8" aria-describedby="position-bits-bytes-2">#include &lt;stdio.h&gt;
+
+int main(void) {
+    unsigned int bit = 1u &lt;&lt; 3;
+    unsigned int high = 0xf0u &gt;&gt; 4;
+    printf(&quot;%u %x\n&quot;, bit, high);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-bits-bytes-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-bits-bytes-2" data-predict data-answer="B" data-answer-text="8">
+<p><span class="lesson-question" id="question-bits-bytes-2">Line 4 moves the bits of 1 three places to the left. What is the first number in Output?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-bits-bytes-2">
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1000</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">4</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The conversion %u shows the number in decimal, and not its bits. The 1 moves from place 0 to place 3, which is worth 8.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The 1 moves from place 0 to place 3, and place 3 is worth 8.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The places count from 0. Three places to the left of place 0 is place 3, worth 8. The place worth 4 is place 2.</template>
+<template data-feedback=""><strong>Answer: 8.</strong> The 1 moves from place 0 to place 3, and place 3 is worth 8.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Where did the bit of the number 1 go?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 12.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-bits-bytes-2">Output<span class="visually-hidden"> of lesson 12.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-bits-bytes-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>8 f</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 168" role="img" aria-label="Two rows of eight bits. In the first row, for 1u, only place 0 holds a 1. In the second row, for 1u moved three places to the left, only place 3 holds a 1."><text class="fig-name" x="28" y="20" text-anchor="start">1u</text><rect class="fig-box" x="28" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="47" y="56" text-anchor="middle">0</text><rect class="fig-box" x="66" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="85" y="56" text-anchor="middle">0</text><rect class="fig-box" x="104" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="123" y="56" text-anchor="middle">0</text><rect class="fig-box" x="142" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="161" y="56" text-anchor="middle">0</text><rect class="fig-box" x="180" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="199" y="56" text-anchor="middle">0</text><rect class="fig-box" x="218" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="237" y="56" text-anchor="middle">0</text><rect class="fig-box" x="256" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="275" y="56" text-anchor="middle">0</text><rect class="fig-box is-hot" x="294" y="28" width="38" height="40" rx="6"/><text class="fig-value" x="313" y="56" text-anchor="middle">1</text><text class="fig-name" x="28" y="112" text-anchor="start">1u &lt;&lt; 3</text><rect class="fig-box" x="28" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="47" y="148" text-anchor="middle">0</text><rect class="fig-box" x="66" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="85" y="148" text-anchor="middle">0</text><rect class="fig-box" x="104" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="123" y="148" text-anchor="middle">0</text><rect class="fig-box" x="142" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="161" y="148" text-anchor="middle">0</text><rect class="fig-box is-hot" x="180" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="199" y="148" text-anchor="middle">1</text><rect class="fig-box" x="218" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="237" y="148" text-anchor="middle">0</text><rect class="fig-box" x="256" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="275" y="148" text-anchor="middle">0</text><rect class="fig-box" x="294" y="120" width="38" height="40" rx="6"/><text class="fig-value" x="313" y="148" text-anchor="middle">0</text><path class="fig-arrow" d="M313 70 L199 112"/></svg>
+<figcaption>The 1 moves three places to the left, from place 0 to place 3.</figcaption>
+</figure>
+<p>Line 5 moves bits the other way. The number <code>0xf0</code> has its four 1 bits in places 4 to 7. Four places to the right, they stand in places 0 to 3, which is <code>0xf</code> or 15. Bits that move past place 0 are gone.</p>
+<p>One place to the left doubles a number, as long as no 1 falls off the left end. One place to the right halves it, and drops any remainder.</p>
+<h3>Watch for</h3>
+<p>Move the bits of unsigned numbers. In an int, a 1 that moves into the highest place breaks a rule of C, so this chapter writes 1u and not 1. Also move a number by fewer places than it has bits: an unsigned int has 32 bits here.</p>
+<p class="takeaway"><strong>Remember:</strong> The sign &lt;&lt; moves the bits of a number to the left, and &gt;&gt; moves them to the right. Places count from 0 at the right.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 4, change 3 to 31. Predict the first number.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-bits-bytes-2" data-fix data-fix-variant-pattern="b\s*=\s*0x5c\b" data-fix-variant-replacement="b = 0xa7" data-fix-variant-find="the line that sets b to 0x5c" data-fix-variant-change="b as 0xa7" aria-label="Fix this code">
+<p data-fix-goal>A byte holds two hex digits. The program should show them one at a time: the high digit, then the low digit. For 0x5c that is 5 and c. Line 6 finds the low digit as the remainder after a division by 16. One number in the program is wrong.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>5 c</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    unsigned int b = 0x5c;
+    unsigned int high = b &gt;&gt; 8;
+    unsigned int low = b % 16;
+    printf(&quot;%x %x\n&quot;, high, low);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>a 7</pre>
+<template data-fix-hint data-phase="output" data-when-output="^5c0 c$">The first number grew. The sign &lt;&lt; moves bits to the left, to places that are worth more.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets b to 0x5c.</template>
+<template data-fix-hint data-phase="variant-fail">The page set b to 0xa7, and Output did not show a and 7. Let the program work out the two digits from b.</template>
+<template data-hint-general>One hex digit stands for four bits. How many places must the high digit move to reach places 0 to 3?</template>
+<template data-fix-pass>The high digit moves four places to the right, the width of one hex digit.</template>
+<template data-answer data-answer-lines="5"><p>Move the bits by four places, the width of one hex digit:</p>
+<pre class="code-block">    unsigned int high = b &gt;&gt; 4;</pre>
+<p>Eight places move both digits out of the byte.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 12.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 12.3 Is a bit 1?</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 12.1 Numbers in hexadecimal</a><a rel="next" href="../lesson-3/">Next: 12.3 Is a bit 1?</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
