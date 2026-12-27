@@ -159,7 +159,8 @@ int how_many(void) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-several-files-6" data-fix data-fix-variant-pattern="i &lt; 3" data-fix-variant-replacement="i &lt; 5" data-fix-variant-find="the line of the loop in main.c" data-fix-variant-change="5 tickets in place of 3" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-several-files-6" data-fix data-fix-variant-pattern="    for \(int i = 0; i &lt; 3; i\+\+\) \{" data-fix-variant-replacement="    next_ticket();
+    for (int i = 0; i &lt; 3; i++) {" data-fix-variant-find="the line of the loop in main.c" data-fix-variant-change="one ticket taken before the loop" aria-label="Fix this code">
 <p data-fix-goal>The ticket machine should give the numbers 1, 2 and 3, but every ticket gets 1.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -197,14 +198,12 @@ int next_ticket(void) {
     last = last + 1;
     return last;
 }</code></pre>
-<pre data-fix-variant-target hidden>Ticket 1
-Ticket 2
+<pre data-fix-variant-target hidden>Ticket 2
 Ticket 3
-Ticket 4
-Ticket 5</pre>
+Ticket 4</pre>
 <template data-fix-hint data-phase="source" data-when-code="#file tickets\.c\n(?:(?!#file )[^])*^int last">The tickets are right. But now any file could change last. Put static in front of it, so that only tickets.c can.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the loop in main.c as it is. The page changes it to check your program again.</template>
-<template data-fix-hint data-phase="variant-fail">The page asked for 5 tickets, and Output did not show Ticket 1 to Ticket 5. Let next_ticket count on from the last number.</template>
+<template data-fix-hint data-phase="variant-fail">The page took one ticket before the loop, and Output did not show Ticket 2 to Ticket 4. Let next_ticket count on from the last number it gave.</template>
 <template data-fix-hint data-phase="build" data-when-error="&#x27;last&#x27; undeclared">GCC finds no last in next_ticket. Define last in tickets.c, above line 3, outside the function.</template>
 <template data-hint-general>Line 4 of tickets.c makes last again at each call of next_ticket, and it starts at 0 each time. Where should last stand, so that it keeps its value between calls?</template>
 <template data-fix-pass>last is made once now, when the program starts, and only tickets.c can change it.</template>

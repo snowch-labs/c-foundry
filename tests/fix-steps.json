@@ -869,7 +869,7 @@
        {"name": "call renamed", "replace": [["total(nums, 4)", "sum(nums, 4)"]], "phase": "warning", "hint": "GCC warns that a function has no declaration"},
        {"name": "header renamed", "replace": [["int total(int *nums, int n);", "int sum(int *nums, int n);"]], "phase": "build", "hint": ""},
        {"name": "another spelling", "replace": [["int sum(int *nums", "int totl(int *nums"]], "phase": "build", "hint": ""},
-       {"name": "typed in", "replace": [["int sum(int *nums", "int total(int *nums"], ["    printf(\"Total: %d\\n\", t);", "    printf(\"Total: 19\\n\");"]], "phase": "warning", "hint": ""}]},
+       {"name": "typed in", "replace": [["int sum(int *nums", "int total(int *nums"], ["    printf(\"Total: %d\\n\", t);", "    printf(\"Total: %d\\n\", t - t + 19);"]], "phase": "variant-fail", "hint": "The page changed 5 to 6"}]},
     {"lesson": "several-files-4", "starter": "3 4",
      "fixes": [
        {"name": "MONEY_H", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\n\nstruct money {\n    int euros;\n    int cents;\n};\n\n#endif"]]},
@@ -888,7 +888,7 @@
      "attempts": [
        {"name": "helper taken out", "replace": [["// A helper for largest\nint bigger(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n", ""]], "phase": "warning", "hint": "GCC warns that bigger has no declaration"},
        {"name": "static on largest", "replace": [["int largest(int *nums, int n) {", "static int largest(int *nums, int n) {"]], "phase": "build", "hint": ""},
-       {"name": "typed in", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"], ["    printf(\"Largest: %d\\n\", big);", "    printf(\"Largest: 9\\n\");"]], "phase": "variant-fail", "hint": "The page changed 9 to 11"}]},
+       {"name": "typed in", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"], ["    printf(\"Largest: %d\\n\", big);", "    printf(\"Largest: %d\\n\", big - big + 9);"]], "phase": "variant-fail", "hint": "The page changed 9 to 11"}]},
     {"lesson": "several-files-6", "starter": "3",
      "fixes": [
        {"name": "static outside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n"]]},
@@ -897,6 +897,6 @@
      "attempts": [
        {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "The tickets are right. But now any file"},
        {"name": "line taken out", "replace": [["    int last = 0;\n", ""]], "phase": "build", "hint": "GCC finds no last"},
-       {"name": "typed in", "replace": [["        printf(\"Ticket %d\\n\", t);", "        printf(\"Ticket %d\\n\", i + 1);"]], "phase": "variant-fail", "hint": ""}]}
+       {"name": "counted in main", "replace": [["        printf(\"Ticket %d\\n\", t);", "        printf(\"Ticket %d\\n\", t + i);"]], "phase": "variant-fail", "hint": "The page took one ticket before the loop"}]}
   ]
 }
