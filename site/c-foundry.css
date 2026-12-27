@@ -118,7 +118,7 @@ html:not(.has-manuals) .look-up{visibility:hidden}
 .program-paper,.fix-paper{display:none}
 @media print{
 .lesson-code.has-files .program-paper,.fix-paper{display:block}
-.lesson-code.has-files :is(.editor,.file-tabs,.file-note,.bar),.is-steps [data-fix-source].has-paper[hidden]{display:none!important}
+.lesson-code.has-files .screen-only,.is-steps [data-fix-source].has-paper[hidden]{display:none!important}
 }
 /* The button that opens a file at the line of an error (pilot.mjs). */
 .open-file{margin-inline-start:.25rem}

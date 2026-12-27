@@ -56,7 +56,12 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
   const name = file => { if (label.firstChild?.nodeType === Node.TEXT_NODE) label.firstChild.data = file; };
   const tabs = mountFileTabs(box, {
     label: 'Files of the program',
-    place: (strip, note) => { card.querySelector('.bar').after(strip); box.after(note, paper); },
+    place: (strip, note) => {
+      card.querySelector('.bar').after(strip);
+      box.after(note, paper);
+      // What shows one file is left out on paper, where the listing stands.
+      for (const part of [card.querySelector('.bar'), strip, box, note]) part.classList.add('screen-only');
+    },
     onChoose({name: file, previous}) {
       list.find(one => one.name === previous).text = raw.get();
       name(file);
