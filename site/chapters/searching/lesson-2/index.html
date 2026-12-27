@@ -92,7 +92,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-searching-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">end lo=6 hi=6</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-searching-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">end lo=8 hi=8</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> With lo 5 and hi 6, place 5 is still left, and line 9 lets the loop run once more. It looks at 31, smaller than 33, and line 17 moves lo to 6. Then lo is not smaller than hi, and the loop ends.</template>
+<template data-feedback="A"><strong>You chose A.</strong> With lo 5 and hi 6, place 5 is still left, and line 9 lets the loop run once more. The search looks at 31, smaller than 33, and line 17 moves lo to 6. Then lo is not smaller than hi, and the loop ends.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> The loop runs while some place is left between lo and hi. The last look, at 31 in place 5, moves lo to 6, and then lo and hi are the same.</template>
 <template data-feedback="C"><strong>You chose C.</strong> A search one by one would go to the end of the list. This one keeps only the half that can hold 33: after looks at 25, 40 and 31, lo and hi meet at 6.</template>
 <template data-feedback=""><strong>Answer: end lo=6 hi=6.</strong> The loop runs while some place is left between lo and hi. The last look, at 31 in place 5, moves lo to 6, and then lo and hi are the same.</template>
@@ -131,8 +131,8 @@ end lo=6 hi=6</pre>
 <p>Why is “not in the list” the right answer? One sentence is true each time line 9 tests the loop: every value left of place lo is smaller than x, and every value from place hi on is larger than x. A sentence like this, true at each test of a loop, is called a loop invariant.</p>
 <ul>
 <li>At the start it is true: no value is left of place 0, and none is from place 8 on.</li>
-<li>Each round keeps it true. Line 17 moves lo past mid only when a[mid] is smaller than x. The list is sorted, so the values before mid are smaller too. Line 19 moves hi to mid only when a[mid] is larger than x, and the values after mid are larger still.</li>
-<li>At the end lo is hi. Every place is left of lo or from hi on, so no value is x: the answer “not there” is right.</li>
+<li>Each round keeps it true. Line 17 moves lo past mid only when a[mid] is smaller than x. The list is sorted, so the values before mid are smaller than x too. Line 19 moves hi to mid only when a[mid] is larger than x, and then the values after mid are larger than x too.</li>
+<li>When the loop ends without finding x, lo is hi. Every place is left of lo or from hi on, so no value is x: the answer “not there” is right.</li>
 </ul>
 <p>The loop also ends. mid is at least lo and smaller than hi, so each round makes hi - lo smaller, by 1 or more. A number that gets smaller in each round, and never goes below 0, cannot do that for ever.</p>
 <h3>Watch for</h3>

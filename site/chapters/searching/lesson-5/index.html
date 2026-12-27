@@ -131,7 +131,7 @@ int main(void) {
 <p>For a value that is not in the list, both places are the same, and the count is 0. For 5, both are 4.</p>
 <p>Two searches take about 2 log₂ n looks, however many values are the same. A loop that counts the 3s one by one would need a step for each of them: in a list of a million 3s, a million steps.</p>
 <h3>Watch for</h3>
-<p>The place for 4 ends the 3s only because the values are whole numbers: nothing lies between 3 and 4. For texts, or numbers with a point, write a second function that also moves lo past a value that is the same as x: if (a[mid] &lt;= x).</p>
+<p>The place for 4 ends the 3s only because the values are whole numbers: nothing lies between 3 and 4. For numbers with a point, write a second function that also moves lo past a value that is the same as x: if (a[mid] &lt;= x).</p>
 <p class="takeaway"><strong>Remember:</strong> The values that are the same as x stand from place(x) up to, but not with, the place after them. Their count is the second place minus the first: two searches, O(log n).</p>
 </div>
 <details class="lesson-try" open>

@@ -156,9 +156,9 @@ int main(void) {
 
 int order(const void *a,
           const void *b) {
-    const int *x = a;
-    const int *y = b;
-    return *y - *x;
+    const int *p = a;
+    const int *q = b;
+    return *q - *p;
 }
 
 int main(void) {
@@ -195,8 +195,8 @@ int main(void) {
 <template data-hint-general>Which order does qsort give the ids now? Write them down, and follow the search for 27 in that list.</template>
 <template data-fix-pass>qsort sorts the ids from small to large, the order the search expects: 3, 9, 14, 22, 27, 41, with 27 in place 4.</template>
 <template data-answer data-answer-lines="8"><p>Hand back a number below 0 when the value at a is the smaller one:</p>
-<pre class="code-block">    return *x - *y;</pre>
-<p>With *y - *x, qsort put the large ids first, and the search kept the wrong half.</p></template>
+<pre class="code-block">    return *p - *q;</pre>
+<p>With *q - *p, qsort put the large ids first, and the search kept the wrong half.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 17.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 17.4 Where a value goes</a></div>
