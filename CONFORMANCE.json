@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe",
+  "shared_revision": "dd8802bb3b5ed35d2e881672f672af83ff5e6b15",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -14,7 +14,10 @@
     "pinned-runtime": true,
     "release-pipeline": false,
     "rc4-guest": false,
-    "typed-input": true
+    "typed-input": true,
+    "several-files": false,
+    "part-projects": true,
+    "write-it-yourself": true
   },
   "answers": {
     "HC-1": {
@@ -651,6 +654,10 @@
       "verdict": "meets",
       "evidence": "In the fix step the text above the steps is one closed line, From the start of this lesson, that the learner can open. It is open in the other steps (site/chapters/steps.mjs, tests/steps-browser.cjs). No text speaks of a mark in a program."
     },
+    "CDG-178": {
+      "verdict": "meets",
+      "evidence": "The five pictures that step through the program (lessons 7.1, 7.4, 7.8, 8.5, 9.5) stand in step 3, What happened, which shows only after the run has marked the guess (site/chapters/pictures.mjs, site/chapters/steps.mjs; MIGRATION-PILOT.md, step 3 row \"A picture to step through\"). The frames skip the lines that the lesson does not teach and end at the last line that it does: 7.1 goes through lines 4 to 7, 7.8 through lines 5 and 9, 9.5 through lines 12 and 17. No lesson steps before the run."
+    },
     "CDG-176": {
       "verdict": "meets",
       "evidence": "Under the description of the home page stands the link \"How can a browser run real C programs?\". Its page (site/how-it-works/) shows what happens after Run, sets what is real beside what is different, says what the simulated computer cannot do (long runs, a network, pictures), names GCC, Debian and v64, says that their makers have no part in the course, and says where the work is kept."
@@ -710,7 +717,7 @@
     },
     "CDG-82": {
       "verdict": "meets",
-      "evidence": "After the run the result stands in step 2, right below Output on a phone and beside it on a wide screen, with a reason of one or two sentences and Try again. Step 1 has the choices marked, and step 3 has the longer explanation. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
+      "evidence": "After the run the result stands in step 2, right below Output on a phone and beside it on a wide screen, with a reason of one or two sentences and Try again. Step 1 has the choices marked, and step 3 has the longer explanation and, in five lessons (7.1, 7.4, 7.8, 8.5, 9.5), the picture to step through the program. A changed program does not answer the question: step 2 says so and offers Reset example (tests/steps-browser.cjs, group \"early\"; MIGRATION-PILOT.md, \"Early and out of order\")."
     },
     "CDG-83": {
       "verdict": "partly",
@@ -757,8 +764,47 @@
     },
     "CDG-93": {
       "verdict": "partly",
-      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box above the code. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
+      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box below the code and Output on a phone, and beside them on a wide screen. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
+    },
+    "CDG-180": {
+      "verdict": "partly",
+      "evidence": "Part 1 ends with the optional project \"A list you can ask\": a row of its own marked Optional at the end of the part on the home page, five steps that the page checks, hints and an outline that stay closed until asked for, and the answer after three wrong tries. Part 2 is open without it (pull request 95; tests/test_project.py, tests/project-browser.cjs). plan.json names no project for Parts 2 to 13: Part 2 is open with Chapters 7 to 13, and Parts 3 to 13 are not written yet. Parts 9 to 13 are optional parts, but each is still a part under its own heading, so each needs its project too. Read again for the conditional text at shared dd8802b.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/105"
+    },
+    "CDG-181": {
+      "verdict": "meets",
+      "evidence": "Each of the 13 chapters ends with the optional page \"Write it yourself\": a whole program from an empty file that needs the chapter and a few earlier ideas. Each page lists the ideas and library functions that the learner can use, with a link to the lesson of each; the hints and the outline stay closed, and the answer comes after three wrong tries (pull request 98; tests/test_write.py, tests/write-browser.cjs). Read again for the conditional text at shared dd8802b."
+    },
+    "CDG-182": {
+      "verdict": "meets",
+      "evidence": "A chapter is done without \"Write it yourself\", and the row says Optional until it is done. The next row offered skips optional rows (site/chapters/pilot.mjs:643-648). The project has its own row on the home page, marked Optional, and does not count towards the lessons of the course (site/home.mjs:74-78). The pages are not in the list of lessons (tests/test_write.py, test_the_page_is_optional; tests/test_home.py)."
+    },
+    "CDG-183": {
+      "verdict": "partly",
+      "evidence": "tests/test_pilot.py, test_a_program_uses_only_what_was_shown, finds parts of C that a fix step, a chapter task or their answers use before a lesson or their own page has shown them (tests/taught.py). tests/test_write.py does the same for every \"Write it yourself\" answer. No test reads the project; a one-off run of the same check over its programs and answers found nothing new on 2026-12-27. No task sends the learner to a manual (CDG-166).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/106"
+    },
+    "CDG-184": {
+      "verdict": "partly",
+      "evidence": "Hints chosen by output use data-when-output patterns, tested with the m flag (site/chapters/messages.mjs:159). On 2026-12-27, 59 of the 210 patterns were anchored to the whole output; the other 151 match one line or a piece of one, so a program that prints that line among others gets the hint for the one mistake too. tests/fix-tries.json checks the reply for 139 programs, but none whose output fits only in part.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/107"
+    },
+    "CDG-185": {
+      "verdict": "not-applicable",
+      "evidence": "No lesson has a program of several files yet: every lesson, task, project and optional page builds one main.c, so the profile sets `several-files` to false. site/shell/ has program-files.mjs and file-tabs.mjs from shared, but no page uses them. Chapter 14, Programs in several files, will be the first chapter with such a lesson; it will set `several-files` to true and answer this rule then."
+    },
+    "CDG-186": {
+      "verdict": "not-applicable",
+      "evidence": "No lesson has a program of several files yet: every lesson, task, project and optional page builds one main.c, so the profile sets `several-files` to false. site/shell/ has program-files.mjs and file-tabs.mjs from shared, but no page uses them. Chapter 14, Programs in several files, will be the first chapter with such a lesson; it will set `several-files` to true and answer this rule then."
+    },
+    "CDG-187": {
+      "verdict": "not-applicable",
+      "evidence": "No lesson has a program of several files yet: every lesson, task, project and optional page builds one main.c, so the profile sets `several-files` to false. site/shell/ has program-files.mjs and file-tabs.mjs from shared, but no page uses them. Chapter 14, Programs in several files, will be the first chapter with such a lesson; it will set `several-files` to true and answer this rule then."
+    },
+    "CDG-188": {
+      "verdict": "not-applicable",
+      "evidence": "No lesson has a program of several files yet: every lesson, task, project and optional page builds one main.c, so the profile sets `several-files` to false. site/shell/ has program-files.mjs and file-tabs.mjs from shared, but no page uses them. Chapter 14, Programs in several files, will be the first chapter with such a lesson; it will set `several-files` to true and answer this rule then."
     },
     "CDG-94": {
       "verdict": "meets",
@@ -1158,7 +1204,7 @@
     },
     "CDG-170": {
       "verdict": "meets",
-      "evidence": "No explanation on a lesson page names an earlier lesson. Lesson numbers stand only in hints (4.5, 4.7), in chapter tasks, and in lines on what a later lesson explains (1.1, 1.2, 2.3). Checked on every lesson page on 2026-12-24."
+      "evidence": "No explanation on a lesson page names an earlier lesson. Lesson numbers stand only in hints (4.5, 4.7), in chapter tasks, in lines on what a later lesson explains (1.1, 1.2, 2.3), and in the lists of what the learner can use on the optional pages \"Write it yourself\" (for example \"Lesson 7.2\"). Checked on every lesson page on 2026-12-24; read again for the wider rule at shared b27538f on 2026-12-27."
     },
     "CDG-171": {
       "verdict": "meets",
@@ -1179,6 +1225,10 @@
     "CDG-175": {
       "verdict": "meets",
       "evidence": "The result of Run and check stands in a box of its own, in fix steps and in chapter tasks. A task that passed still says so after coming back (site/chapters/pilot.mjs, tests/pilot-browser.cjs)."
+    },
+    "CDG-179": {
+      "verdict": "meets",
+      "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
     }
   }
 }

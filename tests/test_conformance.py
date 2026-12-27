@@ -42,7 +42,8 @@ class Conformance(unittest.TestCase):
         # A condition set to false hides the rules that depend on it.
         held = {name for name, value in self.answers['profile'].items() if value}
         self.assertEqual(held, {'managed-environment', 'browser-guest', 'snapshot', 'multi-document', 'offline-copy', 'tool-references',
-                                'teaches-tool', 'migration', 'pinned-runtime', 'typed-input'})
+                                'teaches-tool', 'migration', 'pinned-runtime', 'typed-input',
+                                'part-projects', 'write-it-yourself'})
 
 
 if __name__ == '__main__':
