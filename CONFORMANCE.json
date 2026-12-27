@@ -762,7 +762,7 @@
     },
     "CDG-93": {
       "verdict": "partly",
-      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box above the code. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
+      "evidence": "In step 4 a failed build shows a hint, or the first error and its line, in the box below the code and Output on a phone, and beside them on a wide screen. In step 2 a changed program that does not build shows the reason in Output, below the button, and a hint only for some mistakes.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/47"
     },
     "CDG-180": {
@@ -1202,7 +1202,7 @@
     },
     "CDG-170": {
       "verdict": "meets",
-      "evidence": "No explanation on a lesson page names an earlier lesson. Lesson numbers stand only in hints (4.5, 4.7), in chapter tasks, in lines on what a later lesson explains (1.1, 1.2, 2.3), and in the lists of what the learner can use on the optional pages \"Write it yourself\" and in the project \"A list you can ask\". Checked on every lesson page on 2026-12-24; read again for the wider rule at shared b27538f on 2026-12-27."
+      "evidence": "No explanation on a lesson page names an earlier lesson. Lesson numbers stand only in hints (4.5, 4.7), in chapter tasks, in lines on what a later lesson explains (1.1, 1.2, 2.3), and in the lists of what the learner can use on the optional pages \"Write it yourself\" (for example \"Lesson 7.2\"). Checked on every lesson page on 2026-12-24; read again for the wider rule at shared b27538f on 2026-12-27."
     },
     "CDG-171": {
       "verdict": "meets",
@@ -1226,7 +1226,7 @@
     },
     "CDG-179": {
       "verdict": "meets",
-      "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). The hint for a failed build stands below the code on a phone and beside it on a wide screen (tests/steps-browser.cjs, \"the hint stands below the code and Output, or beside them\")."
+      "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
     }
   }
 }
