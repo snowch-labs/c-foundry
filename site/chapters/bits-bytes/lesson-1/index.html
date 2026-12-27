@@ -22,7 +22,7 @@
 <article id="lesson-1" data-lesson="bits-bytes-1" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">12.1 Numbers in hexadecimal</h1>
 <div class="intro">
-<p>A computer keeps every number as bits, and each bit is 0 or 1. Programs that work with bits often write numbers in hexadecimal, with sixteen digits: 0 to 9, and then a to f for 10 to 15.</p>
+<p>A computer keeps every number as bits, and each bit is 0 or 1. Programs that work with bits often write numbers in hexadecimal, or hex for short, with sixteen digits: 0 to 9, and then a to f for 10 to 15.</p>
 <p>In C, a number in hexadecimal starts with <code>0x</code> in front of its digits. The conversion <code>%x</code> makes printf show a number in hexadecimal.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -62,7 +62,7 @@ ff</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-bits-bytes-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">255
 0xff</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The variable does not remember how the number was written. It holds the number 255, and the conversion %d shows it with the ten digits.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The variable does not remember how the number was written. It holds the number 255, and the conversion %d shows it in decimal.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> The variable holds the number 255. The conversion %d shows it in decimal, and %x shows it in hexadecimal.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The conversion %x shows only the digits of the number, without 0x in front.</template>
 <template data-feedback=""><strong>Answer: 255, then ff.</strong> The variable holds the number 255. The conversion %d shows it in decimal, and %x shows it in hexadecimal.</template>

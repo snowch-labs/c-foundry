@@ -112,7 +112,7 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-bits-bytes-2" data-fix data-fix-variant-pattern="b\s*=\s*0x5c\b" data-fix-variant-replacement="b = 0xa7" data-fix-variant-find="the line that sets b to 0x5c" data-fix-variant-change="b as 0xa7" aria-label="Fix this code">
-<p data-fix-goal>A byte holds two hex digits. The program should show them one at a time: the high digit, then the low digit. For 0x5c that is 5 and c. One number in the program is wrong.</p>
+<p data-fix-goal>A byte holds two hex digits. The program should show them one at a time: the high digit, then the low digit. For 0x5c that is 5 and c. Line 6 finds the low digit as the remainder after a division by 16. One number in the program is wrong.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>5 c</pre>
