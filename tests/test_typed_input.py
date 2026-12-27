@@ -23,11 +23,12 @@ from pathlib import Path
 
 from test_pilot import fix_verdict
 
-# No core dumps from the programs under test, as in the guest. A crash that hands its
-# core to a collector (a core_pattern that is a pipe, as on some CI machines) sleeps
-# while the core is written, and typed() would take it for a program waiting to read.
-# The limit 1, not 0, also stops a core sent to a pipe.
-resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
+# No core dumps from the programs under test: the check needs none. A crash that hands
+# its core to a collector (a core_pattern that is a pipe, as on some CI machines) may
+# sleep while the core is written, and typed() would take it for a program waiting to
+# read. The limit 1, not 0, also stops a core sent to a pipe. A hard limit of 0 stays.
+if resource.getrlimit(resource.RLIMIT_CORE)[1] != 0:
+    resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
 
 ROOT = Path(__file__).resolve().parent.parent
 
