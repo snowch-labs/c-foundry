@@ -117,7 +117,20 @@ const assert = require('node:assert/strict');
     } else await still('when the program ends');
   };
   const text = async (page, selector) => (await page.textContent(selector)).replace(/\s+/g, ' ').trim();
-  const code = page => page.inputValue('[data-code]');
+  // In the page's own world, where a program of several files has its value: the whole program, with its
+  // #file lines (program-tabs.mjs). The editor itself shows one file at a time.
+  const code = page => page.locator('[data-code]').evaluate(node => node.value);
+  // A whole program goes into a lesson of several files through that value, as saved work does.
+  const put = async (page, text) => {
+    const several = await page.locator('[data-code]').evaluate((node, text) => {
+      if (!node.closest('[data-files]')) return false;
+      node.focus();
+      node.value = text;
+      node.dispatchEvent(new Event('input', {bubbles: true}));
+      return true;
+    }, text);
+    if (!several) await put(page, text);
+  };
   const record = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
   const state = page => page.evaluate(() => {
     const steps = [...document.querySelectorAll('[data-step]')];
@@ -211,8 +224,8 @@ const assert = require('node:assert/strict');
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
         ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {1: 'Program exited with status 1.', 134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
-        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' : id === 'files-7' ? 'Chapter 13 task' :
-          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12, files: 13}[chapter] + '.' + (Number(number) + 1)}`};
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' : id === 'files-7' ? 'Chapter 13 task' : id === 'several-files-6' ? 'Chapter 14 task' :
+          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12, files: 13, 'several-files': 14}[chapter] + '.' + (Number(number) + 1)}`};
     }
   };
   const guess = async (page, one, value) => {
@@ -366,7 +379,7 @@ const assert = require('node:assert/strict');
         await example.locator('summary').click();
         assert.equal(await example.locator('pre').textContent(), starter.trimEnd());
         await example.locator('summary').click();
-        await page.fill('[data-code]', FIXED(await code(page)));
+        await put(page, FIXED(await code(page)));
         await build(page, good);
         await rest(page);
         assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. The return line ends the program at once/);
@@ -471,37 +484,43 @@ const assert = require('node:assert/strict');
             ['gcc', 'main.c: In function \u2018main\u2019:\nmain.c:9:2: error: expected \u2018;\u2019 before \u2018}\u2019\nmain.c:9:3: error: another\n', 'The first error names line 9: expected \u2018;\u2019 before \u2018}\u2019'],
             ['tinycc', "main.c:9: error: ';' expected (got \"}\")\n", "The first error names line 9: ';' expected (got \"}\")"],
             ['gcc', "ld: undefined reference to `main'\n", 'GCC found no function called main.']]) {
-            await page.fill('[data-code]', one.faulty + '// ' + words.length + '\n');
+            await put(page, one.faulty + '// ' + words.length + '\n');
             await build(page, {compiler, compile: {status: 1, err}});
             await rest(page);
-            assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. The program did not build. ' + words), `${place}: ${await text(page, '[data-fix-feedback]')}`);
+            // A program of several files names the file of the line too (Chapter 14).
+            const said = one.faulty.startsWith('#file ') ? words.replace('names line 9:', 'names line 9 of main.c:') : words;
+            assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. The program did not build. ' + said), `${place}: ${await text(page, '[data-fix-feedback]')}`);
             assert.equal(await inView(page, '[data-fix-feedback]'), true, `${place}: the reason is in view`);
             assert.equal(await text(page, '[data-hint]'), '', place + ': and is said once');
           }
           // A program that crashed: the box says so, and says nothing about the output yet.
           for (const [status, words] of [[139, 'Your program did not end as it should: segmentation fault (the program used memory it is not allowed to use). Look at the line that you changed last.'],
             [3, 'Your program handed back 3 from main. A program that ends well hands back 0.']]) {
-            await page.fill('[data-code]', one.faulty + '// ' + status + '\n');
+            await put(page, one.faulty + '// ' + status + '\n');
             await build(page, {compile: ok, run: {...ok, status, out: 'x\n'}});
             await rest(page);
             assert.equal((await text(page, '[data-fix-feedback]')).split(' Compare with')[0], 'Not fixed yet. ' + words, place);
             assert.equal(await inView(page, '[data-fix-feedback]'), true, place);
           }
           // Another output that no hint knows: the general hint, with the comparison open.
-          await page.fill('[data-code]', one.faulty + '// other\n');
+          await put(page, one.faulty + '// other\n');
           await build(page, {compile: ok, run: {...ok, out: 'Something\nelse\n'}});
           await rest(page);
-          if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + one.general), place);
-          assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4', place);
+          // In 14.4 money.h has no include guard, which a source rule names whatever the output.
+          if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + (one.id === 'several-files-4' ? 'The program builds now. But money.h' : one.general)), place);
+          assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), !['first-program-4', 'several-files-4'].includes(one.id), place);
           assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');
-          // The line under the editor counts as the compiler does, on the empty last line too.
-          const lines = one.faulty.split('\n').length;
-          for (const [spot, words] of [[one.faulty.length, `Line ${lines}, column 1`], [one.faulty.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
-            await page.fill('[data-code]', one.faulty);
+          // The line under the editor counts as the compiler does, on the empty last line too. In a program
+          // of several files it counts in the file in view.
+          await put(page, one.faulty);
+          const inEditor = await page.locator('[data-code]').evaluate(node => Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').get.call(node));
+          const lines = inEditor.split('\n').length;
+          for (const [spot, words] of [[inEditor.length, `Line ${lines}, column 1`], [inEditor.length - 1, `Line ${lines - 1}, column 2`], [0, 'Line 1, column 1']]) {
+            await put(page, one.faulty);
             await page.locator('[data-code]').evaluate((node, at) => { node.focus(); node.setSelectionRange(at, at); node.dispatchEvent(new Event('keyup')); }, spot);
             assert.equal(await text(page, '[data-position]'), words, place);
           }
-          await page.fill('[data-code]', one.fixed);
+          await put(page, one.fixed);
           await build(page, one.pass);
           await rest(page);
           assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. /, place);
@@ -595,7 +614,7 @@ const assert = require('node:assert/strict');
         await check('why', 'step 3');
         await next(page, 'fix');
         await check('fix', 'step 4');
-        await page.fill('[data-code]', one.fixed);
+        await put(page, one.fixed);
         await build(page, one.pass);
         await rest(page);
         await check('fix', 'fixed');
@@ -660,7 +679,7 @@ const assert = require('node:assert/strict');
       // Work on the fix, then a look at another step: the work, the output and the hint come back.
       await step(page, 'fix');
       const mine = faulty.replace('return 0;', 'return 1;');
-      await page.fill('[data-code]', mine);
+      await put(page, mine);
       await build(page, short);
       const hint = await text(page, '[data-fix-feedback]');
       assert.match(hint, /^Not fixed yet\./);
@@ -788,7 +807,7 @@ const assert = require('node:assert/strict');
       await build(page, good);
       await step(page, 'fix');
       assert.equal(await page.textContent('[data-output]'), EMPTY);
-      await page.fill('[data-code]', FIXED(faulty));
+      await put(page, FIXED(faulty));
       // The fix is kept for the long form, though the learner has not marked a guess.
       assert.deepEqual([(await record(page)).mode, (await record(page)).opened], ['fix', true]);
       await page.reload();
@@ -890,7 +909,7 @@ const assert = require('node:assert/strict');
           await rest(page);
           assert.match(await text(page, '[data-fix-feedback]'), /^Not fixed yet\. /, place);
           assert.equal((await page.evaluate(key => JSON.parse(localStorage.getItem(key)), one.key)).done, done, place);
-          await page.fill('[data-code]', one.fixed);
+          await put(page, one.fixed);
           await build(page, one.pass);
           await rest(page);
           assert.equal(await page.locator('[data-step=fix] .step-news').first().isVisible(), false, place);
@@ -990,7 +1009,7 @@ const assert = require('node:assert/strict');
         await next(page, 'why');
         await step(page, 'read');
         assert.deepEqual(await marks(page), [{No: 'Your guess was right'}, true, ['read', 'run', 'why']]);
-        await page.fill('[data-code]', starter + '// mine\n');
+        await put(page, starter + '// mine\n');
         me.accept = false;
         await page.locator('[data-step=read] [data-again]').click();
         assert.deepEqual(me.asked.splice(0), ['Answer this question again? Your changes to the example will be cleared.']);
@@ -999,7 +1018,7 @@ const assert = require('node:assert/strict');
         // The fix, passed and then done again. The lesson stays done, and no phone keyboard opens.
         await step(page, 'fix');
         const faulty = await code(page);
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         await build(page, good);
         await page.locator('[data-step=fix] [data-again]').click();
         assert.deepEqual(me.asked.splice(0), ['Load the faulty program again and clear your changes to it? The lesson stays done.']);
@@ -1011,7 +1030,7 @@ const assert = require('node:assert/strict');
         // Reset shows only when there is something to reset. The example keeps its changes.
         const reset = page.locator('[data-reset]');
         assert.equal(await reset.isVisible(), false);
-        await page.fill('[data-code]', faulty + '// x\n');
+        await put(page, faulty + '// x\n');
         assert.equal(await text(page, '[data-reset]'), 'Reset faulty program for lesson 1.2');
         await reset.click();
         assert.deepEqual(me.asked.splice(0), ['Reset the faulty program and clear your changes to it?']);
@@ -1047,7 +1066,7 @@ const assert = require('node:assert/strict');
         // Work in the first tab stays when the learner moves on in the other one.
         await page.bringToFront();
         await step(page, 'fix');
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         await build(page, good);
         const work = await page.evaluate(key => localStorage.getItem(key), KEY);
         await other.waitForFunction(([key, value]) => localStorage.getItem(key) === value, [KEY, work]);
@@ -1058,7 +1077,7 @@ const assert = require('node:assert/strict');
         // The same when that tab has work of its own.
         await other.check('input[value=Yes]');
         await page.bringToFront();
-        await page.fill('[data-code]', FIXED(faulty) + '// newer\n');
+        await put(page, FIXED(faulty) + '// newer\n');
         await other.waitForFunction(key => localStorage.getItem(key).includes('newer'), KEY);
         await other.bringToFront();
         for (const id of ['run', 'fix', 'read']) await step(other, id);
@@ -1114,7 +1133,7 @@ const assert = require('node:assert/strict');
           await build(page, good);
           await step(page, 'fix');
           const faulty = await code(page);
-          await page.fill('[data-code]', FIXED(faulty));
+          await put(page, FIXED(faulty));
           await build(page, good);
           await rest(page);
           assert.equal((await record(page)).done, true);
@@ -1141,7 +1160,7 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, '[data-donebar]'), true, place);
         assert.equal(await code(page), fixed, place);
         // A key in an older copy brings the newer one, and says so.
-        await page.fill('[data-code]', fixed + '// one\n');
+        await put(page, fixed + '// one\n');
         await same(page, old);
         if (deaf) {
           assert.equal(await code(old), fixed);
@@ -1162,7 +1181,7 @@ const assert = require('node:assert/strict');
         // A tab that was asleep looks when the learner comes back to it.
         await same(old, page);
         await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-        await page.fill('[data-code]', fixed + '// three\n');
+        await put(page, fixed + '// three\n');
         await same(page, old);
         await old.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
         assert.equal(await code(old), fixed + '// three\n', place);
@@ -1175,7 +1194,7 @@ const assert = require('node:assert/strict');
         await old.fill('[data-code]', faulty + '// mine\n');
         await same(old, page);
         const starter = await code(page);
-        await page.fill('[data-code]', starter + '// mine\n');
+        await put(page, starter + '// mine\n');
         now = await record(page);
         assert.deepEqual([now.code, now.fix], [starter + '// mine\n', faulty + '// mine\n'], place);
         await page.locator('[data-reset]').click();
@@ -1190,7 +1209,7 @@ const assert = require('node:assert/strict');
         await old.evaluate(() => { window.hold = true; });
         await build(old, good);
         await page.bringToFront();
-        await page.fill('[data-code]', fixed + '// newer\n');
+        await put(page, fixed + '// newer\n');
         await same(page, old);
         assert.equal(await code(old), fixed, place);
         await old.evaluate(() => { window.hold = false; window.held(); });
@@ -1359,7 +1378,7 @@ const assert = require('node:assert/strict');
         // Code changed before the first run. "As given" is the program that Reset example brings back.
         await step(page, 'read');
         const mine = starter.replace('Second', 'Third');
-        await page.fill('[data-code]', mine);
+        await put(page, mine);
         await step(page, 'why');
         await is('step 3 with changed code', 'why', 'Go to step 2: Reset and run', 'The question is about the program as given. You have changed the program.');
         await go.click();
@@ -1376,14 +1395,14 @@ const assert = require('node:assert/strict');
         const list = on => page.evaluate(open => { document.querySelector('[data-step=run] .step-more').open = open; }, on);
         await list(true);
         // Put back by hand, it needs a run and no Reset.
-        await page.fill('[data-code]', starter);
+        await put(page, starter);
         await is('the example put back by hand', 'run', 'Build and run');
-        await page.fill('[data-code]', mine.replace(';', ''));
+        await put(page, mine.replace(';', ''));
         await list(false);
         await build(page, unbuilt);
         await is('step 2 after a failed build', 'run', 'Build and run', '');
         assert.equal(await shown(page, '[data-reset]'), true);
-        await page.fill('[data-code]', mine);
+        await put(page, mine);
         await build(page, {compile: ok, run: {...ok, out: 'First\nThird\n'}});
         await hold(true);
         await build(page, good);
@@ -1437,7 +1456,7 @@ const assert = require('node:assert/strict');
         // A finished lesson: the next one, also after a reload. Work on the fix again brings the check back.
         await next(page, 'fix');
         const faulty = await code(page);
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         await build(page, good);
         await is('fixed', 'fix', 'Next: 1.3 Printing with printf', GOAL);
         assert.equal((await record(page)).fixed, true);
@@ -1452,10 +1471,10 @@ const assert = require('node:assert/strict');
         for (const part of ['[data-donebar]', '[data-step=fix] [data-again]']) assert.equal(await shown(page, part), true, part);
         // While the learner types nothing above the code moves. Only the main button changes.
         const line = () => page.locator('[data-code]').evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), steady = await line();
-        await page.fill('[data-code]', faulty + ' ');
+        await put(page, faulty + ' ');
         await is('the fix again', 'fix', 'Build and run', '');
         assert.equal(await line(), steady);
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         // Try again brings the fault back, and with it the goal, also after a reload.
         await page.locator('[data-step=fix] [data-again]:visible').click();
         assert.equal(await code(page), faulty);
@@ -1596,7 +1615,7 @@ const assert = require('node:assert/strict');
         const me = await learner({width}), {page} = me, place = words => where(width, words);
         await step(page, 'fix');
         const faulty = await code(page), mine = faulty + '// mine\n';
-        await page.fill('[data-code]', mine);
+        await put(page, mine);
         // Linux failed, or the compiler ran out of time: that is no try.
         for (const reply of [{error: 'Linux did not respond.'}, {compile: {status: 124, expired: true, err: ''}}]) await build(page, reply);
         assert.equal(await tries(page, KEY), undefined);
@@ -1639,7 +1658,7 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, box), true, place('after a reload'));
         assert.equal(await page.locator(box).evaluate(node => node.open), false);
         // Only a right program passes. Then the answer has gone.
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         await build(page, good);
         await rest(page);
         assert.match(await text(page, '[data-fix-feedback]'), /^Fixed\. /);
@@ -1651,7 +1670,7 @@ const assert = require('node:assert/strict');
         assert.equal(await shown(page, box), false, place('a finished step'));
         // The pass cleared the count, and it stays cleared after a reload with an edit that was not built.
         assert.equal(await tries(page, KEY), undefined);
-        await page.fill('[data-code]', FIXED(faulty) + '// more\n');
+        await put(page, FIXED(faulty) + '// more\n');
         await page.reload();
         await ready(page);
         await rest(page);
@@ -1662,7 +1681,7 @@ const assert = require('node:assert/strict');
         await rest(page);
         assert.equal(await tries(page, KEY), 1);
         assert.equal(await shown(page, box), false, place('one wrong try after a pass'));
-        await page.fill('[data-code]', FIXED(faulty));
+        await put(page, FIXED(faulty));
         await build(page, good);
         await rest(page);
         // Try again starts the count again, and so does Start this lesson again.
@@ -1737,7 +1756,7 @@ const assert = require('node:assert/strict');
           await ready(page);
           assert.equal(await shown(page, box), true, path + ' after a reload');
           const target = await page.locator('[data-target]').textContent(), other = page.locator('[data-variant-target]');
-          await page.fill('[data-code]', 'int biscuits = 10;\n');
+          await put(page, 'int biscuits = 10;\n');
           await build(page, {compile: ok, run: {...ok, out: target + '\n'}, ...await other.count() ? {variant: {compile: ok, run: {...ok, out: await other.textContent() + '\n'}}} : {}});
           await rest(page);
           const told = () => page.locator('[data-task-feedback]').innerText(), wrong = () => page.locator('[data-task-feedback]').evaluate(node => node.classList.contains('is-wrong'));
@@ -1933,7 +1952,7 @@ const assert = require('node:assert/strict');
         assert.equal(await set(), was);
         // The other layout keeps the work, the step and the place of the parts.
         const mine = await code(page) + '// kept\n';
-        await page.fill('[data-code]', mine);
+        await put(page, mine);
         await page.setViewportSize({width: width === 390 ? 844 : 390, height: 700});
         await rest(page);
         assert.equal(await code(page), mine);

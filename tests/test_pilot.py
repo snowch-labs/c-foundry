@@ -1142,7 +1142,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 76)
+        self.assertEqual(found, 82)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the

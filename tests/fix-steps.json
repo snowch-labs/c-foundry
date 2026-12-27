@@ -848,7 +848,7 @@
        {"name": "120 percent", "replace": [["    return price + price / 2;", "    return price * 120 / 100;"]]},
        {"name": "20 percent", "replace": [["price + price / 2;", "price + price * 20 / 100;"]]}],
      "attempts": [
-       {"name": "a quarter", "replace": [["price / 2;", "price / 4;"]], "phase": "output", "hint": "A fifth of the price"},
+       {"name": "a quarter", "replace": [["price / 2;", "price / 4;"]], "phase": "output", "hint": "Line 3 of tax.c works out the tax"},
        {"name": "typed in", "replace": [["    return price + price / 2;", "    return 120;"]], "phase": "variant-fail", "hint": "The page changed the price to 250"},
        {"name": "another price", "replace": [["with_tax(100)", "with_tax(80)"]], "phase": "variant-missing", "hint": "Keep the call with_tax(100)"}]},
     {"lesson": "several-files-2", "starter": "42",

@@ -31,7 +31,19 @@ async function main() {
       localStorage.setItem('c-foundry:code-runner-intro:2', '1');
       localStorage.setItem('c-foundry:compiler', compiler);
     }, COMPILER);
-    const text = selector => page.textContent(selector), code = () => page.inputValue('[data-code]');
+    // The program's value in the page's own world: for a program of several files, the whole program
+    // with its #file lines (program-tabs.mjs). A whole program goes in the same way.
+    const text = selector => page.textContent(selector), code = () => page.locator('[data-code]').evaluate(node => node.value);
+    const put = async (selector, source) => {
+      const several = await page.locator(selector).evaluate((node, source) => {
+        if (!node.closest('[data-files]')) return false;
+        node.focus();
+        node.value = source;
+        node.dispatchEvent(new Event('input', {bubbles: true}));
+        return true;
+      }, source);
+      if (!several) await page.fill(selector, source);
+    };
     const step = async id => { await page.click('#step-' + id); await rest(); };
     const waits = () => page.waitForSelector('.program-input.is-waiting', WAIT);
     const ended = () => page.waitForFunction(() => document.querySelector('.program-input').hidden &&
@@ -138,7 +150,7 @@ async function main() {
           window.watch ??= new MutationObserver(() => { window.running ||= status.textContent === 'The program is running.'; });
           window.watch.observe(status, {childList: true, characterData: true, subtree: true});
         });
-        await page.fill('[data-code]', changed);
+        await put('[data-code]', changed);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
         // Until it ends the learner answers whatever it asks. A case has lines of its own where these would never end it.
@@ -169,7 +181,7 @@ async function main() {
       await page.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
       const verdict = () => page.evaluate(() => { const box = document.querySelector('[data-task-feedback]'); return box.hidden ? '' : box.textContent; });
       const run = async (source, lines) => {
-        await page.fill('[data-code]', source);
+        await put('[data-code]', source);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
         for (let turn = 0; ; turn += 1) {
@@ -194,7 +206,7 @@ async function main() {
       }
       assert.equal(await done(), false);
       // Stop, and a program that does not build, leave no old result.
-      await page.fill('[data-code]', solutions[0]);
+      await put('[data-code]', solutions[0]);
       await page.click('[data-build]');
       await waits();
       assert.equal(await verdict(), '');
