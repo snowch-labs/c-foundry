@@ -22,9 +22,8 @@
 <article id="lesson-4" data-lesson="sorting-4" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">19.4 Sort the halves, then merge</h1>
 <div class="intro">
-<p>msort sorts a list in three steps: it sorts the first half by calling itself, then the second half, which starts at a + h, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>, and then it merges the two halves into t. merge.c holds the loops of <a href="../lesson-3/">Lesson 19.3</a> as the function merge, for na and nb values.</p>
-<p>A part with fewer than 2 values is in order already: that is the base case, on line 6 of main.c. Line 15 of main.c counts each value that msort copies back from t after a merge, and line 22 shows the first and the last value of the sorted list, then the moves.</p>
-<p>The program is in three files, as in <a href="../../several-files/lesson-1/">Lesson 14.1</a> and <a href="../../several-files/lesson-2/">Lesson 14.2</a>. t and moves are outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>, so every call of msort uses the same t and adds to the same moves.</p>
+<p>msort sorts a list in three steps: it sorts the first half by calling itself, then the second half, which starts at a + h, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>, and then it merges the two halves into t. merge.c holds the loops of <a href="../lesson-3/">Lesson 19.3</a> as the function merge, for na and nb values, in a file of its own, as in <a href="../../several-files/lesson-1/">Lesson 14.1</a> and <a href="../../several-files/lesson-2/">Lesson 14.2</a>.</p>
+<p>A part with fewer than 2 values is in order already: that is the base case, on line 6 of main.c. t and moves are outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>, so every call uses the same t, and line 15 adds each value it copies back to the same moves. Line 22 shows the first and the last value of the sorted list, then the moves.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
