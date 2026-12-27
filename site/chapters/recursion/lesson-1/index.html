@@ -144,7 +144,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>123456 has 6 digits</pre>
-<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Did the calls of digits reach a number below 10? Each call must hand a smaller number to digits.</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Did the calls of digits reach a number below 10? Each call must hand a smaller number to digits.</template>
 <template data-fix-hint data-phase="timeout">The program ran on and on. Does each call hand a smaller number to digits, so that the calls reach a number below 10?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets year to 2026.</template>
 <template data-fix-hint data-phase="variant-fail">The page set year to 123456, and Output did not show 123456 has 6 digits. Does each call hand digits the number without its last digit?</template>

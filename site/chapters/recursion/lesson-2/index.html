@@ -175,7 +175,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])4\n3\n2\n1(?![\s\S])">Output still shows the largest number first. Which line prints k, and does it run before or after the call that prints the smaller numbers?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])0\n1\n2\n3\n4(?![\s\S])">Output starts with 0: the call up(0) printed too. Keep the line that prints k inside the if, so that up(0) prints nothing.</template>
 <template data-fix-hint data-phase="timeout">The program ran on and on. Does each call of up hand on a smaller number, and does the if stop the calls at 0?</template>
-<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Does each call of up hand on a smaller number, and does the if stop the calls at 0?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call of up hand on a smaller number, and does the if stop the calls at 0?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that calls up(4).</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the call to up(6), and Output did not show the numbers from 1 to 6. Does up print each number after the call that prints the smaller numbers?</template>
 <template data-hint-general>Follow up(2) on paper. Which line prints 2, and does it run before or after the call up(1) has printed 1?</template>

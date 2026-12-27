@@ -169,7 +169,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>largest 14</pre>
-<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Does each call get fewer places than the call before it, and at least one? The two halves are lo to m - 1 and m to hi - 1.</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call get fewer places than the call before it, and at least one? The two halves are lo to m - 1 and m to hi - 1.</template>
 <template data-fix-hint data-phase="timeout">The program ran on and on. Does each call get fewer places than the call before it?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the prices 30, 9, 14.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed 30 to 3, and Output did not show largest 14. Do the two calls together look at every price, each one once?</template>

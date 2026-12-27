@@ -176,7 +176,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>tens: 5</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])tens: 7(?![\s\S])">Now every score counts. Add 1 to rest only when score n is 10.</template>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Does each call of tens hand on a smaller n, and does line 6 stop the calls at 0?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call of tens hand on a smaller n, and does line 6 stop the calls at 0?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the scores 10, 7, 10, 9.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the second score to 10, and Output did not show tens: 5. Does tens add 1 to the answer of its call when score n is 10?</template>
 <template data-hint-general>Follow tens(s, 2) on paper: rest is the count for the first score, 1. The second score is 10, so what should the call hand back?</template>

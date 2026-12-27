@@ -168,7 +168,7 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>7 at place -1</pre>
-<template data-fix-hint data-phase="status">The program stopped with an error, or main handed back a number other than 0. Did the calls go too deep for the stack? Each call should keep only the half of the places that can hold x, so that about 20 calls are enough.</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Did the calls go too deep for the stack? Each call should keep only the half of the places that can hold x, so that about 20 calls are enough.</template>
 <template data-fix-hint data-phase="timeout">The program ran on and on. Does each call keep fewer places than the call before it?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets x to 1999998.</template>
 <template data-fix-hint data-phase="variant-fail">The page set x to 7, which is not in the list, and Output did not show 7 at place -1. When a[mid] is smaller than x, which places can still hold x?</template>
