@@ -74,6 +74,13 @@
     {"lesson": "bits-bytes-5", "replace": [["0x1f", "0x1b"]], "output": "27", "status": 0},
     {"lesson": "bits-bytes-5", "replace": [["0x1f", "0x1b"], ["open & ~(1u << 2)", "open ^ (1u << 2)"]], "output": "31", "status": 0},
     {"lesson": "bits-bytes-6", "replace": [["0x12345678", "0x00000102"]], "output": "2 1 0 0", "status": 0},
-    {"lesson": "bits-bytes-7", "replace": [["        n = n | (part << (8 * i));", "        n = n | (part << (24 - 8 * i));"]], "output": "78563412", "status": 0}
+    {"lesson": "bits-bytes-7", "replace": [["        n = n | (part << (8 * i));", "        n = n | (part << (24 - 8 * i));"]], "output": "78563412", "status": 0},
+    {"lesson": "files-1", "replace": [["    fprintf(f, \"eggs %d\\n\", 6);", "    fprintf(f, \"eggs %d\\n\", 6);\n    fprintf(f, \"bread %d\\n\", 1);"], ["Saved 2 lines", "Saved 3 lines"]], "output": "Saved 3 lines", "status": 0},
+    {"lesson": "files-2", "replace": [["line, 20, f);\n    while", "line, 5, f);\n    while"], ["got = fgets(line, 20, f);\n    }", "got = fgets(line, 5, f);\n    }"]], "output": "> milk>  2\n> eggs>  6", "status": 0},
+    {"lesson": "files-3", "replace": [["\"box.txt\", \"r\"", "\"main.c\", \"r\""]], "output": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"main.c\", \"r\");\n    if (f == NULL) {\n        printf(\"No file box.txt\\n\");\n        return 1;\n    }\n    char line[40];\n    char *got = fgets(line, 40, f);\n    while (got != NULL) {\n        printf(\"%s\", line);\n        got = fgets(line, 40, f);\n    }\n    fclose(f);\n    return 0;\n}", "status": 0},
+    {"lesson": "files-4", "replace": [["fopen(\"buy.txt\", \"a\")", "fopen(\"buy.txt\", \"w\")"]], "output": "eggs", "status": 0},
+    {"lesson": "files-5", "replace": [["n = 1000;", "n = 258;"]], "output": "02 01 00 00", "status": 0},
+    {"lesson": "files-6", "replace": [["fwrite(data, 1, 10, f);", "fwrite(data, 1, 8, f);"]], "output": "4 bytes\n4 bytes", "status": 0},
+    {"lesson": "files-7", "replace": [["{0x10, 0x21,\n                      0x30", "{0x10, 0x20,\n                      0x30"]], "output": "40 40", "status": 0}
   ]
 }

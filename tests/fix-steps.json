@@ -774,6 +774,73 @@
        {"name": "no move", "replace": [["value = piece << (8 * k);", "value = value | piece;"]], "phase": "output", "hint": "The bytes are not in their places."},
        {"name": "typed in", "replace": [["    printf(\"%u\\n\", value);", "    printf(\"1000\\n\");"]], "phase": "variant-fail", "hint": "The page changed the bytes to those of 2000"},
        {"name": "other bytes", "replace": [["0xe8, 0x03", "232, 3"], ["value = piece <<", "value |= piece <<"]], "phase": "variant-missing", "hint": "Keep the line with the bytes 0xe8 and 0x03."},
-       {"name": "as given", "replace": [["value = piece << (8 * k);", "value = piece << (8 * k);  "]], "phase": "output", "hint": ""}]}
+       {"name": "as given", "replace": [["value = piece << (8 * k);", "value = piece << (8 * k);  "]], "phase": "output", "hint": ""}]},
+    {"lesson": "files-1", "starter": "Saved 2 lines",
+     "fixes": [
+       {"name": "printf", "replace": [["    fprintf(f, \"Sum: %d\\n\", sum);", "    printf(\"Sum: %d\\n\", sum);"]]},
+       {"name": "both", "replace": [["    fprintf(f, \"Sum: %d\\n\", sum);", "    fprintf(f, \"Sum: %d\\n\", sum);\n    printf(\"Sum: %d\\n\", sum);"]]},
+       {"name": "after fclose", "replace": [["    fprintf(f, \"Sum: %d\\n\", sum);\n    fclose(f);", "    fclose(f);\n    printf(\"Sum: %d\\n\", sum);"]]}],
+     "attempts": [
+       {"name": "points to Output", "replace": [["        fprintf(f, \"%d\\n\", pts[i]);", "        printf(\"%d\\n\", pts[i]);"]], "phase": "output", "hint": "The points show in Output now"},
+       {"name": "typed in", "replace": [["    fclose(f);", "    fclose(f);\n    printf(\"Sum: 36\\n\");"]], "phase": "variant-fail", "hint": "The page changed the last point to 20"},
+       {"name": "other points", "replace": [["{12, 9, 15}", "{12, 9, 10 + 5}"], ["    fprintf(f, \"Sum: %d\\n\", sum);", "    printf(\"Sum: %d\\n\", sum);"]], "phase": "variant-missing", "hint": "Keep the line that sets the points"},
+       {"name": "no sum", "replace": [["    fprintf(f, \"Sum: %d\\n\", sum);", "    printf(\"Sum:\\n\");"]], "phase": "output", "hint": ""}]},
+    {"lesson": "files-2", "starter": "> milk 2\n> eggs 6",
+     "fixes": [
+       {"name": "read", "replace": [["    f = fopen(\"day.txt\", \"w\");", "    f = fopen(\"day.txt\", \"r\");"]]},
+       {"name": "bytes", "replace": [["    f = fopen(\"day.txt\", \"w\");", "    f = fopen(\"day.txt\", \"rb\");"]]},
+       {"name": "a new pointer", "replace": [["    f = fopen(\"day.txt\", \"w\");", "    FILE *g = fopen(\"day.txt\", \"r\");\n    f = g;"]]}],
+     "attempts": [
+       {"name": "append", "replace": [["    f = fopen(\"day.txt\", \"w\");", "    f = fopen(\"day.txt\", \"a\");"]], "phase": "output", "hint": ""},
+       {"name": "typed in", "replace": [["    printf(\"%d lines\\n\", n);", "    printf(\"3 lines\\n\");"]], "phase": "variant-fail", "hint": "The page added a fourth day"},
+       {"name": "another Wed", "replace": [["\"Wed 2\\n\"", "\"Wed 7\\n\""], ["    f = fopen(\"day.txt\", \"w\");", "    f = fopen(\"day.txt\", \"r\");"]], "phase": "variant-missing", "hint": "Keep the line that writes Wed 2"},
+       {"name": "one more", "replace": [["        n = n + 1;", "        n = n + 1;\n        n = n + 1;"]], "phase": "output", "hint": ""}]},
+    {"lesson": "files-3", "starter": "No file box.txt", "starterStatus": 1,
+     "fixes": [
+       {"name": "read only a file", "replace": [["    char *got = fgets(line, 40, f);\n    while (got != NULL) {\n        count = count + 1;\n        got = fgets(line, 40, f);\n    }\n    fclose(f);", "    if (f != NULL) {\n        char *got = fgets(line, 40, f);\n        while (got != NULL) {\n            count = count + 1;\n            got = fgets(line, 40, f);\n        }\n        fclose(f);\n    }"]]},
+       {"name": "early message", "replace": [["    FILE *f = fopen(\"bag.txt\", \"r\");", "    FILE *f = fopen(\"bag.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"Items: 0\\n\");\n        return 0;\n    }"]]},
+       {"name": "early count", "replace": [["    FILE *f = fopen(\"bag.txt\", \"r\");", "    FILE *f = fopen(\"bag.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"Items: %d\\n\", count);\n        return 0;\n    }"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    int count = 0;", "    printf(\"Items: 0\\n\");\n    return 0;\n    int count = 0;"]], "phase": "variant-fail", "hint": "The page made a bag.txt"},
+       {"name": "check after fgets", "replace": [["    fclose(f);", "    if (f != NULL) {\n        fclose(f);\n    }"]], "phase": "status", "hint": "The program still stops"},
+       {"name": "another name", "replace": [["    FILE *f = fopen(\"bag.txt\", \"r\");", "    FILE *f = fopen(\"box.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"Items: 0\\n\");\n        return 0;\n    }"]], "phase": "variant-missing", "hint": "Keep the line that opens bag.txt"},
+       {"name": "error status", "replace": [["    FILE *f = fopen(\"bag.txt\", \"r\");", "    FILE *f = fopen(\"bag.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"Items: 0\\n\");\n        return 1;\n    }"]], "phase": "status", "hint": ""}]},
+    {"lesson": "files-4", "starter": "milk\neggs",
+     "fixes": [
+       {"name": "append", "replace": [["    FILE *f = fopen(\"log.txt\", \"w\");\n    if (f == NULL) {\n        return;", "    FILE *f = fopen(\"log.txt\", \"a\");\n    if (f == NULL) {\n        return;"]]},
+       {"name": "append bytes", "replace": [["    FILE *f = fopen(\"log.txt\", \"w\");\n    if (f == NULL) {\n        return;", "    FILE *f = fopen(\"log.txt\", \"ab\");\n    if (f == NULL) {\n        return;"]]}],
+     "attempts": [
+       {"name": "main appends", "replace": [["    FILE *f = fopen(\"log.txt\", \"w\");\n    if (f == NULL) {\n        return 1;", "    FILE *f = fopen(\"log.txt\", \"a\");\n    if (f == NULL) {\n        return 1;"]], "phase": "output", "hint": ""},
+       {"name": "typed in", "replace": [["    char line[20];", "    printf(\"12\\n9\\n15\\n\");\n    return 0;\n    char line[20];"]], "phase": "variant-fail", "hint": "The page changed 9 to 7"},
+       {"name": "another nine", "replace": [["add(9);", "add(10 - 1);"], ["    FILE *f = fopen(\"log.txt\", \"w\");\n    if (f == NULL) {\n        return;", "    FILE *f = fopen(\"log.txt\", \"a\");\n    if (f == NULL) {\n        return;"]], "phase": "variant-missing", "hint": "Keep the line that adds 9."}]},
+    {"lesson": "files-5", "starter": "e8 03 00 00",
+     "fixes": [
+       {"name": "read lowest first", "replace": [["int move = 24 - 8 * i;", "int move = 8 * i;"]]},
+       {"name": "write highest first", "replace": [["        int move = 8 * i;\n        b[i] = (n >> move)", "        int move = 24 - 8 * i;\n        b[i] = (n >> move)"]]},
+       {"name": "i times 8", "replace": [["int move = 24 - 8 * i;", "int move = i * 8;"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    printf(\"%u\\n\", got);", "    printf(\"1000\\n\");"]], "phase": "variant-fail", "hint": "The page set n to 70000"},
+       {"name": "another n", "replace": [["n = 1000;", "n = 999 + 1;"], ["int move = 24 - 8 * i;", "int move = 8 * i;"]], "phase": "variant-missing", "hint": "Keep the line that sets n to 1000."},
+       {"name": "no move", "replace": [["int move = 24 - 8 * i;", "int move = 0;"]], "phase": "output", "hint": ""},
+       {"name": "both changed", "replace": [["int move = 24 - 8 * i;", "int move = 8 * i;"], ["        int move = 8 * i;\n        b[i] = (n >> move)", "        int move = 24 - 8 * i;\n        b[i] = (n >> move)"]], "phase": "output", "hint": ""}]},
+    {"lesson": "files-6", "starter": "4 bytes\n4 bytes\n2 bytes",
+     "fixes": [
+       {"name": "a whole number", "replace": [["    while (got > 0) {", "    while (got == 4) {"]]},
+       {"name": "at least 4", "replace": [["    while (got > 0) {", "    while (got >= 4) {"]]},
+       {"name": "more than 3", "replace": [["    while (got > 0) {", "    while (got > 3) {"]]}],
+     "attempts": [
+       {"name": "fewer than 4", "replace": [["    while (got > 0) {", "    while (got < 4) {"]], "phase": "output", "hint": "The loop does not run at all now."},
+       {"name": "typed in", "replace": [["    printf(\"Sum: %u\\n\", sum);", "    printf(\"Sum: 71000\\nCut short\\n\");\n    return 0;"]], "phase": "variant-fail", "hint": "The page changed 1000 to 2000"},
+       {"name": "other bytes", "replace": [["0xe8, 0x03", "232, 3"], ["    while (got > 0) {", "    while (got == 4) {"]], "phase": "variant-missing", "hint": "Keep the line with the bytes of 1000."},
+       {"name": "not 0", "replace": [["    while (got > 0) {", "    while (got != 0) {"]], "phase": "output", "hint": ""}]},
+    {"lesson": "files-7", "starter": "41 40",
+     "fixes": [
+       {"name": "xor", "replace": [["c = c | b[i];", "c = c ^ b[i];"]]},
+       {"name": "xor turned round", "replace": [["        c = c | b[i];", "        c = b[i] ^ c;"]]}],
+     "attempts": [
+       {"name": "sum", "replace": [["c = c | b[i];", "c = c + b[i];"]], "phase": "output", "hint": ""},
+       {"name": "saved check", "replace": [["    return c;", "    return b[4];"]], "phase": "output", "hint": "Now no copy fails."},
+       {"name": "typed in", "replace": [["    test(\"good\", good);\n    test(\"bad\", bad);", "    printf(\"good: ok\\nbad: damaged\\n\");"]], "phase": "variant-fail", "hint": "The page made bad the same as good"},
+       {"name": "other bytes", "replace": [["0x24", "36"], ["c = c | b[i];", "c = c ^ b[i];"]], "phase": "variant-missing", "hint": "Keep the line with the bytes of bad."}]}
   ]
 }

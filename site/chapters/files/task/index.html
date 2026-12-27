@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 13 task: a file with a check · Chapter 13 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../c-foundry.css?v=602b4073b083">
+<script src="../../../theme.js?v=602b4073b083"></script>
+<script type="module" src="../../../app.mjs?v=602b4073b083"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="files-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 13 task: a file with a check</h1>
+<div class="intro">
+<p>The program asks for numbers until you type 0, saves them in the file n.bin, and reads them back. The function load reads the file in an agreed format: each number in 4 bytes, the lowest byte first, and at the end one check byte, the ^ of all the bytes. If the check does not match, the file is cut short, or it holds more than 10 numbers, load says that the file is damaged.</p>
+<p>As given, save makes an empty file, so load says that the file is damaged. Write save, so that load gets back the numbers that you typed.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 1000, 70000 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Number? <b class="program-typed">1000</b>
+Number? <b class="program-typed">70000</b>
+Number? <b class="program-typed">0</b>
+Read: 1000 70000</pre></div>
+<section><h2>Try it</h2><ol>
+<li>In save, split each number into 4 bytes, the lowest byte first, and write them with fwrite. Build and run: load still says that the file is damaged, because the check byte is missing.</li>
+<li>Work out the check as you write: start with 0, and use ^ with every byte. After the loop, write the check byte too. fwrite needs the address of check, which &amp;check gives.</li>
+</ol><p>Keep the functions get32, load and main as they are. Build and run after each part. When your program ends, the page types other numbers into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-files-task">main.c<span class="visually-hidden"> for the Chapter 13 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 13 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76</pre>
+<textarea id="code-files-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="76" aria-describedby="position-files-task">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+// Writes each number in 4 bytes,
+// the lowest byte first. Then one
+// check byte: the ^ of all bytes.
+void save(uint32_t *nums, int n) {
+    FILE *f = fopen(&quot;n.bin&quot;, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    fclose(f);
+}
+
+// The number in b[0] to b[3]
+uint32_t get32(uint8_t *b) {
+    uint32_t x = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        x = x | (part &lt;&lt; (8 * k));
+    }
+    return x;
+}
+
+// Hands back how many numbers it
+// read, or -1 if the file is
+// damaged or holds more than 10.
+int load(uint32_t *nums) {
+    FILE *f = fopen(&quot;n.bin&quot;, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t b[4];
+    uint8_t check = 0;
+    int n = 0;
+    size_t got = fread(b, 1, 4, f);
+    while (got == 4 &amp;&amp; n &lt; 10) {
+        nums[n] = get32(b);
+        n++;
+        check = check ^ b[0] ^ b[1];
+        check = check ^ b[2] ^ b[3];
+        got = fread(b, 1, 4, f);
+    }
+    fclose(f);
+    // Only the check byte is left.
+    if (got != 1 || b[0] != check) {
+        return -1;
+    }
+    return n;
+}
+
+int main(void) {
+    uint32_t nums[10];
+    int n = 0;
+    unsigned int x = 0;
+    printf(&quot;Number? &quot;);
+    scanf(&quot;%u&quot;, &amp;x);
+    while (x != 0 &amp;&amp; n &lt; 10) {
+        nums[n] = x;
+        n++;
+        printf(&quot;Number? &quot;);
+        scanf(&quot;%u&quot;, &amp;x);
+    }
+    save(nums, n);
+    n = load(nums);
+    if (n &lt; 0) {
+        printf(&quot;Damaged file\n&quot;);
+        return 0;
+    }
+    printf(&quot;Read:&quot;);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot; %u&quot;, nums[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-files-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 13 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 13 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-files-task">Output<span class="visually-hidden"> of the Chapter 13 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-files-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="12"><p>These lines go in place of the fclose line of save:</p>
+<pre class="code-block">    uint8_t check = 0;
+    for (int i = 0; i &lt; n; i++) {
+        uint32_t v = nums[i];
+        uint8_t b[4];
+        b[0] = v &amp; 0xff;
+        b[1] = (v &gt;&gt; 8) &amp; 0xff;
+        b[2] = (v &gt;&gt; 16) &amp; 0xff;
+        b[3] = (v &gt;&gt; 24) &amp; 0xff;
+        fwrite(b, 1, 4, f);
+        check = check ^ b[0] ^ b[1];
+        check = check ^ b[2] ^ b[3];
+    }
+    fwrite(&amp;check, 1, 1, f);
+    fclose(f);</pre>
+<p>Each number goes in lowest byte first, and every byte goes into the check.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["1000", "70000", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Read: 1000 70000\n"]}, {"lines": ["0"], "turns": ["Number? ", "Read:\n"]}, {"lines": ["4294967295", "0"], "turns": ["Number? ", "Number? ", "Read: 4294967295\n"]}, {"lines": ["305419896", "258", "16777216", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Read: 305419896 258 16777216\n"]}, {"lines": ["7", "7", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Read: 7 7\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Read: 3892510720"><span>The bytes stand in the other order. load reads the lowest byte first, so b[0] should hold the lowest byte.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged file\n?(?![\s\S])"><span>load found the file damaged. Does save write 4 bytes for each number, then the check byte, and close the file?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped before its end. Does each loop use only the places 0 to 3 of b?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another number after 0. Keep the function main as it is.</span></template>
+<template data-task-hint data-phase="output"><span>The page typed other numbers, and some numbers did not come back right. Compare each line with the example at the top.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>save and load agree on the order of the bytes and on the check, so the numbers come back as you typed them.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 13</h2>
+<p data-progress data-lessons="files-1 files-2 files-3 files-4 files-5 files-6 files-7 files-task" data-finished="You have finished Chapter 13." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: a notebook</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-7/">Previous: 13.7 A check byte</a><a href="../">Back to Chapter 13 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

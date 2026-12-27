@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>13.3 When there is no file · Chapter 13 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../c-foundry.css?v=602b4073b083">
+<script src="../../../theme.js?v=602b4073b083"></script>
+<script type="module" src="../../../app.mjs?v=602b4073b083"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Lesson 3 of 7</span></p>
+<article id="lesson-3" data-lesson="files-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">13.3 When there is no file</h1>
+<div class="intro">
+<p>With "r", fopen can open only a file that is there. When it cannot open the file, it hands back NULL, the address that leads nowhere.</p>
+<p>Line 5 checks for NULL before the program uses the file. This lesson&#8217;s folder has no file box.txt.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-files-3">main.c<span class="visually-hidden"> for lesson 13.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 13.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</pre>
+<textarea id="code-files-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="17" aria-describedby="position-files-3">#include &lt;stdio.h&gt;
+
+int main(void) {
+    FILE *f = fopen(&quot;box.txt&quot;, &quot;r&quot;);
+    if (f == NULL) {
+        printf(&quot;No file box.txt\n&quot;);
+        return 1;
+    }
+    char line[40];
+    char *got = fgets(line, 40, f);
+    while (got != NULL) {
+        printf(&quot;%s&quot;, line);
+        got = fgets(line, 40, f);
+    }
+    fclose(f);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-files-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-files-3" data-predict data-answer="B" data-answer-text="Output shows No file box.txt">
+<p><span class="lesson-question" id="question-files-3">What happens when you run the program?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-files-3">
+<label class="lesson-choice"><input type="radio" name="predict-files-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Output is empty: "r" makes box.txt</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Output shows<br><code class="lesson-out">No file box.txt</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>The program stops in line 4</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> Only "w" and "a" make a new file. With "r", fopen hands back NULL when the file is not there.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> fopen handed back NULL, so the if in line 5 printed the message and ended the program.</template>
+<template data-feedback="C"><strong>You chose C.</strong> fopen does not stop the program. It hands back NULL, and the program decides what to do.</template>
+<template data-feedback=""><strong>Answer: Output shows No file box.txt.</strong> fopen handed back NULL, so the if in line 5 printed the message and ended the program.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>What does the status line under Build and run say?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 13.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-files-3">Output<span class="visually-hidden"> of lesson 13.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-files-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>No file box.txt</pre>
+<p>The program handed back 1 from main, so the status line says that it exited with status 1. That tells whoever started the program that something went wrong.</p>
+<p>Without the check, line 10 would give NULL to fgets. fgets would then use the address that leads nowhere, and the program would stop with a segmentation fault, as in Lesson 7.6.</p>
+<h3>Watch for</h3>
+<p>A file can be missing for other reasons too, such as a wrong name. The check is the same for each.</p>
+<p class="takeaway"><strong>Remember:</strong> Before you use a file, check that fopen did not hand back NULL.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change box.txt in line 4 to main.c, the file that holds your program. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-files-3" data-fix data-fix-variant-pattern="FILE \*f = fopen\(&quot;bag\.txt&quot;, &quot;r&quot;\);" data-fix-variant-replacement="FILE *w = fopen(&quot;bag.txt&quot;, &quot;w&quot;); fprintf(w, &quot;tea\n&quot;); fclose(w); FILE *f = fopen(&quot;bag.txt&quot;, &quot;r&quot;);" data-fix-variant-find="the line that opens bag.txt with &quot;r&quot;" data-fix-variant-change="a bag.txt that holds one item" aria-label="Fix this code">
+<p data-fix-goal>The program counts the items saved in bag.txt. The first time it runs, there is no bag.txt, and it should show Items: 0. It stops with a segmentation fault. Check what fopen hands back.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Items: 0</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int count = 0;
+    char line[40];
+    FILE *f = fopen(&quot;bag.txt&quot;, &quot;r&quot;);
+    char *got = fgets(line, 40, f);
+    while (got != NULL) {
+        count = count + 1;
+        got = fgets(line, 40, f);
+    }
+    fclose(f);
+    printf(&quot;Items: %d\n&quot;, count);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Items: 1</pre>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program still stops with an error. While f is NULL, no line may give f to fgets or fclose.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that opens bag.txt with "r".</template>
+<template data-fix-hint data-phase="variant-fail">The page made a bag.txt that holds one item, and Output did not show Items: 1. When the file is there, read it.</template>
+<template data-hint-general>When bag.txt is not there, fopen hands back NULL, and line 7 gives NULL to fgets. Read the file only when f is not NULL.</template>
+<template data-fix-pass>Without the file, the program goes on with 0 items, and with the file it counts them.</template>
+<template data-answer data-answer-lines="7-12"><p>Read the file only when fopen did not hand back NULL:</p>
+<pre class="code-block">    if (f != NULL) {
+        char *got = fgets(line, 40, f);
+        while (got != NULL) {
+            count = count + 1;
+            got = fgets(line, 40, f);
+        }
+        fclose(f);
+    }</pre>
+<p>Without the file, count stays 0.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 13.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 13.4 Adding to a file</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 13.2 Reading a file back</a><a rel="next" href="../lesson-4/">Next: 13.4 Adding to a file</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

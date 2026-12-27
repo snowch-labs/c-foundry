@@ -149,7 +149,8 @@ def typed(program, lines):
     settings[1] &= ~termios.ONLCR
     settings[3] &= ~termios.ECHO
     termios.tcsetattr(theirs, termios.TCSANOW, settings)
-    child = subprocess.Popen([program], stdin=theirs, stdout=theirs, stderr=theirs)
+    # In the program's own folder, as in the guest: a program may write files there.
+    child = subprocess.Popen([program], stdin=theirs, stdout=theirs, stderr=theirs, cwd=Path(program).parent)
     os.close(theirs)
     turns, left, quiet, end = [''], list(lines), 0, time.time() + 30
     try:

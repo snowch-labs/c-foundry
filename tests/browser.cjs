@@ -18,7 +18,8 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'heap-memory-1', 'heap-memory-2', 'heap-memory-3', 'heap-memory-4', 'heap-memory-5', 'heap-memory-6', 'heap-memory-task',
   'structs-1', 'structs-2', 'structs-3', 'structs-4', 'structs-5', 'structs-6', 'structs-7', 'structs-task',
   'more-pointers-1', 'more-pointers-2', 'more-pointers-3', 'more-pointers-4', 'more-pointers-5', 'more-pointers-6', 'more-pointers-task',
-  'bits-bytes-1', 'bits-bytes-2', 'bits-bytes-3', 'bits-bytes-4', 'bits-bytes-5', 'bits-bytes-6', 'bits-bytes-7', 'bits-bytes-task'];
+  'bits-bytes-1', 'bits-bytes-2', 'bits-bytes-3', 'bits-bytes-4', 'bits-bytes-5', 'bits-bytes-6', 'bits-bytes-7', 'bits-bytes-task',
+  'files-1', 'files-2', 'files-3', 'files-4', 'files-5', 'files-6', 'files-7', 'files-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';
@@ -127,7 +128,7 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 13 .* Planned/);
+    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 14 .* Planned/);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
@@ -256,10 +257,10 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 13 is planned');
-    assert.equal(done.action, 'Review Chapter 12 | Review Chapter 12: Bits and bytes');
-    assert.equal(done.href, 'chapters/bits-bytes/');
-    assert.ok(await page.locator('main .home-rows a[href="chapters/bits-bytes/"]').isVisible());
+    assert.equal(done.title, 'Chapter 14 is planned');
+    assert.equal(done.action, 'Review Chapter 13 | Review Chapter 13: Files');
+    assert.equal(done.href, 'chapters/files/');
+    assert.ok(await page.locator('main .home-rows a[href="chapters/files/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.deepEqual([done.rows, done.done], [CHAPTERS.map(() => 'Done'), CHAPTERS]);
     assert.deepEqual(errors, []);

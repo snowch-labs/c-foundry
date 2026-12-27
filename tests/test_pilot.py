@@ -121,6 +121,7 @@ LESSON_PAGES = {
     'structs': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'more-pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'bits-bytes': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
+    'files': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -133,7 +134,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'heap-memory': 'Chapter 9: Memory you ask for',
                   'structs': 'Chapter 10: Structs',
                   'more-pointers': 'Chapter 11: More with pointers',
-                  'bits-bytes': 'Chapter 12: Bits and bytes'}
+                  'bits-bytes': 'Chapter 12: Bits and bytes',
+                  'files': 'Chapter 13: Files'}
 
 
 def lesson_paths(name):
@@ -167,7 +169,8 @@ def host_build(gcc, source, werror=False, limit=3):
         if compiled.returncode:
             return compiled, None
         try:
-            executed = subprocess.run([str(root/'program')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', timeout=limit)
+            # In its own folder, as in the guest: the programs of Chapter 13 write files there.
+            executed = subprocess.run([str(root/'program')], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', timeout=limit)
         except subprocess.TimeoutExpired:
             # As timeout reports it in the guest: a loop that never ends.
             executed = subprocess.CompletedProcess(['program'], 124, '', '')
@@ -559,7 +562,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -573,7 +576,7 @@ class PilotContent(unittest.TestCase):
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 # Lesson 8.7 is about a warning of GCC, and its edit keeps the line that gets it.
                 self.assertIn(edit.get('warns', ''), compiled.stderr)
-                executed = subprocess.run([str(root/'program')], capture_output=True, text=True, timeout=10)
+                executed = subprocess.run([str(root/'program')], cwd=root, capture_output=True, text=True, timeout=10)
                 self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
 
     def test_chapter_tasks_are_achievable(self):
@@ -965,7 +968,7 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1100,7 +1103,7 @@ console.log(JSON.stringify({
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 69)
+        self.assertEqual(found, 76)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1122,7 +1125,8 @@ console.log(JSON.stringify({
             *('heap-memory-%d' % n for n in range(1, 7)),
             *('structs-%d' % n for n in range(1, 8)),
             *('more-pointers-%d' % n for n in range(1, 7)),
-            *('bits-bytes-%d' % n for n in range(1, 8))])
+            *('bits-bytes-%d' % n for n in range(1, 8)),
+            *('files-%d' % n for n in range(1, 8))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1165,7 +1169,7 @@ console.log(JSON.stringify({
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7 and 7.8 re-run with a changed value.
-        self.assertEqual(typed, 62)
+        self.assertEqual(typed, 69)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
