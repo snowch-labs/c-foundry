@@ -7,15 +7,15 @@
 <title>15.2 A check inside a function · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 2 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">15.2 A check inside a function</h1>
 <div class="intro">
 <p>A function often needs something from the line that calls it, such as a count above 0. An assert at the start of the function checks that before the function uses the value.</p>
-<p>The function average divides by count. Line 16 calls it with a count of 0, by mistake.</p>
+<p>The function average divides by n, the number of values. Line 16 calls it with n as 0, by mistake.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -54,13 +54,13 @@
 <textarea id="code-find-faults-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-find-faults-2">#include &lt;assert.h&gt;
 #include &lt;stdio.h&gt;
 
-int average(const int *values, int count) {
-    assert(count &gt; 0);
+int average(const int *v, int n) {
+    assert(n &gt; 0);
     int sum = 0;
-    for (int i = 0; i &lt; count; i++) {
-        sum = sum + values[i];
+    for (int i = 0; i &lt; n; i++) {
+        sum = sum + v[i];
     }
-    return sum / count;
+    return sum / n;
 }
 
 int main(void) {
@@ -109,7 +109,7 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>program: main.c:5: average: Assertion `count &gt; 0&#x27; failed.
+<pre class="output has-output" data-step-output>program: main.c:5: average: Assertion `n &gt; 0&#x27; failed.
 Aborted</pre>
 <p>The message names the file, line 5, the function average and the condition that was false. The program stopped before the division.</p>
 <p>The check stands in the function, but the fault is in line 16, which called average with 0. The message shows where the wrong value arrived. From there, look at the lines that call the function.</p>
@@ -137,11 +137,11 @@ Aborted</pre>
 <pre class="code-block" data-fix-source><code>#include &lt;assert.h&gt;
 #include &lt;stdio.h&gt;
 
-// The last value of a list. The list
+// The last value of a list, which
 // must hold at least one value.
-int last(const int *values, int count) {
+int last(const int *v, int count) {
     assert(count &gt; 1);
-    return values[count - 1];
+    return v[count - 1];
 }
 
 int main(void) {
@@ -154,8 +154,8 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>4 9</pre>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bassert\s*\()">Keep an assert at the start of last. It should still stop a call with a count of 0.</template>
-<template data-fix-hint data-phase="source" data-when-code="\bassert\s*\(\s*(?:count\s*&gt;=\s*0|count\s*&gt;\s*-\s*1|0\s*&lt;=\s*count)\s*\)">This check lets a count of 0 through, and then last reads values[-1], a place before the list. Which condition is true for a count of 1 and false for 0?</template>
-<template data-fix-hint data-phase="source" data-when-code="\blast\s*\(\s*today\s*,\s*(?!1\s*\))">The list today holds one value, so its count is 1. Keep the calls as they are, and change the check.</template>
+<template data-fix-hint data-phase="source" data-when-code="\bassert\s*\(\s*(?:count\s*&gt;=\s*0|count\s*&gt;\s*-\s*1|0\s*&lt;=\s*count)\s*\)">This check lets a count of 0 through, and then last reads v[-1], a place before the list. Which condition is true for a count of 1 and false for 0?</template>
+<template data-fix-hint data-phase="source" data-when-code="\blast\s*\(\s*today\s*,(?!\s*1\s*\))">The list today holds one value, so its count is 1. Keep the calls as they are, and change the check.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the list today with the value 7.</template>
 <template data-hint-general>The list today holds one value, so count is 1, and 1 &gt; 1 is false. Which condition is true for every list with at least one value?</template>
 <template data-fix-pass>The check still stops a call with a count of 0, and lets a list with one value through.</template>
@@ -191,7 +191,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

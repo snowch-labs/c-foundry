@@ -7,19 +7,19 @@
 <title>15.6 Watching a variable · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 6 of 6</span></p>
-<article id="lesson-6" data-lesson="find-faults-6" data-timeout="120" data-typed="text" data-debugger data-lines="break 20, run, watch p.score, continue, print i and quit" class="pilot-lesson">
+<article id="lesson-6" data-lesson="find-faults-6" data-timeout="120" data-typed="text" data-debugger data-lines="break 10, then run, then watch p.score, then continue, then print i, then quit" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">15.6 Watching a variable</h1>
 <div class="intro">
 <p>A variable can change in a line that does not name it. The command watch stops the program each time the value of a variable changes, wherever that happens. Then continue runs the program on to the next stop.</p>
@@ -47,52 +47,38 @@
 13
 14
 15
-16
-17
-18
-19
-20
-21
-22
-23</pre>
-<textarea id="code-find-faults-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="23" aria-describedby="position-find-faults-6">#include &lt;stdio.h&gt;
+16</pre>
+<textarea id="code-find-faults-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-find-faults-6">#include &lt;stdio.h&gt;
 
 struct player {
     char name[4];
     int score;
 };
 
-// Copies a name into the player.
-void set_name(struct player *p, const char *name) {
-    int i = 0;
-    while (name[i] != &#x27;\0&#x27;) {
-        p-&gt;name[i] = name[i];
-        i++;
-    }
-    p-&gt;name[i] = &#x27;\0&#x27;;
-}
-
 int main(void) {
     struct player p = {&quot;Bo&quot;, 300};
-    set_name(&amp;p, &quot;Anna&quot;);
-    printf(&quot;%s has %d points\n&quot;, p.name, p.score);
+    char *s = &quot;Anna&quot;;
+    for (int i = 0; i &lt; 5; i++) {
+        p.name[i] = s[i];
+    }
+    printf(&quot;%d\n&quot;, p.score);
     return 0;
 }
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-find-faults-6" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-find-faults-6" data-predict data-answer="A" data-answer-text="In set_name">
-<p><span class="lesson-question" id="question-find-faults-6">GDB stops at line 20. You type watch p.score, then continue. Where does GDB stop next?</span></p>
+<div class="lesson-predict" id="predict-find-faults-6" data-predict data-answer="A" data-answer-text="In the loop">
+<p><span class="lesson-question" id="question-find-faults-6">GDB stops at line 10. You type watch p.score, then continue. Where does GDB stop next?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-6">
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>In set_name, which never names score</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>At line 21, which reads p.score</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nowhere: no line after line 19 sets score</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>In the loop, which never names score</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>At line 14, where printf reads it</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nowhere: no line after 9 sets it</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. A is the right answer.</strong> set_name writes a zero byte past the end of name, into score. watch stops the program right after that change.</template>
-<template data-feedback="B"><strong>You chose B.</strong> Reading a variable does not change it, and watch stops only at a change. That comes earlier, in set_name, which writes past the end of name.</template>
-<template data-feedback="C"><strong>You chose C.</strong> No line sets score by its name, but set_name writes a zero byte past the end of name, into score. watch stops at every change of the value.</template>
-<template data-feedback=""><strong>Answer: in set_name.</strong> set_name writes a zero byte past the end of name, into score. watch stops the program right after that change.</template>
+<template data-feedback="A"><strong>You chose A. A is the right answer.</strong> The loop copies 5 bytes into name, which has 4 places. The fifth byte goes into score, and watch stops right after that change.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Reading a variable does not change it, and watch stops only at a change. That comes earlier, in the loop, which writes past the end of name.</template>
+<template data-feedback="C"><strong>You chose C.</strong> No line sets score by its name, but the loop writes a fifth byte past the end of name, into score. watch stops at every change of the value.</template>
+<template data-feedback=""><strong>Answer: in the loop.</strong> The loop copies 5 bytes into name, which has 4 places. The fifth byte goes into score, and watch stops right after that change.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -100,13 +86,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux downloads GDB before it starts: about 41 MB more. Type these commands one at a time:</p>
-<pre class="code-block"><code>break 20
-run
-watch p.score
-continue
-print i
-quit</code></pre>
+<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: break 10, run, watch p.score, continue, print i and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.6</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -124,12 +104,12 @@ quit</code></pre>
 <div class="lesson-explain" data-explain>
 <p>GDB showed:</p>
 <pre class="output has-output">Reading symbols from ./program...
-(gdb) break 20
-Breakpoint 1 at 0x11a8: file main.c, line 20.
+(gdb) break 10
+Breakpoint 1 at 0x114f: file main.c, line 10.
 (gdb) run
 
-Breakpoint 1, main () at main.c:20
-20	    set_name(&amp;p, &quot;Anna&quot;);
+Breakpoint 1, main () at main.c:10
+10	    char *s = &quot;Anna&quot;;
 (gdb) watch p.score
 Hardware watchpoint 2: p.score
 (gdb) continue
@@ -139,25 +119,25 @@ Hardware watchpoint 2: p.score
 
 Old value = 300
 New value = 256
-set_name (p=0x7fffffffec18, name=0x555555556004 &quot;Anna&quot;) at main.c:16
-16	}
+main () at main.c:11
+11	    for (int i = 0; i &lt; 5; i++) {
 (gdb) print i
 $1 = 4
 (gdb) quit</pre>
-<p>Hardware watchpoint 2 is the watch. GDB stopped right after the change, and shows the line that runs next: line 16. So the change came from line 15, which wrote the zero byte into p-&gt;name[i]. print i shows that i was 4.</p>
+<p>Hardware watchpoint 2 is the watch. GDB stopped right after the change, and shows the line that runs next: line 11, where the loop goes on. So the change came from line 12, the copy. print i shows that i was 4.</p>
 <figure class="lesson-figure">
-<svg viewBox="0 0 360 124" role="img" aria-label="Eight bytes of the struct player, after set_name. The first four are name, places 0 to 3: A, n, n and a. The next four are score, bytes 0 to 3: 00, 01, 00 and 00. Byte 0 of score was 2c. The zero byte that ends Anna went there."><text class="fig-under" x="90" y="22" text-anchor="middle">name, places 0 to 3</text><text class="fig-under" x="268" y="22" text-anchor="middle">score, bytes 0 to 3</text><rect class="fig-box" x="4" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="24" y="58" text-anchor="middle">A</text><text class="fig-under" x="24" y="92" text-anchor="middle">0</text><rect class="fig-box" x="48" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="68" y="58" text-anchor="middle">n</text><text class="fig-under" x="68" y="92" text-anchor="middle">1</text><rect class="fig-box" x="92" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="112" y="58" text-anchor="middle">n</text><text class="fig-under" x="112" y="92" text-anchor="middle">2</text><rect class="fig-box" x="136" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="156" y="58" text-anchor="middle">a</text><text class="fig-under" x="156" y="92" text-anchor="middle">3</text><rect class="fig-box is-hot" x="180" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="200" y="58" text-anchor="middle">00</text><text class="fig-under" x="200" y="92" text-anchor="middle">0</text><rect class="fig-box" x="224" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="244" y="58" text-anchor="middle">01</text><text class="fig-under" x="244" y="92" text-anchor="middle">1</text><rect class="fig-box" x="268" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="288" y="58" text-anchor="middle">00</text><text class="fig-under" x="288" y="92" text-anchor="middle">2</text><rect class="fig-box" x="312" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="332" y="58" text-anchor="middle">00</text><text class="fig-under" x="332" y="92" text-anchor="middle">3</text><text class="fig-under" x="200" y="114" text-anchor="middle">was 2c</text></svg>
+<svg viewBox="0 0 360 124" role="img" aria-label="Eight bytes of the struct player, after the loop. The first four are name, places 0 to 3: A, n, n and a. The next four are score, bytes 0 to 3: 00, 01, 00 and 00. Byte 0 of score was 2c. The zero byte that ends Anna went there."><text class="fig-under" x="90" y="22" text-anchor="middle">name, places 0 to 3</text><text class="fig-under" x="268" y="22" text-anchor="middle">score, bytes 0 to 3</text><rect class="fig-box" x="4" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="24" y="58" text-anchor="middle">A</text><text class="fig-under" x="24" y="92" text-anchor="middle">0</text><rect class="fig-box" x="48" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="68" y="58" text-anchor="middle">n</text><text class="fig-under" x="68" y="92" text-anchor="middle">1</text><rect class="fig-box" x="92" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="112" y="58" text-anchor="middle">n</text><text class="fig-under" x="112" y="92" text-anchor="middle">2</text><rect class="fig-box" x="136" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="156" y="58" text-anchor="middle">a</text><text class="fig-under" x="156" y="92" text-anchor="middle">3</text><rect class="fig-box is-hot" x="180" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="200" y="58" text-anchor="middle">00</text><text class="fig-under" x="200" y="92" text-anchor="middle">0</text><rect class="fig-box" x="224" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="244" y="58" text-anchor="middle">01</text><text class="fig-under" x="244" y="92" text-anchor="middle">1</text><rect class="fig-box" x="268" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="288" y="58" text-anchor="middle">00</text><text class="fig-under" x="288" y="92" text-anchor="middle">2</text><rect class="fig-box" x="312" y="32" width="40" height="40" rx="6"/><text class="fig-value" x="332" y="58" text-anchor="middle">00</text><text class="fig-under" x="332" y="92" text-anchor="middle">3</text><text class="fig-under" x="200" y="114" text-anchor="middle">was 2c</text></svg>
 <figcaption>Anna and its zero byte need five places, and name has four. The zero byte went into byte 0 of score. 300 is 2c 01 00 00, and 256 is 00 01 00 00.</figcaption>
 </figure>
-<p>The array name has 4 places, 0 to 3. Place 4 is past its end. In this struct, score comes straight after name, so the zero byte went into the first byte of score.</p>
+<p>The array name has 4 places, 0 to 3. Anna and its zero byte need 5, and the loop copies all 5, with i from 0 to 4. In this struct, score comes straight after name, so the last byte went into the first byte of score.</p>
 <p>C does not say what happens when a program writes past the end of an array. Here it changed score. Another program could change another variable, or crash.</p>
 <h3>Watch for</h3>
-<p>Output shows the name Anna, as it should, so a check of the name alone passes. The fault shows only in another variable. When a value changes and no line seems to change it, watch it.</p>
+<p>The name itself is right: it holds Anna. So a check of the name alone passes, and the fault shows only in another variable. When a value changes and no line seems to change it, watch it.</p>
 <p class="takeaway"><strong>Remember:</strong> watch stops the program at every change of a variable, whichever line makes it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change name[4] in line 4 to name[5]. Build and run, and type run. Predict Output.</li></ol>
+<ol><li>Change name[4] in line 4 to name[5]. Build and run, and type run. Predict what the program prints.</li></ol>
 </details>
 </div>
 </li>
@@ -173,7 +153,7 @@ Breakpoint 1 at 0x1179: file main.c, line 12.
 (gdb) run
 
 Breakpoint 1, main () at main.c:12
-12	    start_game(&amp;lives, &amp;score);
+12	    start(&amp;lives, &amp;score);
 (gdb) watch score
 Hardware watchpoint 2: score
 (gdb) continue
@@ -183,17 +163,19 @@ Hardware watchpoint 2: score
 
 Old value = 0
 New value = 1
-start_game (lives=0x7fffffffec18, level=0x7fffffffec14) at main.c:6
+start (lives=0x7fffffffec18, level=0x7fffffffec14) at main.c:6
 6	}</pre>
 </div>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>Lives 3, level 1, score 0</pre>
+<pre data-fix-target>Lives 3
+Level 1
+Score 0</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 
-void start_game(int *lives, int *level) {
+void start(int *lives, int *level) {
     *lives = 3;
     *level = 1;
 }
@@ -202,17 +184,20 @@ int main(void) {
     int lives = 0;
     int level = 0;
     int score = 0;
-    start_game(&amp;lives, &amp;score);
-    printf(&quot;Lives %d, level %d, score %d\n&quot;, lives, level, score);
+    start(&amp;lives, &amp;score);
+    printf(&quot;Lives %d\n&quot;, lives);
+    printf(&quot;Level %d\n&quot;, level);
+    printf(&quot;Score %d\n&quot;, score);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>Lives 3, level 1, score 50</pre>
-<template data-fix-hint data-phase="source" data-when-code="\bint\s+\*?\s*level\b[^;]*;[\s\S]*\blevel\s*=\s*1\s*;[\s\S]*\bstart_game\s*\(\s*&amp;">Let start_game set the level, through the address that main hands over.</template>
+<pre data-fix-variant-target hidden>Lives 3
+Level 1
+Score 50</pre>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets score to 0.</template>
-<template data-hint-general>GDB stopped in start_game right after line 5, which sets *level. So the pointer level in start_game holds the address of score. Which address does line 12 hand over?</template>
-<template data-fix-pass>start_game gets the address of level now, so the score stays as it was.</template>
+<template data-hint-general>GDB stopped in start right after line 5, which sets *level. So the pointer level in start holds the address of score. Which address does line 12 hand over?</template>
+<template data-fix-pass>start gets the address of level now, so the score stays as it was.</template>
 <template data-answer data-answer-lines="12"><p>Hand over the address of level:</p>
-<pre class="code-block">    start_game(&amp;lives, &amp;level);</pre>
+<pre class="code-block">    start(&amp;lives, &amp;level);</pre>
 <p>Then *level = 1 changes level, and score stays 0.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
@@ -243,7 +228,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

@@ -985,12 +985,9 @@ export function mount(main, {runner, environment, built}) {
     if (session.waiting && session.stopping) return act(lesson, 'close');
     if (session.waiting) {
       const asked = lesson.input.ask();
+      if (session.debug) say(lesson, asked ? GDB_WORDS.waiting : GDB_WORDS.running);
       if (!asked) return;
-      if (session.debug) {
-        say(lesson, GDB_WORDS.waiting);
-        spoken(lesson, GDB_WORDS.waiting);
-        return;
-      }
+      if (session.debug) return spoken(lesson, GDB_WORDS.waiting);
       spoken(lesson, asked.words + (asked.question ? ' It says: ' + asked.question : ''));
       return;
     }

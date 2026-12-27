@@ -81,6 +81,7 @@
     {"lesson": "files-4", "replace": [["fopen(\"buy.txt\", \"a\")", "fopen(\"buy.txt\", \"w\")"]], "output": "eggs", "status": 0},
     {"lesson": "files-5", "replace": [["n = 1000;", "n = 258;"]], "output": "02 01 00 00", "status": 0},
     {"lesson": "files-6", "replace": [["fwrite(data, 1, 10, f);", "fwrite(data, 1, 8, f);"]], "output": "4 bytes\n4 bytes", "status": 0},
-    {"lesson": "files-7", "replace": [["{0x10, 0x21,\n                      0x30", "{0x10, 0x20,\n                      0x30"]], "output": "40 40", "status": 0}
+    {"lesson": "files-7", "replace": [["{0x10, 0x21,\n                      0x30", "{0x10, 0x20,\n                      0x30"]], "output": "40 40", "status": 0},
+    {"lesson": "find-faults-2", "replace": [["average(marks, 0)", "average(marks, 3)"]], "output": "8 8", "status": 0}
   ]
 }

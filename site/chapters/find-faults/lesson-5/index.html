@@ -7,23 +7,23 @@
 <title>15.5 Where a program crashed · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 5 of 6</span></p>
-<article id="lesson-5" data-lesson="find-faults-5" data-timeout="120" data-typed="text" data-debugger data-lines="run, backtrace, up, print i and quit" class="pilot-lesson">
+<article id="lesson-5" data-lesson="find-faults-5" data-timeout="120" data-typed="text" data-debugger data-lines="run, then backtrace, then up, then print list[1], then quit" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">15.5 Where a program crashed</h1>
 <div class="intro">
 <p>When a program crashes, Output shows only the status, such as segmentation fault. In GDB the program stops at the line of the crash, and you can look around there.</p>
-<p>The program counts the letter a in each word of a list. The list ends with NULL, an address that leads nowhere.</p>
+<p>The function length counts the characters of a text. The second text in the list is NULL, an address that leads nowhere.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -47,27 +47,21 @@
 13
 14
 15
-16
-17
-18
-19</pre>
-<textarea id="code-find-faults-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-find-faults-5">#include &lt;stdio.h&gt;
+16</pre>
+<textarea id="code-find-faults-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-find-faults-5">#include &lt;stdio.h&gt;
 
-int count_letter(const char *word, char letter) {
+int length(const char *s) {
     int n = 0;
-    for (int i = 0; word[i] != &#x27;\0&#x27;; i++) {
-        if (word[i] == letter) {
-            n = n + 1;
-        }
+    while (s[n] != &#x27;\0&#x27;) {
+        n++;
     }
     return n;
 }
 
 int main(void) {
-    const char *words[] = {&quot;banana&quot;, &quot;apple&quot;, NULL};
-    for (int i = 0; i &lt; 3; i++) {
-        printf(&quot;%d\n&quot;, count_letter(words[i], &#x27;a&#x27;));
-    }
+    char *list[] = {&quot;tea&quot;, NULL};
+    printf(&quot;%d\n&quot;, length(list[0]));
+    printf(&quot;%d\n&quot;, length(list[1]));
     return 0;
 }
 </textarea></div>
@@ -77,14 +71,14 @@ int main(void) {
 <div class="lesson-predict" id="predict-find-faults-5" data-predict data-answer="C" data-answer-text="Line 5">
 <p><span class="lesson-question" id="question-find-faults-5">In which line does the program crash?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-5">
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Line 14, where NULL goes into the list</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Line 16, where count_letter is called</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Line 5, where count_letter reads word[i]</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Line 12, where NULL goes in the list</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Line 14, which calls length with it</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Line 5, where length reads s[n]</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> A list may hold NULL. The crash comes later, in line 5, where count_letter reads a character through NULL.</template>
-<template data-feedback="B"><strong>You chose B.</strong> Line 16 only hands NULL over. The crash comes in line 5, where count_letter reads a character through NULL.</template>
-<template data-feedback="C"><strong>You chose C. C is the right answer.</strong> The program crashes where it reads through NULL: word[i] in line 5.</template>
-<template data-feedback=""><strong>Answer: line 5.</strong> The program crashes where it reads through NULL: word[i] in line 5, in count_letter.</template>
+<template data-feedback="A"><strong>You chose A.</strong> A list may hold NULL. The crash comes later, in line 5, where length reads a character through NULL.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Line 14 only hands NULL over. The crash comes in line 5, where length reads a character through NULL.</template>
+<template data-feedback="C"><strong>You chose C. C is the right answer.</strong> The program crashes where it reads through NULL: s[n] in line 5.</template>
+<template data-feedback=""><strong>Answer: line 5.</strong> The program crashes where it reads through NULL: s[n] in line 5, in length.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -92,12 +86,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux downloads GDB before it starts: about 41 MB more. Type these commands one at a time:</p>
-<pre class="code-block"><code>run
-backtrace
-up
-print i
-quit</code></pre>
+<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: run, backtrace, up, print list[1] and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.5</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -117,32 +106,31 @@ quit</code></pre>
 <pre class="output has-output">Reading symbols from ./program...
 (gdb) run
 3
-1
 
 Program received signal SIGSEGV, Segmentation fault.
-0x0000555555555180 in count_letter (word=0x0, letter=97 &#x27;a&#x27;) at main.c:5
-5	    for (int i = 0; word[i] != &#x27;\0&#x27;; i++) {
+0x000055555555515b in length (s=0x0) at main.c:5
+5	    while (s[n] != &#x27;\0&#x27;) {
 (gdb) backtrace
-#0  0x0000555555555180 in count_letter (word=0x0, letter=97 &#x27;a&#x27;) at main.c:5
-#1  0x00005555555551d2 in main () at main.c:16
+#0  0x000055555555515b in length (s=0x0) at main.c:5
+#1  0x00005555555551b0 in main () at main.c:14
 (gdb) up
-#1  0x00005555555551d2 in main () at main.c:16
-16	        printf(&quot;%d\n&quot;, count_letter(words[i], &#x27;a&#x27;));
-(gdb) print i
-$1 = 2
+#1  0x00005555555551b0 in main () at main.c:14
+14	    printf(&quot;%d\n&quot;, length(list[1]));
+(gdb) print list[1]
+$1 = 0x0
 (gdb) quit</pre>
-<p>The program printed 3 and 1 for the first two words. Then the signal SIGSEGV stopped it: a segmentation fault, the use of an address that leads nowhere. GDB shows where: in count_letter, line 5, with word=0x0. The address 0x0 is NULL. Next to it, letter=97 &#x27;a&#x27; shows the character a and its code.</p>
+<p>The program printed 3 for tea. Then the signal SIGSEGV stopped it: a segmentation fault, the use of an address that leads nowhere. GDB shows where: in length, line 5, with s=0x0. The address 0x0 is NULL.</p>
 <div class="table-box"><table><caption>Three new commands</caption><thead><tr><th scope="col">Command</th><th scope="col">What GDB does</th></tr></thead><tbody><tr><td>run</td><td>without a breakpoint, runs the program until it ends or crashes</td></tr>
-<tr><td>backtrace</td><td>lists the calls that are still open, the newest first. #0 is count_letter, where the program stopped. #1 is main, at line 16, the call that led there.</td></tr>
+<tr><td>backtrace</td><td>lists the calls that are still open, the newest first. #0 is length, where the program stopped. #1 is main, at line 14, the call that led there.</td></tr>
 <tr><td>up</td><td>moves to the caller, main, so that print shows the variables of main</td></tr></tbody></table></div>
-<p>In main, i is 2: the third text of the list, which is NULL.</p>
+<p>In main, list[1] is 0x0: the NULL that line 14 handed to length.</p>
 <h3>Watch for</h3>
 <p>In most lessons of this course a program&#8217;s output goes to Output, not to a terminal. Then printf keeps the text and sends it on in larger parts, and a crash loses what it kept. So Output can miss the lines that a program printed just before it crashed. In GDB the output goes to a terminal, and each line comes at once.</p>
 <p class="takeaway"><strong>Remember:</strong> After a crash in GDB, backtrace shows the line of the crash and the calls that led to it.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>After up, type down to go back to count_letter. Then type print word. Predict what GDB shows.</li></ol>
+<ol><li>After up, type down to go back to length. Then type print s. Predict what GDB shows.</li></ol>
 </details>
 </div>
 </li>
@@ -190,6 +178,7 @@ int main(void) {
 <pre data-fix-variant-target hidden>Ada
 Euclid</pre>
 <template data-fix-hint data-phase="status" data-when-code="\bif\s*\(\s*space\s*==\s*NULL\s*\)\s*\{\s*\*\s*space">The zero byte is written only when space is NULL now, which is the wrong way round. Write it when space is not NULL.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bcut_at_space\s*\(\s*b\s*\))">Keep the line that cuts the name Plato. The function itself should leave a name without a space as it is.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the name Plato in main.</template>
 <template data-hint-general>GDB showed space = 0x0 for Plato: strchr hands back NULL when a text has no space, and line 7 writes through NULL. Write the zero byte only when space is not NULL.</template>
 <template data-fix-pass>A name without a space keeps all its letters, and the program no longer writes through NULL.</template>
@@ -227,7 +216,7 @@ Euclid</pre>
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

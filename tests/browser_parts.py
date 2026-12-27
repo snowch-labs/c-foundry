@@ -60,6 +60,9 @@ def chapter(folder):
         # The group goes through lessons only, and a chapter may ask in its task alone.
         asks = [steps('asks', CHAPTER=folder)] if listed('typed-steps.json', folder, 'lessons') else []
         lanes += [*asks, *(real[start::5] for start in range(5) if real[start::5])]
+    # The lessons that run their example in GDB: their commands, typed into GDB on real Linux.
+    if any('data-debugger' in page.read_text() for page in (ROOT / 'site/chapters' / folder).glob('lesson-*/index.html')):
+        lanes.append([check('gdb-real', CHAPTER=folder)])
     # The optional page after the task: its answer, typed into the page.
     if (ROOT / 'site/chapters' / folder / 'write/index.html').is_file():
         lanes.append([check('write-browser', CHAPTER=folder)])

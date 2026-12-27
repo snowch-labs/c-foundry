@@ -119,10 +119,13 @@ const PART = process.env.PART || 'all';
     const starters = async () => {
       for (const step of steps.filter(item => item.lesson.startsWith(chapter + '-'))) {
         const id = 'lesson-' + step.lesson.at(-1);
+        // A lesson that runs its example in GDB: tests/gdb-real.cjs types into it.
+        await open(id);
+        if (await page.locator(`#${id}[data-debugger]`).count()) continue;
         await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + (step.starterError ? ':' : '.') : 'Built and ran');
         const said = await output(id);
         // The programs of lessons 7.8 and 8.7 build with a warning, which stands above the program's output.
-        assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + (step.starterError || step.starter)) : said === step.starter, id + ': ' + said);
+        assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + (step.starterError || step.starter)) : said === (step.starterError || step.starter), id + ': ' + said);
       }
     };
     const chapters = {
@@ -227,6 +230,7 @@ const PART = process.env.PART || 'all';
         assert.equal(await output('lesson-4'), 'milk\neggs');
         await fill('lesson-4', original);
       },
+      'find-faults': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

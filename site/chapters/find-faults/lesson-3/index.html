@@ -7,19 +7,19 @@
 <title>15.3 Stopping a program with GDB · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 3 of 6</span></p>
-<article id="lesson-3" data-lesson="find-faults-3" data-timeout="120" data-typed="text" data-debugger data-lines="break 5, run, print points and quit" class="pilot-lesson">
+<article id="lesson-3" data-lesson="find-faults-3" data-timeout="120" data-typed="text" data-debugger data-lines="break 5, then run, then print points, then quit" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">15.3 Stopping a program with GDB</h1>
 <div class="intro">
 <p>A debugger runs a program and stops it where you ask, so that you can look at its variables. This lesson uses GDB, the GNU debugger. Build and run starts the program in GDB, and you type GDB&#8217;s commands.</p>
@@ -78,11 +78,7 @@ int main(void) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Choose Build and run. The first time, Linux downloads GDB before it starts: about 41 MB more. When GDB shows (gdb), it waits for a command. Type these four commands, one at a time, and choose Enter after each:</p>
-<pre class="code-block"><code>break 5
-run
-print points
-quit</code></pre>
+<p>Choose Build and run. The first time, Linux first downloads GDB: about 41 MB more. Then type each command when GDB waits: break 5, run, print points and quit.</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.3</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -113,15 +109,15 @@ $1 = 250
 <tr><td>run</td><td>starts the program</td></tr>
 <tr><td>print points</td><td>shows the value of points at this moment</td></tr>
 <tr><td>quit</td><td>ends GDB, and the program with it</td></tr></tbody></table></div>
-<p>When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. You can pass over the address after Breakpoint 1 at.</p>
-<p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. The status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
+<p>When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. The number after Breakpoint 1 at is where line 5 starts in the program. You can pass over it.</p>
+<p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. While it built, the status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
 <h3>Watch for</h3>
 <p>The line that GDB shows has not run yet. It is the line that runs next.</p>
 <p class="takeaway"><strong>Remember:</strong> break stops a program before a line runs. print shows a variable at that moment.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Build and run again, and stop at the function itself with these two commands. Predict which line GDB shows.<pre class="code-block"><code>break with_bonus
+<ol><li>Build and run again, and stop at the function itself with these two commands. Predict which line GDB shows.<pre class="code-block gdb-commands"><code>break with_bonus
 run</code></pre></li></ol>
 </details>
 </div>
@@ -196,7 +192,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

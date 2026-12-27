@@ -7,15 +7,15 @@
 <title>Chapter 15 task: seats at the edges · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Chapter task</span></p>
@@ -65,8 +65,14 @@ Seat? <b class="program-typed">0</b></pre></div>
 22
 23
 24
-25</pre>
-<textarea id="code-find-faults-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="25" aria-describedby="position-find-faults-task">#include &lt;stdio.h&gt;
+25
+26
+27
+28
+29
+30
+31</pre>
+<textarea id="code-find-faults-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-find-faults-task">#include &lt;stdio.h&gt;
 
 // Seats count from 1, and each row
 // has 10 seats. The row of a seat:
@@ -80,14 +86,20 @@ int place_of(int seat) {
     return seat % 10;
 }
 
+// Shows the row and the place.
+void show(int s) {
+    printf(&quot;Row %d, place %d\n&quot;,
+           row_of(s), place_of(s));
+}
+
 int main(void) {
-    int seat = 0;
+    int s = 0;
     printf(&quot;Seat? &quot;);
-    scanf(&quot;%d&quot;, &amp;seat);
-    while (seat &gt; 0) {
-        printf(&quot;Row %d, place %d\n&quot;, row_of(seat), place_of(seat));
+    scanf(&quot;%d&quot;, &amp;s);
+    while (s &gt; 0) {
+        show(s);
         printf(&quot;Seat? &quot;);
-        scanf(&quot;%d&quot;, &amp;seat);
+        scanf(&quot;%d&quot;, &amp;s);
     }
     return 0;
 }
@@ -105,7 +117,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="5-13"><p>Count from 0 inside each function: seat 1 is then 0, and seat 10 is 9, still in the first row.</p>
+<template data-answer data-answer-lines="5-13"><p>Count the seats from 0 inside each function, so that seat 10 stays in the first row:</p>
 <pre class="code-block">int row_of(int seat) {
     return (seat - 1) / 10 + 1;
 }
@@ -154,7 +166,7 @@ int place_of(int seat) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

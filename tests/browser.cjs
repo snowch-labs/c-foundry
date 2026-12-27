@@ -19,7 +19,8 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'structs-1', 'structs-2', 'structs-3', 'structs-4', 'structs-5', 'structs-6', 'structs-7', 'structs-task',
   'more-pointers-1', 'more-pointers-2', 'more-pointers-3', 'more-pointers-4', 'more-pointers-5', 'more-pointers-6', 'more-pointers-task',
   'bits-bytes-1', 'bits-bytes-2', 'bits-bytes-3', 'bits-bytes-4', 'bits-bytes-5', 'bits-bytes-6', 'bits-bytes-7', 'bits-bytes-task',
-  'files-1', 'files-2', 'files-3', 'files-4', 'files-5', 'files-6', 'files-7', 'files-task'];
+  'files-1', 'files-2', 'files-3', 'files-4', 'files-5', 'files-6', 'files-7', 'files-task',
+  'find-faults-1', 'find-faults-2', 'find-faults-3', 'find-faults-4', 'find-faults-5', 'find-faults-6', 'find-faults-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';

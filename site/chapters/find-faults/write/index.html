@@ -7,15 +7,15 @@
 <title>Write it yourself: the longest run · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=18a7abe68772">
-<link rel="stylesheet" href="../../../c-foundry.css?v=18a7abe68772">
-<script src="../../../theme.js?v=18a7abe68772"></script>
-<script type="module" src="../../../app.mjs?v=18a7abe68772"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6977c7ee3291">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6977c7ee3291">
+<script src="../../../theme.js?v=6977c7ee3291"></script>
+<script type="module" src="../../../app.mjs?v=6977c7ee3291"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Optional</span></p>
@@ -118,15 +118,14 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["3", "3", "5", "5", "5", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Longest run: 3\n"]}, {"lines": ["0"], "turns": ["Number? ", "Longest run: 0\n"]}, {"lines": ["7", "0"], "turns": ["Number? ", "Number? ", "Longest run: 1\n"]}, {"lines": ["1", "2", "2", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Longest run: 2\n"]}, {"lines": ["4", "4", "4", "4", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Number? ", "Longest run: 4\n"]}, {"lines": ["6", "1", "6", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Longest run: 1\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Longest run: [0-2]\n?(?![\s\S])" data-when-turn="^[45]$"><span>The longest run here stands at the very end. Does your program compare that last run too?</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Longest run: 1\n?(?![\s\S])"><span>With no number before it, does the first number start a run of 1? And does an equal number make the run longer?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Longest run: 0\n?(?![\s\S])"><span>Your program found no run. One number alone is a run of 1. Does your program compare the last run too?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error. Look at the line that you changed last.</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop end when the number is 0?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop end when the number is 0?</span></template>
 <template data-task-hint data-phase="more"><span>Your program asked for another number after 0. Leave the loop when the number is 0.</span></template>
-<template data-hint-general><span>Compare each question and the last line with the example at the top. The page typed the edges: 0 at once, one number, a run at the end, and all numbers equal.</span></template>
+<template data-hint-general><span>Compare with the example at the top. The page typed the edges: 0 at once, one number, a run at the very end, and all numbers equal. Does your program compare the last run too?</span></template>
 <template data-task-pass><span>Your program finds the longest run at every edge the page typed, from an empty file.</span></template>
 </article>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 15 task: seats at the edges</a><a href="../">Back to Chapter 15 lessons</a></nav>
@@ -149,7 +148,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>

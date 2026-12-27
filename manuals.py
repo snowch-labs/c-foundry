@@ -28,6 +28,10 @@ KEEP, COUNT = 'Keep a value', 'Work with numbers'
 CHOOSE, REPEAT = 'Choose', 'Repeat'
 OWN, ADDRESS, TOP, BUILD = 'Functions and checks', 'Pointers', 'Lines at the top', 'Messages of the compiler'
 FILES = 'Files'
+DEBUG = 'GDB, the debugger'
+GDB_DOCS = 'https://sourceware.org/gdb/current/onlinedocs/gdb.html/'
+# The program that the tests run in GDB for each of its entries.
+GDB_PROGRAM = '#include <stdio.h>\nint twice(int n) {\n    int m = n * 2;\n    return m;\n}\nint main(void) {\n    int a = twice(4);\n    printf("%d\\n", a);\n    return 0;\n}\n'
 
 
 def function(name, group, title, what, example, **more):
@@ -43,6 +47,12 @@ def language(key, group, title, what, example, page, **more):
 def sign(key, title, what, example, shows, **more):
     return {'id': key, 'group': FORMAT, 'name': title, 'what': what, 'example': example, 'shows': shows,
             'manual': 'Linux', 'docs': MAN + 'printf.3.html', **more}
+
+
+def command(key, title, what, example, page, session, shows, **more):
+    """A command of GDB. The tests run session, the lines typed into GDB, on GDB_PROGRAM, and look for shows."""
+    return {'id': key, 'group': DEBUG, 'name': title, 'what': what, 'example': example, 'manual': 'GDB', 'docs': GDB_DOCS + page + '.html',
+            'code': rf'(?m)^gdb> {re.escape(example.split()[0])}' + (r' [\w.\[\]]+$' if ' ' in example else '$'), 'gdb': session, 'shows': shows, **more}
 
 
 ENTRIES = [
@@ -177,7 +187,7 @@ ENTRIES = [
     language('for', REPEAT, 'for (start; condition; step) { … }', 'Repeats its lines and keeps count in one line.', 'for (int i = 1; i <= 3; i++) {\n    printf("%d\\n", i);\n}', 'for Statement',
              shows='1\n2\n3\n', code=r'\bfor\b', words='loop again count'),
     language('break', REPEAT, 'break', 'Leaves the loop or the switch at once.', 'if (i == 3) {\n    break;\n}', 'break Statement', before='int i = 0;\nwhile (i < 9) {\n    i++;',
-             after='}\nprintf("%d\\n", i);', shows='3\n', code=r'\bbreak\b', words='loop stop'),
+             after='}\nprintf("%d\\n", i);', shows='3\n', code=r'\bbreak\s*;', words='loop stop'),
 
     language('function', OWN, 'int name(int n) { … }', 'Makes a function of your own. It gets values as parameters and can hand back one value.', 'int twice(int n) {\n    return 2 * n;\n}',
              'Function Definitions', top=True, after='printf("%d\\n", twice(4));', shows='8\n', code=r'(?m)^(?:int|void|double|bool) (?!main)\w+\(', words='define parameter call'),
@@ -241,6 +251,26 @@ ENTRIES = [
              'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.', head='stdint.h',
              before='uint8_t b[4];\nFILE *f = fopen("main.c", "rb");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("%zu\\n", got);', shows='4\n', words='file read bytes binary end'),
+    command('gdb-break', 'break line', 'Sets a breakpoint: GDB stops the program before that line runs.', 'break 5', 'Set-Breaks',
+            ['break 3', 'run'], 'Breakpoint 1, twice (n=4)', note='With the name of a function in place of a line, GDB stops at its first line.', words='breakpoint stop line debugger'),
+    command('gdb-run', 'run', 'Starts the program in GDB. It runs until a breakpoint, a crash or its end.', 'run', 'Starting',
+            ['run'], 'exited normally', words='start debugger'),
+    command('gdb-print', 'print name', 'Shows the value of a variable, or of a calculation, at this moment.', 'print points', 'Data',
+            ['break 4', 'run', 'print m'], '$1 = 8', note='$1 is the name of the first value that GDB showed.', words='show value variable debugger'),
+    command('gdb-next', 'next', 'Runs the line that GDB shows, with every call in it, and stops at the next line.', 'next', 'Continuing-and-Stepping',
+            ['break main', 'run', 'next'], 'printf(', note='An empty line repeats the last command.', words='line step over debugger'),
+    command('gdb-step', 'step', 'Runs the line that GDB shows, but goes into a function of your program that it calls.', 'step', 'Continuing-and-Stepping',
+            ['break main', 'run', 'step'], 'twice (n=4)', words='line step into function debugger'),
+    command('gdb-backtrace', 'backtrace', 'Lists the calls that are still open, the newest first, each with its line.', 'backtrace', 'Backtrace',
+            ['break 3', 'run', 'backtrace'], 'in main ()', note='#0 is where the program stopped, and #1 is the call that led there.', words='crash calls stack where debugger'),
+    command('gdb-up', 'up, down', 'Moves to the function that called this one, or back down, so that print shows its variables.', 'up', 'Selection',
+            ['break 3', 'run', 'up', 'print a'], '#1 ', words='caller frame debugger'),
+    command('gdb-watch', 'watch name', 'Stops the program each time the value of the variable changes, and shows the old and the new value.', 'watch p.score', 'Set-Watchpoints',
+            ['break 7', 'run', 'watch a', 'continue'], 'New value = 8', note='GDB stops right after the change, and shows the line that runs next.', words='change variable watchpoint debugger'),
+    command('gdb-continue', 'continue', 'Runs the program on, to the next breakpoint, watch, crash or its end.', 'continue', 'Continuing-and-Stepping',
+            ['break 3', 'run', 'continue'], 'exited normally', words='go on resume debugger'),
+    command('gdb-quit', 'quit', 'Ends GDB, and the program with it.', 'quit', 'Quitting-GDB',
+            ['quit'], '', words='end stop exit debugger'),
     {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
      'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
      'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
@@ -250,6 +280,7 @@ MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
     {'name': 'Linux', 'version': 'man-pages 6.20', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
     {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
+    {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
 ]
 SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words')
 
@@ -268,6 +299,13 @@ def program(entry):
 def shown(page):
     """The programs of a lesson page and the code in its text: (code, texts between quotation marks)."""
     page = re.sub(r'<template\b.*?</template>', '', page, flags=re.S)
+    # The commands that a lesson with GDB asks for (data-lines), and lines to type into GDB in
+    # blocks of their own, count as gdb> lines.
+    asked = re.search(r'<article [^>]*data-debugger[^>]*data-lines="([^"]*)"', page)
+    if asked:
+        page += '<pre class="code-block gdb-commands"><code>' + '\n'.join(re.split(r', then |, | and ', unescape(asked[1]))) + '</code></pre>'
+    page = re.sub(r'<pre class="code-block gdb-commands"><code>(.*?)</code></pre>',
+                  lambda m: '<pre class="code-block">' + re.sub(r'(?m)^', 'gdb> ', m[1]) + '</pre>', page, flags=re.S)
     parts = re.findall(r'<(?:pre class="(?:code-block|[^"]*program)[^"]*"|textarea|code)[^>]*>(.*?)</(?:pre|textarea|code)>', page, re.S)
     text = '\n'.join(unescape(re.sub(r'<[^>]+>', '', part)) for part in parts)
     text = re.sub(r'//.*', '', text)
