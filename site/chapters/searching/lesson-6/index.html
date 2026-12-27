@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>17.6 A row by its id · Chapter 17 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=73efe613be9e">
+<script src="../../../theme.js?v=73efe613be9e"></script>
+<script type="module" src="../../../app.mjs?v=73efe613be9e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 17: Searching</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="searching-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">17.6 A row by its id</h1>
+<div class="intro">
+<p>The library function bsearch does a binary search for you, as qsort sorts for you in <a href="../../more-pointers/lesson-5/">Lesson 11.5</a>. It gets the address of a key, the array, the number of rows, the size of one row and your function that compares two rows. It hands back the address of a row that is the same as the key, or NULL.</p>
+<p>The rows are sorted by id, and the function by_id compares only the ids. So the key is a row with only its id filled in.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-searching-6">main.c<span class="visually-hidden"> for lesson 17.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 17.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</pre>
+<textarea id="code-searching-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="30" aria-describedby="position-searching-6">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+};
+
+int by_id(const void *a,
+          const void *b) {
+    const struct row *x = a;
+    const struct row *y = b;
+    return x-&gt;id - y-&gt;id;
+}
+
+int main(void) {
+    struct row t[4] = {
+        {2, &quot;Ada&quot;}, {5, &quot;Ben&quot;},
+        {9, &quot;Mia&quot;}, {14, &quot;Zoe&quot;}
+    };
+    struct row key = {7, &quot;&quot;};
+    struct row *r = bsearch(&amp;key, t,
+        4, sizeof t[0], by_id);
+    if (r == NULL) {
+        printf(&quot;No row 7\n&quot;);
+    } else {
+        printf(&quot;%s\n&quot;, r-&gt;name);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-searching-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-searching-6" data-predict data-answer="B" data-answer-text="No row 7">
+<p><span class="lesson-question" id="question-searching-6">No row has the id 7. What do lines 24 to 28 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-searching-6">
+<label class="lesson-choice"><input type="radio" name="predict-searching-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Mia</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-searching-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">No row 7</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> Mia is in the place where 7 would go, as place of Lesson 17.4 would find. bsearch looks only for a row whose id is the same as the key, and no row has 7, so it hands back NULL.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> bsearch finds no row whose id is 7, so it hands back NULL, and line 25 runs.</template>
+<template data-feedback=""><strong>Answer: No row 7.</strong> bsearch finds no row whose id is 7, so it hands back NULL, and line 25 runs.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which line of the if ran?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 17.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-searching-6">Output<span class="visually-hidden"> of lesson 17.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-searching-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>No row 7</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 146" role="img" aria-label="Four rows, sorted by id: 2 Ada, 5 Ben, 9 Mia, 14 Zoe. The key with id 7 would stand between Ben and Mia, but no row has the id 7, so bsearch hands back NULL."><rect class="fig-box" x="70" y="6" width="120" height="28" rx="3"/><text class="fig-name" x="98" y="26" text-anchor="middle">2</text><text class="fig-name" x="150" y="26" text-anchor="middle">Ada</text><rect class="fig-box" x="70" y="40" width="120" height="28" rx="3"/><text class="fig-name" x="98" y="60" text-anchor="middle">5</text><text class="fig-name" x="150" y="60" text-anchor="middle">Ben</text><rect class="fig-box" x="70" y="74" width="120" height="28" rx="3"/><text class="fig-name" x="98" y="94" text-anchor="middle">9</text><text class="fig-name" x="150" y="94" text-anchor="middle">Mia</text><rect class="fig-box" x="70" y="108" width="120" height="28" rx="3"/><text class="fig-name" x="98" y="128" text-anchor="middle">14</text><text class="fig-name" x="150" y="128" text-anchor="middle">Zoe</text><path class="fig-arrow" d="M224 71 L200 71"/><path class="fig-head" d="M192 71 L203 65 L203 77 Z"/><text class="fig-tag" x="248" y="76" text-anchor="middle">key 7</text><text class="fig-under" x="150" y="142" text-anchor="middle">no row with id 7: NULL</text></svg>
+<figcaption>7 would stand between Ben and Mia, but no row has the id 7.</figcaption>
+</figure>
+<p>bsearch looks only for a row that by_id calls the same as the key: a result of 0. When no row is the same, it hands back NULL. Check r against NULL before you use r-&gt;name: a pointer that is NULL leads to no row.</p>
+<p>Like the search of <a href="../lesson-3/">Lesson 17.3</a>, bsearch needs the rows sorted in the order of the function it gets. For rows that are not sorted by id, sort them first with qsort and the same by_id:</p>
+<pre class="code-block">qsort(t, 4, sizeof t[0], by_id);</pre>
+<p>A table that keeps its rows sorted by id finds any row in about log₂ n looks: 20 for a million rows. A database keeps an order like this for each column that it searches fast.</p>
+<h3>Watch for</h3>
+<p>bsearch does not say where a missing row would go. For that, use a search like place in <a href="../lesson-4/">Lesson 17.4</a>.</p>
+<p class="takeaway"><strong>Remember:</strong> bsearch finds a row that is the same as the key in a sorted array, in about log₂ n looks. It hands back the row’s address, or NULL when no row is the same.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 21, change 7 to 14. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-searching-6" data-fix data-fix-no-warnings data-fix-variant-pattern="key = \{310, 0\};" data-fix-variant-replacement="key = {101, 0};" data-fix-variant-find="the line that sets key to {310, 0}" data-fix-variant-change="the code in key to 101" aria-label="Fix this code">
+<p data-fix-goal>A shop keeps its items sorted by code. The program looks for the item with the code 310, which costs 45. It shows No item: by_code does not compare what the key holds.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Price: 45</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct item {
+    int code;
+    int price;
+};
+
+int by_code(const void *a,
+            const void *b) {
+    const struct item *x = a;
+    const struct item *y = b;
+    return x-&gt;price - y-&gt;price;
+}
+
+int main(void) {
+    struct item shop[4] = {
+        {101, 30}, {205, 12},
+        {310, 45}, {422, 8}
+    };
+    struct item key = {310, 0};
+    struct item *it = bsearch(&amp;key,
+        shop, 4, sizeof shop[0],
+        by_code);
+    if (it == NULL) {
+        printf(&quot;No item\n&quot;);
+    } else {
+        printf(&quot;Price: %d\n&quot;,
+               it-&gt;price);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Price: 30</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets key to {310, 0}: the key holds only the code.</template>
+<template data-fix-hint data-phase="variant-fail">The page set the code in key to 101, and Output did not show Price: 30. Compare the member that the key holds, in the order of the shop.</template>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning. It names the line: mend that line.</template>
+<template data-hint-general>The key holds the code 310 and the price 0. Which member does by_code compare, and which member are the items sorted by?</template>
+<template data-fix-pass>by_code compares the codes, the member that the key holds and the items are sorted by.</template>
+<template data-answer data-answer-lines="13"><p>Compare the codes:</p>
+<pre class="code-block">    return x-&gt;code - y-&gt;code;</pre>
+<p>The key has the price 0, so a search by price found no item.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 17.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 17 task: keep the ids in order</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 17.5 How many are the same</a><a rel="next" href="../task/">Next: Chapter 17 task: keep the ids in order</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

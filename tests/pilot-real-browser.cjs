@@ -228,6 +228,7 @@ const PART = process.env.PART || 'all';
         await fill('lesson-4', original);
       },
       'counting-work': async () => starters(),
+      'searching': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

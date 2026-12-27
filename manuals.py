@@ -218,6 +218,11 @@ ENTRIES = [
              'int order(const void *a,\n          const void *b) {\n    const int *x = a;\n    const int *y = b;\n    return *x - *y;\n}', top=True,
              note='A result below 0 puts the value at a first. A result above 0 puts the value at b first.', after='int n[] = {3, 1, 2};\nqsort(n, 3, sizeof n[0], order);\nprintf("%d\\n", n[0]);', shows='1\n', head='stdlib.h', words='sort order compare'),
 
+    function('bsearch', ADDRESS, 'bsearch(&key, array, count, size, compare)', 'Finds a value that is the same as key in a sorted array. Hands back its address, or NULL.',
+             'int *p = bsearch(&key, n, 4,\n        sizeof n[0], order);', above='int order(const void *a,\n          const void *b) {\n    const int *x = a;\n    const int *y = b;\n    return *x - *y;\n}',
+             note='The array must be sorted in the order of compare, as qsort sorts it. compare gets the address of key first.',
+             before='int n[] = {2, 5, 9, 14};\nint key = 9;', after='if (p != NULL) {\n    printf("%d\\n", *p);\n}', shows='9\n', head='stdlib.h', words='search find binary sorted lookup key'),
+
     language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
              top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
              note='stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.', words='header library'),
@@ -260,8 +265,9 @@ def program(entry):
     lines = [f'#include <{name}>' for name in ['stdio.h', *heads]]
     if entry.get('whole'):
         return entry['example'] + '\n'
-    top = entry['example'] if entry.get('top') else ''
-    body = [entry.get('before', ''), '' if top or entry.get('last') else entry['example'], entry.get('after', '')]
+    # above: a function that the example calls, at the top of the program.
+    top = entry['example'] if entry.get('top') else entry.get('above', '')
+    body = [entry.get('before', ''), '' if entry.get('top') or entry.get('last') else entry['example'], entry.get('after', '')]
     return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}']) + '\n'
 
 

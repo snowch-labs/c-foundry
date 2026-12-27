@@ -87,6 +87,12 @@
     {"lesson": "counting-work-3", "replace": [["32: %d\\n\", halves(32)", "1000: %d\\n\", halves(1000)"]], "output": "16: 4\n1000: 9", "status": 0},
     {"lesson": "counting-work-4", "replace": [["    int last = find(a, 8, 3);", "    int last = find(a, 8, 7);"]], "output": "1 4 8", "status": 0},
     {"lesson": "counting-work-5", "replace": [["n < 16", "n < 17"]], "output": "Copies: 31", "status": 0},
-    {"lesson": "counting-work-6", "replace": [["        while (j < i) {", "        while (j < n) {"]], "output": "1000000 4000000\n4.0", "status": 0}
+    {"lesson": "counting-work-6", "replace": [["        while (j < i) {", "        while (j < n) {"]], "output": "1000000 4000000\n4.0", "status": 0},
+    {"lesson": "searching-1", "replace": [["    int x = 31;", "    int x = 3;"]], "output": "25\n12\n8\n3", "status": 0},
+    {"lesson": "searching-2", "replace": [["    int x = 33;", "    int x = 2;"]], "output": "lo=0 hi=8\nlo=0 hi=4\nlo=0 hi=2\nlo=0 hi=1\nend lo=0 hi=0", "status": 0},
+    {"lesson": "searching-3", "replace": [["    int a[8] = {40, 3, 31, 12,\n                25, 8, 47, 20};", "    int a[8] = {3, 8, 12, 20,\n                25, 31, 40, 47};"]], "output": "place 5", "status": 0},
+    {"lesson": "searching-4", "replace": [["    int v[3] = {10, 12, 30};", "    int v[3] = {10, 12, 1};"]], "output": "10: 2\n12: 2\n1: 0", "status": 0},
+    {"lesson": "searching-5", "replace": [["    int f = place(a, 7, 3);\n    int e = place(a, 7, 4);", "    int f = place(a, 7, 5);\n    int e = place(a, 7, 6);"]], "output": "4 to 4: 0", "status": 0},
+    {"lesson": "searching-6", "replace": [["    struct row key = {7, \"\"};", "    struct row key = {14, \"\"};"]], "output": "Zoe", "status": 0}
   ]
 }

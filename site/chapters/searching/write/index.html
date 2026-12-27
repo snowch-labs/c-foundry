@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: members in a range · Chapter 17 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=73efe613be9e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=73efe613be9e">
+<script src="../../../theme.js?v=73efe613be9e"></script>
+<script type="module" src="../../../app.mjs?v=73efe613be9e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 17: Searching</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="searching-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: members in a range</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>A club keeps the ages of its 10 members in order: 18, 21, 21, 25, 30, 34, 34, 34, 41 and 52. The program asks for two ages, From and To, and shows how many members are at least From and at most To. Find the count with two binary searches, and not with a loop over every member.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 25 and 34.</p>
+<div class="wanted-output"><pre data-task-shown>From? <b class="program-typed">25</b>
+To? <b class="program-typed">34</b>
+Members: 5</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Put the ages in an array, in the order above.</li>
+<li>Write a function that hands back the first place whose age is not smaller than a number, as place in Lesson 17.4.</li>
+<li>In main, ask for From and To with scanf. The members from From to To stand from the place for From up to, but not with, the first place whose age is larger than To.</li>
+</ol><p>You choose the names of your function and variables. When your program ends, the page types other ages into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. Your function goes above main, and the rest of main above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the first age above To</summary><p>The ages are whole numbers, so the first age larger than To is the first age that is not smaller than To + 1, as in Lesson 17.5.</p></details>
+<details class="step-more"><summary>Hint 3: the count</summary><p>The count is the second place minus the first. When no age is in the range, the two places are the same, and the count is 0.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+// function for the place:
+//     a binary search, hand back lo
+// main:
+//     the array of ages
+//     ask for From and To
+//     the place for From
+//     the place for To + 1
+//     show the difference
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>The function <code>scanf</code> reads a number that someone types (<a href="../../decisions-loops/lesson-1/">Lesson 3.1</a>)</li>
+<li>Write a function that hands back a value (<a href="../../functions/lesson-1/">Lesson 4.1</a>)</li>
+<li>Several values in an array (<a href="../../arrays-text/lesson-1/">Lesson 5.1</a>)</li>
+<li>The place where a value goes in a sorted list (<a href="../lesson-4/">Lesson 17.4</a>)</li>
+<li>Count the values between two places (<a href="../lesson-5/">Lesson 17.5</a>)</li>
+</ul>
+<p>The first line of your program includes <code>stdio.h</code> for printf and scanf.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-searching-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-searching-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-searching-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-searching-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-searching-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-searching-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+int place(int *a, int n, int x) {
+    int lo = 0;
+    int hi = n;
+    while (lo &lt; hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] &lt; x) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+int main(void) {
+    int age[10] = {18, 21, 21, 25, 30,
+                   34, 34, 34, 41, 52};
+    int from = 0;
+    int to = 0;
+    printf(&quot;From? &quot;);
+    scanf(&quot;%d&quot;, &amp;from);
+    printf(&quot;To? &quot;);
+    scanf(&quot;%d&quot;, &amp;to);
+    int a = place(age, 10, from);
+    int b = place(age, 10, to + 1);
+    printf(&quot;Members: %d\n&quot;, b - a);
+    return 0;
+}</pre>
+<p>Two binary searches find the two places, so the count takes about 2 log₂ n looks, however many members are in the range.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["25", "34"], "turns": ["From? ", "To? ", "Members: 5\n"]}, {"lines": ["18", "52"], "turns": ["From? ", "To? ", "Members: 10\n"]}, {"lines": ["35", "40"], "turns": ["From? ", "To? ", "Members: 0\n"]}, {"lines": ["60", "70"], "turns": ["From? ", "To? ", "Members: 0\n"]}, {"lines": ["0", "20"], "turns": ["From? ", "To? ", "Members: 1\n"]}, {"lines": ["21", "21"], "turns": ["From? ", "To? ", "Members: 2\n"]}, {"lines": ["34", "100"], "turns": ["From? ", "To? ", "Members: 5\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Members: 2\n?(?![\s\S])"><span>Your count leaves out the members whose age is To. The range ends at the first age larger than To.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])" data-when-turn="^[01]$"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does main end with return 0?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another number. Ask only for From and To.</span></template>
+<template data-hint-general><span>Compare the questions and the last line with the example at the top, letter by letter. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file that counts the members in a range with two binary searches.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 17 task: keep the ids in order</a><a href="../">Back to Chapter 17 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
