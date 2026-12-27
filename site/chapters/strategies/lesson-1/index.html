@@ -136,7 +136,7 @@ tries: 32</pre>
 <p>The calls form a tree, as in <a href="../../recursion/lesson-5/">Lesson 18.5</a>. Each value doubles the full choices, so n values give 2ⁿ of them: 2⁵ = 32 for 5 values. Three of the 32 add up to 14: 8 + 6, 8 + 5 + 1 and 3 + 5 + 6.</p>
 <p>Trying every choice finds every answer, but the work is O(2ⁿ): each value more doubles it. 30 values would give more than 1,000 million full choices. The next lessons show ways to do less.</p>
 <h3>Watch for</h3>
-<p>ways counts full choices, not sums. In a list with the value 4 twice, 4 + 6 with the first 4 and 4 + 6 with the second 4 are two ways. That is what you want when the values are rows, such as two bills of the same amount.</p>
+<p>ways counts full choices, not sums. In a list with the value 4 twice, 4 + 6 with the first 4 and 4 + 6 with the second 4 are two ways. That is what you want when the values are rows, such as two invoices of the same amount.</p>
 <p class="takeaway"><strong>Remember:</strong> To try every choice, make one call for each choice about a value, and go on with the next value. n values, each taken or left out, give 2ⁿ full choices.</p>
 </div>
 <details class="lesson-try" open>

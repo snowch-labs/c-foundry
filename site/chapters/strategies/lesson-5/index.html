@@ -22,7 +22,7 @@
 <article id="lesson-5" data-lesson="strategies-5" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">20.5 Fill a table from small to large</h1>
 <div class="intro">
-<p>Taking the largest coin first pays 6 with 4 + 1 + 1, though 3 + 3 is fewer. To find the fewest coins for any amount, best[x] keeps the fewest coins for each amount x. The last coin c of the best way to pay x is 1, 3 or 4, and the rest, x - c, is paid in the best way too. So best[x] is the smallest of best[x - c] + 1.</p>
+<p>The largest coin first pays 6 with 4 + 1 + 1, though 3 + 3 is fewer. Here best[x] keeps the fewest coins of 1, 3 and 4 for each amount x. The last coin c of the best way to pay x leaves x - c, which is paid in the best way too. So best[x] is the smallest best[x - c] + 1.</p>
 <p>fewest works that out on lines 8 to 15, starting from x coins of 1. main fills best from 0 up to 10, so best[x - c] is always filled before best[x].</p>
 </div>
 <div class="lesson-form is-steps">
