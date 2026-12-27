@@ -21,6 +21,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from program_files import write_program
 from test_pilot import fix_verdict
 
 # No core dumps from the programs under test: the check needs none. A crash that hands
@@ -204,8 +205,8 @@ def typed_sets(program, sets):
 def checked(source, sets):
     """A build with the guest's flags, and the check's result for each set of lines."""
     with tempfile.TemporaryDirectory() as folder:
-        (Path(folder)/'main.c').write_text(source)
-        built = subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', 'main.c', '-o', 'program'], cwd=folder,
+        sources = write_program(folder, source)
+        built = subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', *sources, '-o', 'program'], cwd=folder,
                                env={**os.environ, 'LC_ALL': 'C'}, capture_output=True, text=True, timeout=30)
         return {'compile': {'status': built.returncode, 'err': built.stderr}, 'source': source,
                 'warnings': '' if built.returncode else built.stderr.rstrip(),
@@ -332,6 +333,13 @@ class TypedLessons(unittest.TestCase):
             with self.subTest(lesson=item['lesson']):
                 text = page(item['lesson'])
                 spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
+                # The answer of a program of several files names each file above its text (Chapter 14's optional page).
+                named = re.findall(r'<p>([\w-]+\.[ch]):</p>\n<pre class="code-block">(.*?)</pre>', re.search(r'<template data-answer[^>]*>(.*?)</template>', text, re.S)[1], re.S)
+                if named:
+                    source = ''.join(f'#file {name}\n{html.unescape(code)}\n' for name, code in named)
+                    self.assertEqual(checked(source, [])['warnings'], '')
+                    self.assertTrue(self.verdict(source, spec)['pass'])
+                    continue
                 (lines, lead, answer, why), = re.findall(r'<template data-answer data-answer-lines="([\d-]+)"><p>([^\n]*):</p>\n'
                                                          r'<pre class="code-block">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
                 source = spec['faulty'].split('\n')

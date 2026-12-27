@@ -1,4 +1,11 @@
 // Learner-facing messages of the chapter runner. No DOM, so tests can import it.
+import { C_FILES, programFiles } from '../shell/program-files.mjs';
+
+// A program of several files is one text with a line `#file NAME` before each file
+// (site/shell/program-files.mjs). Chapter 14 has such programs: .c and .h files.
+export const files = programFiles(C_FILES);
+// Words for a place: "line 4 of count.c", or "line 4" in a program of one file.
+export const where = (line, file) => file ? 'line ' + line + ' of ' + file : 'line ' + line;
 
 // The whole of main.c goes to the guest, never cut short. The guest limits
 // every file a command writes to 48 KB (ulimit -f 96 in the shared guest
@@ -30,11 +37,14 @@ export function failedRun(status) {
     'Your program handed back ' + status + ' from main. A program that ends well hands back 0.';
 }
 
-export function sizeMessage(text) {
-  const bytes = encoder.encode(text + '\n').length;
-  if (bytes <= MAX_SOURCE_BYTES) return '';
-  return 'main.c is ' + Math.ceil(bytes / 1024) + ' KB. This page builds files up to ' +
-    MAX_SOURCE_BYTES / 1024 + ' KB. Make main.c shorter, then build again.';
+// files: the program's files, [{name, text}], when it has several. Each must fit.
+export function sizeMessage(text, files = null) {
+  for (const {name, text: own} of files ?? [{name: 'main.c', text}]) {
+    const bytes = encoder.encode(own + '\n').length;
+    if (bytes > MAX_SOURCE_BYTES) return name + ' is ' + Math.ceil(bytes / 1024) + ' KB. This page builds files up to ' +
+      MAX_SOURCE_BYTES / 1024 + ' KB. Make ' + name + ' shorter, then build again.';
+  }
+  return '';
 }
 
 // GCC reports the file limit as an internal compiler error and asks for a bug
@@ -49,11 +59,11 @@ export function compilerLimitReached(errors) {
 }
 
 // A file of Linux's disk that did not arrive, as the shell or the compiler
-// reports it. A compiler message about main.c starts with main.c.
+// reports it. A compiler message about a file of the program starts with its name, such as main.c.
 export const FILE_MISSING = 'A file that Linux needs did not arrive. The cause is not a mistake in your code. ' +
   'Check your connection, then choose Build and run to start Linux again.';
 export function fileMissing(errors) {
-  return /^(?!main\.c)(?!\s).*: Input\/output error$/m.test(errors);
+  return /^(?![A-Za-z_][\w-]*\.[ch]:)(?!\s).*: Input\/output error$/m.test(errors);
 }
 
 // Curly quotation marks, often pasted from a document. C needs straight ones.
@@ -67,9 +77,19 @@ const NO_MAIN = /undefined reference to `main'|undefined symbol 'main'/;
 
 // A plain hint for a failed build, or '' when there is none.
 export function buildHint(source, errors, compiler = 'gcc') {
-  if (curlyQuotes(source))
-    return 'main.c contains curly quotation marks (“ ” or ‘ ’). Curly quotation marks often come from copying code out of a document. ' +
+  const curly = (files.split(source) ?? [{name: 'main.c', text: source}]).find(file => curlyQuotes(file.text));
+  if (curly)
+    return curly.name + ' contains curly quotation marks (“ ” or ‘ ’). Curly quotation marks often come from copying code out of a document. ' +
       'C needs straight quotation marks, so retype the curly ones in the editor.';
+  // The linker's two messages in a program of several files. They name a function and the
+  // files, but no line. A program of one file gets no such words, as before Chapter 14.
+  const several = files.split(source) !== null;
+  const [, caller, missing] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): undefined reference to `(\w+)'/m.exec(errors) ?? [] : [];
+  if (missing && missing !== 'main')
+    return 'The linker found no definition of ' + missing + ' in any file. ' + caller + ' uses it. The linker names no line.';
+  const [, again, twice, first] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): multiple definition of `(\w+)'; (?:\S*?:)?([A-Za-z_][\w-]*\.c):/m.exec(errors) ?? [] : [];
+  if (twice)
+    return 'The linker found two definitions of ' + twice + ': in ' + first + ' and in ' + again + '. The linker names no line.';
   if (NO_MAIN.test(errors))
     return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
       'The error message in Output has no line number. ' +
@@ -77,11 +97,20 @@ export function buildHint(source, errors, compiler = 'gcc') {
   return '';
 }
 
-// The compiler's first error, in a sentence. A build can also fail without one
-// that names a line, as when there is no main or when it takes too long.
-export function firstError(compile) {
-  const [, line, words] = /^main\.c:(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(compile.err ?? '') ?? [];
-  return line ? 'The first error names line ' + line + ': ' + words : 'The reason is below Build and run.';
+// The compiler's first error: its file, its line and its words, or null. A build
+// can also fail without one that names a line, as when there is no main, when the
+// linker finds no definition, or when it takes too long.
+export function errorPlace(errors) {
+  const [, file, line, words] = /^([A-Za-z_][\w-]*\.[ch]):(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(errors ?? '') ?? [];
+  return file ? {file, line: Number(line), words} : null;
+}
+// The files that the compiler's errors name, for the marks on the tabs.
+export const errorFiles = errors => [...new Set([...String(errors ?? '').matchAll(/^([A-Za-z_][\w-]*\.[ch]):\d+(?::\d+)?: (?:fatal )?error: /gm)].map(found => found[1]))];
+
+// The first error in a sentence. In a program of several files it names the file too.
+export function firstError(compile, several = false) {
+  const place = errorPlace(compile.err);
+  return place ? 'The first error names ' + where(place.line, several ? place.file : undefined) + ': ' + place.words : 'The reason is below Build and run.';
 }
 
 // Compares a program's output with a chapter task's target, or with the

@@ -20,6 +20,7 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'more-pointers-1', 'more-pointers-2', 'more-pointers-3', 'more-pointers-4', 'more-pointers-5', 'more-pointers-6', 'more-pointers-task',
   'bits-bytes-1', 'bits-bytes-2', 'bits-bytes-3', 'bits-bytes-4', 'bits-bytes-5', 'bits-bytes-6', 'bits-bytes-7', 'bits-bytes-task',
   'files-1', 'files-2', 'files-3', 'files-4', 'files-5', 'files-6', 'files-7', 'files-task',
+  'several-files-1', 'several-files-2', 'several-files-3', 'several-files-4', 'several-files-5', 'several-files-6', 'several-files-task',
   'find-faults-1', 'find-faults-2', 'find-faults-3', 'find-faults-4', 'find-faults-5', 'find-faults-6', 'find-faults-task',
   'counting-work-1', 'counting-work-2', 'counting-work-3', 'counting-work-4', 'counting-work-5', 'counting-work-6', 'counting-work-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
@@ -130,7 +131,7 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 14 .* Planned/);
+    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 15 .* Planned/);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
@@ -259,7 +260,7 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 14 is planned');
+    assert.equal(done.title, 'Chapter 17 is planned');
     assert.equal(done.action, 'Review Chapter 16 | Review Chapter 16: Counting work');
     assert.equal(done.href, 'chapters/counting-work/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/counting-work/"]').isVisible());

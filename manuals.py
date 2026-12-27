@@ -251,6 +251,28 @@ ENTRIES = [
              'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.', head='stdint.h',
              before='uint8_t b[4];\nFILE *f = fopen("main.c", "rb");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("%zu\\n", got);', shows='4\n', words='file read bytes binary end'),
+    language('declaration', OWN, 'int name(int n);', 'A declaration: the first line of a function, with a semicolon in place of its body.',
+             'int twice(int n);', 'Function Declarations', note='It lets a file call a function that another file defines. A header holds the declarations that the files share.',
+             top=True, after='printf("%d\\n", twice(21));', last=True, extra='int twice(int n) {\n    return n * 2;\n}', shows='42\n',
+             code=r'(?m)^(?:\w+ )+\**\w+\([^()]*\);$', words='prototype header declare'),
+    language('static', OWN, 'static', 'In front of a function, or of a variable outside every function: only its own file can use it.',
+             'static int part(int price) {\n    return price / 5;\n}', 'Static Functions', note='Another file may then have a function or a variable with the same name. '
+             'A variable outside every function lasts for the whole run.', top=True, after='printf("%d\\n", part(100));', last=True, shows='20\n',
+             code=r'\bstatic\b', words='file private hide keep'),
+    language('include-file', TOP, '#include "name.h"', 'Puts the lines of a header of your own program in this place, before GCC compiles the file.',
+             '#include "twice.h"', 'Header Files', note='Quotation marks name a file in the folder of the program. Angle brackets name a header that comes with C.',
+             program='#file main.c\n#include <stdio.h>\n#include "twice.h"\n\nint main(void) {\n    printf("%d\\n", twice(21));\n    return 0;\n}\n'
+                     '#file twice.h\nint twice(int n);\n#file twice.c\n#include "twice.h"\n\nint twice(int n) {\n    return n * 2;\n}\n',
+             shows='42\n', code=r'#include "', words='header file own several'),
+    language('include-guard', TOP, '#ifndef NAME_H … #endif', 'An include guard. The lines of a header count only once, also when the header comes in twice.',
+             '#ifndef POINT_H\n#define POINT_H\n\nstruct point {\n    int x;\n    int y;\n};\n\n#endif', 'Header Files',
+             note='The define line makes the name known. The ifndef line keeps the lines up to #endif only while the name is not known.',
+             top=True, before='struct point p = {3, 4};', after='printf("%d\\n", p.x + p.y);', last=True, shows='7\n', code=r'#ifndef\b', words='header twice once define'),
+    {'id': 'linker', 'group': BUILD, 'name': 'undefined reference to `name\'', 'what': 'A message of the linker: a file calls the function name, and no file defines it.',
+     'example': "undefined reference to `area'", 'note': 'It names no line. Look for the definition, and its spelling. Two definitions of one name give multiple definition.',
+     'code': r'undefined reference|multiple definition',
+     'faulty': '#include <stdio.h>\n\nint area(int w, int h);\n\nint main(void) {\n    printf("%d\\n", area(3, 4));\n    return 0;\n}\n',
+     'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Link-Options.html', 'words': 'gcc ld link linker fault mistake build'},
     command('gdb-break', 'break line', 'Sets a breakpoint: GDB stops the program before that line runs.', 'break 5', 'Set-Breaks',
             ['break 3', 'run'], 'Breakpoint 1, twice (n=4)', note='With the name of a function in place of a line, GDB stops at its first line.', words='breakpoint stop line debugger'),
     command('gdb-run', 'run', 'Starts the program in GDB. It runs until a breakpoint, a crash or its end.', 'run', 'Starting',
@@ -293,7 +315,9 @@ def program(entry):
         return entry['example'] + '\n'
     top = entry['example'] if entry.get('top') else ''
     body = [entry.get('before', ''), '' if top or entry.get('last') else entry['example'], entry.get('after', '')]
-    return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}']) + '\n'
+    if entry.get('program'):
+        return entry['program']
+    return '\n'.join([*lines, top, 'int main(void) {', *filter(None, body), 'return 0;', '}', *filter(None, [entry.get('extra')])]) + '\n'
 
 
 def shown(page):

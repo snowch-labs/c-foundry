@@ -15,9 +15,13 @@ const CHAPTERS = process.env.CHAPTER ? process.env.CHAPTER.split(' ') : fs.readd
       await page.goto(ROOT + `chapters/${chapter}/write/`); await page.waitForSelector('.build-button:not([disabled])', W); await page.waitForTimeout(400);
       for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({width: w, height: 900}); await page.waitForTimeout(150); assert.ok(await page.evaluate(() => { for (const d of document.querySelectorAll('details.step-more')) d.open = true; return document.documentElement.scrollWidth <= innerWidth; }), chapter + ' wide ' + w); if (SHOTS && w === 390) await page.screenshot({path: `${SHOTS}/${chapter}.png`, fullPage: true}); }
       await page.setViewportSize({width: 390, height: 844});
-      const lines = await page.$$eval('.program-typed', n => n.map(x => x.textContent)), source = await page.evaluate(() => document.querySelector('template[data-answer]').content.querySelector('pre').textContent);
+      const lines = await page.$$eval('.program-typed', n => n.map(x => x.textContent));
+      // The answer of a program of several files names each file above its text (Chapter 14): each goes into its own tab.
+      const parts = await page.evaluate(() => { const answer = document.querySelector('template[data-answer]').content, named = [...answer.querySelectorAll('p + pre')].filter(pre => /^[\w-]+\.[ch]:$/.test(pre.previousElementSibling.textContent));
+        return named.length ? named.map(pre => [pre.previousElementSibling.textContent.slice(0, -1), pre.textContent]) : [[null, answer.querySelector('pre').textContent]]; });
       const back = page.locator('[data-intro-back]');
-      await page.fill('[data-code]', source); await page.click('[data-build]');
+      for (const [file, text] of parts) { if (file) await page.getByRole('tab', {name: file, exact: true}).click(); await page.fill('[data-code]', text); }
+      await page.click('[data-build]');
       for (const line of lines) {
         await page.waitForFunction(() => document.querySelector('.program-input.is-waiting') || document.querySelector('[data-intro-back]')?.checkVisibility(), null, W);
         if (await back.isVisible()) await back.click();

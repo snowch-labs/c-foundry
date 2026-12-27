@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>14.2 A header file · Chapter 14 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=f94bdba0f917">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f94bdba0f917">
+<script src="../../../theme.js?v=f94bdba0f917"></script>
+<script type="module" src="../../../app.mjs?v=f94bdba0f917"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Lesson 2 of 6</span></p>
+<article id="lesson-2" data-lesson="several-files-2" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">14.2 A header file</h1>
+<div class="intro">
+<p>The declaration of twice has moved out of main.c into a third file, twice.h. A file whose name ends in .h is a header. Line 2 of main.c and line 1 of twice.c both include it.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-several-files-2">main.c<span class="visually-hidden"> for lesson 14.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 14.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-several-files-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-several-files-2">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;twice.h&quot;
+
+int main(void) {
+    printf(&quot;%d\n&quot;, twice(21));
+    return 0;
+}
+
+#file twice.h
+// What twice.c offers
+int twice(int n);
+
+#file twice.c
+#include &quot;twice.h&quot;
+
+int twice(int n) {
+    return n * 2;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-several-files-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-several-files-2" data-predict data-answer="A" data-answer-text="42">
+<p><span class="lesson-question" id="question-several-files-2">main.c has no declaration of twice of its own now. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-several-files-2">
+<label class="lesson-choice"><input type="radio" name="predict-several-files-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>An error: twice is not declared</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>An error: twice.h has no body for twice</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> Before GCC compiles main.c, the include line on line 2 puts the lines of twice.h in its place. So main.c gets the declaration after all.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The include line on line 2 puts the lines of twice.h in its place, before GCC compiles main.c. So GCC sees the declaration.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A header holds declarations, and no bodies. The body of twice is in twice.c, and the page builds that file too.</template>
+<template data-feedback=""><strong>Answer: 42.</strong> Before GCC compiles main.c, the include line on line 2 puts the lines of twice.h in its place. So main.c gets the declaration after all.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose the tab twice.h, and find the line that main.c needs.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 14.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-several-files-2">Output<span class="visually-hidden"> of lesson 14.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-several-files-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>42</pre>
+<p>Before GCC compiles a .c file, it carries out the lines that start with #. An include line is replaced by all the lines of the file that it names. So main.c gets the declaration from twice.h, and twice.c gets it too.</p>
+<p>A name in quotation marks is a file of the program, in its own folder. A name in angle brackets is a header that comes with C, such as stdio.h.</p>
+<pre class="code-block"><code>#include "twice.h"
+#include &lt;stdio.h&gt;</code></pre>
+<p>twice.c includes twice.h too, so GCC checks that the definition of twice matches the declaration. If they did not match, GCC would say so while it compiles twice.c. With one header, every file uses the same declaration.</p>
+<h3>Watch for</h3>
+<p>Only the .c files are compiled. A header is never compiled alone: its lines become part of each .c file that includes it. Include headers only, never a .c file.</p>
+<p class="takeaway"><strong>Remember:</strong> A header holds the declarations that several files share. Include it with its name in quotation marks.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In twice.h, change int n to double n. Predict which file GCC names.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-several-files-2" data-fix data-fix-no-warnings data-fix-variant-pattern="with_tax\(45\)" data-fix-variant-replacement="with_tax(30)" data-fix-variant-find="the call with_tax(45)" data-fix-variant-change="a price of 30 in place of 45" aria-label="Fix this code">
+<p data-fix-goal>The program should show two prices with the tax, but it does not build.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Book: 12
+Lamp: 54</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#file main.c
+#include &lt;stdio.h&gt;
+#include &lt;price.h&gt;
+
+int main(void) {
+    int book = with_tax(10);
+    int lamp = with_tax(45);
+    printf(&quot;Book: %d\n&quot;, book);
+    printf(&quot;Lamp: %d\n&quot;, lamp);
+    return 0;
+}
+
+#file price.h
+// A price with a tax of 20%
+int with_tax(int price);
+
+#file price.c
+#include &quot;price.h&quot;
+
+int with_tax(int price) {
+    return price + price / 5;
+}</code></pre>
+<pre data-fix-variant-target hidden>Book: 12
+Lamp: 36</pre>
+<template data-fix-hint data-phase="build" data-when-error="price\.h: No such file">GCC still finds no price.h. Angle brackets on line 2 of main.c name a header that comes with C. Which marks name a file of the program?</template>
+<template data-fix-hint data-phase="source" data-when-code="#file main\.c\n(?:(?!#file |#include\s*&quot;&quot;)[^])*#file ">The program works, but main.c does not include price.h. Include it on line 2, so that main.c and price.c share one declaration.</template>
+<template data-fix-hint data-phase="warning" data-when-warning="implicit declaration">GCC warns that with_tax has no declaration in main.c. The declaration is in price.h: line 2 of main.c should include it.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the call with_tax(45) in main.c. The page changes it to check your program again.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed 45 to 30, and Output did not show Lamp: 36. Keep the program working out the prices.</template>
+<template data-hint-general>Look at line 2 of main.c. With angle brackets, GCC looks only among the headers that come with C. Which marks name a file of the program?</template>
+<template data-fix-pass>With quotation marks, GCC looks for price.h in the folder of the program, and finds it.</template>
+<template data-answer data-answer-lines="3"><p>In main.c, line 2 should be:</p>
+<pre class="code-block">#include "price.h"</pre>
+<p>Quotation marks name a file of the program.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 14.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 14.3 A message from the linker</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 14.1 A function in another file</a><a rel="next" href="../lesson-3/">Next: 14.3 A message from the linker</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
