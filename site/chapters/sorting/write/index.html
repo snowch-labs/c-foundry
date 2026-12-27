@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: the top three · Chapter 19 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b576d4d85a96">
+<script src="../../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 19: Sorting</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="sorting-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: the top three</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>A game keeps the scores of its players. The program reads scores until you type 0, at most 100, and shows the three largest, largest first. When there are fewer than three scores, it shows them all.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 70, 90, 60, 85, 85 and 0.</p>
+<div class="wanted-output"><pre data-task-shown>Score? <b class="program-typed">70</b>
+Score? <b class="program-typed">90</b>
+Score? <b class="program-typed">60</b>
+Score? <b class="program-typed">85</b>
+Score? <b class="program-typed">85</b>
+Score? <b class="program-typed">0</b>
+Top: 90 85 85</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Read the scores into an array with a loop that asks until it gets 0.</li>
+<li>Sort the array, largest first: with qsort and a function that compares two scores, or with a sort of this chapter.</li>
+<li>Show Top: and the first three scores of the sorted array, or all of them when there are fewer than three.</li>
+</ol><p>You choose the names of your functions and variables. When your program ends, the page types other scores into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. A function that compares goes above main, and the rest of main above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: largest first</summary><p>A function for qsort hands back a number above 0 when the value at b should come first. For the largest first, take the value at a away from the value at b, as order did in <a href="../../more-pointers/lesson-5/">Lesson 11.5</a>. Scores are small numbers, so the subtraction cannot overflow.</p></details>
+<details class="step-more"><summary>Hint 3: at most three</summary><p>The loop that shows the scores stops after three, or at n when n is smaller. One way: before the loop, if n is larger than 3, set n to 3.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// function that compares two scores
+// main:
+//     array, count n, one score
+//     ask, and read until 0
+//     sort, largest first
+//     at most three
+//     show Top: and the scores
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>A loop that asks again until a value says stop (<a href="../../decisions-loops/lesson-6/">Lesson 3.6</a>)</li>
+<li>An array and a loop over it (<a href="../../arrays-text/lesson-2/">Lesson 5.2</a>)</li>
+<li>The function <code>qsort</code> with a function that compares (<a href="../../more-pointers/lesson-5/">Lesson 11.5</a>)</li>
+<li>Insertion sort, if you prefer to sort yourself (<a href="../lesson-1/">Lesson 19.1</a>)</li>
+<li>Choosing a sort for the size of the data (<a href="../lesson-5/">Lesson 19.5</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and scanf, and <code>stdlib.h</code> for qsort.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-sorting-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-sorting-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-sorting-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-sorting-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-sorting-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-sorting-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int larger(const void *a,
+           const void *b) {
+    const int *x = a;
+    const int *y = b;
+    return *y - *x;
+}
+
+int main(void) {
+    int s[100];
+    int n = 0;
+    int v = 0;
+    printf(&quot;Score? &quot;);
+    scanf(&quot;%d&quot;, &amp;v);
+    while (v != 0 &amp;&amp; n &lt; 100) {
+        s[n] = v;
+        n++;
+        printf(&quot;Score? &quot;);
+        scanf(&quot;%d&quot;, &amp;v);
+    }
+    qsort(s, n, sizeof s[0],
+          larger);
+    if (n &gt; 3) {
+        n = 3;
+    }
+    printf(&quot;Top:&quot;);
+    for (int i = 0; i &lt; n; i++) {
+        printf(&quot; %d&quot;, s[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre>
+<p>After the sort the largest scores stand first, so the top three are simply the first three places.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["70", "90", "60", "85", "85", "0"], "turns": ["Score? ", "Score? ", "Score? ", "Score? ", "Score? ", "Score? ", "Top: 90 85 85\n"]}, {"lines": ["0"], "turns": ["Score? ", "Top:\n"]}, {"lines": ["5", "0"], "turns": ["Score? ", "Score? ", "Top: 5\n"]}, {"lines": ["1", "2", "3", "4", "0"], "turns": ["Score? ", "Score? ", "Score? ", "Score? ", "Score? ", "Top: 4 3 2\n"]}, {"lines": ["-5", "-1", "-3", "0"], "turns": ["Score? ", "Score? ", "Score? ", "Score? ", "Top: -1 -3 -5\n"]}, {"lines": ["7", "7", "7", "7", "0"], "turns": ["Score? ", "Score? ", "Score? ", "Score? ", "Score? ", "Top: 7 7 7\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^Top: 60 70 85$"><span>Your scores come out smallest first. The top three are the largest: sort largest first, as order did in Lesson 11.5.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Top:(?: -?\d+){4,}$"><span>Your Top line shows more than three scores. Show at most three: the first three after the sort, or all of them when there are fewer.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])" data-when-turn="^0$"><span>Your program waits for someone to type, but shows no question first. Compare the question with the example at the top.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does each loop stay inside the array, also when the first number is 0, and does main end with return 0?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop that reads scores stop at 0?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop that reads scores stop at 0?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another score after the 0. Stop reading at 0.</span></template>
+<template data-hint-general><span>Compare the questions and the Top line with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: read until 0, sort largest first, and show the first three, as a database shows the top rows of a sorted table.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 19 task: new rows into a table in order</a><a href="../">Back to Chapter 19 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

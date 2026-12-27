@@ -32,7 +32,8 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'find-faults/lesson-1', 'find-faults/lesson-2', 'find-faults/lesson-3', 'find-faults/lesson-4', 'find-faults/lesson-5', 'find-faults/lesson-6',
   'counting-work/lesson-1', 'counting-work/lesson-2', 'counting-work/lesson-3', 'counting-work/lesson-4', 'counting-work/lesson-5', 'counting-work/lesson-6',
   'searching/lesson-1', 'searching/lesson-2', 'searching/lesson-3', 'searching/lesson-4', 'searching/lesson-5', 'searching/lesson-6',
-  'recursion/lesson-1', 'recursion/lesson-2', 'recursion/lesson-3', 'recursion/lesson-4', 'recursion/lesson-5', 'recursion/lesson-6'];
+  'recursion/lesson-1', 'recursion/lesson-2', 'recursion/lesson-3', 'recursion/lesson-4', 'recursion/lesson-5', 'recursion/lesson-6',
+  'sorting/lesson-1', 'sorting/lesson-2', 'sorting/lesson-3', 'sorting/lesson-4', 'sorting/lesson-5', 'sorting/lesson-6', 'sorting/lesson-7'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs

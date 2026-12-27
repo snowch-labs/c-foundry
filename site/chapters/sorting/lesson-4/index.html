@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>19.4 Sort the halves, then merge · Chapter 19 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b576d4d85a96">
+<script src="../../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 19: Sorting</a> <span>Lesson 4 of 7</span></p>
+<article id="lesson-4" data-lesson="sorting-4" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">19.4 Sort the halves, then merge</h1>
+<div class="intro">
+<p>msort sorts a list in three steps: it sorts the first half by calling itself, then the second half, which starts at a + h, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>, and then it merges the two halves into t. merge.c holds the loops of <a href="../lesson-3/">Lesson 19.3</a> as the function merge, for na and nb values.</p>
+<p>A part with fewer than 2 values is in order already: that is the base case, on line 9 of main.c. Line 18 of main.c counts each value that msort copies back from t after a merge.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-sorting-4">main.c<span class="visually-hidden"> for lesson 19.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 19.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70</pre>
+<textarea id="code-sorting-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="70" aria-describedby="position-sorting-4">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;merge.h&quot;
+
+int t[8];
+int moves = 0;
+
+// Sorts the n values at a.
+void msort(int *a, int n) {
+    if (n &lt; 2) {
+        return;
+    }
+    int h = n / 2;
+    msort(a, h);
+    msort(a + h, n - h);
+    merge(a, h, a + h, n - h, t);
+    for (int k = 0; k &lt; n; k++) {
+        a[k] = t[k];
+        moves++;
+    }
+}
+
+int main(void) {
+    int a[8] = {5, 2, 8, 1,
+                9, 3, 7, 4};
+    msort(a, 8);
+    for (int k = 0; k &lt; 7; k++) {
+        printf(&quot;%d &quot;, a[k]);
+    }
+    printf(&quot;%d\n&quot;, a[7]);
+    printf(&quot;moves: %d\n&quot;, moves);
+    return 0;
+}
+
+#file merge.h
+// Merges the na values at a and the
+// nb values at b, both in order,
+// into c.
+void merge(int *a, int na, int *b,
+           int nb, int *c);
+
+#file merge.c
+#include &quot;merge.h&quot;
+
+void merge(int *a, int na, int *b,
+           int nb, int *c) {
+    int i = 0;
+    int j = 0;
+    int k = 0;
+    while (i &lt; na &amp;&amp; j &lt; nb) {
+        if (a[i] &lt;= b[j]) {
+            c[k] = a[i];
+            i++;
+        } else {
+            c[k] = b[j];
+            j++;
+        }
+        k++;
+    }
+    while (i &lt; na) {
+        c[k] = a[i];
+        i++;
+        k++;
+    }
+    while (j &lt; nb) {
+        c[k] = b[j];
+        j++;
+        k++;
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-sorting-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-sorting-4" data-predict data-answer="A" data-answer-text="moves: 24">
+<p><span class="lesson-question" id="question-sorting-4">The list has 8 values. What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-sorting-4">
+<label class="lesson-choice"><input type="radio" name="predict-sorting-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">moves: 24</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-sorting-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">moves: 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-sorting-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">moves: 64</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> Each value is merged once on each level of calls: 8 values on 3 levels, 24 moves.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The last merge moves 8 values, but so do the merges before it: the two merges of 4 move 8 in all, and the four merges of 2 move 8 in all. 3 levels of 8: 24.</template>
+<template data-feedback="C"><strong>You chose C.</strong> msort never compares every pair. Each level of merges moves the 8 values once, and halving 8 takes 3 levels: 24.</template>
+<template data-feedback=""><strong>Answer: moves: 24.</strong> Each level of merges moves the 8 values once, and halving 8 takes 3 levels: 24.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many moves does msort make for 8 values?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 19.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-sorting-4">Output<span class="visually-hidden"> of lesson 19.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-sorting-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>1 2 3 4 5 7 8 9
+moves: 24</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 244" role="img" aria-label="Four rows. The list 5 2, 8 1, 9 3, 7 4 in parts of 2. After 4 merges of 2: 2 5, 1 8, 3 9, 4 7, 8 moves. After 2 merges of 4: 1 2 5 8 and 3 4 7 9, 8 moves. After 1 merge of 8: 1 2 3 4 5 7 8 9, 8 moves."><rect class="fig-box" x="6" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="20" text-anchor="middle">5</text><rect class="fig-box" x="39" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="20" text-anchor="middle">2</text><rect class="fig-box" x="80" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="95" y="20" text-anchor="middle">8</text><rect class="fig-box" x="113" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="128" y="20" text-anchor="middle">1</text><rect class="fig-box" x="154" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="169" y="20" text-anchor="middle">9</text><rect class="fig-box" x="187" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="202" y="20" text-anchor="middle">3</text><rect class="fig-box" x="228" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="20" text-anchor="middle">7</text><rect class="fig-box" x="261" y="0" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="20" text-anchor="middle">4</text><text class="fig-under" x="6" y="47" text-anchor="start">the list, in parts of 2</text><rect class="fig-box" x="6" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="82" text-anchor="middle">2</text><rect class="fig-box" x="39" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="82" text-anchor="middle">5</text><rect class="fig-box" x="80" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="95" y="82" text-anchor="middle">1</text><rect class="fig-box" x="113" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="128" y="82" text-anchor="middle">8</text><rect class="fig-box" x="154" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="169" y="82" text-anchor="middle">3</text><rect class="fig-box" x="187" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="202" y="82" text-anchor="middle">9</text><rect class="fig-box" x="228" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="82" text-anchor="middle">4</text><rect class="fig-box" x="261" y="62" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="82" text-anchor="middle">7</text><text class="fig-under" x="6" y="109" text-anchor="start">4 merges of 2: 8 moves</text><rect class="fig-box" x="6" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="144" text-anchor="middle">1</text><rect class="fig-box" x="39" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="144" text-anchor="middle">2</text><rect class="fig-box" x="72" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="87" y="144" text-anchor="middle">5</text><rect class="fig-box" x="105" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="120" y="144" text-anchor="middle">8</text><rect class="fig-box" x="162" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="177" y="144" text-anchor="middle">3</text><rect class="fig-box" x="195" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="210" y="144" text-anchor="middle">4</text><rect class="fig-box" x="228" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="243" y="144" text-anchor="middle">7</text><rect class="fig-box" x="261" y="124" width="30" height="28" rx="3"/><text class="fig-name" x="276" y="144" text-anchor="middle">9</text><text class="fig-under" x="6" y="171" text-anchor="start">2 merges of 4: 8 moves</text><rect class="fig-box" x="6" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="21" y="206" text-anchor="middle">1</text><rect class="fig-box" x="39" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="54" y="206" text-anchor="middle">2</text><rect class="fig-box" x="72" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="87" y="206" text-anchor="middle">3</text><rect class="fig-box" x="105" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="120" y="206" text-anchor="middle">4</text><rect class="fig-box" x="138" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="153" y="206" text-anchor="middle">5</text><rect class="fig-box" x="171" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="186" y="206" text-anchor="middle">7</text><rect class="fig-box" x="204" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="219" y="206" text-anchor="middle">8</text><rect class="fig-box" x="237" y="186" width="30" height="28" rx="3"/><text class="fig-name" x="252" y="206" text-anchor="middle">9</text><text class="fig-under" x="6" y="233" text-anchor="start">1 merge of 8: 8 moves</text></svg>
+<figcaption>Each level of merges moves all 8 values once. Halving 8 to parts of 1 takes 3 levels, so 3 × 8 = 24 moves.</figcaption>
+</figure>
+<p>msort calls itself on halves until a part has fewer than 2 values. The merges run on the way back, as the lines after a call did in <a href="../../recursion/lesson-2/">Lesson 18.2</a>. On each level the merges together move all 8 values, and halving 8 to 1 takes log₂ 8 = 3 levels, as in <a href="../../counting-work/lesson-3/">Lesson 16.3</a>. So msort makes 8 × 3 = 24 moves.</p>
+<p>For n values that is n × log₂ n moves, written n log₂ n, and the looks are fewer than the moves. This way to sort is called merge sort. Its work for n values, T(n), is the work for two halves and one merge of n values: T(n) = 2T(n/2) + n. Each level adds n, and there are log₂ n levels: n log₂ n, O(n log n), whatever the order of the values.</p>
+<div class="table-box"><table><caption>Moves for n values</caption><thead><tr><th scope="col">n</th><th scope="col">Insertion sort, reversed</th><th scope="col">Merge sort</th></tr></thead><tbody><tr><td>8</td><td>28</td><td>24</td></tr>
+<tr><td>1,024</td><td>about 520,000</td><td>10,240</td></tr>
+<tr><td>about 1 million</td><td>about 550,000 million</td><td>about 21 million</td></tr></tbody></table></div>
+<p>Merge sort needs t, a second array as large as the list: memory that insertion sort does not need.</p>
+<h3>Watch for</h3>
+<p>The second half starts at a + h. A call msort(a, n - h) would sort the first values again, and merge would get a second half that is not in order.</p>
+<p class="takeaway"><strong>Remember:</strong> Merge sort sorts each half by a call of itself, and then merges the halves: log₂ n levels of n moves, O(n log n), for any order of the values.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In lines 23 and 24 of main.c, change the list to 1, 2, 3, 4, 5, 6, 7, 8. Predict the last line of Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-sorting-4" data-fix data-fix-no-warnings data-fix-variant-pattern="\{42, 7, 19, 3," data-fix-variant-replacement="{42, 7, 19, 99," data-fix-variant-find="the line with the ids 42, 7, 19, 3" data-fix-variant-change="the fourth id to 99" aria-label="Fix this code">
+<p data-fix-goal>sort_ids should sort seven ids with merge sort: the first half, the second half, then a merge. Output is not in order: one call does not sort the second half.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>3 7 11 19 25 42 88</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;merge.h&quot;
+
+int tmp[7];
+
+// Sorts the n ids at ids.
+void sort_ids(int *ids, int n) {
+    if (n &lt; 2) {
+        return;
+    }
+    int half = n / 2;
+    sort_ids(ids, half);
+    sort_ids(ids, n - half);
+    merge(ids, half, ids + half,
+          n - half, tmp);
+    for (int k = 0; k &lt; n; k++) {
+        ids[k] = tmp[k];
+    }
+}
+
+int main(void) {
+    int ids[7] = {42, 7, 19, 3,
+                  88, 25, 11};
+    sort_ids(ids, 7);
+    for (int k = 0; k &lt; 6; k++) {
+        printf(&quot;%d &quot;, ids[k]);
+    }
+    printf(&quot;%d\n&quot;, ids[6]);
+    return 0;
+}
+
+#file merge.h
+// Merges the na values at a and the
+// nb values at b, both in order,
+// into c.
+void merge(int *a, int na, int *b,
+           int nb, int *c);
+
+#file merge.c
+#include &quot;merge.h&quot;
+
+void merge(int *a, int na, int *b,
+           int nb, int *c) {
+    int i = 0;
+    int j = 0;
+    int k = 0;
+    while (i &lt; na &amp;&amp; j &lt; nb) {
+        if (a[i] &lt;= b[j]) {
+            c[k] = a[i];
+            i++;
+        } else {
+            c[k] = b[j];
+            j++;
+        }
+        k++;
+    }
+    while (i &lt; na) {
+        c[k] = a[i];
+        i++;
+        k++;
+    }
+    while (j &lt; nb) {
+        c[k] = b[j];
+        j++;
+        k++;
+    }
+}</code></pre>
+<pre data-fix-variant-target hidden>7 11 19 25 42 88 99</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the ids 42, 7, 19, 3.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the fourth id to 99, and Output did not show 7 11 19 25 42 88 99. Do the two calls sort the first half and the second half?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call of sort_ids get fewer ids than the call that made it, and do the ids it sorts stay inside the array?</template>
+<template data-hint-general>The second half starts at ids + half, and has n - half ids. Which ids does the call on line 13 of main.c sort?</template>
+<template data-fix-pass>sort_ids sorts the first half and the second half, which starts at ids + half, and then merges them.</template>
+<template data-answer data-answer-lines="14"><p>In main.c, line 13 should be:</p>
+<pre class="code-block">    sort_ids(ids + half, n - half);</pre>
+<p>sort_ids(ids, n - half) sorted the first ids again, so merge got a second half that was not in order.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 19.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 19.5 What O means exactly</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 19.3 Merge two lists in order</a><a rel="next" href="../lesson-5/">Next: 19.5 What O means exactly</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

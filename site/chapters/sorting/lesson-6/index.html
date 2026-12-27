@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>19.6 Split around a pivot · Chapter 19 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b576d4d85a96">
+<script src="../../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 19: Sorting</a> <span>Lesson 6 of 7</span></p>
+<article id="lesson-6" data-lesson="sorting-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">19.6 Split around a pivot</h1>
+<div class="intro">
+<p>Another way to sort splits the list first. quick takes the last value of the part as p, the pivot, and lines 13 to 23 move the smaller values before p. Then p is in its final place, and quick sorts the part before p and the part after it by calling itself.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 300 144" role="img" aria-label="Two rows. Before: 5, 2, 8, 1, 9, 3, 7, 4, with the last value, 4, marked as p. After one split: 2, 1, 3, then 4 marked in place 3, then 9, 8, 7, 5. The values before 4 are smaller, the values after it are not."><text class="fig-under" x="6" y="15" text-anchor="start">before: p is the last value, 4</text><rect class="fig-box" x="6" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="22.5" y="43" text-anchor="middle">5</text><rect class="fig-box" x="42" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="58.5" y="43" text-anchor="middle">2</text><rect class="fig-box" x="78" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="94.5" y="43" text-anchor="middle">8</text><rect class="fig-box" x="114" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="130.5" y="43" text-anchor="middle">1</text><rect class="fig-box" x="150" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="166.5" y="43" text-anchor="middle">9</text><rect class="fig-box" x="186" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="202.5" y="43" text-anchor="middle">3</text><rect class="fig-box" x="222" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="238.5" y="43" text-anchor="middle">7</text><rect class="fig-box is-hot" x="258" y="22" width="33" height="30" rx="3"/><text class="fig-name" x="274.5" y="43" text-anchor="middle">4</text><text class="fig-under" x="6" y="80" text-anchor="start">after one split: p in place 3</text><rect class="fig-box" x="6" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="22.5" y="108" text-anchor="middle">2</text><rect class="fig-box" x="42" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="58.5" y="108" text-anchor="middle">1</text><rect class="fig-box" x="78" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="94.5" y="108" text-anchor="middle">3</text><rect class="fig-box is-hot" x="114" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="130.5" y="108" text-anchor="middle">4</text><rect class="fig-box" x="150" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="166.5" y="108" text-anchor="middle">9</text><rect class="fig-box" x="186" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="202.5" y="108" text-anchor="middle">8</text><rect class="fig-box" x="222" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="238.5" y="108" text-anchor="middle">7</text><rect class="fig-box" x="258" y="87" width="33" height="30" rx="3"/><text class="fig-name" x="274.5" y="108" text-anchor="middle">5</text><text class="fig-under" x="58.5" y="136" text-anchor="middle">smaller</text><text class="fig-under" x="220" y="136" text-anchor="middle">not smaller</text></svg>
+<figcaption>One split around p = 4: the smaller values come before it, and 4 is in its final place, 3.</figcaption>
+</figure>
+<p>Line 14 counts each look at a value. The list in line 29 is in order already.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-sorting-6">main.c<span class="visually-hidden"> for lesson 19.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 19.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</pre>
+<textarea id="code-sorting-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="34" aria-describedby="position-sorting-6">#include &lt;stdio.h&gt;
+
+int looks = 0;
+
+// Sorts a[lo] to a[hi - 1].
+void quick(int *a, int lo, int hi) {
+    if (hi - lo &lt; 2) {
+        return;
+    }
+    int top = hi - 1;
+    int p = a[top];
+    int b = lo;
+    for (int j = lo; j &lt; top; j++) {
+        looks++;
+        if (a[j] &lt; p) {
+            int s = a[b];
+            a[b] = a[j];
+            a[j] = s;
+            b++;
+        }
+    }
+    a[top] = a[b];
+    a[b] = p;
+    quick(a, lo, b);
+    quick(a, b + 1, hi);
+}
+
+int main(void) {
+    int a[8] = {1, 2, 3, 4,
+                5, 6, 7, 8};
+    quick(a, 0, 8);
+    printf(&quot;looks: %d\n&quot;, looks);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-sorting-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-sorting-6" data-predict data-answer="A" data-answer-text="looks: 28">
+<p><span class="lesson-question" id="question-sorting-6">The list is in order already. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-sorting-6">
+<label class="lesson-choice"><input type="radio" name="predict-sorting-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">looks: 28</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-sorting-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">looks: 24</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-sorting-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">looks: 7</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> p is the largest value of each part, so each split leaves all other values before it: 7 + 6 + … + 1 = 28 looks.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Only splits into halves give log₂ n levels, as in merge sort. Here p is the largest value of each part, so each split leaves all other values before it: 7 + 6 + … + 1 = 28 looks.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A list in order is the best case of insertion sort, not of quick. quick looks at every value of the part in each call: 7 + 6 + … + 1 = 28 looks.</template>
+<template data-feedback=""><strong>Answer: looks: 28.</strong> p is the largest value of each part, so each split leaves all other values before it: 7 + 6 + … + 1 = 28 looks.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many looks does quick make on the list in order?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 19.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-sorting-6">Output<span class="visually-hidden"> of lesson 19.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-sorting-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>looks: 28</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 210" role="img" aria-label="Seven rows, one for each call that splits. The first call has the values 1 to 8 and takes 8 as p: 7 looks. The next has 1 to 7 and takes 7: 6 looks. And so on, down to the call with 1 and 2, which takes 2: 1 look."><rect class="fig-box" x="6" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="18" text-anchor="middle">1</text><rect class="fig-box" x="33" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="18" text-anchor="middle">2</text><rect class="fig-box" x="60" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="18" text-anchor="middle">3</text><rect class="fig-box" x="87" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="99" y="18" text-anchor="middle">4</text><rect class="fig-box" x="114" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="126" y="18" text-anchor="middle">5</text><rect class="fig-box" x="141" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="153" y="18" text-anchor="middle">6</text><rect class="fig-box" x="168" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="180" y="18" text-anchor="middle">7</text><rect class="fig-box is-hot" x="195" y="0" width="24" height="24" rx="3"/><text class="fig-name" x="207" y="18" text-anchor="middle">8</text><text class="fig-under" x="294" y="18" text-anchor="end">7 looks</text><rect class="fig-box" x="6" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="48" text-anchor="middle">1</text><rect class="fig-box" x="33" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="48" text-anchor="middle">2</text><rect class="fig-box" x="60" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="48" text-anchor="middle">3</text><rect class="fig-box" x="87" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="99" y="48" text-anchor="middle">4</text><rect class="fig-box" x="114" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="126" y="48" text-anchor="middle">5</text><rect class="fig-box" x="141" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="153" y="48" text-anchor="middle">6</text><rect class="fig-box is-hot" x="168" y="30" width="24" height="24" rx="3"/><text class="fig-name" x="180" y="48" text-anchor="middle">7</text><text class="fig-under" x="294" y="48" text-anchor="end">6 looks</text><rect class="fig-box" x="6" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="78" text-anchor="middle">1</text><rect class="fig-box" x="33" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="78" text-anchor="middle">2</text><rect class="fig-box" x="60" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="78" text-anchor="middle">3</text><rect class="fig-box" x="87" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="99" y="78" text-anchor="middle">4</text><rect class="fig-box" x="114" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="126" y="78" text-anchor="middle">5</text><rect class="fig-box is-hot" x="141" y="60" width="24" height="24" rx="3"/><text class="fig-name" x="153" y="78" text-anchor="middle">6</text><text class="fig-under" x="294" y="78" text-anchor="end">5 looks</text><rect class="fig-box" x="6" y="90" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="108" text-anchor="middle">1</text><rect class="fig-box" x="33" y="90" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="108" text-anchor="middle">2</text><rect class="fig-box" x="60" y="90" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="108" text-anchor="middle">3</text><rect class="fig-box" x="87" y="90" width="24" height="24" rx="3"/><text class="fig-name" x="99" y="108" text-anchor="middle">4</text><rect class="fig-box is-hot" x="114" y="90" width="24" height="24" rx="3"/><text class="fig-name" x="126" y="108" text-anchor="middle">5</text><text class="fig-under" x="294" y="108" text-anchor="end">4 looks</text><rect class="fig-box" x="6" y="120" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="138" text-anchor="middle">1</text><rect class="fig-box" x="33" y="120" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="138" text-anchor="middle">2</text><rect class="fig-box" x="60" y="120" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="138" text-anchor="middle">3</text><rect class="fig-box is-hot" x="87" y="120" width="24" height="24" rx="3"/><text class="fig-name" x="99" y="138" text-anchor="middle">4</text><text class="fig-under" x="294" y="138" text-anchor="end">3 looks</text><rect class="fig-box" x="6" y="150" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="168" text-anchor="middle">1</text><rect class="fig-box" x="33" y="150" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="168" text-anchor="middle">2</text><rect class="fig-box is-hot" x="60" y="150" width="24" height="24" rx="3"/><text class="fig-name" x="72" y="168" text-anchor="middle">3</text><text class="fig-under" x="294" y="168" text-anchor="end">2 looks</text><rect class="fig-box" x="6" y="180" width="24" height="24" rx="3"/><text class="fig-name" x="18" y="198" text-anchor="middle">1</text><rect class="fig-box is-hot" x="33" y="180" width="24" height="24" rx="3"/><text class="fig-name" x="45" y="198" text-anchor="middle">2</text><text class="fig-under" x="294" y="198" text-anchor="end">1 look</text></svg>
+<figcaption>On a list in order, p is the largest value of each part, so each split leaves all other values before it: 7 + 6 + … + 1 = 28 looks.</figcaption>
+</figure>
+<p>This way to sort is called quicksort. On a list in order, the last value of each part is its largest. So each split puts p at the end of its part, and the next call gets all the other values. The looks are (n - 1) + (n - 2) + … + 1 = n(n - 1) / 2, O(n²), the worst case. The calls also go about n deep, and for a long list that can fill the stack, as in <a href="../../recursion/lesson-4/">Lesson 18.4</a>.</p>
+<p>When p splits each part into two halves, there are log₂ n levels with fewer than n looks each: O(n log n), as for merge sort, and quicksort needs no second array. A p that splits well is the key. A common choice: swap the middle value of the part to its end first, and take that as p. A list in order then splits into halves.</p>
+<p>The library function qsort of <a href="../../more-pointers/lesson-5/">Lesson 11.5</a> is named after quicksort, but the C standard does not say how qsort sorts. The GNU C Library on this page sorts with merge sort when it can get the memory for a second array, and with quicksort when it cannot.</p>
+<h3>Watch for</h3>
+<p>b marks the place after the values smaller than p. It moves on after each smaller value, on line 19. Without that, every smaller value goes to the same place, and line 23 puts p in the wrong place.</p>
+<p class="takeaway"><strong>Remember:</strong> Quicksort splits a part around a pivot p, smaller values before it, and sorts both sides by calling itself. A p that splits into halves gives O(n log n); a p that leaves all other values on one side gives O(n²).</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In lines 29 and 30, change the list to 5, 2, 8, 1, 9, 3, 7, 4. Predict whether Output shows more or fewer looks than 28.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-sorting-6" data-fix data-fix-no-warnings data-fix-variant-pattern="50, 19\}" data-fix-variant-replacement="50, 29}" data-fix-variant-find="the line with the prices 27, 50, 19" data-fix-variant-change="the last price to 29" aria-label="Fix this code">
+<p data-fix-goal>qs should sort seven prices with quicksort, around the last price of each part. Output is not in order: after the swap of a smaller price, one line is missing.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>8 12 19 27 30 45 50</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// Sorts v[lo] to v[hi - 1].
+void qs(int *v, int lo, int hi) {
+    if (hi - lo &lt; 2) {
+        return;
+    }
+    int top = hi - 1;
+    int piv = v[top];
+    int end = lo;
+    for (int j = lo; j &lt; top; j++) {
+        if (v[j] &lt; piv) {
+            int t = v[end];
+            v[end] = v[j];
+            v[j] = t;
+        }
+    }
+    v[top] = v[end];
+    v[end] = piv;
+    qs(v, lo, end);
+    qs(v, end + 1, hi);
+}
+
+int main(void) {
+    int v[7] = {30, 12, 45, 8,
+                27, 50, 19};
+    qs(v, 0, 7);
+    for (int k = 0; k &lt; 6; k++) {
+        printf(&quot;%d &quot;, v[k]);
+    }
+    printf(&quot;%d\n&quot;, v[6]);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>8 12 27 29 30 45 50</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 27, 50, 19.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last price to 29, and Output did not show 8 12 27 29 30 45 50. Does end move on after each price smaller than piv?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])">The program stopped before it printed anything. Does each call of qs get a smaller part than the call that made it, and does each loop stay inside the array?</template>
+<template data-fix-hint data-phase="timeout">The program ran on and on. Does each call of qs get a smaller part than the call that made it?</template>
+<template data-hint-general>end marks the place after the prices smaller than piv. Follow the first split on paper: piv is 19, and 12 is smaller, so 12 goes to place end. Where should the next smaller price, 8, go?</template>
+<template data-fix-pass>end moves on after each smaller price, so the smaller prices fill places lo, lo + 1, and so on, and piv lands right after them.</template>
+<template data-answer data-answer-lines="15"><p>Move end on after the swap:</p>
+<pre class="code-block">            v[j] = t;
+            end++;</pre>
+<p>Without end++, every smaller price went to place lo, and piv went to place lo too.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 19.6 done.</strong></p><a class="button primary done-next" href="../lesson-7/">Next: 19.7 Rows with the same value</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 19.5 What O means exactly</a><a rel="next" href="../lesson-7/">Next: 19.7 Rows with the same value</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

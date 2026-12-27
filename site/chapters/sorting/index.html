@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 19: Sorting · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../c-foundry.css?v=b576d4d85a96">
+<script src="../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main data-chapter-lessons>
+<p class="place"><a href="../../">Contents</a></p>
+<h1>Chapter 19: Sorting</h1>
+<p class="lead">Sort a list in several ways, and choose the way that fits the data.</p>
+<ol class="lessons">
+<li id="lesson-1" data-moved data-lesson="sorting-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">19.1</span> <span class="what"><span class="name">Keep the front in order</span> <span class="objective">Sort a list by keeping its front in order, and putting each next value into its place.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="sorting-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">19.2</span> <span class="what"><span class="name">Work that depends on the order</span> <span class="objective">Count the moves of insertion sort, and see that they depend on the order of the values.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="sorting-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">19.3</span> <span class="what"><span class="name">Merge two lists in order</span> <span class="objective">Join two lists that are in order into one list in order, with one look per value.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="sorting-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">19.4</span> <span class="what"><span class="name">Sort the halves, then merge</span> <span class="objective">Sort each half by a call, then merge them: n log₂ n moves for any order.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="sorting-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">19.5</span> <span class="what"><span class="name">What O means exactly</span> <span class="objective">Say what O means with a constant and a threshold, and why a small list can sort faster the simple way.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="sorting-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">19.6</span> <span class="what"><span class="name">Split around a pivot</span> <span class="objective">Split a list around a pivot, and see why the pivot decides the work.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-7" data-moved data-lesson="sorting-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">19.7</span> <span class="what"><span class="name">Rows with the same value</span> <span class="objective">Keep rows with the same value in their order, and know which sorts do.</span></span><span class="state" data-state></span></a></li>
+<li id="chapter-task" data-moved data-lesson="sorting-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">New rows into a table in order</span> <span class="objective">Sort a few new ids, and merge them with a table that is in order.</span></span><span class="state" data-state></span></a></li>
+<li id="write-it-yourself" data-optional data-lesson="sorting-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: the top three</span> <span class="objective">Start from an empty file.</span></span> <span class="state" data-state></span></a></li>
+</ol>
+<p class="small">The examples were checked with the C compiler GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>. The manual page describes the current GNU C Library.</p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

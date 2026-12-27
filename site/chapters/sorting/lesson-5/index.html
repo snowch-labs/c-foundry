@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>19.5 What O means exactly · Chapter 19 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b576d4d85a96">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b576d4d85a96">
+<script src="../../../theme.js?v=b576d4d85a96"></script>
+<script type="module" src="../../../app.mjs?v=b576d4d85a96"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 19: Sorting</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="sorting-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">19.5 What O means exactly</h1>
+<div class="intro">
+<p><a href="../lesson-2/">Lesson 19.2</a> counted the moves of insertion sort on a reversed list: n(n - 1) / 2. <a href="../lesson-4/">Lesson 19.4</a> counted those of merge sort: n log₂ n. The program shows both counts as n doubles. lg is log₂ n: 1 for n = 2, and one more each time n doubles.</p>
+<p>The first number of each line is n, then the moves of insertion sort, then those of merge sort.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-sorting-5">main.c<span class="visually-hidden"> for lesson 19.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 19.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-sorting-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-sorting-5">#include &lt;stdio.h&gt;
+
+// Moves in the worst case, for n
+// values: insertion sort (Lesson
+// 19.2) and merge sort (Lesson
+// 19.4). lg is log2 n.
+int main(void) {
+    int n = 2;
+    int lg = 1;
+    while (n &lt;= 64) {
+        int ins = n * (n - 1) / 2;
+        int mer = n * lg;
+        printf(&quot;%d: %d %d\n&quot;, n,
+               ins, mer);
+        n = n * 2;
+        lg++;
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-sorting-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-sorting-5" data-predict data-answer="A" data-answer-text="From n = 8">
+<p><span class="lesson-question" id="question-sorting-5">From which n on does merge sort make fewer moves than insertion sort?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-sorting-5">
+<label class="lesson-choice"><input type="radio" name="predict-sorting-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>From n = 8</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-sorting-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>From n = 2, for every n</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> For n = 2 and n = 4 insertion sort makes fewer moves: 1 against 2, and 6 against 8. From n = 8 on, merge sort makes fewer.</template>
+<template data-feedback="B"><strong>You chose B.</strong> O(n log n) grows more slowly than O(n²), but that does not make it smaller for every n. For n = 2 and n = 4 insertion sort makes fewer moves: 1 against 2, and 6 against 8.</template>
+<template data-feedback=""><strong>Answer: from n = 8.</strong> For n = 2 and n = 4 insertion sort makes fewer moves. From n = 8 on, merge sort makes fewer.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Where does merge sort start to make fewer moves?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 19.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-sorting-5">Output<span class="visually-hidden"> of lesson 19.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-sorting-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>2: 1 2
+4: 6 8
+8: 28 24
+16: 120 64
+32: 496 160
+64: 2016 384</pre>
+<p>Up to n = 4 insertion sort makes fewer moves. From n = 8 on, merge sort makes fewer, and the gap grows: at n = 64, 384 moves against 2016.</p>
+<p>That is what O says, and also what it does not say. Here is its exact meaning. A count f(n) is O(g(n)) if there are a number c, the constant, and a number n₀, the threshold, such that f(n) ≤ c × g(n) for every n from n₀ on. Small n below n₀ do not count, and neither does the constant.</p>
+<div class="table-box"><table><caption>Two counts in this exact form</caption><thead><tr><th scope="col">Count</th><th scope="col">Is at most</th><th scope="col">So it is</th></tr></thead><tbody><tr><td>n(n - 1) / 2</td><td>½ × n², for every n from 1</td><td>O(n²), with c = ½ and n₀ = 1</td></tr>
+<tr><td>n log₂ n</td><td>1 × n log₂ n, for every n from 1</td><td>O(n log n), with c = 1 and n₀ = 1</td></tr></tbody></table></div>
+<p>A count that is O(n log n) falls below one that grows like n² from some n on, whatever the constants, because n / log₂ n grows without end. Below that n, the other count can be smaller.</p>
+<p>Merge sort also copies each value into t before it copies it back. Count those copies too, and its moves double: 2 n log₂ n, so c = 2. Then insertion sort makes fewer moves up to n = 16, and merge sort wins only from n = 32. The constant moves the threshold. It does not change which sort wins for large n.</p>
+<p>So choose by the data. For a few values, insertion sort is short, needs no second array, and makes few moves. Sort functions of real libraries often sort the small parts of a large list with insertion sort.</p>
+<h3>Watch for</h3>
+<p>O(n log n) does not mean fewer steps for every n. When the lists of your program are small, compare the counts for the sizes it really has.</p>
+<p class="takeaway"><strong>Remember:</strong> f(n) is O(g(n)) when f(n) ≤ c × g(n) for every n from some n₀ on. O leaves out the constant c and the small n below n₀, so for small lists a sort that is O(n²) can be the better choice.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 12, change n * lg to 2 * n * lg. Predict the first n where merge sort makes fewer moves.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-sorting-5" data-fix data-fix-no-warnings data-fix-variant-pattern="int a = 50;" data-fix-variant-replacement="int a = 30;" data-fix-variant-find="the line int a = 50;" data-fix-variant-change="a to 30" aria-label="Fix this code">
+<p data-fix-goal>Way A takes a * n steps, and way B takes n * n / 2 steps, as the comment says. The program should show the first n where B takes more steps than A, 101, but it shows 51: line 10 does not count the steps of B as the comment says.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>B is slower from 101</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// Way A takes a steps for each of
+// n values: a * n steps. Way B
+// takes n * n / 2 steps. From which
+// n is B slower than A?
+int main(void) {
+    int a = 50;
+    int n = 1;
+    while (n * n &lt;= a * n) {
+        n++;
+    }
+    printf(&quot;B is slower from %d\n&quot;,
+           n);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>B is slower from 61</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])B is slower from 100(?![\s\S])">Output shows 100. At n = 100, A and B take the same steps, 5000 each. B is slower only where it takes more.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets a to 50.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed a to 30, and Output did not show B is slower from 61. Does line 10 compare the steps of B, n * n / 2, with a * n, the steps of A?</template>
+<template data-fix-hint data-phase="timeout">The program ran on and on. Does the loop on line 10 end once B takes more steps than A?</template>
+<template data-hint-general>Follow n = 60 on paper: how many steps does B take, as the comment says, and how many does A take? Should the loop go on?</template>
+<template data-fix-pass>Line 10 compares the steps of B, with its constant ½, and the threshold moves from 51 to 101.</template>
+<template data-answer data-answer-lines="10"><p>Count the steps of B with its / 2:</p>
+<pre class="code-block">    while (n * n / 2 &lt;= a * n) {</pre>
+<p>Without the / 2, B looked twice as slow as it is, and the threshold came at 51.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 19.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 19.6 Split around a pivot</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 19.4 Sort the halves, then merge</a><a rel="next" href="../lesson-6/">Next: 19.6 Split around a pivot</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
