@@ -78,6 +78,9 @@ class HomeContents(unittest.TestCase):
                            r'<span class="what">([^<]+)</span> <span class="state">Planned</span></span></li>', main)
         waiting = [chapter for chapter in planned if chapter['folder'] not in pages]
         self.assertEqual(shown, [(str(chapter['number']), escape(chapter['title'])) for chapter in waiting])
+        # A planned project is a plain row too, last in its part, with no link and nothing that counts it.
+        self.assertEqual(main.count('<span class="what">Optional project</span> <span class="state">Planned</span>'),
+                         sum(bool(part.get('project', {}).get('planned')) for part in plan))
         # Every part is in one list and has the same form, whether its chapters are ready or not.
         self.assertEqual(re.findall(r'<summary><span><span class="home-label">Part (\d+)</span> <h3>([^<]+)</h3></span></summary>\n'
                                     r'<p class="home-small">([^<]+)</p>\n<ol class="home-rows">', main),
@@ -122,6 +125,10 @@ class HomeContents(unittest.TestCase):
         text = page(part('Main', *live, 'not-yet'), part('More', 'atomics', optional=True))
         self.assertEqual(text.count('>Planned<'), 2)
         self.assertEqual(text.count('>Optional<'), 1)
+        # A planned project is one more Planned row, and adds no link and no project to count.
+        text = page(part('Main', *live, project={'planned': True}))
+        self.assertEqual(text.count('>Planned<'), 1)
+        self.assertNotIn('data-project', text)
         # With every chapter live nothing is marked.
         text = page(part('Main', *live))
         self.assertNotIn('lanned', text)
