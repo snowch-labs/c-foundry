@@ -48,8 +48,10 @@ export function mountProgramTabs(textarea, {changed = () => {}, first = 0} = {})
       raw.set(list ? list[tabs.index].text : String(text));
     },
   });
-  // The page's text: the program as given, as one text.
+  // The page's text: the program as given, as one text. The caret stays at the start, as in
+  // the editor of a lesson of one file.
   textarea.value = raw.get();
+  textarea.setSelectionRange(0, 0);
 
   return {
     tabs,
