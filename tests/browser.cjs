@@ -129,7 +129,7 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 14 .* Planned/);
+    assert.match(await parts.nth(1).ariaSnapshot(), /Chapter 15 .* Planned/);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
@@ -258,10 +258,10 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 14 is planned');
-    assert.equal(done.action, 'Review Chapter 13 | Review Chapter 13: Files');
-    assert.equal(done.href, 'chapters/files/');
-    assert.ok(await page.locator('main .home-rows a[href="chapters/files/"]').isVisible());
+    assert.equal(done.title, 'Chapter 15 is planned');
+    assert.equal(done.action, 'Review Chapter 14 | Review Chapter 14: Programs in several files');
+    assert.equal(done.href, 'chapters/several-files/');
+    assert.ok(await page.locator('main .home-rows a[href="chapters/several-files/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.deepEqual([done.rows, done.done], [CHAPTERS.map(() => 'Done'), CHAPTERS]);
     assert.deepEqual(errors, []);
