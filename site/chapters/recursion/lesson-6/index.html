@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>18.6 A tree in a table · Chapter 18 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=8d422d38e392">
+<link rel="stylesheet" href="../../../c-foundry.css?v=8d422d38e392">
+<script src="../../../theme.js?v=8d422d38e392"></script>
+<script type="module" src="../../../app.mjs?v=8d422d38e392"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="recursion-6" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">18.6 A tree in a table</h1>
+<div class="intro">
+<p>A row of a table can name another row. The arrays name and up stand outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>, and name is an array of texts, as in <a href="../../find-faults/lesson-5/">Lesson 15.5</a>. up holds the number of the row that each row is under. shop has -1: it is under no row.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 300 146" role="img" aria-label="The rows of the table as a tree. Row 0, shop, is at the top. Under it are row 1, food, and row 2, drinks. Under food is row 3, bread. Under drinks are row 4, milk, and row 5, tea."><path class="fig-arrow is-copy" d="M150 38 L82 58"/><path class="fig-arrow is-copy" d="M150 38 L218 58"/><path class="fig-arrow is-copy" d="M82 88 L82 108"/><path class="fig-arrow is-copy" d="M218 88 L172 108"/><path class="fig-arrow is-copy" d="M218 88 L257 108"/><rect class="fig-box" x="105" y="8" width="90" height="30" rx="3"/><text class="fig-name" x="150" y="28" text-anchor="middle">0 shop</text><rect class="fig-box" x="37" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="78" text-anchor="middle">1 food</text><rect class="fig-box" x="173" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="218" y="78" text-anchor="middle">2 drinks</text><rect class="fig-box" x="37" y="108" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="128" text-anchor="middle">3 bread</text><rect class="fig-box" x="130" y="108" width="84" height="30" rx="3"/><text class="fig-name" x="172" y="128" text-anchor="middle">4 milk</text><rect class="fig-box" x="220" y="108" width="74" height="30" rx="3"/><text class="fig-name" x="257" y="128" text-anchor="middle">5 tea</text></svg>
+<figcaption>Each row with its number. A line leads from a row to each row under it.</figcaption>
+</figure>
+<p>show prints a row with two spaces for each step down, d, and then calls itself for each row under it.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-recursion-6">main.c<span class="visually-hidden"> for lesson 18.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 18.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</pre>
+<textarea id="code-recursion-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="23" aria-describedby="position-recursion-6">#include &lt;stdio.h&gt;
+
+char *name[6] = {&quot;shop&quot;, &quot;food&quot;,
+                 &quot;drinks&quot;, &quot;bread&quot;,
+                 &quot;milk&quot;, &quot;tea&quot;};
+int up[6] = {-1, 0, 0, 1, 2, 2};
+
+void show(int row, int d) {
+    for (int i = 0; i &lt; d; i++) {
+        printf(&quot;  &quot;);
+    }
+    printf(&quot;%s\n&quot;, name[row]);
+    for (int i = 0; i &lt; 6; i++) {
+        if (up[i] == row) {
+            show(i, d + 1);
+        }
+    }
+}
+
+int main(void) {
+    show(0, 0);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-recursion-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-recursion-6" data-predict data-answer="A" data-answer-text="bread">
+<p><span class="lesson-question" id="question-recursion-6">show(0, 0) prints shop, then food. Which line comes next?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-recursion-6">
+<label class="lesson-choice"><input type="radio" name="predict-recursion-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">    bread</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recursion-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">  drinks</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The call for food prints food, and then calls show for each row under food before it ends: bread comes next. drinks comes only after the call for food has ended.</template>
+<template data-feedback="B"><strong>You chose B.</strong> drinks is one step down, as food is, but show does not go step by step. The call for food is still open, and first calls show for bread, the row under food.</template>
+<template data-feedback=""><strong>Answer: bread.</strong> The call for food prints food, and then calls show for each row under food before it ends. drinks comes only after the call for food has ended.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which line comes right after food?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 18.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-recursion-6">Output<span class="visually-hidden"> of lesson 18.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recursion-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>shop
+  food
+    bread
+  drinks
+    milk
+    tea</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 176" role="img" aria-label="The same tree of rows. shop, food and bread are marked: when show prints bread, the calls for these three rows are open. drinks, milk and tea come after them."><path class="fig-arrow is-copy" d="M150 38 L82 58"/><path class="fig-arrow is-copy" d="M150 38 L218 58"/><path class="fig-arrow is-copy" d="M82 88 L82 108"/><path class="fig-arrow is-copy" d="M218 88 L172 108"/><path class="fig-arrow is-copy" d="M218 88 L257 108"/><rect class="fig-box is-hot" x="105" y="8" width="90" height="30" rx="3"/><text class="fig-name" x="150" y="28" text-anchor="middle">0 shop</text><rect class="fig-box is-hot" x="37" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="78" text-anchor="middle">1 food</text><rect class="fig-box" x="173" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="218" y="78" text-anchor="middle">2 drinks</text><rect class="fig-box is-hot" x="37" y="108" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="128" text-anchor="middle">3 bread</text><rect class="fig-box" x="130" y="108" width="84" height="30" rx="3"/><text class="fig-name" x="172" y="128" text-anchor="middle">4 milk</text><rect class="fig-box" x="220" y="108" width="74" height="30" rx="3"/><text class="fig-name" x="257" y="128" text-anchor="middle">5 tea</text><text class="fig-under" x="150" y="166" text-anchor="middle">open when bread prints</text></svg>
+<figcaption>When show prints bread, three calls are open: for shop, food and bread. drinks comes only when the calls for bread and food have ended.</figcaption>
+</figure>
+<p>Data in which each row is under one other row, and one row is at the top, is called a tree. The row at the top is the root, and a row with no row under it is a leaf: here bread, milk and tea.</p>
+<p>show does the same for each row: print the row, then show each row under it. The loop on lines 13 to 17 finds the rows under row by their number in up. The loop goes on only when the call on line 15 has ended. So each row comes right before the rows under it, and all of food comes before drinks.</p>
+<p>Each call has its own d, and the call for a row one step down gets d + 1. Lines 9 to 11 print two spaces for each step.</p>
+<h3>Watch for</h3>
+<p>A table can name rows in a loop, such as shop under bread: bread is under food, and food is under shop. Then show calls itself again and again, and the program runs on and on. A tree has no such loop.</p>
+<p class="takeaway"><strong>Remember:</strong> Show a tree with a function that handles one row and calls itself for each row under it. Each call keeps its own depth.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 6, change the last 2 to 0, so that tea is under shop. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-recursion-6" data-fix data-fix-variant-pattern="\{-1, 0, 0, 1, 3\}" data-fix-variant-replacement="{-1, 0, 0, 1, 1}" data-fix-variant-find="the line that sets boss" data-fix-variant-change="Eve&#x27;s boss to Ben" aria-label="Fix this code">
+<p data-fix-goal>The staff list should show each person under their boss, with one more - for each step down: Ben and Cy work for Ada, Dee for Ben, and Eve for Dee. No line has a -, because the call on line 14 does not go one step down.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Ada
+- Ben
+- - Dee
+- - - Eve
+- Cy</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+char *who[5] = {&quot;Ada&quot;, &quot;Ben&quot;,
+                &quot;Cy&quot;, &quot;Dee&quot;, &quot;Eve&quot;};
+int boss[5] = {-1, 0, 0, 1, 3};
+
+void list(int k, int step) {
+    for (int j = 0; j &lt; step; j++) {
+        printf(&quot;- &quot;);
+    }
+    printf(&quot;%s\n&quot;, who[k]);
+    for (int r = 0; r &lt; 5; r++) {
+        if (boss[r] == k) {
+            list(r, step);
+        }
+    }
+}
+
+int main(void) {
+    list(0, 0);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Ada
+- Ben
+- - Dee
+- - Eve
+- Cy</pre>
+<template data-fix-hint data-phase="timeout">The program ran on and on: the calls of list did not end. Does each call go to a person who works for k, one step further down?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets boss.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed Eve's boss to Ben, and Output did not show Eve with two -. Does the call for each person get one step more than the call for their boss?</template>
+<template data-hint-general>Follow the call for Ben on paper. Ben works for Ada, one step down, so how many - should Ben get, and which step does the call on line 14 give him?</template>
+<template data-fix-pass>The call for each person one step down gets step + 1, so each line has one more - than the line of the boss.</template>
+<template data-answer data-answer-lines="14"><p>The person r is one step below k:</p>
+<pre class="code-block">            list(r, step + 1);</pre>
+<p>With step, every call got the same step as the call for the boss.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 18.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 18 task: everyone in a team</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 18.5 Two calls: a tree of calls</a><a rel="next" href="../task/">Next: Chapter 18 task: everyone in a team</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
