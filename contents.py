@@ -129,7 +129,9 @@ def chapters(site=SITE, plan=None):
         found.append({'number': int(match[1]), 'title': match[2], 'folder': folder,
                       'summary': planned[folder]['summary'], 'lessons': lessons})
     found.sort(key=lambda chapter: chapter['number'])
-    require([c['number'] for c in found] == list(range(1, len(found) + 1)), 'Chapters are not numbered 1 to N')
+    # Each chapter has the number of its place in the plan. A chapter may be written before
+    # planned chapters in front of it: the home page lists those as Planned.
+    require(found and found[0]['number'] == 1, 'Chapter 1 has no pages')
     return found
 
 

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>16.1 Counting steps · Chapter 16 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6f932bf9585f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6f932bf9585f">
+<script src="../../../theme.js?v=6f932bf9585f"></script>
+<script type="module" src="../../../app.mjs?v=6f932bf9585f"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 1 of 6</span></p>
+<article id="lesson-1" data-lesson="counting-work-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">16.1 Counting steps</h1>
+<div class="intro">
+<p>A program can give the right answer and still take a long time. To see how much work it does, choose one step and count how often it runs. Here the step is the comparison of a value with want in line 10.</p>
+<p>The variable steps starts at 0, and line 9 adds 1 before each comparison. The loop stops early when it finds want, as in <a href="../../arrays-text/lesson-3/">Lesson 5.3</a>.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-counting-work-1">main.c<span class="visually-hidden"> for lesson 16.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 16.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
+<textarea id="code-counting-work-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-counting-work-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[8] = {4, 9, 2, 7,
+                5, 1, 8, 3};
+    int want = 6;
+    int steps = 0;
+    for (int i = 0; i &lt; 8; i++) {
+        steps++;
+        if (a[i] == want) {
+            break;
+        }
+    }
+    printf(&quot;Steps: %d\n&quot;, steps);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-counting-work-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-counting-work-1" data-predict data-answer="B" data-answer-text="Steps: 8">
+<p><span class="lesson-question" id="question-counting-work-1">The list holds no 6. What does line 14 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-counting-work-1">
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Steps: 7</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Steps: 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Steps: 9</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The places go from 0 to 7: that is 8 places. The loop compares the value in each place once, so steps is 8.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The list holds no 6, so the loop compares all 8 values. Line 9 adds 1 before each comparison.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The test i &lt; 8 runs 9 times, but steps counts only the comparisons with want. Line 9 runs once for each of the 8 values.</template>
+<template data-feedback=""><strong>Answer: Steps: 8.</strong> The list holds no 6, so the loop compares all 8 values. Line 9 adds 1 before each comparison.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many values did the loop compare?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 16.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-counting-work-1">Output<span class="visually-hidden"> of lesson 16.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-counting-work-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Steps: 8</pre>
+<p>The number of values is the size of the input. It is called n, and here n is 8. When want is not in the list, the loop compares every value once: n steps.</p>
+<p>The loop also tests i &lt; 8 and adds 1 to i. Those run as often as the comparisons, so it is enough to count one of them. Count the step that the program is about: here, comparing a value.</p>
+<p>A count is the same on every computer and in every run. A time is not: one comparison takes longer on a slow computer. This page cannot measure times well, because its Linux runs inside your browser. Lesson 16.6 shows times that were recorded on a computer.</p>
+<h3>Watch for</h3>
+<p>Say what you counted. Here Steps: 8 means 8 comparisons. A count of another step can give another number.</p>
+<p class="takeaway"><strong>Remember:</strong> To measure work, take the size of the input, n, and one step. Then count how often the step runs.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 6 to 4 in line 6. 4 is the first value of the list. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-counting-work-1" data-fix data-fix-variant-pattern="i &lt; 6" data-fix-variant-replacement="i &lt; 5" data-fix-variant-find="the loop line with i &lt; 6" data-fix-variant-change="the loop to stop after 5 values" aria-label="Fix this code">
+<p data-fix-goal>The program counts the 8s in the list. It should also count its steps: one for each comparison in line 8, so 6 for the 6 values. Now steps grows only when the comparison finds an 8.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Eights: 3
+Steps: 6</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int t[6] = {3, 8, 8, 1, 8, 4};
+    int eights = 0;
+    int steps = 0;
+    for (int i = 0; i &lt; 6; i++) {
+        if (t[i] == 8) {
+            eights++;
+            steps++;
+        }
+    }
+    printf(&quot;Eights: %d\n&quot;, eights);
+    printf(&quot;Steps: %d\n&quot;, steps);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Eights: 3
+Steps: 5</pre>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eights: 3\nSteps: 1(?![\s\S])">steps grew only once. Add 1 inside the loop, so that it grows for each value.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eights: 3\nSteps: 9(?![\s\S])">Now steps grows twice for each 8: 6 values and 3 eights make 9. Count each comparison once.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the loop line with i &lt; 6.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the loop to stop after 5 values, and Output did not show Eights: 3 and Steps: 5. Let the program count, and do not type the numbers.</template>
+<template data-hint-general>steps should grow for every comparison, whether or not it finds an 8. Where does the program compare?</template>
+<template data-fix-pass>steps grows before each comparison, so it counts all 6. The 8s are counted on their own.</template>
+<template data-answer data-answer-lines="8-10"><p>Add 1 to steps before the comparison, and not only after an 8 is found:</p>
+<pre class="code-block">        steps++;
+        if (t[i] == 8) {
+            eights++;</pre>
+<p>Each value is compared once, so steps grows once for each value.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 16.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 16.2 Twice as many values</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 16 lessons</a><a rel="next" href="../lesson-2/">Next: 16.2 Twice as many values</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

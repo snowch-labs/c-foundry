@@ -40,8 +40,8 @@ def main(files):
         own = list(names(unittest.defaultTestLoader.loadTestsFromName(Path(file).stem)))
         assert own, f'{file} holds no test'
         found += own
-    # The tests of the longest files start first.
-    found.sort(key=lambda name: not name.startswith(('test_typed_input', 'test_pilot')))
+    # The tests of the longest files start first, the typed lessons before the others.
+    found.sort(key=lambda name: (not name.startswith('test_typed_input'), not name.startswith('test_pilot')))
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(run, found))
     for name, good, _, seconds, report in results:
