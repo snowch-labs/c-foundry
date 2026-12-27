@@ -184,6 +184,7 @@ const PART = process.env.PART || 'all';
       'heap-memory': async () => starters(),
       structs: async () => starters(),
       'more-pointers': async () => starters(),
+      'bits-bytes': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

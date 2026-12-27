@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>12.5 Clearing a bit · Chapter 12 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b1d62c6f732c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b1d62c6f732c">
+<script src="../../../theme.js?v=b1d62c6f732c"></script>
+<script type="module" src="../../../app.mjs?v=b1d62c6f732c"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 12: Bits and bytes</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="bits-bytes-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">12.5 Clearing a bit</h1>
+<div class="intro">
+<p>To close the shop on one day, a program must make that day’s bit 0, and keep the other bits. Bit 0 is Monday, so bit 2 is Wednesday.</p>
+<p>The sign <code>~</code> flips every bit of a number: each 0 becomes 1, and each 1 becomes 0.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-bits-bytes-5">main.c<span class="visually-hidden"> for lesson 12.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 12.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="code-bits-bytes-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-bits-bytes-5">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    // Monday to Friday
+    uint8_t open = 0x1f;
+    open = open &amp; ~(1u &lt;&lt; 2);
+    printf(&quot;%u\n&quot;, open);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-bits-bytes-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-bits-bytes-5" data-predict data-answer="A" data-answer-text="27">
+<p><span class="lesson-question" id="question-bits-bytes-5">The byte 0x1f is 31. Line 7 closes the shop on Wednesday. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-bits-bytes-5">
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">27</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-bits-bytes-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The flipped mask has a 0 only for Wednesday. So &amp; makes that bit 0 and keeps the others: 31 minus 4 is 27.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Without the sign ~ the mask would keep only Wednesday. The flipped mask has a 1 for every day but Wednesday, so those days stay.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The sign ~ is not the sign !, which turns any number that is not 0 into 0. The sign ~ flips each bit, so the mask keeps every day but Wednesday.</template>
+<template data-feedback=""><strong>Answer: 27.</strong> The flipped mask has a 0 only for Wednesday. So &amp; makes that bit 0 and keeps the others: 31 minus 4 is 27.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many days does the shop open now?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 12.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-bits-bytes-5">Output<span class="visually-hidden"> of lesson 12.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-bits-bytes-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>27</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 188" role="img" aria-label="Four rows of eight bits. The mask for Wednesday: only place 2. The flipped mask: every place but place 2. The byte open: places 0 to 4. Under a line, the result: places 0, 1, 3 and 4."><text class="fig-name" x="4" y="31" text-anchor="start">mask</text><rect class="fig-box" x="84" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="101" y="33" text-anchor="middle">0</text><rect class="fig-box" x="118" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="135" y="33" text-anchor="middle">0</text><rect class="fig-box" x="152" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="169" y="33" text-anchor="middle">0</text><rect class="fig-box" x="186" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="203" y="33" text-anchor="middle">0</text><rect class="fig-box" x="220" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="237" y="33" text-anchor="middle">0</text><rect class="fig-box" x="254" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="271" y="33" text-anchor="middle">1</text><rect class="fig-box" x="288" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="305" y="33" text-anchor="middle">0</text><rect class="fig-box" x="322" y="8" width="34" height="34" rx="6"/><text class="fig-value" x="339" y="33" text-anchor="middle">0</text><text class="fig-name" x="4" y="73" text-anchor="start">~mask</text><rect class="fig-box" x="84" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="101" y="75" text-anchor="middle">1</text><rect class="fig-box" x="118" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="135" y="75" text-anchor="middle">1</text><rect class="fig-box" x="152" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="169" y="75" text-anchor="middle">1</text><rect class="fig-box" x="186" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="203" y="75" text-anchor="middle">1</text><rect class="fig-box" x="220" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="237" y="75" text-anchor="middle">1</text><rect class="fig-box" x="254" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="271" y="75" text-anchor="middle">0</text><rect class="fig-box" x="288" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="305" y="75" text-anchor="middle">1</text><rect class="fig-box" x="322" y="50" width="34" height="34" rx="6"/><text class="fig-value" x="339" y="75" text-anchor="middle">1</text><text class="fig-name" x="4" y="115" text-anchor="start">open</text><rect class="fig-box" x="84" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="101" y="117" text-anchor="middle">0</text><rect class="fig-box" x="118" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="135" y="117" text-anchor="middle">0</text><rect class="fig-box" x="152" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="169" y="117" text-anchor="middle">0</text><rect class="fig-box" x="186" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="203" y="117" text-anchor="middle">1</text><rect class="fig-box" x="220" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="237" y="117" text-anchor="middle">1</text><rect class="fig-box" x="254" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="271" y="117" text-anchor="middle">1</text><rect class="fig-box" x="288" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="305" y="117" text-anchor="middle">1</text><rect class="fig-box" x="322" y="92" width="34" height="34" rx="6"/><text class="fig-value" x="339" y="117" text-anchor="middle">1</text><path class="fig-arrow is-copy" d="M84 136 L356 136"/><text class="fig-name" x="4" y="169" text-anchor="start">&amp;</text><rect class="fig-box" x="84" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="101" y="171" text-anchor="middle">0</text><rect class="fig-box" x="118" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="135" y="171" text-anchor="middle">0</text><rect class="fig-box" x="152" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="169" y="171" text-anchor="middle">0</text><rect class="fig-box" x="186" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="203" y="171" text-anchor="middle">1</text><rect class="fig-box" x="220" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="237" y="171" text-anchor="middle">1</text><rect class="fig-box is-hot" x="254" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="271" y="171" text-anchor="middle">0</text><rect class="fig-box" x="288" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="305" y="171" text-anchor="middle">1</text><rect class="fig-box" x="322" y="146" width="34" height="34" rx="6"/><text class="fig-value" x="339" y="171" text-anchor="middle">1</text></svg>
+<figcaption>Only the last 8 of the 32 bits are drawn. The flipped mask has a 1 in all the others too.</figcaption>
+</figure>
+<div class="table-box"><table><caption>Four signs for bits</caption><thead><tr><th scope="col">Sign</th><th scope="col">A bit of the result is 1 where</th></tr></thead><tbody><tr><td><code>a &amp; b</code></td><td>it is 1 in both</td></tr>
+<tr><td><code>a | b</code></td><td>it is 1 in one of them, or in both</td></tr>
+<tr><td><code>a ^ b</code></td><td>it is 1 in exactly one of them</td></tr>
+<tr><td><code>~a</code></td><td>it is 0 in a</td></tr></tbody></table></div>
+<p>With a mask, the sign ^ flips the bit of the mask: a day that is open closes, and a day that is closed opens. The short form &amp;= works as |= does:</p>
+<pre class="code-block"><code>open &amp;= ~(1u &lt;&lt; 2);</code></pre>
+<h3>Watch for</h3>
+<p>The flipped mask makes the bit 0 whether it was 1 or 0. Taking 4 away would only work while the shop opens on Wednesday.</p>
+<p class="takeaway"><strong>Remember:</strong> The sign &amp; with a flipped mask makes one bit 0 and keeps the other bits.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 0x1f to 0x1b, a byte in which Wednesday is closed already. Predict the number.</li><li>Keep 0x1b, and in line 7 write ^ in place of &amp; ~. Predict the number.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-bits-bytes-5" data-fix data-fix-variant-pattern="days\s*=\s*0x1f\b" data-fix-variant-replacement="days = 0x7b" data-fix-variant-find="the line that sets days to 0x1f" data-fix-variant-change="days as 0x7b, with Wednesday closed already" aria-label="Fix this code">
+<p data-fix-goal>The shop opens Monday to Friday, and now it closes on Wednesday. Output should show the other days as before. One sign is missing.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>MT-TF--</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint8_t days = 0x1f;
+    // Close on Wednesday.
+    days = days &amp; (1u &lt;&lt; 2);
+    char name[] = &quot;MTWTFSS&quot;;
+    for (int d = 0; d &lt; 7; d++) {
+        if (days &amp; (1u &lt;&lt; d)) {
+            printf(&quot;%c&quot;, name[d]);
+        } else {
+            printf(&quot;-&quot;);
+        }
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>MT-TFSS</pre>
+<template data-fix-hint data-phase="output" data-when-output="^--W----$">Only Wednesday is open now. The mask keeps the bit for Wednesday, and it should keep every bit but that one.</template>
+<template data-fix-hint data-phase="output" data-when-output="^-------$" data-when-code="!">No day is open. The sign ! turns any number that is not 0 into 0. Which sign flips each bit?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets days to 0x1f.</template>
+<template data-fix-hint data-phase="variant-fail">The page started with Wednesday closed already, and Output did not show MT-TFSS. The line should make Wednesday’s bit 0, whether it was 1 or not.</template>
+<template data-hint-general>The mask should have a 0 for Wednesday and a 1 for every other day. Which sign flips the bits of a mask?</template>
+<template data-fix-pass>The flipped mask makes Wednesday’s bit 0 and keeps the other days.</template>
+<template data-answer data-answer-lines="7"><p>Flip the mask with the sign ~:</p>
+<pre class="code-block">    days = days &amp; ~(1u &lt;&lt; 2);</pre>
+<p>The flipped mask has a 1 for every day but Wednesday.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 12.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 12.6 A number in four bytes</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 12.4 Setting a bit</a><a rel="next" href="../lesson-6/">Next: 12.6 A number in four bytes</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

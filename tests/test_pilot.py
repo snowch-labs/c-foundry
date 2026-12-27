@@ -120,6 +120,7 @@ LESSON_PAGES = {
     'heap-memory': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'structs': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'more-pointers': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'bits-bytes': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -131,7 +132,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'number-limits': 'Chapter 8: Numbers at their limits',
                   'heap-memory': 'Chapter 9: Memory you ask for',
                   'structs': 'Chapter 10: Structs',
-                  'more-pointers': 'Chapter 11: More with pointers'}
+                  'more-pointers': 'Chapter 11: More with pointers',
+                  'bits-bytes': 'Chapter 12: Bits and bytes'}
 
 
 def lesson_paths(name):
@@ -557,7 +559,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -963,7 +965,7 @@ console.log(JSON.stringify({
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1119,7 +1121,8 @@ console.log(JSON.stringify({
             *('number-limits-%d' % n for n in range(1, 8)),
             *('heap-memory-%d' % n for n in range(1, 7)),
             *('structs-%d' % n for n in range(1, 8)),
-            *('more-pointers-%d' % n for n in range(1, 7))])
+            *('more-pointers-%d' % n for n in range(1, 7)),
+            *('bits-bytes-%d' % n for n in range(1, 8))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])

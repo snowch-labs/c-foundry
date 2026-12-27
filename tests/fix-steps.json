@@ -704,6 +704,76 @@
      "attempts": [
        {"name": "typed in", "replace": [["    printf(\"%d\\n\", *p);", "    printf(\"3\\n\");"]], "phase": "variant-fail", "hint": "The page set the soup to 6"},
        {"name": "another soup", "replace": [["soup = 3", "soup = 2 + 1"], ["        best = b;", "        *best = b;"]], "phase": "variant-missing", "hint": "Keep the line that sets the soup to 3."},
-       {"name": "tea first", "replace": [["cheaper(&tea, &soup, &p)", "cheaper(&soup, &tea, &p)"]], "phase": "variant-fail", "hint": "The page set the soup to 6"}]}
+       {"name": "tea first", "replace": [["cheaper(&tea, &soup, &p)", "cheaper(&soup, &tea, &p)"]], "phase": "variant-fail", "hint": "The page set the soup to 6"}]},
+    {"lesson": "bits-bytes-1", "starter": "255\nff",
+     "fixes": [
+       {"name": "in hexadecimal", "replace": [["green = 80;", "green = 0x80;"]]},
+       {"name": "in decimal", "replace": [["green = 80;", "green = 128;"]]},
+       {"name": "capital X", "replace": [["green = 80;", "green = 0X80;"]]}],
+     "attempts": [
+       {"name": "hex output", "replace": [["green = 80;", "green = 0x80;"], ["\"%d %d %d\\n\"", "\"%x %x %x\\n\""]], "phase": "output", "hint": "Output shows the numbers in hexadecimal."},
+       {"name": "typed in", "replace": [["    printf(\"%d %d %d\\n\", red, green,\n           blue);", "    printf(\"255 128 0\\n\");"]], "phase": "variant-fail", "hint": "The page set red to 0x10"},
+       {"name": "another red", "replace": [["red = 0xff", "red = 255"], ["green = 80;", "green = 0x80;"]], "phase": "variant-missing", "hint": "Keep the line that sets red to 0xff."},
+       {"name": "hex of 80", "replace": [["green = 80;", "green = 0x50;"]], "phase": "output", "hint": ""}]},
+    {"lesson": "bits-bytes-2", "starter": "8 f",
+     "fixes": [
+       {"name": "four places", "replace": [["b >> 8", "b >> 4"]]},
+       {"name": "divided", "replace": [["b >> 8", "b / 16"]]},
+       {"name": "kept low", "replace": [["b >> 8", "(b >> 4) % 16"]]}],
+     "attempts": [
+       {"name": "wrong way", "replace": [["b >> 8", "b << 4"]], "phase": "output", "hint": "The first number grew."},
+       {"name": "typed in", "replace": [["    printf(\"%x %x\\n\", high, low);", "    printf(\"5 c\\n\");"]], "phase": "variant-fail", "hint": "The page set b to 0xa7"},
+       {"name": "another b", "replace": [["b = 0x5c", "b = 92"], ["b >> 8", "b >> 4"]], "phase": "variant-missing", "hint": "Keep the line that sets b to 0x5c."},
+       {"name": "two places", "replace": [["b >> 8", "b >> 2"]], "phase": "output", "hint": ""}]},
+    {"lesson": "bits-bytes-3", "starter": "4 0",
+     "fixes": [
+       {"name": "one sign", "replace": [["days && (1u", "days & (1u"]]},
+       {"name": "compared", "replace": [["days && (1u << d)", "(days & (1u << d)) != 0"]]},
+       {"name": "plain 1", "replace": [["days && (1u << d)", "days & (1 << d)"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    for (int d = 0; d < 7; d++) {", "    printf(\"MTWTF--\");\n    for (int d = 7; d < 7; d++) {"]], "phase": "variant-fail", "hint": "The page set days to 0x41"},
+       {"name": "either", "replace": [["days && (1u", "days || (1u"]], "phase": "output", "hint": ""},
+       {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days && (1u", "days & (1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."},
+       {"name": "no mask", "replace": [["days && (1u << d)", "days & d"]], "phase": "output", "hint": ""}]},
+    {"lesson": "bits-bytes-4", "starter": "7\n7",
+     "fixes": [
+       {"name": "set", "replace": [["days + (1u", "days | (1u"]]},
+       {"name": "short form", "replace": [["    return days + (1u << d);", "    days |= 1u << d;\n    return days;"]]},
+       {"name": "plain 1", "replace": [["days + (1u << d)", "days | (1 << d)"]]}],
+     "attempts": [
+       {"name": "typed in", "replace": [["    for (int d = 0; d < 7; d++) {", "    printf(\"MTWTFS-\");\n    for (int d = 7; d < 7; d++) {"]], "phase": "variant-fail", "hint": "The page set days to 0x21"},
+       {"name": "called once", "replace": [["    days = open_on(days, 5);\n    days = open_on(days, 5);", "    days = open_on(days, 5);"]], "phase": "variant-fail", "hint": "The page set days to 0x21"},
+       {"name": "flipped", "replace": [["days + (1u", "days ^ (1u"]], "phase": "output", "hint": ""},
+       {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days + (1u", "days | (1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."}]},
+    {"lesson": "bits-bytes-5", "starter": "27",
+     "fixes": [
+       {"name": "flipped mask", "replace": [["days & (1u", "days & ~(1u"]]},
+       {"name": "short form", "replace": [["days = days & (1u << 2);", "days &= ~(1u << 2);"]]},
+       {"name": "mask by hand", "replace": [["days & (1u << 2)", "days & 0xfb"]]}],
+     "attempts": [
+       {"name": "not", "replace": [["days & (1u", "days & !(1u"]], "phase": "output", "hint": "No day is open."},
+       {"name": "taken away", "replace": [["days & (1u", "days - (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
+       {"name": "flip", "replace": [["days & (1u", "days ^ (1u"]], "phase": "variant-fail", "hint": "The page started with Wednesday closed already"},
+       {"name": "another days", "replace": [["days = 0x1f", "days = 31"], ["days & (1u", "days & ~(1u"]], "phase": "variant-missing", "hint": "Keep the line that sets days to 0x1f."}]},
+    {"lesson": "bits-bytes-6", "starter": "78 56 34 12",
+     "fixes": [
+       {"name": "a byte a pass", "replace": [["(size >> k)", "(size >> (8 * k))"]]},
+       {"name": "k times 8", "replace": [["(size >> k)", "(size >> (k * 8))"]]},
+       {"name": "no mask", "replace": [["(size >> k) & 0xff", "size >> (8 * k)"]]}],
+     "attempts": [
+       {"name": "left", "replace": [["(size >> k)", "(size << (8 * k))"]], "phase": "output", "hint": "Only the first byte is there."},
+       {"name": "typed in", "replace": [["    printf(\"%x %x %x %x\\n\", out[0],\n           out[1], out[2], out[3]);", "    printf(\"e8 3 0 0\\n\");"]], "phase": "variant-fail", "hint": "The page set size to 70000"},
+       {"name": "another size", "replace": [["size = 1000", "size = 0x3e8"], ["(size >> k)", "(size >> (8 * k))"]], "phase": "variant-missing", "hint": "Keep the line that sets size to 1000."},
+       {"name": "eight each time", "replace": [["(size >> k)", "(size >> 8)"]], "phase": "output", "hint": ""}]},
+    {"lesson": "bits-bytes-7", "starter": "12345678",
+     "fixes": [
+       {"name": "kept", "replace": [["value = piece <<", "value = value | (piece <<"], ["(8 * k);", "(8 * k));"]]},
+       {"name": "short form", "replace": [["value = piece <<", "value |= piece <<"]]},
+       {"name": "added", "replace": [["value = piece <<", "value += piece <<"]]}],
+     "attempts": [
+       {"name": "no move", "replace": [["value = piece << (8 * k);", "value = value | piece;"]], "phase": "output", "hint": "The bytes are not in their places."},
+       {"name": "typed in", "replace": [["    printf(\"%u\\n\", value);", "    printf(\"1000\\n\");"]], "phase": "variant-fail", "hint": "The page changed the bytes to those of 2000"},
+       {"name": "other bytes", "replace": [["0xe8, 0x03", "232, 3"], ["value = piece <<", "value |= piece <<"]], "phase": "variant-missing", "hint": "Keep the line with the bytes 0xe8 and 0x03."},
+       {"name": "as given", "replace": [["value = piece << (8 * k);", "value = piece << (8 * k);  "]], "phase": "output", "hint": ""}]}
   ]
 }
