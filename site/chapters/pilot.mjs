@@ -1,5 +1,5 @@
 import { projectOf } from './project.mjs';
-import { asGiven, buildHint, compareOutput, curlyQuotes, errorFiles, errorPlace, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets, where } from './messages.mjs';
+import { asGiven, buildHint, compareOutput, curlyQuotes, errorFiles, errorPlace, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets, where, files } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
 import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
@@ -258,6 +258,8 @@ export function mount(main, {runner, environment, built}) {
     lesson.tabs = lesson.article.hasAttribute('data-files') ? mountProgramTabs(lesson.code, {changed: () => position(lesson)}) : null;
   // The file in view, which the line numbers and the caret's place are about.
   const inView = lesson => lesson.tabs ? lesson.tabs.raw.get() : lesson.code.value;
+  // A page that starts from empty files, as the optional page of Chapter 14 does.
+  const emptyFiles = text => Boolean(files.split(text)?.every(file => !file.text.trim()));
   // What the page calls the program in its sentences.
   const programName = lesson => lesson.tabs?.several ? 'the program' : 'main.c';
 
@@ -535,7 +537,7 @@ export function mount(main, {runner, environment, built}) {
   function save(lesson) {
     try {
       if (!write(lesson)) return;
-      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : lesson.code.defaultValue ? 'Draft saved in this browser. Reset example clears the draft.' : 'Your program is saved in this browser.');
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears the draft.' : lesson.project ? 'Your program is saved in this browser.' : lesson.code.defaultValue && !emptyFiles(lesson.code.defaultValue) ? 'Draft saved in this browser. Reset example clears the draft.' : 'Your program is saved in this browser.');
       lesson.steps?.render();
     } catch {
       kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
@@ -1963,14 +1965,14 @@ export function mount(main, {runner, environment, built}) {
       if (takeIn(lesson)) return;
       const original = startOf(lesson);
       if ((lesson.code.value !== original || lesson.saved) &&
-          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : original ? 'Reset this example and clear its saved draft?' : 'Empty the file and delete the program you wrote?')) return;
+          !confirm(lesson.project ? 'Bring back your program as it was when ' + (lesson.project.next ? 'it passed?' : 'this step began?') : lesson.mode === 'fix' ? 'Reset the faulty program and clear your changes to it?' : emptyFiles(original) ? 'Empty the files and delete the program you wrote?' : original ? 'Reset this example and clear its saved draft?' : 'Empty the file and delete the program you wrote?')) return;
       lesson.code.value = original;
       if (lesson.mode === 'fix') lesson.fix = original;
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : EMPTY_TASK, undefined);
       if (lesson.stepped && lesson.mode === 'fix') clearFixResult(lesson);
-      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : original ? 'Example restored.' : 'The file is empty.') + (lesson.stepped || !original ? '' : ' Choose Build and run.'));
+      calm(lesson, (lesson.project ? 'Your program is back as it was when ' + (lesson.project.next ? 'it passed.' : 'this step began.') : lesson.mode === 'fix' ? 'Faulty program restored.' : emptyFiles(original) ? 'The files are empty.' : original ? 'Example restored.' : 'The file is empty.') + (lesson.stepped || !original || emptyFiles(original) ? '' : ' Choose Build and run.'));
       tellPassed(lesson);
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.

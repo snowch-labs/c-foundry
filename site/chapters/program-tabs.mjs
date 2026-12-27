@@ -68,6 +68,8 @@ export function mountProgramTabs(textarea, {changed = () => {}} = {}) {
     open(file, line = 1) {
       if (!list?.some(one => one.name === file)) return false;
       tabs.select(file);
+      // On a phone the program may stand folded below Output: it opens.
+      for (let fold = textarea.closest('details:not([open])'); fold; fold = fold.parentElement?.closest('details:not([open])')) fold.open = true;
       const text = raw.get(), rows = text.split('\n');
       const at = rows.slice(0, Math.max(0, Math.min(line, rows.length) - 1)).reduce((sum, row) => sum + row.length + 1, 0);
       textarea.focus({preventScroll: true});

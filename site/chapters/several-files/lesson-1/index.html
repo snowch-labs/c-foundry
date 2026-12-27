@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>14.1 A function in another file · Chapter 14 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../shell/file-tabs.css?v=d7a5ee25aeab">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d7a5ee25aeab">
+<script src="../../../theme.js?v=d7a5ee25aeab"></script>
+<script type="module" src="../../../app.mjs?v=d7a5ee25aeab"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 14: Programs in several files</a> <span>Lesson 1 of 6</span></p>
+<article id="lesson-1" data-lesson="several-files-1" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">14.1 A function in another file</h1>
+<div class="intro">
+<p>This program is made of two files. The tabs above the editor show one file at a time. The function main is in main.c, and the function twice is in twice.c.</p>
+<p>Line 3 of main.c is a declaration of twice: the first line of the function, with a semicolon in place of its body. It gives the name of the function, the type of its parameter and the type that it hands back.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-several-files-1">main.c<span class="visually-hidden"> for lesson 14.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 14.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</pre>
+<textarea id="code-several-files-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="14" aria-describedby="position-several-files-1">#file main.c
+#include &lt;stdio.h&gt;
+
+int twice(int n);
+
+int main(void) {
+    printf(&quot;%d\n&quot;, twice(21));
+    return 0;
+}
+
+#file twice.c
+int twice(int n) {
+    return n * 2;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-several-files-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-several-files-1" data-predict data-answer="A" data-answer-text="42">
+<p><span class="lesson-question" id="question-several-files-1">The body of twice is not in main.c. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-several-files-1">
+<label class="lesson-choice"><input type="radio" name="predict-several-files-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">42</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>GCC says that main.c has no function twice</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-several-files-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The page built both files into one program. The call on line 6 of main.c ran the body in twice.c.</template>
+<template data-feedback="B"><strong>You chose B.</strong> The page builds every .c file of the program together. The declaration on line 3 is all that main.c needs: the body of twice may be in another file.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The declaration has no body, and needs none. The call runs the body in twice.c, which hands back 21 * 2.</template>
+<template data-feedback=""><strong>Answer: 42.</strong> The page built both files into one program. The call on line 6 of main.c ran the body in twice.c.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose the tab twice.c, then main.c again. Which file holds the body of twice?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 14.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-several-files-1">Output<span class="visually-hidden"> of lesson 14.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-several-files-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>42</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 206" role="img" aria-label="Two files, main.c and twice.c. GCC compiles each file on its own: main.c holds the call to twice, and twice.c holds the body of twice. Then the linker joins the two into one program."><rect class="fig-box" x="14" y="8" width="150" height="38" rx="6"/><text class="fig-name" x="89" y="33" text-anchor="middle">main.c</text><rect class="fig-box" x="196" y="8" width="150" height="38" rx="6"/><text class="fig-name" x="271" y="33" text-anchor="middle">twice.c</text><path class="fig-arrow" d="M89 50 L89 78"/><path class="fig-arrow" d="M271 50 L271 78"/><text class="fig-under" x="180" y="70" text-anchor="middle">compile</text><rect class="fig-box" x="14" y="82" width="150" height="38" rx="6"/><text class="fig-under" x="89" y="106" text-anchor="middle">call to twice</text><rect class="fig-box" x="196" y="82" width="150" height="38" rx="6"/><text class="fig-under" x="271" y="106" text-anchor="middle">body of twice</text><path class="fig-arrow" d="M89 124 L89 140 L271 140 L271 124"/><path class="fig-arrow" d="M180 140 L180 160"/><text class="fig-under" x="192" y="156" text-anchor="start">link</text><rect class="fig-box is-hot" x="105" y="164" width="150" height="38" rx="6"/><text class="fig-name" x="180" y="189" text-anchor="middle">program</text></svg>
+<figcaption>GCC compiles each file on its own. Then the linker joins them, and the call meets the body.</figcaption>
+</figure>
+<p>GCC compiles each .c file on its own. While it compiles main.c, it knows twice only from the declaration on line 3. That is enough to check the call: one int goes in, and an int comes back. Then the linker joins the compiled files into one program, and joins the call in main.c to the body in twice.c.</p>
+<p>A declaration says what a function looks like. A definition is the whole function, with its body. A program needs one definition of each function that it calls, in any one of its files.</p>
+<h3>Watch for</h3>
+<p>The page builds every .c file of the program. With GCC on your own computer, you name each file:</p>
+<pre class="code-block"><code>gcc main.c twice.c -o program</code></pre>
+<p class="takeaway"><strong>Remember:</strong> A program can be made of several .c files. A declaration lets one file call a function that another file defines.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In twice.c, change n * 2 to n * 3. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-several-files-1" data-fix data-fix-variant-pattern="with_tax\(100\)" data-fix-variant-replacement="with_tax(250)" data-fix-variant-find="the call with_tax(100)" data-fix-variant-change="a price of 250 in place of 100" aria-label="Fix this code">
+<p data-fix-goal>The program should add a tax of 20% to a price of 100. The tax is a fifth of the price.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Price: 120</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#file main.c
+#include &lt;stdio.h&gt;
+
+int with_tax(int price);
+
+int main(void) {
+    int p = with_tax(100);
+    printf(&quot;Price: %d\n&quot;, p);
+    return 0;
+}
+
+#file tax.c
+// A tax of 20%: a fifth of a price
+int with_tax(int price) {
+    return price + price / 2;
+}</code></pre>
+<pre data-fix-variant-target hidden>Price: 300</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the call with_tax(100) in main.c. The page changes it to check your program again.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the price to 250, and Output did not show Price: 300. Work out the tax from price.</template>
+<template data-fix-hint data-phase="output">A fifth of the price is the price divided by 5.</template>
+<template data-hint-general>main.c only calls with_tax. Choose the tab tax.c: how much does the function add to the price?</template>
+<template data-fix-pass>with_tax adds a fifth of the price now. The fault was in tax.c, and main.c needed no change.</template>
+<template data-answer data-answer-lines="15"><p>In tax.c, line 3 should be:</p>
+<pre class="code-block">    return price + price / 5;</pre>
+<p>A fifth of 100 is 20, so the price with the tax is 120.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 14.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 14.2 A header file</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 14 lessons</a><a rel="next" href="../lesson-2/">Next: 14.2 A header file</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

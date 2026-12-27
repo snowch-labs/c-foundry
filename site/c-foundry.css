@@ -109,3 +109,8 @@ html:not(.has-manuals) .look-up{visibility:hidden}
 .project-steps{margin-top:var(--gap)}
 .project-text>:first-child{margin-top:.2rem}
 .project-code{font-size:.78rem}
+/* A program of several files, to read: each file under its name (steps.mjs). */
+.file-listing-name{margin:.75rem 0 .25rem;font:600 max(15px,.9rem)/1.2 var(--mono,ui-monospace,monospace);color:var(--ink)}
+.file-listing-name:first-child{margin-top:0}
+/* The button that opens a file at the line of an error (pilot.mjs). */
+.open-file{margin-inline-start:.25rem}

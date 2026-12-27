@@ -54,11 +54,19 @@ const PART = process.env.PART || 'all';
     };
     const fill = async (id, text) => {
       await open(id);
-      await page.fill(`#${id} [data-code]`, text);
+      // A program of several files is one text with #file lines. The editor shows one file at a
+      // time, so the whole text goes in through its value, as saved work does (program-tabs.mjs).
+      if (await page.locator(`#${id}[data-files]`).count())
+        await page.locator(`#${id} [data-code]`).evaluate((node, text) => {
+          node.value = text;
+          node.dispatchEvent(new Event('input', {bubbles: true}));
+        }, text);
+      else await page.fill(`#${id} [data-code]`, text);
     };
     const code = async id => {
       await open(id);
-      return page.inputValue(`#${id} [data-code]`);
+      // In the page's own world, where a program of several files has its value (program-tabs.mjs).
+      return page.locator(`#${id} [data-code]`).evaluate(node => node.value);
     };
     // How the first-start introduction says that the last build ended.
     const ended = () => page.evaluate(() => window.cFoundryCodeRunner.outcome);
@@ -119,6 +127,12 @@ const PART = process.env.PART || 'all';
     const starters = async () => {
       for (const step of steps.filter(item => item.lesson.startsWith(chapter + '-'))) {
         const id = 'lesson-' + step.lesson.at(-1);
+        // Lesson 14.3 starts with a program that the linker stops, on purpose.
+        if (step.starterBuildFails) {
+          await build(id, 'The build failed, as this lesson planned.');
+          assert.ok((await output(id)).includes(step.starterBuildFails), id);
+          continue;
+        }
         await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + (step.starterError ? ':' : '.') : 'Built and ran');
         const said = await output(id);
         // The programs of lessons 7.8 and 8.7 build with a warning, which stands above the program's output.
@@ -226,6 +240,34 @@ const PART = process.env.PART || 'all';
         await build('lesson-4', 'Built and ran');
         assert.equal(await output('lesson-4'), 'milk\neggs');
         await fill('lesson-4', original);
+      },
+      'several-files': async () => {
+        await starters();
+        // The files of an earlier build go: the same function in a file with another name
+        // would otherwise be defined twice.
+        const original = await code('lesson-1');
+        const renamed = original.replace('#file twice.c', '#file double.c');
+        assert.notEqual(renamed, original);
+        await fill('lesson-1', renamed);
+        await build('lesson-1', 'Built and ran');
+        assert.equal(await output('lesson-1'), '42');
+        // A compiler error names its file and line. Its tab gets a mark, and a button opens the file there.
+        await fill('lesson-1', original.replace('return n * 2;', 'return n * 2'));
+        await build('lesson-1', 'Build failed. Fix the first error and build again.');
+        assert.match(await output('lesson-1'), /twice\.c:2:\d+: error: expected ';'/);
+        const hint = page.locator('#lesson-1 [data-hint]');
+        assert.match(await hint.textContent(), /The first error is on line 2 of twice\.c\./);
+        assert.equal(await page.locator('#lesson-1').getByRole('tab', {name: /^twice\.c ?, has a fault$/}).count(), 1);
+        await hint.getByRole('button', {name: 'Show line 2 of twice.c'}).click();
+        assert.equal(await page.locator('#lesson-1').getByRole('tab', {selected: true}).textContent(), 'twice.c, has a fault');
+        assert.equal(await page.textContent('#lesson-1 [data-position]'), 'Line 2, column 1');
+        assert.ok(await page.locator('#lesson-1 [data-code]').evaluate(node => node === document.activeElement));
+        await fill('lesson-1', original);
+        await build('lesson-1', 'Built and ran');
+        assert.equal(await page.locator('#lesson-1').getByRole('tab', {name: /has a fault/}).count(), 0);
+        // The linker's message has no line: its words name the function and the file that calls it.
+        await build('lesson-3', 'The build failed, as this lesson planned.');
+        assert.match(await page.textContent('#lesson-3 [data-hint]'), /^The linker found no function called area in any file of the program\. main\.c calls it\./);
       },
     };
     const chapterChecks = async name => {

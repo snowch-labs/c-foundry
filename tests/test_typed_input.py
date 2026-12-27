@@ -322,6 +322,13 @@ class TypedLessons(unittest.TestCase):
             with self.subTest(lesson=item['lesson']):
                 text = page(item['lesson'])
                 spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
+                # The answer of a program of several files names each file above its text (Chapter 14's optional page).
+                named = re.findall(r'<p>([\w-]+\.[ch]):</p>\n<pre class="code-block">(.*?)</pre>', re.search(r'<template data-answer[^>]*>(.*?)</template>', text, re.S)[1], re.S)
+                if named:
+                    source = ''.join(f'#file {name}\n{html.unescape(code)}\n' for name, code in named)
+                    self.assertEqual(checked(source, [])['warnings'], '')
+                    self.assertTrue(self.verdict(source, spec)['pass'])
+                    continue
                 (lines, lead, answer, why), = re.findall(r'<template data-answer data-answer-lines="([\d-]+)"><p>([^\n]*):</p>\n'
                                                          r'<pre class="code-block">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
                 source = spec['faulty'].split('\n')

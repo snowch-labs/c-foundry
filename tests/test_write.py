@@ -20,8 +20,14 @@ class Write(unittest.TestCase):
         self.assertEqual(len(PAGES), len(contents.chapters()))
         for path in PAGES:
             page, chapter = path.read_text(), path.parent.parent
-            self.assertEqual(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S)[1], '')
-            answer = unescape(re.search(r'<template data-answer[^>]*>.*?<pre class="code-block">(.*?)</pre>', page, re.S)[1])
+            # Empty: one empty file, or in Chapter 14 empty files, each named on its #file line.
+            given = unescape(re.search(r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>', page, re.S)[1])
+            self.assertTrue(given == '' or all(text == '' for _, text in split(given)), given)
+            template = re.search(r'<template data-answer[^>]*>(.*?)</template>', page, re.S)[1]
+            # A program of several files shows each file under its name.
+            named = re.findall(r'<p>([\w-]+\.[ch]):</p>\n<pre class="code-block">(.*?)</pre>', template, re.S)
+            answer = ''.join(f'#file {name}\n{unescape(text)}\n' for name, text in named) if named else \
+                unescape(re.search(r'<pre class="code-block">(.*?)</pre>', template, re.S)[1])
             with tempfile.TemporaryDirectory() as folder:
                 sources = write_program(folder, answer)
                 subprocess.run(['gcc', '-std=c17', '-Wall', '-Wextra', '-Werror', '-o', 'p', *sources], cwd=folder, check=True)
