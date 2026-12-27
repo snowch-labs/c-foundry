@@ -7,22 +7,22 @@
 <title>Chapter 13 task: a file with a check · Chapter 13 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8a22c98b043a">
-<script src="../../../theme.js?v=8a22c98b043a"></script>
-<script type="module" src="../../../app.mjs?v=8a22c98b043a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../c-foundry.css?v=602b4073b083">
+<script src="../../../theme.js?v=602b4073b083"></script>
+<script type="module" src="../../../app.mjs?v=602b4073b083"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Chapter task</span></p>
 <article id="chapter-task" data-lesson="files-task" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 13 task: a file with a check</h1>
 <div class="intro">
-<p>The program asks for numbers until you type 0, saves them in the file n.bin, and reads them back. The function load reads the file in an agreed format: each number in 4 bytes, the lowest byte first, and at the end one check byte, the ^ of all the bytes. If the check does not match, or the file is cut short, load says that the file is damaged.</p>
+<p>The program asks for numbers until you type 0, saves them in the file n.bin, and reads them back. The function load reads the file in an agreed format: each number in 4 bytes, the lowest byte first, and at the end one check byte, the ^ of all the bytes. If the check does not match, the file is cut short, or it holds more than 10 numbers, load says that the file is damaged.</p>
 <p>As given, save makes an empty file, so load says that the file is damaged. Write save, so that load gets back the numbers that you typed.</p>
 </div>
 <h2>What your program should show</h2>
@@ -141,7 +141,7 @@ uint32_t get32(uint8_t *b) {
 
 // Hands back how many numbers it
 // read, or -1 if the file is
-// damaged.
+// damaged or holds more than 10.
 int load(uint32_t *nums) {
     FILE *f = fopen(&quot;n.bin&quot;, &quot;rb&quot;);
     if (f == NULL) {
@@ -151,7 +151,7 @@ int load(uint32_t *nums) {
     uint8_t check = 0;
     int n = 0;
     size_t got = fread(b, 1, 4, f);
-    while (got == 4) {
+    while (got == 4 &amp;&amp; n &lt; 10) {
         nums[n] = get32(b);
         n++;
         check = check ^ b[0] ^ b[1];

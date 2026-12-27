@@ -7,22 +7,22 @@
 <title>13.1 Writing to a file · Chapter 13 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8a22c98b043a">
-<script src="../../../theme.js?v=8a22c98b043a"></script>
-<script type="module" src="../../../app.mjs?v=8a22c98b043a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../c-foundry.css?v=602b4073b083">
+<script src="../../../theme.js?v=602b4073b083"></script>
+<script type="module" src="../../../app.mjs?v=602b4073b083"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Lesson 1 of 7</span></p>
 <article id="lesson-1" data-lesson="files-1" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">13.1 Writing to a file</h1>
 <div class="intro">
-<p>A program forgets its variables when it ends. To keep data for later, it writes the data into a file. The function <code>fopen</code> opens a file and hands back a pointer of the type <code>FILE</code> that leads to it.</p>
+<p>A program forgets its variables when it ends. To keep data for later, it writes the data into a file. The function <code>fopen</code> opens a file and hands back a <code>FILE</code> pointer that leads to it.</p>
 <p>Line 4 opens buy.txt to write, with "w". The function fprintf works like printf, but writes into the file that its first value leads to. Line 8 closes the file with fclose.</p>
 </div>
 <div class="lesson-form is-steps">

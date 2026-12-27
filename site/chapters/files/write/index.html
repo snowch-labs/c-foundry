@@ -7,15 +7,15 @@
 <title>Write it yourself: a notebook · Chapter 13 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8a22c98b043a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8a22c98b043a">
-<script src="../../../theme.js?v=8a22c98b043a"></script>
-<script type="module" src="../../../app.mjs?v=8a22c98b043a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=602b4073b083">
+<link rel="stylesheet" href="../../../c-foundry.css?v=602b4073b083">
+<script src="../../../theme.js?v=602b4073b083"></script>
+<script type="module" src="../../../app.mjs?v=602b4073b083"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Optional</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">Write it yourself: a notebook</h1>
 <div class="intro">
 <p>You start with an empty file and write every line. You need only what chapters 1 to 13 have shown.</p>
-<p>The program asks for notes until you type end. It writes each note into the file notes.txt, one note a line. Then it reads the file back, and shows each note with its number. Last, it shows how many notes there are.</p>
+<p>The program asks for notes until you type end. It writes each note into the file notes.txt, one note a line. Then it reads the file back, and shows each note with its number. Last, it shows how many notes there are, as Notes: and the number.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed buy milk, call Ada and end.</p>
@@ -32,7 +32,7 @@ Note? <b class="program-typed">call Ada</b>
 Note? <b class="program-typed">end</b>
 1: buy milk
 2: call Ada
-2 notes</pre></div>
+Notes: 2</pre></div>
 <section><h2>A way to build it</h2><ol>
 <li>Open notes.txt with "w". Ask for a note with fgets, and keep asking until the line is end.</li>
 <li>Write each note into the file with fprintf. Close the file after the loop.</li>
@@ -118,18 +118,18 @@ int main(void) {
         got = fgets(line, 40, f);
     }
     fclose(f);
-    printf(&quot;%d notes\n&quot;, n);
+    printf(&quot;Notes: %d\n&quot;, n);
     return 0;
 }</pre>
 <p>The file is closed after the writing, so that every note is in it before the reading starts.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["buy milk", "call Ada", "end"], "turns": ["Note? ", "Note? ", "Note? ", "1: buy milk\n2: call Ada\n2 notes\n"]}, {"lines": ["end"], "turns": ["Note? ", "0 notes\n"]}, {"lines": ["a", "b", "c", "end"], "turns": ["Note? ", "Note? ", "Note? ", "Note? ", "1: a\n2: b\n3: c\n3 notes\n"]}, {"lines": ["the end is near", "end"], "turns": ["Note? ", "Note? ", "1: the end is near\n1 notes\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])0 notes\n?(?![\s\S])"><span>Your program found no notes in the file. Does it close the file after it writes, before it opens the file again to read?</span></template>
+<script type="application/json" data-task-inputs>[{"lines": ["buy milk", "call Ada", "end"], "turns": ["Note? ", "Note? ", "Note? ", "1: buy milk\n2: call Ada\nNotes: 2\n"]}, {"lines": ["end"], "turns": ["Note? ", "Notes: 0\n"]}, {"lines": ["a", "b", "c", "end"], "turns": ["Note? ", "Note? ", "Note? ", "Note? ", "1: a\n2: b\n3: c\nNotes: 3\n"]}, {"lines": ["the end is near", "end"], "turns": ["Note? ", "Note? ", "1: the end is near\nNotes: 1\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Notes: 0\n?(?![\s\S])"><span>Your program found no notes in the file. Does it close the file after it writes, before it opens the file again to read?</span></template>
 <template data-task-hint data-phase="output" data-when-output="\n\n"><span>There is an empty line between the notes. fgets keeps the line break of each line, so print the line without another line break.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])"><span>Your program waits for someone to type, but shows no question first. Compare the questions with the example at the top.</span></template>
 <template data-task-hint data-phase="early"><span>Your program ended before it had asked all its questions. Compare the questions with the example at the top.</span></template>
-<template data-task-hint data-phase="status"><span>A program that ends well hands back 0 from <code>main</code>. Does your program check that fopen did not hand back NULL, and is the last line of main the return line?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error. Does it use the file only after fopen, and close it once?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does each loop come to its end?</span></template>
 <template data-task-hint data-phase="more"><span>Your program asked for another note after end. Leave the loop when the line is end.</span></template>
