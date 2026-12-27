@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers', 'number-limits-task': '3000000000, 407, 2147483647, 2147483648, 2147483650, 5000000000, 99999999999, 0 and 1234567890123456', 'heap-memory-task': '5, 8, 2, 0; then 7, 0; then 4, 3, 0; then 1, 2, 3, 4, 5, 6, 7, 8, 9, 0; then 0; then 40, 39, 38 and so on to 0', 'more-pointers-task': '2, 1, 3, 4 and 0', 'bits-bytes-task': '1000, 0, 4294967295, 305419896, 16777216 and 258', 'files-task': '1000, 70000, 0; then 0; then 4294967295, 0; then 305419896, 258, 16777216, 0; then 7, 7, 0', 'counting-work-task': '2, 4, 4, 9, 0; then 0; then 5, 0; then 1, 2, 3, 4, 5, 6, 7, 8, 0; then 3, 3, 0; then 1, 5, 9, 9, 0; then 10, 20, 30, 0', 'structs-task': 'soup, jam, tea, end; then milk, end; then bread, bread, tea, end; then jam, end; then end; then tea, soup, milk, bread, cake, milk, end; then te, teas, end'};
+const TYPED = {'decisions-loops-task': '4; then 7; then 9; then 1; then -2, 0, 3', 'functions-task': '3, 2, 1, 4, 5, 6 and 10', 'arrays-text-task': 'banana, next, wax, nana, onion, a, sun and bananarama', 'lines-text-task': '407, 999, 050, 12, 1234, 5a7, 407b and door', 'pointers-task': 'next, sun, banana, a, on, keyboard and pointers', 'number-limits-task': '3000000000, 407, 2147483647, 2147483648, 2147483650, 5000000000, 99999999999, 0 and 1234567890123456', 'heap-memory-task': '5, 8, 2, 0; then 7, 0; then 4, 3, 0; then 1, 2, 3, 4, 5, 6, 7, 8, 9, 0; then 0; then 40, 39, 38 and so on to 0', 'more-pointers-task': '2, 1, 3, 4 and 0', 'bits-bytes-task': '1000, 0, 4294967295, 305419896, 16777216 and 258', 'files-task': '1000, 70000, 0; then 0; then 4294967295, 0; then 305419896, 258, 16777216, 0; then 7, 7, 0', 'counting-work-task': '2, 4, 4, 9, 0; then 0; then 5, 0; then 1, 2, 3, 4, 5, 6, 7, 8, 0; then 3, 3, 0; then 1, 5, 9, 9, 0; then 10, 20, 30, 0', 'several-files-task': '50, -80, -20, 0; then 0; then -5, 0; then 100, -100, 7, 0; then 30, 40, -71, -70, 0', 'structs-task': 'soup, jam, tea, end; then milk, end; then bread, bread, tea, end; then jam, end; then end; then tea, soup, milk, bread, cake, milk, end; then te, teas, end'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
@@ -31,7 +31,19 @@ async function main() {
       localStorage.setItem('c-foundry:code-runner-intro:2', '1');
       localStorage.setItem('c-foundry:compiler', compiler);
     }, COMPILER);
-    const text = selector => page.textContent(selector), code = () => page.inputValue('[data-code]');
+    // The program's value in the page's own world: for a program of several files, the whole program
+    // with its #file lines (program-tabs.mjs). A whole program goes in the same way.
+    const text = selector => page.textContent(selector), code = () => page.locator('[data-code]').evaluate(node => node.value);
+    const put = async (selector, source) => {
+      const several = await page.locator(selector).evaluate((node, source) => {
+        if (!node.closest('[data-files]')) return false;
+        node.focus();
+        node.value = source;
+        node.dispatchEvent(new Event('input', {bubbles: true}));
+        return true;
+      }, source);
+      if (!several) await page.fill(selector, source);
+    };
     const step = async id => { await page.click('#step-' + id); await rest(); };
     const waits = () => page.waitForSelector('.program-input.is-waiting', WAIT);
     const ended = () => page.waitForFunction(() => document.querySelector('.program-input').hidden &&
@@ -138,7 +150,7 @@ async function main() {
           window.watch ??= new MutationObserver(() => { window.running ||= status.textContent === 'The program is running.'; });
           window.watch.observe(status, {childList: true, characterData: true, subtree: true});
         });
-        await page.fill('[data-code]', changed);
+        await put('[data-code]', changed);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
         // Until it ends the learner answers whatever it asks. A case has lines of its own where these would never end it.
@@ -169,7 +181,7 @@ async function main() {
       await page.waitForFunction(() => document.querySelector('[data-build]')?.getAttribute('aria-disabled') === 'false');
       const verdict = () => page.evaluate(() => { const box = document.querySelector('[data-task-feedback]'); return box.hidden ? '' : box.textContent; });
       const run = async (source, lines) => {
-        await page.fill('[data-code]', source);
+        await put('[data-code]', source);
         await page.click('[data-build]');
         await page.waitForFunction(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'true');
         for (let turn = 0; ; turn += 1) {
@@ -178,8 +190,8 @@ async function main() {
             document.querySelector('.program-input').hidden && document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false', null, WAIT);
           if (!await page.locator('.program-input.is-waiting').count()) break;
           assert.equal(await page.isVisible('[data-build]'), false);
-          // The tasks of chapters 9, 13 and 16 ask until they get a 0.
-          await say(lines[turn] ?? (['heap-memory-task', 'files-task', 'counting-work-task'].includes(lesson) && turn > 2 ? '0' : lesson === 'structs-task' ? 'end' : '4'));
+          // The tasks of chapters 9, 13, 14 and 16 ask until they get a 0.
+          await say(lines[turn] ?? (['heap-memory-task', 'files-task', 'several-files-task', 'counting-work-task'].includes(lesson) && turn > 2 ? '0' : lesson === 'structs-task' ? 'end' : '4'));
         }
       };
       const starter = await code(), done = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + lesson);
@@ -194,7 +206,7 @@ async function main() {
       }
       assert.equal(await done(), false);
       // Stop, and a program that does not build, leave no old result.
-      await page.fill('[data-code]', solutions[0]);
+      await put('[data-code]', solutions[0]);
       await page.click('[data-build]');
       await waits();
       assert.equal(await verdict(), '');

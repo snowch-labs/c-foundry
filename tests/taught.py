@@ -23,7 +23,8 @@ def feats(src):
     s={k for k,r in F.items() if r.search(bare)}
     s|={m+'()' for m in re.findall(r'\b([a-z_]\w*)\s*\(',bare) if m not in own and m not in 'if while for switch return sizeof'.split()}
     s|={'fmt '+re.sub(r'\d+(?=[a-z])','N',m) for m in re.findall(r'%[-+0 #]*\d*(?:\.\d+)?(?:hh|h|ll|l|z)?[a-zA-Z\[]',strs)}|{'esc '+m for m in re.findall(r'\\[a-z0"\\]',strs)}
-    return s|{'<'+h+'>' for h in re.findall(r'#include <([^>]+)>',src)}
+    # A header of the program itself in angle brackets is a fault to fix (Lesson 14.2), not a header of C.
+    return s|{'<'+h+'>' for h in re.findall(r'#include <([^>]+)>',src) if '#file '+h+'\n' not in src}
 
 def tpl(raw,pat): return [un(m) for m in re.findall(pat,raw,re.S)]
 

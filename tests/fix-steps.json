@@ -842,6 +842,65 @@
        {"name": "saved check", "replace": [["    return c;", "    return b[4];"]], "phase": "output", "hint": "Now no copy fails."},
        {"name": "typed in", "replace": [["    test(\"good\", good);\n    test(\"bad\", bad);", "    printf(\"good: ok\\nbad: damaged\\n\");"]], "phase": "variant-fail", "hint": "The page made bad the same as good"},
        {"name": "other bytes", "replace": [["0x24", "36"], ["c = c | b[i];", "c = c ^ b[i];"]], "phase": "variant-missing", "hint": "Keep the line with the bytes of bad."}]},
+    {"lesson": "several-files-1", "starter": "42",
+     "fixes": [
+       {"name": "a fifth", "replace": [["price / 2;", "price / 5;"]]},
+       {"name": "120 percent", "replace": [["    return price + price / 2;", "    return price * 120 / 100;"]]},
+       {"name": "20 percent", "replace": [["price + price / 2;", "price + price * 20 / 100;"]]}],
+     "attempts": [
+       {"name": "a quarter", "replace": [["price / 2;", "price / 4;"]], "phase": "output", "hint": "Line 3 of tax.c works out the tax"},
+       {"name": "typed in", "replace": [["    return price + price / 2;", "    return 120;"]], "phase": "variant-fail", "hint": "The page changed the price to 250"},
+       {"name": "another price", "replace": [["with_tax(100)", "with_tax(80)"]], "phase": "variant-missing", "hint": "Keep the call with_tax(100)"}]},
+    {"lesson": "several-files-2", "starter": "42",
+     "fixes": [
+       {"name": "quotation marks", "replace": [["#include <price.h>", "#include \"price.h\""]]},
+       {"name": "no space", "replace": [["#include <price.h>", "#include\"price.h\""]]},
+       {"name": "with a comment", "replace": [["#include <price.h>", "// The header of price.c\n#include \"price.h\""]]}],
+     "attempts": [
+       {"name": "line taken out", "replace": [["#include <price.h>\n", ""]], "phase": "source", "hint": "The program works, but main.c does not include price.h"},
+       {"name": "own declaration", "replace": [["#include <price.h>", "int with_tax(int price);"]], "phase": "source", "hint": "The program works, but main.c does not include price.h"},
+       {"name": "the .c file", "replace": [["#include <price.h>", "#include \"price.c\""]], "phase": "build", "hint": ""},
+       {"name": "typed in", "replace": [["#include <price.h>", "#include \"price.h\""], ["    int lamp = with_tax(45);", "    int lamp = 54;"]], "phase": "variant-missing", "hint": "Keep the call with_tax(45)"}]},
+    {"lesson": "several-files-3", "starterBuildFails": "undefined reference to `area'",
+     "fixes": [
+       {"name": "the name total", "replace": [["int sum(int *nums", "int total(int *nums"]]},
+       {"name": "sum everywhere", "replace": [["int total(int *nums, int n);", "int sum(int *nums, int n);"], ["total(nums, 4)", "sum(nums, 4)"]]},
+       {"name": "total calls sum", "replace": [["    return s;\n}", "    return s;\n}\n\nint total(int *nums, int n) {\n    return sum(nums, n);\n}"]]}],
+     "attempts": [
+       {"name": "call renamed", "replace": [["total(nums, 4)", "sum(nums, 4)"]], "phase": "warning", "hint": "GCC warns that a function has no declaration"},
+       {"name": "header renamed", "replace": [["int total(int *nums, int n);", "int sum(int *nums, int n);"]], "phase": "build", "hint": ""},
+       {"name": "another spelling", "replace": [["int sum(int *nums", "int totl(int *nums"]], "phase": "build", "hint": ""},
+       {"name": "typed in", "replace": [["int sum(int *nums", "int total(int *nums"], ["    printf(\"Total: %d\\n\", t);", "    printf(\"Total: %d\\n\", t - t + 19);"]], "phase": "variant-fail", "hint": "The page changed 5 to 6"}]},
+    {"lesson": "several-files-4", "starter": "3 4",
+     "fixes": [
+       {"name": "MONEY_H", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\n\nstruct money {\n    int euros;\n    int cents;\n};\n\n#endif"]]},
+       {"name": "another name", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_INCLUDED\n#define MONEY_INCLUDED\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"]]},
+       {"name": "guard, and one include", "replace": [["#include \"money.h\"\n#include \"item.h\"", "#include \"item.h\""], ["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"]]}],
+     "attempts": [
+       {"name": "one include, no guard", "replace": [["#include \"money.h\"\n#include \"item.h\"", "#include \"item.h\""]], "phase": "source", "hint": "The program builds now. But money.h"},
+       {"name": "no endif", "replace": [["#file money.h\nstruct money {", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {"]], "phase": "build", "hint": "An include guard has three lines"},
+       {"name": "two names", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"]], "phase": "build", "hint": "The lines of money.h still come"},
+       {"name": "typed in", "replace": [["#file money.h\nstruct money {\n    int euros;\n    int cents;\n};", "#file money.h\n#ifndef MONEY_H\n#define MONEY_H\nstruct money {\n    int euros;\n    int cents;\n};\n#endif"], ["    printf(\"%s: %d.%d\\n\", b.name,\n           c.euros, c.cents);", "    printf(\"Book: 12.50\\n\");"]], "phase": "variant-fail", "hint": "The page changed 50 cents to 75"}]},
+    {"lesson": "several-files-5", "starter": "120\n50",
+     "fixes": [
+       {"name": "static in largest.c", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"]]},
+       {"name": "static in main.c", "replace": [["// The larger of two numbers\nint bigger", "// The larger of two numbers\nstatic int bigger"]]},
+       {"name": "static and another name", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int larger"], ["big = bigger(big, nums[i]);", "big = larger(big, nums[i]);"], ["// The larger of two numbers\nint bigger", "// The larger of two numbers\nstatic int bigger"]]}],
+     "attempts": [
+       {"name": "helper taken out", "replace": [["// A helper for largest\nint bigger(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n", ""]], "phase": "source", "hint": "Keep both helpers"},
+       {"name": "another name", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nint larger"], ["big = bigger(big, nums[i]);", "big = larger(big, nums[i]);"]], "phase": "source", "hint": "Keep both helpers"},
+       {"name": "static on largest", "replace": [["int largest(int *nums, int n) {", "static int largest(int *nums, int n) {"]], "phase": "build", "hint": ""},
+       {"name": "typed in", "replace": [["// A helper for largest\nint bigger", "// A helper for largest\nstatic int bigger"], ["    printf(\"Largest: %d\\n\", big);", "    printf(\"Largest: %d\\n\", big - big + 9);"]], "phase": "variant-fail", "hint": "The page changed 9 to 11"}]},
+    {"lesson": "several-files-6", "starter": "3",
+     "fixes": [
+       {"name": "static outside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n"]]},
+       {"name": "static inside", "replace": [["    int last = 0;", "    static int last = 0;"]]},
+       {"name": "no value given", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last;\n\nint next_ticket(void) {\n"]]}],
+     "attempts": [
+       {"name": "not static", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "int last = 0;\n\nint next_ticket(void) {\n"]], "phase": "source", "hint": "Now any file could change last"},
+       {"name": "line taken out", "replace": [["    int last = 0;\n", ""]], "phase": "build", "hint": "GCC finds no last"},
+       {"name": "copied above, kept inside", "replace": [["int next_ticket(void) {\n    int last = 0;\n", "static int last = 0;\n\nint next_ticket(void) {\n    int last = 0;\n"]], "phase": "output", "hint": ""},
+       {"name": "counted in main", "replace": [["        printf(\"Ticket %d\\n\", t);", "        printf(\"Ticket %d\\n\", t + i);"]], "phase": "variant-fail", "hint": "The page took one ticket before the loop"}]},
     {"lesson": "counting-work-1", "starter": "Steps: 8", "fixes": [{"name": "count first", "replace": [["        if (t[i] == 8) {\n            eights++;\n            steps++;", "        steps++;\n        if (t[i] == 8) {\n            eights++;"]]}, {"name": "count after the if", "replace": [["            steps++;\n        }\n    }", "        }\n        steps++;\n    }"]]}, {"name": "plus one", "replace": [["        if (t[i] == 8) {\n            eights++;\n            steps++;", "        steps = steps + 1;\n        if (t[i] == 8) {\n            eights++;"]]}], "attempts": [{"name": "after the loop", "replace": [["            steps++;\n        }\n    }", "        }\n    }\n    steps++;"]], "phase": "output", "hint": "steps grew only once"}, {"name": "twice for an 8", "replace": [["        if (t[i] == 8) {", "        steps++;\n        if (t[i] == 8) {"]], "phase": "output", "hint": "Now steps grows twice"}, {"name": "typed in", "replace": [["    printf(\"Steps: %d\\n\", steps);", "    printf(\"Steps: 6\\n\");"]], "phase": "variant-fail", "hint": "The page changed the loop"}, {"name": "another loop line", "replace": [["i < 6", "i <= 5"], ["        if (t[i] == 8) {\n            eights++;\n            steps++;", "        steps++;\n        if (t[i] == 8) {\n            eights++;"]], "phase": "variant-missing", "hint": "Keep the loop line"}, {"name": "counts the eights", "replace": [["            steps++;", "            steps = eights;"]], "phase": "output", "hint": ""}]},
     {"lesson": "counting-work-2", "starter": "n=4: 16\nn=8: 64", "fixes": [{"name": "after i", "replace": [["        int j = 0;", "        int j = i + 1;"]]}, {"name": "before i", "replace": [["        while (j < 5) {", "        while (j < i) {"]]}, {"name": "j from i plus 1 in two steps", "replace": [["        int j = 0;", "        int j = i;\n        j++;"]]}], "attempts": [{"name": "from 1", "replace": [["        int j = 0;", "        int j = 1;"]], "phase": "output", "hint": "Each mark is still compared with itself"}, {"name": "from i", "replace": [["        int j = 0;", "        int j = i;"]], "phase": "output", "hint": "Each mark is still compared with itself"}, {"name": "skip itself", "replace": [["if (m[i] == m[j]) {", "if (i != j && m[i] == m[j]) {"]], "phase": "output", "hint": "Same is right now, but the program takes 25 steps"}, {"name": "typed in", "replace": [["    printf(\"Same: %d\\n\", same);\n    printf(\"Steps: %d\\n\", steps);", "    printf(\"Same: 0\\nSteps: 10\\n\");"]], "phase": "variant-fail", "hint": "The page put a second 3"}, {"name": "other marks", "replace": [["{7, 3, 9, 4, 6}", "{7, 3, 9, 5, 6}"], ["        int j = 0;", "        int j = i + 1;"]], "phase": "variant-missing", "hint": "Keep the line with the marks"}, {"name": "two after i", "replace": [["        int j = 0;", "        int j = i + 2;"]], "phase": "output", "hint": ""}]},
     {"lesson": "counting-work-3", "starter": "16: 4\n32: 5", "fixes": [{"name": "more than 1", "replace": [["    while (players > 0) {", "    while (players > 1) {"]]}, {"name": "at least 2", "replace": [["    while (players > 0) {", "    while (players >= 2) {"]]}, {"name": "one less", "replace": [["    printf(\"Rounds: %d\\n\", rounds);", "    printf(\"Rounds: %d\\n\", rounds - 1);"]]}], "attempts": [{"name": "more than 2", "replace": [["    while (players > 0) {", "    while (players > 2) {"]], "phase": "output", "hint": "Rounds: 3 is one round too few"}, {"name": "typed in", "replace": [["    printf(\"Rounds: %d\\n\", rounds);", "    printf(\"Rounds: 4\\n\");"]], "phase": "variant-fail", "hint": "The page started with 64 players"}, {"name": "other start", "replace": [["players = 16;", "players = 8 * 2;"], ["    while (players > 0) {", "    while (players > 1) {"]], "phase": "variant-missing", "hint": "Keep the line that sets players to 16"}, {"name": "at least 1", "replace": [["    while (players > 0) {", "    while (players >= 1) {"]], "phase": "output", "hint": ""}]},
