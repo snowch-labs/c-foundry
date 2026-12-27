@@ -86,12 +86,10 @@ export function buildHint(source, errors, compiler = 'gcc') {
   const several = files.split(source) !== null;
   const [, caller, missing] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): undefined reference to `(\w+)'/m.exec(errors) ?? [] : [];
   if (missing && missing !== 'main')
-    return 'The linker found no definition of ' + missing + ' in any file of the program. ' + caller + ' uses it. ' +
-      'This message comes after every file was compiled, so it names no line.';
+    return 'The linker found no definition of ' + missing + ' in any file. ' + caller + ' uses it. The linker names no line.';
   const [, again, twice, first] = several ? /^([A-Za-z_][\w-]*\.c):\([^)]*\): multiple definition of `(\w+)'; (?:\S*?:)?([A-Za-z_][\w-]*\.c):/m.exec(errors) ?? [] : [];
   if (twice)
-    return 'The linker found two functions or variables called ' + twice + ': one in ' + first + ' and one in ' + again + '. ' +
-      'This message comes after every file was compiled, so it names no line.';
+    return 'The linker found two definitions of ' + twice + ': in ' + first + ' and in ' + again + '. The linker names no line.';
   if (NO_MAIN.test(errors))
     return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
       'The error message in Output has no line number. ' +

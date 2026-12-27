@@ -267,7 +267,7 @@ const PART = process.env.PART || 'all';
         assert.equal(await page.locator('#lesson-1').getByRole('tab', {name: /has a fault/}).count(), 0);
         // The linker's message has no line: its words name the function and the file that calls it.
         await build('lesson-3', 'The build failed, as this lesson planned.');
-        assert.match(await page.textContent('#lesson-3 [data-hint]'), /^The linker found no definition of area in any file of the program\. main\.c uses it\./);
+        assert.match(await page.textContent('#lesson-3 [data-hint]'), /^The linker found no definition of area in any file\. main\.c uses it\. The linker names no line\.$/);
       },
     };
     const chapterChecks = async name => {
