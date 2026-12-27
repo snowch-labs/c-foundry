@@ -292,7 +292,7 @@ const BOOT = 370000;
     // No row of source links after any lesson's Output; one block per page.
     const oneBlock = async () => {
       assert.equal(await page.locator('#source-and-licences').count(), 1);
-      assert.equal(await page.locator('main a[href*="complete-corresponding-source"]').count(), 0);
+      assert.equal(await page.locator('main a[href*="linux-base-source"]').count(), 0);
       assert.ok(await page.locator('footer .source-details > summary').isVisible());
     };
     for (const [width, height] of [[390, 844], [1280, 900]]) {
@@ -343,7 +343,7 @@ const BOOT = 370000;
     const introLinks = await page.locator('#code-runner-intro-dialog [data-intro-sources] a').evaluateAll(links => links.map(a => a.href));
     const blockLinks = await page.locator('#source-and-licences a').evaluateAll(links => links.map(a => a.href));
     assert.deepEqual(introLinks, blockLinks);
-    assert.ok(introLinks.some(href => href.endsWith('/complete-corresponding-source.tar.gz')));
+    assert.ok(introLinks.some(href => href.endsWith('/linux-base-source.tar')));
     await page.focus('[data-intro-settings]');
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.matches('[data-intro-sources] > summary')), true);

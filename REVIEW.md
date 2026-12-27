@@ -250,7 +250,7 @@ passes do not transfer automatically.
 
 | | |
 | --- | --- |
-| Linux | runtime-linux v0.2.0-rc.3, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
+| Linux | runtime-linux v0.2.0-rc.4, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
 | Shared project | `dd8802bb3b5ed35d2e881672f672af83ff5e6b15`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
@@ -882,3 +882,25 @@ pictures, hints and texts are new. All of this is project work under the MIT ter
 
 Not tried: Firefox, Safari, a real phone and a screen reader. No learner has
 tried the chapter yet.
+
+## 2026-12-27 · Move to runtime-linux v0.2.0-rc.4
+
+The pin changes from runtime-linux-v0.2.0-rc.3 to
+[runtime-linux-v0.2.0-rc.4](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4).
+For a learner:
+
+- GDB and Python have Debian's security update of expat, the library with which
+  they read XML. The lessons and their results are the same;
+- everyone downloads Linux once more. Settings can remove the older copy.
+
+The base source on the release is a new file, `linux-base-source.tar`. It holds
+the old one unchanged and the source of the new expat. `supplement-source.tar`
+and `supplement-README.md` have the same SHA-256 as before.
+`runtime-linux-source.tar.gz` is new. Every page's block names the new version
+and its files.
+
+The shared shell and the lessons do not change. An independent automated review
+passed the runtime's capture and a trial release on 2026-12-27. That is technical
+evidence and not legal advice.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
