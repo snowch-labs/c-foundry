@@ -7,15 +7,15 @@
 <title>16.2 Twice as many values · Chapter 16 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8e465ff677d6">
-<script src="../../../theme.js?v=8e465ff677d6"></script>
-<script type="module" src="../../../app.mjs?v=8e465ff677d6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=76ab2b17e9e0">
+<script src="../../../theme.js?v=76ab2b17e9e0"></script>
+<script type="module" src="../../../app.mjs?v=76ab2b17e9e0"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 2 of 6</span></p>
@@ -85,7 +85,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">n=8: 32</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">n=8: 64</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> 32 would be right for one loop. Here, for each of the 8 values of i, the inner loop runs 8 times: 8 × 8 = 64.</template>
+<template data-feedback="A"><strong>You chose A.</strong> For one loop, twice the values give twice the steps, so 32 would be right there. Here both loops run twice as often: for each of the 8 values of i, the inner loop runs 8 times, and 8 × 8 = 64.</template>
 <template data-feedback="B"><strong>You chose B. Output matches.</strong> For each of the 8 values of i, the inner loop runs 8 times: 8 × 8 is 64, four times 16.</template>
 <template data-feedback=""><strong>Answer: n=8: 64.</strong> For each of the 8 values of i, the inner loop runs 8 times: 8 × 8 is 64, four times 16.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -171,7 +171,7 @@ Steps: 10</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Same: 0\nSteps: 25(?![\s\S])">Same is right now, but the program takes 25 steps: it compares m[0] with m[1], and later m[1] with m[0]. Start j after i, so that each pair comes once.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the marks 7, 3, 9, 4 and 6.</template>
 <template data-fix-hint data-phase="variant-fail">The page put a second 3 in place of the 4, and Output did not show Same: 1. Let the program compare the marks.</template>
-<template data-hint-general>Follow i and j: when both are 0, line 11 compares m[0] with m[0]. Each pair of two different marks should come once.</template>
+<template data-hint-general>No mark should be compared with itself, and each pair of two different marks should come once. Look at where j starts.</template>
 <template data-fix-pass>j starts after i, so each pair of two different marks is compared once: 4 + 3 + 2 + 1 = 10 times.</template>
 <template data-answer data-answer-lines="8"><p>Start j after i:</p>
 <pre class="code-block">        int j = i + 1;</pre>

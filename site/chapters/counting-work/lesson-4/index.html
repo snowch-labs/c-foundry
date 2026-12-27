@@ -7,15 +7,15 @@
 <title>16.4 Best case and worst case · Chapter 16 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8e465ff677d6">
-<script src="../../../theme.js?v=8e465ff677d6"></script>
-<script type="module" src="../../../app.mjs?v=8e465ff677d6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=76ab2b17e9e0">
+<script src="../../../theme.js?v=76ab2b17e9e0"></script>
+<script type="module" src="../../../app.mjs?v=76ab2b17e9e0"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 4 of 6</span></p>
@@ -83,7 +83,7 @@ int main(void) {
 <p class="code-place" id="position-counting-work-4" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-counting-work-4" data-predict data-answer="B" data-answer-text="1 8 8">
-<p><span class="lesson-question" id="question-counting-work-4">What does Output show?</span></p>
+<p><span class="lesson-question" id="question-counting-work-4">What do lines 20 and 21 show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-counting-work-4">
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1 8 0</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">1 8 8</code></span></label>
@@ -163,7 +163,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Average: 1\.0(?![\s\S])">1.0 is the best case, as if every value were first. The value in place k takes k + 1 steps.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets n to 8.</template>
 <template data-fix-hint data-phase="variant-fail">The page set n to 10, and Output did not show Average: 5.5. Let the loop add up the steps.</template>
-<template data-hint-general>Line 9 adds n, the steps of the worst case, for every value. The comment in lines 6 and 7 says how many steps the value in place k takes.</template>
+<template data-hint-general>The comment in lines 6 and 7 says how many steps the value in place k takes. For each value, the loop should add those steps, and not the steps of the worst case.</template>
 <template data-fix-pass>Each value adds its own steps: 1 + 2 + … + 8 = 36, and 36 / 8 is 4.5.</template>
 <template data-answer data-answer-lines="9"><p>Add the steps of the value in place k:</p>
 <pre class="code-block">        total = total + k + 1;</pre>

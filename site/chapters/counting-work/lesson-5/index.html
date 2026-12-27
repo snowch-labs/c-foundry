@@ -7,15 +7,15 @@
 <title>16.5 A room that doubles · Chapter 16 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8e465ff677d6">
-<script src="../../../theme.js?v=8e465ff677d6"></script>
-<script type="module" src="../../../app.mjs?v=8e465ff677d6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=76ab2b17e9e0">
+<script src="../../../theme.js?v=76ab2b17e9e0"></script>
+<script type="module" src="../../../app.mjs?v=76ab2b17e9e0"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 5 of 6</span></p>
@@ -71,7 +71,7 @@ int main(void) {
 <p class="code-place" id="position-counting-work-5" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-counting-work-5" data-predict data-answer="B" data-answer-text="Copies: 15">
-<p><span class="lesson-question" id="question-counting-work-5">The room starts with 1 place. What does Output show?</span></p>
+<p><span class="lesson-question" id="question-counting-work-5">The room starts with 1 place. What does line 15 show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-counting-work-5">
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Copies: 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Copies: 15</code></span></label>
@@ -110,13 +110,13 @@ int main(void) {
 <svg viewBox="0 0 284 208" role="img" aria-label="Four rooms, each twice as large as the one before: 2, 4, 8 and 16 places. In each new room the first half is marked: the values copied from the old room, 1, 2, 4 and 8 of them."><text class="fig-under" x="6" y="18" text-anchor="start">room for 2: copy 1</text><rect class="fig-box is-hot" x="7.5" y="26" width="14" height="22" rx="2"/><rect class="fig-box" x="24.5" y="26" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="70" text-anchor="start">room for 4: copy 2</text><rect class="fig-box is-hot" x="7.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box" x="41.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box" x="58.5" y="78" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="122" text-anchor="start">room for 8: copy 4</text><rect class="fig-box is-hot" x="7.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="41.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="58.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="75.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="92.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="109.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="126.5" y="130" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="174" text-anchor="start">room for 16: copy 8</text><rect class="fig-box is-hot" x="7.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="41.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="58.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="75.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="92.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="109.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="126.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="143.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="160.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="177.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="194.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="211.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="228.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="245.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="262.5" y="182" width="14" height="22" rx="2"/></svg>
 <figcaption>Each new room is twice as large, and the values of the old room are copied into its first half.</figcaption>
 </figure>
-<p>16 values cost 15 copies: fewer than one copy for each value. The large copies are rare: after the copy of 8 values, the next one comes only at 16 values. Over many adds, each add costs a fixed number of steps on average, O(1). This is called the amortised cost: the cost of the copies, shared out over all the adds.</p>
+<p>16 values cost 15 copies, and 17 values cost 31: never as many as two copies for each value. The large copies are rare: after the copy of 8 values, the next one comes only at 16 values. Over many adds, each add costs a fixed number of steps on average, O(1). This is called the amortised cost: the cost of the copies, shared out over all the adds.</p>
 <p>One add can still be slow. The add that finds the room full copies every value in it: O(n) for that one add.</p>
 <div class="table-box"><table><caption>Copies for n values, worked out</caption><thead><tr><th scope="col">The full room grows</th><th scope="col">n = 16</th><th scope="col">n = 1024</th></tr></thead><tbody><tr><td>to twice its size</td><td>15</td><td>1023</td></tr>
 <tr><td>by one place</td><td>120</td><td>523776</td></tr></tbody></table></div>
 <h3>Watch for</h3>
 <p>Doubling leaves room unused: after 17 values the room has 32 places. That is the price for fewer copies.</p>
-<p class="takeaway"><strong>Remember:</strong> When the room is full, make it twice as large. Then n adds cost fewer than n copies in all: O(1) for each add, on average.</p>
+<p class="takeaway"><strong>Remember:</strong> When the room is full, make it twice as large. Then n adds cost fewer than 2n copies in all: O(1) for each add, on average.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>

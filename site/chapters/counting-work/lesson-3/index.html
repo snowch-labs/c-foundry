@@ -7,15 +7,15 @@
 <title>16.3 Halving · Chapter 16 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=8e465ff677d6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=8e465ff677d6">
-<script src="../../../theme.js?v=8e465ff677d6"></script>
-<script type="module" src="../../../app.mjs?v=8e465ff677d6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=76ab2b17e9e0">
+<link rel="stylesheet" href="../../../c-foundry.css?v=76ab2b17e9e0">
+<script src="../../../theme.js?v=76ab2b17e9e0"></script>
+<script type="module" src="../../../app.mjs?v=76ab2b17e9e0"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 3 of 6</span></p>
@@ -79,7 +79,7 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-counting-work-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">32: 8</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> The first step halves 32 to 16, and from 16 it takes 4 more steps, as before: 5 in all.</template>
-<template data-feedback="B"><strong>You chose B.</strong> 8 would be right for a loop over every value. Here one step halves 32 to 16, and 16 takes 4 more steps: 5 in all.</template>
+<template data-feedback="B"><strong>You chose B.</strong> 8 would be right if twice the n gave twice the steps, as for one loop. Here one step halves 32 to 16, and 16 takes 4 more steps: 5 in all.</template>
 <template data-feedback=""><strong>Answer: 32: 5.</strong> The first step halves 32 to 16, and from 16 it takes 4 more steps, as before: 5 in all.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -117,7 +117,7 @@ int main(void) {
 <tr><td>about 1 million</td><td>20</td><td>about 1 million</td><td>about 1 million million</td></tr></tbody></table></div>
 <p>For a million values, 20 halvings are few. The next chapter, Searching, uses this: a search that halves a sorted list at each step.</p>
 <h3>Watch for</h3>
-<p>Line 8 drops the rest, so halves(10) is 3: 10 to 5, 5 to 2, 2 to 1. That is the same as halves(8). Only 16 needs 4 steps.</p>
+<p>Line 8 drops the rest, so halves(10) is 3: 10 to 5, 5 to 2, 2 to 1. That is the same as halves(8): every n from 8 to 15 takes 3 steps, and 16 is the first that takes 4.</p>
 <p class="takeaway"><strong>Remember:</strong> A loop that halves n at each step runs about log₂ n times: O(log n). Twice the n adds only one step.</p>
 </div>
 <details class="lesson-try" open>
