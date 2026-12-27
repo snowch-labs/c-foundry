@@ -39,7 +39,7 @@ class Parts(unittest.TestCase):
                  if path.suffix in ('.cjs', '.mjs', '.js', '.ts')}
         self.assertEqual({item['file'] for _, item in self.items}, files - NOT_A_CHECK)
         for part, item in self.items:
-            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}, 'typed-input-real.cjs': {'LESSON', 'WIDTH'}, 'write-browser.cjs': {'CHAPTER'}}.get(item['file'], set())
+            allowed = {'steps-browser.cjs': {'ONLY', 'CHAPTER'}, 'pilot-real-browser.cjs': {'PART'}, 'typed-input-real.cjs': {'LESSON', 'WIDTH'}, 'write-browser.cjs': {'CHAPTER'}, 'gdb-real.cjs': {'CHAPTER'}}.get(item['file'], set())
             self.assertLessEqual(item['env'].keys(), allowed)
         whole = Counter(item['file'] for _, item in self.items if not item['env'])
         self.assertEqual(set(whole.values()), {1}, whole)

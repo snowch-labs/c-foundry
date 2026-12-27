@@ -24,6 +24,18 @@ class Manuals(unittest.TestCase):
             self.skipTest('No gcc here')
         for entry in manuals.ENTRIES:
             with self.subTest(entry['id']), tempfile.TemporaryDirectory() as folder:
+                if 'gdb' in entry:
+                    # A command of GDB, in the program of the tests, where the host has GDB.
+                    gdb = shutil.which('gdb')
+                    if not gdb:
+                        continue
+                    Path(folder, 'main.c').write_text(manuals.GDB_PROGRAM)
+                    subprocess.run([gcc, '-std=c17', '-g', 'main.c', '-o', 'program'], cwd=folder, check=True)
+                    lines = [part for line in entry['gdb'] for part in ('-ex', line)]
+                    ran = subprocess.run([gdb, '-q', '-nx', '-batch', '-iex', 'set style enabled off', *lines, './program'], cwd=folder,
+                                         env={'LC_ALL': 'C', 'PATH': os.environ['PATH']}, capture_output=True, text=True, timeout=60)
+                    self.assertIn(entry['shows'], ran.stdout + ran.stderr)
+                    continue
                 if 'faulty' in entry:
                     # A message of the compiler: GCC gives this one for the program.
                     Path(folder, 'main.c').write_text(entry['faulty'])

@@ -726,7 +726,7 @@
     },
     "CDG-84": {
       "verdict": "partly",
-      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten, for six lessons of chapter 4, for the six of chapter 5, for the seven of chapter 7, for the seven of chapter 8, for the six of chapter 9, for the seven of chapter 10, for the six of chapter 11, for the seven of chapter 12, for the seven of chapter 13, for the six of chapter 14, for the six of chapter 16 and for the six of chapter 17. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. Chapter 3, lesson 4.6 and chapter 6 have the same step, with tests/typed-steps.json. The rule asks for a hint and not the answer, so this meets it for the first three tries only.",
+      "evidence": "Every lesson ends with one fault in the same editor and hints; seen in 1.2 with five wrong attempts, and tests/fix-steps.json for all ten, for six lessons of chapter 4, for the six of chapter 5, for the seven of chapter 7, for the seven of chapter 8, for the six of chapter 9, for the seven of chapter 10, for the six of chapter 11, for the seven of chapter 12, for the seven of chapter 13, for the six of chapter 14, for the six of chapter 15, for the six of chapter 16 and for the six of chapter 17. Since pull request 46 the hints say where to look and no longer give the answer, and tests/fix-tries.json holds 139 programs with the reply that fits each. After three wrong tries the page offers \"Show the answer\", as the owner decided on 2026-12-23; the learner still has to run a right program. Chapter 3, lesson 4.6 and chapter 6 have the same step, with tests/typed-steps.json. The rule asks for a hint and not the answer, so this meets it for the first three tries only.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/41"
     },
     "CDG-85": {
@@ -774,7 +774,7 @@
     },
     "CDG-181": {
       "verdict": "meets",
-      "evidence": "Each of the 15 chapters ends with the optional page \"Write it yourself\": a whole program from an empty file (in Chapter 14, three empty files) that needs the chapter and a few earlier ideas. Each page lists the ideas and library functions that the learner can use, with a link to the lesson of each; the hints and the outline stay closed, and the answer comes after three wrong tries (pull request 98; tests/test_write.py, tests/write-browser.cjs). Read again for the conditional text at shared dd8802b."
+      "evidence": "Each of the 17 chapters ends with the optional page \"Write it yourself\": a whole program from an empty file (in Chapter 14, three empty files) that needs the chapter and a few earlier ideas. Each page lists the ideas and library functions that the learner can use, with a link to the lesson of each; the hints and the outline stay closed, and the answer comes after three wrong tries (pull request 98; tests/test_write.py, tests/write-browser.cjs). Read again for the conditional text at shared dd8802b."
     },
     "CDG-182": {
       "verdict": "meets",
@@ -990,7 +990,7 @@
     },
     "MIG-8": {
       "verdict": "partly",
-      "evidence": "Chapter 3 is live (PR 31), chapters 4 to 14, 16 and 17 are written, while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
+      "evidence": "Chapter 3 is live (PR 31), chapters 4 to 17 are written, while the gates for chapters 1 and 2 are Pending in REVIEW.md, \"Shared acceptance gates\". The owner asked for them; no record says that the first two chapters were accepted.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/44"
     },
     "MIG-9": {

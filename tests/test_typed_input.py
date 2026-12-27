@@ -237,8 +237,10 @@ class TypedLessons(unittest.TestCase):
         for text in found:
             # The page types into the program, so its page has the terminal, Stop program and the letters.
             asks = 'data-fix-inputs' in text or 'data-task-inputs' in text
-            self.assertEqual(asks, bool(re.search(r'<article [^>]*data-typed="', text)))
-            self.assertEqual(asks, 'data-stop hidden' in text)
+            # A lesson with GDB: the learner types GDB's commands, and the page types nothing.
+            debugger = bool(re.search(r'<article [^>]*data-debugger', text))
+            self.assertEqual(asks or debugger, bool(re.search(r'<article [^>]*data-typed="', text)))
+            self.assertEqual(asks or debugger, 'data-stop hidden' in text)
             # A phone shows its number keyboard exactly where every line to type is a number.
             if asks:
                 sets = json.loads(re.search(r'<script type="application/json" data-(?:fix|task)-inputs>(.*?)</script>', text, re.S).group(1))

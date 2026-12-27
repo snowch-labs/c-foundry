@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 15 task: seats at the edges · Chapter 15 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=124fe442075e">
+<script src="../../../theme.js?v=124fe442075e"></script>
+<script type="module" src="../../../app.mjs?v=124fe442075e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="find-faults-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 15 task: seats at the edges</h1>
+<div class="intro">
+<p>A cinema has 20 rows of 10 seats. The seats count from 1, so seat 1 is row 1, place 1, seat 25 is row 3, place 5, and seat 200 is row 20, place 10. The program asks for seat numbers until you type 0, and shows the row and the place of each.</p>
+<p>The functions row_of and place_of are right for most seats, but each one goes wrong at an edge. Find the seats where they go wrong, and fix both functions. This task uses no GDB: type the seats yourself.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 25, 1 and 0. The program as given already shows this. It goes wrong for other seats.</p>
+<div class="wanted-output"><pre data-task-shown>Seat? <b class="program-typed">25</b>
+Row 3, place 5
+Seat? <b class="program-typed">1</b>
+Row 1, place 1
+Seat? <b class="program-typed">0</b></pre></div>
+<section><h2>Try it</h2><ol>
+<li>List the edges first: the first and the last seat of a row, and the first and the last seat of the cinema. Work out the right row and place for each.</li>
+<li>Build and run, and type your edges. Compare each answer with yours.</li>
+<li>Fix row_of and place_of, and type your edges again.</li>
+</ol><p>Keep main as it is. When your program ends, the page types other seats into it and says what is still wrong.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-find-faults-task">main.c<span class="visually-hidden"> for the Chapter 15 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 15 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</pre>
+<textarea id="code-find-faults-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-find-faults-task">#include &lt;stdio.h&gt;
+
+// Seats count from 1, and each row
+// has 10 seats. The row of a seat:
+int row_of(int seat) {
+    return seat / 10 + 1;
+}
+
+// The place of a seat in its row,
+// from 1 to 10:
+int place_of(int seat) {
+    return seat % 10;
+}
+
+// Shows the row and the place.
+void show(int s) {
+    printf(&quot;Row %d, place %d\n&quot;,
+           row_of(s), place_of(s));
+}
+
+int main(void) {
+    int s = 0;
+    printf(&quot;Seat? &quot;);
+    scanf(&quot;%d&quot;, &amp;s);
+    while (s &gt; 0) {
+        show(s);
+        printf(&quot;Seat? &quot;);
+        scanf(&quot;%d&quot;, &amp;s);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-find-faults-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 15 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 15 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-find-faults-task">Output<span class="visually-hidden"> of the Chapter 15 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="5-13"><p>Count the seats from 0 inside each function, so that seat 10 stays in the first row:</p>
+<pre class="code-block">int row_of(int seat) {
+    return (seat - 1) / 10 + 1;
+}
+
+// The place of a seat in its row,
+// from 1 to 10:
+int place_of(int seat) {
+    return (seat - 1) % 10 + 1;
+}</pre>
+<p>The last seat of a row, such as 10, 20 or 200, is where both functions went wrong.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["25", "1", "0"], "turns": ["Seat? ", "Row 3, place 5\nSeat? ", "Row 1, place 1\nSeat? ", ""]}, {"lines": ["10", "0"], "turns": ["Seat? ", "Row 1, place 10\nSeat? ", ""]}, {"lines": ["11", "20", "0"], "turns": ["Seat? ", "Row 2, place 1\nSeat? ", "Row 2, place 10\nSeat? ", ""]}, {"lines": ["200", "199", "0"], "turns": ["Seat? ", "Row 20, place 10\nSeat? ", "Row 20, place 9\nSeat? ", ""]}, {"lines": ["0"], "turns": ["Seat? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="Row \d+, place 0\b"><span>A place came out as 0. The last seat of a row, such as seat 10, is place 10. Type 10 yourself, and look at place_of.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Row (?:2|3|21), place 10\b"><span>The place of the last seat in a row is right now, but its row is not. Seat 10 is in row 1, and seat 200 in row 20. Look at row_of.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error. Does each function still hand back a number for every seat from 1 to 200?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Keep main as it is.</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Keep main as it is.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another seat after 0. Keep main as it is.</span></template>
+<template data-task-hint data-phase="early"><span>Your program ended before 0. Keep main as it is.</span></template>
+<template data-hint-general><span>Type the edges yourself: 1, 10, 11, 20, 199 and 200. Work out each row and place first, then compare.</span></template>
+<template data-task-pass><span>Both functions are right at every edge the page typed: the first and the last seat of a row, and of the cinema.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 15</h2>
+<p data-progress data-lessons="find-faults-1 find-faults-2 find-faults-3 find-faults-4 find-faults-5 find-faults-6 find-faults-task" data-finished="You have finished Chapter 15." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: the longest run</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 15.6 Watching a variable</a><a rel="next" href="../../counting-work/lesson-1/">Next: 16.1 Counting steps</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

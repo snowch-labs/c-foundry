@@ -49,6 +49,11 @@ The course pins one release of
 This repository holds no runtime binaries. `runtime_pin.py` checks the pin,
 the release, its attestation, its source files and the block below.
 
+Chapter 15 runs GDB 13.1 from the same release: its add-on set `gdb` (GDB and
+Python 3.11, about 41 MB), which Linux downloads the first time GDB starts.
+`site/gdb.mjs` says how a lesson types into GDB, and why it goes through a
+small script.
+
 Every page has one closed "Source and licences" line in its footer. It opens
 to the runtime's version, notices and source files, with sizes and SHA-256.
 After a pin change, write the new block into every page and check it:

@@ -11,6 +11,8 @@ const EARLIER = 'This output is from an earlier visit. Choose Build and run to u
 // So many tries that came back not fixed bring the answer.
 const TRIES = 3;
 const EMPTY = 'Output appears here after you build and run.';
+// Lessons with GDB: what stands above the field.
+const GDB_WORDS = {waiting: 'GDB is waiting for a command.', running: 'GDB is working. What you enter now waits until GDB asks.'};
 const EMPTY_TASK = 'Waiting for your first build.';
 const FOLLOWED = 'Started again in another tab. Not built yet.';
 const NEWER = 'You changed this program in another tab. This tab now shows the newer version.';
@@ -937,13 +939,15 @@ export function mount(main, {runner, environment, built}) {
       begun: false, waiting: false, turning: false, stopping: false};
     data.typed = true;
     data.built = compile => { session.compile = compile; };
+    session.debug = data.debug === true;
     data.heard = session.heard = (out, running) => {
       if (left || lesson.session !== session) return;
       begin(lesson, session);
       lesson.input.wrote(out);
       if (!running) return;
       lesson.input.running();
-      if (!lesson.status.textContent) spoken(lesson, 'The program is running.');
+      if (session.debug) say(lesson, GDB_WORDS.running);
+      if (!lesson.status.textContent) spoken(lesson, session.debug ? GDB_WORDS.running : 'The program is running.');
     };
     data.stopping = () => session.stopping;
     return session;
@@ -988,6 +992,18 @@ export function mount(main, {runner, environment, built}) {
     asking(lesson);
     lesson.input.ended(lesson.build);
   }
+  // In a lesson with GDB the field takes GDB's commands, and GDB is what waits.
+  function say(lesson, words) {
+    lesson.input.form.querySelector('.program-waiting').textContent = words;
+  }
+  function gdbEnd(turn, timeout) {
+    if (turn.state === 'exit') return turn.status ? exitMessage(turn.status).replace('Program', 'GDB') : 'GDB ended.';
+    if (turn.state === 'time') return 'GDB and the program ran for ' + timeout + ' seconds in all, so the page stopped GDB. The time you take to type does not count. ' +
+      'Look for a loop that never ends: while the program runs, GDB takes no command, and Stop program ends both.';
+    if (turn.state === 'output') return 'The program kept printing, so the page stopped GDB. Look for a loop that never ends.';
+    if (turn.state === 'stop') return 'You stopped GDB.';
+    return 'GDB is no longer running. Choose Build and run to start GDB again.';
+  }
   // The words stand on the page beside the field, so in the status line a screen reader alone gets them.
   function spoken(lesson, words) {
     const line = document.createElement('span');
@@ -1002,7 +1018,9 @@ export function mount(main, {runner, environment, built}) {
     if (session.waiting && session.stopping) return act(lesson, 'close');
     if (session.waiting) {
       const asked = lesson.input.ask();
+      if (session.debug) say(lesson, asked ? GDB_WORDS.waiting : GDB_WORDS.running);
       if (!asked) return;
+      if (session.debug) return spoken(lesson, GDB_WORDS.waiting);
       spoken(lesson, asked.words + (asked.question ? ' It says: ' + asked.question : ''));
       return;
     }
@@ -1015,7 +1033,7 @@ export function mount(main, {runner, environment, built}) {
     save(lesson);
     // The learner is at another step by now. This program was for the step before.
     if (lesson.project?.stage !== stage) return;
-    const message = endMessage(turn, timeout);
+    const message = session.debug ? gdbEnd(turn, timeout) : endMessage(turn, timeout);
     if (turn.state === 'stop' || turn.state === 'gone') return ended(lesson, message + (typedCheck(lesson, mode) && turn.state === 'stop' ? ' To check your ' + (lesson.task ? 'program' : 'fix') + ', let the program end.' : ''));
     lesson.status.textContent = message;
     if (typedCheck(lesson, mode)) checkInputs(lesson, session, turn);
@@ -1193,7 +1211,11 @@ export function mount(main, {runner, environment, built}) {
     clearResult(lesson);
     // A program that still waits goes when the next one starts.
     if (lesson.session) endSession(lesson);
-    const session = lesson.input ? openSession(lesson, data, text, timeout) : null;
+    // A lesson with data-debugger runs its example in GDB, which the learner types into.
+    // Its program to fix runs alone, as in other lessons.
+    const debug = lesson.article.dataset.debugger !== undefined;
+    if (debug && mode !== 'fix') data.debug = true;
+    const session = lesson.input && !(debug && mode === 'fix') ? openSession(lesson, data, text, timeout) : null;
     let settled = false, done, compiling = null, took = null;
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
@@ -1948,6 +1970,8 @@ export function mount(main, {runner, environment, built}) {
       lesson.input = mountProgramInput(lesson.output, {name: lesson.project ? 'the project' : lesson.task ? 'the task' : 'lesson ' + lesson.article.querySelector('h1').textContent.split(' ')[0],
         keyboard: lesson.article.dataset.typed || 'text', stop,
         onLine: line => act(lesson, 'type', line), onEnd: () => act(lesson, 'end'), onStop: () => act(lesson, 'close')});
+      // GDB takes commands, not answers.
+      if (lesson.article.dataset.debugger !== undefined) lesson.input.form.querySelector('label').firstChild.textContent = 'Your GDB command';
       // Several lines to type: the step that names them is out of sight on a phone, so they stand above the field too.
       if (lesson.article.dataset.lines) {
         lesson.lines = document.createElement('p');

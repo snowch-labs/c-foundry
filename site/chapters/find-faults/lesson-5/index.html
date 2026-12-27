@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>15.5 Where a program crashed · Chapter 15 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=124fe442075e">
+<script src="../../../theme.js?v=124fe442075e"></script>
+<script type="module" src="../../../app.mjs?v=124fe442075e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="find-faults-5" data-timeout="120" data-typed="text" data-debugger data-lines="run, then backtrace, then up, then print list[1], then quit" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">15.5 Where a program crashed</h1>
+<div class="intro">
+<p>When a program crashes, Output shows only the status, such as segmentation fault. In GDB the program stops at the line of the crash, and you can look around there.</p>
+<p>The function length counts the characters of a text. The second text in the list is NULL, an address that leads nowhere.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-find-faults-5">main.c<span class="visually-hidden"> for lesson 15.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 15.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
+<textarea id="code-find-faults-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-find-faults-5">#include &lt;stdio.h&gt;
+
+int length(const char *s) {
+    int n = 0;
+    while (s[n] != &#x27;\0&#x27;) {
+        n++;
+    }
+    return n;
+}
+
+int main(void) {
+    char *list[] = {&quot;tea&quot;, NULL};
+    printf(&quot;%d\n&quot;, length(list[0]));
+    printf(&quot;%d\n&quot;, length(list[1]));
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-find-faults-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-find-faults-5" data-predict data-answer="C" data-answer-text="Line 5">
+<p><span class="lesson-question" id="question-find-faults-5">In which line does the program crash?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-5">
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Line 12, where NULL goes in the list</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Line 14, which calls length with it</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Line 5, where length reads s[n]</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> A list may hold NULL. The crash comes later, in line 5, where length reads a character through NULL.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Line 14 only hands NULL over. The crash comes in line 5, where length reads a character through NULL.</template>
+<template data-feedback="C"><strong>You chose C. C is the right answer.</strong> The program crashes where it reads through NULL: s[n] in line 5.</template>
+<template data-feedback=""><strong>Answer: line 5.</strong> The program crashes where it reads through NULL: s[n] in line 5, in length.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Choose Build and run. The first time, this downloads GDB: about 41 MB more. Then type each command when GDB waits: run, backtrace, up, print list[1] and quit.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.5</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for lesson 15.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-find-faults-5">Output<span class="visually-hidden"> of lesson 15.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>GDB showed:</p>
+<pre class="output has-output">Reading symbols from ./program...
+(gdb) run
+3
+
+Program received signal SIGSEGV, Segmentation fault.
+0x000055555555515b in length (s=0x0) at main.c:5
+5	    while (s[n] != &#x27;\0&#x27;) {
+(gdb) backtrace
+#0  0x000055555555515b in length (s=0x0) at main.c:5
+#1  0x00005555555551b0 in main () at main.c:14
+(gdb) up
+#1  0x00005555555551b0 in main () at main.c:14
+14	    printf(&quot;%d\n&quot;, length(list[1]));
+(gdb) print list[1]
+$1 = 0x0
+(gdb) quit</pre>
+<p>The program printed 3 for tea. Then the signal SIGSEGV stopped it: a segmentation fault, the use of an address that leads nowhere. GDB shows where: in length, line 5, with s=0x0. The address 0x0 is NULL.</p>
+<div class="table-box"><table><caption>Three new commands</caption><thead><tr><th scope="col">Command</th><th scope="col">What GDB does</th></tr></thead><tbody><tr><td>run</td><td>without a breakpoint, runs the program until it ends or crashes</td></tr>
+<tr><td>backtrace</td><td>lists the calls that are still open, the newest first. #0 is length, where the program stopped. #1 is main, at line 14, the call that led there.</td></tr>
+<tr><td>up</td><td>moves to the caller, main, so that print shows the variables of main</td></tr></tbody></table></div>
+<p>In main, list[1] is 0x0: the NULL that line 14 handed to length.</p>
+<h3>Watch for</h3>
+<p>Without GDB, Output can miss the lines that a program printed just before it crashed: printf keeps text back and sends it in larger parts, and a crash loses what it kept. In GDB each line comes at once.</p>
+<p class="takeaway"><strong>Remember:</strong> After a crash in GDB, backtrace shows the line of the crash and the calls that led to it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>After up, type down to go back to length. Then type print s. Predict what GDB shows.</li>
+<li>GDB has a short manual of its own: help and the name of a command. Type help backtrace, and find how to show only the newest call. Then try it.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-find-faults-5" data-fix data-fix-variant-pattern="&quot;Plato&quot;" data-fix-variant-replacement="&quot;Euclid&quot;" data-fix-variant-find="the name Plato" data-fix-variant-change="the name Euclid in place of Plato" aria-label="Fix this code">
+<p data-fix-goal>The function cut_at_space should end a name at its first space. A name without a space should stay as it is. The program crashes. In GDB it showed this. The program has one fault, in the function.</p>
+<div class="wanted-output">
+<p>GDB showed:</p>
+<pre>(gdb) run
+
+Program received signal SIGSEGV, Segmentation fault.
+0x000055555555516e in cut_at_space (name=0x7fffffffec0d &quot;Plato&quot;) at main.c:7
+7	    *space = &#x27;\0&#x27;;
+(gdb) backtrace
+#0  0x000055555555516e in cut_at_space (name=0x7fffffffec0d &quot;Plato&quot;) at main.c:7
+#1  0x00005555555551bd in main () at main.c:14
+(gdb) print space
+$1 = 0x0</pre>
+</div>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Ada
+Plato</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// Ends the text at its first space.
+void cut_at_space(char *name) {
+    char *space = strchr(name, &#x27; &#x27;);
+    *space = &#x27;\0&#x27;;
+}
+
+int main(void) {
+    char a[] = &quot;Ada Lovelace&quot;;
+    char b[] = &quot;Plato&quot;;
+    cut_at_space(a);
+    cut_at_space(b);
+    printf(&quot;%s\n%s\n&quot;, a, b);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Ada
+Euclid</pre>
+<template data-fix-hint data-phase="status" data-when-code="\bif\s*\(\s*space\s*==\s*NULL\s*\)\s*\{\s*\*\s*space">The zero byte is written only when space is NULL now, which is the wrong way round. Write it when space is not NULL.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bcut_at_space\s*\(\s*b\s*\))">Keep the line that cuts the name Plato. The function itself should leave a name without a space as it is.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the name Plato in main.</template>
+<template data-hint-general>GDB showed space = 0x0 for Plato: strchr hands back NULL when a text has no space, and line 7 writes through NULL. Write the zero byte only when space is not NULL.</template>
+<template data-fix-pass>A name without a space keeps all its letters, and the program no longer writes through NULL.</template>
+<template data-answer data-answer-lines="7"><p>Write the zero byte only when there is a space:</p>
+<pre class="code-block">    if (space != NULL) {
+        *space = &#x27;\0&#x27;;
+    }</pre>
+<p>For Plato, strchr hands back NULL, and the name stays as it is.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 15.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 15.6 Watching a variable</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 15.4 One line at a time</a><a rel="next" href="../lesson-6/">Next: 15.6 Watching a variable</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

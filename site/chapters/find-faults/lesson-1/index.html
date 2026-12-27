@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>15.1 The edges of a function · Chapter 15 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=124fe442075e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=124fe442075e">
+<script src="../../../theme.js?v=124fe442075e"></script>
+<script type="module" src="../../../app.mjs?v=124fe442075e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 1 of 6</span></p>
+<article id="lesson-1" data-lesson="find-faults-1" data-timeout="10" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">15.1 The edges of a function</h1>
+<div class="intro">
+<p>A function can be right for the usual values and wrong at an edge: a value where its rule starts or stops, such as 0, 1, an empty list or the last place of an array.</p>
+<p>The function digits counts the digits of a number. Each assert line checks one value. If its condition is false, the program stops there.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-find-faults-1">main.c<span class="visually-hidden"> for lesson 15.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 15.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</pre>
+<textarea id="code-find-faults-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="19" aria-describedby="position-find-faults-1">#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int digits(int n) {
+    int count = 0;
+    while (n &gt; 0) {
+        n = n / 10;
+        count = count + 1;
+    }
+    return count;
+}
+
+int main(void) {
+    assert(digits(345) == 3);
+    assert(digits(7) == 1);
+    assert(digits(0) == 1);
+    printf(&quot;All checks passed\n&quot;);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-find-faults-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-find-faults-1" data-predict data-answer="B" data-answer-text="The check with 0">
+<p><span class="lesson-question" id="question-find-faults-1">Which check stops the program?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-find-faults-1">
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>The check with 7</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>The check with 0</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-find-faults-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>None. Output shows<br><code class="lesson-out">All checks passed</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> For 7 the loop runs once: 7 is more than 0, so n becomes 0 and count becomes 1. That check passes. For 0 the loop runs no time at all, and digits hands back 0.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer.</strong> For 0 the condition in line 6 is false at once. The loop runs no time, and digits hands back 0, but 0 is written with one digit.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The usual values pass. For 0 the condition in line 6 is false at once, so the loop runs no time, and digits hands back 0. The check expects 1.</template>
+<template data-feedback=""><strong>Answer: the check with 0.</strong> For 0 the condition in line 6 is false at once, so the loop runs no time, and digits hands back 0. The check expects 1.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>The message in Output names the check that failed.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 15.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-find-faults-1">Output<span class="visually-hidden"> of lesson 15.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-find-faults-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>program: main.c:16: main: Assertion `digits(0) == 1&#x27; failed.
+Aborted</pre>
+<p>The checks with 345 and 7 passed. The check with 0 stopped the program, and the status line shows 134, the number for a program that stopped itself.</p>
+<p>Each value takes the loop another way. For 345 the loop runs three times, for 7 once, and for 0 not at all. A loop that runs no time is an edge, and many faults hide at an edge.</p>
+<div class="table-box"><table><caption>Edges to test</caption><thead><tr><th scope="col">The function gets</th><th scope="col">Values at the edges</th></tr></thead><tbody><tr><td>a number</td><td>0, 1, a number below 0, the largest number</td></tr>
+<tr><td>a list</td><td>no value, one value, the first and the last place</td></tr>
+<tr><td>a text</td><td>the empty text, one letter</td></tr></tbody></table></div>
+<h3>Watch for</h3>
+<p>Work out the right answer from what the function should do, before you run it. The number 0 has one digit, whatever the loop does.</p>
+<p class="takeaway"><strong>Remember:</strong> Test a function at its edges: where a loop runs no time, once, or the most times.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Add this check above the check with 0. Predict which check stops the program now.<pre class="code-block"><code>    assert(digits(2147483647) == 10);</code></pre></li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-find-faults-1" data-fix data-fix-variant-pattern="\{\s*-5\s*,\s*-2\s*,\s*-8\s*\}" data-fix-variant-replacement="{-5000, -2000, -8000}" data-fix-variant-find="the list cold with -5, -2 and -8" data-fix-variant-change="the values -5000, -2000 and -8000 in cold" data-fix-variant-also-pattern="\blargest\s*\(\s*cold\s*,\s*3\s*\)\s*==\s*-2\b" data-fix-variant-also-replacement="largest(cold, 3) == -2000" data-fix-variant-also-find="the check that largest of cold is -2" aria-label="Fix this code">
+<p data-fix-goal>The function largest should hand back the largest value of a list. The first check passes. The second check, with a list of values below 0, stops the program. The program has one fault, in the function. Keep both checks as they are.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>All checks passed</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;assert.h&gt;
+#include &lt;stdio.h&gt;
+
+int largest(const int *v, int n) {
+    int best = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (v[i] &gt; best) {
+            best = v[i];
+        }
+    }
+    return best;
+}
+
+int main(void) {
+    int marks[] = {4, 9, 2};
+    int cold[] = {-5, -2, -8};
+    assert(largest(marks, 3) == 9);
+    assert(largest(cold, 3) == -2);
+    printf(&quot;All checks passed\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>All checks passed</pre>
+<template data-fix-hint data-phase="status" data-when-code="\bint\s+best\s*=\s*-\s*\d+\s*;">best starts with a number that you chose. For a list of values below that number, best stays at it. Let best start with a value of the list itself.</template>
+<template data-fix-hint data-phase="variant-missing">Keep both checks and the list cold as they were given. A check that you change until it passes says nothing about the function.</template>
+<template data-fix-hint data-phase="variant-fail">Your checks pass, but the page also checked a list with -5000, -2000 and -8000, and largest was wrong. best starts with a value that is larger than every value of that list. Let best start with a value of the list itself.</template>
+<template data-hint-general>best starts at 0. In a list where every value is below 0, no value is larger than 0, so best stays 0. Let best start with the first value of the list, v[0].</template>
+<template data-fix-pass>best starts with a value of the list now, so a list of values below 0 works too.</template>
+<template data-answer data-answer-lines="5"><p>Let best start with the first value of the list:</p>
+<pre class="code-block">    int best = v[0];</pre>
+<p>The largest value is at least as large as the first one. The list must hold at least one value: Lesson 15.2 shows how a function can check that.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 15.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 15.2 A check inside a function</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 15 lessons</a><a rel="next" href="../lesson-2/">Next: 15.2 A check inside a function</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
