@@ -29,7 +29,8 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'more-pointers/lesson-1', 'more-pointers/lesson-2', 'more-pointers/lesson-3', 'more-pointers/lesson-4', 'more-pointers/lesson-5', 'more-pointers/lesson-6',
   'bits-bytes/lesson-1', 'bits-bytes/lesson-2', 'bits-bytes/lesson-3', 'bits-bytes/lesson-4', 'bits-bytes/lesson-5', 'bits-bytes/lesson-6', 'bits-bytes/lesson-7',
   'files/lesson-1', 'files/lesson-2', 'files/lesson-3', 'files/lesson-4', 'files/lesson-5', 'files/lesson-6', 'files/lesson-7',
-  'find-faults/lesson-1', 'find-faults/lesson-2', 'find-faults/lesson-3', 'find-faults/lesson-4', 'find-faults/lesson-5', 'find-faults/lesson-6'];
+  'find-faults/lesson-1', 'find-faults/lesson-2', 'find-faults/lesson-3', 'find-faults/lesson-4', 'find-faults/lesson-5', 'find-faults/lesson-6',
+  'counting-work/lesson-1', 'counting-work/lesson-2', 'counting-work/lesson-3', 'counting-work/lesson-4', 'counting-work/lesson-5', 'counting-work/lesson-6'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs

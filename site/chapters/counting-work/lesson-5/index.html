@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>16.5 A room that doubles · Chapter 16 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=1cd4800d537e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=1cd4800d537e">
+<script src="../../../theme.js?v=1cd4800d537e"></script>
+<script type="module" src="../../../app.mjs?v=1cd4800d537e"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 16: Counting work</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="counting-work-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">16.5 A room that doubles</h1>
+<div class="intro">
+<p>When a list is full, realloc makes its room larger, as in <a href="../../heap-memory/lesson-5/">Lesson 9.5</a>. When the room has to move, realloc copies every value into the new room.</p>
+<p>This program counts those copies, as if the room moved each time. It adds 16 values, one at a time. When the room is full, it makes the room twice as large.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-counting-work-5">main.c<span class="visually-hidden"> for lesson 16.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 16.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</pre>
+<textarea id="code-counting-work-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="17" aria-describedby="position-counting-work-5">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int room = 1;
+    int copies = 0;
+    // Add 16 values, one by one.
+    for (int n = 0; n &lt; 16; n++) {
+        // Full: copy all n values
+        // to a room twice as large
+        if (n == room) {
+            copies = copies + n;
+            room = room * 2;
+        }
+    }
+    printf(&quot;Copies: %d\n&quot;, copies);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-counting-work-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-counting-work-5" data-predict data-answer="B" data-answer-text="Copies: 15">
+<p><span class="lesson-question" id="question-counting-work-5">The room starts with 1 place. What does line 15 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-counting-work-5">
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Copies: 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Copies: 15</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-counting-work-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Copies: 120</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> 4 is how often the room grows: when it holds 1, 2, 4 and 8 values. Each time, all the values in it are copied: 1 + 2 + 4 + 8 = 15.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The room grows when it holds 1, 2, 4 and 8 values, and copies them: 1 + 2 + 4 + 8 = 15.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 120 would be right if the room grew by one place for each value: 1 + 2 + … + 15. Doubling makes the room grow far less often.</template>
+<template data-feedback=""><strong>Answer: Copies: 15.</strong> The room grows when it holds 1, 2, 4 and 8 values, and copies them: 1 + 2 + 4 + 8 = 15.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>How many copies did 16 values cost?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 16.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-counting-work-5">Output<span class="visually-hidden"> of lesson 16.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-counting-work-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Copies: 15</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 284 208" role="img" aria-label="Four rooms, each twice as large as the one before: 2, 4, 8 and 16 places. In each new room the first half is marked: the values copied from the old room, 1, 2, 4 and 8 of them."><text class="fig-under" x="6" y="18" text-anchor="start">room for 2: copy 1</text><rect class="fig-box is-hot" x="7.5" y="26" width="14" height="22" rx="2"/><rect class="fig-box" x="24.5" y="26" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="70" text-anchor="start">room for 4: copy 2</text><rect class="fig-box is-hot" x="7.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box" x="41.5" y="78" width="14" height="22" rx="2"/><rect class="fig-box" x="58.5" y="78" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="122" text-anchor="start">room for 8: copy 4</text><rect class="fig-box is-hot" x="7.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="41.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="58.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="75.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="92.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="109.5" y="130" width="14" height="22" rx="2"/><rect class="fig-box" x="126.5" y="130" width="14" height="22" rx="2"/><text class="fig-under" x="6" y="174" text-anchor="start">room for 16: copy 8</text><rect class="fig-box is-hot" x="7.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="24.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="41.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="58.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="75.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="92.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="109.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box is-hot" x="126.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="143.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="160.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="177.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="194.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="211.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="228.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="245.5" y="182" width="14" height="22" rx="2"/><rect class="fig-box" x="262.5" y="182" width="14" height="22" rx="2"/></svg>
+<figcaption>Each new room is twice as large, and the values of the old room are copied into its first half.</figcaption>
+</figure>
+<p>16 values cost 15 copies, and 17 values cost 31: never as many as two copies for each value. The large copies are rare: after the copy of 8 values, the next one comes only at 16 values. Over many adds, each add costs a fixed number of steps on average, O(1). This is called the amortised cost: the cost of the copies, shared out over all the adds.</p>
+<p>One add can still be slow. The add that finds the room full copies every value in it: O(n) for that one add.</p>
+<div class="table-box"><table><caption>Copies for n values, worked out</caption><thead><tr><th scope="col">The full room grows</th><th scope="col">n = 16</th><th scope="col">n = 1024</th></tr></thead><tbody><tr><td>to twice its size</td><td>15</td><td>1023</td></tr>
+<tr><td>by one place</td><td>120</td><td>523776</td></tr></tbody></table></div>
+<h3>Watch for</h3>
+<p>Doubling leaves room unused: after 17 values the room has 32 places. That is the price for fewer copies.</p>
+<p class="takeaway"><strong>Remember:</strong> When the room is full, make it twice as large. Then n adds cost fewer than 2n copies in all: O(1) for each add, on average.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 16 to 17 in line 7. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-counting-work-5" data-fix data-fix-variant-pattern="n &lt; 32" data-fix-variant-replacement="n &lt; 64" data-fix-variant-find="the loop line with n &lt; 32" data-fix-variant-change="64 values" aria-label="Fix this code">
+<p data-fix-goal>A list starts with room for 4 values, and gets 32 values. When it is full, the room should grow to twice its size. Now line 9 adds only 4 places, so the room grows 7 times and 112 values are moved.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Room: 32
+Moved: 28</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int size = 4;
+    int moved = 0;
+    for (int n = 0; n &lt; 32; n++) {
+        if (n == size) {
+            moved = moved + n;
+            size = size + 4;
+        }
+    }
+    printf(&quot;Room: %d\n&quot;, size);
+    printf(&quot;Moved: %d\n&quot;, moved);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Room: 64
+Moved: 60</pre>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Room: 64\nMoved: 20(?![\s\S])">The room grows to four times its size now: 64 places for 32 values. Make it twice as large.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the loop line with n &lt; 32.</template>
+<template data-fix-hint data-phase="variant-fail">The page added 64 values, and Output did not show Room: 64 and Moved: 60. Let the program work out both.</template>
+<template data-hint-general>Each time the room is full, the program moves every value in it. Fewer, larger growths move fewer values. How large should the new room be?</template>
+<template data-fix-pass>The room doubles, so it grows only at 4, 8 and 16 values: 4 + 8 + 16 = 28 moves.</template>
+<template data-answer data-answer-lines="9"><p>Make the room twice as large:</p>
+<pre class="code-block">            size = size * 2;</pre>
+<p>The room grows only when it holds 4, 8 and 16 values.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 16.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 16.6 Predict, then count</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 16.4 Best case and worst case</a><a rel="next" href="../lesson-6/">Next: 16.6 Predict, then count</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
