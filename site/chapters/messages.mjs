@@ -168,7 +168,7 @@ export function fixVerdict(result, spec) {
     // After the output here, so its hint can say that the output is right.
     else if (sourceRule(spec, source) >= 0) phase = 'source';
     else if (spec.noWarnings && warnings.trim()) phase = 'warning';
-    else return {phase: 'pass', pass: true, hint: -1, judged};
+    else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source), judged};
   } else if (!run || run.expired || run.status === 124) phase = 'timeout';
   else if (run.status) phase = 'status';
   // A source rule: a hint with phase "source" names a construct the fix must not
@@ -180,7 +180,7 @@ export function fixVerdict(result, spec) {
   else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
   else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
-  else return {phase: 'pass', pass: true, hint: -1};
+  else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source)};
   // The faulty program as given gets the general hint.
   if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
   const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
@@ -287,6 +287,14 @@ const sourceRule = (spec, source) => {
     (item.source === undefined || new RegExp(item.source, 'm').test(strings)) &&
     (item.code === undefined || new RegExp(item.code, 'm').test(code)) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+};
+
+// Which words a right program gets: a fix may be right in more than one way, and the
+// page's words for one way would be false for another. spec.passes holds a "code" pattern
+// (read as a source rule's) for each other text; -1 is the page's usual text.
+const praise = (spec, source) => {
+  const {code} = splitSource(source);
+  return (spec.passes ?? []).findIndex(pattern => new RegExp(pattern, 'm').test(code));
 };
 
 export const stringText = source => splitSource(source).strings;
