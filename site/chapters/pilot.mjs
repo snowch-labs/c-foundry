@@ -108,7 +108,9 @@ function formOf(article) {
     back: section.querySelector('[data-fix-back]'),
     source: section.querySelector('[data-fix-source]'),
     fixFeedback: section.querySelector('[data-fix-feedback]'),
-    pass: section.querySelector('template[data-fix-pass]'),
+    pass: section.querySelector('template[data-fix-pass]:not([data-when-code])'),
+    // Words for a program that is right in another way than the page's answer.
+    passes: [...section.querySelectorAll('template[data-fix-pass][data-when-code]')],
     general: section.querySelector('template[data-hint-general]'),
     hints,
     donebar: article.querySelector('[data-donebar]'),
@@ -135,6 +137,7 @@ function fixSpec(section, hints, variantTarget) {
       also: data.fixVariantAlsoPattern ? {pattern: data.fixVariantAlsoPattern, replacement: data.fixVariantAlsoReplacement,
         find: data.fixVariantAlsoFind} : null} : null,
     hints: hintRules(hints),
+    passes: [...section.querySelectorAll('template[data-fix-pass][data-when-code]')].map(item => item.dataset.whenCode),
   };
 }
 
@@ -1578,7 +1581,8 @@ export function mount(main, {runner, environment, built}) {
     const heading = document.createElement('strong');
     if (verdict.pass) {
       heading.textContent = 'Fixed.';
-      box.replaceChildren(heading, ' ', form.pass ? form.pass.content.cloneNode(true) : 'Your program prints the expected output.');
+      const words = form.passes[verdict.praise] ?? form.pass;
+      box.replaceChildren(heading, ' ', words ? words.content.cloneNode(true) : 'Your program prints the expected output.');
       if (verdict.judged) box.append(' ', typedSets(spec.inputs));
       lesson.steps?.passed(text);
       // A later change to the right program gets three tries of its own.
