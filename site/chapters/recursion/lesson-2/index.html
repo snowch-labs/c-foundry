@@ -128,11 +128,14 @@ close 3</pre>
 </ol>
 <div class="fig-go" data-frames-go hidden><button type="button" data-frames-back>Back</button><span data-frames-at></span><button type="button" data-frames-next>Next</button></div>
 </figure>
+<div class="whole-program">
+<p class="whole-label">The program as a whole</p>
 <p>Just after open 1, three calls of down are open. Each open call has its own n: when down(1) ends, the n of down(2) still holds 2.</p>
 <p>The newest open call always ends first. That is why the close lines come in the opposite order to the open lines. In <a href="../../find-faults/lesson-5/">Lesson 15.5</a>, the GDB command backtrace listed the calls that are still open in the same way: the newest first.</p>
 <h3>Watch for</h3>
 <p>A line after the call, such as line 8, runs only when the call has ended, and every call that it made has ended too. A line before the call, such as line 4, runs on the way in.</p>
 <p class="takeaway"><strong>Remember:</strong> A call stays open until it ends, and each open call keeps its own variables. The newest open call ends first.</p>
+</div>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
