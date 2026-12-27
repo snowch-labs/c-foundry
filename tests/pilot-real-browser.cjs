@@ -270,6 +270,7 @@ const PART = process.env.PART || 'all';
         assert.match(await page.textContent('#lesson-3 [data-hint]'), /^The linker found no definition of area in any file\. main\.c uses it\. The linker names no line\.$/);
       },
       'counting-work': async () => starters(),
+      'searching': async () => starters(),
     };
     const chapterChecks = async name => {
       chapter = name;

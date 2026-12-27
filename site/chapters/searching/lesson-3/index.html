@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>17.3 Sorted first · Chapter 17 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=adf70f27801d">
+<link rel="stylesheet" href="../../../c-foundry.css?v=adf70f27801d">
+<script src="../../../theme.js?v=adf70f27801d"></script>
+<script type="module" src="../../../app.mjs?v=adf70f27801d"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 17: Searching</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="searching-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">17.3 Sorted first</h1>
+<div class="intro">
+<p>The search keeps one half because the list is sorted: when a[mid] is smaller than x, the values before mid are smaller too. This list is the same 8 values as before, but not sorted.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-searching-3">main.c<span class="visually-hidden"> for lesson 17.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 17.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</pre>
+<textarea id="code-searching-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="24" aria-describedby="position-searching-3">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[8] = {40, 3, 31, 12,
+                25, 8, 47, 20};
+    int x = 31;
+    int at = -1;
+    int lo = 0;
+    int hi = 8;
+    while (lo &lt; hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == x) {
+            at = mid;
+            break;
+        }
+        if (a[mid] &lt; x) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    printf(&quot;place %d\n&quot;, at);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-searching-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-searching-3" data-predict data-answer="B" data-answer-text="place -1">
+<p><span class="lesson-question" id="question-searching-3">31 is in the list, in place 2. What does line 22 show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-searching-3">
+<label class="lesson-choice"><input type="radio" name="predict-searching-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">place 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-searching-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">place -1</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The search never looks at place 2. Its first look is at 25 in place 4. 25 is smaller than 31, so line 17 keeps only places 5 to 7, and the 31 in place 2 is gone.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The first look is at 25 in place 4, smaller than 31, so line 17 keeps only places 5 to 7. The 31 in place 2 is gone, and the search does not find it.</template>
+<template data-feedback=""><strong>Answer: place -1.</strong> The first look is at 25 in place 4, smaller than 31, so line 17 keeps only places 5 to 7. The 31 in place 2 is gone, and the search does not find it.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Did the search find the 31?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 17.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-searching-3">Output<span class="visually-hidden"> of lesson 17.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-searching-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>place -1</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 150" role="img" aria-label="Two rows of the list 40, 3, 31, 12, 25, 8, 47, 20, which is not sorted. Row 1: the search looks at 25 in place 4. 25 is smaller than 31, so row 2 keeps only places 5 to 7: 8, 47 and 20. The 31 in place 2 is gone from the search, so the search cannot find it."><text class="fig-under" x="6" y="16" text-anchor="start">look 1: 25 is smaller than 31</text><rect class="fig-box" x="6" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="22.5" y="45" text-anchor="middle">40</text><rect class="fig-box" x="42" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="58.5" y="45" text-anchor="middle">3</text><rect class="fig-box" x="78" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="94.5" y="45" text-anchor="middle">31</text><rect class="fig-box" x="114" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="130.5" y="45" text-anchor="middle">12</text><rect class="fig-box is-hot" x="150" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="166.5" y="45" text-anchor="middle">25</text><rect class="fig-box" x="186" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="202.5" y="45" text-anchor="middle">8</text><rect class="fig-box" x="222" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="238.5" y="45" text-anchor="middle">47</text><rect class="fig-box" x="258" y="24" width="33" height="30" rx="3"/><text class="fig-name" x="274.5" y="45" text-anchor="middle">20</text><text class="fig-under" x="6" y="86" text-anchor="start">left: places 5 to 7 only</text><text class="fig-under" x="22.5" y="114" text-anchor="middle">40</text><text class="fig-under" x="58.5" y="114" text-anchor="middle">3</text><text class="fig-under" x="94.5" y="114" text-anchor="middle">31</text><text class="fig-under" x="130.5" y="114" text-anchor="middle">12</text><text class="fig-under" x="166.5" y="114" text-anchor="middle">25</text><rect class="fig-box" x="186" y="94" width="33" height="30" rx="3"/><text class="fig-name" x="202.5" y="115" text-anchor="middle">8</text><rect class="fig-box" x="222" y="94" width="33" height="30" rx="3"/><text class="fig-name" x="238.5" y="115" text-anchor="middle">47</text><rect class="fig-box" x="258" y="94" width="33" height="30" rx="3"/><text class="fig-name" x="274.5" y="115" text-anchor="middle">20</text><text class="fig-under is-hot" x="94.5" y="145" text-anchor="middle">31 is gone</text></svg>
+<figcaption>The search takes the values left of 25 to be smaller, and throws them away, with the 31 among them.</figcaption>
+</figure>
+<p>The invariant of <a href="../lesson-2/">Lesson 17.2</a> needs a sorted list: values left of lo smaller than x. Here 40 and 31 stand left of 25, so the sentence is false after the first look, and the answer is wrong. The program shows no error: it gives a wrong place.</p>
+<p>So sort the list first, from small to large, the order in which the search keeps its halves. qsort does that with a function that compares two values, as in <a href="../../more-pointers/lesson-5/">Lesson 11.5</a>. A result below 0 puts the value at a first:</p>
+<pre class="code-block">int order(const void *a,
+          const void *b) {
+    const int *x = a;
+    const int *y = b;
+    return *x - *y;
+}</pre>
+<pre class="code-block">qsort(a, 8, sizeof a[0], order);</pre>
+<p>After that, 31 is in place 5, and the search finds it there. Sorting takes more steps than one search, so it pays when a program searches the same list many times. A table of rows is often kept sorted for this.</p>
+<h3>Watch for</h3>
+<p>The search and the sort must use the same order. A list sorted from large to small is sorted too, but this search keeps the wrong half in it.</p>
+<p class="takeaway"><strong>Remember:</strong> Binary search works only on a sorted list, in the order that the search expects. On another list it can miss a value that is there, without any error.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In lines 4 and 5, put the values in order: 3, 8, 12, 20, 25, 31, 40, 47. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-searching-3" data-fix data-fix-no-warnings data-fix-variant-pattern="want = 27;" data-fix-variant-replacement="want = 9;" data-fix-variant-find="the line that sets want to 27" data-fix-variant-change="want to 9" aria-label="Fix this code">
+<p data-fix-goal>The program sorts a list of ids with qsort, and then searches it for 27. In a list from small to large, 27 is in place 4. The program shows place -1: the list comes out in the wrong order for the search.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>27 at place 4</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int order(const void *a,
+          const void *b) {
+    const int *p = a;
+    const int *q = b;
+    return *q - *p;
+}
+
+int main(void) {
+    int id[6] = {14, 3, 27,
+                 9, 41, 22};
+    qsort(id, 6, sizeof id[0],
+          order);
+    int want = 27;
+    int at = -1;
+    int low = 0;
+    int high = 6;
+    while (low &lt; high) {
+        int m = (low + high) / 2;
+        if (id[m] == want) {
+            at = m;
+            break;
+        }
+        if (id[m] &lt; want) {
+            low = m + 1;
+        } else {
+            high = m;
+        }
+    }
+    printf(&quot;%d at place %d\n&quot;,
+           want, at);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>9 at place 1</pre>
+<template data-fix-hint data-phase="timeout">The loop ran on and on: in some round, low and high stayed the same. Each round must make the places that are left fewer.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])27 at place 1(?![\s\S])">Now the search fits the list, but the list goes from large to small, and 27 is in place 1. Sort the list from small to large.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets want to 27.</template>
+<template data-fix-hint data-phase="variant-fail">The page set want to 9, and Output did not show 9 at place 1. Let qsort sort the list, and let the search find the place.</template>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-hint-general>Which order does qsort give the ids now? Write them down, and follow the search for 27 in that list.</template>
+<template data-fix-pass>qsort sorts the ids from small to large, the order the search expects: 3, 9, 14, 22, 27, 41, with 27 in place 4.</template>
+<template data-answer data-answer-lines="8"><p>Hand back a number below 0 when the value at a is the smaller one:</p>
+<pre class="code-block">    return *p - *q;</pre>
+<p>With *q - *p, qsort put the large ids first, and the search kept the wrong half.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 17.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 17.4 Where a value goes</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 17.2 Why the search is right</a><a rel="next" href="../lesson-4/">Next: 17.4 Where a value goes</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
