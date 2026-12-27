@@ -27,7 +27,7 @@ class Write(unittest.TestCase):
                 typed = re.search(r'data-task-inputs>(.*?)</script>', page, re.S)
                 target = re.search(r'<pre data-target>(.*?)</pre>', page, re.S)
                 for item in json.loads(typed[1]) if typed else [{'lines': [], 'turns': [unescape(target[1]) + '\n']}]:
-                    out = subprocess.run([f'{folder}/p'], input='\n'.join(item['lines']) + '\n', capture_output=True, text=True, timeout=10)
+                    out = subprocess.run([f'{folder}/p'], cwd=folder, input='\n'.join(item['lines']) + '\n', capture_output=True, text=True, timeout=10)
                     self.assertEqual((out.returncode, out.stdout), (0, ''.join(item['turns'])))
             order = [item['folder'] for part in contents.read_plan() for item in part['chapters']]
             seen = set()

@@ -27,6 +27,7 @@ SHOW, FORMAT, TEXT = 'Show and read', 'Conversions in the text of printf', 'Work
 KEEP, COUNT = 'Keep a value', 'Work with numbers'
 CHOOSE, REPEAT = 'Choose', 'Repeat'
 OWN, ADDRESS, TOP, BUILD = 'Functions and checks', 'Pointers', 'Lines at the top', 'Messages of the compiler'
+FILES = 'Files'
 
 
 def function(name, group, title, what, example, **more):
@@ -51,7 +52,8 @@ ENTRIES = [
              'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored.',
              before='int apples = 0;', after='printf("%d\\n", apples);', typed='7\n', shows='7\n', words='read input type'),
     function('fgets', SHOW, 'fgets(array, places, stdin)', 'Reads a whole line, with its spaces, into an array.',
-             'fgets(name, 20, stdin);', note='At most 19 characters go in, because the zero byte needs a place. The line break is stored too.',
+             'fgets(name, 20, stdin);', note='At most 19 characters go in, because the zero byte needs a place. The line break is stored too. '
+             'Give a file in place of stdin to read a line of the file. At the end of the file, it hands back NULL.',
              before='char name[20];', after='printf("%s", name);', typed='Ada Lovelace\n', shows='Ada Lovelace\n', words='read input line type'),
 
     sign('%d', '%d', 'Shows an int, a whole number.', 'printf("%d\\n", 42);', '42\n', text=r'%-?\d*d', words='number integer'),
@@ -221,6 +223,24 @@ ENTRIES = [
              note='stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.', words='header library'),
     language('main', TOP, 'int main(void) { … }', 'The program starts at the first line of this function.', 'int main(void) {\n    return 0;\n}', 'The main Function',
              whole=True, shows='', code=r'\bmain\b', words='start begin'),
+    function('fopen', FILES, 'fopen(name, way)', 'Opens a file and hands back a FILE pointer that leads to it.',
+             'FILE *f = fopen("notes.txt", "w");', note='"r" reads, "w" makes the file new and empty, and "a" adds at its end. '
+             'Add b for bytes, as in "rb". The result is NULL if the file cannot be opened.',
+             after='if (f == NULL) {\n    return 1;\n}\nfprintf(f, "Hi\\n");\nfclose(f);\nprintf("Saved\\n");', shows='Saved\n', words='file open read write append'),
+    function('fprintf', FILES, 'fprintf(file, text, values)', 'Works like printf, but writes into the file that its first value leads to.',
+             'fprintf(f, "%d points\\n", 12);', page='printf', before='FILE *f = fopen("pts.txt", "w");\nif (f == NULL) {\n    return 1;\n}',
+             after='fclose(f);\nprintf("Written\\n");', shows='Written\n', words='file write print text'),
+    function('fclose', FILES, 'fclose(file)', 'Closes a file. It writes what the program kept back, and ends the work with the file.',
+             'fclose(f);', before='FILE *f = fopen("pts.txt", "w");\nif (f == NULL) {\n    return 1;\n}\nfprintf(f, "12\\n");',
+             after='printf("Closed\\n");', shows='Closed\n', words='file close end'),
+    function('fwrite', FILES, 'fwrite(array, size, count, file)', 'Writes bytes into a file as they are: count pieces of size bytes each.',
+             'fwrite(b, 1, 4, f);', page='fread', note='Open the file with "wb". The call hands back how many pieces it wrote.',
+             before='unsigned char b[4] = {1, 2, 3, 4};\nFILE *f = fopen("b.bin", "wb");\nif (f == NULL) {\n    return 1;\n}',
+             after='fclose(f);\nprintf("4 bytes\\n");', shows='4 bytes\n', words='file write bytes binary'),
+    function('fread', FILES, 'fread(array, size, count, file)', 'Reads bytes from a file into an array, and hands back how many pieces it read.',
+             'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.',
+             before='unsigned char b[4];\nFILE *f = fopen("main.c", "rb");\nif (f == NULL) {\n    return 1;\n}',
+             after='fclose(f);\nprintf("%zu\\n", got);', shows='4\n', words='file read bytes binary end'),
     {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
      'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
      'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',

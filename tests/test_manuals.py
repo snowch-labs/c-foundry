@@ -35,7 +35,7 @@ class Manuals(unittest.TestCase):
                 loose = ['-Wno-format-truncation'] if entry.get('loose') else []
                 built = subprocess.run([gcc, '-std=c17', '-Wall', '-Wextra', '-Werror', *loose, source, '-o', program], capture_output=True, text=True)
                 self.assertEqual(built.returncode, 0, built.stderr)
-                ran = subprocess.run([program], input=entry.get('typed', ''), capture_output=True, text=True, timeout=10)
+                ran = subprocess.run([program], cwd=folder, input=entry.get('typed', ''), capture_output=True, text=True, timeout=10)
                 self.assertEqual((ran.returncode, ran.stdout), (0, entry['shows']))
 
     def test_entries_are_short_and_plain(self):

@@ -204,14 +204,15 @@ const assert = require('node:assert/strict');
       const out = text => ({compile: ok, run: {...ok, out: text + '\n'}});
       const error = {compile: {status: 1, err: 'main.c: In function \u2018main\u2019:\nmain.c:5:20: error: expected \u2018;\u2019 before \u2018return\u2019\n'}};
       // Lesson 4.7's program stops itself: a message of the system and a status, and nothing printed.
-      const stopped = {compile: ok, run: {status: starterStatus, out: '', err: starterError + '\n'}};
+      // Lesson 13.3's program prints its message, then hands back 1 from main.
+      const stopped = {compile: ok, run: {status: starterStatus, out: starterError ? '' : starter + '\n', err: starterError ? starterError + '\n' : ''}};
       yield {id, key: 'c-foundry:pilot:' + id, address, ...given,
-        shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starterStatus ? stopped.run.err : starter,
+        shown: starterBuildFails ? 'Compiler errors:\n' + error.compile.err : starterError ? stopped.run.err : starter,
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
-        ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
+        ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {1: 'Program exited with status 1.', 134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
-        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' :
-          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12}[chapter] + '.' + (Number(number) + 1)}`};
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' : id === 'files-7' ? 'Chapter 13 task' :
+          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12, files: 13}[chapter] + '.' + (Number(number) + 1)}`};
     }
   };
   const guess = async (page, one, value) => {

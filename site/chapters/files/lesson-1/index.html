@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>13.1 Writing to a file · Chapter 13 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d64d5709adce">
+<script src="../../../theme.js?v=d64d5709adce"></script>
+<script type="module" src="../../../app.mjs?v=d64d5709adce"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Lesson 1 of 7</span></p>
+<article id="lesson-1" data-lesson="files-1" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">13.1 Writing to a file</h1>
+<div class="intro">
+<p>A program forgets its variables when it ends. To keep data for later, it writes the data into a file. The function <code>fopen</code> opens a file and hands back a pointer of the type <code>FILE</code> that leads to it.</p>
+<p>Line 4 opens buy.txt to write, with "w". The function fprintf works like printf, but writes into the file that its first value leads to. Line 8 closes the file with fclose.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-files-1">main.c<span class="visually-hidden"> for lesson 13.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 13.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="code-files-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10" aria-describedby="position-files-1">#include &lt;stdio.h&gt;
+
+int main(void) {
+    FILE *f = fopen(&quot;buy.txt&quot;, &quot;w&quot;);
+    fprintf(f, &quot;milk %d\n&quot;, 2);
+    fprintf(f, &quot;eggs %d\n&quot;, 6);
+    printf(&quot;Saved 2 lines\n&quot;);
+    fclose(f);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-files-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-files-1" data-predict data-answer="B" data-answer-text="Saved 2 lines">
+<p><span class="lesson-question" id="question-files-1">Lines 5 and 6 call fprintf, and line 7 calls printf. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-files-1">
+<label class="lesson-choice"><input type="radio" name="predict-files-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">milk 2
+eggs 6
+Saved 2 lines</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Saved 2 lines</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">milk 2
+eggs 6</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The function fprintf writes into the file that f leads to, and not to Output. Only printf writes to Output.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The two lines from fprintf went into the file buy.txt. Only printf writes to Output.</template>
+<template data-feedback="C"><strong>You chose C.</strong> Opening a file does not change printf: it always writes to Output. Only fprintf with f writes into the file.</template>
+<template data-feedback=""><strong>Answer: Saved 2 lines.</strong> The two lines from fprintf went into the file buy.txt. Only printf writes to Output.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Where did the lines milk 2 and eggs 6 go?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 13.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-files-1">Output<span class="visually-hidden"> of lesson 13.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-files-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Saved 2 lines</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 186" role="img" aria-label="Two arrows. printf leads to Output, which shows Saved 2 lines. fprintf leads to the file buy.txt, which holds milk 2 and eggs 6."><text class="fig-tag" x="8" y="62" text-anchor="start">printf</text><path class="fig-arrow" d="M92 56 L138 56"/><path class="fig-head" d="M150 56 L138 62.5 L138 49.5 Z"/><text class="fig-under" x="160" y="28" text-anchor="start">Output</text><rect class="fig-box" x="152" y="36" width="200" height="40" rx="6"/><text class="fig-name" x="168" y="61" text-anchor="start">Saved 2 lines</text><text class="fig-tag" x="8" y="150" text-anchor="start">fprintf</text><path class="fig-arrow" d="M92 144 L138 144"/><path class="fig-head" d="M150 144 L138 150.5 L138 137.5 Z"/><text class="fig-under" x="160" y="104" text-anchor="start">the file buy.txt</text><rect class="fig-box is-hot" x="152" y="112" width="200" height="66" rx="6"/><text class="fig-name" x="168" y="138" text-anchor="start">milk 2</text><text class="fig-name" x="168" y="164" text-anchor="start">eggs 6</text></svg>
+<figcaption>fprintf writes into the file, and printf writes to Output.</figcaption>
+</figure>
+<p>With "w", fopen makes the file buy.txt in the folder where the program runs. If the file is there already, "w" empties it first. Until fclose, the program may keep some of the text back, to write it in one go. fclose writes the rest and ends the work with the file.</p>
+<h3>Watch for</h3>
+<p>When fopen cannot open the file, it hands back NULL. This program does not check that yet. Lesson 13.3 shows how.</p>
+<p class="takeaway"><strong>Remember:</strong> To write into a file, open it with "w", write with fprintf, and close it with fclose.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Add the line below under line 6, and change the 2 in line 7 to 3. Predict Output.<pre class="code-block"><code>    fprintf(f, &quot;bread %d\n&quot;, 1);</code></pre></li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-files-1" data-fix data-fix-variant-pattern="\{12, 9, 15\}" data-fix-variant-replacement="{12, 9, 20}" data-fix-variant-find="the line that sets the points to 12, 9 and 15" data-fix-variant-change="the last point as 20" aria-label="Fix this code">
+<p data-fix-goal>The program should write the three points into pts.txt, and show only their sum in Output. Output stays empty. One line writes the sum into the file.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Sum: 36</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int pts[3] = {12, 9, 15};
+    int sum = 0;
+    FILE *f = fopen(&quot;pts.txt&quot;, &quot;w&quot;);
+    for (int i = 0; i &lt; 3; i++) {
+        fprintf(f, &quot;%d\n&quot;, pts[i]);
+        sum = sum + pts[i];
+    }
+    fprintf(f, &quot;Sum: %d\n&quot;, sum);
+    fclose(f);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Sum: 41</pre>
+<template data-fix-hint data-phase="output" data-when-output="^12\n9\n15">The points show in Output now, and the file holds only the sum. The points belong in the file, and only the sum in Output.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets the points to 12, 9 and 15.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last point to 20, and Output did not show Sum: 41. Show the sum that the program worked out.</template>
+<template data-hint-general>Every line of this program writes into the file, so Output stays empty. Which function writes to Output?</template>
+<template data-fix-pass>printf writes to Output, and fprintf with f writes into the file.</template>
+<template data-answer data-answer-lines="11"><p>Show the sum with printf:</p>
+<pre class="code-block">    printf(&quot;Sum: %d\n&quot;, sum);</pre>
+<p>Only the points go into the file now.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 13.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 13.2 Reading a file back</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../../bits-bytes/task/">Previous: Chapter 12 task: bytes in an agreed order</a><a rel="next" href="../lesson-2/">Next: 13.2 Reading a file back</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>13.5 Bytes in a file · Chapter 13 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d64d5709adce">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d64d5709adce">
+<script src="../../../theme.js?v=d64d5709adce"></script>
+<script type="module" src="../../../app.mjs?v=d64d5709adce"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="files-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">13.5 Bytes in a file</h1>
+<div class="intro">
+<p>fprintf writes text. To write bytes as they are, open the file with "wb", b for bytes, and write with fwrite. The function <code>fread</code> reads bytes back.</p>
+<p>Lines 7 to 10 split 1000 into four bytes, the lowest byte first, as in Lesson 12.6. Line 15 writes from b pieces of 1 byte, 4 of them.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-files-5">main.c<span class="visually-hidden"> for lesson 13.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 13.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</pre>
+<textarea id="code-files-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="28" aria-describedby="position-files-5">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint32_t n = 1000;
+    uint8_t b[4];
+    for (int i = 0; i &lt; 4; i++) {
+        int shift = 8 * i;
+        b[i] = (n &gt;&gt; shift) &amp; 0xff;
+    }
+    FILE *f = fopen(&quot;n.bin&quot;, &quot;wb&quot;);
+    if (f == NULL) {
+        return 1;
+    }
+    fwrite(b, 1, 4, f);
+    fclose(f);
+    uint8_t in[4];
+    f = fopen(&quot;n.bin&quot;, &quot;rb&quot;);
+    if (f == NULL) {
+        return 1;
+    }
+    fread(in, 1, 4, f);
+    fclose(f);
+    printf(&quot;%02x %02x %02x %02x\n&quot;,
+           in[0], in[1],
+           in[2], in[3]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-files-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-files-5" data-predict data-answer="A" data-answer-text="e8 03 00 00">
+<p><span class="lesson-question" id="question-files-5">Line 22 reads the four bytes of n.bin back. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-files-5">
+<label class="lesson-choice"><input type="radio" name="predict-files-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">e8 03 00 00</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">31 30 30 30</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-files-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">00 00 03 e8</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> fwrite wrote the bytes of b as they are, b[0] first, and fread read them back in the same order.</template>
+<template data-feedback="B"><strong>You chose B.</strong> Those are the codes of the characters 1, 0, 0 and 0: what fprintf would write for 1000 as text. fwrite writes the bytes of b as they are.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A file keeps the bytes in the order in which they were written. b[0] holds the lowest byte, e8, and fwrite writes it first.</template>
+<template data-feedback=""><strong>Answer: e8 03 00 00.</strong> fwrite wrote the bytes of b as they are, b[0] first, and fread read them back in the same order.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which byte comes first in the file?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 13.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-files-5">Output<span class="visually-hidden"> of lesson 13.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-files-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>e8 03 00 00</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 204" role="img" aria-label="Two rows of four bytes. The file n.bin, written with fwrite, holds e8, 03, 00 and 00, byte 0 to byte 3. The number 1000 written as text with fprintf would be 31, 30, 30 and 30, the codes of the digits 1, 0, 0 and 0."><text class="fig-under" x="8" y="22" text-anchor="start">n.bin, written with fwrite</text><text class="fig-under" x="8" y="124" text-anchor="start">1000 as text, with fprintf</text><rect class="fig-box is-hot" x="8" y="32" width="80" height="40" rx="6"/><text class="fig-value" x="48" y="60" text-anchor="middle">e8</text><text class="fig-under" x="48" y="92" text-anchor="middle">byte 0</text><rect class="fig-box" x="8" y="134" width="80" height="40" rx="6"/><text class="fig-value" x="48" y="162" text-anchor="middle">31</text><text class="fig-under" x="48" y="194" text-anchor="middle">the digit 1</text><rect class="fig-box is-hot" x="96" y="32" width="80" height="40" rx="6"/><text class="fig-value" x="136" y="60" text-anchor="middle">03</text><text class="fig-under" x="136" y="92" text-anchor="middle">byte 1</text><rect class="fig-box" x="96" y="134" width="80" height="40" rx="6"/><text class="fig-value" x="136" y="162" text-anchor="middle">30</text><text class="fig-under" x="136" y="194" text-anchor="middle">the digit 0</text><rect class="fig-box is-hot" x="184" y="32" width="80" height="40" rx="6"/><text class="fig-value" x="224" y="60" text-anchor="middle">00</text><text class="fig-under" x="224" y="92" text-anchor="middle">byte 2</text><rect class="fig-box" x="184" y="134" width="80" height="40" rx="6"/><text class="fig-value" x="224" y="162" text-anchor="middle">30</text><text class="fig-under" x="224" y="194" text-anchor="middle">the digit 0</text><rect class="fig-box is-hot" x="272" y="32" width="80" height="40" rx="6"/><text class="fig-value" x="312" y="60" text-anchor="middle">00</text><text class="fig-under" x="312" y="92" text-anchor="middle">byte 3</text><rect class="fig-box" x="272" y="134" width="80" height="40" rx="6"/><text class="fig-value" x="312" y="162" text-anchor="middle">30</text><text class="fig-under" x="312" y="194" text-anchor="middle">the digit 0</text></svg>
+<figcaption>fwrite writes the four bytes of the number. As text, 1000 would be the codes of its four digits.</figcaption>
+</figure>
+<p>The file holds four bytes and nothing else. A program that reads n.bin must know that they are one number, with the lowest byte first. Such an agreement is called the format of the file. A program that reads the bytes in another order gets another number.</p>
+<h3>Watch for</h3>
+<p>On Linux, "w" and "wb" do the same. On some other systems, "w" changes the line breaks that a program writes. So a file of bytes needs "wb" to write and "rb" to read.</p>
+<p class="takeaway"><strong>Remember:</strong> fwrite writes bytes as they are, and fread reads them back. The program that reads must use the order of the program that wrote.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 1000 in line 5 to 258. Predict the four bytes.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-files-5" data-fix data-fix-variant-pattern="n = 1000\b" data-fix-variant-replacement="n = 70000" data-fix-variant-find="the line that sets n to 1000" data-fix-variant-change="n as 70000" aria-label="Fix this code">
+<p data-fix-goal>The program saves the number 1000 in s.bin, and reads it back. Output should show 1000, but shows 3892510720. The part that writes and the part that reads do not agree on the order of the bytes.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>1000</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    uint32_t n = 1000;
+    uint8_t b[4];
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (n &gt;&gt; move) &amp; 0xff;
+    }
+    FILE *f = fopen(&quot;s.bin&quot;, &quot;wb&quot;);
+    if (f == NULL) {
+        return 1;
+    }
+    fwrite(b, 1, 4, f);
+    fclose(f);
+    uint8_t in[4] = {0, 0, 0, 0};
+    f = fopen(&quot;s.bin&quot;, &quot;rb&quot;);
+    if (f == NULL) {
+        return 1;
+    }
+    fread(in, 1, 4, f);
+    fclose(f);
+    uint32_t got = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 24 - 8 * i;
+        uint32_t part = in[i];
+        got = got | (part &lt;&lt; move);
+    }
+    printf(&quot;%u\n&quot;, got);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>70000</pre>
+<template data-fix-hint data-phase="variant-missing">Keep the line that sets n to 1000.</template>
+<template data-fix-hint data-phase="variant-fail">The page set n to 70000, and Output did not show 70000. Let the program read back the number that it wrote.</template>
+<template data-hint-general>The part that writes puts the lowest byte in place 0. The part that reads moves the byte of place 0 by 24 places, as if it were the highest byte.</template>
+<template data-fix-pass>Both parts use the same order now, so the number comes back as it was written.</template>
+<template data-answer data-answer-lines="25"><p>Read the bytes in the order in which they were written:</p>
+<pre class="code-block">        int move = 8 * i;</pre>
+<p>Place 0 holds the lowest byte, which does not move.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 13.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 13.6 A file that is cut short</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 13.4 Adding to a file</a><a rel="next" href="../lesson-6/">Next: 13.6 A file that is cut short</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.3">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.3.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 275,353 bytes (275 KB). SHA-256 <code>1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3">runtime-linux v0.2.0-rc.3 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
