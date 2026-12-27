@@ -22,7 +22,7 @@
 <article id="chapter-task" data-lesson="recursion-task" data-timeout="10" data-typed="number" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 18 task: everyone in a team</h1>
 <div class="intro">
-<p>A table of staff names the boss of each person by row number, in the array boss. Ada, in row 0, has no boss. The program asks for a row until you type a number that is not a row, such as -1. For each row it shows the person and everyone under them, and the size of their team: everyone under them, at any depth.</p>
+<p>A table of staff names the boss of each person by row number, in the array boss, outside every function as in <a href="../lesson-6/">Lesson 18.6</a>. Ada, in row 0, has no boss. The program asks for a row until you type a number that is not a row, such as -1. For each row it shows the person and everyone under them, and the size of their team: everyone under them, at any depth.</p>
 <p>Write show, which prints the people as show printed the rows in <a href="../lesson-6/">Lesson 18.6</a>, and team, which counts them.</p>
 </div>
 <h2>What your program should show</h2>
@@ -155,8 +155,8 @@ int team(int row) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["4", "-1"], "turns": ["Row? ", "Eve\n  Gus\n    Ivy\n  Hal\nTeam: 3\nRow? ", ""]}, {"lines": ["-1"], "turns": ["Row? ", ""]}, {"lines": ["3", "-1"], "turns": ["Row? ", "Dee\nTeam: 0\nRow? ", ""]}, {"lines": ["0", "-1"], "turns": ["Row? ", "Ada\n  Ben\n    Dee\n    Eve\n      Gus\n        Ivy\n      Hal\n  Cy\n    Finn\nTeam: 8\nRow? ", ""]}, {"lines": ["1", "2", "-1"], "turns": ["Row? ", "Ben\n  Dee\n  Eve\n    Gus\n      Ivy\n    Hal\nTeam: 5\nRow? ", "Cy\n  Finn\nTeam: 1\nRow? ", ""]}, {"lines": ["8", "6", "-1"], "turns": ["Row? ", "Ivy\nTeam: 0\nRow? ", "Gus\n  Ivy\nTeam: 1\nRow? ", ""]}, {"lines": ["9"], "turns": ["Row? ", ""]}]</script>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n    Ivy\n  Hal\nTeam: 2\nRow\? (?![\s\S])"><span>Your Team line counts only the people right under the row. Count everyone under each of them too: add 1 and team(i) for each person i whose boss is row.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n  Hal\nTeam: \d+\nRow\? (?![\s\S])"><span>Your program shows only the people right under the row. show must call itself for each of them, so that the people under them come too.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n    Ivy\n  Hal\nTeam: 2\nRow\? (?![\s\S])"><span>Your Team line leaves out some people under the row. Does team look at every person, and add 1 and team(i) for each person i whose boss is row?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Eve\n  Gus\n  Hal\nTeam: \d+\nRow\? (?![\s\S])"><span>Your program leaves out people further down. Does show look at every person, and call itself for each person whose boss is row?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?!Eve\n  Gus\n    Ivy\n  Hal\n) *Eve\n *Gus\n *Ivy\n *Hal\nTeam: \d+\nRow\? (?![\s\S])"><span>Each name is right, but the spaces are not. Each call of show for a person under row gets d + 1, and the line starts with two spaces for each step.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does each loop stay inside the arrays, and does each call of show and team go to a person under row?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does each loop come to its end, and each call go to a person under row?</span></template>

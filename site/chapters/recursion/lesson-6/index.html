@@ -22,7 +22,7 @@
 <article id="lesson-6" data-lesson="recursion-6" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">18.6 A tree in a table</h1>
 <div class="intro">
-<p>A row of a table can name another row. In this table, the array up holds the number of the row that each row is under. shop has -1: it is under no row.</p>
+<p>A row of a table can name another row. The arrays name and up stand outside every function, as in <a href="../../several-files/lesson-6/">Lesson 14.6</a>, and name is an array of texts, as in <a href="../../find-faults/lesson-5/">Lesson 15.5</a>. up holds the number of the row that each row is under. shop has -1: it is under no row.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 300 146" role="img" aria-label="The rows of the table as a tree. Row 0, shop, is at the top. Under it are row 1, food, and row 2, drinks. Under food is row 3, bread. Under drinks are row 4, milk, and row 5, tea."><path class="fig-arrow is-copy" d="M150 38 L82 58"/><path class="fig-arrow is-copy" d="M150 38 L218 58"/><path class="fig-arrow is-copy" d="M82 88 L82 108"/><path class="fig-arrow is-copy" d="M218 88 L172 108"/><path class="fig-arrow is-copy" d="M218 88 L257 108"/><rect class="fig-box" x="105" y="8" width="90" height="30" rx="3"/><text class="fig-name" x="150" y="28" text-anchor="middle">0 shop</text><rect class="fig-box" x="37" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="78" text-anchor="middle">1 food</text><rect class="fig-box" x="173" y="58" width="90" height="30" rx="3"/><text class="fig-name" x="218" y="78" text-anchor="middle">2 drinks</text><rect class="fig-box" x="37" y="108" width="90" height="30" rx="3"/><text class="fig-name" x="82" y="128" text-anchor="middle">3 bread</text><rect class="fig-box" x="130" y="108" width="84" height="30" rx="3"/><text class="fig-name" x="172" y="128" text-anchor="middle">4 milk</text><rect class="fig-box" x="220" y="108" width="74" height="30" rx="3"/><text class="fig-name" x="257" y="128" text-anchor="middle">5 tea</text></svg>
 <figcaption>Each row with its number. A line leads from a row to each row under it.</figcaption>
@@ -133,7 +133,7 @@ int main(void) {
 <p>show does the same for each row: print the row, then show each row under it. The loop on lines 13 to 17 finds the rows under row by their number in up. The loop goes on only when the call on line 15 has ended. So each row comes right before the rows under it, and all of food comes before drinks.</p>
 <p>Each call has its own d, and the call for a row one step down gets d + 1. Lines 9 to 11 print two spaces for each step.</p>
 <h3>Watch for</h3>
-<p>A table can name rows in a loop: food under bread, and bread under food. Then show calls itself for ever, until the stack is full, as in <a href="../lesson-4/">Lesson 18.4</a>. A tree has no such loop.</p>
+<p>A table can name rows in a loop, such as shop under bread: bread is under food, and food is under shop. Then show calls itself again and again, and the program runs on and on. A tree has no such loop.</p>
 <p class="takeaway"><strong>Remember:</strong> Show a tree with a function that handles one row and calls itself for each row under it. Each call keeps its own depth.</p>
 </div>
 <details class="lesson-try" open>
@@ -186,7 +186,7 @@ int main(void) {
 <template data-fix-hint data-phase="timeout">The program ran on and on: the calls of list did not end. Does each call go to a person who works for k, one step further down?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets boss.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Eve's boss to Ben, and Output did not show Eve with two -. Does the call for each person get one step more than the call for their boss?</template>
-<template data-hint-general>Follow list(1, 1) for Ben on paper. Dee works for Ben, so how many - should Dee get, and which step does the call on line 14 give?</template>
+<template data-hint-general>Follow the call for Ben on paper. Ben works for Ada, one step down, so how many - should Ben get, and which step does the call on line 14 give him?</template>
 <template data-fix-pass>The call for each person one step down gets step + 1, so each line has one more - than the line of the boss.</template>
 <template data-answer data-answer-lines="14"><p>The person r is one step below k:</p>
 <pre class="code-block">            list(r, step + 1);</pre>

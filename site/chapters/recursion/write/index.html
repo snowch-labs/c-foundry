@@ -47,7 +47,7 @@ shop &gt; drinks &gt; tea &gt; green</pre></div>
 int main(void) {
     return 0;
 }</pre></div></details>
-<details class="step-more"><summary>Hint 2: the order</summary><p>shop must come first, and the row you typed last. Call the function for the row above before the line that shows the name, as <code>up</code> printed the smaller numbers first in <a href="../lesson-2/">Lesson 18.2</a>.</p></details>
+<details class="step-more"><summary>Hint 2: the order</summary><p>shop must come first, and the row you typed last. Call the function for the row above before the line that shows the name, as the fix of <a href="../lesson-2/">Lesson 18.2</a> printed the smaller numbers first.</p></details>
 <details class="step-more"><summary>Hint 3: the base case</summary><p>Without a base case the calls never end. When the number above the row is -1, show the name with %s and make no call.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
 // the table: names and the rows above
@@ -69,6 +69,7 @@ int main(void) {
 <li>A function that hands back nothing, with <code>void</code> (<a href="../../functions/lesson-1/">Lesson 4.1</a>)</li>
 <li>A function that calls itself, with a base case (<a href="../lesson-1/">Lesson 18.1</a>)</li>
 <li>Lines after the call run on the way back (<a href="../lesson-2/">Lesson 18.2</a>)</li>
+<li>Variables outside every function (<a href="../../several-files/lesson-6/">Lesson 14.6</a>), and an array of texts (<a href="../../find-faults/lesson-5/">Lesson 15.5</a>)</li>
 <li>Rows that name the row they are under (<a href="../lesson-6/">Lesson 18.6</a>)</li>
 </ul>
 <p>The first line of your program includes <code>stdio.h</code> for printf and scanf.</p>
