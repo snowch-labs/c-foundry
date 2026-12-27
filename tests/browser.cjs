@@ -139,6 +139,10 @@ async function verify(browser) {
     assert.match(second, /link "Chapter 15 Finding faults"/);
     assert.doesNotMatch(second, /Planned/);
     assert.match(await parts.nth(2).ariaSnapshot(), /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*Chapter 20 .* Planned/);
+    // Part 2 ends with its project, a link. Parts 3 and 4 end with a planned project: text, as a planned chapter is.
+    assert.match(second, /link "Project: high scores in a file Optional"'?:\s*- \/url: projects\/high-scores\/\s*$/);
+    for (const n of [2, 3]) assert.match(await parts.nth(n).ariaSnapshot(), /- listitem: Optional project Planned\s*$/);
+    assert.equal(await page.locator('main [data-project]').count(), 2);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());

@@ -4,8 +4,11 @@ The home page (site/index.html) lists every part and chapter in plan.json, in
 order, one row for each chapter. A chapter with pages in site/chapters/ is a
 link; its lessons are on the chapter page. Their titles and addresses come from
 there, and stand here as data for home.mjs. Any other chapter is plain text,
-marked Planned. Every part is in the same list, in the same form, so the page shows
-the whole course. The parts with "optional": true stand last, under Optional. Run this after changing
+marked Planned. A part may end with an optional project: a link to its page in
+site/projects/, or, while plan.json says "planned": true, a plain row:
+Optional project, Planned. Projects count for themselves and not towards the
+course. Every part is in the same list, in the same form, so the page shows the whole course.
+The parts with "optional": true stand last, under Optional. Run this after changing
 plan.json or a chapter's lessons:
 
     python3 -B contents.py          # rewrite <main> in site/index.html
@@ -91,6 +94,13 @@ def read_plan(path=PLAN):
         require(part['title'] and part['summary'] and part['chapters'], 'A part without a title, summary or chapters')
         require(part.get('optional', False) or not optional, f'The part {part["title"]} is not optional, but a part before it is')
         optional = part.setdefault('optional', False)
+        project = part.get('project')
+        if project is not None:
+            # A planned project has no page yet, so no folder, id or title (issue 105).
+            require((project.keys() == {'planned'} and project['planned'] is True) or
+                    (sorted(project) == ['folder', 'id', 'title'] and all(project.values())),
+                    f'The project of {part["title"]} needs a folder, id and title, or only "planned": true')
+            project.setdefault('planned', False)
         for chapter in part['chapters']:
             folder = chapter['folder']
             require(re.fullmatch(r'[a-z]+(-[a-z]+)*', folder) and folder not in folders, f'Unusable or repeated folder {folder} in the plan')
@@ -98,6 +108,11 @@ def read_plan(path=PLAN):
             folders.add(folder)
             chapter['number'] = len(folders)
     return parts
+
+
+def projects(plan=None):
+    """The projects that have pages, each with its part, in course order."""
+    return [(part, part['project']) for part in plan or read_plan() if part.get('project') and not part['project']['planned']]
 
 
 def chapters(site=SITE, plan=None):
@@ -150,7 +165,11 @@ def planned_html(chapter):
 
 
 def project_html(project):
-    """The optional project at the end of a part: a row that leads to it."""
+    """The optional project at the end of a part: a row that leads to it. A planned
+    project is plain text, as a planned chapter is, and nothing counts it."""
+    if project and project['planned']:
+        return ['<li><span class="home-planned"><span class="n"></span> <span class="what">Optional project</span> '
+                '<span class="state">Planned</span></span></li>']
     return [] if not project else [
         f'<li><a href="projects/{project["folder"]}/" data-project="{project["id"]}"><span class="n"></span> '
         f'<span class="what">Project: {escape(project["title"][0].lower() + project["title"][1:])}</span> '

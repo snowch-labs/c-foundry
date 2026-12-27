@@ -46,6 +46,7 @@
     },
     {
       "title": "Solving problems",
+      "project": {"planned": true},
       "summary": "Choose a way to solve a problem, and know how the work grows.",
       "chapters": [
         {"folder": "counting-work", "title": "Counting work",
@@ -62,6 +63,7 @@
     },
     {
       "title": "Data structures",
+      "project": {"planned": true},
       "summary": "Build the structures that keep data in order and find a value fast.",
       "chapters": [
         {"folder": "lists", "title": "Growing arrays and linked lists",
