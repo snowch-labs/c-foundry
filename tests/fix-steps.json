@@ -832,7 +832,7 @@
        {"name": "fewer than 4", "replace": [["    while (got > 0) {", "    while (got < 4) {"]], "phase": "output", "hint": "The loop does not run at all now."},
        {"name": "typed in", "replace": [["    printf(\"Sum: %u\\n\", sum);", "    printf(\"Sum: 71000\\nCut short\\n\");\n    return 0;"]], "phase": "variant-fail", "hint": "The page changed 1000 to 2000"},
        {"name": "other bytes", "replace": [["0xe8, 0x03", "232, 3"], ["    while (got > 0) {", "    while (got == 4) {"]], "phase": "variant-missing", "hint": "Keep the line with the bytes of 1000."},
-       {"name": "not 2", "replace": [["    while (got > 0) {", "    while (got != 2) {"]], "phase": "output", "hint": ""}]},
+       {"name": "not 0", "replace": [["    while (got > 0) {", "    while (got != 0) {"]], "phase": "output", "hint": ""}]},
     {"lesson": "files-7", "starter": "41 40",
      "fixes": [
        {"name": "xor", "replace": [["c = c | b[i];", "c = c ^ b[i];"]]},

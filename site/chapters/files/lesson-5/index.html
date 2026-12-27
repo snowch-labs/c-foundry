@@ -190,7 +190,7 @@ int main(void) {
 <template data-fix-hint data-phase="variant-fail">The page set n to 70000, and Output did not show 70000. Let the program read back the number that it wrote.</template>
 <template data-hint-general>The part that writes puts the lowest byte in place 0. The part that reads moves the byte of place 0 by 24 places, as if it were the highest byte.</template>
 <template data-fix-pass>Both parts use the same order now, so the number comes back as it was written.</template>
-<template data-answer data-answer-lines="25"><p>Read the bytes in the order in which they were written:</p>
+<template data-answer data-answer-lines="26"><p>Read the bytes in the order in which they were written:</p>
 <pre class="code-block">        int move = 8 * i;</pre>
 <p>Place 0 holds the lowest byte, which does not move.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
