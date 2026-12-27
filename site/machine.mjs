@@ -7,6 +7,7 @@
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
 import { followProgram } from './shell/program-input.mjs';
 import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing } from './chapters/messages.mjs';
+import { GDB_DOWNLOAD, GDB_FIRST, GDB_STARTING, gdbFiles } from './gdb.mjs';
 
 const ROOT = new URL('./', import.meta.url);
 
@@ -71,11 +72,12 @@ export function runtime() {
   return opened;
 }
 
-export function compileCommand(id, compiler = 'gcc') {
+// debug: also keep the names of the lines and the variables for GDB (-g).
+export function compileCommand(id, compiler = 'gcc', debug = false) {
   const directory = '/tmp/c-foundry-pilot/' + id;
   const build = compiler === 'tinycc'
     ? TINYCC.command + ' -o next main.c' + TINYCC.libraries
-    : 'gcc -std=c17 -Wall -Wextra main.c -o next';
+    : 'gcc -std=c17 -Wall -Wextra' + (debug ? ' -g' : '') + ' main.c -o next';
   return [
     'mkdir -p ' + directory + ' && cd ' + directory + ' || exit 1',
     // main.c is written under the guest's 48 KB file limit. Only the compiler
@@ -99,19 +101,32 @@ const tasks = {
   async chapter(guest, request, {stage}, machine) {
     const {lesson, source, timeout, variant} = request;
     if (!LESSON.test(lesson) || !Number.isInteger(timeout) || timeout <= 0 || timeout > 300) throw Error('Invalid lesson request.');
-    const compiler = request.compiler === 'tinycc' ? 'tinycc' : 'gcc';
+    // A lesson with GDB builds with GCC, which writes what GDB reads.
+    const debug = request.debug === true && request.typed === true;
+    const compiler = request.compiler === 'tinycc' && !debug ? 'tinycc' : 'gcc';
     const result = {compiler};
     // Its own reply: not compiler output, and not "fix the first error".
     if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
-    stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
-    result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
+    stage('Compiling main.c with ' + NAMES[compiler] + (debug ? ' and -g' : '') + '…', 'compiling');
+    result.compile = await guest.run(compileCommand(lesson, compiler, debug), source + '\n');
     // Not a mistake in the code, and this Linux cannot read the file again. The
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
     if (result.compile.expired || result.compile.status) return {...result, compileError: true, outcome: 'build-failed'};
     if (request.typed) {
+      const directory = '/tmp/c-foundry-pilot/' + lesson;
+      if (debug) {
+        if (!machine.gdbStarted) {
+          stage(GDB_DOWNLOAD, 'running');
+          await guest.run(GDB_FIRST);
+          machine.gdbStarted = true;
+        }
+        stage(GDB_STARTING, 'running');
+        const files = await guest.run(gdbFiles(directory));
+        if (files.status) throw Error('GDB could not be prepared.');
+      }
       request.built?.(result.compile);
-      result.turn = await followProgram(guest, guest.console.open({directory: '/tmp/c-foundry-pilot/' + lesson, program: './program', seconds: timeout}), request);
+      result.turn = await followProgram(guest, guest.console.open({directory, program: debug ? './debug' : './program', seconds: timeout}), request);
       return {...result, outcome: 'done'};
     }
     stage('Running the new build. The program is stopped after ' + timeout + (timeout === 1 ? ' second…' : ' seconds…'), 'running');
@@ -158,6 +173,8 @@ export function createMachine() {
   machine.boot = async context => {
     await boot(context);
     machine.kind = 'gcc';
+    // A new Linux reads GDB's files again at its first start.
+    machine.gdbStarted = false;
     environment.current = machine;
   };
   machine.exec = async (request, context) => {
