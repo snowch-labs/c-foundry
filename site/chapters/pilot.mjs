@@ -1090,10 +1090,12 @@ export function mount(main, {runner, environment, built}) {
     if (compile.status) {
       show(lesson, earlier + (reply.compiler === 'tinycc' ? 'TinyCC errors:\n' : 'Compiler errors:\n') + (compile.err || 'Build failed.'), text);
       setHint(lesson, buildHint(text, compile.err, reply.compiler));
-      if (lesson.tabs?.several) showPlace(lesson, compile.err);
       // In steps, a program as given that does not build is there to be read, not fixed.
-      lesson.status.textContent = lesson.stepped && lesson.mode === 'example' && text === lesson.code.defaultValue ? PLANNED :
-        'Build failed. Fix the first error and build again.';
+      const planned = lesson.stepped && lesson.mode === 'example' && text === lesson.code.defaultValue;
+      // Its tabs show where the errors are; step 3 explains them, so no button to the line.
+      if (lesson.tabs?.several && planned) lesson.tabs.mark(errorFiles(compile.err));
+      else if (lesson.tabs?.several) showPlace(lesson, compile.err);
+      lesson.status.textContent = planned ? PLANNED : 'Build failed. Fix the first error and build again.';
       return;
     }
     accepted(lesson, text, compile, reply.compiler);
