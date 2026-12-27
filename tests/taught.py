@@ -39,6 +39,20 @@ def words(raw):
     return s
 
 
+def seen(order):
+    """What the lessons of these chapters show, for a page after the last of them, such as a project."""
+    shown = set()
+    for chapter in order:
+        for path in (R/'chapters'/chapter).glob('lesson-*/index.html'):
+            raw = path.read_text()
+            given = tpl(raw, r'<textarea[^>]*data-code[^>]*>(.*?)</textarea>')
+            intro = ''.join(re.findall(r'class="intro">(.*?)</div>', raw, re.S))
+            explain = re.search(r'data-explain>(.*?)</div>\n<details', raw, re.S)
+            blocks = tpl(explain[1], r'<(?:pre|code)[^>]*>(.*?)</(?:pre|code)>') if explain else []
+            shown |= set().union(*map(feats, given + blocks)) | words(intro) | words(explain[1] if explain else '')
+    return shown
+
+
 def untaught(order):
     """(page, what) for each program that uses something new."""
     seen, found = set(), []
