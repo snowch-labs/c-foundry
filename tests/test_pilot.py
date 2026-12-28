@@ -421,7 +421,7 @@ class PilotContent(unittest.TestCase):
                 self.assertIn(f'<div class="runtime-sources" data-runtime="{runtime["tag"]}">', block)
                 for link in (release + 'download/' + runtime['tag'] + '/linux-base-source.tar',
                              release + 'tag/' + runtime['tag'], runtime['runtime_url'] + 'index.html',
-                             prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern',
+                             prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', prefix + 'manuals/NOTICE.md', '#report-a-concern',
                              'https://github.com/snowch-labs/course-and-lab-shared/tree/' + build.REV):
                     self.assertIn(link + '"', block)
                 # The v0.1 runtime's folder is not part of the course any more.
