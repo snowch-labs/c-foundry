@@ -642,7 +642,7 @@
     },
     "CDG-192": {
       "verdict": "meets",
-      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 138 (SE-32), 139 (checks and hints), 140 (generated lists), 141 (fclose(3) from upstream). 142 (size_t after pull request 131) is done in pull request 133 and closed by it. Earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
+      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 138 (SE-32), 139 (checks and hints), 140 (generated lists) and 141 (fclose(3) from upstream). 142 (size_t after pull request 131) is done in pull request 133 and closed by it. Earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
     },
     "CDG-193": {
       "verdict": "meets",
