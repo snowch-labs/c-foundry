@@ -957,12 +957,12 @@ console.log(JSON.stringify({
 
     def test_linux_line_words(self):
         # The line above a lesson's steps: what each state of the code runner says,
-        # and that Start Linux now is offered only while Linux is not running.
+        # and that Start it now is offered only while Linux is not running.
         node = shutil.which('node')
         self.assertIsNotNone(node)
         script = '''
 const {linuxState} = await import(process.argv[1]);
-const at = (state, job = null, more = {}) => ({state, job, reason: 'Linux starts on your first Build and run.',
+const at = (state, job = null, more = {}) => ({state, job, reason: 'Shell words.',
   get busy() { return ['starting', 'compiling', 'running'].includes(state); }, ...more});
 console.log(JSON.stringify([
   linuxState(at('stopped')),
@@ -972,45 +972,43 @@ console.log(JSON.stringify([
   linuxState(at('running', {preparing: false})),
   linuxState(at('ready')),
   linuxState(at('starting', {preparing: true}), false, true),
+  linuxState(at('stopped', null, {failed: true, reason: 'Linux could not be loaded.'})),
 ]));
 '''
         result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        stopped, starting, slow, build, running, ready, again = json.loads(result.stdout)
+        stopped, starting, slow, build, running, ready, again, failed = json.loads(result.stdout)
         self.assertEqual(again['text'], 'Linux and the C compiler are starting.')
         self.assertEqual(stopped, {'text': 'Linux starts on your first Build and run.', 'start': True})
+        self.assertEqual(failed, {'text': 'Linux could not be loaded.', 'start': True})
         self.assertEqual(starting, {'text': 'Linux and the C compiler are starting. The first start can take a few minutes.', 'start': False})
         self.assertTrue(slow['text'].startswith('The network is slow.'))
         self.assertTrue(build['text'].endswith(' Then your program builds.'))
         self.assertEqual(running['text'], 'Linux is building and running your program.')
         self.assertEqual(ready, {'text': 'Linux is running, and waits for your program.', 'start': False})
 
-    def test_linux_starts_early_only_for_a_returning_learner(self):
-        # Linux starts without being asked only where it downloads nothing new and the
-        # learner has seen the introduction with its warnings (linux-line.mjs, mayStartEarly).
+    def test_linux_starts_by_itself_on_a_lesson(self):
+        # Linux starts quietly when a lesson opens, unless the browser asks to save data,
+        # and only once in a window (linux-line.mjs, mayStartEarly).
         node = shutil.which('node')
         self.assertIsNotNone(node)
         script = '''
 const {mayStartEarly} = await import(process.argv[1]);
-const back = {introduced: true, started: true, saveData: false, boots: 0, state: 'stopped', failed: false};
-const kept = {keep: true, kept: {files: 281, bytes: 37941584}};
+const open = {saveData: false, boots: 0, state: 'stopped', failed: false};
 console.log(JSON.stringify({
-  back: mayStartEarly(back, kept),
-  first: mayStartEarly({...back, started: false}, kept),
-  noIntro: mayStartEarly({...back, introduced: false}, kept),
-  saveData: mayStartEarly({...back, saveData: true}, kept),
-  again: mayStartEarly({...back, boots: 1}, kept),
-  failed: mayStartEarly({...back, failed: true}, kept),
-  nothingKept: mayStartEarly(back, {keep: true, kept: {files: 0, bytes: 0}}),
-  keepOff: mayStartEarly(back, {keep: false, kept: {files: 281, bytes: 1}}),
+  open: mayStartEarly(open),
+  saveData: mayStartEarly({...open, saveData: true}),
+  again: mayStartEarly({...open, boots: 1}),
+  busy: mayStartEarly({...open, state: 'starting'}),
+  failed: mayStartEarly({...open, failed: true}),
 }));
 '''
         result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout), {'back': True, 'first': False, 'noIntro': False, 'saveData': False,
-                                                     'again': False, 'failed': False, 'nothingKept': False, 'keepOff': False})
+        self.assertEqual(json.loads(result.stdout), {'open': True, 'saveData': False, 'again': False, 'busy': False, 'failed': False})
+        self.assertIn('runner.start({quiet: true})', (ROOT/'site/linux-line.mjs').read_text())
 
     def test_long_output_is_checked_in_time(self):
         """The guest stops a program's output at 48 KB. The page checks that much output at once,
