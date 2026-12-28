@@ -7,6 +7,7 @@
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
 import { followProgram } from './shell/program-input.mjs';
 import { COMPILER_FILE_KB, compareOutput, FILE_MISSING, fileMissing, files } from './chapters/messages.mjs';
+import { addGpu, GPU_ADDING, GPU_AGAIN, GPU_FIRST, GPU_FOLDER } from './gpu.mjs';
 import { GDB_DOWNLOAD, GDB_FIRST, GDB_MISSING, GDB_STARTING, gdbFiles } from './gdb.mjs';
 
 const ROOT = new URL('./', import.meta.url);
@@ -81,10 +82,12 @@ const SPLIT = "awk '/^#file /{n=$0; sub(/^#file +/, \"\", n); sub(/ +$/, \"\", n
   "f != \"\" {print > f}'";
 
 // debug: also keep the names of the lines and the variables for GDB (-g).
+// compiler gpu: a program for the simulated GPU, main.cu. Its first build downloads Clang, so it gets more time.
 export function compileCommand(id, compiler = 'gcc', several = false, debug = false) {
   const directory = '/tmp/c-foundry-pilot/' + id;
-  const sources = several ? '*.c' : 'main.c';
-  const build = compiler === 'tinycc'
+  const gpu = compiler === 'gpu';
+  const sources = several ? '*.c' : gpu ? 'main.cu' : 'main.c';
+  const build = gpu ? GPU_FOLDER + '/gpucc -Wall -Wextra main.cu -o next' : compiler === 'tinycc'
     ? TINYCC.command + ' -o next ' + sources + TINYCC.libraries
     : 'gcc -std=c17 -Wall -Wextra ' + (debug ? '-g ' : '') + sources + ' -o next';
   return [
@@ -92,8 +95,8 @@ export function compileCommand(id, compiler = 'gcc', several = false, debug = fa
     // main.c is written under the guest's 48 KB file limit. Only the compiler
     // step may write larger files; if the limit cannot be raised, the compiler
     // runs under the guest's limit and a large program gets the plain limit message.
-    (several ? 'rm -f -- *.c *.h && ' + SPLIT : 'cat > main.c') +
-      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 120 ' + build + ') && mv -f next program'
+    (several ? 'rm -f -- *.c *.h && ' + SPLIT : 'cat > ' + sources) +
+      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 ' + (gpu ? 500 : 120) + ' ' + build + ') && mv -f next program'
   ].join('\n');
 }
 
@@ -124,13 +127,19 @@ const tasks = {
     if (!LESSON.test(lesson) || !Number.isInteger(timeout) || timeout <= 0 || timeout > 300) throw Error('Invalid lesson request.');
     // A lesson with GDB builds with GCC, which writes what GDB reads.
     const debug = request.debug === true && request.typed === true;
-    const compiler = request.compiler === 'tinycc' && !debug ? 'tinycc' : 'gcc';
+    const compiler = request.compiler === 'gpu' ? 'gpu' : request.compiler === 'tinycc' && !debug ? 'tinycc' : 'gcc';
     const result = {compiler};
     // Its own reply: not compiler output, and not "fix the first error".
     if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC, outcome: 'no-compiler'};
     const input = guestInput(source, request.several === true);
-    stage('Compiling ' + (input.several ? 'the program' : 'main.c') + ' with ' + NAMES[compiler] + (debug ? ' and -g' : '') + '…', 'compiling');
+    if (compiler === 'gpu') {
+      if (!machine.gpuAdded) stage(GPU_ADDING, 'running');
+      const missing = await addGpu(runtime, machine);
+      if (missing) return {...result, error: missing, programError: true, outcome: 'stopped'};
+    }
+    stage(compiler === 'gpu' ? machine.gpuBuilt ? GPU_AGAIN : GPU_FIRST : 'Compiling ' + (input.several ? 'the program' : 'main.c') + ' with ' + NAMES[compiler] + (debug ? ' and -g' : '') + '…', 'compiling');
     result.compile = await guest.run(compileCommand(lesson, compiler, input.several, debug), input.text);
+    if (compiler === 'gpu' && !result.compile.expired && result.compile.status !== 124) machine.gpuBuilt = true;
     // Not a mistake in the code, and this Linux cannot read the file again. The
     // failure stops it, so the next build starts Linux anew.
     if (result.compile.status && fileMissing(result.compile.err)) throw Error(FILE_MISSING);
@@ -200,6 +209,8 @@ export function createMachine() {
     machine.kind = 'gcc';
     // A new Linux reads GDB's files again at its first start.
     machine.gdbStarted = false;
+    // It has neither the simulated GPU nor its compiler yet.
+    machine.gpuAdded = machine.gpuBuilt = false;
     environment.current = machine;
   };
   machine.exec = async (request, context) => {

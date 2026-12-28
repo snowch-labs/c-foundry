@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>41.1 A function for the GPU · Chapter 41 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
+<script src="../../../theme.js?v=96d707bb2f21"></script>
+<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 1 of 6</span></p>
+<article id="lesson-1" data-lesson="first-gpu-1" data-compiler="gpu" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">41.1 A function for the GPU</h1>
+<div class="intro">
+<p>A GPU is a second processor, with memory of its own. A function that runs on the GPU is called a <strong>kernel</strong>. The word <code>__global__</code> stands in front of it.</p>
+<p>Line 12 starts the kernel <code>set</code> on the GPU. The kernel gets an address in GPU memory, and stores a 7 there.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-first-gpu-1">main.cu<span class="visually-hidden"> for lesson 41.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 41.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</pre>
+<textarea id="code-first-gpu-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="18" aria-describedby="position-first-gpu-1">#include &lt;stdio.h&gt;
+#include &quot;gpu.h&quot;
+
+__global__ void set(int *p) {
+    *p = 7;
+}
+
+int main(void) {
+    int x = 1;
+    int *gpu;
+    cudaMalloc(&amp;gpu, sizeof x);
+    set&lt;&lt;&lt;1, 1&gt;&gt;&gt;(gpu);
+    cudaMemcpy(&amp;x, gpu, sizeof x,
+        cudaMemcpyDeviceToHost);
+    cudaFree(gpu);
+    printf(&quot;%d\n&quot;, x);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-first-gpu-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-first-gpu-1" data-predict data-answer="B" data-answer-text="7">
+<p><span class="lesson-question" id="question-first-gpu-1">The kernel gets the address gpu, and never the address of x. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-first-gpu-1">
+<label class="lesson-choice"><input type="radio" name="predict-first-gpu-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-first-gpu-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">7</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The kernel does not know x, that is right. But then line 13 copies the 7 from GPU memory into x.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The kernel stores the 7 in GPU memory, and line 13 copies it into x.</template>
+<template data-feedback=""><strong>Answer: 7.</strong> The kernel stores the 7 in GPU memory, and line 13 copies it into x.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>This lesson needs the compiler Clang and a simulated GPU. The first build downloads about 70 MB more, and can take some minutes. The build needs much memory. It worked on an Android phone and an Android tablet, but it may not work on an older or smaller device. Without a build you can read on: the next step shows what the program prints.</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 41.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-first-gpu-1">Output<span class="visually-hidden"> of lesson 41.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-first-gpu-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>7</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 360 160" role="img" aria-label="Two memories. The kernel stored 7 in GPU memory. An arrow from there leads to x in CPU memory, which holds 7 now."><rect class="fig-frame" x="8" y="34" width="140" height="110" rx="10"/><text class="fig-title" x="78" y="24" text-anchor="middle">CPU memory</text><rect class="fig-frame" x="212" y="34" width="140" height="110" rx="10"/><text class="fig-title" x="282" y="24" text-anchor="middle">GPU memory</text><text class="fig-name" x="78" y="62" text-anchor="middle">x</text><rect class="fig-box" x="45" y="74" width="66" height="44" rx="6"/><text class="fig-value" x="78" y="104" text-anchor="middle">7</text><text class="fig-name" x="282" y="62" text-anchor="middle">*gpu</text><rect class="fig-box" x="249" y="74" width="66" height="44" rx="6"/><text class="fig-value" x="282" y="104" text-anchor="middle">7</text><path class="fig-arrow" d="M246 96 L126 96"/><path class="fig-head" d="M114 96 L126 89.5 L126 102.5 Z"/></svg>
+<figcaption>The kernel stores the 7 in GPU memory. The copy brings the 7 to x.</figcaption>
+</figure>
+<div class="table-box"><table><caption>What the lines do</caption><thead><tr><th scope="col">Line</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>11</td><td>asks for GPU memory, as malloc does for CPU memory, and stores the address in gpu</td></tr>
+<tr><td>12</td><td>starts the kernel; the next lesson explains the two numbers</td></tr>
+<tr><td>13, 14</td><td>copies bytes to the first address from the second one, and names the direction</td></tr>
+<tr><td>15</td><td>gives the GPU memory back</td></tr></tbody></table></div>
+<p>In this language the CPU side is called the host, and the GPU is the device. So <code>cudaMemcpyDeviceToHost</code> means: from the GPU to the CPU.</p>
+<h3>Watch for</h3>
+<p>The CPU cannot read GPU memory through a pointer. Here a program that tries this stops with a segmentation fault.</p>
+<p>The file is called main.cu, and the compiler reads it as C++. Almost all the C you know works there too.</p>
+<p class="takeaway"><strong>Remember:</strong> A kernel works in GPU memory. Copy its result back before you print it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the 7 in the kernel to 70. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-first-gpu-1" data-fix data-fix-variant-pattern="\b7\s*\*\s*6\b" data-fix-variant-replacement="7 * 5" data-fix-variant-find="the line with 7 * 6" data-fix-variant-change="5 weeks in place of 6" aria-label="Fix this code">
+<p data-fix-goal>The kernel works out the days of 6 weeks. Output should show the result. But Output shows 0. The program has one fault.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>42</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &quot;gpu.h&quot;
+
+__global__ void days(int *place) {
+    *place = 7 * 6;
+}
+
+int main(void) {
+    int total = 0;
+    int *on_gpu;
+    size_t size = sizeof(int);
+    cudaMalloc(&amp;on_gpu, size);
+    days&lt;&lt;&lt;1, 1&gt;&gt;&gt;(on_gpu);
+    cudaFree(on_gpu);
+    printf(&quot;%d\n&quot;, total);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>35</pre>
+<template data-fix-hint data-phase="status" data-when-code="(?:=|,)\s*\*\s*on_gpu\b">The CPU cannot read GPU memory through a pointer, so the program stopped. Copy the value with <code>cudaMemcpy</code> instead.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bcudaMemcpy\s*\()">The program does not copy anything back from the GPU yet.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bcudaFree\b[\s\S]*\bcudaMemcpy\s*\(">The program copies after it has given the GPU memory back. Copy first.</template>
+<template data-fix-hint data-phase="output" data-when-code="\bcudaMemcpy\s*\([\s\S]*&lt;&lt;&lt;">The program copies before the kernel has run. Then there is no result yet.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with 7 * 6 in the kernel.</template>
+<template data-fix-hint data-phase="variant-fail">The page used 5 weeks, and Output did not show 35. Let the kernel work out the number.</template>
+<template data-hint-general>The kernel stores its result in GPU memory. Which line brings the result into total?</template>
+<template data-fix-pass>The program copies the result out of GPU memory now, after the kernel and before it gives the memory back.</template>
+<template data-answer data-answer-lines="after 13"><p>Add these lines below the line that starts the kernel:</p>
+<pre class="code-block">    cudaMemcpy(&amp;total, on_gpu, size,
+        cudaMemcpyDeviceToHost);</pre>
+<p>The kernel had stored 42 in GPU memory all the time. The copy brings it into total.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 41.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 41.2 Many threads at once</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<p class="small" data-gpu-words>The GPU on this page is simulated, so a run says nothing about the speed of a real GPU. The words for the GPU in these programs come from CUDA, NVIDIA’s language for GPU programs. This project is independent of NVIDIA.</p>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 41 lessons</a><a rel="next" href="../lesson-2/">Next: 41.2 Many threads at once</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

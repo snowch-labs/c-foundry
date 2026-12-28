@@ -5,6 +5,7 @@ import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
+import { GPU_CLOSED, gpuBuildEnded, markGpuBuild } from '../gpu.mjs';
 import { mountProgramTabs } from './program-tabs.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update the output.';
@@ -266,12 +267,14 @@ export function mount(main, {runner, environment, built}) {
   // A page that starts from empty files, as the optional page of Chapter 14 does.
   const emptyFiles = text => Boolean(files.split(text)?.every(file => !file.text.trim()));
   // What the page calls the program in its sentences.
-  const programName = lesson => lesson.tabs?.several ? 'the program' : 'main.c';
+  const programName = lesson => lesson.tabs?.several ? 'the program' : usesGpu(lesson) ? 'main.cu' : 'main.c';
+  // A lesson that teaches GPU programs builds main.cu for the simulated GPU (site/gpu.mjs).
+  const usesGpu = lesson => lesson.article.dataset.compiler === 'gpu';
 
   // The course-wide compiler, which the learner chooses in Settings. A lesson
   // marked data-compiler="gcc" always builds with GCC, and Settings says so.
   function compilerFor(lesson) {
-    return lesson.article.dataset.compiler === 'gcc' ? 'gcc' : chosenCompiler();
+    return usesGpu(lesson) ? 'gpu' : lesson.article.dataset.compiler === 'gcc' ? 'gcc' : chosenCompiler();
   }
 
   // The status line of a lesson in steps is for news. What the learner can see
@@ -894,7 +897,7 @@ export function mount(main, {runner, environment, built}) {
     if (!variant || variant.missing)
       return ' The page could not find ' + find + ', so it could not check ' + what + '.';
     if (variant.compile.status || variant.compile.expired || !variant.run)
-      return ' The page could not build its changed copy of main.c, so it could not check ' + what + '.';
+      return ' The page could not build its changed copy of ' + programName(lesson) + ', so it could not check ' + what + '.';
     if (!variant.run.status && !variant.run.expired && compareOutput(variant.run.out, spec.variant.target).startsWith('Your output matches'))
       return ' The page also ran your program with ' + change + ', and the ' + (spec.task ? 'numbers were' : 'output was') + ' right again.';
     return spec.task ? ' But with ' + change + ', your program did not print the right numbers. ' +
@@ -1163,7 +1166,7 @@ export function mount(main, {runner, environment, built}) {
     if (lesson.busy) return;
     const text = lesson.code.value;
     // A wrong name or a stray #file line: words, not a build. The work is saved as it is.
-    const refusal = lesson.tabs?.problems().join(' ') || sizeMessage(text, lesson.tabs?.files);
+    const refusal = lesson.tabs?.problems().join(' ') || sizeMessage(text, lesson.tabs?.files ?? (usesGpu(lesson) ? [{name: 'main.cu', text}] : null));
     if (refusal) {
       lesson.status.textContent = refusal;
       return;
@@ -1220,6 +1223,7 @@ export function mount(main, {runner, environment, built}) {
     if (debug && mode !== 'fix') data.debug = true;
     const session = lesson.input && !(debug && mode === 'fix') ? openSession(lesson, data, text, timeout) : null;
     let settled = false, done, compiling = null, took = null;
+    if (usesGpu(lesson)) markGpuBuild(true);
     const run = running = {runId: data.runId, settled: new Promise(resolve => { done = resolve; })};
     runner.execute(client, '', data, reply => {
       if (settled) return;
@@ -1234,6 +1238,7 @@ export function mount(main, {runner, environment, built}) {
         return;
       }
       settled = true;
+      if (usesGpu(lesson)) markGpuBuild(false);
       if (running === run) running = null;
       done(reply);
       if (left) return;
@@ -2033,6 +2038,15 @@ export function mount(main, {runner, environment, built}) {
     lesson.wait.dataset.wait = '';
     lesson.wait.setAttribute('role', 'status');
     lesson.article.append(last, lesson.wait);
+    // The page was closed in the middle of the last GPU build (site/gpu.mjs).
+    if (usesGpu(lesson) && gpuBuildEnded()) {
+      const closed = document.createElement('p');
+      closed.className = 'page-note';
+      closed.dataset.gpuClosed = '';
+      closed.setAttribute('role', 'status');
+      closed.textContent = GPU_CLOSED;
+      lesson.article.querySelector('.lesson-form').before(closed);
+    }
     offerAnswer(lesson);
   }
   progress();

@@ -44,6 +44,7 @@ const LESSONS = {
   'chapters/recursion/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
   'chapters/sorting/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/strategies/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
+  'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
 // leads here without scripts; links to it move in place.
@@ -304,8 +305,9 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
   },
 });
 function showCompiler() {
+  const gpu = document.querySelector('article[data-lesson]')?.dataset.compiler === 'gpu';
   const fixed = lessonNeedsGcc();
-  compiler?.note(fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
+  compiler?.note(gpu ? 'This lesson uses Clang, because its program has a part for the GPU. Your choice of compiler is for the other lessons.' : fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
     : '');
   // A learner who chose TinyCC also reads it in the lesson, under the status line.
   document.querySelector('[data-uses-gcc]')?.remove();
@@ -321,7 +323,7 @@ function showCompiler() {
 const slowBuilds = mountSlowBuildOffer({
   appId: shell.appId,
   after: afterOutput,
-  available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
+  available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !document.querySelector('article[data-lesson][data-compiler]'),
   onSwitch() {
     const kept = chooseCompiler('tinycc');
     if (kept) compiler.set('tinycc');

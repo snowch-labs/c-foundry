@@ -9,7 +9,7 @@ from pathlib import Path
 
 import contents
 import manuals
-from program_files import write_program
+from program_files import compiler, write_program
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +19,7 @@ class Manuals(unittest.TestCase):
         self.assertEqual((ROOT/'site/manuals.mjs').read_text(), manuals.render(), 'Run python3 -B manuals.py')
 
     def test_every_example_builds_and_shows_what_its_entry_says(self):
-        gcc = shutil.which('gcc')
+        gcc = compiler()
         if not gcc:
             self.skipTest('No gcc here')
         for entry in manuals.ENTRIES:
