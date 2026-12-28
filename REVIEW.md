@@ -991,3 +991,29 @@ to the result in Lesson 2.2 took 14.1 s from a stopped Linux, and 10.4 s after S
 Linux now and 20 seconds of reading. Most of the rest is the first GCC build.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-28 · Linux starts for a returning learner, and GCC is warm
+
+On 2026-12-28 the owner decided that a course may start Linux without being asked
+when that gives the best experience and breaks no licensing requirement.
+
+- **Who.** Only a learner who has closed the code runner's introduction (so has seen
+  the warnings and the source links), whose Linux has been ready in this browser
+  before, and whose device keeps files of this runtime version (the frame's `usage`
+  says so). Not when the browser asks to save data, and only once in a reading
+  window: after an idle stop or Free memory, Linux waits for the learner. A first
+  visit still starts nothing and downloads nothing, and offers Start Linux now.
+- **Licensing.** Such a start downloads nothing new: it reads the files that an
+  earlier start kept, as contract decision 46 allows without a question ("No extra
+  download, so no consent needed"). Every page keeps its Source and licences block,
+  and the introduction with the warnings came before the first start.
+- **GCC warm.** The first GCC build after a start took 7.3 s, later ones 2.0 to 2.6 s.
+  A start now builds and runs a small program of its own before Linux is called
+  ready. It counts as no build and sets no time. A failure only leaves the first
+  build slower. Not with TinyCC.
+
+In Chromium on this machine: on a returning visit, Linux was ready 8.8 s after the
+page opened, by itself, and the first Build and run took 3.7 s (before: 7.3 s to
+11.9 s with Linux already running, 14.1 s from a stopped Linux).
+
+Not tried: Firefox, Safari, a real phone and a screen reader.

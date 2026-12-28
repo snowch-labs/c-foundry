@@ -526,8 +526,13 @@ const PART = process.env.PART || 'all';
     await open('lesson-3', 'first-program');
     const kept = await output('lesson-3');
     await open('chapter-task', 'values');
-    // Without the chapters' own checks, Linux has already stopped here.
-    if (PART === 'all') await free();
+    // Linux has been ready in this browser and keeps its files, so after the reload above
+    // it starts by itself while the learner reads (linux-line.mjs). Free memory stops it,
+    // and the course then waits for the learner.
+    if ((await runner()).state !== 'stopped') {
+      await page.waitForFunction(() => window.cFoundryCodeRunner.state === 'ready', null, {timeout: 120_000});
+      await free();
+    }
     assert.equal((await runner()).state, 'stopped');
     // Back on Chapter 1 by its link, from Chapter 2's list (on a phone a lesson
     // page leads to its chapter's list): the done marks, the answer and the
