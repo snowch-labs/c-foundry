@@ -10,6 +10,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "print show output",
+   "page": "printf.3",
+   "anchor": "description",
    "first": "lesson 1.1"
   },
   {
@@ -22,6 +24,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/scanf.3.html",
    "words": "read input type",
+   "page": "scanf.3",
+   "anchor": "return-value",
    "first": "lesson 3.1"
   },
   {
@@ -34,6 +38,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fgets.3.html",
    "words": "read input line type",
+   "page": "fgetc.3",
+   "anchor": "description",
    "first": "lesson 6.1"
   },
   {
@@ -45,6 +51,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number integer",
+   "page": "printf.3",
+   "anchor": "d",
    "first": "lesson 1.3"
   },
   {
@@ -56,6 +64,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number",
+   "page": "printf.3",
+   "anchor": "o",
    "first": "lesson 2.5"
   },
   {
@@ -67,6 +77,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number large",
+   "page": "printf.3",
+   "anchor": "ll",
    "first": "lesson 8.5"
   },
   {
@@ -78,6 +90,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number bytes size_t",
+   "page": "printf.3",
+   "anchor": "z",
    "first": "lesson 9.1"
   },
   {
@@ -90,6 +104,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "hexadecimal number",
+   "page": "printf.3",
+   "anchor": "o",
    "first": "lesson 12.1"
   },
   {
@@ -101,6 +117,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number fraction decimal",
+   "page": "printf.3",
+   "anchor": "f",
    "first": "lesson 2.1"
   },
   {
@@ -112,6 +130,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "letter char",
+   "page": "printf.3",
+   "anchor": "c",
    "first": "lesson 2.1"
   },
   {
@@ -124,6 +144,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "string word",
+   "page": "printf.3",
+   "anchor": "s",
    "first": "lesson 5.5"
   },
   {
@@ -135,6 +157,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "percent",
+   "page": "printf.3",
+   "anchor": "conversion-specifiers-section",
    "first": "lesson 1.3"
   },
   {
@@ -157,6 +181,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strlen.3.html",
    "words": "count long",
+   "page": "strlen.3",
+   "anchor": "description",
    "note": "The program needs #include <string.h> at its top.",
    "first": "lesson 5.5"
   },
@@ -170,6 +196,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcmp.3.html",
    "words": "equal same",
+   "page": "strcmp.3",
+   "anchor": "return-value",
    "first": "lesson 5.6"
   },
   {
@@ -182,6 +210,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcspn.3.html",
    "words": "find search remove newline line break",
+   "page": "strspn.3",
+   "anchor": "description",
    "first": "lesson 6.2"
   },
   {
@@ -194,6 +224,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strchr.3.html",
    "words": "find search",
+   "page": "strchr.3",
+   "anchor": "return-value",
    "first": "lesson 7.6"
   },
   {
@@ -206,6 +238,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcpy.3.html",
    "words": "string copy",
+   "page": "strcpy.3",
+   "anchor": "caveats",
    "first": "lesson 6.6"
   },
   {
@@ -218,6 +252,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/snprintf.3.html",
    "words": "copy write",
+   "page": "printf.3",
+   "anchor": "return-value",
    "first": "lesson 6.6"
   },
   {
@@ -311,6 +347,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/intN_t.3type.html",
    "words": "byte bits exact size stdint",
+   "page": "intN_t.3type",
+   "anchor": "description",
    "first": "lesson 12.3"
   },
   {
@@ -334,6 +372,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Character-Constants.html",
    "words": "variable letter",
+   "page": "ascii.7",
+   "anchor": "description",
    "first": "lesson 2.1"
   },
   {
@@ -439,6 +479,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Division-and-Remainder.html",
    "words": "division",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 2.3"
   },
   {
@@ -450,6 +492,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Division-and-Remainder.html",
    "words": "modulo rest",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 2.3"
   },
   {
@@ -461,6 +505,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Explicit-Type-Conversion.html",
    "words": "cast convert type",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 2.4"
   },
   {
@@ -472,6 +518,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Increment_002fDecrement.html",
    "words": "plus one count",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.7"
   },
   {
@@ -484,6 +532,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Modifying-Assignment.html",
    "words": "plus sum",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.8"
   },
   {
@@ -508,6 +558,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Shift-Operations.html",
    "words": "bits shift left right move",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 12.2"
   },
   {
@@ -520,6 +572,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Bitwise-Operations.html",
    "words": "bits mask test and",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 12.3"
   },
   {
@@ -532,6 +586,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Bitwise-Operations.html",
    "words": "bits mask set or",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 12.4"
   },
   {
@@ -543,6 +599,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Bitwise-Operations.html",
    "words": "bits mask clear flip not",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 12.5"
   },
   {
@@ -554,6 +612,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Bitwise-Operations.html",
    "words": "bits mask flip toggle xor",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 12.5"
   },
   {
@@ -611,6 +671,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Numeric-Comparisons.html",
    "words": "equal same differ",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.2"
   },
   {
@@ -622,6 +684,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Numeric-Comparisons.html",
    "words": "> >= less greater smaller larger",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.2"
   },
   {
@@ -633,6 +697,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Logical-Operators.html",
    "words": "both logical",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.4"
   },
   {
@@ -644,6 +710,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Logical-Operators.html",
    "words": "either logical",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.4"
   },
   {
@@ -736,6 +804,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/assert.3.html",
    "words": "test check",
+   "page": "assert.3",
+   "anchor": "description",
    "first": "lesson 4.7"
   },
   {
@@ -747,6 +817,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Address-of-Data.html",
    "words": "ampersand place",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 3.1"
   },
   {
@@ -769,6 +841,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Pointer-Dereference.html",
    "words": "star dereference",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 7.1"
   },
   {
@@ -781,6 +855,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Referencing-Fields.html",
    "words": "struct record member pointer",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 10.3"
   },
   {
@@ -793,6 +869,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Null-Pointers.html",
    "words": "nothing zero",
+   "page": "NULL.3const",
+   "anchor": "description",
    "first": "lesson 7.6"
   },
   {
@@ -805,6 +883,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Type-Size.html",
    "words": "bytes size_t",
+   "page": "operator.7",
+   "anchor": "description",
    "first": "lesson 9.1"
   },
   {
@@ -817,6 +897,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/malloc.3.html",
    "words": "memory heap ask",
+   "page": "malloc.3",
+   "anchor": "malloc",
    "first": "lesson 9.2"
   },
   {
@@ -829,6 +911,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/malloc.3.html",
    "words": "memory heap grow larger",
+   "page": "malloc.3",
+   "anchor": "realloc",
    "first": "lesson 9.5"
   },
   {
@@ -841,6 +925,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/malloc.3.html",
    "words": "memory heap release",
+   "page": "malloc.3",
+   "anchor": "free",
    "first": "lesson 9.2"
   },
   {
@@ -865,6 +951,8 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Void-Pointers.html",
    "words": "any type generic",
+   "page": "void.3type",
+   "anchor": "description",
    "first": "lesson 11.4"
   },
   {
@@ -888,6 +976,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/qsort.3.html",
    "words": "sort order compare",
+   "page": "qsort.3",
+   "anchor": "description",
    "first": "lesson 11.5"
   },
   {
@@ -900,6 +990,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/bsearch.3.html",
    "words": "search find binary sorted lookup key",
+   "page": "bsearch.3",
+   "anchor": "return-value",
    "first": "lesson 17.6"
   },
   {
@@ -935,6 +1027,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fopen.3.html",
    "words": "file open read write append",
+   "page": "fopen.3",
+   "anchor": "description",
    "first": "lesson 13.1"
   },
   {
@@ -946,6 +1040,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "file write print text",
+   "page": "printf.3",
+   "anchor": "description",
    "first": "lesson 13.1"
   },
   {
@@ -957,6 +1053,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fclose.3.html",
    "words": "file close end",
+   "page": "fclose.3",
+   "anchor": "return-value",
    "first": "lesson 13.1"
   },
   {
@@ -969,6 +1067,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fread.3.html",
    "words": "file write bytes binary",
+   "page": "fread.3",
+   "anchor": "description",
    "first": "lesson 13.5"
   },
   {
@@ -981,6 +1081,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fread.3.html",
    "words": "file read bytes binary end",
+   "page": "fread.3",
+   "anchor": "return-value",
    "first": "lesson 13.5"
   },
   {
@@ -1263,7 +1365,7 @@ export const REFERENCE = {
   },
   {
    "name": "Linux",
-   "version": "man-pages 6.20",
+   "version": "man-pages 6.20 online (the pages to read here are man-pages 6.03, from Debian 12)",
    "docs": "https://man7.org/linux/man-pages/dir_section_3.html"
   },
   {

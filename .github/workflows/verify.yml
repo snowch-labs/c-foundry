@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: dd8802bb3b5ed35d2e881672f672af83ff5e6b15
+          ref: c3f1b6e9984d461ec63aca2e7b321f4de9b9248c
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
@@ -36,6 +36,11 @@ jobs:
       # "partly" or "does-not-meet" has an issue. The rules are those of the pinned commit.
       - name: Check the answers to the shared rules
         run: python3 -B .work/shared/conformance/validate.py CONFORMANCE.json --rules .work/shared/conformance/rules.json
+      # The manual pages the course ships: each ends with its notice, and its licence text,
+      # its unmodified source and its line in NOTICE.md and LICENCES.md are there (shared's
+      # platform/manuals/check.py). Each entry's page and part is in the set.
+      - name: Check the manual set
+        run: python3 -B manual_set.py check
       # A draft may try a shared commit that is still in review. Nothing else may:
       # deploy.yml needs this workflow to pass on main.
       - name: Check that the shared commit is on shared's main
@@ -69,7 +74,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: dd8802bb3b5ed35d2e881672f672af83ff5e6b15
+          ref: c3f1b6e9984d461ec63aca2e7b321f4de9b9248c
           path: .work/shared
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
@@ -112,7 +117,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: dd8802bb3b5ed35d2e881672f672af83ff5e6b15
+          ref: c3f1b6e9984d461ec63aca2e7b321f4de9b9248c
           path: .work/shared
           persist-credentials: false
       - name: Install the shared project's locked browser harness

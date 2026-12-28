@@ -36,7 +36,10 @@ export function readCourseFiles(value) {
   const seen = new Set();
   let total = 0;
   for (const file of value.files) {
-    if (!/^(?:[\w-]+\/)*[\w-][\w.-]*$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
+    // A name of a folder or a file starts with a letter, a digit, _, - or +, so
+    // that no path leaves the course: a manual set's sources have folders such
+    // as iputils-20221126-1+deb12u1.
+    if (!/^(?:[\w+-][\w.+-]*\/)*[\w+-][\w.+-]*$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
         !Number.isSafeInteger(file.bytes) || file.bytes < 0 || !/^[0-9a-f]{64}$/.test(file.sha256)) bad('bad file ' + file?.path);
     seen.add(file.path);
     total += file.bytes;

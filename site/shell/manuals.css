@@ -41,3 +41,14 @@
 .manuals-panel .manuals-limits summary { color:var(--ink); min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:600; cursor:pointer; }
 .manuals-fine { font-size:.9rem; }
 @media (forced-colors:active) { .code-runner-panel .manuals-which button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-4px; } }
+/* With a manual set (manual-reader.css): the panel is as wide as a page of a manual
+   allows, and the heading with Close stays at the top. */
+.manuals-panel.has-reader { width:min(52rem,calc(100vw - 16px)); padding-top:0; }
+.manuals-panel.has-reader .manuals-top { margin-inline:-18px; padding-inline:18px; }
+.manuals-own { display:inline-flex; align-items:center; min-height:44px; margin-inline-start:auto; margin-inline-end:12px; }
+.manuals-set { margin-top:18px; border-top:1px solid var(--line); }
+.manuals-panel.is-reading .manuals-set { margin-top:0; border-top:0; }
+.manuals-set > h3 { margin:14px 0 0; font-size:1rem; }
+.manuals-back { margin-top:12px; }
+.manuals-read { margin:0; }
+@media (max-width:40rem) { .manuals-panel.has-reader { padding-inline:12px; } .manuals-panel.has-reader .manuals-top { margin-inline:-12px; padding-inline:12px; } }

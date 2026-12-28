@@ -13,7 +13,7 @@ import shutil
 import sys
 
 SHARED = Path('.work/shared')
-REV = 'dd8802bb3b5ed35d2e881672f672af83ff5e6b15'
+REV = 'c3f1b6e9984d461ec63aca2e7b321f4de9b9248c'
 SITE = Path('.work/web/c-foundry')
 COURSE = Path('site')
 # The runtime pin, copied to the site root unchanged.
@@ -23,6 +23,9 @@ PIN = 'runtime.json'
 LIST = 'course-files.json'
 # The shared app shell is copied unchanged into site/shell/ beside a course notice.
 SHELL_NOTICE = 'README.txt'
+# The manual set that shared's platform/manuals builds (manual_set.py). Its pages are
+# fragments for the manual reader, not pages of the course.
+MANUAL_SET = COURSE/'manuals'
 
 
 def require(condition, message):
@@ -42,6 +45,11 @@ def pins(path):
         require(name not in values and not Path(name).is_absolute() and '..' not in Path(name).parts, name)
         values[name] = sha
     return values
+
+
+def pages():
+    """The course's own pages: every HTML file but the manual set's."""
+    return sorted(path for path in COURSE.rglob('*.html') if MANUAL_SET not in path.parents)
 
 
 def files(root):
@@ -82,7 +90,7 @@ def course_files():
 def seal():
     """Write the list and the pins again after a change of the course or the runtime pin."""
     mark = version()
-    for page in COURSE.rglob('*.html'):
+    for page in pages():
         page.write_text(with_version(page.read_text(), mark))
     (COURSE/LIST).write_text(course_files())
     Path('course.sha256').write_text(''.join(f'{sha}  {name}\n' for name, sha in sorted(files(COURSE).items())))
@@ -116,7 +124,7 @@ def preflight():
     require(licence == (SHARED/'LICENSE').read_bytes(), 'Course licence differs from shared MIT licence')
     require(licence == (COURSE/'LICENSE.txt').read_bytes(), 'Shipped course licence differs from repository licence')
     mark = version()
-    for page in COURSE.rglob('*.html'):
+    for page in pages():
         text = page.read_text()
         require(text == with_version(text, mark), f'{page} names another version of the styles and scripts. Run build.py seal')
     require((COURSE/LIST).read_text() == course_files(), f'site/{LIST} is not current. Run build.py seal')

@@ -1,0 +1,197 @@
+<article class="man-page" data-page="qsort.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">qsort(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">qsort(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">qsort, qsort_r - sort an array</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdlib.h&gt;</b></pre>
+<pre><b>void qsort(void </b><i>base</i><b>[.</b><i>size</i><b> * .</b><i>nmemb</i><b>], size_t </b><i>nmemb</i><b>, size_t </b><i>size</i><b>,</b>
+<b>           int (*</b><i>compar</i><b>)(const void [.</b><i>size</i><b>], const void [.</b><i>size</i><b>]));</b>
+<b>void qsort_r(void </b><i>base</i><b>[.</b><i>size</i><b> * .</b><i>nmemb</i><b>], size_t </b><i>nmemb</i><b>, size_t </b><i>size</i><b>,</b>
+<b>           int (*</b><i>compar</i><b>)(const void [.</b><i>size</i><b>], const void [.</b><i>size</i><b>], void *),</b>
+<b>           void *</b><i>arg</i><b>);</b></pre>
+<p class="Pp"></p>
+<div class="Bd-indent">Feature Test Macro Requirements for glibc (see
+  <b>feature_test_macros</b>(7)):</div>
+<p class="Pp"><b>qsort_r</b>():</p>
+<pre>
+<br/>
+    _GNU_SOURCE</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">The <b>qsort</b>() function sorts an array with <i>nmemb</i>
+    elements of size <i>size</i>. The <i>base</i> argument points to the start
+    of the array.</p>
+<p class="Pp">The contents of the array are sorted in ascending order according
+    to a comparison function pointed to by <i>compar</i>, which is called with
+    two arguments that point to the objects being compared.</p>
+<p class="Pp">The comparison function must return an integer less than, equal
+    to, or greater than zero if the first argument is considered to be
+    respectively less than, equal to, or greater than the second. If two members
+    compare as equal, their order in the sorted array is undefined.</p>
+<p class="Pp">The <b>qsort_r</b>() function is identical to <b>qsort</b>()
+    except that the comparison function <i>compar</i> takes a third argument. A
+    pointer is passed to the comparison function via <i>arg</i>. In this way,
+    the comparison function does not need to use global variables to pass
+    through arbitrary arguments, and is therefore reentrant and safe to use in
+    threads.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">The <b>qsort</b>() and <b>qsort_r</b>() functions return no
+  value.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="versions">VERSIONS</h1>
+<p class="Pp"><b>qsort_r</b>() was added in glibc 2.8.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>qsort</b>(), <b>qsort_r</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp"><b>qsort</b>(): POSIX.1-2001, POSIX.1-2008, C99, SVr4, 4.3BSD.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="notes">NOTES</h1>
+<p class="Pp">To compare C strings, the comparison function can call
+    <a class="xr" href="strcmp.3.html"><b>strcmp</b>(3)</a>, as shown in the example below.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="examples">EXAMPLES</h1>
+<p class="Pp">For one example of use, see the example under
+  <a class="xr" href="bsearch.3.html"><b>bsearch</b>(3)</a>.</p>
+<p class="Pp">Another example is the following program, which sorts the strings
+    given in its command-line arguments:</p>
+<p class="Pp"></p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+static int
+cmpstringp(const void *p1, const void *p2)
+{
+<br/>
+    /* The actual arguments to this function are &quot;pointers to
+<br/>
+       pointers to char&quot;, but <a class="xr" href="strcmp.3.html">strcmp(3)</a> arguments are &quot;pointers
+<br/>
+       to char&quot;, hence the following cast plus dereference. */
+<br/>
+    return strcmp(*(const char **) p1, *(const char **) p2);
+}
+int
+main(int argc, char *argv[])
+{
+<br/>
+    if (argc &lt; 2) {
+<br/>
+        fprintf(stderr, &quot;Usage: %s &lt;string&gt;...\n&quot;, argv[0]);
+<br/>
+        exit(EXIT_FAILURE);
+<br/>
+    }
+<br/>
+    qsort(&amp;argv[1], argc - 1, sizeof(char *), cmpstringp);
+<br/>
+    for (size_t j = 1; j &lt; argc; j++)
+<br/>
+        puts(argv[j]);
+<br/>
+    exit(EXIT_SUCCESS);
+}
+</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>sort</b>(1), <b>alphasort</b>(3), <a class="xr" href="strcmp.3.html"><b>strcmp</b>(3)</a>,
+    <b>versionsort</b>(3)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-01-07</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright 1993 David Metcalfe (david@prism.demon.co.uk)
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;
+.\&quot; References consulted:
+.\&quot;     Linux libc source code
+.\&quot;     Lewine&#x27;s _POSIX Programmer&#x27;s Guide_ (O&#x27;Reilly &amp; Associates, 1991)
+.\&quot;     386BSD man pages
+.\&quot;
+.\&quot; Modified 1993-03-29, David Metcalfe
+.\&quot; Modified 1993-07-24, Rik Faith (faith@cs.unc.edu)
+.\&quot; 2006-01-15, mtk, Added example program.
+.\&quot; Modified 2012-03-08, Mark R. Bannister &lt;cambridge@users.sourceforge.net&gt;
+.\&quot;                  and Ben Bacarisse &lt;software@bsb.me.uk&gt;
+.\&quot;     Document qsort_r()
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/qsort.3">usr/share/man/man3/qsort.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/qsort.3/">sources.debian.org/src/manpages/6.03-2/man3/qsort.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 98: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 99: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

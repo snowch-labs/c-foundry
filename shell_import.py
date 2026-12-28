@@ -108,7 +108,7 @@ def main(argv):
             path.unlink()
     for name in names:
         shutil.copyfile(build.SHARED/SOURCE/name, copies/name)
-    for path in [Path(name) for name in PLACES] + sorted(build.COURSE.rglob('*.html')):
+    for path in [Path(name) for name in PLACES] + build.pages():
         text = path.read_text()
         build.require(old in text, f'{path} does not name {old}')
         path.write_text(text.replace(old, new))

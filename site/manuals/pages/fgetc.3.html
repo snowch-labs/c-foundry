@@ -1,0 +1,145 @@
+<article class="man-page" data-page="fgetc.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">fgetc(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">fgetc(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">fgetc, fgets, getc, getchar, ungetc - input of characters and
+    strings</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdio.h&gt;</b></pre>
+<pre><b>int fgetc(FILE *</b><i>stream</i><b>);</b>
+<b>int getc(FILE *</b><i>stream</i><b>);</b>
+<b>int getchar(void);</b></pre>
+<pre><b>char *fgets(char </b><i>s</i><b>[restrict .</b><i>size</i><b>], int </b><i>size</i><b>, FILE *restrict </b><i>stream</i><b>);</b></pre>
+<pre><b>int ungetc(int </b><i>c</i><b>, FILE *</b><i>stream</i><b>);</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp"><b>fgetc</b>() reads the next character from <i>stream</i> and
+    returns it as an <i>unsigned char</i> cast to an <i>int</i>, or <b>EOF</b>
+    on end of file or error.</p>
+<p class="Pp"><b>getc</b>() is equivalent to <b>fgetc</b>() except that it may
+    be implemented as a macro which evaluates <i>stream</i> more than once.</p>
+<p class="Pp"><b>getchar</b>() is equivalent to
+    <b>getc(</b><i>stdin</i><b>)</b><i>.</i></p>
+<p class="Pp"><b>fgets</b>() reads in at most one less than <i>size</i>
+    characters from <i>stream</i> and stores them into the buffer pointed to by
+    <i>s</i>. Reading stops after an <b>EOF</b> or a newline. If a newline is
+    read, it is stored into the buffer. A terminating null byte ('\0') is stored
+    after the last character in the buffer.</p>
+<p class="Pp"><b>ungetc</b>() pushes <i>c</i> back to <i>stream</i>, cast to
+    <i>unsigned char</i>, where it is available for subsequent read operations.
+    Pushed-back characters will be returned in reverse order; only one pushback
+    is guaranteed.</p>
+<p class="Pp">Calls to the functions described here can be mixed with each other
+    and with calls to other input functions from the <i>stdio</i> library for
+    the same input stream.</p>
+<p class="Pp">For nonlocking counterparts, see <b>unlocked_stdio</b>(3).</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp"><b>fgetc</b>(), <b>getc</b>(), and <b>getchar</b>() return the
+    character read as an <i>unsigned char</i> cast to an <i>int</i> or
+    <b>EOF</b> on end of file or error.</p>
+<p class="Pp"><b>fgets</b>() returns <i>s</i> on success, and NULL on error or
+    when end of file occurs while no characters have been read.</p>
+<p class="Pp"><b>ungetc</b>() returns <i>c</i> on success, or <b>EOF</b> on
+    error.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>fgetc</b>(), <b>fgets</b>(), <b>getc</b>(), <b>getchar</b>(),
+      <b>ungetc</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">POSIX.1-2001, POSIX.1-2008, C99.</p>
+<p class="Pp">It is not advisable to mix calls to input functions from the
+    <i>stdio</i> library with low-level calls to <b>read</b>(2) for the file
+    descriptor associated with the input stream; the results will be undefined
+    and very probably not what you want.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>read</b>(2), <b>write</b>(2), <b>ferror</b>(3),
+    <b>fgetwc</b>(3), <b>fgetws</b>(3), <a class="xr" href="fopen.3.html"><b>fopen</b>(3)</a>, <a class="xr" href="fread.3.html"><b>fread</b>(3)</a>,
+    <b>fseek</b>(3), <b>getline</b>(3), <b>gets</b>(3), <b>getwchar</b>(3),
+    <b>puts</b>(3), <a class="xr" href="scanf.3.html"><b>scanf</b>(3)</a>, <b>ungetwc</b>(3),
+    <b>unlocked_stdio</b>(3), <b>feature_test_macros</b>(7)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright (c) 1993 by Thomas Koenig (ig25@rz.uni-karlsruhe.de)
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;
+.\&quot; Modified Wed Jul 28 11:12:07 1993 by Rik Faith (faith@cs.unc.edu)
+.\&quot; Modified Fri Sep  8 15:48:13 1995 by Andries Brouwer (aeb@cwi.nl)</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/fgetc.3">usr/share/man/man3/fgetc.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/fgetc.3/">sources.debian.org/src/manpages/6.03-2/man3/fgetc.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 118: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 119: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 120: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 121: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 122: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

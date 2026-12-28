@@ -371,7 +371,8 @@ BLOCK = re.compile(r'<div class="runtime-sources" data-runtime="[^"]*">\n.*?</di
 
 
 def site_pages():
-    pages = sorted(SITE.rglob('*.html'))
+    # The manual set's pages (site/manuals/pages/) are fragments for the reader, not pages.
+    pages = sorted(path for path in SITE.rglob('*.html') if SITE/'manuals' not in path.parents)
     require(pages, 'site/ holds no page')
     return pages
 

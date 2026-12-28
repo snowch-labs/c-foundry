@@ -122,6 +122,17 @@ export const shell = defineShell({
     headerTargets: ['header .header-actions'],
     // manuals.py writes the list from the lessons' own programs.
     reference: REFERENCE,
+    // The manual pages the course ships (site/manuals/, built by manual_set.py): an entry
+    // with a page opens it whole in the panel, with its licence at the end.
+    set: {
+      url: new URL('manuals/', ROOT),
+      groups: [
+        ['Library functions', page => page.section === '3'],
+        ['Types and constants', page => /^3(?:type|const)$/.test(page.section)],
+        ['Overviews', page => page.section === '7'],
+        ['Other pages', () => true],
+      ],
+    },
     text: {
       which: 'Which entries', search: 'Search all entries',
       // A task and a chapter's page list what the whole chapter uses.
