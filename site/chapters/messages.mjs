@@ -113,6 +113,16 @@ export function firstError(compile, several = false) {
   return place ? 'The first error names ' + where(place.line, several ? place.file : undefined) + ': ' + place.words : 'The reason is below Build and run.';
 }
 
+// The text without the characters at its end that are among chars. A loop, not a
+// pattern such as /[ \t]+$/: the pattern tries again from each space of a run that
+// is not at the end, so its time grows with the square of the run. A program that
+// prints 48 KB of spaces and then a letter would hold the page for a second or more.
+function trimEnd(text, chars) {
+  let end = text.length;
+  while (end > 0 && chars.includes(text[end - 1])) end -= 1;
+  return text.slice(0, end);
+}
+
 // Compares a program's output with a chapter task's target, or with the
 // expected output of a lesson's fix step (noun). Spaces at the end of a line
 // and the newline at the end of the output are not checked, because they are
@@ -125,7 +135,7 @@ export function compareOutput(out, target, noun = 'the target') {
   const got = out.split('\n');
   const finalNewline = out.endsWith('\n');
   if (finalNewline) got.pop();
-  const trimmed = got.map(line => line.replace(/[ \t]+$/, ''));
+  const trimmed = got.map(line => trimEnd(line, ' \t'));
   for (let index = 0; index < Math.max(want.length, trimmed.length); index += 1) {
     if (trimmed[index] === want[index]) continue;
     if (index >= want.length)
@@ -186,7 +196,7 @@ export function fixVerdict(result, spec) {
   else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source)};
   // The faulty program as given gets the general hint.
   if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
-  const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
+  const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? trimEnd(run.out.split('\n').map(line => trimEnd(line, ' \t')).join('\n'), '\n') : '';
   const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code, turn: String(judged?.turn ?? '')};
   const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
     ['error', 'output', 'warning', 'source', 'code', 'turn'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
@@ -208,7 +218,7 @@ export function fixVerdict(result, spec) {
 //   output       it printed something else, or a message on standard error
 // passed holds null for a set that was not run, because an earlier one ran out of time.
 export function judgeInputs(sets, results) {
-  const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
+  const shown = text => text.split('\n').map(line => trimEnd(line, ' \t')).join('\n').replace(/\n$/, '');
   const judge = (set, result) => {
     const last = result.turns.length - 1;
     for (let turn = 0; turn < last; turn += 1)

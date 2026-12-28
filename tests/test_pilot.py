@@ -14,6 +14,8 @@ import taught
 from program_files import compiler as host_compiler, write_program
 
 ROOT = Path(__file__).resolve().parents[1]
+# The guest's limit on every file a command writes, the program's output included.
+GUEST_FILE_BYTES = int(re.search(r'MAX_SOURCE_BYTES = (\d+) \* 1024', (ROOT/'site/chapters/messages.mjs').read_text())[1]) * 1024
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
 # builds every lesson's code and Try it edits with both compilers in the guest.
 GCC_ONLY = {
@@ -132,6 +134,8 @@ LESSON_PAGES = {
     'strategies': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'lists': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'stacks-queues': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'hash-tables': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
+    'search-trees': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
@@ -155,6 +159,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'strategies': 'Chapter 20: Trying, choosing, remembering',
                   'lists': 'Chapter 21: Growing arrays and linked lists',
                   'stacks-queues': 'Chapter 22: Stacks and queues',
+                  'hash-tables': 'Chapter 23: Hash tables',
+                  'search-trees': 'Chapter 24: Search trees',
                   'first-gpu': 'Chapter 41: Your first GPU program'}
 
 
@@ -188,13 +194,26 @@ def host_build(gcc, source, werror=False, limit=3):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        try:
-            # In its own folder, as in the guest: the programs of Chapter 13 write files there.
-            executed = subprocess.run([str(root/'program')], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', timeout=limit)
-        except subprocess.TimeoutExpired:
-            # As timeout reports it in the guest: a loop that never ends.
-            executed = subprocess.CompletedProcess(['program'], 124, '', '')
-        return compiled, executed
+        # The guest limits every file a command writes, its output included, to 48 KB
+        # (site/chapters/messages.mjs). The output goes to files here too, as a pipe has
+        # no such limit: a program that prints without end stops at 48 KB, as on the page,
+        # instead of writing hundreds of megabytes in the time it is given.
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            try:
+                # In its own folder, as in the guest: the programs of Chapter 13 write files there.
+                # ulimit -f counts blocks of 512 bytes, as in the guest's ulimit -f 96.
+                executed = subprocess.run(['sh', '-c', 'ulimit -f %d && exec ./program' % (GUEST_FILE_BYTES // 512)],
+                                          cwd=root, stdout=out, stderr=err, timeout=limit)
+            except subprocess.TimeoutExpired:
+                # As timeout reports it in the guest: a loop that never ends.
+                return compiled, subprocess.CompletedProcess(['program'], 124, '', '')
+            text = []
+            for file in (out, err):
+                file.seek(0)
+                text.append(file.read().decode('utf-8', errors='replace'))
+        # A signal as the guest's shell reports it: 139 for a segmentation fault, 153 past the limit.
+        status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
+        return compiled, subprocess.CompletedProcess(['program'], status, *text)
 
 
 class FixParser(HTMLParser):
@@ -602,7 +621,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -952,18 +971,79 @@ console.log(JSON.stringify([
   linuxState(at('starting', {preparing: false})),
   linuxState(at('running', {preparing: false})),
   linuxState(at('ready')),
+  linuxState(at('starting', {preparing: true}), false, true),
 ]));
 '''
         result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        stopped, starting, slow, build, running, ready = json.loads(result.stdout)
+        stopped, starting, slow, build, running, ready, again = json.loads(result.stdout)
+        self.assertEqual(again['text'], 'Linux and the C compiler are starting.')
         self.assertEqual(stopped, {'text': 'Linux starts on your first Build and run.', 'start': True})
         self.assertEqual(starting, {'text': 'Linux and the C compiler are starting. The first start can take a few minutes.', 'start': False})
         self.assertTrue(slow['text'].startswith('The network is slow.'))
         self.assertTrue(build['text'].endswith(' Then your program builds.'))
         self.assertEqual(running['text'], 'Linux is building and running your program.')
         self.assertEqual(ready, {'text': 'Linux is running, and waits for your program.', 'start': False})
+
+    def test_linux_starts_early_only_for_a_returning_learner(self):
+        # Linux starts without being asked only where it downloads nothing new and the
+        # learner has seen the introduction with its warnings (linux-line.mjs, mayStartEarly).
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const {mayStartEarly} = await import(process.argv[1]);
+const back = {introduced: true, started: true, saveData: false, boots: 0, state: 'stopped', failed: false};
+const kept = {keep: true, kept: {files: 281, bytes: 37941584}};
+console.log(JSON.stringify({
+  back: mayStartEarly(back, kept),
+  first: mayStartEarly({...back, started: false}, kept),
+  noIntro: mayStartEarly({...back, introduced: false}, kept),
+  saveData: mayStartEarly({...back, saveData: true}, kept),
+  again: mayStartEarly({...back, boots: 1}, kept),
+  failed: mayStartEarly({...back, failed: true}, kept),
+  nothingKept: mayStartEarly(back, {keep: true, kept: {files: 0, bytes: 0}}),
+  keepOff: mayStartEarly(back, {keep: false, kept: {files: 281, bytes: 1}}),
+}));
+'''
+        result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {'back': True, 'first': False, 'noIntro': False, 'saveData': False,
+                                                     'again': False, 'failed': False, 'nothingKept': False, 'keepOff': False})
+
+    def test_long_output_is_checked_in_time(self):
+        """The guest stops a program's output at 48 KB. The page checks that much output at once,
+        even a long run of spaces or of newlines before the last letter, for which a pattern such
+        as /[ \\t]+$/ takes time that grows with the square of the run."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const m = await import(process.argv[1]);
+const bytes = Number(process.argv[2]);
+const spec = {target: 'x', faulty: 'int main(void) {}', hints: [{phase: 'output', output: 'x$'}]};
+const started = performance.now();
+const values = {
+  spaces: m.compareOutput(' '.repeat(bytes - 2) + 'x\\n', 'x'),
+  newlines: m.compareOutput('\\n'.repeat(bytes - 2) + 'x\\n', 'x'),
+  trailing: m.compareOutput('x' + ' '.repeat(bytes - 2) + '\\n', 'x'),
+  hintSpaces: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: ' '.repeat(bytes - 3) + 'x\\ny\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
+  hintNewlines: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: 'y' + '\\n'.repeat(bytes - 3) + 'x\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
+  inputs: m.judgeInputs([{lines: [], turns: ['x'], end: true}], [{turns: [' '.repeat(bytes - 2) + 'x'], state: 'exit', status: 0, err: ''}]).pass
+};
+values.ms = performance.now() - started;
+console.log(JSON.stringify(values));
+'''
+        url = (ROOT/'site/chapters/messages.mjs').as_uri()
+        result = subprocess.run([node, '--input-type=module', '-e', script, url, str(GUEST_FILE_BYTES)],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        values = json.loads(result.stdout)
+        self.assertLess(values.pop('ms'), 250)
+        self.assertEqual(values, {'spaces': 'Line 1 of your output differs from the target in its spaces.',
+                                  'newlines': 'Line 1 of your output differs from the target.',
+                                  'trailing': 'Your output matches the target, apart from a space at the end of line 1, which the check ignores.',
+                                  'hintSpaces': 0, 'hintNewlines': 0, 'inputs': False})
 
     def test_runner_messages(self):
         node = shutil.which('node')
@@ -1077,7 +1157,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'first-gpu'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1093,9 +1173,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                         self.assertIn(step['starterBuildFails'], compiled.stderr)
                         continue
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                    # Lesson 4.7 starts with a program that stops itself. A shell reports the signal as 128 more.
-                    status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
-                    self.assertEqual(status, step.get('starterStatus', 0), executed.stderr)
+                    # Lesson 4.7 starts with a program that stops itself: host_build reports the signal as the shell does.
+                    self.assertEqual(executed.returncode, step.get('starterStatus', 0), executed.stderr)
                     # In the guest the shell adds the line Aborted, or Segmentation fault.
                     self.assertIn(step.get('starterError', '').removesuffix('\nAborted').replace('Segmentation fault', ''), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])
@@ -1213,7 +1292,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 139)
+        self.assertEqual(found, 153)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1246,6 +1325,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('strategies-%d' % n for n in range(1, 8)),
             *('lists-%d' % n for n in range(1, 8)),
             *('stacks-queues-%d' % n for n in range(1, 7)),
+            *('hash-tables-%d' % n for n in range(1, 8)),
+            *('search-trees-%d' % n for n in range(1, 8)),
             *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
@@ -1296,7 +1377,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7, 7.8 and 15.1 to 15.6 re-run with a changed value.
-        self.assertEqual(typed, 132)
+        self.assertEqual(typed, 146)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
