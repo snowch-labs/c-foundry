@@ -15,7 +15,8 @@ The course pins one runtime release (runtime release contract, section 5,
    (see check_html);
 6. the course's site/ holds no forbidden file. One exception: a course
    licence file named in COURSE_LICENCES may have the same bytes as a
-   runtime `licence` row (both are MIT). Each match is printed, and a
+   runtime `licence` row (both are MIT), also when the runtime repeats that
+   text as a `notice` row (decision 63). Each match is printed, and a
    person confirms that the course serves it as a licence text.
 
 It also writes the runtime part of the "Source and licences" block from
@@ -74,7 +75,7 @@ FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2
                              re.IGNORECASE)
 # Course files allowed to have the same bytes as a runtime `licence` row,
 # with the row's path inside the version folder. Check 6 allows no other
-# match, and none on a `notice` row.
+# match, except a `notice` row that repeats the same bytes.
 COURSE_LICENCES = {'LICENSE.txt': 'LICENSE'}
 USER_AGENT = 'c-foundry-runtime-check'
 # The token goes to this host only, never to Pages or a download.

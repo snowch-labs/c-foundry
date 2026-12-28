@@ -18,8 +18,7 @@ export function mountAppStatus(actions) {
   dialog.id = 'app-status-dialog';
   dialog.setAttribute('aria-labelledby', 'app-status-title');
   dialog.innerHTML = `<div class="status-heading"><h2 id="app-status-title">Settings</h2><button type="button" data-status-close>Close</button></div>
-<p data-status-missing role="status" hidden>The Linux part could not be loaded. Check your connection, then open Settings again.</p>
-<p data-gpu-note>A saved Linux holds a simulated GPU too, for lessons that use one. This project is independent of NVIDIA.</p>`;
+<p data-status-missing role="status" hidden>The Linux part could not be loaded. Check your connection, then open Settings again.</p>`;
   document.body.append(dialog);
   const close = dialog.querySelector('[data-status-close]');
   button.addEventListener('click', () => {

@@ -911,14 +911,14 @@ The pin changes from runtime-linux-v0.2.0-rc.4 to
 [runtime-linux-v0.2.0-rc.5](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5).
 For a learner:
 
-- Linux can add a simulated GPU, for lessons to come. No lesson uses it yet, and
-  nothing of it is downloaded until a lesson asks, or the learner saves the course
-  for offline use;
+- Linux can add a simulated GPU, for lessons to come. No lesson uses it yet. Its
+  files are downloaded only when a lesson asks. Saving Linux in Settings does not
+  fetch them, only their notices and licence texts;
 - everyone downloads Linux once more. Settings can remove the older copy.
 
 The release has eleven source files, and every page's block names them. The
-simulated GPU's own are among them. Settings, where a learner can save Linux with
-it, says that the project is independent of NVIDIA.
+simulated GPU's own are among them. The pages that use it must say that the project
+is independent of NVIDIA. No page does yet.
 
 v0.2.0-rc.5 serves the MIT licence text twice: as its licence, and among the notices
 of the simulated GPU. The course's own licence has the same bytes.
