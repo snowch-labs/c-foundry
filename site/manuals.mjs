@@ -1364,7 +1364,7 @@ export const REFERENCE = {
   },
   {
    "name": "Linux",
-   "version": "man-pages 6.20 online (the pages to read here are man-pages 6.03, from Debian 12)",
+   "version": "man-pages 6.20 online (the pages to read here are man-pages 6.03, as Debian 12 ships them)",
    "docs": "https://man7.org/linux/man-pages/dir_section_3.html"
   },
   {

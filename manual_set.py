@@ -1,4 +1,4 @@
-"""Build or check the manual set in site/manuals/: the Linux man-pages project's pages from Debian 12.
+"""Build or check the manual set in site/manuals/: the Linux man-pages project's pages, as Debian 12 ships them.
 
     python3 -B manual_set.py check   # the committed set, as CI checks it (Python only)
     python3 -B manual_set.py build   # build it again with Docker, check it, and write it into site/manuals/

@@ -342,13 +342,13 @@ ENTRIES = [
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
-    {'name': 'Linux', 'version': 'man-pages 6.20 online (the pages to read here are man-pages 6.03, from Debian 12)', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
+    {'name': 'Linux', 'version': 'man-pages 6.20 online (the pages to read here are man-pages 6.03, as Debian 12 ships them)', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
     {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
     {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
     {'name': 'CUDA', 'version': 'online, December 2026', 'docs': CUDA_DOCS},
 ]
 # The page of the course's manual set (manuals/) that an entry's button "Read ... here" opens, and the
-# part of it. The set has the Linux man-pages project's pages from Debian 12; tests/test_manuals.py checks
+# part of it. The set has the Linux man-pages project's pages, as Debian 12 ships them; tests/test_manuals.py checks
 # that each page and part is in manuals/index.json. The entry \n has none: no page explains it. Nor has
 # fclose: its page is left out of the set (see manuals/LICENCES.md), so the entry has only its link.
 READ = {

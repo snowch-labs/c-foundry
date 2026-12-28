@@ -1022,9 +1022,9 @@ Not tried: Firefox, Safari, a real phone and a screen reader.
 
 ## 2026-12-28 · Linux manual pages to read here
 
-On 2026-12-28 the owner approved shipping the Linux man-pages project's pages from Debian 12
-with the course, with their licence notices, shown in the shared manual reader. CUDA, the
-GNU C manual and the GDB manual stay links only.
+On 2026-12-28 the owner approved shipping the Linux man-pages project's pages, as Debian 12 ships
+them, with the course, with their licence notices, shown in the shared manual reader. CUDA, the
+GNU C manual, the GCC manual and the GDB manual stay links only.
 
 - **What ships.** `site/manuals/`: 20 pages from `manpages-dev` and `manpages` 6.03-2. Section 3:
   printf, scanf, fgetc (for fgets), strlen, strcmp, strspn (for strcspn), strchr, strcpy, malloc,
