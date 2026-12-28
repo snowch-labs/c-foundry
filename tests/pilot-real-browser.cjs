@@ -278,6 +278,7 @@ const PART = process.env.PART || 'all';
       'recursion': async () => starters(),
       'sorting': async () => starters(),
       'strategies': async () => starters(),
+      'lists': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {

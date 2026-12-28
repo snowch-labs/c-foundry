@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>21.3 A node that leads to the next · Chapter 21 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=1ad2f88a1c38">
+<link rel="stylesheet" href="../../../c-foundry.css?v=1ad2f88a1c38">
+<script src="../../../theme.js?v=1ad2f88a1c38"></script>
+<script type="module" src="../../../app.mjs?v=1ad2f88a1c38"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 21: Growing arrays and linked lists</a> <span>Lesson 3 of 7</span></p>
+<article id="lesson-3" data-lesson="lists-3" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">21.3 A node that leads to the next</h1>
+<div class="intro">
+<p>Taking an id out of an array moves the ids after it. A list does not need that if each record holds the address of the record after it. struct node has an id and next, a pointer to another struct node. Such a record is called a node.</p>
+<p>Lines 9 to 11 make three nodes, and lines 12 and 13 set two links. NULL in next means that no node comes after this one. The loop starts at a, and follows next until it gets NULL.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-lists-3">main.c<span class="visually-hidden"> for lesson 21.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 21.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</pre>
+<textarea id="code-lists-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="20" aria-describedby="position-lists-3">#include &lt;stdio.h&gt;
+
+struct node {
+    int id;
+    struct node *next;
+};
+
+int main(void) {
+    struct node a = {10, NULL};
+    struct node b = {20, NULL};
+    struct node c = {30, NULL};
+    a.next = &amp;c;
+    c.next = &amp;b;
+    struct node *p = &amp;a;
+    while (p != NULL) {
+        printf(&quot;%d\n&quot;, p-&gt;id);
+        p = p-&gt;next;
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-lists-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-lists-3" data-predict data-answer="A" data-answer-text="10, 30, 20">
+<p><span class="lesson-question" id="question-lists-3">The nodes are made in the order a, b, c. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-lists-3">
+<label class="lesson-choice"><input type="radio" name="predict-lists-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">10
+30
+20</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lists-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">10
+20
+30</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-lists-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">10
+30</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The loop follows the links, not the order of the lines: a leads to c, and c leads to b.</template>
+<template data-feedback="B"><strong>You chose B.</strong> 10, 20, 30 is the order in which lines 9 to 11 make the nodes. The loop follows next: a leads to c, and c leads to b.</template>
+<template data-feedback="C"><strong>You chose C.</strong> c was made with NULL in next, but line 13 puts the address of b there. So the loop goes on to b, and stops at the NULL in b.</template>
+<template data-feedback=""><strong>Answer: 10, 30, 20.</strong> The loop follows the links, not the order of the lines: a leads to c, and c leads to b.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>In which order does the loop show the nodes?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 21.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-lists-3">Output<span class="visually-hidden"> of lesson 21.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-lists-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>10
+30
+20</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 310 144" role="img" aria-label="Three nodes in the order they were made: a with 10, b with 20, c with 30. An arrow leads from next in a over b to c. A second arrow leads from next in c back to b. The next of b holds NULL."><rect class="fig-box" x="6" y="52" width="76" height="30" rx="3"/><path class="fig-arrow is-copy" d="M38 56 L38 78"/><text class="fig-name" x="22" y="73" text-anchor="middle">10</text><circle class="fig-dot" cx="60" cy="67" r="5"/><text class="fig-under" x="44" y="44" text-anchor="middle">a</text><rect class="fig-box" x="116" y="52" width="80" height="30" rx="3"/><path class="fig-arrow is-copy" d="M148 56 L148 78"/><text class="fig-name" x="132" y="73" text-anchor="middle">20</text><text class="fig-under" x="172" y="72.4" text-anchor="middle">NULL</text><text class="fig-under" x="154" y="44" text-anchor="middle">b</text><rect class="fig-box" x="226" y="52" width="76" height="30" rx="3"/><path class="fig-arrow is-copy" d="M258 56 L258 78"/><text class="fig-name" x="242" y="73" text-anchor="middle">30</text><circle class="fig-dot" cx="280" cy="67" r="5"/><text class="fig-under" x="264" y="44" text-anchor="middle">c</text><path class="fig-arrow" d="M60 52 Q150 -10 238 50"/><path class="fig-head" d="M238 50 L224.4 48.6 L231.7 37.9 Z"/><path class="fig-arrow" d="M280 84 Q230 140 136 84"/><path class="fig-head" d="M136 84 L149.6 84.6 L143.0 95.7 Z"/><text class="fig-under" x="150" y="132" text-anchor="middle">c.next leads back to b</text></svg>
+<figcaption>The nodes stand in the order they were made, but the links set the order of the list: a, then c, then b. NULL in b ends it.</figcaption>
+</figure>
+<p>Nodes linked like this make a linked list. Its order is the order of its links, wherever the nodes are in memory.</p>
+<p>The loop on lines 15 to 18 walks the list: p starts at the first node, line 17 moves p on to the next node, and NULL ends the walk. A node has no place number: to reach the third node, the walk follows two links.</p>
+<h3>Watch for</h3>
+<p>struct node holds a pointer to a struct node, not a struct node. A node that held a whole node would hold another node in that one, and so on without end. The compiler refuses such a struct.</p>
+<p class="takeaway"><strong>Remember:</strong> A node holds the address of the next node, and NULL after the last one. The order of a linked list is the order of its links.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Swap lines 12 and 13, so that c.next is set first. Predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-lists-3" data-fix data-fix-no-warnings data-fix-variant-pattern="&quot;Wien&quot;" data-fix-variant-replacement="&quot;Graz&quot;" data-fix-variant-find="the line that makes the stop Wien" data-fix-variant-change="Wien to Graz" aria-label="Fix this code">
+<p data-fix-goal>The program should show the four stops of a train, from Oslo to Wien. But Output does not show Wien.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Stops: Oslo Bern Rome Wien</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+struct stop {
+    char name[8];
+    struct stop *next;
+};
+
+int main(void) {
+    struct stop w = {&quot;Wien&quot;, NULL};
+    struct stop o = {&quot;Oslo&quot;, NULL};
+    struct stop r = {&quot;Rome&quot;, NULL};
+    struct stop b = {&quot;Bern&quot;, NULL};
+    o.next = &amp;b;
+    b.next = &amp;r;
+    r.next = &amp;w;
+    struct stop *s = &amp;o;
+    printf(&quot;Stops:&quot;);
+    while (s-&gt;next != NULL) {
+        printf(&quot; %s&quot;, s-&gt;name);
+        s = s-&gt;next;
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Stops: Oslo Bern Rome Graz</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that makes the stop Wien.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed Wien to Graz, and Output did not show Stops: Oslo Bern Rome Graz. Does the loop show every stop, the last one too?</template>
+<template data-hint-general>The next of the last stop is NULL. When s leads to the last stop, does the loop on line 18 still show it?</template>
+<template data-fix-pass>The loop now stops when s itself is NULL, after the last stop, so Wien is shown too.</template>
+<template data-answer data-answer-lines="18"><p>Stop when no stop is left, not when no next stop is left:</p>
+<pre class="code-block">    while (s != NULL) {</pre>
+<p>s-&gt;next != NULL was false at Wien, so the loop ended before it showed Wien.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 21.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 21.4 Nodes you ask for</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 21.2 Take an id out of the middle</a><a rel="next" href="../lesson-4/">Next: 21.4 Nodes you ask for</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
