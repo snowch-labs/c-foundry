@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "0484b4f7e8298f42480dbdfebb4083b063eaffb5",
+  "shared_revision": "5a99f54a7cb344ca84dd7250cf67e19a98f3fad2",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -1135,7 +1135,7 @@
     },
     "LC-9": {
       "verdict": "meets",
-      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at the pinned commit 0484b4f with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
+      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
     },
     "LC-10": {
       "verdict": "meets",

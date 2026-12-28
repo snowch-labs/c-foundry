@@ -208,23 +208,59 @@ export function manReply(result, custom = {}) {
 }
 
 // Reads files of the set once, so that the course's service worker keeps them.
-// On a first visit the worker may not yet have taken the page: it waits for that a while.
-const kept = new Set(), read = new Set();
+// The worker keeps a file from a visit only once the course copy has given it the
+// list of files (course-copy.mjs, listed), and only when it has taken the page, so
+// the reading waits for both. A file counts as read only once the browser's storage
+// has it; one that is not kept is read again a few times, and then at the next
+// lesson or visit. reading: the files being read now, so that none is read twice.
+const kept = new Set(), read = new Set(), reading = new Set();
+const TRIES = 3, KEPT_MS = 3000;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const listed = url => Promise.all([...globalThis[Symbol.for('lab-shell:course-files-listed')] ?? []]
+  .filter(([base]) => url.startsWith(base)).map(([, promise]) => promise));
+// Whether the course has a worker; on a first visit it may not yet have taken the
+// page, so this waits for that a while.
+async function worker() {
+  const workers = globalThis.navigator?.serviceWorker;
+  if (workers?.controller) return true;
+  if (!workers || !await workers.getRegistration?.().catch(() => null)) return false;
+  await new Promise(resolve => { workers.addEventListener('controllerchange', resolve, {once: true}); setTimeout(resolve, 5000); });
+  return true;
+}
+// Whether the browser's storage has the file now; the worker keeps it just after it answers.
+async function stored(url) {
+  if (!globalThis.caches) return true;
+  for (let at = Date.now(); ; await wait(100)) {
+    if (await caches.match(url).catch(() => null)) return true;
+    if (Date.now() - at > KEPT_MS) return false;
+  }
+}
 // A page's own images and files, inside the set, are read with it.
 async function readOnce(urls, within = null) {
-  urls = urls.map(String).filter(url => !read.has(url));
+  urls = [...new Set(urls.map(String))].filter(url => !read.has(url) && !reading.has(url));
   if (!urls.length) return;
-  for (const url of urls) read.add(url);
-  const workers = globalThis.navigator?.serviceWorker;
-  if (workers && !workers.controller && await workers.getRegistration?.().catch(() => null))
-    await new Promise(resolve => { workers.addEventListener('controllerchange', resolve, {once: true}); setTimeout(resolve, 5000); });
-  // A file that did not come is read again at the next visit, or the next lesson.
-  await Promise.allSettled(urls.map(url => fetch(url).then(async response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    if (!within || !url.endsWith('.html') || typeof DOMParser !== 'function') return response.arrayBuffer();
-    const parsed = readFragment(await response.text());
-    if (!parsed.refused) await readOnce(rebase(parsed.body, url).filter(file => file.startsWith(within)));
-  }).catch(error => { read.delete(url); throw error; })));
+  for (const url of urls) reading.add(url);
+  try {
+    await Promise.all(urls.map(listed));
+    await Promise.allSettled(urls.map(async url => {
+      for (let tries = 1; ; tries++) {
+        // Without a worker there is nothing to keep the file, so one read is all.
+        const keeps = await worker();
+        const response = await fetch(url).catch(() => null);
+        if (response?.ok) {
+          if (within && url.endsWith('.html') && typeof DOMParser === 'function') {
+            const parsed = readFragment(await response.text());
+            if (!parsed.refused) await readOnce(rebase(parsed.body, url).filter(file => file.startsWith(within)));
+          } else await response.arrayBuffer();
+          if (!keeps || await stored(url)) { read.add(url); return; }
+        }
+        if (tries === TRIES || globalThis.navigator?.onLine === false) return;
+        await wait(1000 * tries);
+      }
+    }));
+  } finally {
+    for (const url of urls) reading.delete(url);
+  }
 }
 // The whole set (keepAll).
 export async function keepManualSet(set) {

@@ -9,6 +9,8 @@
 import {digest, LIST, readCourseFiles} from './course-files.mjs';
 
 const TRIES = 4;
+// Where each course copy of this page says when its list of files is written (listed, below).
+export const LISTED = Symbol.for('lab-shell:course-files-listed');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // appId: the course's id, the same as COURSE_ID in its sw.js. root: the
@@ -22,6 +24,12 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   const base = new URL('./', root), prefix = `${appId}:${base.pathname}:`;
   const COPY = prefix + 'lessons-', KEPT = prefix + 'visited', READERS = prefix + 'readers';
   const mark = new URL('__saved__', base).href, known = new URL('__files__', base).href, at = path => new URL(path, base).href;
+  // Settled once the worker has the list of files it may keep from visits, or once
+  // this page's update ends without one (a saved copy, no worker, no connection).
+  // The manual reader waits for it before it reads a lesson's pages in the background.
+  let listedNow;
+  const listed = new Promise(resolve => { listedNow = resolve; });
+  (globalThis[LISTED] ??= new Map()).set(base.href, listed);
   const supported = Boolean(storage && container);
   const registered = supported ? container.register(new URL(worker, base), {scope: base.href, updateViaCache: 'none'}).then(() => true, () => false)
     : Promise.resolve(false);
@@ -192,6 +200,7 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
       if (answer && !(file && await good(answer, file))) await cache.delete(request);
     }
     await cache.put(known, new Response(JSON.stringify(Object.fromEntries([...now].map(([name, file]) => [name, file.sha256])))));
+    listedNow(true);
     for (const url of loaded()) {
       const file = now.get(nameOf(url));
       if (!file || await cache.match(nameOf(url))) continue;
@@ -234,7 +243,8 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     for (const name of await storage.keys()) if (name.startsWith(prefix)) await storage.delete(name);
   });
   const updated = update().catch(() => false);
-  return {whole: true, save, missingBytes, remove, update, updated, saved};
+  updated.then(() => listedNow(false));
+  return {whole: true, save, missingBytes, remove, update, updated, saved, listed};
 }
 
 // Whether the runtime version that this course's learner saved is the one named.
