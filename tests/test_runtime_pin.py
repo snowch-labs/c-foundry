@@ -33,6 +33,8 @@ ARCHIVES = {
                                   317_273_300),
     'runtime-linux-v0.2.0-rc.4': (1_119_682_560, '72d78cff08a714a92d7e680ca7efee3962346d18749ecde8ac5456b3cf0b8e09',
                                   317_304_549),
+    'runtime-linux-v0.2.0-rc.5': (1_129_031_680, 'de5feed4ffce9c54723a6afe7f80fcee374415573846affcf3c9590d38fece06',
+                                  323_352_455),
 }
 KINDS = {'LICENSE': 'licence', 'terms.html': 'notice'}
 SOURCE = b'source bytes'
@@ -84,8 +86,8 @@ class Pin(unittest.TestCase):
 
     def test_repository_pin_is_valid(self):
         loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
-        self.assertEqual(loaded['version'], 'v0.2.0-rc.4')
-        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.5')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/')
 
     def test_accepts_a_good_pin(self):
         self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')
@@ -472,12 +474,29 @@ class Site(unittest.TestCase):
         tar[257:262] = b'ustar'
         bad = {'x/linux.bin': b'kernel', 'v86.mjs': b'x', 'a.txt': b'\x7fELF...', 'b.txt': b'\0asm..',
                'c.txt': b'\x1f\x8b..', 'd.txt': bytes(tar), 'e.txt': b'070701...', 'copy.html': FILES['frame.html'],
-               # A notice row is never allowed, and a licence text only under its named course file.
+               # A match on a notice row alone is never allowed, and a licence text only under its named course file.
                'terms.html': FILES['terms.html'], 'LICENSE.txt': FILES['terms.html'],
                'COPYING.txt': FILES['LICENSE'], 'docs/LICENSE.txt': FILES['LICENSE']}
         for name, data in bad.items():
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'forbidden'):
                 self.check({name: data})
+
+    def test_a_licence_that_the_runtime_repeats_as_a_notice_is_allowed(self):
+        row = ('LICENSE', 3, sha(b'MIT'), 'licence')
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / 'LICENSE.txt').write_bytes(b'MIT')
+
+            def check(*rows):
+                runtime_pin.check_site({'pages': list(rows), 'sources': []}, temp)
+
+            def again(kind):
+                return ('licences/x/MIT.txt', 3, sha(b'MIT'), kind)
+            with mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+                check(row, again('notice'))
+            self.assertIn('licence row LICENSE, notice row licences/x/MIT.txt', out.getvalue())
+            for rows in ((row, again('runtime')), (row, again('source')), (again('notice'),)):
+                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, 'forbidden'):
+                    check(*rows)
 
     def test_licence_must_match_the_named_row(self):
         with mock.patch.dict(runtime_pin.COURSE_LICENCES, {'LICENSE.txt': 'terms.html'}), \
