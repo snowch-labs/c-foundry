@@ -124,6 +124,12 @@
     {"lesson": "lists-4", "replace": [["id < 4", "id < 6"]], "output": "List: 5 4 3 2 1", "status": 0},
     {"lesson": "lists-5", "replace": [["put_after(&c, &e)", "put_after(&d, &e)"]], "output": "List: 10 20 30 40 35", "status": 0},
     {"lesson": "lists-6", "replace": [["take_out(&head, 30)", "take_out(&head, 50)"]], "output": "List: 20 30 40", "status": 0},
-    {"lesson": "lists-7", "replace": [["at(&row[0], i)->id", "at(&row[0], 999)->id"]], "output": "sum: 999000\nsteps: 999000", "status": 0}
+    {"lesson": "lists-7", "replace": [["at(&row[0], i)->id", "at(&row[0], 999)->id"]], "output": "sum: 999000\nsteps: 999000", "status": 0},
+    {"lesson": "first-gpu-1", "replace": [["*p = 7;", "*p = 70;"]], "output": "70", "status": 0},
+    {"lesson": "first-gpu-2", "replace": [["i * 10;", "i + 1;"]], "output": "a: 1 2 3 4", "status": 0},
+    {"lesson": "first-gpu-3", "replace": [["<<<2, 3>>>", "<<<3, 2>>>"]], "output": "a: 0 0 1 1 2 2", "status": 0},
+    {"lesson": "first-gpu-4", "replace": [["int n = 10;", "int n = 8;"]], "output": "2 blocks, last 0", "status": 0},
+    {"lesson": "first-gpu-5", "replace": [["a[i] * 2", "a[i] + 1"]], "output": "3 4", "status": 0},
+    {"lesson": "first-gpu-6", "replace": [["<<<1, 8>>>", "<<<1, 6>>>"]], "output": "All right", "status": 0}
   ]
 }

@@ -112,7 +112,7 @@ export function mountSteps(lesson, {bring, moved}) {
   // A program that asks (data-typed) stands above its question, so the learner
   // sees the line that waits. Other programs fold away below their output.
   const typed = article.dataset.typed !== undefined;
-  const listing = typed ? make('div') : fold(files.split(lesson.code.defaultValue) ? 'Show the program' : 'Show main.c');
+  const listing = typed ? make('div') : fold(files.split(lesson.code.defaultValue) ? 'Show the program' : article.dataset.compiler === 'gpu' ? 'Show main.cu' : 'Show main.c');
   listing.append(slots.run.code);
   if (typed) slots.run.run.before(listing);
   // What a step needs before it can go on: a line, and the button that does it.

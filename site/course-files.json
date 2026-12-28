@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "b82196270a5bf102ff4a49318130fb5a6f8e8dcc2e93c2f29ff7e0f6410f5eca",
- "runtime": "v0.2.0-rc.4",
- "bytes": 3770087,
+ "id": "6a453f779fe2fe130db1fccc6936bcc211fefffdb210967c06857f9d9476f47d",
+ "runtime": "v0.2.0-rc.5",
+ "bytes": 4334558,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -11,8 +11,8 @@
   },
   {
    "path": "app.mjs",
-   "bytes": 20797,
-   "sha256": "710a1fafb19125774a8342838f87a98cd53fea915bb9ad15f150fe8ab49e503e"
+   "bytes": 21201,
+   "sha256": "a31b016533e199660276c1a59af743fa3f7c8f8a2b6e21d1129d7da57ca4f7f2"
   },
   {
    "path": "c-foundry.css",
@@ -21,643 +21,688 @@
   },
   {
    "path": "chapters/arrays-text/index.html",
-   "bytes": 8023,
-   "sha256": "f67df01ae792b2e194d38099bbfec72a64e49608658d8359d2bae5368fd806dc"
+   "bytes": 9956,
+   "sha256": "7b6c5aec5d7fafdf86917a8d46e1510d52cdeb8bce92ab01c1b357ed5768e733"
   },
   {
    "path": "chapters/arrays-text/lesson-1/index.html",
-   "bytes": 14366,
-   "sha256": "9c1b94fe60c549942165c34487e3f69c01a8b23e659e47e8db5405c413fe77d5"
+   "bytes": 16299,
+   "sha256": "b8b08ee7fb42ba86fd302567ed98eb2048f43605b8a5edd03389e9ec6b13425b"
   },
   {
    "path": "chapters/arrays-text/lesson-2/index.html",
-   "bytes": 13716,
-   "sha256": "523d966019c2eb3842e08321ed9885b2e0defcbdd30e20051a8670743ddb112e"
+   "bytes": 15649,
+   "sha256": "88e8e047878df06ea2d3adc9dcdd9ee05dfb1939378df2d2f93a1468906d8747"
   },
   {
    "path": "chapters/arrays-text/lesson-3/index.html",
-   "bytes": 13831,
-   "sha256": "da0fdb2d2b6a97f268d13a005725e9a7614e2d9522ebca151f245297441ce395"
+   "bytes": 15764,
+   "sha256": "6e0409aac58dc864882b0a941627eaba463a960ffe7f77f11650f4d552c1797c"
   },
   {
    "path": "chapters/arrays-text/lesson-4/index.html",
-   "bytes": 14816,
-   "sha256": "cc9057a753161a8c85bfd10b445987f060176ecb2b75218636c699d535abee6b"
+   "bytes": 16749,
+   "sha256": "3f74f7f180523ba6ba1f4b2819554d2181e48d45022254f7fa7cc9956c5bdb73"
   },
   {
    "path": "chapters/arrays-text/lesson-5/index.html",
-   "bytes": 16037,
-   "sha256": "959ac063c3ab260689d93b3a545a15e6623e59ea9920f241fb062e96be1c97a3"
+   "bytes": 17970,
+   "sha256": "c3ea5bca1bda44d925a5bb06eec832506fcd623ac540ea95b851de8e930682dc"
   },
   {
    "path": "chapters/arrays-text/lesson-6/index.html",
-   "bytes": 13485,
-   "sha256": "a2719b7c0ddfe2d43bde9f64c43623e1cc407164152bd03fabab9e742e17748d"
+   "bytes": 15418,
+   "sha256": "b8322e2fe203e5bb4382dbd7ba0a2da8f4e44bd1931dafb9a262a7f315be3ba9"
   },
   {
    "path": "chapters/arrays-text/lesson-7/index.html",
-   "bytes": 18009,
-   "sha256": "84900d76c585876b5b536b82ef00183c61ebad04308d70b18a11002bb95aaa09"
+   "bytes": 19942,
+   "sha256": "e75b4f88643b537475c98adc4217998a90585b27e6a296037b28ec9c8bbc286c"
   },
   {
    "path": "chapters/arrays-text/task/index.html",
-   "bytes": 12226,
-   "sha256": "6902481e66645b42441c6c801549b453b2e00762ab839e9da335baf26c3c1eae"
+   "bytes": 14159,
+   "sha256": "51be2a37b2a728bb06b53b2ae92540d91cb653df4df1767ffb2d2ddf196a2d1a"
   },
   {
    "path": "chapters/arrays-text/write/index.html",
-   "bytes": 15279,
-   "sha256": "62f214de84c46ac3963e556dc11165e08722c5fe28ce2aa05a1c9922ec98433f"
+   "bytes": 17212,
+   "sha256": "3299dc67d78a7d6a6d073d722efdb331049b021c619ffa6f031211b0c18cb191"
   },
   {
    "path": "chapters/bits-bytes/index.html",
-   "bytes": 8041,
-   "sha256": "7563a78af15053dea308293950c3ad43d61a93cc5f6441023b9269fd50923100"
+   "bytes": 9974,
+   "sha256": "9181fa8974c1102dce05837919174195349e3645bdae71a91b76cb8de377837b"
   },
   {
    "path": "chapters/bits-bytes/lesson-1/index.html",
-   "bytes": 14523,
-   "sha256": "152edc29f0410061ce810ab71c827fbd551f9341838c4ed61120e8ff6bf141ff"
+   "bytes": 16456,
+   "sha256": "42bc3ad70ca1a3c01375b3a85aa9176bd5d2e1a99ebd7d86856123357f57ccd2"
   },
   {
    "path": "chapters/bits-bytes/lesson-2/index.html",
-   "bytes": 17611,
-   "sha256": "2cad11c6a0ea61fbc2c06bda18bdf7bb7e46febe73c560fdc7a26cdb7ec9fba6"
+   "bytes": 19544,
+   "sha256": "ba0d43af560a90493b7b0a161916516463f9ff15a422b574dd47e02cab67433f"
   },
   {
    "path": "chapters/bits-bytes/lesson-3/index.html",
-   "bytes": 19193,
-   "sha256": "c8924fdb9fce6920f2152606be29ad73b07e05581b887bbed9913f09ccb03c2c"
+   "bytes": 21126,
+   "sha256": "5badaaf26c46f428329106e449189fec10b560b253e318497f770492b8f90f88"
   },
   {
    "path": "chapters/bits-bytes/lesson-4/index.html",
-   "bytes": 16433,
-   "sha256": "9e10af4450b25553e90cea85998a26204957386d78def29ac6da8d55972cca96"
+   "bytes": 18366,
+   "sha256": "fa3529db6a317734fefe4dead51270a94d05ccc125f3620db8c45f37f955fae9"
   },
   {
    "path": "chapters/bits-bytes/lesson-5/index.html",
-   "bytes": 18250,
-   "sha256": "6c95ee187b9a33bdd1d7f89b5ba801744edb8004bdfed599409205eea4906808"
+   "bytes": 20183,
+   "sha256": "1babca61db3834834260a764eb488d97fbdb0349d0f753fddf0c1e5afbf42880"
   },
   {
    "path": "chapters/bits-bytes/lesson-6/index.html",
-   "bytes": 17130,
-   "sha256": "94fe60fd9207963f4c96c233a1b82b2577dff180d1631779d8d7609a03b30243"
+   "bytes": 19063,
+   "sha256": "3dfcee175ff5e24df685b1e9fb40e605a8eb4fcdeceb02017faacc2aad66d8fa"
   },
   {
    "path": "chapters/bits-bytes/lesson-7/index.html",
-   "bytes": 13103,
-   "sha256": "b2f7cefd795a11f8f4e9c13803c391db308764f9d925ce880cada9e6ed40ce3b"
+   "bytes": 15036,
+   "sha256": "240e2e11b128401533b3e2aa7aa2c901299acd77289a486fa6de0a51c3a51876"
   },
   {
    "path": "chapters/bits-bytes/task/index.html",
-   "bytes": 12331,
-   "sha256": "a8aa78ca05e42639be65906d5750c512c2b7508d315c96b4f6c1cae91393b8d7"
+   "bytes": 14264,
+   "sha256": "3ea6ec57e04cdb85afe7047d2103a1ac5b2a1b6cb806f89893da437265ce9873"
   },
   {
    "path": "chapters/bits-bytes/write/index.html",
-   "bytes": 14569,
-   "sha256": "ebb8ddcb6204a9f9f0896173e70ddb81cc32b24de7fb0e86ae852fffc0248c3a"
+   "bytes": 16502,
+   "sha256": "7dea6f602e8e481f2d91186811215d68aa86527762747539baf078dfe856010a"
   },
   {
    "path": "chapters/counting-work/index.html",
-   "bytes": 7754,
-   "sha256": "85d3128c0d577622102fcf8e72ef90bfef02403fe7f1206a07930a56e89b8a9b"
+   "bytes": 9687,
+   "sha256": "cec7b669176608595e44ac359fcc8d5bc4a7aca2f59ee513b14a6df1b17d994b"
   },
   {
    "path": "chapters/counting-work/lesson-1/index.html",
-   "bytes": 13310,
-   "sha256": "1f24ce7975d5c6b569c0d3290b49b6a81f85d99a4579f6d42756011aa04c1191"
+   "bytes": 15243,
+   "sha256": "b5e2a9d16782af0d6d9dbd3f0ab3fe3e9c14b142fb27e23068816ee64d979c94"
   },
   {
    "path": "chapters/counting-work/lesson-2/index.html",
-   "bytes": 20210,
-   "sha256": "0e298a38be65525c0ef8e76442b138eef3064718a33c7f4ca41dded3d10415d4"
+   "bytes": 22143,
+   "sha256": "c474bc16a4d829a84e81aadb3d4a5d751069d8e4db0597331164b0a0f02f00d4"
   },
   {
    "path": "chapters/counting-work/lesson-3/index.html",
-   "bytes": 14301,
-   "sha256": "ed15b26a4168a8c3b417bd46416783e422ba89d88b2cff830ef28c3b11ef4523"
+   "bytes": 16234,
+   "sha256": "7f1d0dc9cbabe17434ccaa59d16626e950b3d7643e20409124a2d77996b24766"
   },
   {
    "path": "chapters/counting-work/lesson-4/index.html",
-   "bytes": 15594,
-   "sha256": "e1f3417924561e97cbc660abf38bf1971ef5c8bfff691c378e88776b03eb4837"
+   "bytes": 17527,
+   "sha256": "b894b388518ab51e506791ddec1fb29bd48a2783e31d0318641e00004d0b8723"
   },
   {
    "path": "chapters/counting-work/lesson-5/index.html",
-   "bytes": 16210,
-   "sha256": "052cbd1c0c5ff2b4ed8abd4b887a32e3e86d25bcf1d7eb5c21c37d68587c9540"
+   "bytes": 18143,
+   "sha256": "7df8b76e20195e8ec46d59fefaa5bcef2906753c1238e8c2f9a6debc77df8336"
   },
   {
    "path": "chapters/counting-work/lesson-6/index.html",
-   "bytes": 14200,
-   "sha256": "d7afd2593130c517b4a5ef132e18b969627333a6dec9c19ca53f84453d83950a"
+   "bytes": 16133,
+   "sha256": "8011f98d42c02b3ad52eb3b903caa4b7470b6818e88efb237684f59a306a8300"
   },
   {
    "path": "chapters/counting-work/task/index.html",
-   "bytes": 13148,
-   "sha256": "4c785da352d610a24e309afdf2fc26b69f278975abd703e47f172c22cc8e56b3"
+   "bytes": 15081,
+   "sha256": "cf8bdfc199d243d3c98208617995b828d4ff6d06e6b7161046929fd1635a2e5f"
   },
   {
    "path": "chapters/counting-work/write/index.html",
-   "bytes": 12976,
-   "sha256": "2a5fac7e2c37dfcf1ef93590b46e52dffb142fc43fcf0f3376aaacdd44d083d2"
+   "bytes": 14909,
+   "sha256": "15720831498a5e6a4f557be63f47e25d33515dda0d6cfa59b801ab5981ff22f4"
   },
   {
    "path": "chapters/decisions-loops/index.html",
-   "bytes": 8637,
-   "sha256": "4db0450dd1aaaad92b878892389d5b8edb72ef4772a131156628634ae10fe8c2"
+   "bytes": 10570,
+   "sha256": "095710baed52052096654edd1975fd1ca7250855b5352eecff1b266020a5d6c6"
   },
   {
    "path": "chapters/decisions-loops/lesson-1/index.html",
-   "bytes": 13452,
-   "sha256": "7ab3e5d67efe5e54cd1f887217187cb1cfb5425456abfd6dcee29bebb04d13aa"
+   "bytes": 15385,
+   "sha256": "67e6beb91c4c1daf59639967fcb12a2a6c886dfa64cc9c4801b4114e546aa148"
   },
   {
    "path": "chapters/decisions-loops/lesson-2/index.html",
-   "bytes": 14169,
-   "sha256": "8e5ce0217d7b00158406be5db0b2fe37c7a9dbe401796130883c7ae53c1a41ac"
+   "bytes": 16102,
+   "sha256": "7780400e654c0b340c6291bf173d4adcb42d1f61b835abaae794f732376bb30d"
   },
   {
    "path": "chapters/decisions-loops/lesson-3/index.html",
-   "bytes": 14393,
-   "sha256": "71a1360d724ce2a50cfa94fe7cae7a37a98e05c0e94a9b8f1fb0cf5bf32308e9"
+   "bytes": 16326,
+   "sha256": "3b8f6ed1a7a0850999a3c202ad96e67502c604c2684bf379154d49ff56fcb935"
   },
   {
    "path": "chapters/decisions-loops/lesson-4/index.html",
-   "bytes": 13873,
-   "sha256": "155f8ca892ff7b563e6be152eec8eb1eaa949cdb7ac17a7a2d6f92eb2989db19"
+   "bytes": 15806,
+   "sha256": "c78c7095936ce040ddad6398dd58ac9c76a5c3180ab3a931ccca038c75333eb0"
   },
   {
    "path": "chapters/decisions-loops/lesson-5/index.html",
-   "bytes": 14796,
-   "sha256": "911b0adec65081d1d5b753995cd603b8ed27fc9d50e37eebd345fedd491f5cdc"
+   "bytes": 16729,
+   "sha256": "bf0c4c26f18d6ad13a200e4c706c892cd3c893ee00920e3c4974f1e0929604cd"
   },
   {
    "path": "chapters/decisions-loops/lesson-6/index.html",
-   "bytes": 13963,
-   "sha256": "c70d456b902af988a91e3b385f0294f2f7d1e6d5508652c6437cfb15ed32e90b"
+   "bytes": 15896,
+   "sha256": "09b6dd1839826d74abec4e782b63d69f1a1198effa94cbe4280129195fb24897"
   },
   {
    "path": "chapters/decisions-loops/lesson-7/index.html",
-   "bytes": 14384,
-   "sha256": "1cbf37acc365c5da2da970197935f32fb17d96fc28ad1d04005c47e6e16d5251"
+   "bytes": 16317,
+   "sha256": "7b99bc436164f4de512e7c00a1a40cc8b9de242c49c5776ed0e3470dfa30fe2e"
   },
   {
    "path": "chapters/decisions-loops/lesson-8/index.html",
-   "bytes": 14427,
-   "sha256": "88e383ee7d4988a404d5907ec6de9c4f958ff5be85d67d4dbd433a24558a0ce8"
+   "bytes": 16360,
+   "sha256": "8a94242906f8b5e9fd0758d8dadbf965bccca12b5e49a31874629cc519a60b1d"
   },
   {
    "path": "chapters/decisions-loops/lesson-9/index.html",
-   "bytes": 13622,
-   "sha256": "a37f51efddf486e36828453f421d38107536afcf5e0dd5810e7d265bdc7fc0af"
+   "bytes": 15555,
+   "sha256": "831e6a1facf2a946e5a33c09578f2efe6b683c8787877259cf3a293099ad9967"
   },
   {
    "path": "chapters/decisions-loops/task/index.html",
-   "bytes": 12845,
-   "sha256": "77b482ac3399d4ae990d23cba2237b8cd40a4f51ed745461374b9ff1877ee2b0"
+   "bytes": 14778,
+   "sha256": "d69c2a6fe40176e2c470579a9e47396a6d1086842eb43897d69439209d4a8c6f"
   },
   {
    "path": "chapters/decisions-loops/write/index.html",
-   "bytes": 13683,
-   "sha256": "622ce14f82ec18ecb2e7fd9b60960e8ecb564b33e22fdcd164c1602af3808c04"
+   "bytes": 15616,
+   "sha256": "d800fa4236f82bc2e8bd1766294870f90021c45667a2e6672a8608d924d868ba"
   },
   {
    "path": "chapters/files/index.html",
-   "bytes": 7984,
-   "sha256": "2d421a55e1c5e1eedf83c54728c0c4ad57395961b0fb652920daef1faa7f44a5"
+   "bytes": 9917,
+   "sha256": "62ec98d9f0102754a453cd80d3bfee4d5b7297f36633e2cf3430e1b58bd11d16"
   },
   {
    "path": "chapters/files/lesson-1/index.html",
-   "bytes": 13706,
-   "sha256": "ee9af6e6d60b30a9c49705f6405524789a8a6d55fb6297725fb691557d1311f0"
+   "bytes": 15639,
+   "sha256": "ae9421378e163c4c40a893083534510543737bdaf7e5e1c2bba152f9c0656e7c"
   },
   {
    "path": "chapters/files/lesson-2/index.html",
-   "bytes": 13010,
-   "sha256": "d90daef3de3843e1fcaa8b9a34e702d98d7641a5db9c4ec3d84b21667bdfeb48"
+   "bytes": 14943,
+   "sha256": "4df68024384acefa8c7a2112d6962b8b7cfc34a03d29d7450e13156d9721b039"
   },
   {
    "path": "chapters/files/lesson-3/index.html",
-   "bytes": 12876,
-   "sha256": "bf528603fb13beaa67300d801745a00baafa777b9bebd1347f9a44688e981b23"
+   "bytes": 14809,
+   "sha256": "cc4edaa5bbe0eaafb1342aa780e77ea2a9f446d613fd83dc3c30d340113eb716"
   },
   {
    "path": "chapters/files/lesson-4/index.html",
-   "bytes": 14162,
-   "sha256": "90574ed1e74fa78d83973a9626630f1e288fc12a40b69ff3c756e5b72e3c876f"
+   "bytes": 16095,
+   "sha256": "1780acd002863e73e0de234c0b141c76c7d3f0461999f73b5a2cf8f6c08371a0"
   },
   {
    "path": "chapters/files/lesson-5/index.html",
-   "bytes": 15528,
-   "sha256": "1bf4fe147e0dff85a65f7cd66a494083fb566887a7ac43dc0b139658d0abf0de"
+   "bytes": 17461,
+   "sha256": "7a6ee17c1a09a3c56e37aef16f9b60b2eaebe0370353698dc0e3afc2d41871b3"
   },
   {
    "path": "chapters/files/lesson-6/index.html",
-   "bytes": 15879,
-   "sha256": "14d2f8bc947804dbaf86596a1ab08b1246bb294fe1c67ad9aa6ec79d0e059101"
+   "bytes": 17812,
+   "sha256": "563be50bf1487242cd42a69ba14b82cff8b4e23994357c66a5fb793dbfac8d55"
   },
   {
    "path": "chapters/files/lesson-7/index.html",
-   "bytes": 13685,
-   "sha256": "fc1a93c4c4bae81fff915e9364b833d67cf8d50c710331d6a701862a1f8edcad"
+   "bytes": 15618,
+   "sha256": "e0d799457752359f95d9f87d79a4a76a72f247fb0d8415192913522c960af244"
   },
   {
    "path": "chapters/files/task/index.html",
-   "bytes": 13117,
-   "sha256": "ad98d3b95c4a4638024f02079813608babe4950884f056a697eba26f68caf871"
+   "bytes": 15050,
+   "sha256": "9e6737683df29dbfe9c77f8e5f9fd5077166f35fed85a8506b34a5ba10bd9fcd"
   },
   {
    "path": "chapters/files/write/index.html",
-   "bytes": 13210,
-   "sha256": "6c46fa2b67306a1c21238d0744359e3ba019f116c5f7947539c6af151509c28b"
+   "bytes": 15143,
+   "sha256": "3384ec879a0e1df138953deb4416956f008c30647ff1be36269324f60100c8c5"
   },
   {
    "path": "chapters/find-faults/index.html",
-   "bytes": 8089,
-   "sha256": "d43501ded30b681d5fbade30f632e559b0dd2b7e81f2728b9b4b38b3e6c8a715"
+   "bytes": 10022,
+   "sha256": "e5baeb83674ce9370c7e64c7e1d902b6a86864af31ada29373f2db0d07191258"
   },
   {
    "path": "chapters/find-faults/lesson-1/index.html",
-   "bytes": 14204,
-   "sha256": "724651eb7d13aee37a2dad1429622935f746c893301fa90ebe37407c88fc8548"
+   "bytes": 16137,
+   "sha256": "312de6dd44349e4e39ebb433b63fa8359c760649b70ee6f32d7904f69a0478aa"
   },
   {
    "path": "chapters/find-faults/lesson-2/index.html",
-   "bytes": 13485,
-   "sha256": "72b102b36737bb8666b9323c9882f20ba525003d2af538220664c19367295f45"
+   "bytes": 15418,
+   "sha256": "e37d3b1b81e6c7771670c2fa24686c7d0a3d73e9e49429777b266bf21e22c154"
   },
   {
    "path": "chapters/find-faults/lesson-3/index.html",
-   "bytes": 13612,
-   "sha256": "9a528a244307a512f0dcb7d12300bbab777a8d9916bfdea18b2b61f45539d5cd"
+   "bytes": 15545,
+   "sha256": "4e0415f9934192a06a31dfb2fe826d25ea01c4e1e78c699aa38ad2479d7f8196"
   },
   {
    "path": "chapters/find-faults/lesson-4/index.html",
-   "bytes": 13781,
-   "sha256": "5c73ced6e077aab7b68d48183ba317afedc6f2589c295ef8735ada73d4d107dc"
+   "bytes": 15714,
+   "sha256": "6c6bdd372ed81a818c5d4e11f8546ab682933d7caecf6d94e4e13083c26de9bb"
   },
   {
    "path": "chapters/find-faults/lesson-5/index.html",
-   "bytes": 14732,
-   "sha256": "fddf0388519cee82ec21f07e300dfe00b445b80d9877b89f52ab0941e38d8d77"
+   "bytes": 16665,
+   "sha256": "0ce120577432175752bc48c07afc0ab56c664d8def98843921403de0eed28011"
   },
   {
    "path": "chapters/find-faults/lesson-6/index.html",
-   "bytes": 16504,
-   "sha256": "002c5adfc68e9a83033260852d1b5ac37902bbd5b6c9767db668ecba2da5654f"
+   "bytes": 18437,
+   "sha256": "eff461779e5fbf6fc2679622a6a5443e5f983d86bcbc071f849ca49e1ebdb370"
   },
   {
    "path": "chapters/find-faults/task/index.html",
-   "bytes": 11706,
-   "sha256": "001fb2e52e28b1b6822f5439066e6a941335a06735a5f936207220980b03883d"
+   "bytes": 13639,
+   "sha256": "035710e7ee589f09e943226e9745fb3de58eb5ce4ac785cbc972c9dfad362118"
   },
   {
    "path": "chapters/find-faults/write/index.html",
-   "bytes": 12613,
-   "sha256": "c06082e1ce7237d2011c0324595ae581aa6337a76e5c3965262bba9c840aa35c"
+   "bytes": 14546,
+   "sha256": "5b2189365c2fd0eb1e76291d14dcd00257ef81ea4af98e6f5b88c6678c3ba1df"
+  },
+  {
+   "path": "chapters/first-gpu/index.html",
+   "bytes": 10243,
+   "sha256": "f4a30e4ade1b1af59dedf85bd76b2cbaa8114d5f456af4e66085bdf8549f8b4a"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-1/index.html",
+   "bytes": 17157,
+   "sha256": "36dac60534bea37bc0b5a857f5121cc4d132bd2ccacbad8d1d76d13fe87ceec3"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-2/index.html",
+   "bytes": 17327,
+   "sha256": "f82de50e56031063ffbc6b1bcf85fd37fab8171f8310d55a8367bd745200f108"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-3/index.html",
+   "bytes": 19040,
+   "sha256": "bda8d571a7d380fbcef04556208c8b0d6573cbc51b5b427bdff2fd231f9ca374"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-4/index.html",
+   "bytes": 17353,
+   "sha256": "da53646045cc1fe4c358437c5658db29545fa87af0a83caf52e5dcf296a8fcf6"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-5/index.html",
+   "bytes": 17407,
+   "sha256": "73f46cc726fb68613a990047a080b323c5aee5dc9d446ee4d13867ed1409f993"
+  },
+  {
+   "path": "chapters/first-gpu/lesson-6/index.html",
+   "bytes": 16387,
+   "sha256": "65597cc0e2fd81b43bac76fc9570483f3af8c39b52921ae1e906c96a6cfb85db"
+  },
+  {
+   "path": "chapters/first-gpu/task/index.html",
+   "bytes": 15363,
+   "sha256": "1f3a1788547247a93e0a350670d13bf17c1d8f568d053a895f02a7a1407a5b55"
+  },
+  {
+   "path": "chapters/first-gpu/write/index.html",
+   "bytes": 16358,
+   "sha256": "6aa5ebde02cf353b0aa1f1089a7d8e3d89a008f5ad3382d6eed1b0f4ff00286b"
   },
   {
    "path": "chapters/first-program/index.html",
-   "bytes": 7388,
-   "sha256": "279b295cd48e85c4a3959a048b1619c425108b472954470c6360a55404e5b04e"
+   "bytes": 9321,
+   "sha256": "af62453445ff9fd1f3677c3856d970a1e711f13df836ad4f20fddc5b4c4181f7"
   },
   {
    "path": "chapters/first-program/lesson-1/index.html",
-   "bytes": 13816,
-   "sha256": "fb5b30c2ac0a0613da88db7137f1d9bcba974509cf718e92b6e7d76077d80948"
+   "bytes": 15749,
+   "sha256": "86d3d13c7c567de87a670eab73e3571470a20c8dca63b90303b095c2dcc4e389"
   },
   {
    "path": "chapters/first-program/lesson-2/index.html",
-   "bytes": 13481,
-   "sha256": "f9fd0c0481d4b48131e6b6f31ca33ce76656afa601181e62c1f6903100efb0d2"
+   "bytes": 15414,
+   "sha256": "072a1d05817b5c9391ad10f7742e917c9b020fd7a2fcafac1ed90e61b063d0aa"
   },
   {
    "path": "chapters/first-program/lesson-3/index.html",
-   "bytes": 14051,
-   "sha256": "bdd953d46f765b669ee4eff3f6308ddda6536583aaa20ca04652084701ace2c3"
+   "bytes": 15984,
+   "sha256": "68d71e8315a2907315b7e57b2e3e40bef7e12e07f5b20272aa0267270e97385f"
   },
   {
    "path": "chapters/first-program/lesson-4/index.html",
-   "bytes": 14280,
-   "sha256": "510434dea3a2dcedb22923519dd38c178276b1108ee17e97d846d348af1ae1a2"
+   "bytes": 16213,
+   "sha256": "a04dbc09aae61443a3d99f0623695a40a94575c003e9871340933d88a13c2c3a"
   },
   {
    "path": "chapters/first-program/lesson-5/index.html",
-   "bytes": 14195,
-   "sha256": "83ddb4010b0ad4f5a3c7c7ac9ebaff61494c63c86f2119d68d54169759f05a69"
+   "bytes": 16128,
+   "sha256": "608528050fbd78ef09768f4338f3c9be167af0ae95f312d33aa0fc424489ddec"
   },
   {
    "path": "chapters/first-program/lesson-6/index.html",
-   "bytes": 3904,
-   "sha256": "a221009b12b1b95cfd7d07e1f4fffdccd2af6fc3ff787a1598c2af8778e29995"
+   "bytes": 5837,
+   "sha256": "5206b0bcbb4f4f873c985599749c3556487101267f270be8d50980e36ac72e29"
   },
   {
    "path": "chapters/first-program/task/index.html",
-   "bytes": 8253,
-   "sha256": "91546943187fd5a1f6fa7e92eade0bf9e461ca736ad43c298f878c2fd077c9e3"
+   "bytes": 10186,
+   "sha256": "cc3fb58e543a7a1c08ac600af572ef1da23cf167a921321761a3f1e71dbefbf9"
   },
   {
    "path": "chapters/first-program/write/index.html",
-   "bytes": 9303,
-   "sha256": "d86c794a2fb0c0007305763c1dc8d8550ede36363507e27237e49b5bc901d732"
+   "bytes": 11236,
+   "sha256": "4abbc50d2d7b6c1561a4e6eab24c40ee16680d835d55cc7ac86e6adb3225cbdc"
   },
   {
    "path": "chapters/functions/index.html",
-   "bytes": 8122,
-   "sha256": "ca27552bb3e5cc22c43371d33f45036f0cb23460659a1ed75224202a481c2648"
+   "bytes": 10055,
+   "sha256": "ef606d441116009d6e2c3fe1d4c3716856c37ee2aa03183d3f2aae17efd429e0"
   },
   {
    "path": "chapters/functions/lesson-1/index.html",
-   "bytes": 14929,
-   "sha256": "0477298f171a2400c3b8857077569280e6cd97093b67c1f55815aff0c668f5cb"
+   "bytes": 16862,
+   "sha256": "032107b04a17a67d855875d310040c5999ded15e9cd2fc393752f4848c4a9202"
   },
   {
    "path": "chapters/functions/lesson-2/index.html",
-   "bytes": 13500,
-   "sha256": "d1a6df2f6272298f1bbd43174337dacf3a760a00dba493188bd47a727a7e8e7a"
+   "bytes": 15433,
+   "sha256": "402f6e61b82213e0e9e938a11608dfaf61b7fd4392b0047e34072cc6fd4059e7"
   },
   {
    "path": "chapters/functions/lesson-3/index.html",
-   "bytes": 13106,
-   "sha256": "ed17fb9afa04bdf5a4f4824295833352dbbcf9e8b6042443b175d5b510b20cc6"
+   "bytes": 15039,
+   "sha256": "aa30ccf6e7eab5b317a4bddfee56e59e809310504bb2b0ecb8d7c2e795d35b2e"
   },
   {
    "path": "chapters/functions/lesson-4/index.html",
-   "bytes": 13575,
-   "sha256": "302745c80183c936bbba03e164a717be892705e96cf548f4c5202393269bbd91"
+   "bytes": 15508,
+   "sha256": "d9558d166d8feac673c8641a362d366f98ca20856dae9025aaebb4f144276c0a"
   },
   {
    "path": "chapters/functions/lesson-5/index.html",
-   "bytes": 16886,
-   "sha256": "6dce9e4618db79298f0b33ef45078817e2235a2096753aca5ded84176cd96fd9"
+   "bytes": 18819,
+   "sha256": "ed6dd3cb479506d0a036dcabffd73312977d650ac1909c1a212bd5da995dedb2"
   },
   {
    "path": "chapters/functions/lesson-6/index.html",
-   "bytes": 14346,
-   "sha256": "c2907bcbb84ffa8a197f4aadcbac8044b8423870a47aca0a67a609355b492eab"
+   "bytes": 16279,
+   "sha256": "ed234fc952374058b27cdb250cc0379ce7f73682084dbcfba0d0c9575e53281a"
   },
   {
    "path": "chapters/functions/lesson-7/index.html",
-   "bytes": 13709,
-   "sha256": "5ecf535cc003ff0eb8e692c5f60dbb77f5d52e301699f324f2bcc408bbdd1ef6"
+   "bytes": 15642,
+   "sha256": "90739d9142ad0a3ea61301772e44ca64ea5c3c0b7355fc7088d9649a4d0e92ef"
   },
   {
    "path": "chapters/functions/task/index.html",
-   "bytes": 11614,
-   "sha256": "2827c06a7f4cb736263992e61f471bffc6f492b47168fc670641d0f3a37fda56"
+   "bytes": 13547,
+   "sha256": "0c8f446431dd0c0f481471dfe7ca04956a926bd15a296331724eda38aba6d2f8"
   },
   {
    "path": "chapters/functions/write/index.html",
-   "bytes": 14320,
-   "sha256": "aa212776851bc0681a54b2725d8ff3a83273136bd44893919090bbc625dbc4a5"
+   "bytes": 16253,
+   "sha256": "61c03e180615a8e5e2789bf30fdd7f734c0ef7178e187642d8fcacc73487b629"
   },
   {
    "path": "chapters/heap-memory/index.html",
-   "bytes": 7641,
-   "sha256": "3093544838b0c2803295f4bc198ca4c4df1ba7c717d03b127761642946599314"
+   "bytes": 9574,
+   "sha256": "ea56748a7a8fcbd5e06be1fe936b4a8bed2dda45a6fea09340b31539a4a502f9"
   },
   {
    "path": "chapters/heap-memory/lesson-1/index.html",
-   "bytes": 13372,
-   "sha256": "bc47afa21c651e24895804800f7b7d82deb37befb69d354d931cf7247bbe903d"
+   "bytes": 15305,
+   "sha256": "01a9b2cdaea991e0ac68a952b06192b119d5f7e1505ef2d97afece833be49faf"
   },
   {
    "path": "chapters/heap-memory/lesson-2/index.html",
-   "bytes": 14019,
-   "sha256": "a0ddd7ffd564d278eb837942d51bc5a5352edc533b66ba0fabe22498b7b1e4a4"
+   "bytes": 15952,
+   "sha256": "1ba401f03e334f5e60bdb8679bfffb8de9a22ea93f961be2a96f0e3c1c16cd28"
   },
   {
    "path": "chapters/heap-memory/lesson-3/index.html",
-   "bytes": 13347,
-   "sha256": "1155795bf71067593c04dbcdeca02853cd82b3ac4d10ed9a71dd3b6bb9ad1062"
+   "bytes": 15280,
+   "sha256": "2948b01a9659321ab35dd2a3da2987ef14adb3d72bf7614c824b5de08dff1b2c"
   },
   {
    "path": "chapters/heap-memory/lesson-4/index.html",
-   "bytes": 16794,
-   "sha256": "cf52c66122fb9c1ffb1a7ba03c791eef6afe7f64da72ff1e663bfe92728e0a66"
+   "bytes": 18727,
+   "sha256": "6c859602b31872f099a9cffb7ccadc4a88fd1f05fa6ff0e6f5039da91755a192"
   },
   {
    "path": "chapters/heap-memory/lesson-5/index.html",
-   "bytes": 17816,
-   "sha256": "7cfa0b9cf82176a0b31b5a3bf9d3da75e2f1078543f886f39c130c875a9322c4"
+   "bytes": 19749,
+   "sha256": "375c4b6e99ba5d840029e7e4f789cd46989818e8f94f9d1c347c7e9baab27c75"
   },
   {
    "path": "chapters/heap-memory/lesson-6/index.html",
-   "bytes": 15065,
-   "sha256": "b7cb86ee55e62f804d9210eee9f7a9eb0b1c23031d63591c24915661ba9bc87f"
+   "bytes": 16998,
+   "sha256": "4ef6ceb97864c9105e7de3b771235d64a964e623bcb33b305d4f4c269bcd73ad"
   },
   {
    "path": "chapters/heap-memory/task/index.html",
-   "bytes": 13884,
-   "sha256": "08fb6a00da1358f8e3f804d679c871152280fce57504e88a41b6a13986bec680"
+   "bytes": 15817,
+   "sha256": "8e0b8d325fac7f8eebfc4361824d6e1be708de7c1e1af12459654a9ed77aaa65"
   },
   {
    "path": "chapters/heap-memory/write/index.html",
-   "bytes": 14827,
-   "sha256": "470d824bf7ade9b338af2b0afb1eb1c941787199a3a91f8fc5512386265f2cb6"
+   "bytes": 16760,
+   "sha256": "a3d78e975be8b45ba9fd2087c93301db8cbe82ae1dd472ce36cde3657e8a716b"
   },
   {
    "path": "chapters/lines-text/index.html",
-   "bytes": 8368,
-   "sha256": "eceb1a618bebcd461e4e089507874861a6c85abd0975e372258f1c6bfef47c8b"
+   "bytes": 10301,
+   "sha256": "13719f68691a08326acd23e51ee8f671dfd0e2eaca905b7bdd6e77fec42faf0b"
   },
   {
    "path": "chapters/lines-text/lesson-1/index.html",
-   "bytes": 13580,
-   "sha256": "cdd644e79f926058553944e1238c70c32e77c3c5a077fcdf671b309cd5512514"
+   "bytes": 15513,
+   "sha256": "c08b1cdbfd29613f1956a31129d4565e150db4979f2a07207b2d522199009a38"
   },
   {
    "path": "chapters/lines-text/lesson-2/index.html",
-   "bytes": 14170,
-   "sha256": "169f60e96bdbe0b2eb7621f9b27e921879978bcd9e27221a1b8e8524c9ab5050"
+   "bytes": 16103,
+   "sha256": "41702073a0ac133dfadb981866149c311c5b03cc4391286c55456a7a22657684"
   },
   {
    "path": "chapters/lines-text/lesson-3/index.html",
-   "bytes": 18107,
-   "sha256": "809dede4a499874abe0ee03c6b761cfb37c2083ee1f8502bf3bdeb5b5a2c27c8"
+   "bytes": 20040,
+   "sha256": "0ea5a2f849ef44dc41e20f28f2f1dbf7543728399dcc0ddd0e346303e5e50b46"
   },
   {
    "path": "chapters/lines-text/lesson-4/index.html",
-   "bytes": 13790,
-   "sha256": "9058b87ac9ad077a61602db2b9081a096350d6df6c8198071540df0c1f2ee9d9"
+   "bytes": 15723,
+   "sha256": "f99345604bf839b0777200126591ed2195b63c69a8cf92a6129c8f9f45490be0"
   },
   {
    "path": "chapters/lines-text/lesson-5/index.html",
-   "bytes": 14496,
-   "sha256": "b9cde6a7292dc97359fbe68a34e05fbc4f8bbfcdf82d1665ced0d739a9a731d8"
+   "bytes": 16429,
+   "sha256": "2b6c9b77540788ca4053f0257792e52792fc01c58b72a3b8367fdf041383e604"
   },
   {
    "path": "chapters/lines-text/lesson-6/index.html",
-   "bytes": 14284,
-   "sha256": "dab432193e12063827e7eae9a8950befe450909c89e6e3c4648ad666ab4ec600"
+   "bytes": 16217,
+   "sha256": "ad31e3b372847965e810f6a75cdf14da2082543e1fc8b47c5c38b90db8367d73"
   },
   {
    "path": "chapters/lines-text/lesson-7/index.html",
-   "bytes": 14593,
-   "sha256": "4041b1147ada8e8655d1ca100efe267ba37df6249a0e69958ca685deb2c14b76"
+   "bytes": 16526,
+   "sha256": "c1c8653d63dc4d3baea2f3a86a89562b83e01929ea72d69c63aefe903814de81"
   },
   {
    "path": "chapters/lines-text/task/index.html",
-   "bytes": 12652,
-   "sha256": "ebd61f57c8ede4dddbea79217d6305732c9493a2634ec3c885ce9d407ed7613b"
+   "bytes": 14585,
+   "sha256": "0ac35b64e14086f032b1478df2d6692f7cc79cc784a6fd434bb09e320e75e17f"
   },
   {
    "path": "chapters/lines-text/write/index.html",
-   "bytes": 14830,
-   "sha256": "e47ba0e108e12abc1fb794c6c53e722ccb31b569279ac905b5f8f383f91d4c08"
+   "bytes": 16763,
+   "sha256": "a082440c9adc82471416a837dc33848ff87636f9a96d982944ed28375fff894e"
   },
   {
    "path": "chapters/lists/index.html",
-   "bytes": 8182,
-   "sha256": "c0ed138633405c964b46ce0b53777f50e7ea434264c7522e6702359a0e88efc9"
+   "bytes": 10115,
+   "sha256": "314036e726f24ebaa6381bfea6ae2815983c11008e2148fc523e2edefd7118f6"
   },
   {
    "path": "chapters/lists/lesson-1/index.html",
-   "bytes": 18128,
-   "sha256": "6195e51665e05ce74abf74bea629367a5e5e1394db9c464f6c6285342fe5b984"
+   "bytes": 20061,
+   "sha256": "109213a9a06218cb1c067bc04bbe6b14aec099d3f9b82856c2de8153616bcb37"
   },
   {
    "path": "chapters/lists/lesson-2/index.html",
-   "bytes": 16552,
-   "sha256": "5c873530c3a8ebbbfbedcf13b9ee30f6dc1f618d9054de16d1a0c8fd2b1aa489"
+   "bytes": 18485,
+   "sha256": "a906f8ded83285eab141467ef19c884189fe2b4443df9f4bca867a1e9cda9080"
   },
   {
    "path": "chapters/lists/lesson-3/index.html",
-   "bytes": 14792,
-   "sha256": "6acb36a71792d11ff46798e045780b9060511efaec1f8223fec51a2c0c3931ed"
+   "bytes": 16725,
+   "sha256": "a2a48cc7b90e558d52d826a3fc3324221ce3bfc13ad46630c896aa0f0008d5cc"
   },
   {
    "path": "chapters/lists/lesson-4/index.html",
-   "bytes": 16051,
-   "sha256": "0de2c3dcf0f5dba0ba01646ce54faf5f79a399c87a99a6ffdf3131797f1f4da8"
+   "bytes": 17984,
+   "sha256": "a9cd12bcfc75adb662497b019c1797cae4b235a7ddd3ac5ad4086c1c6ca7577d"
   },
   {
    "path": "chapters/lists/lesson-5/index.html",
-   "bytes": 15859,
-   "sha256": "0142fcb29a13a99b7bb241be4c61f134a77310604e3811adba3ed09577cf195f"
+   "bytes": 17792,
+   "sha256": "6d44cd498af0ff9d2812eab1c14d28a4a8445ddbb94aca854c704b3b09dabb3c"
   },
   {
    "path": "chapters/lists/lesson-6/index.html",
-   "bytes": 18177,
-   "sha256": "3f8c1a405cc4b50dc35b0af9b252c3d15e9c99cae6e0493a748b58de799ebbc4"
+   "bytes": 20110,
+   "sha256": "bfac18e6620d76e11f1152ad30d3b37a666f6b3bbfdfe9a6e911df42fda50201"
   },
   {
    "path": "chapters/lists/lesson-7/index.html",
-   "bytes": 15256,
-   "sha256": "1b93d0ac8fd55a28f93be7e31b249b995c2b13ab3b91fbc3c90dd9a1e4e6e700"
+   "bytes": 17189,
+   "sha256": "47b5dc82626f678e653451eae665950e050c3dd6cb0d1b3cf6bc60865df11036"
   },
   {
    "path": "chapters/lists/task/index.html",
-   "bytes": 13914,
-   "sha256": "bfa1ca4e969e3d84790cac5fcb0c1fb685e501d0a578877d697bfdef1eb1f580"
+   "bytes": 15847,
+   "sha256": "853c522db3e6dfde04dfe168c63e89b525b5b00c3824a963ea0fe34548fe1c2e"
   },
   {
    "path": "chapters/lists/write/index.html",
-   "bytes": 15212,
-   "sha256": "6edb5706ab7ed92a5f4f54fe7ae571944a1f3eb1e3bb06bd6052584f29ff0c64"
+   "bytes": 17145,
+   "sha256": "0b3aa81ac09a2c83a86648dc6bab381c6612f73aa6becd1fbab3555a1cdd79be"
   },
   {
    "path": "chapters/messages.mjs",
-   "bytes": 20323,
-   "sha256": "610050581cbd9a46264ac43ee61674bc665af40916e7086bfb22dd42e683d28c"
+   "bytes": 20804,
+   "sha256": "ef42bdd897336ed01bcc56a5f229595b8198d119622e8ce4a23186e72b445685"
   },
   {
    "path": "chapters/more-pointers/index.html",
-   "bytes": 7843,
-   "sha256": "92dc1f59e42e2c4d7048ffd08a7893e37fc5c104027f7a280892bb39bd50067d"
+   "bytes": 9776,
+   "sha256": "020fbcfe2cc294dda2b5d408cd2ed07f11449ea9a4ba0fc910d7280b3c72628b"
   },
   {
    "path": "chapters/more-pointers/lesson-1/index.html",
-   "bytes": 14802,
-   "sha256": "b91dca3b921cdc4a778d68bb95823464135c4476649327f3235cbf8a48ec663b"
+   "bytes": 16735,
+   "sha256": "a75e21f830de5b42d0eaf54733f95ed513e4f2caf133622110a986b61c45ba2e"
   },
   {
    "path": "chapters/more-pointers/lesson-2/index.html",
-   "bytes": 12944,
-   "sha256": "be147f516e7b0520c5bf6866b71e10aa870d3cdd86b5d87a06f56a9dc3052979"
+   "bytes": 14877,
+   "sha256": "769cf97ac4e0f2cb2669dc1761176bb70bee073dfd11368577dd81258b4877cb"
   },
   {
    "path": "chapters/more-pointers/lesson-3/index.html",
-   "bytes": 12439,
-   "sha256": "6bf079b349fadf65e70303c7148536dae4f9df57d91c65d0e0aa678dcdc04ab7"
+   "bytes": 14372,
+   "sha256": "1224997a1ee58a034babdd1d64f8b4ec66d79be1cae92f9c4d744de36e556813"
   },
   {
    "path": "chapters/more-pointers/lesson-4/index.html",
-   "bytes": 13892,
-   "sha256": "5bc900278dbf057f8693b6fe8f6899b6b98caa7e08eb52061f5c81f758983737"
+   "bytes": 15825,
+   "sha256": "e00470957e6d7ebbccd649c5fb8c74000216a3b3e23dca2456af121cc22ece4c"
   },
   {
    "path": "chapters/more-pointers/lesson-5/index.html",
-   "bytes": 14205,
-   "sha256": "e3040f41866b76bd7b7c58aab4d2b24b38ad3c741ed7ea7079f4bbc87d1cafca"
+   "bytes": 16138,
+   "sha256": "97858b74a261f4537c9d0808fbe2cf2410d827f12767cc8a166cbce86cb2ef73"
   },
   {
    "path": "chapters/more-pointers/lesson-6/index.html",
-   "bytes": 14188,
-   "sha256": "7e9a94c00776d503274a07e97fede94ec22513618680ebf6b076fe8e6aecd80c"
+   "bytes": 16121,
+   "sha256": "9e7106b6b3596e138042e943cb0762958e68fa5e5d13105646c98cc7de31a63a"
   },
   {
    "path": "chapters/more-pointers/task/index.html",
-   "bytes": 14398,
-   "sha256": "4adf676a40d5d950f06982e9e90f26faba55759037cfe0afbd4409e8db18daac"
+   "bytes": 16331,
+   "sha256": "ea2ffaa3bcb6b67d50b39927313254e61199e6a4b357d5a3113181796d145821"
   },
   {
    "path": "chapters/more-pointers/write/index.html",
-   "bytes": 14114,
-   "sha256": "d13ef7e79a2e8aeca9a24cb6c0f84cceb4f1ddeefdf443826ca315f9ae0d2ec3"
+   "bytes": 16047,
+   "sha256": "cf8ac17515a9fc3b3b7251550c886f176312fdd96b970295978dcc9f8ee8a97b"
   },
   {
    "path": "chapters/number-limits/index.html",
-   "bytes": 8079,
-   "sha256": "854c5c38dc8e13691045db882c905ac594dad1573849295b9d9567ecd4a9e096"
+   "bytes": 10012,
+   "sha256": "77868d347029d57e3d8951e11a2afb763c84511d73c2e0f13068c12e0ae65c39"
   },
   {
    "path": "chapters/number-limits/lesson-1/index.html",
-   "bytes": 13084,
-   "sha256": "7c4aba897f82a1a60bf031da8866897d02eddff3e853a9df271b93a6f09d8196"
+   "bytes": 15017,
+   "sha256": "ba2f1caaf3e1da84926f3a1de76c969b9f345857a5008b240493b5a014e039d2"
   },
   {
    "path": "chapters/number-limits/lesson-2/index.html",
-   "bytes": 14459,
-   "sha256": "26b8eac1f148257458bd26a9fcdf4c3117bee324dbbb9482ec751b7c5a7a47bf"
+   "bytes": 16392,
+   "sha256": "034e245b530354676170b1a7d6f76fee38ccd805c6e83803e943ba2bb55f4092"
   },
   {
    "path": "chapters/number-limits/lesson-3/index.html",
-   "bytes": 13549,
-   "sha256": "26708bcfc46458e55be2771fc665ec3dc5663bfe297a082a4e4d5f1fabe2108a"
+   "bytes": 15482,
+   "sha256": "1385104d18e5904fdf52d69ee410a1af2d4ddc9742225a38ef09475d66ecbbad"
   },
   {
    "path": "chapters/number-limits/lesson-4/index.html",
-   "bytes": 13921,
-   "sha256": "a677d132c66a446dcb25fa4e0a9df44879b5f99f5d4ec44bcdd80cfd86d89f6a"
+   "bytes": 15854,
+   "sha256": "3dab7b1619c1a7d6ca90bb7ca87df58105bb3f32807e0cc0b4255cb04d58cda3"
   },
   {
    "path": "chapters/number-limits/lesson-5/index.html",
-   "bytes": 15407,
-   "sha256": "0b8dbf10706337a6bd5c7a1d00f562ee2e85b3204d0cec656a551cbd82780de0"
+   "bytes": 17340,
+   "sha256": "d7cf9f48e5a84d6f0d8988d4439ca075cd7dd8ac1f35ed80c0134f4fce57a72f"
   },
   {
    "path": "chapters/number-limits/lesson-6/index.html",
-   "bytes": 12472,
-   "sha256": "cadc648d42e2a7b2bcab086f56aa91dfaa1d259db9305e1d4c4c5f82945319e9"
+   "bytes": 14405,
+   "sha256": "cf16d4bc89071ad4e75028fdebf6b130e7176cb8582b7e1289c9be7c384662e1"
   },
   {
    "path": "chapters/number-limits/lesson-7/index.html",
-   "bytes": 13265,
-   "sha256": "9c60d4f72cded39e1562b48926a68187b1e2b8f894ff81636d28794becf423dd"
+   "bytes": 15198,
+   "sha256": "203a5b2bb5472e0555de861da7cf3120fbae4971955c37faa94c92e923fe76fd"
   },
   {
    "path": "chapters/number-limits/task/index.html",
-   "bytes": 12198,
-   "sha256": "58147856d0ff49664dc29ece1823f3c1bb0f8ed5c2b473b20ad33d71dcf852a3"
+   "bytes": 14131,
+   "sha256": "b46c7a7d14b2cf9388d0144a582edb507dc627c95fb2ac94989898ed2413993e"
   },
   {
    "path": "chapters/number-limits/write/index.html",
-   "bytes": 14054,
-   "sha256": "24ff2f3f5f3594a3276d875841db228604fc3b49b72552a351d3d4c6957150ed"
+   "bytes": 15987,
+   "sha256": "242e976224250c52abbbb6fea3c577780ea92cbc08141d0fa10a246818ef8de1"
   },
   {
    "path": "chapters/pictures.mjs",
@@ -666,63 +711,63 @@
   },
   {
    "path": "chapters/pilot.mjs",
-   "bytes": 104442,
-   "sha256": "ed963a46fe88e835a01703dd4793db94883f80b567c064df5323e4f7dea2f1ed"
+   "bytes": 105831,
+   "sha256": "b00dc9bf36e163433d75666708d628cf7d597ae0a74aeceace57dd745758d7f4"
   },
   {
    "path": "chapters/pointers/index.html",
-   "bytes": 8384,
-   "sha256": "8d9591e76ef5770185707faeac0e24b27c80140503263471074c1c5e5c710866"
+   "bytes": 10317,
+   "sha256": "9be6b708354e3902a19f865b2daac26113ad4d5c5513c376aa4db6a2b749f02f"
   },
   {
    "path": "chapters/pointers/lesson-1/index.html",
-   "bytes": 18614,
-   "sha256": "e3760bfff975c94967ce24750ae549c9a9ffb562f377bb96534f5d6595a5f4cc"
+   "bytes": 20547,
+   "sha256": "1ab143d471691c623599e9936a34da941660ece1584172d5004a3de407763c94"
   },
   {
    "path": "chapters/pointers/lesson-2/index.html",
-   "bytes": 14356,
-   "sha256": "fae839d9a2b603d05d5e33128158f7fe2064db8716fa1e37a0ca745b259bcfe0"
+   "bytes": 16289,
+   "sha256": "c2a326aaf5aacff118a378d7126e31f92e3108ab9bfdf3d03fea1e2e2ec2c1c0"
   },
   {
    "path": "chapters/pointers/lesson-3/index.html",
-   "bytes": 13890,
-   "sha256": "eb4552ba55314bbc3cd9e9b369e58d85bc222db7db443275d6e6ce469e218f96"
+   "bytes": 15823,
+   "sha256": "445711228a3641cb719fef0cd552da4b0843cf6721325a244c9ca4bcaf12b7ef"
   },
   {
    "path": "chapters/pointers/lesson-4/index.html",
-   "bytes": 18220,
-   "sha256": "fe886bb4d7c811544237fc7f8b9ec4096cd122d4948b3ff5c76b8a8785cd0da8"
+   "bytes": 20153,
+   "sha256": "1f1fa50a8af605a594eed186c1c8c25e23128f4eb7895b83d1a0856d94a5f390"
   },
   {
    "path": "chapters/pointers/lesson-5/index.html",
-   "bytes": 15200,
-   "sha256": "ceb0c041bb2de0dcb769aa0d5d208a1da6f7c430f4df881d490f4323111036f5"
+   "bytes": 17133,
+   "sha256": "c64fab645599c83d79c29990debdebbbc10de9fc39b56062fdcd416c59bb44bd"
   },
   {
    "path": "chapters/pointers/lesson-6/index.html",
-   "bytes": 12562,
-   "sha256": "20f6190b4c772329e20159776a8fede80f5d82813247131dea6a2212e7956f07"
+   "bytes": 14495,
+   "sha256": "024689a58c072e038279a2350f3caa95e3a4ce01cbdb6269b1caa71ce4585879"
   },
   {
    "path": "chapters/pointers/lesson-7/index.html",
-   "bytes": 12662,
-   "sha256": "783d390781e585e585331916168f1a296c21e27e26b81b0b0614e3e5ed4113ab"
+   "bytes": 14595,
+   "sha256": "c04685dbf438bab824c32d4e525c12fd10bc527996033e6e3958edfda59d4a0a"
   },
   {
    "path": "chapters/pointers/lesson-8/index.html",
-   "bytes": 16528,
-   "sha256": "20778262d096209dc2cb786276604d062db8848b371fd2d792b979bcd42c69e9"
+   "bytes": 18461,
+   "sha256": "0a327f02600051c22867a0646cf36557531c94dbe7503c23e08cb990a9ca0d29"
   },
   {
    "path": "chapters/pointers/task/index.html",
-   "bytes": 11853,
-   "sha256": "c444e995bc74661b9d23c6fb757a89f0cd907fb58e54aac0c77808eb692e30d2"
+   "bytes": 13786,
+   "sha256": "48da3dd2277e16c33b9854195a73655e4a997c0db25eb5f802848db4e937b971"
   },
   {
    "path": "chapters/pointers/write/index.html",
-   "bytes": 14411,
-   "sha256": "6e52c48ec0bbd68c4398e8180032a6f7105d2d7e6c5e3a20447d8c87392a32b2"
+   "bytes": 16344,
+   "sha256": "9fce7e573ebf9f321622a72fb694fc8dfb99a1a50ed94a5bd8bcc39fb391a7e4"
   },
   {
    "path": "chapters/program-tabs.mjs",
@@ -736,338 +781,338 @@
   },
   {
    "path": "chapters/recursion/index.html",
-   "bytes": 7769,
-   "sha256": "ceb84bbfcfe0953b01007a7753d26cd417d6fe02de2765aca49ead9710311365"
+   "bytes": 9702,
+   "sha256": "a336ae6f26b78e35a1bc0f34880aaeb9576a7c55f3e92f91ba6145569ffde42a"
   },
   {
    "path": "chapters/recursion/lesson-1/index.html",
-   "bytes": 15501,
-   "sha256": "0f7a6fdd8cbd05e333be0d99c2ab11c11b47fa31921d22117be095480683cb17"
+   "bytes": 17434,
+   "sha256": "99fab63821d83c5550d147cb4877a774b5e4ac4ae9d94e8cc52f8100d527a406"
   },
   {
    "path": "chapters/recursion/lesson-2/index.html",
-   "bytes": 18727,
-   "sha256": "60c299d7eb25dc1d817119583c6a2b466dfd6ffee0ce4fce682b9dc8f9e1ce67"
+   "bytes": 20660,
+   "sha256": "f2468faf9ed0c9395a10b84758e955edb838256ac14f52a228e7f99ea6c805a5"
   },
   {
    "path": "chapters/recursion/lesson-3/index.html",
-   "bytes": 15054,
-   "sha256": "18eafa1958e7b2d4e4416cfdde6d0dfecb0a414107a2708bce8ecc246a6eec34"
+   "bytes": 16987,
+   "sha256": "f9f29febfa57ca554e0d41ad6fc85f83ea34cf4c9eb26e630270ad7790338593"
   },
   {
    "path": "chapters/recursion/lesson-4/index.html",
-   "bytes": 16014,
-   "sha256": "b6311793b9b24808ebb00728171f8a1b4e61d289d460cd172fa2cc7d45cc811e"
+   "bytes": 17947,
+   "sha256": "5d2479fa5a1557463d8874b451b5ce5da70c888f00cc12f9645ea3aa5502aaf3"
   },
   {
    "path": "chapters/recursion/lesson-5/index.html",
-   "bytes": 17696,
-   "sha256": "003b9d50b8820b6138e04e5066ef8a95514563fb077f7e7aa4050592f818d9d8"
+   "bytes": 19629,
+   "sha256": "05c4a3b9cf27727dc5463b55745fac682d456507e7bcaf3b9da37da8ac2f41d5"
   },
   {
    "path": "chapters/recursion/lesson-6/index.html",
-   "bytes": 16625,
-   "sha256": "2aef687f22f7c451a35809d1638c50bb64e34a819090819de65422a0f5aba7f7"
+   "bytes": 18558,
+   "sha256": "d7010ad9ed8839eb7c7a83ecdf69d63f854323f9d52f285600a9e4f77ae64285"
   },
   {
    "path": "chapters/recursion/task/index.html",
-   "bytes": 13170,
-   "sha256": "591c3cb10da952916257551c2d8ede89dded817213774fbdc888dae6658e6dce"
+   "bytes": 15103,
+   "sha256": "d44f17ca1f97ee2080d97d193fa21891231313785a723fe853ffe768ee9e8a51"
   },
   {
    "path": "chapters/recursion/write/index.html",
-   "bytes": 13462,
-   "sha256": "752f5d0ed018b2b6d8c2cb0470b5fe36fe2cd90848164023deb664d22e504a24"
+   "bytes": 15395,
+   "sha256": "7618d460737904bca978f93df1120079b29d74517641ea1bc8729e5f74eff1f3"
   },
   {
    "path": "chapters/searching/index.html",
-   "bytes": 7855,
-   "sha256": "6dad84374a348b673cf83d25d16a102c724c4a819c744f367905881aecb2a8fe"
+   "bytes": 9788,
+   "sha256": "4851a25d066c358cbe66b1498eed9c27c59e1908a2f8cb49a7c8e82eedf51843"
   },
   {
    "path": "chapters/searching/lesson-1/index.html",
-   "bytes": 19765,
-   "sha256": "6b7328decb77f69fd4f0dcdc70d5f870d9fae9e3a9dd47c9cb34f6321b48500f"
+   "bytes": 21698,
+   "sha256": "3955acf15ea2b857047181cc9271b72faea6ff26485ead974b334be39399567d"
   },
   {
    "path": "chapters/searching/lesson-2/index.html",
-   "bytes": 16035,
-   "sha256": "05dd9e10b9eb372f6df28b93d4454fb47624165a801eaf1bfd1b2765528dfd21"
+   "bytes": 17968,
+   "sha256": "806c12618f92fd2bed285e3f39c0023e8b81e7ca268c37cc53fdb88eea2dd87e"
   },
   {
    "path": "chapters/searching/lesson-3/index.html",
-   "bytes": 16581,
-   "sha256": "16735ef036a63e43228fa24e87c1860c6bb3856ece1149257d2534b39892a23c"
+   "bytes": 18514,
+   "sha256": "91a24be44547bf216e89b29bb0ef3c0406515c25538f35e8519af54e060820eb"
   },
   {
    "path": "chapters/searching/lesson-4/index.html",
-   "bytes": 15830,
-   "sha256": "cbee7d2ad2da7bd0f0260cbd579c183442133908e511fe5602cbb8ebdf0cea53"
+   "bytes": 17763,
+   "sha256": "587e04eab4639cca4511379f306db6db98020387d78acbbc811f1dfbbca2a493"
   },
   {
    "path": "chapters/searching/lesson-5/index.html",
-   "bytes": 16094,
-   "sha256": "4fec4aa86a05895409c1eca79603a487b8da3db0919744c9b98f5df5b32a6a80"
+   "bytes": 18027,
+   "sha256": "74b9086d60d56d94bf0f21ef477e147a4b94e2f8f485bfd2d949f1e55d77271d"
   },
   {
    "path": "chapters/searching/lesson-6/index.html",
-   "bytes": 14929,
-   "sha256": "7027752e299bfedcba498faea23377818c5aee1d1b835df22c974358647d8aa7"
+   "bytes": 16862,
+   "sha256": "b0da5f1adda69ffeddc77bd3a438e9e9ff3301951a79058a8f8e025322e67129"
   },
   {
    "path": "chapters/searching/task/index.html",
-   "bytes": 12715,
-   "sha256": "28f95c39ab45a46d4c1d01b3724950ab996bfb29c5bc3cec967e49dc6fc5aad5"
+   "bytes": 14648,
+   "sha256": "483f0df9956671c35d9a48bdce87f3c54272c198b224484780bb7b323abb79f3"
   },
   {
    "path": "chapters/searching/write/index.html",
-   "bytes": 12529,
-   "sha256": "a2157084276d7a7c81334fb8e2bc8d9e2cb168470be1cf27115692aff36a0d58"
+   "bytes": 14462,
+   "sha256": "ba5a9cc4c5e1d618dd235407b7e19c5531af533a033e4eec7565904446d94324"
   },
   {
    "path": "chapters/several-files/index.html",
-   "bytes": 7866,
-   "sha256": "349fe5d74229ee3a5b1830c2c6c9e77cc61b3696667d7bfc44ad675473c0e57e"
+   "bytes": 9799,
+   "sha256": "b6e7fe21a7e60e56fef8460ed4e56e01df32f9026f7a33a766a2d7f41acc1523"
   },
   {
    "path": "chapters/several-files/lesson-1/index.html",
-   "bytes": 14240,
-   "sha256": "cd9240eb3f878c4ad61695db56e1797eed318342713a9ae61eb59ec6401d10f8"
+   "bytes": 16173,
+   "sha256": "b9c1e80d989c7679abeaaf9fd636737651053af163b40f1764fc135df460818a"
   },
   {
    "path": "chapters/several-files/lesson-2/index.html",
-   "bytes": 13664,
-   "sha256": "4440352c1ff79ec1696b3b2af66d14beacae32e8043025e1e0ad18e8cf0c71bb"
+   "bytes": 15597,
+   "sha256": "fffcb88687988c8d97f3f6a5545fd7e64520af251d7b6fca85217dad44bc549c"
   },
   {
    "path": "chapters/several-files/lesson-3/index.html",
-   "bytes": 13454,
-   "sha256": "c8bfcfea01b2cc401b269d98f3f83db9f20221bc9da816c4afce464009886a98"
+   "bytes": 15387,
+   "sha256": "60dc944d79ee75475433cd92d181b3968d905766a691e70e759259a87e2c56ee"
   },
   {
    "path": "chapters/several-files/lesson-4/index.html",
-   "bytes": 15054,
-   "sha256": "3aab247f7c0c8232023ebb3348e0587fe03dba78368b4a78aa26ac9cc859d13f"
+   "bytes": 16987,
+   "sha256": "db64e4c895fa0cb9c11df13c7c8c8f444cbfb9c67671f0716691a1d572de62b5"
   },
   {
    "path": "chapters/several-files/lesson-5/index.html",
-   "bytes": 13948,
-   "sha256": "8ab9cb72a1b67af8df86e3c1e4dc895d77644bcf6d1d79ec06fe020a9adc0d26"
+   "bytes": 15881,
+   "sha256": "88613bf80b5abdfeec4021c4f37198c4f6711101bcb166218eb1da6284dd9810"
   },
   {
    "path": "chapters/several-files/lesson-6/index.html",
-   "bytes": 14329,
-   "sha256": "b49d3b6cbaf68076b257f5e18161f24e49136a7dd6556e4f858f1e549cea2d65"
+   "bytes": 16262,
+   "sha256": "9c400ba65bd805c10c3b746eb3ffa0bb77359f5812876ea63f6c1d1668bd22d4"
   },
   {
    "path": "chapters/several-files/task/index.html",
-   "bytes": 12505,
-   "sha256": "854173619d5490f045c08dca1fc9261cff90e6e32d56904e6cc3e58a20a0db21"
+   "bytes": 14438,
+   "sha256": "3366267044a94e967dfb84547d53cab05af9bcaaf60142233d855cd87e5067a2"
   },
   {
    "path": "chapters/several-files/write/index.html",
-   "bytes": 14071,
-   "sha256": "5a4600a673f147bf226b66ff49d14afff10e50afd647cde3b67f388cf17170d0"
+   "bytes": 16004,
+   "sha256": "6d6ae47467bdc19542d6240312b5bcda62d626b6c5ebaf516b4f17eb132fbdde"
   },
   {
    "path": "chapters/sorting/index.html",
-   "bytes": 8164,
-   "sha256": "c1cf2ecc287c843bf4e7c720a3d4e59572c3e5a050dcbdbd5f23e186f52d9a3c"
+   "bytes": 10097,
+   "sha256": "048ac9ae8d6f1fc38a40f2aad9ef2a6eb101878b4dc8372f051fa39e797f5757"
   },
   {
    "path": "chapters/sorting/lesson-1/index.html",
-   "bytes": 18273,
-   "sha256": "fc6ae5051402f6330d9af7ff9c3d983e34ec48dee9a4dc93bd65a82440f22268"
+   "bytes": 20206,
+   "sha256": "d4024ca91e66563b135a4b5293d9746d68e74ebd26c292cc251b01f85e8faada"
   },
   {
    "path": "chapters/sorting/lesson-2/index.html",
-   "bytes": 18147,
-   "sha256": "9ca536f8913ada95dda86b57216b7ebd9a3d5366f425912991c74da17142610f"
+   "bytes": 20080,
+   "sha256": "1770fabc14fe8a6958593a58f356bfe31b2f23803e93677a77795d627f120c01"
   },
   {
    "path": "chapters/sorting/lesson-3/index.html",
-   "bytes": 15777,
-   "sha256": "45a71e476c28026a3a296cd29d4a98930b7b942a02f034fc882c2f2894b5420b"
+   "bytes": 17710,
+   "sha256": "6aa7071f6eb2b0921b0256eb9fbc6bb19b870e56cd28388b42c112e6fad764bf"
   },
   {
    "path": "chapters/sorting/lesson-4/index.html",
-   "bytes": 21577,
-   "sha256": "239e718d392945c5f51488b1c205d95bed52681e638c9391090ae98a88c914d8"
+   "bytes": 23510,
+   "sha256": "2f5b2486701e2737dbe0fa87f3c42943b26cac525dcfa1d5a92ab4d181488d6d"
   },
   {
    "path": "chapters/sorting/lesson-5/index.html",
-   "bytes": 14500,
-   "sha256": "10ea29c8d148304aef8babac7bc3138e4dbfbf98e3ba7a2cc63ce1448638dc87"
+   "bytes": 16433,
+   "sha256": "bf2387eb7f8637206b69b91aeb608f183844fee3f6036c44cf190d09c885eb3c"
   },
   {
    "path": "chapters/sorting/lesson-6/index.html",
-   "bytes": 23833,
-   "sha256": "d84796878d07f7f0fd13c09d3310e953b56da6953f15cce9ea50838088239e7f"
+   "bytes": 25766,
+   "sha256": "3d44709bd4fd2086ea78f1453c2d7e1d52edafa4e3a313c1bfc5188e7b1cc9cd"
   },
   {
    "path": "chapters/sorting/lesson-7/index.html",
-   "bytes": 16801,
-   "sha256": "c10ad1ba089361ded537792ac8354bf1fb26b80aa7fbe7fddf86a46c97725322"
+   "bytes": 18734,
+   "sha256": "f576f00c95af2cfb0dba1b341e258d68c558b77295f8b479c3f742329e99e790"
   },
   {
    "path": "chapters/sorting/task/index.html",
-   "bytes": 13425,
-   "sha256": "ff24442c742a2715c860ce609857e654c9395ad7c012104a60c89f66c7f307f0"
+   "bytes": 15358,
+   "sha256": "d297c3d2c048f8468fc2059d3b74958e185ae73a2a4102255eb4df20119f278c"
   },
   {
    "path": "chapters/sorting/write/index.html",
-   "bytes": 13319,
-   "sha256": "dbc7ea75ed1f43be99cd3d5283fcda58685d5c711ca6b39503f8bc0a5dd86177"
+   "bytes": 15252,
+   "sha256": "848275e11b0ff03f7a13d191341d962fd569c27fdf4a1a9b2fe849331dbf6e46"
   },
   {
    "path": "chapters/steps.mjs",
-   "bytes": 36479,
-   "sha256": "745e31db76457aeb59d4acfc60db987066a1b0775f1156745343cb4359a09c69"
+   "bytes": 36533,
+   "sha256": "4c21a4a430a3cdf206200594d4bd0f8731709993b41c9e3c32af73852934d4ae"
   },
   {
    "path": "chapters/strategies/index.html",
-   "bytes": 8229,
-   "sha256": "c81d5472ac04b4b3ee1244c42a518a2c98847ee462082ea549f37c196a759699"
+   "bytes": 10162,
+   "sha256": "26317c7e1000e7fd983b265d73e11ea6dbb66594d9a676cdd649cf32b14bbf9b"
   },
   {
    "path": "chapters/strategies/lesson-1/index.html",
-   "bytes": 17447,
-   "sha256": "1fb6e2e2f340b3cbd8924addd4aaf56bc5efaafaf10c0a34ac56661b2c164cd8"
+   "bytes": 19380,
+   "sha256": "64e568c8df0b3e0cd796392b8738ed94f08ba13bbd6eb47119fa3d2b2b823adc"
   },
   {
    "path": "chapters/strategies/lesson-2/index.html",
-   "bytes": 18063,
-   "sha256": "f4f3193c3d09158d67e28bec428510eaf99e838ebca7eb86b92a0fde7ef76b75"
+   "bytes": 19996,
+   "sha256": "8ab3b07a949a225a134c204c91fe1136ee77dfdc9312dd042618ac5591e76227"
   },
   {
    "path": "chapters/strategies/lesson-3/index.html",
-   "bytes": 12828,
-   "sha256": "7ff5c86e8c99686274e57b0ee69742bc07ae5563e1ae2dfff6bbfc85888e70d0"
+   "bytes": 14761,
+   "sha256": "da63c2f613f8004ba5468cdf19e6fed41646203eb067c3489c9502ed60fce2e4"
   },
   {
    "path": "chapters/strategies/lesson-4/index.html",
-   "bytes": 17807,
-   "sha256": "defbbaa8b85c34e5ab87acc1c0395cd50ba112d1135685413e2452f1a8aadebf"
+   "bytes": 19740,
+   "sha256": "6057c40e3b419eacb40ad22d77e3c59ea832cab7878a04c01619fa055573e03b"
   },
   {
    "path": "chapters/strategies/lesson-5/index.html",
-   "bytes": 16149,
-   "sha256": "2427a483e792ecc66165453ecb816e9fcd390247f4a182f69054741aeebbf7e1"
+   "bytes": 18082,
+   "sha256": "60705610b9d5e60e2b2b4d666b7ec179324c60f87f2369f9bf5b6ccb4457c253"
   },
   {
    "path": "chapters/strategies/lesson-6/index.html",
-   "bytes": 16688,
-   "sha256": "21f05fa70f040662dd8b21fc845e2545625c49ba622ebcadf6b8b2cfe6f9e361"
+   "bytes": 18621,
+   "sha256": "53e7d9b5aac47abceebe317cd6fba02b1e3f5271b44bdbd4202ab7f515982b1d"
   },
   {
    "path": "chapters/strategies/lesson-7/index.html",
-   "bytes": 17125,
-   "sha256": "5cfab294f1fe48a0963cc3ef539a0a4925caaecf9e1ad172b71620543d415f54"
+   "bytes": 19058,
+   "sha256": "058e18276a220d4d447d0887083588f3a93bd8779a74023e213379bb17d893b8"
   },
   {
    "path": "chapters/strategies/task/index.html",
-   "bytes": 13613,
-   "sha256": "cea2cf6d9df52dbf6f3b88c2401a0e679eae8984bb80c9d3556a82cdcfcf5328"
+   "bytes": 15546,
+   "sha256": "58532c7cbb6827878e7cb04d44bc32e43c922d1b052170a30c191ed1dbc26c19"
   },
   {
    "path": "chapters/strategies/write/index.html",
-   "bytes": 13969,
-   "sha256": "9a848a3be19bc3c1294ecd766ac3cbc944c8160280ecf488292a40b6c4fbc04e"
+   "bytes": 15902,
+   "sha256": "548e0bf0dcc9bbd62efad86f4d7afed3306159539ab7e8597232102aa1a606e1"
   },
   {
    "path": "chapters/structs/index.html",
-   "bytes": 8024,
-   "sha256": "c9cd54ebdd1b8b5a4eb36f9f42888bdd7e6254f50a910a912c7e9c1bcc66bbfa"
+   "bytes": 9957,
+   "sha256": "d8de8e0fd19a1bbd8bbdcab6981347fa22c7a2043e905170c756ad34473ae20b"
   },
   {
    "path": "chapters/structs/lesson-1/index.html",
-   "bytes": 13443,
-   "sha256": "107db11a4f58ac2e1617f2c63321376597a803bd3290e5271bc5f35b6d2d74eb"
+   "bytes": 15376,
+   "sha256": "f39ec993f01a9749dd4988191aa4bf82e34a949a0843990d41399a29ab0e3a7e"
   },
   {
    "path": "chapters/structs/lesson-2/index.html",
-   "bytes": 13458,
-   "sha256": "6abbb248dc25f784dd018f0d61141067e7510c804c32aad278b792f3269e85c0"
+   "bytes": 15391,
+   "sha256": "93be57575bc0f1fc9f4c00106762d33a87cb53745117637980f1bc80d58fd59d"
   },
   {
    "path": "chapters/structs/lesson-3/index.html",
-   "bytes": 13906,
-   "sha256": "a7f929d8c79e94a35188c5fb88ae3b124e341e3dee7b1047691a7bf8ef652a9b"
+   "bytes": 15839,
+   "sha256": "379b451ebdd228f2bff222a2a39e7bdc081ee860be72cadebaf74d721cbd648e"
   },
   {
    "path": "chapters/structs/lesson-4/index.html",
-   "bytes": 14481,
-   "sha256": "d9ee167427f744179f26810b28a0347eae4480b876110e06ab00232560704ee2"
+   "bytes": 16414,
+   "sha256": "93b18bd103e74facf7544242a250e3f7033466ba58a36be4f7e8deb6a335824a"
   },
   {
    "path": "chapters/structs/lesson-5/index.html",
-   "bytes": 14243,
-   "sha256": "51c2ca00559dc01dabe3ca9bbde6f51bc64d8ece0e92f205548226bfb43504cf"
+   "bytes": 16176,
+   "sha256": "ebd67ed5adb79789469e7209b3ed2af86c75714aeebb3ac3e9b0f7ad4322ed7a"
   },
   {
    "path": "chapters/structs/lesson-6/index.html",
-   "bytes": 12989,
-   "sha256": "6440838aa21a4d12ee22dac9743b4fe6e68f15d840db6b2406842cf8d782a1c4"
+   "bytes": 14922,
+   "sha256": "f97c5198f12b18735bcae6bb7518c2a1ba76e5749be162aee27723de90ded33e"
   },
   {
    "path": "chapters/structs/lesson-7/index.html",
-   "bytes": 13837,
-   "sha256": "db0d638168ce011a43840de3e71fcc8b5d43af13c90438620ca4158dde3335f1"
+   "bytes": 15770,
+   "sha256": "61ed61e2f319c3f790c12e907c453f2334bb7d1ffdd6845b11cf68fa428a258e"
   },
   {
    "path": "chapters/structs/task/index.html",
-   "bytes": 13651,
-   "sha256": "32c8850c08846f8b8d0fc06b52ba690c313f15bbe4961b0f8b26f7916e25ac10"
+   "bytes": 15584,
+   "sha256": "dceaaba29685f24d39db198bc90f9a82d7b3109486fb93a355328e468388857d"
   },
   {
    "path": "chapters/structs/write/index.html",
-   "bytes": 14966,
-   "sha256": "cbec288ecfa38ba9c18fb5e3b5dd7eb307fb6fe70e26cd08e8782d861397351f"
+   "bytes": 16899,
+   "sha256": "03e071df53a045a510fdef5a8bcc49a411fde737419367add2fc6a440df9a9a3"
   },
   {
    "path": "chapters/values/index.html",
-   "bytes": 7343,
-   "sha256": "94dbb354d1d9bf2ccdd72f9314ee411db950d3ec23ae99c80180cbd5c89515f7"
+   "bytes": 9276,
+   "sha256": "b79acfadc0d8b45ff7e8ae205f226837d91f729c8755d5d8888b7e0bcbaea2e0"
   },
   {
    "path": "chapters/values/lesson-1/index.html",
-   "bytes": 14966,
-   "sha256": "c4c6278953e9154147c56f6d8e7337150683cd2924dfffed8e2cb1fc0d8d1b89"
+   "bytes": 16899,
+   "sha256": "a62db92e3ed4330a158d8802cfe30aa5f398c38879f33b669758569b69ec556b"
   },
   {
    "path": "chapters/values/lesson-2/index.html",
-   "bytes": 15271,
-   "sha256": "13c24fac95bc96590132cf05d3a1863e632c556c9680cae52a014f14e93b0e76"
+   "bytes": 17204,
+   "sha256": "7ad0a041fd7620eae8014cdfb475bc87a0dc79c0cf1914ed920976540ef4bed2"
   },
   {
    "path": "chapters/values/lesson-3/index.html",
-   "bytes": 13117,
-   "sha256": "045083dfc9cbaf308187144cbc7a4b772d75a172889b8e3b00b47fa152b30d84"
+   "bytes": 15050,
+   "sha256": "127e2d7fc45fd948c9e3a287c0aa680d7017181211d2dd7a4117429475098845"
   },
   {
    "path": "chapters/values/lesson-4/index.html",
-   "bytes": 14418,
-   "sha256": "330a83a28ddd1faad6f0e7604235aa87878fad6539d644e643df769840c87628"
+   "bytes": 16351,
+   "sha256": "22b5aaf5fcf6c6736820339dcad01d0d8fab333646b88442c499b60e4735d962"
   },
   {
    "path": "chapters/values/lesson-5/index.html",
-   "bytes": 15167,
-   "sha256": "f18318c02a20215593d8f7a3221d02d60b62f8227cdd160f2e8c86e94b57dd21"
+   "bytes": 17100,
+   "sha256": "c7454b075961d129d082ff45051028e6fdc6661f52b8031916e605a347e540fa"
   },
   {
    "path": "chapters/values/task/index.html",
-   "bytes": 9078,
-   "sha256": "70371f838478714904321733a83021bd7687b15376b71cf8565f390823fbb559"
+   "bytes": 11011,
+   "sha256": "21ea834b35da30f807134df3e910e83b2aec0cede9701860bb71056e218b9736"
   },
   {
    "path": "chapters/values/write/index.html",
-   "bytes": 10011,
-   "sha256": "52ed847ff28c9622b197c3b988b0a147d2a53d61f5f1736fbcaca18c87bf71fa"
+   "bytes": 11944,
+   "sha256": "7297a6bdb4fe97184a9e660262b254f3b17b6e10c8cf1fb5aa0907f71b9bd69b"
   },
   {
    "path": "course.json",
    "bytes": 43,
-   "sha256": "3b2bf70443f72c1f2b48318d803e89c260901dce6be2ed000140aaeb00dc8869"
+   "sha256": "7831d0fc505347e94d60f1a8ff544c897f90da3b4ea9bb7bb103b2819fc0ce95"
   },
   {
    "path": "entries.mjs",
@@ -1080,14 +1125,19 @@
    "sha256": "be8fc54eb90324bd2f6ed0a89b8187df0943f84a8a7056d14549b8755c95b925"
   },
   {
+   "path": "gpu.mjs",
+   "bytes": 3001,
+   "sha256": "50314d86b91a06cc4302fe6572de7934e7ecba252601db6887cdffdbb8cdb8ab"
+  },
+  {
    "path": "home.mjs",
    "bytes": 5842,
    "sha256": "22b1a1db5bacc2da429ff0d3e8ef05b2ab4f6a3219aad96a06a2131a4884996c"
   },
   {
    "path": "how-it-works/index.html",
-   "bytes": 8524,
-   "sha256": "6612ae6d29ccfa60860a569eb0ba68b48f2f52d2b6e182338a4739261269c6d2"
+   "bytes": 10512,
+   "sha256": "a27653fe57c8d1f64d581a05f9be0932db109bbb52bb8d4523116adf164d0539"
   },
   {
    "path": "icon.svg",
@@ -1096,33 +1146,33 @@
   },
   {
    "path": "index.html",
-   "bytes": 40949,
-   "sha256": "b5c847de251ac00429680c45cd1bddbc2696a4f6e886dd4d737b0e8460cdb63e"
+   "bytes": 43663,
+   "sha256": "e18fff1cf41f2923c60869860e0b056be163d9275656928f0aac52c3ee2c84c6"
   },
   {
    "path": "machine.mjs",
-   "bytes": 11626,
-   "sha256": "c653a8eb8e36e80531de0437ee48c38813f8a767b0aa3e9b7636648ed95d2f05"
+   "bytes": 12552,
+   "sha256": "87145cbffc829b9047c451b11c3ed64348c27b2280ae95a6a5a77aed2710c033"
   },
   {
    "path": "manuals.mjs",
-   "bytes": 116705,
-   "sha256": "4159c6f9a60e6ead08218305265b8f0617c4db888131be82a539371b92508bbd"
+   "bytes": 125386,
+   "sha256": "d906246cafef19bf009dfde54a8c642f7d8ad31d9cb7ec3ee7630ca75a3af339"
   },
   {
    "path": "projects/high-scores/index.html",
-   "bytes": 52050,
-   "sha256": "9805f367e9e01f0d233dc78a29d782e141493da67a8e3f1cf21bbfa1e7b82a9c"
+   "bytes": 53983,
+   "sha256": "2ddfaca6e0810199ff979d7fe05f45dbbe6ffd71d8a3a92b4deeaf9afcca2a36"
   },
   {
    "path": "projects/list-in-order/index.html",
-   "bytes": 57955,
-   "sha256": "07029ecd5c0ad671ee42222085886ed4a818d21d5acc9ae41421afa75e1a9c73"
+   "bytes": 59888,
+   "sha256": "2b6507b66d3b975d15ceb21cf30228562e61d867185cbc9bed85b6ee7bf262ae"
   },
   {
    "path": "projects/list-you-can-ask/index.html",
-   "bytes": 30505,
-   "sha256": "f86d92158de9d86b5dfcc67cba960bb42acc8753bba1897f58509295c3d632b5"
+   "bytes": 32438,
+   "sha256": "b961fe55cf375f342dc6e5716963c58c6bd6b304189a066c9b6802d73cdf6b43"
   },
   {
    "path": "router.mjs",
@@ -1132,7 +1182,7 @@
   {
    "path": "runtime.json",
    "bytes": 361,
-   "sha256": "504678172d678199052d58deac7f0fdb5521e5050a207efbf99d805a62f61bc0"
+   "sha256": "c63ca570f131bddcbebf69a95d6c0997845a38f2a6d6d6dabd6deb6599051852"
   },
   {
    "path": "shell/README.txt",

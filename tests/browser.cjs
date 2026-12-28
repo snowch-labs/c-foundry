@@ -27,7 +27,8 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'recursion-1', 'recursion-2', 'recursion-3', 'recursion-4', 'recursion-5', 'recursion-6', 'recursion-task',
   'sorting-1', 'sorting-2', 'sorting-3', 'sorting-4', 'sorting-5', 'sorting-6', 'sorting-7', 'sorting-task',
   'strategies-1', 'strategies-2', 'strategies-3', 'strategies-4', 'strategies-5', 'strategies-6', 'strategies-7', 'strategies-task',
-  'lists-1', 'lists-2', 'lists-3', 'lists-4', 'lists-5', 'lists-6', 'lists-7', 'lists-task'];
+  'lists-1', 'lists-2', 'lists-3', 'lists-4', 'lists-5', 'lists-6', 'lists-7', 'lists-task',
+  'first-gpu-1', 'first-gpu-2', 'first-gpu-3', 'first-gpu-4', 'first-gpu-5', 'first-gpu-6', 'first-gpu-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
 const meter = done => Math.round(100 * done / LESSONS.length) + '%';
@@ -223,9 +224,9 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. The last chapter is in the fourth part.
+  // The part with the lesson to continue with is open. The last chapter is in the eighth part.
   {
-    const last = LESSONS.at(-1).replace('-task', ''), part = 3;
+    const last = LESSONS.at(-1).replace('-task', ''), part = 7;
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.goto(root);
     await page.locator('main > details.home-part').nth(part).locator(`[data-chapter="${last}"]`).waitFor();
@@ -279,9 +280,9 @@ async function verify(browser) {
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
     assert.equal(done.title, 'Chapter 22 is planned');
-    assert.equal(done.action, 'Review Chapter 21 | Review Chapter 21: Growing arrays and linked lists');
-    assert.equal(done.href, 'chapters/lists/');
-    assert.ok(await page.locator('main .home-rows a[href="chapters/lists/"]').isVisible());
+    assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
+    assert.equal(done.href, 'chapters/first-gpu/');
+    assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);
     assert.deepEqual([done.rows, done.done], [CHAPTERS.map(() => 'Done'), CHAPTERS]);
     assert.deepEqual(errors, []);

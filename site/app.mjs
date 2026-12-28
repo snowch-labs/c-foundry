@@ -45,6 +45,7 @@ const LESSONS = {
   'chapters/sorting/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/strategies/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/lists/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
+  'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
 // leads here without scripts; links to it move in place.
@@ -85,7 +86,7 @@ export const shell = defineShell({
         preparing: () => 'Linux and the C compiler are starting. Starting Linux does not run your program.',
         starting: 'Linux is starting. The first start can take a few minutes.',
         done: 'Done. Go back to the lesson to see the output.',
-        'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
+        'no-compiler': 'Your program was not built. The compiler or the simulated GPU is not available. Go back to the lesson to see why.',
         'start-failed': 'Linux could not start. Go back to the lesson to see why.',
         failed: 'Linux stopped before your program finished. Go back to the lesson to see why.',
         prepared: 'Linux is ready. Choose Back to lesson, then Build and run.',
@@ -184,16 +185,16 @@ if (panel) {
   panel.append(note);
 }
 
-// The pinned runtime's full save for offline use (rc.4). Its size is the sum
+// The pinned runtime's full save for offline use (rc.5). Its size is the sum
 // of the version's offline-manifest.json; the archive's size and SHA-256 are
 // the release asset's. The runtime's address comes only from runtime_url.
 // tests/test_runtime_pin.py ties these values to the tag in runtime.json.
 const RUNTIME_OFFLINE = {
-  bytes: 317_304_549,
+  bytes: 323_352_455,
   archive: {
-    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-v0.2.0-rc.4-offline.tar',
-    size: 1_119_682_560,
-    sha256: '72d78cff08a714a92d7e680ca7efee3962346d18749ecde8ac5456b3cf0b8e09',
+    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-v0.2.0-rc.5-offline.tar',
+    size: 1_129_031_680,
+    sha256: 'de5feed4ffce9c54723a6afe7f80fcee374415573846affcf3c9590d38fece06',
   },
   report: 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern',
 };
@@ -305,8 +306,9 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
   },
 });
 function showCompiler() {
+  const gpu = document.querySelector('article[data-lesson]')?.dataset.compiler === 'gpu';
   const fixed = lessonNeedsGcc();
-  compiler?.note(fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
+  compiler?.note(gpu ? 'This lesson uses Clang, because its program has a part for the GPU. Your choice of compiler is for the other lessons.' : fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
     : '');
   // A learner who chose TinyCC also reads it in the lesson, under the status line.
   document.querySelector('[data-uses-gcc]')?.remove();
@@ -322,7 +324,7 @@ function showCompiler() {
 const slowBuilds = mountSlowBuildOffer({
   appId: shell.appId,
   after: afterOutput,
-  available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
+  available: () => Boolean(compiler) && environment.current?.restored === true && chosenCompiler() === 'gcc' && !document.querySelector('article[data-lesson][data-compiler]'),
   onSwitch() {
     const kept = chooseCompiler('tinycc');
     if (kept) compiler.set('tinycc');

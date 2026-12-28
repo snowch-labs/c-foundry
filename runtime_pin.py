@@ -15,7 +15,8 @@ The course pins one runtime release (runtime release contract, section 5,
    (see check_html);
 6. the course's site/ holds no forbidden file. One exception: a course
    licence file named in COURSE_LICENCES may have the same bytes as a
-   runtime `licence` row (both are MIT). Each match is printed, and a
+   runtime `licence` row (both are MIT), also when the runtime repeats that
+   text as a `notice` row (decision 63). Each match is printed, and a
    person confirms that the course serves it as a licence text.
 
 It also writes the runtime part of the "Source and licences" block from
@@ -74,7 +75,7 @@ FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2
                              re.IGNORECASE)
 # Course files allowed to have the same bytes as a runtime `licence` row,
 # with the row's path inside the version folder. Check 6 allows no other
-# match, and none on a `notice` row.
+# match, except a `notice` row that repeats the same bytes.
 COURSE_LICENCES = {'LICENSE.txt': 'LICENSE'}
 USER_AGENT = 'c-foundry-runtime-check'
 # The token goes to this host only, never to Pages or a download.
@@ -302,8 +303,10 @@ def check_site(rows, root=SITE):
     """Check 6: site/ holds no runtime file, by name, by content signature or by
     digest. One exception: a file named in COURSE_LICENCES may have the same
     bytes as the runtime `licence` row named there, because the course and the
-    runtime are both MIT. Each such match is printed for a person to confirm.
-    Any other match fails, including every match on a `notice` row."""
+    runtime are both MIT. The runtime may serve that text again as a `notice`
+    row (runtime release contract, decision 63). Each such match is printed for
+    a person to confirm. Any other match fails, including one on a `notice` row
+    alone."""
     digests = {}
     for path, size, digest, kind in rows['pages']:
         digests.setdefault(digest, []).append((path, kind))
@@ -323,8 +326,10 @@ def check_site(rows, root=SITE):
         if kind:
             failures.append(relative + ': ' + kind + ' content')
         matches = digests.get(sha256(data).hexdigest(), [])
-        if matches and matches == [(COURSE_LICENCES.get(relative), 'licence')]:
-            notes.append(f'site/{relative} has the same bytes as the runtime\'s licence row {matches[0][0]}')
+        named = (COURSE_LICENCES.get(relative), 'licence')
+        if named in matches and all(match == named or match[1] == 'notice' for match in matches):
+            notes.append(f'site/{relative} has the same bytes as the runtime\'s ' +
+                         ', '.join(f'{kind} row {name}' for name, kind in matches))
         elif matches:
             failures.append(f'{relative}: same bytes as the runtime\'s ' +
                             ', '.join(f'{name} ({kind} row)' for name, kind in matches))

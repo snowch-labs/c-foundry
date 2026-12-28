@@ -250,7 +250,7 @@ passes do not transfer automatically.
 
 | | |
 | --- | --- |
-| Linux | runtime-linux v0.2.0-rc.4, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
+| Linux | runtime-linux v0.2.0-rc.5, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
 | Shared project | `dd8802bb3b5ed35d2e881672f672af83ff5e6b15`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
@@ -904,3 +904,60 @@ passed the runtime's capture and a trial release on 2026-12-27. That is technica
 evidence and not legal advice.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-28 · Move to runtime-linux v0.2.0-rc.5
+
+The pin changes from runtime-linux-v0.2.0-rc.4 to
+[runtime-linux-v0.2.0-rc.5](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5).
+For a learner:
+
+- Linux can add a simulated GPU, for lessons to come. No lesson uses it yet. Its
+  files are downloaded only when a lesson asks. Saving Linux in Settings does not
+  fetch them, only their notices and licence texts;
+- everyone downloads Linux once more. Settings can remove the older copy.
+
+The release has eleven source files, and every page's block names them. The
+simulated GPU's own are among them. The pages that use it must say that the project
+is independent of NVIDIA. No page does yet.
+
+v0.2.0-rc.5 serves the MIT licence text twice: as its licence, and among the notices
+of the simulated GPU. The course's own licence has the same bytes.
+`runtime_pin.py` allows that, as decision 63 of the runtime release contract says.
+A match on a `notice` row alone still fails.
+
+The shared shell and the lessons do not change. An independent automated review
+passed the runtime's capture and a trial release on 2026-12-27. That is technical
+evidence and not legal advice.
+
+The simulated GPU ran on an Android phone in Firefox and on an Android tablet in
+Chrome, on a test page outside this course. The course itself was tried in Chromium
+only. Not tried: Safari and a screen reader.
+
+## 2026-12-28 · Chapter 41, Your first GPU program
+
+Six lessons, a task and an optional page about programs for a GPU: a kernel, threads,
+blocks, a number of threads that does not fit the array, copies in both directions, and
+a write past the end. The programs, questions, pictures, hints and texts are new project
+work under the MIT terms. Chapters 21 to 40 come later. This chapter needs only
+Chapters 7 and 9.
+
+- The programs run on the simulated GPU of runtime-linux v0.2.0-rc.5. The first build
+  puts that add-on into Linux and fetches the compiler Clang: about 70 MB more
+  (68 MB measured in Chromium). The chapter page and the first lesson say so before
+  the build, and that it needs much memory. Each lesson can be read without a build.
+- Every page of the chapter says that the GPU is simulated, that a run says nothing
+  about the speed of a real GPU, and that the project is independent of NVIDIA. The
+  words of CUDA name only what is taught. The source block of every page lists the
+  simulated GPU's source files.
+- When the browser closes the page during a GPU build, the next visit says so and
+  offers to read on.
+- The quick tests build these programs with a small stand-in for the GPU
+  (`tests/gpu_standin.py`), written for them. On this machine its output was the same as
+  that of the real tools for all example and faulty programs. The browser checks use
+  the real ones.
+- Pictures: the two memories, threads and their places, blocks, threads without a
+  place, and the two copies. Lesson 41.6 has none: the message in Output says it all.
+
+The simulated GPU ran on an Android phone in Firefox and on an Android tablet in Chrome, on a
+test page with other programs. These lessons were tried in Chromium only. Not tried:
+Safari and a screen reader. No learner has tried the chapter yet.

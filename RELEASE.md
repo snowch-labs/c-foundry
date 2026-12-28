@@ -40,14 +40,14 @@ runtime-linux-v0.2.0-rc.1. Every merge since then deploys as above.
 [Pull request 28](https://github.com/snowch-labs/c-foundry/pull/28) moves
 it to runtime-linux-v0.2.0-rc.2, with the shared shell that has Settings.
 Later pull requests move it to runtime-linux-v0.2.0-rc.3 and then to
-runtime-linux-v0.2.0-rc.4.
+runtime-linux-v0.2.0-rc.4 and runtime-linux-v0.2.0-rc.5.
 
-The way back from runtime-linux-v0.2.0-rc.4 is to revert the pull request
-that moved to it. The course then runs on runtime-linux-v0.2.0-rc.3 again,
-without the security update of expat. This works only while runtime-linux still
-hosts v0.2.0-rc.3. Do not go back further: runtime-linux hosts at most two
-versions, and runtime-linux-v0.2.0-rc.2 came down when v0.2.0-rc.4 was
-published.
+The way back from runtime-linux-v0.2.0-rc.5 is to revert the pull request
+that moved to it. The course then runs on runtime-linux-v0.2.0-rc.4 again,
+without the simulated GPU. Revert the chapter that uses it first. This works
+only while runtime-linux still hosts v0.2.0-rc.4. Do not go back further:
+runtime-linux hosts at most two versions, and runtime-linux-v0.2.0-rc.3 came
+down when v0.2.0-rc.5 was published.
 
 To roll back, revert a commit on main and let the deploy run:
 

@@ -63,7 +63,7 @@ export function compilerLimitReached(errors) {
 export const FILE_MISSING = 'A file that Linux needs did not arrive. The cause is not a mistake in your code. ' +
   'Check your connection, then choose Build and run to start Linux again.';
 export function fileMissing(errors) {
-  return /^(?![A-Za-z_][\w-]*\.[ch]:)(?!\s).*: Input\/output error$/m.test(errors);
+  return /^(?![A-Za-z_][\w-]*\.(?:[ch]|cu):)(?!\s).*: Input\/output error$/m.test(errors);
 }
 
 // Curly quotation marks, often pasted from a document. C needs straight ones.
@@ -77,7 +77,7 @@ const NO_MAIN = /undefined reference to `main'|undefined symbol 'main'/;
 
 // A plain hint for a failed build, or '' when there is none.
 export function buildHint(source, errors, compiler = 'gcc') {
-  const curly = (files.split(source) ?? [{name: 'main.c', text: source}]).find(file => curlyQuotes(file.text));
+  const curly = (files.split(source) ?? [{name: compiler === 'gpu' ? 'main.cu' : 'main.c', text: source}]).find(file => curlyQuotes(file.text));
   if (curly)
     return curly.name + ' contains curly quotation marks (“ ” or ‘ ’). Curly quotation marks often come from copying code out of a document. ' +
       'C needs straight quotation marks, so retype the curly ones in the editor.';
@@ -91,7 +91,7 @@ export function buildHint(source, errors, compiler = 'gcc') {
   if (twice)
     return 'The linker found two definitions of ' + twice + ': in ' + first + ' and in ' + again + '. The linker names no line.';
   if (NO_MAIN.test(errors))
-    return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
+    return ({tinycc: 'TinyCC', gpu: 'Clang'}[compiler] ?? 'GCC') + ' found no function called main. Every program needs a function with that name, because the program starts in main. ' +
       'The error message in Output has no line number. ' +
       'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
   return '';
@@ -101,7 +101,7 @@ export function buildHint(source, errors, compiler = 'gcc') {
 // can also fail without one that names a line, as when there is no main, when the
 // linker finds no definition, or when it takes too long.
 export function errorPlace(errors) {
-  const [, file, line, words] = /^([A-Za-z_][\w-]*\.[ch]):(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(errors ?? '') ?? [];
+  const [, file, line, words] = /^([A-Za-z_][\w-]*\.(?:[ch]|cu)):(\d+)(?::\d+)?: (?:fatal )?error: (.*)$/m.exec(errors ?? '') ?? [];
   return file ? {file, line: Number(line), words} : null;
 }
 // The files that the compiler's errors name, for the marks on the tabs.
@@ -176,10 +176,13 @@ export function fixVerdict(result, spec) {
   // by luck. It blocks the pass whatever the output, and gives its own hint.
   else if (sourceRule(spec, source) >= 0) phase = 'source';
   else if (!matches(run.out, spec.target)) phase = 'output';
+  // The output is right, but the simulated GPU reported a mistake, such as a write past the end.
+  else if (spec.gpu && run.err?.trim()) phase = 'gpu';
   else if (spec.noWarnings && warnings.trim()) phase = 'warning';
   else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
   else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
+  else if (spec.gpu && spec.variant && variant.run.err?.trim()) phase = 'gpu-variant';
   else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source)};
   // The faulty program as given gets the general hint.
   if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
@@ -202,7 +205,7 @@ export function fixVerdict(result, spec) {
 //   status       it crashed, or ended with an exit status other than 0
 //   early        it ended while the set had more to type
 //   more         it asked for more after the last line
-//   output       it printed something else
+//   output       it printed something else, or a message on standard error
 // passed holds null for a set that was not run, because an earlier one ran out of time.
 export function judgeInputs(sets, results) {
   const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
@@ -233,7 +236,8 @@ export function inputFailure(set, result, {phase, turn}) {
       result?.status ? 'handed back ' + result.status + ' from main. A program that ends well hands back 0.' : 'stopped with an error.',
     early: 'ended too soon.',
     more: 'asked for more input.',
-    output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
+    output: result?.err?.trim() && result.turns[turn]?.trim() === set.turns[turn]?.trim() ? 'printed the right lines, but also a message about a mistake.' :
+      difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
   }[phase];
 }
 // What it printed and what it should print, when each is one short line that looks different on the page.

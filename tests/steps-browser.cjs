@@ -224,8 +224,8 @@ const assert = require('node:assert/strict');
         first: starterBuildFails ? error : starterStatus ? stopped : out(starter), builds: !starterBuildFails,
         ended: starterBuildFails ? 'The build failed, as this lesson planned. Step 2 says why.' : starterStatus ? {1: 'Program exited with status 1.', 134: 'Program exited with status 134: the program stopped itself (abort).', 139: 'Program exited with status 139: segmentation fault (the program used memory it is not allowed to use).'}[starterStatus] : 'Built and ran the current source.',
         fixed: edit(fixes[0].replace), tried: edit(attempts[0].replace), pass: {...out(given.target), variant: given.variant ? out(given.variant) : undefined},
-        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' : id === 'files-7' ? 'Chapter 13 task' : id === 'several-files-6' ? 'Chapter 14 task' : id === 'find-faults-6' ? 'Chapter 15 task' : id === 'counting-work-6' ? 'Chapter 16 task' : id === 'searching-6' ? 'Chapter 17 task' : id === 'recursion-6' ? 'Chapter 18 task' : id === 'sorting-7' ? 'Chapter 19 task' : id === 'strategies-7' ? 'Chapter 20 task' : id === 'lists-7' ? 'Chapter 21 task' :
-          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12, files: 13, 'several-files': 14, 'find-faults': 15, 'counting-work': 16, searching: 17, recursion: 18, sorting: 19, strategies: 20, lists: 21}[chapter] + '.' + (Number(number) + 1)}`};
+        next: `Next: ${id === 'first-program-5' ? 'Chapter 1 task' : id === 'values-5' ? 'Chapter 2 task' : id === 'decisions-loops-9' ? 'Chapter 3 task' : id === 'functions-7' ? 'Chapter 4 task' : id === 'arrays-text-7' ? 'Chapter 5 task' : id === 'pointers-8' ? 'Chapter 7 task' : id === 'number-limits-7' ? 'Chapter 8 task' : id === 'heap-memory-6' ? 'Chapter 9 task' : id === 'structs-7' ? 'Chapter 10 task' : id === 'more-pointers-6' ? 'Chapter 11 task' : id === 'bits-bytes-7' ? 'Chapter 12 task' : id === 'files-7' ? 'Chapter 13 task' : id === 'several-files-6' ? 'Chapter 14 task' : id === 'find-faults-6' ? 'Chapter 15 task' : id === 'counting-work-6' ? 'Chapter 16 task' : id === 'searching-6' ? 'Chapter 17 task' : id === 'recursion-6' ? 'Chapter 18 task' : id === 'sorting-7' ? 'Chapter 19 task' : id === 'strategies-7' ? 'Chapter 20 task' : id === 'lists-7' ? 'Chapter 21 task' : id === 'first-gpu-6' ? 'Chapter 41 task' :
+          {'first-program': 1, values: 2, functions: 4, 'arrays-text': 5, pointers: 7, 'number-limits': 8, 'heap-memory': 9, structs: 10, 'more-pointers': 11, 'bits-bytes': 12, files: 13, 'several-files': 14, 'find-faults': 15, 'counting-work': 16, searching: 17, recursion: 18, sorting: 19, strategies: 20, lists: 21, 'first-gpu': 41}[chapter] + '.' + (Number(number) + 1)}`};
     }
   };
   const guess = async (page, one, value) => {
@@ -438,7 +438,7 @@ const assert = require('node:assert/strict');
           assert.equal(await text(page, '[data-status]'), one.ended, place);
           assert.equal((await page.textContent('[data-output]')).trimEnd(), one.shown.trimEnd(), place);
           let now = await at(page, 'run', 'BUTTON');
-          assert.equal(now.results[1], one.builds ? 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1) : 'The program did not build', place);
+          assert.equal(now.results[1], one.builds ? 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1).slice(0, 60) : 'The program did not build', place);
           assert.equal(await inView(page, '[data-step=run] [data-next=why]'), true, place + ': Next is in view after the run');
           assert.equal(await main(page), 'Next: what happened', place);
           const slot = one.said[value] ? value : Object.keys(one.said).find(item => item.split(' ').includes(value)) ?? '*';
@@ -508,7 +508,8 @@ const assert = require('node:assert/strict');
           await rest(page);
           // In 14.2, 14.4 and 14.5 the faulty program lacks what the lesson is about (the include line, a guard,
           // a static helper), which a source rule names whatever the output.
-          const ruled = {'several-files-2': 'The program works, but main.c', 'several-files-4': 'The program builds now. But money.h', 'several-files-5': 'Keep both helpers'}[one.id];
+          const ruled = {'several-files-2': 'The program works, but main.c', 'several-files-4': 'The program builds now. But money.h', 'several-files-5': 'Keep both helpers',
+            'first-gpu-1': 'The program does not copy', 'first-gpu-2': 'No thread uses', 'first-gpu-3': 'The kernel does not use', 'first-gpu-6': 'Use < in the test'}[one.id];
           if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + (ruled ?? one.general)), place);
           assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4' && !ruled, place);
           assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');
@@ -827,7 +828,7 @@ const assert = require('node:assert/strict');
         const long = {form: 2, mode: 'example', code: one.starter, fix: null, choice: '', marked: false, opened: false, done: false, fixVersion: one.version, questionVersion: one.question};
         const output = {text: one.shown, source: one.starter, last: one.builds ? one.shown : ''}, mine = one.tried;
         const answer = one.answer, wrong = one.typed ? '5' : Object.keys(one.said).find(value => value && value !== answer);
-        const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1);
+        const ended = !one.builds ? '' : 'Output ended with: ' + one.shown.trimEnd().split('\n').at(-1).slice(0, 60);
         const said = value => one.words[value] ?? value, ends = (words, end) => words + (/[.!?…]$/.test(words) ? ' ' : '. ') + end, right = [ends('Your guess: ' + said(answer), 'It was right.'), '', 'Your guess was right'];
         if (one.id === 'values-3') assert.equal(said('A'), 'A, 3.5 1');
         const cases = [

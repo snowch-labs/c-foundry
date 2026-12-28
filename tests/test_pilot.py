@@ -11,7 +11,7 @@ from pathlib import Path
 
 import build
 import taught
-from program_files import write_program
+from program_files import compiler as host_compiler, write_program
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -131,6 +131,7 @@ LESSON_PAGES = {
     'sorting': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'strategies': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'lists': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
+    'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
 RENAMED_ANCHORS = {'first-program': {'lesson-6': 'lesson-5'}}
@@ -151,7 +152,8 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'recursion': 'Chapter 18: Recursion',
                   'sorting': 'Chapter 19: Sorting',
                   'strategies': 'Chapter 20: Trying, choosing, remembering',
-                  'lists': 'Chapter 21: Growing arrays and linked lists'}
+                  'lists': 'Chapter 21: Growing arrays and linked lists',
+                  'first-gpu': 'Chapter 41: Your first GPU program'}
 
 
 def lesson_paths(name):
@@ -198,14 +200,18 @@ class FixParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.spec = {'hints': [], 'hintText': [], 'variant': None, 'noWarnings': False, 'passes': [], 'passText': []}
+        self.gpu = False
         self.capture = None
         self.buffer = []
         self.depth = 0
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == 'article':
+            self.gpu = values.get('data-compiler') == 'gpu'
         if 'data-fix' in values:
             self.spec['noWarnings'] = 'data-fix-no-warnings' in values
+            self.spec['gpu'] = self.gpu
             if 'data-fix-variant-pattern' in values:
                 self.spec['variant'] = {'pattern': values['data-fix-variant-pattern'],
                                         'replacement': values['data-fix-variant-replacement'], 'also': None}
@@ -267,7 +273,7 @@ def gcc_result(gcc, source, spec):
     def outcome(text):
         compiled, executed = host_build(gcc, text)
         compile = {'status': compiled.returncode, 'err': compiled.stderr}
-        run = executed and {'status': executed.returncode, 'out': executed.stdout}
+        run = executed and {'status': executed.returncode, 'out': executed.stdout, 'err': executed.stderr}
         return compile, run
     compile, run = outcome(source)
     result = {'compile': compile, 'run': run, 'warnings': compile['err'].rstrip() if not compile['status'] else '',
@@ -588,13 +594,13 @@ class PilotContent(unittest.TestCase):
             self.assertNotIn(gone, raw)
 
     def test_try_it_edits(self):
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -612,7 +618,7 @@ class PilotContent(unittest.TestCase):
                 self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
 
     def test_chapter_tasks_are_achievable(self):
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         # Reference solutions; the guest test builds the same programs.
@@ -988,7 +994,7 @@ console.log(JSON.stringify({
         self.assertIn('1 MB', values['limitOutput'])
         self.assertEqual(values['compilerKb'], 1024)
         machine = (ROOT/'site/machine.mjs').read_text()
-        self.assertIn("'cat > main.c') +\n      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
+        self.assertIn("'cat > ' + sources) +\n      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
         # The editor must not cut long files short.
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
@@ -1036,11 +1042,11 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_all_examples_compile_and_match_expected_output(self):
         """Each lesson's program gives the output its walkthrough and question rely on.
         Lesson 1.4 starts with a program that does not build, on purpose."""
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1068,7 +1074,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         named line of tests/fix-tries.json's programs gives way to the answer, or the new line
         goes below the named one. The words also say to keep the other lines as given, so a
         program with other lines is not counted. A task's answer replaces the learner's lines."""
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         node = shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
@@ -1127,7 +1133,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_every_answer_is_right(self):
         """The answer that a page offers after three wrong tries: put in place of the lines
         that it names, it passes the page's own check, without a warning."""
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         node = shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
@@ -1176,7 +1182,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 127)
+        self.assertEqual(found, 133)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1184,7 +1190,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         typed-in answer fails the re-run with one value changed. Lessons 1.3 and 2.1 also
         need a program GCC builds without warnings. The builds here use the host GCC with
         the guest's flags; tests/lesson-form-real.cjs makes the same builds in the guest."""
-        gcc = shutil.which('gcc')
+        gcc = host_compiler()
         node = shutil.which('node')
         tcc = shutil.which('tcc')
         if gcc is None or node is None:
@@ -1207,7 +1213,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('recursion-%d' % n for n in range(1, 7)),
             *('sorting-%d' % n for n in range(1, 8)),
             *('strategies-%d' % n for n in range(1, 8)),
-            *('lists-%d' % n for n in range(1, 8))])
+            *('lists-%d' % n for n in range(1, 8)),
+            *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
             spec = fix_spec(step['lesson'])
@@ -1226,7 +1233,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             # The faulty program as loaded fails, and gets no hint yet.
             cases.append(({'name': 'faulty program as loaded', 'replace': []}, None, ''))
             # Lessons not marked for GCC also build with TinyCC, as the guest's TinyCC does.
-            compilers = [gcc] + ([tcc] if tcc and step['lesson'] not in GCC_ONLY else [])
+            compilers = [gcc] + ([tcc] if tcc and step['lesson'] not in GCC_ONLY and 'gpu.h' not in spec['faulty'] else [])
             for (case, phase, hint), compiler in [(item, compiler) for item in cases for compiler in compilers]:
                 source = spec['faulty']
                 for old, new in case['replace']:
@@ -1257,12 +1264,12 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7, 7.8 and 15.1 to 15.6 re-run with a changed value.
-        self.assertEqual(typed, 120)
+        self.assertEqual(typed, 126)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
         true for the program that gets it, so each program names its reply."""
-        gcc, node = shutil.which('gcc'), shutil.which('node')
+        gcc, node = host_compiler(), shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
@@ -1309,7 +1316,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         one of its lines, put over a line of the faulty program, passes the check: the
         learner must use the idea in a new place. One test for each lesson, made below the
         class, so that tests/run_tests.py runs the lessons side by side."""
-        gcc, node = shutil.which('gcc'), shutil.which('node')
+        gcc, node = host_compiler(), shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         chapter, number = step['lesson'].rsplit('-', 1)

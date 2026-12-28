@@ -538,7 +538,7 @@ const BOOT = 370000;
     await page.locator('#runtime-sources-line > summary').click();
     assert.equal(await page.locator('#runtime-source-files-title').isVisible(), true);
     assert.equal(await page.getByText('Complete corresponding source for exactly this version:').count(), 2, 'once in the block, once here');
-    assert.equal(saved.block.length, 4);
+    assert.equal(saved.block.length, 11);
     assert.deepEqual(saved.panel, saved.block);
     assert.deepEqual(saved.all.slice(0, -1), saved.links);
     assert.match(saved.all.at(-1), /-offline\.tar$/);
