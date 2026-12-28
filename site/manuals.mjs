@@ -438,7 +438,7 @@ export const REFERENCE = {
    "what": "Makes an array with 0 in every place.",
    "example": "int counts[6] = {0};",
    "manual": "C",
-   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Array-Initializers.html",
+   "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Arrays.html",
    "words": "initialize start empty array",
    "first": "the task of chapter 19"
   },
@@ -1091,7 +1091,7 @@ export const REFERENCE = {
    "id": "extern",
    "group": "Functions and checks",
    "name": "extern int name;",
-   "what": "Says that a variable is defined in another file.",
+   "what": "Says that a variable is defined somewhere else, usually in another file of the program.",
    "example": "extern int count;",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Extern-Declarations.html",

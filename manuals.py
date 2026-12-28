@@ -154,7 +154,7 @@ ENTRIES = [
              note='The program has to remember which member is there.', top=True, after='union cell c;\nc.number = 7;\nprintf("%d\\n", c.number);', shows='7\n', code=r'\bunion\b', words='share memory either'),
     language('const', KEEP, 'const', 'Short for constant. The program may not change the value by this name.', 'const int limit = 100;', 'const',
              after='printf("%d\\n", limit);', shows='100\n', code=r'\bconst\b', words='fixed read only'),
-    language('zero-fill', KEEP, 'int name[6] = {0};', 'Makes an array with 0 in every place.', 'int counts[6] = {0};', 'Array Initializers',
+    language('zero-fill', KEEP, 'int name[6] = {0};', 'Makes an array with 0 in every place.', 'int counts[6] = {0};', 'Arrays',
              after='printf("%d\\n", counts[5]);', shows='0\n', code=r'= \{+0\}', words='initialize start empty array'),
     language('assign', KEEP, 'name = value', 'Stores a new value in a variable. The old value is gone.', 'total = total + 5;', 'Simple Assignment',
              note='The program works out the right side first.', before='int total = 7;', after='printf("%d\\n", total);', shows='12\n',
@@ -298,7 +298,7 @@ ENTRIES = [
              'static int part(int price) {\n    return price / 5;\n}', 'Static Functions', note='Another file may then have a function or a variable with the same name. '
              'A variable outside every function lasts for the whole run.', top=True, after='printf("%d\\n", part(100));', last=True, shows='20\n',
              code=r'\bstatic\b', words='file private hide keep'),
-    language('extern', OWN, 'extern int name;', 'Says that a variable is defined in another file.', 'extern int count;', 'Extern Declarations',
+    language('extern', OWN, 'extern int name;', 'Says that a variable is defined somewhere else, usually in another file of the program.', 'extern int count;', 'Extern Declarations',
              top=True, after='printf("%d\\n", count);', last=True, extra='int count = 3;', shows='3\n', code=r'\bextern\b', words='share files variable'),
     language('include-file', TOP, '#include "name.h"', 'Puts the lines of a header of your own program in this place, before GCC compiles the file.',
              '#include "twice.h"', 'Header Files', note='Quotation marks name a file in the folder of the program. Angle brackets name a header that comes with C.',
