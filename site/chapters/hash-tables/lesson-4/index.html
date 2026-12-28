@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">23.4 More words, more buckets</h1>
 <div class="intro">
 <p>words.c keeps a table of words with chaining, as in <a href="../lesson-2/">Lesson 23.2</a>, with mix of <a href="../lesson-3/">Lesson 23.3</a>. The buckets are an array that malloc gives, so start can ask for 8 and grow for more. b, the address of that array, has the type struct node **, as a pointer to a pointer had in <a href="../../more-pointers/lesson-6/">Lesson 11.6</a>.</p>
-<p>add asks for a node for each word, with malloc. When the words fill the buckets, add first calls grow, which doubles them, as the room doubled in {link("16.5")}. looks counts the words that find compares before it reaches a word.</p>
+<p>add asks for a node for each word, with malloc. When the words fill the buckets, add first calls grow, which doubles them, as the room doubled in <a href="../../counting-work/lesson-5/">Lesson 16.5</a>. looks counts the words that find compares before it reaches a word.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
