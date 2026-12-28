@@ -302,8 +302,10 @@ def check_site(rows, root=SITE):
     """Check 6: site/ holds no runtime file, by name, by content signature or by
     digest. One exception: a file named in COURSE_LICENCES may have the same
     bytes as the runtime `licence` row named there, because the course and the
-    runtime are both MIT. Each such match is printed for a person to confirm.
-    Any other match fails, including every match on a `notice` row."""
+    runtime are both MIT. The runtime may serve that text again as a `notice`
+    row (runtime release contract, decision 63). Each such match is printed for
+    a person to confirm. Any other match fails, including one on a `notice` row
+    alone."""
     digests = {}
     for path, size, digest, kind in rows['pages']:
         digests.setdefault(digest, []).append((path, kind))
@@ -323,8 +325,10 @@ def check_site(rows, root=SITE):
         if kind:
             failures.append(relative + ': ' + kind + ' content')
         matches = digests.get(sha256(data).hexdigest(), [])
-        if matches and matches == [(COURSE_LICENCES.get(relative), 'licence')]:
-            notes.append(f'site/{relative} has the same bytes as the runtime\'s licence row {matches[0][0]}')
+        named = (COURSE_LICENCES.get(relative), 'licence')
+        if named in matches and all(match == named or match[1] == 'notice' for match in matches):
+            notes.append(f'site/{relative} has the same bytes as the runtime\'s ' +
+                         ', '.join(f'{kind} row {name}' for name, kind in matches))
         elif matches:
             failures.append(f'{relative}: same bytes as the runtime\'s ' +
                             ', '.join(f'{name} ({kind} row)' for name, kind in matches))
