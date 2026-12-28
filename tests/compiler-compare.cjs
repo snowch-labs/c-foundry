@@ -37,7 +37,8 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'strategies/lesson-1', 'strategies/lesson-2', 'strategies/lesson-3', 'strategies/lesson-4', 'strategies/lesson-5', 'strategies/lesson-6', 'strategies/lesson-7',
   'lists/lesson-1', 'lists/lesson-2', 'lists/lesson-3', 'lists/lesson-4', 'lists/lesson-5', 'lists/lesson-6', 'lists/lesson-7',
   'stacks-queues/lesson-1', 'stacks-queues/lesson-2', 'stacks-queues/lesson-3', 'stacks-queues/lesson-4', 'stacks-queues/lesson-5', 'stacks-queues/lesson-6',
-  'hash-tables/lesson-1', 'hash-tables/lesson-2', 'hash-tables/lesson-3', 'hash-tables/lesson-4', 'hash-tables/lesson-5', 'hash-tables/lesson-6', 'hash-tables/lesson-7'];
+  'hash-tables/lesson-1', 'hash-tables/lesson-2', 'hash-tables/lesson-3', 'hash-tables/lesson-4', 'hash-tables/lesson-5', 'hash-tables/lesson-6', 'hash-tables/lesson-7',
+  'search-trees/lesson-1', 'search-trees/lesson-2', 'search-trees/lesson-3', 'search-trees/lesson-4', 'search-trees/lesson-5', 'search-trees/lesson-6', 'search-trees/lesson-7'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs

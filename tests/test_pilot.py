@@ -133,6 +133,7 @@ LESSON_PAGES = {
     'lists': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'stacks-queues': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'hash-tables': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
+    'search-trees': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7', 'task'],
     'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
@@ -157,6 +158,7 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'lists': 'Chapter 21: Growing arrays and linked lists',
                   'stacks-queues': 'Chapter 22: Stacks and queues',
                   'hash-tables': 'Chapter 23: Hash tables',
+                  'search-trees': 'Chapter 24: Search trees',
                   'first-gpu': 'Chapter 41: Your first GPU program'}
 
 
@@ -604,7 +606,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -1107,7 +1109,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'first-gpu'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1277,6 +1279,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('lists-%d' % n for n in range(1, 8)),
             *('stacks-queues-%d' % n for n in range(1, 7)),
             *('hash-tables-%d' % n for n in range(1, 8)),
+            *('search-trees-%d' % n for n in range(1, 8)),
             *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:

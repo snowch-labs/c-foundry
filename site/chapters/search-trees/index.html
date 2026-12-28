@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 24: Search trees · C Foundry</title>
+<meta name="c-foundry-base" content="../../">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../shell/course-parts.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../shell/app-status.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../shell/manuals.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../shell/program-input.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../c-foundry.css?v=b2d4d72cd095">
+<script src="../../theme.js?v=b2d4d72cd095"></script>
+<script type="module" src="../../app.mjs?v=b2d4d72cd095"></script>
+<header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main data-chapter-lessons>
+<p class="place"><a href="../../">Contents</a></p>
+<h1>Chapter 24: Search trees</h1>
+<p class="lead">Keep values sorted while you add more, and keep the tree balanced.</p>
+<ol class="lessons">
+<li id="lesson-1" data-moved data-lesson="search-trees-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">24.1</span> <span class="what"><span class="name">Smaller to the left, larger to the right</span> <span class="objective">Find an id in a search tree by going left or right at each node, one node for each level.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="search-trees-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">24.2</span> <span class="what"><span class="name">A new id goes where its search ends</span> <span class="objective">Put a new node into the link where a search for its id ends.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="search-trees-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">24.3</span> <span class="what"><span class="name">Left, the node, then right</span> <span class="objective">Show every id of a search tree in order, smallest first.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="search-trees-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">24.4</span> <span class="what"><span class="name">The order of the puts makes the shape</span> <span class="objective">See why ids that come in order make a tree as slow as a list.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="search-trees-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">24.5</span> <span class="what"><span class="name">A turn that keeps the order</span> <span class="objective">Move a child up into the place of its parent, and keep the ids in order.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="search-trees-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">24.6</span> <span class="what"><span class="name">Turn when one side is too tall</span> <span class="objective">Keep the levels under each node in it, and turn a node whose one side is 2 levels taller.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-7" data-moved data-lesson="search-trees-7"><a href="lesson-7/"><span class="tick" aria-hidden="true"></span><span class="n">24.7</span> <span class="what"><span class="name">A turn in two steps</span> <span class="objective">Turn the child first when the taller side bends in, so that every put keeps the tree balanced.</span></span><span class="state" data-state></span></a></li>
+<li id="chapter-task" data-moved data-lesson="search-trees-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">Rows between two ids</span> <span class="objective">Show the ids in a range, and look only at the parts of the tree that can hold them.</span></span><span class="state" data-state></span></a></li>
+<li id="write-it-yourself" data-optional data-lesson="search-trees-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: the next id up</span> <span class="objective">Start from an empty file.</span></span> <span class="state" data-state></span></a></li>
+</ol>
+<p class="small">The examples were checked with the C compiler GCC 12.2 and the GNU C Library 2.36 on Debian 12, the versions that run on this page. For reference, see the <a href="https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/">GCC 12.2 manual</a> and the <a href="https://man7.org/linux/man-pages/man3/printf.3.html">Linux manual page for printf</a>. The manual page describes the current GNU C Library.</p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../LICENSE.txt">MIT licence</a> <a href="../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

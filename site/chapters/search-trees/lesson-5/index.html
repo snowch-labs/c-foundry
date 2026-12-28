@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>24.5 A turn that keeps the order · Chapter 24 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=b2d4d72cd095">
+<link rel="stylesheet" href="../../../c-foundry.css?v=b2d4d72cd095">
+<script src="../../../theme.js?v=b2d4d72cd095"></script>
+<script type="module" src="../../../app.mjs?v=b2d4d72cd095"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 24: Search trees</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="search-trees-5" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">24.5 A turn that keeps the order</h1>
+<div class="intro">
+<p>A turn moves a child up into the place of its parent, and keeps the ids in order. turn_left takes the address of a link, as put did in <a href="../lesson-2/">Lesson 24.2</a>. The node p that the link leads to goes down to the left, and its right child r goes up into its place.</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 340 154" role="img" aria-label="The tree of main before the turn. The root 2, p, has the left child 1 and the right child 4, r. 4 has the left child 3 and the right child 5."><path class="fig-arrow is-copy" d="M140.76 34 L111.36 61"/><path class="fig-head is-copy" d="M111.36 61 L115.8 48.1 L124.6 57.7 Z"/><path class="fig-arrow is-copy" d="M159.24 34 L188.64 61"/><path class="fig-head is-copy" d="M188.64 61 L175.4 57.7 L184.2 48.1 Z"/><path class="fig-arrow is-copy" d="M184.96 90 L162.56 117"/><path class="fig-head is-copy" d="M162.56 117 L165.2 103.6 L175.2 111.9 Z"/><path class="fig-arrow is-copy" d="M199.04 90 L221.44 117"/><path class="fig-head is-copy" d="M221.44 117 L208.8 111.9 L218.8 103.6 Z"/><rect class="fig-box is-hot" x="133" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="150" y="26.2" text-anchor="middle">2</text><rect class="fig-box" x="91" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="108" y="82.2" text-anchor="middle">1</text><rect class="fig-box is-hot" x="175" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="192" y="82.2" text-anchor="middle">4</text><rect class="fig-box" x="143" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="160" y="138.2" text-anchor="middle">3</text><rect class="fig-box" x="207" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="224" y="138.2" text-anchor="middle">5</text><text class="fig-under" x="112" y="28" text-anchor="end">p</text><text class="fig-under" x="236" y="84" text-anchor="start">r</text></svg>
+<figcaption>Before the turn: p is the root 2, and r its right child 4, whose left part is 3.</figcaption>
+</figure>
+<p>The ids in the left part of r, here 3, are larger than p and smaller than r, so line 8 moves them to the right link of p. show, in tree.c, is the show of <a href="../lesson-3/">Lesson 24.3</a>.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-search-trees-5">main.c<span class="visually-hidden"> for lesson 24.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 24.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46</pre>
+<textarea id="code-search-trees-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="46" aria-describedby="position-search-trees-5">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;tree.h&quot;
+// Turns the node that link leads to
+// left: its right child r goes up.
+void turn_left(struct node **link) {
+    struct node *p = *link;
+    struct node *r = p-&gt;right;
+    p-&gt;right = r-&gt;left;
+    r-&gt;left = p;
+    *link = r;
+}
+int main(void) {
+    struct node e = {5, NULL, NULL};
+    struct node c = {3, NULL, NULL};
+    struct node d = {4, &amp;c, &amp;e};
+    struct node a = {1, NULL, NULL};
+    struct node b = {2, &amp;a, &amp;d};
+    struct node *root = &amp;b;
+    turn_left(&amp;root);
+    printf(&quot;Root %d:&quot;, root-&gt;id);
+    show(root);
+    printf(&quot;\n&quot;);
+    return 0;
+}
+
+#file tree.h
+struct node {
+    int id;
+    struct node *left;
+    struct node *right;
+};
+void show(struct node *p);
+
+#file tree.c
+#include &lt;stdio.h&gt;
+#include &quot;tree.h&quot;
+// Shows the ids under p, in order.
+void show(struct node *p) {
+    if (p == NULL) {
+        return;
+    }
+    show(p-&gt;left);
+    printf(&quot; %d&quot;, p-&gt;id);
+    show(p-&gt;right);
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-search-trees-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-search-trees-5" data-predict data-answer="A" data-answer-text="Root 4: 1 2 3 4 5">
+<p><span class="lesson-question" id="question-search-trees-5">Line 19 turns the root, 2. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-search-trees-5">
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Root 4: 1 2 3 4 5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Root 4: 4 2 1 3 5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Root 4: 1 2 4 5</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The turn moves 3 from the left of 4 to the right of 2, so 3 is still between 2 and 4. show shows the ids smallest first, as before the turn.</template>
+<template data-feedback="B"><strong>You chose B.</strong> show walks in order, the left part, the node, then the right part, whatever the shape of the tree (<a href="../lesson-3/">Lesson 24.3</a>). A turn changes the shape, not that order.</template>
+<template data-feedback="C"><strong>You chose C.</strong> r-&gt;left = p, on line 9, writes over the link to 3. But line 8 moved 3 to the right of 2 before that, so 3 is still in the tree.</template>
+<template data-feedback=""><strong>Answer: Root 4: 1 2 3 4 5.</strong> The turn moves 3 from the left of 4 to the right of 2, so 3 is still between 2 and 4. show shows the ids smallest first, as before the turn.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Where is 3 after the turn?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 24.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-search-trees-5">Output<span class="visually-hidden"> of lesson 24.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-search-trees-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Root 4: 1 2 3 4 5</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 340 182" role="img" aria-label="Before the turn, 2 is the root, with 1 on its left and 4 on its right, and 3 is the left child of 4. After it, 4 is the root, with 2 on its left and 5 on its right; 1 and 3 are the children of 2. 3 moved from the left of 4 to the right of 2."><path class="fig-arrow is-copy" d="M60.76 34 L31.36 61"/><path class="fig-head is-copy" d="M31.36 61 L35.8 48.1 L44.6 57.7 Z"/><path class="fig-arrow is-copy" d="M79.24 34 L108.64 61"/><path class="fig-head is-copy" d="M108.64 61 L95.4 57.7 L104.2 48.1 Z"/><path class="fig-arrow is-copy" d="M104.96 90 L82.56 117"/><path class="fig-head is-copy" d="M82.56 117 L85.2 103.6 L95.2 111.9 Z"/><path class="fig-arrow is-copy" d="M119.04 90 L141.44 117"/><path class="fig-head is-copy" d="M141.44 117 L128.8 111.9 L138.8 103.6 Z"/><rect class="fig-box" x="53" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="70" y="26.2" text-anchor="middle">2</text><rect class="fig-box" x="11" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="28" y="82.2" text-anchor="middle">1</text><rect class="fig-box" x="95" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="112" y="82.2" text-anchor="middle">4</text><rect class="fig-box is-hot" x="63" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="80" y="138.2" text-anchor="middle">3</text><rect class="fig-box" x="127" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="144" y="138.2" text-anchor="middle">5</text><path class="fig-arrow is-copy" d="M258.76 34 L229.36 61"/><path class="fig-head is-copy" d="M229.36 61 L233.8 48.1 L242.6 57.7 Z"/><path class="fig-arrow is-copy" d="M277.24 34 L306.64 61"/><path class="fig-head is-copy" d="M306.64 61 L293.4 57.7 L302.2 48.1 Z"/><path class="fig-arrow is-copy" d="M218.96 90 L196.56 117"/><path class="fig-head is-copy" d="M196.56 117 L199.2 103.6 L209.2 111.9 Z"/><path class="fig-arrow is-copy" d="M233.04 90 L255.44 117"/><path class="fig-head is-copy" d="M255.44 117 L242.8 111.9 L252.8 103.6 Z"/><rect class="fig-box" x="251" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="268" y="26.2" text-anchor="middle">4</text><rect class="fig-box" x="209" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="226" y="82.2" text-anchor="middle">2</text><rect class="fig-box" x="293" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="310" y="82.2" text-anchor="middle">5</text><rect class="fig-box" x="177" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="194" y="138.2" text-anchor="middle">1</text><rect class="fig-box is-hot" x="241" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="258" y="138.2" text-anchor="middle">3</text><text class="fig-under" x="85" y="172" text-anchor="middle">before</text><text class="fig-under" x="268" y="172" text-anchor="middle">after</text></svg>
+<figcaption>Line 8 moves 3 to the right of 2, line 9 puts 2 under 4, and line 10 makes 4 the root.</figcaption>
+</figure>
+<p>turn_left changes three links: the right link of p, the left link of r, and the link that led to p, here root. It makes and gives back no node, so a turn costs O(1), however many nodes hang under it.</p>
+<p>Before the turn, 1 was 2 levels down and 5 was 3; after it, 1 is 3 levels down and 5 only 2. The turn moved a level from the right side to the left side. turn_right is its mirror: the left child goes up. The next lesson turns a node when one of its sides is too tall.</p>
+<h3>Watch for</h3>
+<p>The order of the lines matters. With r-&gt;left = p first, p-&gt;right = r-&gt;left would then make p its own right child, and 3 would be lost.</p>
+<p class="takeaway"><strong>Remember:</strong> A turn lifts a child into the place of its parent, and moves the inner part of the child across to the parent. Three links change, and the ids stay in order.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change turn_left(&amp;root) on line 19 to turn_left(&amp;root-&gt;right), which turns 4, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-search-trees-5" data-fix data-fix-no-warnings data-fix-variant-pattern="struct node e = \{5, NULL, NULL\};" data-fix-variant-replacement="struct node e = {6, NULL, NULL};" data-fix-variant-find="the line that makes node 5" data-fix-variant-change="node 5 to node 6" aria-label="Fix this code">
+<p data-fix-goal>turn_right should lift 2, the left child of the root 4, into its place, and keep every id in order: 1 2 3 4 5. But Output has lost 3.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>Root 2: 1 2 3 4 5</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+struct node {
+    int id;
+    struct node *left;
+    struct node *right;
+};
+void show(struct node *p) {
+    if (p == NULL) {
+        return;
+    }
+    show(p-&gt;left);
+    printf(&quot; %d&quot;, p-&gt;id);
+    show(p-&gt;right);
+}
+// Turns the node that at leads to
+// right: its left child l goes up.
+void turn_right(struct node **at) {
+    struct node *p = *at;
+    struct node *l = p-&gt;left;
+    p-&gt;left = NULL;
+    l-&gt;right = p;
+    *at = l;
+}
+int main(void) {
+    struct node a = {1, NULL, NULL};
+    struct node c = {3, NULL, NULL};
+    struct node b = {2, &amp;a, &amp;c};
+    struct node e = {5, NULL, NULL};
+    struct node d = {4, &amp;b, &amp;e};
+    struct node *root = &amp;d;
+    turn_right(&amp;root);
+    printf(&quot;Root %d:&quot;, root-&gt;id);
+    show(root);
+    printf(&quot;\n&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Root 2: 1 2 3 4 6</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that makes node 5.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed node 5 to node 6, and Output did not show Root 2: 1 2 3 4 6. Does turn_right move the right part of l to the left link of p, before l-&gt;right leads to p?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Root 2: 1 2 4 5$" data-when-source="p-&gt;left = NULL;">3 is lost: it was the right part of 2, and line 20 leaves it behind. After the turn, 3 belongs between 2 and 4. Which link of 4 should lead to it?</template>
+<template data-hint-general>After the turn, 2 is on top and 4 is its right child. The ids between them, the right part of 2, must stay between them. Which link of 4 should lead to that part?</template>
+<template data-fix-pass>turn_right now moves the right part of 2 to the left link of 4, so 3 stays between 2 and 4.</template>
+<template data-answer data-answer-lines="20"><p>The right part of l goes to the left link of p:</p>
+<pre class="code-block">    p-&gt;left = l-&gt;right;</pre>
+<p>Its ids are larger than l and smaller than p, so after the turn they stay between them.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 24.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 24.6 Turn when one side is too tall</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 24.4 The order of the puts makes the shape</a><a rel="next" href="../lesson-6/">Next: 24.6 Turn when one side is too tall</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
