@@ -7,15 +7,15 @@
 <title>22.4 A tree walked with a stack of its own · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
-<script src="../../../theme.js?v=e9c4d7224f0b"></script>
-<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../c-foundry.css?v=596384aeb6c7">
+<script src="../../../theme.js?v=596384aeb6c7"></script>
+<script type="module" src="../../../app.mjs?v=596384aeb6c7"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 4 of 6</span></p>
@@ -27,7 +27,7 @@
 <svg viewBox="0 0 340 156" role="img" aria-label="The table as a tree. Row 0, shop, is at the top. Under shop are food, row 1, and drinks, row 2. Under food is bread, row 3. Under drinks are milk, row 4, and tea, row 5."><path class="fig-arrow is-copy" d="M170 46 L90 70"/><path class="fig-arrow is-copy" d="M170 46 L250 70"/><path class="fig-arrow is-copy" d="M90 96 L90 120"/><path class="fig-arrow is-copy" d="M250 96 L210 120"/><path class="fig-arrow is-copy" d="M250 96 L290 120"/><rect class="fig-box" x="140" y="20" width="60" height="26" rx="3"/><text class="fig-name" x="170" y="38" text-anchor="middle">shop</text><text class="fig-under" x="204" y="30" text-anchor="start">0</text><rect class="fig-box" x="60" y="70" width="60" height="26" rx="3"/><text class="fig-name" x="90" y="88" text-anchor="middle">food</text><text class="fig-under" x="124" y="80" text-anchor="start">1</text><rect class="fig-box" x="220" y="70" width="60" height="26" rx="3"/><text class="fig-name" x="250" y="88" text-anchor="middle">drinks</text><text class="fig-under" x="284" y="80" text-anchor="start">2</text><rect class="fig-box" x="60" y="120" width="60" height="26" rx="3"/><text class="fig-name" x="90" y="138" text-anchor="middle">bread</text><text class="fig-under" x="124" y="130" text-anchor="start">3</text><rect class="fig-box" x="180" y="120" width="60" height="26" rx="3"/><text class="fig-name" x="210" y="138" text-anchor="middle">milk</text><text class="fig-under" x="244" y="130" text-anchor="start">4</text><rect class="fig-box" x="260" y="120" width="60" height="26" rx="3"/><text class="fig-name" x="290" y="138" text-anchor="middle">tea</text><text class="fig-under" x="324" y="130" text-anchor="start">5</text></svg>
 <figcaption>The rows of the table in <a href="../../recursion/lesson-6/">Lesson 18.6</a>, with the number of each row. up of each row is the row above it: bread has up 1, food.</figcaption>
 </figure>
-<p>The loop on line 17 looks at the rows from the last to the first. So the first row under r is pushed last, and lands on top.</p>
+<p>The loop on line 17 looks at the rows from the last to the first.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -136,7 +136,7 @@ int main(void) {
 <tr><td>2</td><td>drinks</td><td>5, then 4</td><td>5 4</td></tr>
 <tr><td>4</td><td>milk</td><td>nothing</td><td>5</td></tr>
 <tr><td>5</td><td>tea</td><td>nothing</td><td>empty</td></tr></tbody></table></div>
-<p>todo holds what the open calls held in Lesson 18.6: the rows that still wait for their turn. Each row is pushed once and popped once, so the loop does O(n) pops for n rows.</p>
+<p>todo holds the rows that wait for their turn. In <a href="../../recursion/lesson-6/">Lesson 18.6</a> no list of them existed: each open call kept its place in its own loop over the rows. Each row is pushed once and popped once. For each pop, though, the loop on line 17 looks at all the rows of the table, to find the rows under it: n × n looks for n rows, O(n²), as the calls of Lesson 18.6 did too.</p>
 <p>The stack of calls has a limit that a program cannot see, as <a href="../../recursion/lesson-4/">Lesson 18.4</a> showed. todo has 6 places, and each row is pushed once, so todo never holds more than the 6 rows of the table: it can never be full. For a table that grows, todo can grow too, with realloc, as in <a href="../../lists/lesson-1/">Lesson 21.1</a>.</p>
 <h3>Watch for</h3>
 <p>In <a href="../../recursion/lesson-6/">Lesson 18.6</a>, each call of show had its own d, the depth of its row. A loop with its own stack needs that too: a second array beside todo, with the depth of each row it holds. The program to fix below has one.</p>

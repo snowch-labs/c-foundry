@@ -7,15 +7,15 @@
 <title>22.1 Last in, first out · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
-<script src="../../../theme.js?v=e9c4d7224f0b"></script>
-<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../c-foundry.css?v=596384aeb6c7">
+<script src="../../../theme.js?v=596384aeb6c7"></script>
+<script type="module" src="../../../app.mjs?v=596384aeb6c7"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 1 of 6</span></p>
@@ -138,7 +138,7 @@ int main(void) {
 <svg viewBox="0 0 340 146" role="img" aria-label="Four stacks, drawn from the bottom up. After push 4 and push 5 the stack holds 4, with 5 on top: n is 2. pop takes 5, so only 4 is left: n is 1. push 6 puts 6 on top of 4. Two more pops take 6 and then 4: the stack is empty, n is 0."><rect class="fig-box" x="21" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="41" y="109.16" text-anchor="middle">4</text><rect class="fig-box" x="21" y="66" width="40" height="24" rx="3"/><text class="fig-name" x="41" y="83.16" text-anchor="middle">5</text><path class="fig-arrow is-copy" d="M15 119 L67 119"/><text class="fig-under" x="41" y="138" text-anchor="middle">n = 2</text><text class="fig-under" x="41" y="18" text-anchor="middle">push 4, 5</text><rect class="fig-box" x="105" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="125" y="109.16" text-anchor="middle">4</text><path class="fig-arrow is-copy" d="M99 119 L151 119"/><text class="fig-under" x="125" y="138" text-anchor="middle">n = 1</text><text class="fig-under" x="125" y="18" text-anchor="middle">pop: 5</text><rect class="fig-box" x="189" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="209" y="109.16" text-anchor="middle">4</text><rect class="fig-box is-hot" x="189" y="66" width="40" height="24" rx="3"/><text class="fig-name" x="209" y="83.16" text-anchor="middle">6</text><path class="fig-arrow is-copy" d="M183 119 L235 119"/><text class="fig-under" x="209" y="138" text-anchor="middle">n = 2</text><text class="fig-under" x="209" y="18" text-anchor="middle">push 6</text><path class="fig-arrow is-copy" d="M267 119 L319 119"/><text class="fig-under" x="293" y="138" text-anchor="middle">n = 0</text><text class="fig-under" x="293" y="18" text-anchor="middle">pop 6, 4</text><text class="fig-under" x="293" y="106" text-anchor="middle">empty</text></svg>
 <figcaption>Each pop takes the value on top: the value pushed last. So 5 goes first, then 6, and 4, pushed first, goes last.</figcaption>
 </figure>
-<p>push and pop each change one place and n, whatever the number of values: O(1). No value moves, unlike the ids in <a href="../../lists/lesson-2/">Lesson 21.2</a>, because a stack only works at its top.</p>
+<p>push writes one place and changes n, and pop reads one place and changes n, whatever the number of values: O(1). No value moves, unlike the ids in <a href="../../lists/lesson-2/">Lesson 21.2</a>, because a stack only works at its top.</p>
 <p>main starts the stack with {{0}, 0}: {0} fills the 8 places with 0, and n is 0. The loop on line 26 pops only while n is more than 0, because pop trusts that the stack has a value: on an empty stack it would read place -1, before the array. push checks for room itself, before it writes.</p>
 <h3>Watch for</h3>
 <p>The order of the two lines in pop matters. n is the first free place, so the top is at place n - 1. pop takes 1 from n first, and then reads place n. Reading place n first would read the free place above the top.</p>

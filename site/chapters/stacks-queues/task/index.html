@@ -7,15 +7,15 @@
 <title>Chapter 22 task: check the brackets of a query · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
-<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
-<script src="../../../theme.js?v=e9c4d7224f0b"></script>
-<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../c-foundry.css?v=596384aeb6c7">
+<script src="../../../theme.js?v=596384aeb6c7"></script>
+<script type="module" src="../../../app.mjs?v=596384aeb6c7"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Chapter task</span></p>
@@ -103,8 +103,8 @@ Query? <b class="program-typed">end</b></pre></div>
 #include &lt;string.h&gt;
 
 // The answers that check can give.
-enum { OK, NOTHING_OPEN, NO_MATCH,
-       NEVER_CLOSED };
+enum answer { OK, NOTHING_OPEN,
+    NO_MATCH, NEVER_CLOSED };
 
 // Checks the brackets ( ) and [ ]
 // of t, which has fewer than 50
@@ -206,9 +206,9 @@ int main(void) {
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["sum(price[2])", "count(id))", "max(a[1)]", "avg((age)", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 9: ) closes nothing\nQuery? ", "Place 7: ) does not match\nQuery? ", "Place 3: ( is never closed\nQuery? ", ""]}, {"lines": ["end"], "turns": ["Query? ", ""]}, {"lines": ["()", "end"], "turns": ["Query? ", "ok\nQuery? ", ""]}, {"lines": ["]", "end"], "turns": ["Query? ", "Place 0: ] closes nothing\nQuery? ", ""]}, {"lines": ["([)]", "[", "end"], "turns": ["Query? ", "Place 2: ) does not match\nQuery? ", "Place 0: [ is never closed\nQuery? ", ""]}, {"lines": ["((a)[b](c))", "x)(", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 1: ) closes nothing\nQuery? ", ""]}, {"lines": ["([[", "end"], "turns": ["Query? ", "Place 2: [ is never closed\nQuery? ", ""]}, {"lines": ["f(a[1](2))", "g[(x])", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 4: ] does not match\nQuery? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="^ok\nQuery\? $"><span>Your program said ok for a query whose brackets do not all fit. Write the parts in the list above: check hands back OK only when it reaches the end of the query with nothing left open.</span></template>
-<template data-task-hint data-phase="output" data-when-output="is never closed\nQuery\? $"><span>Your program says a bracket is never closed, but the page wanted another answer for this query. Did each closing bracket take its open bracket off the stack? And is the place in *at the newest open bracket still on the stack?</span></template>
-<template data-task-hint data-phase="output" data-when-output="does not match\nQuery\? $"><span>Your program says a closing bracket does not match, but the page wanted another answer for this query. Does check push the place of every ( and every [? And does it compare the closing bracket with t[p], where p is the place on top of the stack: the newest open bracket?</span></template>
-<template data-task-hint data-phase="output" data-when-output="closes nothing\nQuery\? $"><span>Your program says a closing bracket closes nothing, but the page wanted another answer for this query. Does check push the place of every ( and every [?</span></template>
+<template data-task-hint data-phase="output" data-when-output="is never closed\nQuery\? $"><span>Your program says a bracket is never closed, but the page wanted another answer for this query, or the same answer at another place. Did each closing bracket take its open bracket off the stack? And is the place in *at the newest open bracket still on the stack?</span></template>
+<template data-task-hint data-phase="output" data-when-output="does not match\nQuery\? $"><span>Your program says a closing bracket does not match, but the page wanted another answer for this query, or the same answer at another place. Does check push the place of every ( and every [, and compare the closing bracket with t[p], where p is the place on top of the stack? And does it put i, the place of the closing bracket, in *at?</span></template>
+<template data-task-hint data-phase="output" data-when-output="closes nothing\nQuery\? $"><span>Your program says a closing bracket closes nothing, but the page wanted another answer for this query, or the same answer at another place. Does check push the place of every ( and every [? And does it put i, the place of the closing bracket, in *at?</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does check read the stack only while it holds a place, and does its loop stop at the \0 at the end of the query?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop in check move on to the next character each time round?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop in check move on to the next character each time round?</span></template>
