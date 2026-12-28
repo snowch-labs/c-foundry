@@ -103,6 +103,19 @@ class Manuals(unittest.TestCase):
                 self.assertIn(anchor, known[page])
         manual_set.check_entries()
 
+    def test_a_read_row_for_an_entry_that_is_not_there_is_refused(self):
+        """READ may only name entries that exist. A page of the set that no entry uses, such as size_t(3type)
+        before the size_t entry is on main, is fine."""
+        import manual_set
+        self.assertIn('size_t.3type', manual_set.anchors())
+        self.assertNotIn('size_t.3type', {page for page, _ in manuals.READ.values()})
+        try:
+            manuals.READ['no-such-entry'] = ('size_t.3type', 'description')
+            with self.assertRaisesRegex(ValueError, 'READ names an entry that is not there'):
+                manual_set.check_entries()
+        finally:
+            del manuals.READ['no-such-entry']
+
     def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
         """The set has a page for each function, type and sign whose link goes to a Linux manual page.
         Only the sign \\n has none: no page of the set explains it."""
