@@ -381,7 +381,7 @@ READ = {
     'qsort': ('qsort.3', 'description'), 'bsearch': ('bsearch.3', 'return-value'),
     'fopen': ('fopen.3', 'description'), 'fwrite': ('fread.3', 'description'), 'fread': ('fread.3', 'return-value'),
     'assert': ('assert.3', 'description'), 'null': ('NULL.3const', 'description'), 'void-pointer': ('void.3type', 'description'),
-    'fixed-width': ('intN_t.3type', 'description'), 'char': ('ascii.7', 'description'),
+    'fixed-width': ('intN_t.3type', 'description'), 'size_t': ('size_t.3type', 'size_t'), 'char': ('ascii.7', 'description'),
     **{key: ('operator.7', 'description') for key in ('divide', 'remainder', 'cast', 'increment', 'add-to', 'shift', 'bit-and', 'bit-or', 'bit-not',
                                                       'bit-xor', 'compare', 'order', 'and', 'or', 'address', 'follow', 'arrow', 'sizeof')},
 }

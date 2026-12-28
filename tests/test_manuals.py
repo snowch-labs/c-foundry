@@ -104,11 +104,8 @@ class Manuals(unittest.TestCase):
         manual_set.check_entries()
 
     def test_a_read_row_for_an_entry_that_is_not_there_is_refused(self):
-        """READ may only name entries that exist. A page of the set that no entry uses, such as size_t(3type)
-        before the size_t entry is on main, is fine."""
+        """READ may only name entries that exist. (A page of the set that no entry uses would be fine.)"""
         import manual_set
-        self.assertIn('size_t.3type', manual_set.anchors())
-        self.assertNotIn('size_t.3type', {page for page, _ in manuals.READ.values()})
         try:
             manuals.READ['no-such-entry'] = ('size_t.3type', 'description')
             with self.assertRaisesRegex(ValueError, 'READ names an entry that is not there'):
@@ -122,3 +119,6 @@ class Manuals(unittest.TestCase):
         licence (site/manuals/LICENCES.md), and the entry keeps its link to man7.org."""
         missing = {entry['id'] for entry in manuals.ENTRIES if entry['manual'] == 'Linux' and 'page' not in entry}
         self.assertEqual(missing, {'newline', 'fclose'})
+        # size_t opens its page at the term size_t, not at the description, which is about ssize_t too.
+        size_t = next(entry for entry in manuals.ENTRIES if entry['id'] == 'size_t')
+        self.assertEqual((size_t['page'], size_t['anchor']), ('size_t.3type', 'size_t'))

@@ -362,6 +362,8 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/size_t.3type.html",
    "words": "size length unsigned",
+   "page": "size_t.3type",
+   "anchor": "size_t",
    "first": "lesson 8.7"
   },
   {
