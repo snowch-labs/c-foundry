@@ -71,14 +71,16 @@ ENTRIES = [
     function('printf', SHOW, 'printf(text, values)', 'Short for print formatted. Shows a text, with values in the places that start with %.',
              'printf("%d apples\\n", 3);', shows='3 apples\n', words='print show output'),
     function('scanf', SHOW, 'scanf(text, &variable)', 'Reads what you type and stores it in a variable.',
-             'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored.',
+             'scanf("%d", &apples);', note='The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored. '
+             'If the input ends before it stores anything, it hands back a number below 0.',
              before='int apples = 0;', after='printf("%d\\n", apples);', typed='7\n', shows='7\n', words='read input type'),
     function('fgets', SHOW, 'fgets(array, places, stdin)', 'Reads a whole line, with its spaces, into an array.',
              'fgets(name, 20, stdin);', note='At most 19 characters go in, because the zero byte needs a place. The line break is stored too. '
              'Give a file in place of stdin to read a line of the file. At the end of the file, it hands back NULL.',
-             before='char name[20];', after='printf("%s", name);', typed='Ada Lovelace\n', shows='Ada Lovelace\n', words='read input line type'),
+             before='char name[20];', after='printf("%s", name);', typed='Ada Lovelace\n', shows='Ada Lovelace\n', words='read input line type stdin'),
 
-    sign('%d', '%d', 'Shows an int, a whole number.', 'printf("%d\\n", 42);', '42\n', text=r'%-?\d*d', words='number integer'),
+    sign('%d', '%d', 'Shows an int, a whole number.', 'printf("%d\\n", 42);', '42\n', text=r'%-?\d*d',
+         note='A number in front of d sets the least width: %3d shows at least 3 characters.', words='number integer'),
     sign('%u', '%u', 'Shows an unsigned int.', 'printf("%u\\n", 42u);', '42\n', text=r'%\d*u', words='number'),
     sign('%lld', '%lld', 'Shows a long long, a whole number that may be larger than an int.', 'printf("%lld\\n", people);', '8000000000\n', before='long long people = 8000000000;', text=r'%\d*lld', words='number large'),
     sign('%zu', '%zu', 'Shows a size, a number of bytes or of characters.', 'printf("%zu\\n", sizeof(int));', '4\n', text=r'%\d*zu', words='number bytes size_t'),
@@ -105,7 +107,8 @@ ENTRIES = [
              'char *p = strchr(name, \' \');', note='The result is NULL if the character is not in the text.',
              before='char name[] = "Ada Lovelace";', after='printf("%s\\n", p + 1);', shows='Lovelace\n', head='string.h', words='find search'),
     function('strcpy', TEXT, 'strcpy(array, text)', 'Short for string copy. Copies a text into an array.', 'strcpy(name, "Ada");',
-             note='The array must have room for all the characters and the zero byte. The function does not check this.', before='char name[4];', after='printf("%s\\n", name);', shows='Ada\n', head='string.h', words='string copy'),
+             note='The array must have room for all the characters and the zero byte. The function does not check this.', before='char name[4];', after='printf("%s\\n", name);', shows='Ada\n', head='string.h', words='string copy',
+             used=r'\bstrcpy\('),
     function('snprintf', TEXT, 'snprintf(array, places, text, values)', 'Works like printf, but writes the text into an array.',
              'snprintf(badge, 6, "%s", "Margaret");', note='It never writes more than 6 characters here, and the last one is the zero byte.',
              before='char badge[6];', after='printf("%s\\n", badge);', shows='Marga\n', loose=True, words='copy write'),
@@ -135,7 +138,7 @@ ENTRIES = [
     language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Character Constants',
              note='One character stands between single quotation marks.', after='printf("%c\\n", letter);', shows='A\n', code=r'\bchar \w+ =', words='variable letter'),
     language('bool', KEEP, 'bool name = true', 'Makes a variable that is true or false.', 'bool ready = true;', 'Boolean Type',
-             note='As a number, true is 1 and false is 0.', after='printf("%d\\n", ready);', shows='1\n', head='stdbool.h', code=r'\bbool\b', words='variable yes no'),
+             note='As a number, true is 1 and false is 0.', after='printf("%d\\n", ready);', shows='1\n', head='stdbool.h', code=r'\bbool\b', words='variable yes no true false'),
     language('array', KEEP, 'int name[] = {values}', 'Makes an array: several values of one type, one after the other.',
              'int prices[] = {3, 5, 8};', 'Arrays', note='The first value is prices[0], and the last one is prices[2].',
              after='printf("%d\\n", prices[2]);', shows='8\n', code=r'\b(?:int|double) \w+\[\w*\]', words='list index'),
@@ -174,8 +177,8 @@ ENTRIES = [
              before='unsigned int days = 0x1f;', after='printf("%x\\n", days);', shows='1b\n', code=r'(?<![~\w])~[\w(]', words='bits mask clear flip not'),
     language('bit-xor', COUNT, 'a ^ mask', 'Makes a bit 1 where it is 1 in exactly one of the numbers. It flips a bit.', 'days = days ^ (1u << 2);', 'Bitwise Operations',
              before='unsigned int days = 0x1f;', after='printf("%x\\n", days);', shows='1b\n', code=r'[\w)] \^=? [\w(]', words='bits mask flip toggle xor'),
-    language('limits', COUNT, 'INT_MAX, UINT_MAX', 'The largest number that an int or an unsigned int can hold.', 'printf("%d\\n", INT_MAX);',
-             'Maximum and Minimum Values', shows='2147483647\n', head='limits.h', code=r'\bU?INT_M(?:AX|IN)\b', words='largest maximum'),
+    language('limits', COUNT, 'INT_MAX, INT_MIN, UINT_MAX', 'The largest and smallest numbers that an int can hold, and the largest unsigned int.', 'printf("%d\\n", INT_MAX);',
+             'Maximum and Minimum Values', shows='2147483647\n', head='limits.h', code=r'\bU?INT_M(?:AX|IN)\b', words='largest smallest maximum minimum'),
 
     language('if', CHOOSE, 'if (condition) { … }', 'Runs the lines between the braces only if the condition is true.', 'if (age >= 18) {\n    printf("Adult\\n");\n}',
              'if Statement', before='int age = 20;', shows='Adult\n', code=r'\bif\b', words='condition decide'),
@@ -248,13 +251,13 @@ ENTRIES = [
 
     language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
              top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
-             note='stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.', words='header library'),
+             note='stdio.h has printf, scanf, fgets, snprintf and the functions for files. Each other function here names its own file.', words='header library'),
     language('main', TOP, 'int main(void) { … }', 'The program starts at the first line of this function.', 'int main(void) {\n    return 0;\n}', 'The main Function',
              whole=True, shows='', code=r'\bmain\b', words='start begin'),
     function('fopen', FILES, 'fopen(name, way)', 'Opens a file and hands back a FILE pointer that leads to it.',
              'FILE *f = fopen("notes.txt", "w");', note='"r" reads, "w" makes the file new and empty, and "a" adds at its end. '
              'Add b for bytes, as in "rb". The result is NULL if the file cannot be opened.',
-             after='if (f == NULL) {\n    return 1;\n}\nfprintf(f, "Hi\\n");\nfclose(f);\nprintf("Saved\\n");', shows='Saved\n', words='file open read write append'),
+             after='if (f == NULL) {\n    return 1;\n}\nfprintf(f, "Hi\\n");\nfclose(f);\nprintf("Saved\\n");', shows='Saved\n', words='file open read write append FILE'),
     function('fprintf', FILES, 'fprintf(file, text, values)', 'Works like printf, but writes into the file that its first value leads to.',
              'fprintf(f, "%d points\\n", 12);', page='printf', before='FILE *f = fopen("pts.txt", "w");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("Written\\n");', shows='Written\n', words='file write print text'),
@@ -262,17 +265,20 @@ ENTRIES = [
              'fclose(f);', before='FILE *f = fopen("pts.txt", "w");\nif (f == NULL) {\n    return 1;\n}\nfprintf(f, "12\\n");',
              after='printf("Closed\\n");', shows='Closed\n', words='file close end'),
     function('fwrite', FILES, 'fwrite(array, size, count, file)', 'Writes bytes into a file as they are: count pieces of size bytes each.',
-             'fwrite(b, 1, 4, f);', page='fread', note='Open the file with "wb". The call hands back how many pieces it wrote.', head='stdint.h',
+             'fwrite(b, 1, 4, f);', page='fread', note='Open the file with "wb". The call hands back how many pieces it wrote.',
+             needs='The function is in stdio.h. uint8_t in the example needs #include <stdint.h>.', head='stdint.h',
              before='uint8_t b[4] = {1, 2, 3, 4};\nFILE *f = fopen("b.bin", "wb");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("4 bytes\\n");', shows='4 bytes\n', words='file write bytes binary'),
     function('fread', FILES, 'fread(array, size, count, file)', 'Reads bytes from a file into an array, and hands back how many pieces it read.',
-             'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.', head='stdint.h',
+             'size_t got = fread(b, 1, 4, f);', note='Open the file with "rb". Fewer pieces than you asked for means that the file ended.',
+             needs='The function is in stdio.h. uint8_t in the example needs #include <stdint.h>.', head='stdint.h',
              before='uint8_t b[4];\nFILE *f = fopen("main.c", "rb");\nif (f == NULL) {\n    return 1;\n}',
              after='fclose(f);\nprintf("%zu\\n", got);', shows='4\n', words='file read bytes binary end'),
     language('declaration', OWN, 'int name(int n);', 'A declaration: the first line of a function, with a semicolon in place of its body.',
              'int twice(int n);', 'Function Declarations', note='It lets a file call a function that another file defines. A header holds the declarations that the files share.',
              top=True, after='printf("%d\\n", twice(21));', last=True, extra='int twice(int n) {\n    return n * 2;\n}', shows='42\n',
-             code=r'(?m)^(?:\w+ )+\**\w+\([^()]*\);$', words='prototype header declare'),
+             # The parameters have names, so the line int *rule(int, int); of lesson 11.1 does not count.
+             code=r'(?m)^(?:\w+ )+\**\w+\((?:void|[^()]*[\w\]] \**\w+(?:\[\w*\])?)\);$', words='prototype header declare'),
     language('static', OWN, 'static', 'In front of a function, or of a variable outside every function: only its own file can use it.',
              'static int part(int price) {\n    return price / 5;\n}', 'Static Functions', note='Another file may then have a function or a variable with the same name. '
              'A variable outside every function lasts for the whole run.', top=True, after='printf("%d\\n", part(100));', last=True, shows='20\n',
@@ -404,7 +410,7 @@ def uses(entry, lesson):
 
 def reference(site=contents.SITE):
     """The lists that the panel shows, from the chapters in the order of the plan."""
-    lessons, first = {}, {}
+    lessons, first, seen = {}, {}, set()
     for chapter in contents.chapters(site):
         whole = set()
         for unit in chapter['lessons']:
@@ -412,13 +418,16 @@ def reference(site=contents.SITE):
             own = {entry['id'] for entry in ENTRIES if uses(entry, page)}
             whole |= own
             task = unit['number'] == 'Task'
-            for key in own:
-                first.setdefault(key, f'the task of chapter {chapter["number"]}' if task else 'lesson ' + unit['number'])
+            seen |= own
+            for entry in ENTRIES:
+                # An entry with used is first used where a program calls it, and not where a lesson only names it.
+                if entry['id'] in own and ('used' not in entry or re.search(entry['used'], page[0])):
+                    first.setdefault(entry['id'], f'the task of chapter {chapter["number"]}' if task else 'lesson ' + unit['number'])
             # A task lists what its chapter uses.
             lessons[unit['href']] = [entry['id'] for entry in ENTRIES if entry['id'] in (whole if task else own)]
         # An optional page to write a whole program uses what the lessons so far have shown.
         if (site/'chapters'/chapter['folder']/'write/index.html').is_file():
-            lessons[f'chapters/{chapter["folder"]}/write/'] = [entry['id'] for entry in ENTRIES if entry['id'] in first]
+            lessons[f'chapters/{chapter["folder"]}/write/'] = [entry['id'] for entry in ENTRIES if entry['id'] in seen]
         lessons[f'chapters/{chapter["folder"]}/'] = [entry['id'] for entry in ENTRIES if entry['id'] in whole]
     unused = [entry['id'] for entry in ENTRIES if entry['id'] not in first]
     # A project uses what the chapters of its part use.
@@ -429,7 +438,7 @@ def reference(site=contents.SITE):
     for entry in ENTRIES:
         # A function that is not in stdio.h needs a line of its own at the top.
         if entry.get('head'):
-            entry['needs'] = f'The program needs #include <{entry["head"]}> at its top.'
+            entry.setdefault('needs', f'The program needs #include <{entry["head"]}> at its top.')
     calls = [{**{key: entry[key] for key in SHOWN if key in entry},
               **({'note': ' '.join(filter(None, [entry.get('note'), entry['needs']]))} if 'needs' in entry else {}), 'first': first[entry['id']]} for entry in ENTRIES]
     return {'calls': calls, 'manuals': MANUALS, 'lessons': lessons}
