@@ -509,7 +509,7 @@ const assert = require('node:assert/strict');
           // In 14.2, 14.4 and 14.5 the faulty program lacks what the lesson is about (the include line, a guard,
           // a static helper), which a source rule names whatever the output.
           const ruled = {'several-files-2': 'The program works, but main.c', 'several-files-4': 'The program builds now. But money.h', 'several-files-5': 'Keep both helpers',
-            'first-gpu-1': 'The program does not copy', 'first-gpu-2': 'No thread uses', 'first-gpu-3': 'The kernel does not use', 'first-gpu-6': 'The test still lets'}[one.id];
+            'first-gpu-1': 'The program does not copy', 'first-gpu-2': 'No thread uses', 'first-gpu-3': 'The kernel does not use', 'first-gpu-6': 'Use < in the test'}[one.id];
           if (one.id !== 'first-program-4') assert.ok((await text(page, '[data-fix-feedback]')).startsWith('Not fixed yet. ' + (ruled ?? one.general)), place);
           assert.equal(await page.locator('[data-fix-feedback] .step-more').evaluate(node => node.open), one.id !== 'first-program-4' && !ruled, place);
           assert.equal(await text(page, '[data-fix-feedback] .step-more pre'), 'Something else', place + ': the comparison shows what the program printed');

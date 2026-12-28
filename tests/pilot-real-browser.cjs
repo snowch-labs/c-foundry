@@ -136,7 +136,7 @@ const PART = process.env.PART || 'all';
           assert.ok((await output(id)).includes(step.starterBuildFails), id);
           continue;
         }
-        await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + (step.starterError ? ':' : '.') : 'Built and ran');
+        await build(id, step.starterStatus ? 'Program exited with status ' + step.starterStatus + (step.starterStatus > 128 ? ':' : '.') : 'Built and ran');
         const said = await output(id);
         // The programs of lessons 7.8 and 8.7 build with a warning, which stands above the program's output.
         assert.ok(step.starterWarns ? said.includes(step.starterWarns) && said.endsWith('\n\n' + (step.starterError || step.starter)) : said === (step.starterError || step.starter), id + ': ' + said);

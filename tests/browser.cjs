@@ -220,9 +220,9 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. The last chapter is in the third part.
+  // The part with the lesson to continue with is open. The last chapter is in the eighth part.
   {
-    const last = LESSONS.at(-1).replace('-task', ''), part = 2;
+    const last = LESSONS.at(-1).replace('-task', ''), part = 7;
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.goto(root);
     await page.locator('main > details.home-part').nth(part).locator(`[data-chapter="${last}"]`).waitFor();
