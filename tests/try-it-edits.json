@@ -134,7 +134,7 @@
     {"lesson": "hash-tables-1", "replace": [["    find(t, 17);", "    find(t, 47);"]], "output": "23 Bo\n47 Cy", "status": 0},
     {"lesson": "hash-tables-2", "replace": [["    find(b, 17);", "    find(b, 27);"]], "output": "Find 27: 7 47 17", "status": 0},
     {"lesson": "hash-tables-3", "replace": [["                 \"tea\"};", "                 \"eat\"};"]], "output": "cat: 0 6\nact: 0 2\neat: 2 0", "status": 0},
-    {"lesson": "hash-tables-4", "replace": [["    if (t->n == t->size &&", "    if (t->n == 4 * t->size &&"]], "output": "Buckets: 1024\nLooks: 5.71", "status": 0},
+    {"lesson": "hash-tables-4", "replace": [["    if (t->n == t->size &&", "    if (t->n == 4 * t->size &&"]], "output": "Looks: 5.71", "status": 0},
     {"lesson": "hash-tables-5", "replace": [["           fullest(11));", "           fullest(12));"]], "output": "10 buckets: 100\n11 buckets: 17", "status": 0},
     {"lesson": "hash-tables-6", "replace": [["    int ids[] = {1, 9, 17, 3};", "    int ids[] = {3, 1, 9, 17};"]], "output": "3 at 3\n25 at -1", "status": 0},
     {"lesson": "hash-tables-7", "replace": [["    t[find(t, 9)] = -1;", "    t[find(t, 9)] = 0;"]], "output": "17 at -1\n25 at 2", "status": 0},

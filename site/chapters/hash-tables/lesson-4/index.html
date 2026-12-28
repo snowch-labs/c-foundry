@@ -7,15 +7,15 @@
 <title>23.4 More words, more buckets · Chapter 23 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=b24226040018">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=b24226040018">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=b24226040018">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=b24226040018">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=b24226040018">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=b24226040018">
-<link rel="stylesheet" href="../../../c-foundry.css?v=b24226040018">
-<script src="../../../theme.js?v=b24226040018"></script>
-<script type="module" src="../../../app.mjs?v=b24226040018"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=6d45b757ebf1">
+<link rel="stylesheet" href="../../../c-foundry.css?v=6d45b757ebf1">
+<script src="../../../theme.js?v=6d45b757ebf1"></script>
+<script type="module" src="../../../app.mjs?v=6d45b757ebf1"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 23: Hash tables</a> <span>Lesson 4 of 7</span></p>
@@ -185,31 +185,27 @@
 151
 152
 153
-154
-155
-156</pre>
-<textarea id="code-hash-tables-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="156" aria-describedby="position-hash-tables-4">#file main.c
+154</pre>
+<textarea id="code-hash-tables-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="154" aria-describedby="position-hash-tables-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;words.h&quot;
-
 int main(void) {
     struct table t;
+    char w[8];
+    int all = 0;
     if (start(&amp;t) == 0) {
         return 1;
     }
-    char w[8];
     for (int i = 0; i &lt; 4000; i++) {
         snprintf(w, 8, &quot;w%d&quot;, i);
         if (add(&amp;t, w) == 0) {
             return 1;
         }
     }
-    long long all = 0;
     for (int i = 0; i &lt; 4000; i++) {
         snprintf(w, 8, &quot;w%d&quot;, i);
         all += looks(&amp;t, w);
     }
-    printf(&quot;Buckets: %d\n&quot;, t.size);
     printf(&quot;Looks: %.2f\n&quot;,
            all / 4000.0);
     stop(&amp;t);
@@ -349,7 +345,7 @@ void stop(struct table *t) {
 <p class="code-place" id="position-hash-tables-4" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-hash-tables-4" data-predict data-answer="C" data-answer-text="Looks: 1.90">
-<p><span class="lesson-question" id="question-hash-tables-4">main adds 4000 words, w0 to w3999, and then adds up the looks for each of them. What does the Looks line, the average, show?</span></p>
+<p><span class="lesson-question" id="question-hash-tables-4">main adds 4000 words, w0 to w3999, and then adds up the looks for each of them. Output shows the looks for a word, on average. What does it show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-hash-tables-4">
 <label class="lesson-choice"><input type="radio" name="predict-hash-tables-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Looks: 2000.50</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-hash-tables-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Looks: 12.00</code></span></label>
@@ -383,21 +379,20 @@ void stop(struct table *t) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>Buckets: 4096
-Looks: 1.90</pre>
+<pre class="output has-output" data-step-output>Looks: 1.90</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 340 124" role="img" aria-label="Words with the hash numbers h of 3, 6, 7 and 13. With 4 buckets, bucket 1 holds 13, bucket 2 holds 6, and bucket 3 holds 7 and 3. With 8 buckets, 3 stays in bucket 3, and 13, 6 and 7 move to buckets 5, 6 and 7."><text class="fig-under" x="10" y="18" text-anchor="start">h % 4</text><rect class="fig-box" x="60" y="4" width="60" height="26" rx="3"/><text class="fig-name" x="90" y="22.2" text-anchor="middle"></text><text class="fig-under" x="90" y="47" text-anchor="middle">0</text><rect class="fig-box" x="124" y="4" width="60" height="26" rx="3"/><text class="fig-name" x="154" y="22.2" text-anchor="middle">13</text><text class="fig-under" x="154" y="47" text-anchor="middle">1</text><rect class="fig-box" x="188" y="4" width="60" height="26" rx="3"/><text class="fig-name" x="218" y="22.2" text-anchor="middle">6</text><text class="fig-under" x="218" y="47" text-anchor="middle">2</text><rect class="fig-box" x="252" y="4" width="60" height="26" rx="3"/><text class="fig-name" x="282" y="22.2" text-anchor="middle">7 3</text><text class="fig-under" x="282" y="47" text-anchor="middle">3</text><text class="fig-under" x="10" y="88" text-anchor="start">h % 8</text><rect class="fig-box" x="60" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="74.5" y="92.2" text-anchor="middle"></text><text class="fig-under" x="74.5" y="117" text-anchor="middle">0</text><rect class="fig-box" x="92" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="106.5" y="92.2" text-anchor="middle"></text><text class="fig-under" x="106.5" y="117" text-anchor="middle">1</text><rect class="fig-box" x="124" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="138.5" y="92.2" text-anchor="middle"></text><text class="fig-under" x="138.5" y="117" text-anchor="middle">2</text><rect class="fig-box" x="156" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="170.5" y="92.2" text-anchor="middle">3</text><text class="fig-under" x="170.5" y="117" text-anchor="middle">3</text><rect class="fig-box" x="188" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="202.5" y="92.2" text-anchor="middle"></text><text class="fig-under" x="202.5" y="117" text-anchor="middle">4</text><rect class="fig-box is-hot" x="220" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="234.5" y="92.2" text-anchor="middle">13</text><text class="fig-under" x="234.5" y="117" text-anchor="middle">5</text><rect class="fig-box is-hot" x="252" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="266.5" y="92.2" text-anchor="middle">6</text><text class="fig-under" x="266.5" y="117" text-anchor="middle">6</text><rect class="fig-box is-hot" x="284" y="74" width="29" height="26" rx="3"/><text class="fig-name" x="298.5" y="92.2" text-anchor="middle">7</text><text class="fig-under" x="298.5" y="117" text-anchor="middle">7</text></svg>
 <figcaption>A word's bucket is h % size. When size doubles, a word stays in its bucket or moves size places on, so grow works out each bucket again.</figcaption>
 </figure>
 <p>The bucket of a word is mix(w) % size, so it depends on size. When grow doubles the buckets, a word may belong in another one. grow walks every list, takes each node off, and puts it in front of its bucket in the new array. The nodes and their words stay where they are in memory: only the links change. Then grow gives the old array back with free.</p>
-<p>add calls grow when n reaches size, so the table never holds more words than buckets: the load factor of <a href="../lesson-2/">Lesson 23.2</a> stays at 1 or below. Each grow moves every word once, but it comes half as often each time, so n adds move fewer than 2n words in all: O(1) for each add, on average, as in <a href="../../counting-work/lesson-5/">Lesson 16.5</a>. Here a word takes 1.90 compares on average, among 4000 words.</p>
+<p>add calls grow when n reaches size, so the table never holds more words than buckets. For 4000 words, grow ran 9 times, from 8 buckets to 4096: the load factor of <a href="../lesson-2/">Lesson 23.2</a> stays at 1 or below. Each grow moves every word once, but it comes half as often each time, so n adds move fewer than 2n words in all: O(1) for each add, on average, as in <a href="../../counting-work/lesson-5/">Lesson 16.5</a>. Here a word takes 1.90 compares on average, among 4000 words.</p>
 <h3>Watch for</h3>
 <p>A grow that copies each list to the bucket with the same number leaves most words in the wrong bucket. They are still in memory, but find looks for them in their new bucket, and does not find them.</p>
 <p class="takeaway"><strong>Remember:</strong> When the keys fill the buckets, double the buckets and move each key to its bucket for the new size. The lists stay short, so a key takes a few compares, however many keys the table holds.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>In words.c, change t-&gt;n == t-&gt;size in add to t-&gt;n == 4 * t-&gt;size, and predict both lines of Output.</li></ol>
+<ol><li>In words.c, change t-&gt;n == t-&gt;size in add to t-&gt;n == 4 * t-&gt;size, and predict Output.</li></ol>
 </details>
 </div>
 </li>
