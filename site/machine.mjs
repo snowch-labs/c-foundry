@@ -201,12 +201,26 @@ const tasks = {
 // The shell's machine interface (boot, exec, destroy and memoryBytes) on the
 // runtime frame. Stop run, Stop startup, Free memory and the idle limit all
 // call destroy, which stops Linux in the frame; the frame itself stays.
+// The first GCC build after a start takes seconds longer than later ones (7.3 s, then
+// 2.6 s and 2.0 s in Chromium on 2026-12-28). So a start builds and runs a small program
+// of its own before Linux is called ready: the learner's first build then takes the time
+// of a later one. It is part of the start, so it counts as no build, and a failure of it
+// only means the first build is slower. Not with TinyCC, which builds fast anyway.
+export const WARM_SOURCE = '#include <stdio.h>\n\nint main(void) {\n    printf("ready\\n");\n    return 0;\n}\n';
+export const WARM_COMMAND = 'mkdir -p /tmp/c-foundry-warm && cd /tmp/c-foundry-warm && cat > main.c && ' +
+  'timeout -s TERM -k 5 60 gcc -std=c17 -Wall -Wextra main.c -o program && timeout -s TERM -k 5 5 ./program';
+
 export function createMachine() {
   const machine = frameMachine(runtime, tasks, {startText: 'Starting Linux and the C compiler…'})();
   const {boot, exec, destroy} = machine;
   machine.kind = null;
   machine.boot = async context => {
     await boot(context);
+    if (chosenCompiler() === 'gcc') {
+      context.stage('Getting the C compiler ready…', 'starting');
+      await runtime().then(frame => frame.call('run', {script: WARM_COMMAND, input: WARM_SOURCE})).catch(() => null);
+      context.signal.throwIfAborted();
+    }
     machine.kind = 'gcc';
     // A new Linux reads GDB's files again at its first start.
     machine.gdbStarted = false;
