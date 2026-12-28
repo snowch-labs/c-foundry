@@ -85,7 +85,7 @@ export const shell = defineShell({
         preparing: () => 'Linux and the C compiler are starting. Starting Linux does not run your program.',
         starting: 'Linux is starting. The first start can take a few minutes.',
         done: 'Done. Go back to the lesson to see the output.',
-        'no-compiler': 'Your program was not built. TinyCC is not available. Go back to the lesson to see why.',
+        'no-compiler': 'Your program was not built. The compiler or the simulated GPU is not available. Go back to the lesson to see why.',
         'start-failed': 'Linux could not start. Go back to the lesson to see why.',
         failed: 'Linux stopped before your program finished. Go back to the lesson to see why.',
         prepared: 'Linux is ready. Choose Back to lesson, then Build and run.',

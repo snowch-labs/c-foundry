@@ -7,15 +7,15 @@
 <title>Write it yourself: who is an adult? · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
-<script src="../../../theme.js?v=858f9187e75a"></script>
-<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f2233ee8510e">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f2233ee8510e">
+<script src="../../../theme.js?v=f2233ee8510e"></script>
+<script type="module" src="../../../app.mjs?v=f2233ee8510e"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Optional</span></p>
@@ -130,8 +130,8 @@ int main(void) {
 <p>Each thread looks at one age only. So the ages can be looked at in any order, and all at once.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["12", "40", "18", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 1 1\n"]}, {"lines": ["17", "0"], "turns": ["Age? ", "Age? ", "Adult: 0\n"]}, {"lines": ["65", "0"], "turns": ["Age? ", "Age? ", "Adult: 1\n"]}, {"lines": ["20", "3", "30", "4", "50", "5", "60", "6", "70", "7", "80", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 1 0 1 0 1 0 1 0 1 0 1\n"]}, {"lines": ["17", "18", "19", "1", "2", "3", "4", "99", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 1 1 0 0 0 0 1\n"]}, {"lines": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="^Adult: [01 ]+ (?:70 )?(?:7 )?80$"><span>The last values are still ages, so no thread worked on them. Are there enough blocks, and does the place of each thread use the number of its block?</span></template>
+<script type="application/json" data-task-inputs>[{"lines": ["12", "40", "18", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 1 1\n"]}, {"lines": ["17", "0"], "turns": ["Age? ", "Age? ", "Adult: 0\n"]}, {"lines": ["65", "0"], "turns": ["Age? ", "Age? ", "Adult: 1\n"]}, {"lines": ["20", "3", "30", "4", "50", "5", "60", "6", "70", "7", "80", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 1 0 1 0 1 0 1 0 1 0 1\n"]}, {"lines": ["17", "18", "19", "1", "2", "3", "4", "99", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 1 1 0 0 0 0 1\n"]}, {"lines": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "0"], "turns": ["Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Age? ", "Adult: 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^Adult: [01 ]+ (?:70 )?(?:7 )?80$"><span>The last values are still ages. Are there enough blocks, does the place of each thread use the number of its block, and do all values come back?</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Adult: 12 40 18$"><span>Your Adult line shows the ages themselves. The kernel has to put a 1 or a 0 in place of each age, and the array has to come back.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Adult: 0 1 0$"><span>Someone of 18 is an adult too, so 18 gets a 1.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])\s*(?![\s\S])" data-when-turn="^0$"><span>Your program waits for someone to type, but shows no question first. Compare the question with the example at the top.</span></template>
