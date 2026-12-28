@@ -234,7 +234,6 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that makes node 5.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed node 5 to node 6, and Output did not show Root 2: 1 2 3 4 6. Does turn_right move the right part of l to the left link of p, before l-&gt;right leads to p?</template>
-<template data-fix-hint data-phase="status">Your program stopped with an error, or main handed back a number other than 0. Does turn_right read l-&gt;right before it writes l-&gt;right = p? And after the turn, does every link lead down the tree, so that show reaches NULL at the bottom?</template>
 <template data-fix-hint data-phase="output" data-when-output="^Root 2: 1 2 4 5$" data-when-source="p-&gt;left = NULL;">3 is lost: it was the right part of 2, and line 20 leaves it behind. After the turn, 3 belongs between 2 and 4. Which link of 4 should lead to it?</template>
 <template data-hint-general>After the turn, 2 is on top and 4 is its right child. The ids between them, the right part of 2, must stay between them. Which link of 4 should lead to that part?</template>
 <template data-fix-pass>turn_right now moves the right part of 2 to the left link of 4, so 3 stays between 2 and 4.</template>

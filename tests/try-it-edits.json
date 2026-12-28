@@ -139,7 +139,7 @@
     {"lesson": "hash-tables-6", "replace": [["    int ids[] = {1, 9, 17, 3};", "    int ids[] = {3, 1, 9, 17};"]], "output": "3 at 3\n25 at -1", "status": 0},
     {"lesson": "hash-tables-7", "replace": [["    t[find(t, 9)] = -1;", "    t[find(t, 9)] = 0;"]], "output": "17 at -1\n25 at 2", "status": 0},
     {"lesson": "search-trees-1", "replace": [["    find(&a, 6);", "    find(&a, 2);"]], "output": "Find 2: 5 3", "status": 0},
-    {"lesson": "search-trees-2", "replace": [["    int ids[] = {5, 3, 7, 6, 4};", "    int ids[] = {3, 4, 5, 6, 7};"]], "output": "Put 3:\nPut 4: 3\nPut 5: 3 4\nPut 6: 3 4 5\nPut 7: 3 4 5 6", "status": 0},
+    {"lesson": "search-trees-2", "replace": [["    int ids[] = {5, 3, 7, 6, 4};", "    int ids[] = {3, 4, 5, 6, 7};"]], "output": "Compares: 0 1 2 3 4", "status": 0},
     {"lesson": "search-trees-3", "replace": [["    show(p->left);\n    printf(\" %d\", p->id);", "    printf(\" %d\", p->id);\n    show(p->left);"]], "output": "Ids: 5 3 4 7 6", "status": 0},
     {"lesson": "search-trees-4", "replace": [["        a[i].id = i + 1;", "        a[i].id = 7 - i;"]], "output": "In order: 7 levels\nMixed: 3 levels", "status": 0},
     {"lesson": "search-trees-5", "replace": [["    turn_left(&root);", "    turn_left(&root->right);"]], "output": "Root 2: 1 2 3 4 5", "status": 0},

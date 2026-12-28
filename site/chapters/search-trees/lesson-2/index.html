@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">24.2 A new id goes where its search ends</h1>
 <div class="intro">
 <p>put adds a node to the tree. It walks as find did, with link, the address of the link it follows, as take_out did in <a href="../../lists/lesson-6/">Lesson 21.6</a>: first &amp;root, then &amp;(*link)-&gt;left or &amp;(*link)-&gt;right. When *link is NULL, the search has ended there, and put writes the address of the new node into that link.</p>
-<p>main puts 5, 3, 7, 6 and 4, in this order. The nodes are the array n, with {{0}} on line 23, so each new node has two NULL links. Each line of Output shows the ids that one put passes.</p>
+<p>main puts 5, 3, 7, 6 and 4, in this order. The nodes are the array n, with {{0}} on line 22, so each new node has two NULL links. For each put, Output shows k, the number of ids that put compared.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -62,53 +62,55 @@
 28
 29
 30
-31</pre>
-<textarea id="code-search-trees-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-search-trees-2">#include &lt;stdio.h&gt;
+31
+32</pre>
+<textarea id="code-search-trees-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="32" aria-describedby="position-search-trees-2">#include &lt;stdio.h&gt;
 struct node {
     int id;
     struct node *left;
     struct node *right;
 };
-// Shows the ids that put passes.
 void put(struct node **link,
          struct node *n) {
-    printf(&quot;Put %d:&quot;, n-&gt;id);
+    int k = 0;
     while (*link != NULL) {
-        printf(&quot; %d&quot;, (*link)-&gt;id);
+        k++;
         if (n-&gt;id &lt; (*link)-&gt;id) {
             link = &amp;(*link)-&gt;left;
         } else {
             link = &amp;(*link)-&gt;right;
         }
     }
-    printf(&quot;\n&quot;);
     *link = n;
+    printf(&quot; %d&quot;, k);
 }
 int main(void) {
     struct node n[5] = {{0}};
     int ids[] = {5, 3, 7, 6, 4};
     struct node *root = NULL;
+    printf(&quot;Compares:&quot;);
     for (int i = 0; i &lt; 5; i++) {
         n[i].id = ids[i];
         put(&amp;root, &amp;n[i]);
     }
+    printf(&quot;\n&quot;);
     return 0;
 }
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-search-trees-2" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-search-trees-2" data-predict data-answer="A" data-answer-text="Put 4: 5 3">
-<p><span class="lesson-question" id="question-search-trees-2">What does the last line of Output show, for the put of 4?</span></p>
+<div class="lesson-predict" id="predict-search-trees-2" data-predict data-answer="A" data-answer-text="Compares: 0 1 1 2 2">
+<p><span class="lesson-question" id="question-search-trees-2">What does Output show? The last number is the put of 4.</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-search-trees-2">
-<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Put 4: 5 3</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Put 4: 6</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Put 4: 5 3 7 6</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Compares: 0 1 1 2 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Compares: 0 1 2 3 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-search-trees-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Compares: 0 1 1 2 1</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> 4 is smaller than 5, so put goes left, to 3. 4 is larger than 3, and the right link of 3 is NULL, so 4 goes there.</template>
-<template data-feedback="B"><strong>You chose B.</strong> A new node does not go after the node put last, as at the end of a list in <a href="../../lists/lesson-1/">Lesson 21.1</a>. put walks from the root, as find did.</template>
-<template data-feedback="C"><strong>You chose C.</strong> put takes one link at each node, as find did: at 5 it goes left, and never meets 7 or 6.</template>
-<template data-feedback=""><strong>Answer: Put 4: 5 3.</strong> 4 is smaller than 5, so put goes left, to 3. 4 is larger than 3, and the right link of 3 is NULL, so 4 goes there.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> 4 is smaller than 5, so put goes left, to 3. 4 is larger than 3, and the right link of 3 is NULL, so 4 goes there: 2 compares.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That compares every id put before, as a search of a list does. put takes one link at each node, as find did: for 4 it compares 5 and 3, and never 7 or 6.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A new node does not go after the node put last, 6, as at the end of a list in <a href="../../lists/lesson-1/">Lesson 21.1</a>. put walks from the root: 5, then 3.</template>
+<template data-feedback=""><strong>Answer: Compares: 0 1 1 2 2.</strong> 4 is smaller than 5, so put goes left, to 3. 4 is larger than 3, and the right link of 3 is NULL, so 4 goes there: 2 compares.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -133,24 +135,20 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>Put 5:
-Put 3: 5
-Put 7: 5
-Put 6: 5 7
-Put 4: 5 3</pre>
+<pre class="output has-output" data-step-output>Compares: 0 1 1 2 2</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 340 154" role="img" aria-label="The tree after the five puts: the same tree as in Lesson 24.1. The walk of put 4 compares 4 with 5 and goes left, compares 4 with 3 and goes right. That right link of 3 was NULL, so put wrote the address of 4 there."><path class="fig-arrow" d="M154.6 34 L105.6 61"/><path class="fig-head" d="M105.6 61 L113.0 49.5 L119.2 60.9 Z"/><path class="fig-arrow is-copy" d="M185.4 34 L234.4 61"/><path class="fig-head is-copy" d="M234.4 61 L220.8 60.9 L227.0 49.5 Z"/><path class="fig-arrow" d="M109.24 90 L138.64 117"/><path class="fig-head" d="M138.64 117 L125.4 113.7 L134.2 104.1 Z"/><path class="fig-arrow is-copy" d="M230.76 90 L201.36 117"/><path class="fig-head is-copy" d="M201.36 117 L205.8 104.1 L214.6 113.7 Z"/><rect class="fig-box is-hot" x="153" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="170" y="26.2" text-anchor="middle">5</text><rect class="fig-box is-hot" x="83" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="100" y="82.2" text-anchor="middle">3</text><rect class="fig-box" x="223" y="64" width="34" height="26" rx="3"/><text class="fig-name" x="240" y="82.2" text-anchor="middle">7</text><rect class="fig-box is-hot" x="125" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="142" y="138.2" text-anchor="middle">4</text><rect class="fig-box" x="181" y="120" width="34" height="26" rx="3"/><text class="fig-name" x="198" y="138.2" text-anchor="middle">6</text><text class="fig-under" x="20" y="30" text-anchor="start">4 &lt; 5</text><text class="fig-under" x="64" y="112" text-anchor="start">4 &gt; 3</text></svg>
 <figcaption>put 4 walks as find would: left at 5, right at 3. The right link of 3 is NULL, so 4 goes there.</figcaption>
 </figure>
-<p>The first put finds root NULL, so 5 becomes the root, with nothing to compare. Each later put walks from the root and compares one node on each level, as find does. The new node always ends up at the bottom, as a leaf: a node with no children. The puts made the tree of <a href="../lesson-1/">Lesson 24.1</a>.</p>
+<p>The first put finds root NULL, so 5 becomes the root, with nothing to compare: 0. Each later put walks from the root and compares one node on each level, as find does. The new node always ends up at the bottom, as a leaf: a node with no children. The puts made the tree of <a href="../lesson-1/">Lesson 24.1</a>.</p>
 <p>put changes one link, the NULL link where its search ended, and moves no node. So a put costs only its walk. In an array in order, a new id moves every larger id one place on, as in the <a href="../../searching/task/">Chapter 17 task</a>.</p>
 <h3>Watch for</h3>
-<p>An id that the tree holds already goes right, because of the else on line 15, and the tree then holds it twice. A table in which each row has its own id would refuse it: put can stop when (*link)-&gt;id is the new id.</p>
+<p>An id that the tree holds already goes right, because of the else on line 14, and the tree then holds it twice. A table in which each row has its own id would refuse it: put can stop when (*link)-&gt;id is the new id.</p>
 <p class="takeaway"><strong>Remember:</strong> put walks from the root as find does, with the address of each link it follows. Where the search ends, at a NULL link, put writes the address of the new node.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change the ids on line 24 to {3, 4, 5, 6, 7}, and predict the last line of Output.</li></ol>
+<ol><li>Change the ids on line 23 to {3, 4, 5, 6, 7}, and predict Output.</li></ol>
 </details>
 </div>
 </li>
@@ -217,9 +215,9 @@ int main(void) {
 <pre data-fix-variant-target hidden>Found: 1 2 3 4 6 7</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the list of book numbers, 4, 2, 6, 1, 3 and 5.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the last book from 5 to 7, and Output did not show Found: 1 2 3 4 6 7. Does put leave every link of the tree as it is on its way down, and write only into the NULL link where it stops?</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last book from 5 to 7, and Output did not show Found: 1 2 3 4 6 7. Does put leave every link of the tree as it is on its way down, and write only into the NULL link where it stops? And does main still ask has about each number from 1 to 7?</template>
 <template data-fix-hint data-phase="output" data-when-output="^Found: 5 6$" data-when-source="\*at = \(\*at\)-&gt;right;">Only 5 and 6 are found. For a larger book, line 15 writes into the link that at leads to, the root first, and so cuts books off the tree. What should that line change: the link, or at?</template>
-<template data-hint-general>On its way down, put should only move at on to the next link, as it does for a smaller book. Only the last line of put, *at = b;, should write into the tree. Which line writes into it before the search ends?</template>
+<template data-hint-general>Does any line of put write into the tree before the search ends? On its way down, put should only move at on to the next link, and only its last line, *at = b;, should write into the tree. And does has go left for a smaller number and right for a larger one?</template>
 <template data-fix-pass>put now moves at on, link by link, and writes only into the NULL link where the search ends, so every book stays in the tree.</template>
 <template data-answer data-answer-lines="15"><p>Move at on to the address of the right link, as the line for the left link does:</p>
 <pre class="code-block">            at = &amp;(*at)-&gt;right;</pre>
