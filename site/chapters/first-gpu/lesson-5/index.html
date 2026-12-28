@@ -7,15 +7,15 @@
 <title>41.5 There and back · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 5 of 6</span></p>
@@ -123,7 +123,7 @@ int main(void) {
 <p>In the kernel, the name a stands for the address that it gets: the one in GPU memory. In main, a is the array in CPU memory.</p>
 <h3>Watch for</h3>
 <p>The two addresses and the direction must agree. If they do not, the simulated GPU says so and copies nothing.</p>
-<p>A copy takes time too. A GPU is worth its two copies only when there is much work for each value.</p>
+<p>The copies take time too. So a GPU helps only when it saves more time than the copies take.</p>
 <p class="takeaway"><strong>Remember:</strong> Copy the values to the GPU, run the kernel, and copy the results back.</p>
 </div>
 <details class="lesson-try" open>
@@ -173,6 +173,8 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Prices: 120 80 45(?![\s\S])">Output shows the old prices. The kernel has to add the fee, and its results have to come back.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the price 120 in the array.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 300 in place of the price 120, and Output was not right. Let the kernel work out the prices.</template>
+<template data-fix-hint data-phase="gpu">The numbers are right, but the simulated GPU found a mistake. Read its message in Output.</template>
+<template data-fix-hint data-phase="gpu-variant">The page also ran your program with 300 in place of the price 120. Then the simulated GPU found a mistake, such as a write past the end of an array.</template>
 <template data-hint-general>One copy goes to the GPU, and one comes back. Which address says where the bytes go?</template>
 <template data-fix-pass>The first copy goes to GPU memory now, so the kernel adds the fee to the real prices.</template>
 <template data-answer data-answer-lines="14-15"><p>The first copy should be:</p>

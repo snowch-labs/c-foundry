@@ -1248,7 +1248,7 @@ export const REFERENCE = {
    "name": "cudaGetLastError()",
    "what": "Says whether the last calls for the GPU went well. If they did, it hands back cudaSuccess.",
    "example": "if (cudaGetLastError()\n    != cudaSuccess) {\n    return 1;\n}",
-   "note": "A kernel hands back no value itself, so ask after each launch. Needs #include \"gpu.h\".",
+   "note": "A kernel hands back no value itself. On a real GPU, ask after a call that waits for the kernel, such as cudaMemcpy. Needs #include \"gpu.h\".",
    "manual": "CUDA",
    "docs": "https://docs.nvidia.com/cuda/cuda-programming-guide/index.html",
    "words": "error check launch failure",

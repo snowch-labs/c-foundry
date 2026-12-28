@@ -7,15 +7,15 @@
 <title>Chapter 41 task: a discount for every price · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Chapter task</span></p>
@@ -149,12 +149,12 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["10"], "turns": ["Percent? ", "Prices: 1080 360 72 882 2250 270 4500 54 666 1800\n"]}, {"lines": ["25"], "turns": ["Percent? ", "Prices: 900 300 60 735 1875 225 3750 45 555 1500\n"]}, {"lines": ["0"], "turns": ["Percent? ", "Prices: 1200 400 80 980 2500 300 5000 60 740 2000\n"]}, {"lines": ["50"], "turns": ["Percent? ", "Prices: 600 200 40 490 1250 150 2500 30 370 1000\n"]}, {"lines": ["100"], "turns": ["Percent? ", "Prices: 0 0 0 0 0 0 0 0 0 0\n"]}, {"lines": ["5"], "turns": ["Percent? ", "Prices: 1140 380 76 931 2375 285 4750 57 703 1900\n"]}]</script>
-<template data-task-hint data-phase="output" data-when-output="^Prices: 1200 400 80 980 2500 300 5000 60 740 2000$"><span>Your program shows the old prices. The kernel has to change them in GPU memory, and they have to come back.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^Prices: 1200 400 80 980 2500 300 5000 60 740 2000$"><span>Your program shows the old prices. The kernel has to change them in GPU memory, and they have to come back. If the copies are there, look at the sum: 10 / 100 is 0 in whole numbers.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Prices:(?: 0){10}$"><span>All your prices are 0. The prices have to be in GPU memory before the kernel starts.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Prices: 1080 360 72 882 2250 270 4500 54 740 2000$"><span>The last two prices did not change. 10 prices do not fill 3 blocks of 4, but they need 3 blocks.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Prices: 1080 360 72 882 2500 300 5000 60 740 2000$"><span>Only the first four prices changed. One block has 4 threads, and there are 10 prices.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^Prices: 875 292 59 715 2500 300 5000 60 740 2000$"><span>The first four prices are too low, and the others did not change. That happens when each block works on the places 0 to 3. The place needs the number of the block too.</span></template>
-<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. The CPU cannot use an address in GPU memory: only the kernel can.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. If Output has a message from the simulated GPU, start with that. The CPU cannot use an address in GPU memory: only the kernel can.</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Keep the loop in main as it is.</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. The kernel needs no loop.</span></template>
 <template data-task-hint data-phase="more"><span>Your program asked for another number. Keep the first lines of main as they are.</span></template>

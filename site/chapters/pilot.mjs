@@ -5,7 +5,7 @@ import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
 import { mountSteps, placeOf } from './steps.mjs';
 import { chosenCompiler } from '../machine.mjs';
-import { GPU_CLOSED, gpuBuildEnded, markGpuBuild } from '../gpu.mjs';
+import { gpuBuildEnded, gpuClosed, GPU_LATE, markGpuBuild } from '../gpu.mjs';
 import { mountProgramTabs } from './program-tabs.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update the output.';
@@ -131,6 +131,8 @@ function fixSpec(section, hints, variantTarget) {
     // A program that asks for input: the lines that the page types, and what it should show.
     inputs: JSON.parse(section.querySelector('[data-fix-inputs]')?.textContent ?? 'null'),
     noun: EXPECTED,
+    // A GPU lesson: a message of the simulated GPU is a mistake, also beside the right output.
+    gpu: section.closest('article')?.dataset.compiler === 'gpu',
     noWarnings: 'fixNoWarnings' in data,
     // The changed-value re-run. It may change a second line too (data-fix-variant-also-*).
     variant: data.fixVariantPattern ? {pattern: data.fixVariantPattern, replacement: data.fixVariantReplacement,
@@ -1101,6 +1103,12 @@ export function mount(main, {runner, environment, built}) {
     const compile = reply.compile;
     const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
     if (compile.expired || compile.status === 124) {
+      // The first GPU build waits for its compiler to download. That is not the learner's fault.
+      if (reply.firstGpu) {
+        show(lesson, earlier + GPU_LATE, text);
+        lesson.status.textContent = GPU_LATE;
+        return;
+      }
       show(lesson, earlier + 'Compilation timed out. Fix the code and build again.', text);
       lesson.status.textContent = 'Compilation timed out. Fix the code and build again.';
       return;
@@ -2044,7 +2052,7 @@ export function mount(main, {runner, environment, built}) {
       closed.className = 'page-note';
       closed.dataset.gpuClosed = '';
       closed.setAttribute('role', 'status');
-      closed.textContent = GPU_CLOSED;
+      closed.textContent = gpuClosed(lesson.stepped);
       lesson.article.querySelector('.lesson-form').before(closed);
     }
     offerAnswer(lesson);
@@ -2077,6 +2085,8 @@ export function mount(main, {runner, environment, built}) {
     },
     unmount() {
       left = true;
+      // The learner left the lesson. Its build no longer counts.
+      markGpuBuild(false);
       // Leaving while Linux starts for this page's build drops only the build:
       // the start goes on, and the next page's builds use it. Leaving during a
       // build proper stops that build, and with it Linux, because the runner

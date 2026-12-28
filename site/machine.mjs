@@ -96,7 +96,7 @@ export function compileCommand(id, compiler = 'gcc', several = false, debug = fa
     // step may write larger files; if the limit cannot be raised, the compiler
     // runs under the guest's limit and a large program gets the plain limit message.
     (several ? 'rm -f -- *.c *.h && ' + SPLIT : 'cat > ' + sources) +
-      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 ' + (gpu ? 500 : 120) + ' ' + build + ') && mv -f next program'
+      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout -s TERM -k 5 ' + (gpu ? 460 : 120) + ' ' + build + ') && mv -f next program'
   ].join('\n');
 }
 
@@ -135,7 +135,8 @@ const tasks = {
     if (compiler === 'gpu') {
       if (!machine.gpuAdded) stage(GPU_ADDING, 'running');
       const missing = await addGpu(runtime, machine);
-      if (missing) return {...result, error: missing, programError: true, outcome: 'stopped'};
+      if (missing) return {...result, ...missing, outcome: 'no-compiler'};
+      result.firstGpu = !machine.gpuBuilt;
     }
     stage(compiler === 'gpu' ? machine.gpuBuilt ? GPU_AGAIN : GPU_FIRST : 'Compiling ' + (input.several ? 'the program' : 'main.c') + ' with ' + NAMES[compiler] + (debug ? ' and -g' : '') + '…', 'compiling');
     result.compile = await guest.run(compileCommand(lesson, compiler, input.several, debug), input.text);

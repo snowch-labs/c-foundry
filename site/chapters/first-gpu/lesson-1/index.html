@@ -7,15 +7,15 @@
 <title>41.1 A function for the GPU · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 1 of 6</span></p>
@@ -110,8 +110,8 @@ int main(void) {
 <svg viewBox="0 0 360 160" role="img" aria-label="Two memories. The kernel stored 7 in GPU memory. An arrow from there leads to x in CPU memory, which holds 7 now."><rect class="fig-frame" x="8" y="34" width="140" height="110" rx="10"/><text class="fig-title" x="78" y="24" text-anchor="middle">CPU memory</text><rect class="fig-frame" x="212" y="34" width="140" height="110" rx="10"/><text class="fig-title" x="282" y="24" text-anchor="middle">GPU memory</text><text class="fig-name" x="78" y="62" text-anchor="middle">x</text><rect class="fig-box" x="45" y="74" width="66" height="44" rx="6"/><text class="fig-value" x="78" y="104" text-anchor="middle">7</text><text class="fig-name" x="282" y="62" text-anchor="middle">*gpu</text><rect class="fig-box" x="249" y="74" width="66" height="44" rx="6"/><text class="fig-value" x="282" y="104" text-anchor="middle">7</text><path class="fig-arrow" d="M246 96 L126 96"/><path class="fig-head" d="M114 96 L126 89.5 L126 102.5 Z"/></svg>
 <figcaption>The kernel stores the 7 in GPU memory. The copy brings the 7 to x.</figcaption>
 </figure>
-<div class="table-box"><table><caption>What the lines do</caption><thead><tr><th scope="col">Line</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>11</td><td>asks for GPU memory, as malloc does for CPU memory, and stores the address in gpu</td></tr>
-<tr><td>12</td><td>starts the kernel; the next lesson explains the two numbers</td></tr>
+<div class="table-box"><table><caption>What the lines do</caption><thead><tr><th scope="col">Line</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>11</td><td>asks for GPU memory, as malloc does for CPU memory; it stores an address in gpu, so it needs the address of gpu</td></tr>
+<tr><td>12</td><td>starts the kernel; the next two lessons explain the two numbers</td></tr>
 <tr><td>13, 14</td><td>copies bytes to the first address from the second one, and names the direction</td></tr>
 <tr><td>15</td><td>gives the GPU memory back</td></tr></tbody></table></div>
 <p>In this language the CPU side is called the host, and the GPU is the device. So <code>cudaMemcpyDeviceToHost</code> means: from the GPU to the CPU.</p>
@@ -160,6 +160,8 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-code="\bcudaMemcpy\s*\([\s\S]*&lt;&lt;&lt;">The program copies before the kernel has run. Then there is no result yet.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with 7 * 6 in the kernel.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 5 weeks, and Output did not show 35. Let the kernel work out the number.</template>
+<template data-fix-hint data-phase="gpu">The numbers are right, but the simulated GPU found a mistake. Read its message in Output.</template>
+<template data-fix-hint data-phase="gpu-variant">The page also ran your program with 5 weeks in place of 6. Then the simulated GPU found a mistake, such as a write past the end of an array.</template>
 <template data-hint-general>The kernel stores its result in GPU memory. Which line brings the result into total?</template>
 <template data-fix-pass>The program copies the result out of GPU memory now, after the kernel and before it gives the memory back.</template>
 <template data-answer data-answer-lines="after 13"><p>Add these lines below the line that starts the kernel:</p>

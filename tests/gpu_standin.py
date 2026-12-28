@@ -6,7 +6,8 @@ machine does not have. The tests in a browser (tests/browser_parts.py) do that w
 example, fix and answer that they build. Here a small stand-in takes the place of gpu.h: a
 launch runs the kernel once for each thread, one after another, and GPU memory is memory of
 its own, with a page behind each array that nobody may touch. It has only what the lessons use,
-and says the simulated GPU's own words where a lesson shows them.
+and says the simulated GPU's own words where a lesson shows them. It notices more wrong
+addresses than the simulated GPU does, which sees a write only when it is just past the end.
 """
 import os
 from pathlib import Path

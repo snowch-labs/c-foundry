@@ -198,14 +198,18 @@ class FixParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.spec = {'hints': [], 'hintText': [], 'variant': None, 'noWarnings': False, 'passes': [], 'passText': []}
+        self.gpu = False
         self.capture = None
         self.buffer = []
         self.depth = 0
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == 'article':
+            self.gpu = values.get('data-compiler') == 'gpu'
         if 'data-fix' in values:
             self.spec['noWarnings'] = 'data-fix-no-warnings' in values
+            self.spec['gpu'] = self.gpu
             if 'data-fix-variant-pattern' in values:
                 self.spec['variant'] = {'pattern': values['data-fix-variant-pattern'],
                                         'replacement': values['data-fix-variant-replacement'], 'also': None}
@@ -267,7 +271,7 @@ def gcc_result(gcc, source, spec):
     def outcome(text):
         compiled, executed = host_build(gcc, text)
         compile = {'status': compiled.returncode, 'err': compiled.stderr}
-        run = executed and {'status': executed.returncode, 'out': executed.stdout}
+        run = executed and {'status': executed.returncode, 'out': executed.stdout, 'err': executed.stderr}
         return compile, run
     compile, run = outcome(source)
     result = {'compile': compile, 'run': run, 'warnings': compile['err'].rstrip() if not compile['status'] else '',

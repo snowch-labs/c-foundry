@@ -7,15 +7,15 @@
 <title>41.6 A write past the end · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 6 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">41.6 A write past the end</h1>
 <div class="intro">
 <p>This kernel has a mistake. The launch in line 13 starts 8 threads, but the array of line 12 has room for only 6 values.</p>
-<p>The function <code>cudaGetLastError</code> says whether a launch went well. If it did not, main hands back 1.</p>
+<p>The function <code>cudaGetLastError</code> says whether something went wrong on the GPU. If so, main hands back 1.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -85,10 +85,10 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-first-gpu-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>A message names the kernel and the index</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-first-gpu-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Linux stops the program with a segmentation fault</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The simulated GPU checks every write, and stops the kernel at the first one that is outside.</template>
-<template data-feedback="B"><strong>You chose B. B is the right answer.</strong> The simulated GPU stops the kernel at the first write outside the array, and says where it was.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The simulated GPU notices this write just past the end of the array, and stops the kernel there.</template>
+<template data-feedback="B"><strong>You chose B. B is the right answer.</strong> The simulated GPU notices the write just past the end of the array. It stops the kernel, and says where the write was.</template>
 <template data-feedback="C"><strong>You chose C.</strong> Linux watches the memory of the CPU. The write is in GPU memory, so the simulated GPU finds it.</template>
-<template data-feedback=""><strong>Answer: a message names the kernel and the index.</strong> The simulated GPU stops the kernel at the first write outside the array, and says where it was.</template>
+<template data-feedback=""><strong>Answer: a message names the kernel and the index.</strong> The simulated GPU notices the write just past the end of the array. It stops the kernel, and says where the write was.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -117,7 +117,8 @@ int main(void) {
 <p>The array has the places 0 to 5. Thread 6 is the first one outside, so the message names index 6.</p>
 <h3>Watch for</h3>
 <p>A real GPU usually gives no such message. The write goes to some other place in GPU memory, and may change the data of another array. You then see a wrong number somewhere else, or nothing at all.</p>
-<p>So keep the test of the number in the kernel, also when all goes well. And ask <code>cudaGetLastError</code> after each launch: a kernel hands back no value itself.</p>
+<p>The simulated GPU does not notice every wrong write either. One far outside the array may give no message. So keep the test of the number in the kernel.</p>
+<p>A kernel hands back no value, so main has to ask for errors. Here the kernel is done when main goes on. On a real GPU main does not wait, so a mistake inside the kernel shows only after a call that waits, and <code>cudaMemcpy</code> is one.</p>
 <p class="takeaway"><strong>Remember:</strong> A thread must test its number against the size of the array before it writes.</p>
 </div>
 <details class="lesson-try" open>
@@ -171,10 +172,12 @@ int main(void) {
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>last: 32</pre>
-<template data-fix-hint data-phase="source" data-when-code="&lt;=\s*n\s*\)">The test still lets a thread with the number n write. An array of n values has no place n.</template>
+<template data-fix-hint data-phase="source" data-when-code="&lt;=\s*n\s*\)">Use &lt; in the test, and let n stay the number of values. An array of n values has the places 0 to n - 1.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])last: 56(?![\s\S])">The last value is still 56, as before the kernel. The thread with the number 8 has to write too.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets N to 9.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 13 values, and Output was not right. Let the kernel work out the value.</template>
+<template data-fix-hint data-phase="gpu">The numbers are right, but the simulated GPU found a mistake. Read its message in Output.</template>
+<template data-fix-hint data-phase="gpu-variant">The page also ran your program with 13 values. Then the simulated GPU found a mistake, such as a write past the end of an array.</template>
 <template data-hint-general>The array has 9 values, so its last index is 8. Which thread may still write?</template>
 <template data-fix-pass>The thread with the number 9 does nothing now, so every write is inside the array.</template>
 <template data-answer data-answer-lines="9"><p>The line should be:</p>

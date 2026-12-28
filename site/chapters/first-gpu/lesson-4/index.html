@@ -7,15 +7,15 @@
 <title>41.4 More threads than places · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 4 of 6</span></p>
@@ -177,6 +177,8 @@ int main(void) {
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bif\s*\()">The kernel does not test its number any more before it writes. Keep that line.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets N to 21.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 30 rows. They need exactly 6 blocks of 5 threads, and the program showed something else.</template>
+<template data-fix-hint data-phase="gpu">The numbers are right, but the simulated GPU found a mistake. Read its message in Output.</template>
+<template data-fix-hint data-phase="gpu-variant">The page also ran your program with 30 rows. Then the simulated GPU found a mistake, such as a write past the end of an array.</template>
 <template data-hint-general>21 / 5 is 4 in whole numbers, and 4 blocks have 20 threads. How do you round up?</template>
 <template data-fix-pass>The division rounds up now. The fifth block has one thread with work, and four that do nothing.</template>
 <template data-answer data-answer-lines="16"><p>The line should be:</p>

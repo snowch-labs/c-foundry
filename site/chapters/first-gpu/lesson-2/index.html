@@ -7,15 +7,15 @@
 <title>41.2 Many threads at once · Chapter 41 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=96d707bb2f21">
-<link rel="stylesheet" href="../../../c-foundry.css?v=96d707bb2f21">
-<script src="../../../theme.js?v=96d707bb2f21"></script>
-<script type="module" src="../../../app.mjs?v=96d707bb2f21"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=858f9187e75a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=858f9187e75a">
+<script src="../../../theme.js?v=858f9187e75a"></script>
+<script type="module" src="../../../app.mjs?v=858f9187e75a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 2 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">41.2 Many threads at once</h1>
 <div class="intro">
 <p>A GPU runs the same kernel many times at once. Each of these runs is a <strong>thread</strong>. The second number in line 13 asks for 4 threads.</p>
-<p>Each thread has a number. The kernel reads it from <code>threadIdx.x</code> in line 5.</p>
+<p>Each thread has a number. The kernel reads it from <code>threadIdx.x</code> in line 5. The .x is part of the name.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -173,7 +173,9 @@ int main(void) {
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bthreadIdx\b)">No thread uses its own number yet. The kernel can read that number.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets N to 8.</template>
 <template data-fix-hint data-phase="variant-fail">The page used 5 threads and 5 places, and Output was not right. Let the kernel work out each number.</template>
-<template data-hint-general>All 8 threads write to place 0. Which number is different in each thread?</template>
+<template data-fix-hint data-phase="gpu">The numbers are right, but the simulated GPU found a mistake. Read its message in Output.</template>
+<template data-fix-hint data-phase="gpu-variant">The page also ran your program with 5 threads and 5 places. Then the simulated GPU found a mistake, such as a write past the end of an array.</template>
+<template data-hint-general>Each of the 8 threads should fill a place of its own, and work out its own number. Which number is different in each thread?</template>
 <template data-fix-pass>Each thread uses its own number now, so the 8 threads fill 8 places.</template>
 <template data-answer data-answer-lines="7"><p>The line should be:</p>
 <pre class="code-block">    int n = threadIdx.x;</pre>

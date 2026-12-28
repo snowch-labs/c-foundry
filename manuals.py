@@ -332,7 +332,7 @@ ENTRIES = [
         note='The direction is cudaMemcpyHostToDevice, to the GPU, or cudaMemcpyDeviceToHost, back to the CPU.', words='copy host device direction'),
     gpu('cudaFree', 'cudaFree(pointer)', 'Gives GPU memory back.', 'cudaFree(gpu);', r'\bcudaFree\b', '', '', '0\n', note='Copy the results back first.', words='release memory device'),
     gpu('cudaGetLastError', 'cudaGetLastError()', 'Says whether the last calls for the GPU went well. If they did, it hands back cudaSuccess.',
-        'if (cudaGetLastError()\n    != cudaSuccess) {\n    return 1;\n}', r'\bcudaGetLastError\b', '', '', '0\n', note='A kernel hands back no value itself, so ask after each launch.', words='error check launch failure'),
+        'if (cudaGetLastError()\n    != cudaSuccess) {\n    return 1;\n}', r'\bcudaGetLastError\b', '', '', '0\n', note='A kernel hands back no value itself. On a real GPU, ask after a call that waits for the kernel, such as cudaMemcpy.', words='error check launch failure'),
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},

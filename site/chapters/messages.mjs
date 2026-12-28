@@ -176,10 +176,13 @@ export function fixVerdict(result, spec) {
   // by luck. It blocks the pass whatever the output, and gives its own hint.
   else if (sourceRule(spec, source) >= 0) phase = 'source';
   else if (!matches(run.out, spec.target)) phase = 'output';
+  // The output is right, but the simulated GPU reported a mistake, such as a write past the end.
+  else if (spec.gpu && run.err?.trim()) phase = 'gpu';
   else if (spec.noWarnings && warnings.trim()) phase = 'warning';
   else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
   else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
+  else if (spec.gpu && spec.variant && variant.run.err?.trim()) phase = 'gpu-variant';
   else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source)};
   // The faulty program as given gets the general hint.
   if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
@@ -202,7 +205,7 @@ export function fixVerdict(result, spec) {
 //   status       it crashed, or ended with an exit status other than 0
 //   early        it ended while the set had more to type
 //   more         it asked for more after the last line
-//   output       it printed something else
+//   output       it printed something else, or a message on standard error
 // passed holds null for a set that was not run, because an earlier one ran out of time.
 export function judgeInputs(sets, results) {
   const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
@@ -233,7 +236,8 @@ export function inputFailure(set, result, {phase, turn}) {
       result?.status ? 'handed back ' + result.status + ' from main. A program that ends well hands back 0.' : 'stopped with an error.',
     early: 'ended too soon.',
     more: 'asked for more input.',
-    output: difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
+    output: result?.err?.trim() && result.turns[turn]?.trim() === set.turns[turn]?.trim() ? 'printed the right lines, but also a message about a mistake.' :
+      difference(result?.turns[turn] ?? '', set.turns[turn] ?? ''),
   }[phase];
 }
 // What it printed and what it should print, when each is one short line that looks different on the page.
