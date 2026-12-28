@@ -123,7 +123,7 @@ int main(void) {
 <p>With 10 buckets, every id lands in bucket 0. A find then walks one list of 100 ids: up to 100 compares, as a search that walks an array (<a href="../../arrays-text/lesson-3/">Lesson 5.3</a>). That is the worst case of a hash table: all n keys in one list, O(n) for each find (<a href="../../counting-work/lesson-4/">Lesson 16.4</a>).</p>
 <p>The ids are steps of 10, and 10 is also the number of buckets, so id % 10 never changes. 11 shares no factor with 10, so the remainders run through all 11 buckets before one comes again: no bucket gets more than 10 ids. A prime number of buckets, such as 11 or 13, shares no factor with any step smaller than itself. A hash function that mixes, such as mix in <a href="../lesson-3/">Lesson 23.3</a>, helps in the same way.</p>
 <h3>Watch for</h3>
-<p>Test a table with keys like the ones it will hold. Keys 1, 2, 3 and so on fill the buckets in turn, so no list grows longer than the others, even with 10 buckets, which is slow for ids in steps of 10.</p>
+<p>Test a table with keys like the ones it will hold. Keys 1, 2, 3 and so on fill the buckets in turn, so no list is more than one key longer than another, even with 10 buckets, which is slow for ids in steps of 10.</p>
 <p class="takeaway"><strong>Remember:</strong> A hash table is fast on average only when the keys spread over the buckets. Keys with a pattern can all land in one bucket, and then a find costs O(n). Choose a number of buckets that shares no factor with the pattern, such as a prime.</p>
 </div>
 <details class="lesson-try" open>
