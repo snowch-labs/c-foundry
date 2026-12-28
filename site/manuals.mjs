@@ -18,7 +18,7 @@ export const REFERENCE = {
    "name": "scanf(text, &variable)",
    "what": "Reads what you type and stores it in a variable.",
    "example": "scanf(\"%d\", &apples);",
-   "note": "The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored.",
+   "note": "The sign & gives the address of the variable, so scanf knows where to store the number. The call hands back how many values it stored. If the input ends before it stores anything, it hands back a number below 0.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/scanf.3.html",
    "words": "read input type",
@@ -33,7 +33,7 @@ export const REFERENCE = {
    "note": "At most 19 characters go in, because the zero byte needs a place. The line break is stored too. Give a file in place of stdin to read a line of the file. At the end of the file, it hands back NULL.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fgets.3.html",
-   "words": "read input line type",
+   "words": "read input line type stdin",
    "first": "lesson 6.1"
   },
   {
@@ -42,6 +42,7 @@ export const REFERENCE = {
    "name": "%d",
    "what": "Shows an int, a whole number.",
    "example": "printf(\"%d\\n\", 42);",
+   "note": "A number in front of d sets the least width: %3d shows at least 3 characters.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/printf.3.html",
    "words": "number integer",
@@ -206,7 +207,7 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/strcpy.3.html",
    "words": "string copy",
-   "first": "lesson 6.6"
+   "first": "lesson 9.4"
   },
   {
    "id": "snprintf",
@@ -345,7 +346,7 @@ export const REFERENCE = {
    "note": "As a number, true is 1 and false is 0. The program needs #include <stdbool.h> at its top.",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Boolean-Type.html",
-   "words": "variable yes no",
+   "words": "variable yes no true false",
    "first": "lesson 2.1"
   },
   {
@@ -559,12 +560,12 @@ export const REFERENCE = {
   {
    "id": "limits",
    "group": "Work with numbers",
-   "name": "INT_MAX, UINT_MAX",
-   "what": "The largest number that an int or an unsigned int can hold.",
+   "name": "INT_MAX, INT_MIN, UINT_MAX",
+   "what": "The largest and smallest numbers that an int can hold, and the largest unsigned int.",
    "example": "printf(\"%d\\n\", INT_MAX);",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Maximum-and-Minimum-Values.html",
-   "words": "largest maximum",
+   "words": "largest smallest maximum minimum",
    "note": "The program needs #include <limits.h> at its top.",
    "first": "lesson 2.5"
   },
@@ -908,7 +909,7 @@ export const REFERENCE = {
    "name": "#include <name.h>",
    "what": "Tells the compiler about functions that are ready to use.",
    "example": "#include <stdio.h>",
-   "note": "stdio.h has printf, scanf, fgets and snprintf. Each other function here names its own file.",
+   "note": "stdio.h has printf, scanf, fgets, snprintf and the functions for files. Each other function here names its own file.",
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/include-Syntax.html",
    "words": "header library",
@@ -934,7 +935,7 @@ export const REFERENCE = {
    "note": "\"r\" reads, \"w\" makes the file new and empty, and \"a\" adds at its end. Add b for bytes, as in \"rb\". The result is NULL if the file cannot be opened.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fopen.3.html",
-   "words": "file open read write append",
+   "words": "file open read write append FILE",
    "first": "lesson 13.1"
   },
   {
@@ -965,7 +966,7 @@ export const REFERENCE = {
    "name": "fwrite(array, size, count, file)",
    "what": "Writes bytes into a file as they are: count pieces of size bytes each.",
    "example": "fwrite(b, 1, 4, f);",
-   "note": "Open the file with \"wb\". The call hands back how many pieces it wrote. The program needs #include <stdint.h> at its top.",
+   "note": "Open the file with \"wb\". The call hands back how many pieces it wrote. The function is in stdio.h. uint8_t in the example needs #include <stdint.h>.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fread.3.html",
    "words": "file write bytes binary",
@@ -977,7 +978,7 @@ export const REFERENCE = {
    "name": "fread(array, size, count, file)",
    "what": "Reads bytes from a file into an array, and hands back how many pieces it read.",
    "example": "size_t got = fread(b, 1, 4, f);",
-   "note": "Open the file with \"rb\". Fewer pieces than you asked for means that the file ended. The program needs #include <stdint.h> at its top.",
+   "note": "Open the file with \"rb\". Fewer pieces than you asked for means that the file ended. The function is in stdio.h. uint8_t in the example needs #include <stdint.h>.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fread.3.html",
    "words": "file read bytes binary end",
@@ -993,7 +994,7 @@ export const REFERENCE = {
    "manual": "C",
    "docs": "https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Function-Declarations.html",
    "words": "prototype header declare",
-   "first": "lesson 11.1"
+   "first": "lesson 14.1"
   },
   {
    "id": "static",
@@ -3299,8 +3300,7 @@ export const REFERENCE = {
    "follow",
    "function-pointer",
    "include",
-   "main",
-   "declaration"
+   "main"
   ],
   "chapters/more-pointers/lesson-2/": [
    "printf",
@@ -3441,8 +3441,7 @@ export const REFERENCE = {
    "pointer-pointer",
    "qsort",
    "include",
-   "main",
-   "declaration"
+   "main"
   ],
   "chapters/more-pointers/write/": [
    "printf",
@@ -3516,7 +3515,6 @@ export const REFERENCE = {
    "qsort",
    "include",
    "main",
-   "declaration",
    "messages"
   ],
   "chapters/more-pointers/": [
@@ -3558,8 +3556,7 @@ export const REFERENCE = {
    "pointer-pointer",
    "qsort",
    "include",
-   "main",
-   "declaration"
+   "main"
   ],
   "chapters/bits-bytes/lesson-1/": [
    "printf",
@@ -3805,7 +3802,6 @@ export const REFERENCE = {
    "qsort",
    "include",
    "main",
-   "declaration",
    "messages"
   ],
   "chapters/bits-bytes/": [
@@ -4137,7 +4133,6 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
-   "declaration",
    "messages"
   ],
   "chapters/files/": [
