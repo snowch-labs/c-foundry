@@ -17,7 +17,8 @@
     "typed-input": true,
     "several-files": true,
     "part-projects": true,
-    "write-it-yourself": true
+    "write-it-yourself": true,
+    "ships-references": false
   },
   "answers": {
     "HC-1": {
@@ -1232,6 +1233,74 @@
     "CDG-179": {
       "verdict": "meets",
       "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
+    },
+    "CDG-189": {
+      "verdict": "needs-person",
+      "evidence": "CI fails on many facts: build.py seal and preflight, runtime_pin.py, the conformance validator, the shell and page digests. Whether every fact the course states has such a check needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-190": {
+      "verdict": "needs-person",
+      "evidence": "build.py generates the version marks, course-files.json and the digests, and runtime_pin.py the Source and licences block. Whether every derived page, list or table is generated needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-191": {
+      "verdict": "needs-person",
+      "evidence": "Each page's Source and licences block links the complete corresponding source of the runtime release. Whether everything a notice may ask for is published needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-192": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-193": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-194": {
+      "verdict": "needs-person",
+      "evidence": "Every hint chosen by how a program ended must be checked against its condition. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-195": {
+      "verdict": "needs-person",
+      "evidence": "The text patterns that refuse programs must be tried on right answers written in other ways. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-196": {
+      "verdict": "not-applicable",
+      "evidence": "C Foundry keeps no break reports."
+    },
+    "CDG-197": {
+      "verdict": "needs-person",
+      "evidence": "Each lesson's takeaway must be checked against the later lessons. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-198": {
+      "verdict": "needs-person",
+      "evidence": "tests/steps-browser.cjs and pilot-real-browser.cjs check status lines and check results for many runs. Whether they always agree about the same run needs a review against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-199": {
+      "verdict": "not-applicable",
+      "evidence": "C Foundry keeps no break reports."
+    },
+    "CDG-200": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-201": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-202": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
     }
   }
 }

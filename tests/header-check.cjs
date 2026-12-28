@@ -42,8 +42,24 @@ function expect(locator) {
   };
 }
 
+// The shared check reads the header of a page whose code runner is idle. A C Foundry
+// lesson starts Linux by itself (linux-line.mjs), unless the browser asks to save
+// data, so every context it opens does.
+const saveData = () => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}});
+const quiet = {
+  launch: async (...args) => {
+    const browser = await chromium.launch(...args);
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (...options) => {
+      const context = await newContext(...options);
+      await context.addInitScript(saveData);
+      return context;
+    };
+    return browser;
+  },
+};
 const shim = path.join(__dirname, 'playwright-test-shim.cjs');
-require.cache[shim] = Object.assign(new Module(shim), { id: shim, filename: shim, loaded: true, exports: { chromium, expect } });
+require.cache[shim] = Object.assign(new Module(shim), { id: shim, filename: shim, loaded: true, exports: { chromium: quiet, expect } });
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
   return request === 'playwright/test' ? shim : resolve.call(this, request, ...rest);
