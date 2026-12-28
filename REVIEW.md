@@ -1031,7 +1031,8 @@ GNU C manual, the GCC manual and the GDB manual stay links only.
   qsort, bsearch, fopen, fread, assert, NULL(3const), void(3type), intN_t(3type) and
   size_t(3type). Section 7: operator and ascii. With them: each licence text, Debian's copyright
   file for `manpages` 6.03-2, the roff of each page as the package installs it, `NOTICE.md` and
-  `LICENCES.md`. About 680 KB, in `site/course-files.json`, so a saved copy has them.
+  `LICENCES.md`. 51 files, 522,326 bytes (about 510 KiB), all in `site/course-files.json`, so a
+  saved copy has them.
 - **Licences, read in each page's header.** Debian's copyright file agrees with each page's SPDX
   line; it calls the same licences GPL-2+, BSD-4-clause and BSD-3-clause (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
   printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3) and fread(3); `NOTICE.md` carries
