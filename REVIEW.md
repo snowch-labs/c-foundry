@@ -932,3 +932,32 @@ evidence and not legal advice.
 The simulated GPU ran on an Android phone in Firefox and on an Android tablet in
 Chrome, on a test page outside this course. The course itself was tried in Chromium
 only. Not tried: Safari and a screen reader.
+
+## 2026-12-28 · Chapter 41, Your first GPU program
+
+Six lessons, a task and an optional page about programs for a GPU: a kernel, threads,
+blocks, a number of threads that does not fit the array, copies in both directions, and
+a write past the end. The programs, questions, pictures, hints and texts are new project
+work under the MIT terms. Chapters 21 to 40 come later. This chapter needs only
+Chapters 7 and 9.
+
+- The programs run on the simulated GPU of runtime-linux v0.2.0-rc.5. The first build
+  puts that add-on into Linux and fetches the compiler Clang: about 70 MB more
+  (68 MB measured in Chromium). The chapter page and the first lesson say so before
+  the build, and that it needs much memory. Each lesson can be read without a build.
+- Every page of the chapter says that the GPU is simulated, that a run says nothing
+  about the speed of a real GPU, and that the project is independent of NVIDIA. The
+  words of CUDA name only what is taught. The source block of every page lists the
+  simulated GPU's source files.
+- When the browser closes the page during a GPU build, the next visit says so and
+  offers to read on.
+- The quick tests build these programs with a small stand-in for the GPU
+  (`tests/gpu_standin.py`), written for them. On this machine its output was the same as
+  that of the real tools for all example and faulty programs. The browser checks use
+  the real ones.
+- Pictures: the two memories, threads and their places, blocks, threads without a
+  place, and the two copies. Lesson 41.6 has none: the message in Output says it all.
+
+The simulated GPU ran on an Android phone in Firefox and on an Android tablet in Chrome, on a
+test page with other programs. These lessons were tried in Chromium only. Not tried:
+Safari and a screen reader. No learner has tried the chapter yet.

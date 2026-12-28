@@ -29,6 +29,8 @@ CHOOSE, REPEAT = 'Choose', 'Repeat'
 OWN, ADDRESS, TOP, BUILD = 'Functions and checks', 'Pointers', 'Lines at the top', 'Messages of the compiler'
 FILES = 'Files'
 DEBUG = 'GDB, the debugger'
+GPU = 'Programs for the GPU'
+CUDA_DOCS = 'https://docs.nvidia.com/cuda/cuda-programming-guide/index.html'
 GDB_DOCS = 'https://sourceware.org/gdb/current/onlinedocs/gdb.html/'
 # The program that the tests run in GDB for each of its entries.
 GDB_PROGRAM = '#include <stdio.h>\nint twice(int n) {\n    int m = n * 2;\n    return m;\n}\nint main(void) {\n    int a = twice(4);\n    printf("%d\\n", a);\n    return 0;\n}\n'
@@ -53,6 +55,16 @@ def command(key, title, what, example, page, session, shows, **more):
     """A command of GDB. The tests run session, the lines typed into GDB, on GDB_PROGRAM, and look for shows."""
     return {'id': key, 'group': DEBUG, 'name': title, 'what': what, 'example': example, 'manual': 'GDB', 'docs': GDB_DOCS + page + '.html',
             'code': rf'(?m)^gdb> {re.escape(example.split()[0])}' + (r' [\w.\[\]]+$' if ' ' in example else '$'), 'gdb': session, 'shows': shows, **more}
+
+
+def gpu(key, title, what, example, code, kernel, launch, shows, **more):
+    """A word for GPU programs. The tests put the kernel, its launch and the example in a program of their own."""
+    lines = ['int main(void) {', '    int a[6] = {0};', '    int *gpu;', '    cudaMalloc(&gpu, sizeof a);', '    cudaMemcpy(gpu, a, sizeof a,', '        cudaMemcpyHostToDevice);',
+             '    ' + launch, '    if (cudaGetLastError()', '        != cudaSuccess) {', '        return 1;', '    }', '    cudaMemcpy(a, gpu, sizeof a,', '        cudaMemcpyDeviceToHost);',
+             '    cudaFree(gpu);', '    printf("%d\\n", a[0]);', '    return 0;', '}']
+    whole = '#include <stdio.h>\n#include "gpu.h"\n' + kernel + '\n' + '\n'.join(filter(str.strip, lines)) + '\n'
+    more['note'] = more['note'] + ' Needs #include "gpu.h".'
+    return {'id': key, 'group': GPU, 'name': title, 'what': what, 'example': example, 'code': code, 'manual': 'CUDA', 'docs': CUDA_DOCS, 'program': whole, 'shows': shows, **more}
 
 
 ENTRIES = [
@@ -303,12 +315,31 @@ ENTRIES = [
      'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
      'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
      'manual': 'GCC', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/Warnings-and-Errors.html', 'words': 'gcc fault mistake warning build'},
+
+    gpu('gpu-kernel', '__global__ void name(...)', 'Makes a kernel: a function that the CPU starts, and that many threads of the GPU run.',
+        '__global__ void set(int *p) {\n    *p = 7;\n}', r'__global__', '__global__ void set(int *p) {\n    *p = 7;\n}', 'set<<<1, 1>>>(gpu);', '7\n',
+        note='A kernel hands back nothing. It works on GPU memory, and its parameters come from the launch.', words='kernel function device'),
+    gpu('gpu-launch', 'name<<<blocks, threads>>>(...)', 'Starts a kernel. The first number counts the blocks, and the second one the threads of each block.',
+        'mark<<<2, 3>>>(gpu);', r'<<<', '__global__ void mark(int *a) {\n    a[blockIdx.x * 3 + threadIdx.x] = 6;\n}', 'mark<<<2, 3>>>(gpu);', '6\n',
+        note='This launch starts 2 times 3 threads. A block has at most 1,024 threads.', words='start run launch blocks threads grid'),
+    gpu('gpu-index', 'threadIdx.x, blockIdx.x, blockDim.x', 'In a kernel: the number of this thread in its block, the number of its block, and the threads of a block.',
+        'int i = blockIdx.x * blockDim.x\n    + threadIdx.x;', r'\b(?:threadIdx|blockIdx|blockDim)\b', '__global__ void fill(int *a) {\n    int i = blockIdx.x * blockDim.x\n        + threadIdx.x;\n    a[i] = 5;\n}', 'fill<<<3, 2>>>(gpu);', '5\n',
+        note='The numbers of threads and blocks start at 0. The sum gives each thread of the launch its own number.', words='thread number block index'),
+    gpu('cudaMalloc', 'cudaMalloc(&pointer, bytes)', 'Asks for GPU memory, and stores its address in the pointer.', 'cudaMalloc(&gpu, sizeof a);', r'\bcudaMalloc\b', '', '', '0\n',
+        note='The CPU cannot read or write at this address. Only a kernel and cudaMemcpy can.', words='memory device allocate'),
+    gpu('cudaMemcpy', 'cudaMemcpy(to, from, bytes, direction)', 'Copies bytes between CPU memory and GPU memory. It waits until the kernels before it are done.',
+        'cudaMemcpy(a, gpu, sizeof a,\n    cudaMemcpyDeviceToHost);', r'\bcudaMemcpy\b', '', '', '0\n',
+        note='The direction is cudaMemcpyHostToDevice, to the GPU, or cudaMemcpyDeviceToHost, back to the CPU.', words='copy host device direction'),
+    gpu('cudaFree', 'cudaFree(pointer)', 'Gives GPU memory back.', 'cudaFree(gpu);', r'\bcudaFree\b', '', '', '0\n', note='Copy the results back first.', words='release memory device'),
+    gpu('cudaGetLastError', 'cudaGetLastError()', 'Says whether the last calls for the GPU went well. If they did, it hands back cudaSuccess.',
+        'if (cudaGetLastError()\n    != cudaSuccess) {\n    return 1;\n}', r'\bcudaGetLastError\b', '', '', '0\n', note='A kernel hands back no value itself. On a real GPU, ask after a call that waits for the kernel, such as cudaMemcpy.', words='error check launch failure'),
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
     {'name': 'Linux', 'version': 'man-pages 6.20', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
     {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
     {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
+    {'name': 'CUDA', 'version': 'online, December 2026', 'docs': CUDA_DOCS},
 ]
 SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words')
 

@@ -6,10 +6,18 @@ file under its name, never the `#file` lines, and builds every .c file
 (site/machine.mjs). The host checks do the same, with these two functions.
 """
 import re
+import shutil
 from pathlib import Path
+
+import gpu_standin
 
 HEAD = re.compile(r'^#file +(.*?) *\r?$')
 NAME = re.compile(r'^[A-Za-z_][\w-]{0,40}\.[ch]$')
+
+
+def compiler():
+    """The host's GCC, or None. A GPU lesson's main.cu goes to a stand-in for the GPU (gpu_standin.py)."""
+    return str(Path(gpu_standin.__file__).resolve()) if shutil.which('gcc') and shutil.which('g++') else shutil.which('gcc')
 
 
 def split(source):
@@ -31,6 +39,9 @@ def write_program(root, source):
     """Writes the program into the folder root, and returns the .c files to build."""
     root = Path(root)
     files = split(source)
+    if files is None and gpu_standin.uses_gpu(source):
+        (root/'main.cu').write_text(source)
+        return ['main.cu']
     if files is None:
         (root/'main.c').write_text(source)
         return ['main.c']
