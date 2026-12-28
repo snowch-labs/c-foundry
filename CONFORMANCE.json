@@ -1117,7 +1117,7 @@
     },
     "LC-6": {
       "verdict": "meets",
-      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside printf(3)'s table)."
+      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside the ATTRIBUTES table of 15 pages: assert, bsearch, fclose, fgetc, fopen, fread, malloc, printf, qsort, scanf, strchr, strcmp, strcpy, strlen and strspn)."
     },
     "LC-7": {
       "verdict": "meets",

@@ -1045,8 +1045,10 @@ GNU C manual and the GDB manual stay links only.
   text unchanged.", naming this course. The man-pages copyleft licence and both BSD licences ask
   for their notice in every copy, so those pages also carry the licence text in the notice.
 - **Text unchanged (LC-6).** mandoc converts the text. The build stops if adding ids and links
-  changes it. printf(3)'s table had font macros that mandoc would print outside their cells; they
-  are written as the same fonts inline, and the page's notes list each line.
+  changes it. 15 pages have font macros (.BR and the like) inside their ATTRIBUTES table, which mandoc
+  would print outside their cells: assert, bsearch, fclose, fgetc, fopen, fread, malloc, printf,
+  qsort, scanf, strchr, strcmp, strcpy, strlen and strspn. They are written as the same fonts
+  inline, and each page's rendering notes list each line.
 - **Checked on every build (LC-10).** `manual_set.py check`, in the inputs job of verify.yml, runs
   shared's `check.py` on the committed set and checks that each entry's page and part is there.
 - **Runtime overlap.** `manuals/licences/GPL-2.0.txt` has the same bytes as the runtime's
