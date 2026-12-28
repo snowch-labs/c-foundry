@@ -13,6 +13,7 @@
   }
  },
  "notice_md": {
+  "intro": "The pages in `pages/` are HTML conversions of manual pages from the Linux man-pages project,\nversion 6.03, as Debian 12 (bookworm) ships them in its `manpages-dev` and `manpages` packages.\nThe set has manual pages only. Each page is distributed under its own licence, listed below;\nthe course's own files are under the course's MIT licence, which does not cover this folder.\nEach page was converted to HTML on {converted_on}: anchors and links were added; the text is unchanged.\nEach page's notice block gives its copyright lines, its licence and links to its unmodified source.\n",
   "footer": "This product includes software developed by the University of California, Berkeley and its contributors\n(fopen(3), fclose(3) and fread(3), whose licence, BSD-4-Clause-UC, asks for this acknowledgement in advertising materials).\n"
  },
  "pages": [
