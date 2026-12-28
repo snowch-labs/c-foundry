@@ -1032,8 +1032,8 @@ GNU C manual and the GDB manual stay links only.
   size_t(3type). Section 7: operator and ascii. With them: each licence text, Debian's copyright
   file for `manpages` 6.03-2, the roff of each page as the package installs it, `NOTICE.md` and
   `LICENCES.md`. About 680 KB, in `site/course-files.json`, so a saved copy has them.
-- **Licences, read in each page's header.** The page's SPDX line governs where Debian's copyright
-  file says something else (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
+- **Licences, read in each page's header.** Debian's copyright file agrees with each page's SPDX
+  line; it calls the same licences GPL-2+, BSD-4-clause and BSD-3-clause (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
   printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3), fclose(3) and fread(3); `NOTICE.md` carries
   the acknowledgement its third clause asks for. `BSD-3-Clause`: operator(7). The texts come from
   the `LICENSES/` folder of the `manpages` source package, and GPL-2 from Debian's

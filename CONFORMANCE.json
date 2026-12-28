@@ -1109,7 +1109,7 @@
     },
     "LC-4": {
       "verdict": "meets",
-      "evidence": "site/manuals/pages.json records, for each page, the licence read from the page's own header (its SPDX line) and the evidence strings that the build looks for in the page and in the manpages source package's LICENSES/ file; the build stops if one is missing. LICENCES.md shows each page's licence beside what debian/copyright says; where they differ (all 21 pages: debian/copyright says GPL-2+ or BSD-4-clause for whole groups) the page's own line governs."
+      "evidence": "site/manuals/pages.json records, for each page, the licence read from the page's own header (its SPDX line) and the evidence strings that the build looks for in the page and in the manpages source package's LICENSES/ file; the build stops if one is missing. LICENCES.md shows each page's licence beside what debian/copyright says. debian/copyright agrees with each page's SPDX line (GPL-2+, BSD-4-clause and BSD-3-clause are Debian's names for the same licences)."
     },
     "LC-5": {
       "verdict": "meets",
