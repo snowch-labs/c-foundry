@@ -428,10 +428,13 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   if (set) document.addEventListener('click', event => {
     const a = event.target.closest?.('a[data-manual-page]');
     if (!a || panel.contains(a) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // A link that opens elsewhere or downloads does what it says.
+    if (a.hasAttribute('download') || (a.target && a.target.toLowerCase() !== '_self')) return;
     const page = a.dataset.manualPage, anchor = a.dataset.manualAnchor || null;
     if (setData && !setData.byId.has(page)) return;
     event.preventDefault();
     if (setData) return void openFrom(page, anchor, a);
+    // Before the set has loaded: the panel if the set has the page, else the link's own address.
     set.then(value => value.byId.has(page) ? openFrom(page, anchor, a) : location.assign(a.href), () => location.assign(a.href));
   });
   // A link to a page of the set, followed in a new tab when the course has no page

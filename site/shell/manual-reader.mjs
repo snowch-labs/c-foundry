@@ -105,10 +105,12 @@ export function loadManualSet(url) {
   if (!base.pathname.endsWith('/')) base.pathname += '/';
   const key = base.href;
   if (!sets.has(key)) sets.set(key, (async () => {
+    // Whether the course's worker sees this request, and so keeps index.json. Read
+    // before the fetch: a worker that claims the page while the fetch is under way
+    // did not see it.
+    const controlled = Boolean(globalThis.navigator?.serviceWorker?.controller);
     const response = await fetch(new URL('index.json', base));
     if (!response.ok) throw new Error(`${new URL('index.json', base).pathname}: HTTP ${response.status}`);
-    // Whether the course's worker saw this request, and so keeps index.json.
-    const controlled = Boolean(globalThis.navigator?.serviceWorker?.controller);
     return {...readManualSet(await response.json(), base), controlled};
   })().catch(error => { sets.delete(key); throw error; }));
   return sets.get(key);
