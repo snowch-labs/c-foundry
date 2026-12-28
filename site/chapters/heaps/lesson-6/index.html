@@ -7,15 +7,15 @@
 <title>25.6 Keep only the largest few · Chapter 25 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a34d987334f7">
-<script src="../../../theme.js?v=a34d987334f7"></script>
-<script type="module" src="../../../app.mjs?v=a34d987334f7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f029660beb1a">
+<script src="../../../theme.js?v=f029660beb1a"></script>
+<script type="module" src="../../../app.mjs?v=f029660beb1a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Lesson 6 of 6</span></p>
@@ -23,10 +23,6 @@
 <h1 aria-describedby="lesson-place">25.6 Keep only the largest few</h1>
 <div class="intro">
 <p>A database is often asked for only the few largest rows, such as the 3 largest orders of the day. Sorting every amount does more work than needed. main keeps h, a heap of at most 3 amounts, with the push of <a href="../lesson-3/">Lesson 25.3</a> and the pop of <a href="../lesson-4/">Lesson 25.4</a>, in heap.c.</p>
-<figure class="intro-picture">
-<svg viewBox="0 0 340 110" role="img" aria-label="h after the first 3 amounts, 40, 95 and 15: 15 is on top, in slot 0, with 95 and 40 below it. The next amount, 60, is compared with 15, the key in slot 0."><path class="fig-arrow is-copy" d="M106.4 34 L50.4 67"/><path class="fig-head is-copy" d="M50.4 67 L57.4 55.3 L64.0 66.5 Z"/><path class="fig-arrow is-copy" d="M141.6 34 L197.6 67"/><path class="fig-head is-copy" d="M197.6 67 L184.0 66.5 L190.6 55.3 Z"/><rect class="fig-box is-hot" x="107" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="124" y="26.2" text-anchor="middle">15</text><rect class="fig-box" x="27" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="44" y="88.2" text-anchor="middle">95</text><rect class="fig-box" x="187" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="204" y="88.2" text-anchor="middle">40</text><text class="fig-under" x="103" y="26.2" text-anchor="end">0</text><text class="fig-under" x="23" y="88.2" text-anchor="end">1</text><text class="fig-under" x="183" y="88.2" text-anchor="end">2</text><rect class="fig-box is-hot" x="283" y="30" width="34" height="26" rx="3"/><text class="fig-name" x="300" y="48.2" text-anchor="middle">60</text><text class="fig-under" x="300" y="73" text-anchor="middle">next</text><path class="fig-arrow is-copy" d="M279 43 L147 21"/><path class="fig-head is-copy" d="M147 21 L159.9 16.6 L157.8 29.4 Z"/><text class="fig-under" x="226" y="18" text-anchor="middle">60 &gt; 15?</text></svg>
-<figcaption>After the first 3 amounts, the smallest of them, 15, is in slot 0. Each next amount is compared with it.</figcaption>
-</figure>
 <p>The first 3 amounts go in. After that, an amount x that is larger than h.v[0], on line 14, takes the place of that key: pop takes it out, and push puts x in.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -222,7 +218,10 @@ int pop(struct heap *h) {
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>Kept: 80 95 85</pre>
-<div class="table-box"><table><caption>Each amount, and slot 0 after it</caption><thead><tr><th scope="col">Amount</th><th scope="col">What happens</th><th scope="col">Slot 0</th></tr></thead><tbody><tr><td>40</td><td>goes in</td><td>40</td></tr>
+<figure class="lesson-figure">
+<svg viewBox="0 0 340 110" role="img" aria-label="h after the first 3 amounts, 40, 95 and 15: 15 is on top, in slot 0, with 95 and 40 below it. The next amount, 60, is compared with 15, the key in slot 0."><path class="fig-arrow is-copy" d="M106.4 34 L50.4 67"/><path class="fig-head is-copy" d="M50.4 67 L57.4 55.3 L64.0 66.5 Z"/><path class="fig-arrow is-copy" d="M141.6 34 L197.6 67"/><path class="fig-head is-copy" d="M197.6 67 L184.0 66.5 L190.6 55.3 Z"/><rect class="fig-box is-hot" x="107" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="124" y="26.2" text-anchor="middle">15</text><rect class="fig-box" x="27" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="44" y="88.2" text-anchor="middle">95</text><rect class="fig-box" x="187" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="204" y="88.2" text-anchor="middle">40</text><text class="fig-under" x="103" y="26.2" text-anchor="end">0</text><text class="fig-under" x="23" y="88.2" text-anchor="end">1</text><text class="fig-under" x="183" y="88.2" text-anchor="end">2</text><rect class="fig-box is-hot" x="283" y="30" width="34" height="26" rx="3"/><text class="fig-name" x="300" y="48.2" text-anchor="middle">60</text><text class="fig-under" x="300" y="73" text-anchor="middle">next</text><path class="fig-arrow is-copy" d="M279 43 L147 21"/><path class="fig-head is-copy" d="M147 21 L159.9 16.6 L157.8 29.4 Z"/><text class="fig-under" x="226" y="18" text-anchor="middle">60 &gt; 15?</text></svg>
+<figcaption>After the first 3 amounts, the smallest of them, 15, is in slot 0. Each next amount is compared with it.</figcaption>
+</figure><div class="table-box"><table><caption>Each amount, and slot 0 after it</caption><thead><tr><th scope="col">Amount</th><th scope="col">What happens</th><th scope="col">Slot 0</th></tr></thead><tbody><tr><td>40</td><td>goes in</td><td>40</td></tr>
 <tr><td>95</td><td>goes in</td><td>40</td></tr>
 <tr><td>15</td><td>goes in</td><td>15</td></tr>
 <tr><td>60</td><td>goes in, 15 goes out</td><td>40</td></tr>
@@ -247,8 +246,8 @@ int pop(struct heap *h) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-heaps-6" data-fix data-fix-no-warnings data-fix-variant-pattern="31, 7, 45\}" data-fix-variant-replacement="31, 6, 45}" data-fix-variant-find="the line with the prices 31, 7 and 45" data-fix-variant-change="the price 7 to 6" aria-label="Fix this code">
-<p data-fix-goal>The program should keep the 3 lowest of 9 prices. Here push and pop keep the largest price on top, so main pops the 3 kept prices out largest first: Lowest 3: 12 9 7. But it shows 50 22 9.</p>
+<section class="lesson-fix" id="fix-heaps-6" data-fix data-fix-no-warnings data-fix-variant-pattern="\{18, 31, 7," data-fix-variant-replacement="{18, 31, 6," data-fix-variant-find="the line with the prices 18, 31 and 7" data-fix-variant-change="the price 7 to 6" aria-label="Fix this code">
+<p data-fix-goal>The program should keep the 3 lowest of 9 prices. Here push and pop keep the largest price on top, so main pops the 3 kept prices out largest first: Lowest 3: 12 9 7. But it shows 50 18 7.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Lowest 3: 12 9 7</pre>
@@ -299,9 +298,9 @@ int pop(struct heap *h) {
     return top;
 }
 int main(void) {
-    int price[9] = {9, 40, 22,
-                    12, 50, 18,
-                    31, 7, 45};
+    int price[9] = {18, 31, 7,
+                    50, 12, 9,
+                    45, 40, 22};
     // h: the 3 lowest prices yet.
     struct heap h = {{0}, 0};
     for (int i = 0; i &lt; 9; i++) {
@@ -322,9 +321,9 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>Lowest 3: 12 9 6</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 31, 7 and 45.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the prices 18, 31 and 7.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the price 7 to 6, and Output did not show Lowest 3: 12 9 6. Does main let a new price in only when it is lower than the highest price kept, the one on top?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Lowest 3: 50 22 9$" data-when-source="x &gt; h\.v\[0\]">Line 55 lets a price in when it is higher than the top, so the higher prices push out the lower ones. A new price belongs among the 3 lowest so far when it is lower than which kept price?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Lowest\ 3:\ 50\ 18\ 7$" data-when-source="x &gt; h\.v\[0\]">Line 55 lets a price in when it is higher than the top, so the higher prices push out the lower ones. A new price belongs among the 3 lowest so far when it is lower than which kept price?</template>
 <template data-hint-general>h.v[0] is the highest of the prices kept, the one to throw out. A new price is one of the 3 lowest so far only when it is below that top. Does main let a price in only then?</template>
 <template data-fix-pass>main now lets a price in only when it is lower than the highest price kept, so the heap keeps the 3 lowest.</template>
 <template data-answer data-answer-lines="55"><p>Let a price in when it is lower than the top:</p>
@@ -366,7 +365,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
 </section>
 </details>
 </footer>

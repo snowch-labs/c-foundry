@@ -7,15 +7,15 @@
 <title>25.1 Take the smallest, again and again · Chapter 25 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a34d987334f7">
-<script src="../../../theme.js?v=a34d987334f7"></script>
-<script type="module" src="../../../app.mjs?v=a34d987334f7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f029660beb1a">
+<script src="../../../theme.js?v=f029660beb1a"></script>
+<script type="module" src="../../../app.mjs?v=f029660beb1a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Lesson 1 of 6</span></p>
@@ -136,7 +136,7 @@ int main(void) {
 <tr><td>3</td><td>3</td><td>2</td></tr>
 <tr><td>4</td><td>2</td><td>1</td></tr>
 <tr><td>5</td><td>1</td><td>0</td></tr></tbody></table></div>
-<p>Each take looks at every job left. For n jobs that is (n - 1) + (n - 2) + … + 1 = n(n - 1) / 2 compares, the same count as insertion sort on a list in reverse order (<a href="../../sorting/lesson-2/">Lesson 19.2</a>). 1000 jobs would need 499,500 compares: O(n²).</p>
+<p>Each take looks at every job left. For n jobs that is (n - 1) + (n - 2) + … + 1 = n(n - 1) / 2 compares, the same number as the moves of insertion sort on a list in reverse order (<a href="../../sorting/lesson-2/">Lesson 19.2</a>). 1000 jobs would need 499,500 compares: O(n²).</p>
 <p>Taking the smallest again and again sorts the list. This way of sorting is called selection sort. It makes the same compares whatever the order of the jobs, so a list already in order costs 15 too. A program that takes jobs while new ones come pays n - 1 compares for each take. The next lessons keep the jobs so that the most urgent one is always in slot 0.</p>
 <h3>Watch for</h3>
 <p>The swap can change the order of two jobs with the same priority. With the jobs 50, 50 and 10, the first swap moves the first 50 into the last slot, behind the other 50. A scheduler that must run equal jobs in the order they came needs more than the priority: the Chapter 25 task adds it.</p>
@@ -229,7 +229,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
 </section>
 </details>
 </footer>

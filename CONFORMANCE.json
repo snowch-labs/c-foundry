@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "dd8802bb3b5ed35d2e881672f672af83ff5e6b15",
+  "shared_revision": "bdc63a9fdb37a16c302728b302c3c3487d102ec8",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -17,7 +17,8 @@
     "typed-input": true,
     "several-files": true,
     "part-projects": true,
-    "write-it-yourself": true
+    "write-it-yourself": true,
+    "ships-references": false
   },
   "answers": {
     "HC-1": {
@@ -122,7 +123,7 @@
     },
     "HC-27": {
       "verdict": "meets",
-      "evidence": "Seen on the first build: title, status \"Linux is starting. The first start can take a few minutes.\", the warnings, purpose, idle policy. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
+      "evidence": "Seen on the first Build and run, while the lesson's own quiet start was under way: title, status line, the warnings, purpose, idle policy (tests/document-browser.cjs). The quiet start on arrival opened nothing. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
     },
     "HC-28": {
       "verdict": "meets",
@@ -306,6 +307,10 @@
     "SE-31": {
       "verdict": "meets",
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
+    },
+    "SE-32": {
+      "verdict": "meets",
+      "evidence": "linux-line.mjs: a lesson with Build and run calls runner.start({quiet: true}) once the page has drawn; contents and home pages do not. Not with Save-Data, and once in a window (not after an idle stop, Free memory or a failed start). The start fetches what a Build and run would. The line above the steps says what Linux is doing, keeps one height and offers Start it now while Linux is stopped. tests/document-browser.cjs checks the quiet start and the introduction at the first build; tests/browser.cjs checks Save-Data."
     },
     "OU-8": {
       "verdict": "meets",
@@ -1228,6 +1233,74 @@
     "CDG-179": {
       "verdict": "meets",
       "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
+    },
+    "CDG-189": {
+      "verdict": "needs-person",
+      "evidence": "CI fails on many facts: build.py seal and preflight, runtime_pin.py, the conformance validator, the shell and page digests. Whether every fact the course states has such a check needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-190": {
+      "verdict": "needs-person",
+      "evidence": "build.py generates the version marks, course-files.json and the digests, and runtime_pin.py the Source and licences block. Whether every derived page, list or table is generated needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-191": {
+      "verdict": "needs-person",
+      "evidence": "Each page's Source and licences block links the complete corresponding source of the runtime release. Whether everything a notice may ask for is published needs a review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-192": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-193": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-194": {
+      "verdict": "needs-person",
+      "evidence": "Every hint chosen by how a program ended must be checked against its condition. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-195": {
+      "verdict": "needs-person",
+      "evidence": "The text patterns that refuse programs must be tried on right answers written in other ways. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-196": {
+      "verdict": "not-applicable",
+      "evidence": "C Foundry keeps no break reports."
+    },
+    "CDG-197": {
+      "verdict": "needs-person",
+      "evidence": "Each lesson's takeaway must be checked against the later lessons. Not yet reviewed against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-198": {
+      "verdict": "needs-person",
+      "evidence": "tests/steps-browser.cjs and pilot-real-browser.cjs check status lines and check results for many runs. Whether they always agree about the same run needs a review against this rule.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-199": {
+      "verdict": "not-applicable",
+      "evidence": "C Foundry keeps no break reports."
+    },
+    "CDG-200": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-201": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
+    },
+    "CDG-202": {
+      "verdict": "needs-person",
+      "evidence": "A process rule for the author; the repository alone cannot show it.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
     }
   }
 }

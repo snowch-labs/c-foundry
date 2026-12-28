@@ -7,15 +7,15 @@
 <title>25.5 Sort with a heap · Chapter 25 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a34d987334f7">
-<script src="../../../theme.js?v=a34d987334f7"></script>
-<script type="module" src="../../../app.mjs?v=a34d987334f7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f029660beb1a">
+<script src="../../../theme.js?v=f029660beb1a"></script>
+<script type="module" src="../../../app.mjs?v=f029660beb1a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Lesson 5 of 6</span></p>
@@ -197,10 +197,10 @@ int pop(struct heap *h) {
 <label class="lesson-choice"><input type="radio" name="predict-heaps-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Sorted: 1, compares: 499500</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-heaps-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Sorted: 1, compares: 1000</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> Each push and each pop walks one path of the heap, about 10 levels for 1000 keys, and pop compares 2 keys at each level. That makes about 17,571 compares.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> Each pop walks one path down the heap, about 10 levels for 1000 keys, with 2 compares at each level, so the pops make most of the 17,571 compares. A push climbs at most about 10 levels, and in a mixed order it seldom climbs far.</template>
 <template data-feedback="B"><strong>You chose B.</strong> That is n(n - 1) / 2, the compares of Lesson 25.1, which looks at every value left. A pop looks only along one path, about log₂ 1000, 10 levels.</template>
-<template data-feedback="C"><strong>You chose C.</strong> That is one compare for each value. Each push and each pop compares along a path of up to 10 levels, and pop compares 2 keys at each level.</template>
-<template data-feedback=""><strong>Answer: Sorted: 1, compares: 17571.</strong> Each push and each pop walks one path of the heap, about 10 levels for 1000 keys, and pop compares 2 keys at each level. That makes about 17,571 compares.</template>
+<template data-feedback="C"><strong>You chose C.</strong> That is one compare for each value. Each pop compares 2 keys at each level of a path down the heap, about 10 levels for 1000 keys.</template>
+<template data-feedback=""><strong>Answer: Sorted: 1, compares: 17571.</strong> Each pop walks one path down the heap, about 10 levels for 1000 keys, with 2 compares at each level, so the pops make most of the 17,571 compares. A push climbs at most about 10 levels, and in a mixed order it seldom climbs far.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -229,10 +229,10 @@ int pop(struct heap *h) {
 <div class="table-box"><table><caption>Compares to sort n values</caption><thead><tr><th scope="col">n</th><th scope="col">A heap: push and pop</th><th scope="col">Lesson 25.1: each value left</th></tr></thead><tbody><tr><td>1,000</td><td>17,571</td><td>499,500</td></tr>
 <tr><td>2,000</td><td>39,603</td><td>1,999,000</td></tr>
 <tr><td>4,000</td><td>87,719</td><td>7,998,000</td></tr></tbody></table></div>
-<p>This way of sorting is called heapsort: it is the selection sort of <a href="../lesson-1/">Lesson 25.1</a>, with a heap to find the smallest value. n pushes and n pops cost about 2n log₂ n compares, O(n log n), as merge sort in <a href="../../sorting/lesson-4/">Lesson 19.4</a>, and that in every case, whatever the order of the values. Twice as many values take a little more than twice as many compares; selection sort takes four times as many.</p>
+<p>This way of sorting is called heapsort: it is the selection sort of <a href="../lesson-1/">Lesson 25.1</a>, with a heap to find the smallest value. n pushes and n pops cost at most about 2n log₂ n compares (19,932 for 1000), O(n log n), as merge sort in <a href="../../sorting/lesson-4/">Lesson 19.4</a>, and that in every case, whatever the order of the values. Twice as many values take a little more than twice as many compares; selection sort takes four times as many.</p>
 <p>Heapsort as it is usually written needs no second array. It makes the heap in the array itself, with the largest key on top, and each pop moves that key to the end of the array, where the sorted part grows.</p>
 <h3>Watch for</h3>
-<p>Heapsort does not keep equal values in the order they came: a key can move past an equal key that is on another path. It is not stable, as the sorts of <a href="../../sorting/lesson-7/">Lesson 19.7</a> that keep rows with the same value in order are.</p>
+<p>Heapsort does not keep equal values in the order they came: a key can move past an equal key that is on another path. It is not stable, unlike insertion sort and merge sort, which <a href="../../sorting/lesson-7/">Lesson 19.7</a> showed are stable.</p>
 <p class="takeaway"><strong>Remember:</strong> n pushes and n pops sort n values in O(n log n), in every case. Heapsort is selection sort with a heap.</p>
 </div>
 <details class="lesson-try" open>
@@ -358,7 +358,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
 </section>
 </details>
 </footer>

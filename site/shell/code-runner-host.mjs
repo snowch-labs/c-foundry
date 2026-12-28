@@ -268,11 +268,13 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         :introPreparation&&['start-failed','failed','stopped'].includes(phase)?runner.reason:phases[phase];
       if(introPanel.dataset.introPhase!==phase||!introMark.firstChild){introPanel.dataset.introPhase=phase;introPanel.dataset.introMark=phaseMark(phase);introMark.innerHTML=badgeGlyph[phaseMark(phase)];}
       put(intro.querySelector('[data-intro-status]'),sentence);
-      if(runner.job&&!introAcknowledged&&!intro.open&&runner.job!==introJob&&!document.querySelector('#runtime-recovery-dialog[open]')){
+      // A quiet start, which the course made by itself, and a lesson's own preparation
+      // after it wait for the learner's first run.
+      if(runner.job&&(!(runner.job.quiet||runner.job.background)||runner.pending)&&!introAcknowledged&&!intro.open&&runner.job!==introJob&&!document.querySelector('#runtime-recovery-dialog[open]')){
         // Another open tab may have acknowledged the introduction since this one loaded.
         try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
         if(introAcknowledged){fit();return;}
-        introJob=runner.job;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
+        introJob=runner.job;introPreparation=Boolean(runner.job.preparing)&&!runner.pending;introReturnFocus=document.activeElement;
         if(introReturnFocus===document.body||panel.contains(introReturnFocus))introReturnFocus=button;
         if(introReturnFocus?.tagName==='IFRAME')try{introReturnFocus=introReturnFocus.contentDocument.querySelector(editorSelector)??button;}catch{introReturnFocus=button;}
         close();fillSources();intro.showModal();fitIntro();

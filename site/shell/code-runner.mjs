@@ -109,13 +109,16 @@ export class CodeRunner extends EventTarget {
       this.followUp=id!==(this.pending?this.pending.lesson:this.job?.lesson);
     }else this.#prepare(true);
   }
-  start() { this.#prepare(false); }
-  #prepare(background) {
+  // quiet: the course starts the environment by itself while the learner reads
+  // ("Start while the learner reads"). The first-start introduction then waits
+  // for the learner's first run. A start from the header is never quiet.
+  start({quiet=false}={}) { this.#prepare(false,quiet===true); }
+  #prepare(background,quiet=false) {
     if(!this.config||this.busy)return;
     const data=this.lesson?{type:'prepare'}:{...this.config.data,type:'prepare'};
     this.#submit(null,this.config.text,data,reply=>{
       if(reply.error){this.reason=this.messages.startFailed(reply.error);this.notify();}
-    },this.now(),this.lesson,background);
+    },this.now(),this.lesson,background,quiet);
   }
   execute(client,text,data,emit,requestedAt=this.now()) {
     if(!this.busy)this.checkIdle();
@@ -131,14 +134,14 @@ export class CodeRunner extends EventTarget {
       job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
     },this.timeoutMs);
   }
-  #submit(client,text,data,emit,requestedAt,lesson,background) {
+  #submit(client,text,data,emit,requestedAt,lesson,background,quiet=false) {
     if(this.job?.preparing&&!this.pending&&data.type!=='prepare') {
       this.pending={client,text,data,emit,requestedAt,lesson};this.followUp=false;emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
     }
     if(this.busy) { emit({error:this.messages.busy}); return; }
     if(!background && (!lesson||data.type!=='prepare'))this.config={text,data};
     this.cancel(this.idleTimer); this.deadline=0;
-    const current=this.job={client,emit,requestedAt,lesson,background,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
+    const current=this.job={client,emit,requestedAt,lesson,background,quiet,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
     try {
       if(!this.worker) {
         const worker=this.makeWorker(text);this.worker=worker;this.boots++;
@@ -167,7 +170,8 @@ export class CodeRunner extends EventTarget {
             this.outcome=this.#failure(job);
             this.release(this.messages.failed,{failed:true});
             job.emit(reply);pending?.emit(reply);
-            if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
+            // A quiet start that fails opens no dialog: the next Run tries again and shows it.
+            if(reply.runtimeLoad&&!(job.quiet&&!pending))this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
           this.#settle(reply,job);
           if(!job.preparing&&!reply.compileError&&!reply.error&&!['build-failed','no-compiler','stopped'].includes(this.outcome)){
@@ -202,7 +206,7 @@ export class CodeRunner extends EventTarget {
           const job=this.job,pending=this.pending;if(job)this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.crashed,{failed:true});
           const failure={error:event.message||this.messages.crashError,runtimeLoad};
           job?.emit(failure);pending?.emit(failure);
-          if(runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:failure}));
+          if(runtimeLoad&&!(job?.quiet&&!pending))this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:failure}));
         };
       }
       this.failed=false;this.outcome=null;this.set(this.state==='stopped'?'starting':'compiling');

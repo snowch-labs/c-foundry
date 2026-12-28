@@ -299,10 +299,13 @@ const PART = process.env.PART || 'all';
       console.log('PASS real runtime-linux, chapter ' + PART + ': every Try it edit, and its own checks');
       return;
     }
-    // The runtime cannot be reached: the frame never loads.
-    await page.goto(root + 'chapters/first-program/lesson-1/');
-    await step('lesson-1', 'run');
+    // The runtime cannot be reached: the frame never loads. The lesson's own quiet start
+    // fails without a dialog (linux-line.mjs); Build and run tries again and says so.
     failRuntime = true;
+    await page.goto(root + 'chapters/first-program/lesson-1/');
+    await page.waitForFunction(() => window.cFoundryCodeRunner.failed, null, {timeout: 60_000});
+    assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0);
+    await step('lesson-1', 'run');
     await page.locator('#lesson-1 [data-build]').click();
     await wait('lesson-1', 'Linux could not');
     await stay();

@@ -7,15 +7,15 @@
 <title>25.4 Take the top, then move the last key down · Chapter 25 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=a34d987334f7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=a34d987334f7">
-<script src="../../../theme.js?v=a34d987334f7"></script>
-<script type="module" src="../../../app.mjs?v=a34d987334f7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f029660beb1a">
+<script src="../../../theme.js?v=f029660beb1a"></script>
+<script type="module" src="../../../app.mjs?v=f029660beb1a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Lesson 4 of 6</span></p>
@@ -27,7 +27,7 @@
 <svg viewBox="0 0 340 240" role="img" aria-label="The heap of main: 10 in slot 0, 30 in slot 1, 50 in slot 2, 90 in slot 3 and 80 in slot 4. pop takes 10, the top, and moves 80, the last key, into slot 0."><path class="fig-arrow is-copy" d="M152.4 34 L96.4 67"/><path class="fig-head is-copy" d="M96.4 67 L103.4 55.3 L110.0 66.5 Z"/><path class="fig-arrow is-copy" d="M187.6 34 L243.6 67"/><path class="fig-head is-copy" d="M243.6 67 L230.0 66.5 L236.6 55.3 Z"/><path class="fig-arrow is-copy" d="M81.2 96 L53.2 129"/><path class="fig-head is-copy" d="M53.2 129 L56.0 115.6 L65.9 124.1 Z"/><path class="fig-arrow is-copy" d="M98.8 96 L126.8 129"/><path class="fig-head is-copy" d="M126.8 129 L114.1 124.1 L124.0 115.6 Z"/><rect class="fig-box is-hot" x="153" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="170" y="26.2" text-anchor="middle">10</text><rect class="fig-box" x="73" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="90" y="88.2" text-anchor="middle">30</text><rect class="fig-box" x="233" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="250" y="88.2" text-anchor="middle">50</text><rect class="fig-box" x="33" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="50" y="150.2" text-anchor="middle">90</text><rect class="fig-box is-hot" x="113" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="130" y="150.2" text-anchor="middle">80</text><text class="fig-under" x="193" y="26" text-anchor="start">taken</text><text class="fig-under" x="153" y="150" text-anchor="start">last</text><text class="fig-under" x="149" y="26.2" text-anchor="end">0</text><text class="fig-under" x="69" y="88.2" text-anchor="end">1</text><text class="fig-under" x="229" y="88.2" text-anchor="end">2</text><text class="fig-under" x="29" y="150.2" text-anchor="end">3</text><text class="fig-under" x="109" y="150.2" text-anchor="end">4</text><rect class="fig-box is-hot" x="72" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="90" y="203" text-anchor="middle">10</text><text class="fig-under" x="90" y="229" text-anchor="middle">0</text><rect class="fig-box" x="112" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="130" y="203" text-anchor="middle">30</text><text class="fig-under" x="130" y="229" text-anchor="middle">1</text><rect class="fig-box" x="152" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="170" y="203" text-anchor="middle">50</text><text class="fig-under" x="170" y="229" text-anchor="middle">2</text><rect class="fig-box" x="192" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="210" y="203" text-anchor="middle">90</text><text class="fig-under" x="210" y="229" text-anchor="middle">3</text><rect class="fig-box is-hot" x="232" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="250" y="203" text-anchor="middle">80</text><text class="fig-under" x="250" y="229" text-anchor="middle">4</text><text class="fig-under" x="64" y="229" text-anchor="end">slot</text></svg>
 <figcaption>pop takes 10 from slot 0, and puts 80, the last key, in its place.</figcaption>
 </figure>
-<p>The last key is often large, so it must move down. While a child of slot i is smaller, pop swaps the key with the smaller of the two children, c, chosen on lines 9 to 13 of heap.c.</p>
+<p>The last key is often large, so it must move down. While a child of slot i is smaller, pop swaps the key with one of the children, c, chosen on lines 9 to 13 of heap.c.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -136,11 +136,11 @@ int pop(struct heap *h) {
 <p><span class="lesson-question" id="question-heaps-4">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-heaps-4">
 <label class="lesson-choice"><input type="radio" name="predict-heaps-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Took 10, heap: 30 80 50 90</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-heaps-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Took 10, heap: 30 50 90 80</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-heaps-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Took 10, heap: 30 90 50 80</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-heaps-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Took 10, heap: 50 30 80 90</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> 80 goes to slot 0. Its children are 30 and 50, and 30 is the smaller, so 80 swaps with 30. In slot 1 its only child is 90, which is larger, so it stops.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That moves each key one slot forward, as taking an id out of an array did in <a href="../../lists/lesson-2/">Lesson 21.2</a>. pop moves the last key to slot 0 and then down one path; 50 and 90 stay in their slots.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That moves 80 all the way down, to the bottom. pop stops as soon as no child is smaller: in slot 1 the only child is 90, which is larger than 80, so 80 stays in slot 1.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That swaps 80 with the larger child, 50. 50 would then be above 30, which breaks the rule. pop takes the smaller child, so the key that comes up is at most the other child.</template>
 <template data-feedback=""><strong>Answer: Took 10, heap: 30 80 50 90.</strong> 80 goes to slot 0. Its children are 30 and 50, and 30 is the smaller, so 80 swaps with 30. In slot 1 its only child is 90, which is larger, so it stops.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -173,7 +173,7 @@ int pop(struct heap *h) {
 <figcaption>80 swaps with 30, the smaller of its two children. Under slot 1 the only child is 90, larger than 80, so pop stops.</figcaption>
 </figure>
 <p>A swap with the smaller child keeps the rule: the key that comes up is at most its old sibling, which is now its child. Each swap takes the moved key one level down, so pop moves at most log₂ n levels, with 2 compares at each level: which child is smaller, and is it smaller than the key.</p>
-<p>push and pop each cost O(log n). A program can now take the most urgent job, and add new ones, in about log₂ n steps each: for 1000 jobs about 10 levels, in place of the 999 compares that one take of <a href="../lesson-1/">Lesson 25.1</a> makes.</p>
+<p>push and pop each cost O(log n). A program can now take the most urgent job, and add new ones, in about log₂ n steps each: for 1000 jobs at most about 20 compares, 2 at each of 9 levels, in place of the 999 compares that one take of <a href="../lesson-1/">Lesson 25.1</a> makes.</p>
 <h3>Watch for</h3>
 <p>pop needs a heap that is not empty. With n at 0, h-&gt;n-- makes n -1, and h-&gt;v[-1] is outside the array. The caller checks n first, as the caller of pop in <a href="../../stacks-queues/lesson-1/">Lesson 22.1</a> did.</p>
 <p class="takeaway"><strong>Remember:</strong> pop takes slot 0, moves the last key there, and swaps it with its smaller child while that child is smaller. Each swap goes one level down, at most log₂ n levels.</p>
@@ -280,7 +280,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
 </section>
 </details>
 </footer>
