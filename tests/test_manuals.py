@@ -89,3 +89,22 @@ class Manuals(unittest.TestCase):
         for chapter in contents.chapters(ROOT/'site'):
             for unit in chapter['lessons']:
                 self.assertEqual((ROOT/'site'/unit['href']/'index.html').read_text().count('data-open-manuals'), 1, unit['href'])
+
+    def test_each_page_and_part_is_in_the_manual_set(self):
+        """An entry's button opens a page of site/manuals/ at a part that the page has."""
+        import manual_set
+        known = manual_set.anchors()
+        calls = {call['id']: call for call in manuals.reference()['calls']}
+        for key, (page, anchor) in manuals.READ.items():
+            with self.subTest(key):
+                self.assertIn(key, calls, 'READ names an entry that is not there')
+                self.assertEqual((calls[key]['page'], calls[key]['anchor']), (page, anchor))
+                self.assertIn(page, known)
+                self.assertIn(anchor, known[page])
+        manual_set.check_entries()
+
+    def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
+        """The set has a page for each function, type and sign whose link goes to a Linux manual page.
+        Only the sign \\n has none: no page of the set explains it."""
+        missing = {entry['id'] for entry in manuals.ENTRIES if entry['manual'] == 'Linux' and 'page' not in entry}
+        self.assertEqual(missing, {'newline'})

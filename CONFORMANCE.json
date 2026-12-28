@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "dd8802bb3b5ed35d2e881672f672af83ff5e6b15",
+  "shared_revision": "c3f1b6e9984d461ec63aca2e7b321f4de9b9248c",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -17,7 +17,8 @@
     "typed-input": true,
     "several-files": true,
     "part-projects": true,
-    "write-it-yourself": true
+    "write-it-yourself": true,
+    "ships-references": true
   },
   "answers": {
     "HC-1": {
@@ -135,6 +136,10 @@
     "HC-30": {
       "verdict": "meets",
       "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 52 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
+    },
+    "HC-42": {
+      "verdict": "meets",
+      "evidence": "site/app.mjs gives mountManuals the set in site/manuals/ (manual_set.py builds it with shared's platform/manuals). 51 entries of manuals.py name a page and a part of it (READ); their Read buttons open the page whole in the panel, with the notice block at its end, and the man7.org link stays beside the button. tests/manual-set-browser.cjs opens printf(3) from its entry at 390 and 1200 px in both themes, checks the notice ends the page, opens every page and part that an entry names, and checks that a lesson keeps its pages in the worker's cache. The set is in site/course-files.json, so the saved copy has it (tests/offline-browser.cjs opens the saved course offline)."
     },
     "HC-31": {
       "verdict": "meets",
@@ -307,6 +312,10 @@
       "verdict": "meets",
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
     },
+    "SE-32": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
     "OU-8": {
       "verdict": "meets",
       "evidence": "Every lesson and Linux are saved with one button (tests/offline-browser.cjs)."
@@ -345,6 +354,10 @@
     "OU-19": {
       "verdict": "meets",
       "evidence": "runtime-browser.cjs puts an older version on the device and gets the update offer until Not now. Nothing downloads before that."
+    },
+    "OU-20": {
+      "verdict": "meets",
+      "evidence": "The shared panel reads, once the lesson page is idle, the pages its entries name (keepManualPages in site/shell/manual-reader.mjs) and nothing else of the set. tests/manual-set-browser.cjs opens chapters/files/lesson-1/ and waits until fopen(3) and the lesson's other pages are in the course worker's cache."
     },
     "CDG-1": {
       "verdict": "partly",
@@ -612,6 +625,62 @@
     "CDG-59": {
       "verdict": "meets",
       "evidence": "REVIEW.md, \"Verification before release\" and \"Shared acceptance gates\" and PR 30 (\"Not checked: a real on-screen keyboard, a screen reader and a printer.\") name what is open. No page claims a tested device or a learning result."
+    },
+    "CDG-189": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-190": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-191": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-192": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-193": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-194": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-195": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-196": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-197": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-198": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-199": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-200": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-201": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+    },
+    "CDG-202": {
+      "verdict": "needs-person",
+      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
     },
     "CDG-60": {
       "verdict": "meets",
@@ -1037,6 +1106,34 @@
     "LC-3": {
       "verdict": "meets",
       "evidence": "REVIEW.md records reviewer, scope, decision and evidence: for pull request 28 both last looks at c1373a8, for pull request 32 the licensing review at 9adc10f and two licensing looks at its later text commits up to 46aa00c, and for pull requests 29 and 30 the licensing look at each one, made on 2026-12-23 after the merge, with its result and limits."
+    },
+    "LC-4": {
+      "verdict": "meets",
+      "evidence": "site/manuals/pages.json records, for each page, the licence read from the page's own header (its SPDX line) and the evidence strings that the build looks for in the page and in the manpages source package's LICENSES/ file; the build stops if one is missing. LICENCES.md shows each page's licence beside what debian/copyright says; where they differ (all 21 pages: debian/copyright says GPL-2+ or BSD-4-clause for whole groups) the page's own line governs."
+    },
+    "LC-5": {
+      "verdict": "meets",
+      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
+    },
+    "LC-6": {
+      "verdict": "meets",
+      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside printf(3)'s table)."
+    },
+    "LC-7": {
+      "verdict": "meets",
+      "evidence": "site/manuals/source/manpages-6.03-2/ holds each page's roff exactly as the .deb installs it, linked from the notice block. check.py fails when one is missing."
+    },
+    "LC-8": {
+      "verdict": "meets",
+      "evidence": "site/manuals/licences/ holds GPL-2.0, Linux-man-pages-copyleft, BSD-4-Clause-UC and BSD-3-Clause texts and Debian's copyright file for manpages 6.03-2; NOTICE.md lists every page with its licence and the University of California acknowledgement that BSD-4-Clause-UC asks for; LICENCES.md is the licence review."
+    },
+    "LC-9": {
+      "verdict": "meets",
+      "evidence": "No page's licence was unclear: each of the 21 pages names its licence by an SPDX line whose text is in the manpages source package. The set has no left_out entry."
+    },
+    "LC-10": {
+      "verdict": "meets",
+      "evidence": "manual_set.py check runs shared's platform/manuals/check.py on the committed set in the inputs job of verify.yml, and checks that each entry's page and part is in the set. check.py fails on a missing notice, licence text, committed source or line in NOTICE.md or LICENCES.md."
     },
     "LCR-1": {
       "verdict": "meets",

@@ -74,6 +74,12 @@ The course before it ran on a shared release that carried its own
 runtime, up to shared v0.1.0-rc.12. Nothing here can deploy those
 releases any more, so there is no way back to that site.
 
+To withdraw a manual page, for example after a licence concern, take it out of
+`site/manuals/pages.json` (or move it to `left_out` with the reason), run
+`python3 -B manual_set.py build` and `python3 -B build.py seal`, and merge that
+like any change. Take its entry out of `READ` in `manuals.py` too: the check
+fails while an entry names a page the set does not have.
+
 To withdraw a runtime version, use runtime-linux's own process. The
 course's pages hold no runtime file. For a licence report or missing
 source, follow the

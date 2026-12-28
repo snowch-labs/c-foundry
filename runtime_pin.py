@@ -76,7 +76,10 @@ FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2
 # Course files allowed to have the same bytes as a runtime `licence` row,
 # with the row's path inside the version folder. Check 6 allows no other
 # match, except a `notice` row that repeats the same bytes.
-COURSE_LICENCES = {'LICENSE.txt': 'LICENSE'}
+COURSE_LICENCES = {'LICENSE.txt': 'LICENSE',
+                   # The GPL-2 text that the manual set ships for printf(3) and ascii(7): Debian's
+                   # common-licenses/GPL-2, which the runtime also ships for its own GPL-2 parts.
+                   'manuals/licences/GPL-2.0.txt': 'licences/common-licenses/GPL-2'}
 USER_AGENT = 'c-foundry-runtime-check'
 # The token goes to this host only, never to Pages or a download.
 API_HOST = 'api.github.com'
