@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "dd8802bb3b5ed35d2e881672f672af83ff5e6b15",
+  "shared_revision": "bdc63a9fdb37a16c302728b302c3c3487d102ec8",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -122,7 +122,7 @@
     },
     "HC-27": {
       "verdict": "meets",
-      "evidence": "Seen on the first build: title, status \"Linux is starting. The first start can take a few minutes.\", the warnings, purpose, idle policy. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
+      "evidence": "Seen on the first Build and run, while the lesson's own quiet start was under way: title, status line, the warnings, purpose, idle policy (tests/document-browser.cjs). The quiet start on arrival opened nothing. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
     },
     "HC-28": {
       "verdict": "meets",
@@ -306,6 +306,10 @@
     "SE-31": {
       "verdict": "meets",
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
+    },
+    "SE-32": {
+      "verdict": "meets",
+      "evidence": "linux-line.mjs: a lesson with Build and run calls runner.start({quiet: true}) once the page has drawn; contents and home pages do not. Not with Save-Data, and once in a window (not after an idle stop, Free memory or a failed start). The start fetches what a Build and run would. The line above the steps says what Linux is doing, keeps one height and offers Start it now while Linux is stopped. tests/document-browser.cjs checks the quiet start and the introduction at the first build; tests/browser.cjs checks Save-Data."
     },
     "OU-8": {
       "verdict": "meets",

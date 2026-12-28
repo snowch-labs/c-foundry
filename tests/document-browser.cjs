@@ -307,7 +307,8 @@ const BOOT = 370000;
       await page.evaluate(() => dispatchEvent(new Event('afterprint')));
       assert.equal(await page.locator('#source-and-licences').isVisible(), false);
       await sources(ch2 + 'lesson-3/');
-      assert.equal((await runner()).boots, 0);
+      // The lesson starts Linux by itself (linux-line.mjs); the link starts no other.
+      assert.ok((await runner()).boots <= 1);
       // An address that names the block opens it.
       await page.goto('about:blank');
       await page.goto(ch2 + 'lesson-3/#source-and-licences');
@@ -327,6 +328,12 @@ const BOOT = 370000;
     await shot(page, 'ch1-1280');
     await follow('.lessons a[href="lesson-1/"]', ch1 + 'lesson-1/');
     await arrived('1.1 Run your first C program');
+    // The lesson starts Linux by itself, quietly: no dialog covers the page, the line
+    // says what Linux is doing and offers no start (linux-line.mjs).
+    await page.waitForFunction(() => window.cFoundryCodeRunner.boots === 1);
+    assert.equal(await page.locator('#code-runner-intro-dialog[open]').count(), 0);
+    assert.match(await page.textContent('[data-linux-line] [role=status]'), /^Linux and the C compiler are starting\./);
+    assert.equal(await page.locator('[data-linux-start]').isVisible(), false);
     await shot(page, 'lesson-1280');
     await page.setViewportSize({width: 390, height: 844});
     await shot(page, 'lesson-390');

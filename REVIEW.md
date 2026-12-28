@@ -17,7 +17,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `dd8802bb3b5ed35d2e881672f672af83ff5e6b15` supplies the
+Shared revision `bdc63a9fdb37a16c302728b302c3c3487d102ec8` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -221,7 +221,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `dd8802bb3b5ed35d2e881672f672af83ff5e6b15` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `bdc63a9fdb37a16c302728b302c3c3487d102ec8` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
@@ -252,15 +252,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.5, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `dd8802bb3b5ed35d2e881672f672af83ff5e6b15`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `bdc63a9fdb37a16c302728b302c3c3487d102ec8`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/dd8802bb3b5ed35d2e881672f672af83ff5e6b15/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/dd8802bb3b5ed35d2e881672f672af83ff5e6b15/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/dd8802bb3b5ed35d2e881672f672af83ff5e6b15/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
@@ -1015,5 +1015,29 @@ when that gives the best experience and breaks no licensing requirement.
 In Chromium on this machine: on a returning visit, Linux was ready 8.8 s after the
 page opened, by itself, and the first Build and run took 3.7 s (before: 7.3 s to
 11.9 s with Linux already running, 14.1 s from a stopped Linux).
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-28 · Linux starts when a lesson opens
+
+Later on 2026-12-28 the owner decided that Linux starts when a lesson opens, for
+every learner, as the network lab does: learners come to C Foundry to build and run
+code, and a learner who only reads is better served by a book. The shared design
+says so ("Start while the learner reads", SE-32).
+
+- **When.** A lesson with Build and run starts Linux once the page has drawn. Not
+  when the browser asks to save data, and only once in a reading window: after an
+  idle stop, Free memory or a failed start, Linux waits for the learner. Contents
+  and home pages start nothing.
+- **Quiet.** The start uses the shared shell's quiet start: the code runner's
+  introduction, with its warnings and source links, opens at the first Build and
+  run instead of covering the page on arrival. A quiet start that cannot load Linux
+  opens no dialog; the line says why and offers the start again.
+- **The line.** No button on arrival. While Linux is stopped, the line ends with a
+  small "Start it now" link.
+- **Licensing.** The start fetches only what a Build and run would fetch, and keeps
+  it as contract decision 46 says. Every page keeps its Source and licences block.
+- **Cost.** A lesson holds the guest's memory from the moment it opens, until the
+  idle stop (30 minutes by default) frees it.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.

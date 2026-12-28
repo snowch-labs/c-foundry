@@ -52,6 +52,9 @@ async function open(browser, {width = 390, records = null, javaScriptEnabled = t
     errors.push('Unexpected request ' + url);
     return route.abort();
   });
+  // These pages load nothing but the course. The browser asks to save data, so a lesson
+  // starts no Linux by itself (linux-line.mjs); without it a lesson would (pilot-real-browser.cjs).
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
   if (blocked) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {get() { throw Error('denied'); }}));
   await page.goto(root);
   if (javaScriptEnabled) await page.locator('header #code-runner-open').waitFor();
@@ -220,6 +223,7 @@ async function verify(browser) {
       action: 'Continue | Continue: Lesson 1.2 Statements in main run in order', href: 'chapters/first-program/lesson-2/',
       progress: `1 of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`, meter: meter(1),
       rows: ['1 of 6 done', ...UNTOUCHED], done: []});
+    // With Save-Data the lesson started nothing.
     assert.equal(await page.evaluate(() => window.cFoundryCodeRunner.boots), 0);
     assert.deepEqual(errors, []);
     await context.close();
