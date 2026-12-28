@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">23.4 More words, more buckets</h1>
 <div class="intro">
 <p>words.c keeps a table of words with chaining, as in <a href="../lesson-2/">Lesson 23.2</a>, with mix of <a href="../lesson-3/">Lesson 23.3</a>. The buckets are an array that malloc gives, so start can ask for 8 and grow for more. b, the address of that array, has the type struct node **, as a pointer to a pointer had in <a href="../../more-pointers/lesson-6/">Lesson 11.6</a>.</p>
-<p>add asks for a node for each word, with malloc. When the words fill the buckets, add first calls grow, which doubles them, as the room doubled in <a href="../../counting-work/lesson-5/">Lesson 16.5</a>. looks counts the words that find compares before it reaches a word.</p>
+<p>add asks for a node for each word, with malloc. When the words fill the buckets, add first calls grow, which doubles them, as the room doubled in <a href="../../counting-work/lesson-5/">Lesson 16.5</a>. looks walks the list of a word's bucket, and counts the words it compares until it reaches that word, the word itself included.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -352,7 +352,7 @@ void stop(struct table *t) {
 <label class="lesson-choice"><input type="radio" name="predict-hash-tables-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Looks: 1.90</code></span></label>
 </fieldset>
 <template data-feedback="C"><strong>You chose C. Output matches.</strong> grow keeps at least as many buckets as words, so each list is short: about 2 compares find a word.</template>
-<template data-feedback="A"><strong>You chose A.</strong> That is a search that walks all 4000 words, as in Lesson 5.3. looks walks only the list of one bucket, and the table has 4096 of them.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That is a search that walks all 4000 words, as in <a href="../../arrays-text/lesson-3/">Lesson 5.3</a>. looks walks only the list of one bucket, and the table has 4096 of them.</template>
 <template data-feedback="B"><strong>You chose B.</strong> That is about log₂ 4000, the looks of a binary search. A hash table does not halve: it goes straight to one short list.</template>
 <template data-feedback=""><strong>Answer: Looks: 1.90.</strong> grow keeps at least as many buckets as words, so each list is short: about 2 compares find a word.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -400,10 +400,11 @@ void stop(struct table *t) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-hash-tables-4" data-fix data-fix-no-warnings data-fix-variant-pattern="14, 7, 6, 2\}" data-fix-variant-replacement="14, 7, 6, 3}" data-fix-variant-find="the list of ids" data-fix-variant-change="the last id 2 to 3" aria-label="Fix this code">
-<p data-fix-goal>grow should move the ids from 4 buckets to 8, each to the list of bucket id % 8, where has looks for them. main asks has about every id from 1 to 15, and should find 5, 9, 14, 7, 6 and 2. But has finds only 2 and 9.</p>
+<p data-fix-goal>grow should move the ids from 4 buckets to 8, each to the list of bucket id % 8, where has looks for them. main asks has about every id from 1 to 15, and should find 5, 9, 14, 7, 6 and 2, in 5 of the 8 buckets. But has finds only 2 and 9.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>Found: 2 5 6 7 9 14</pre>
+<pre data-fix-target>Found: 2 5 6 7 9 14
+Buckets used: 5</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -468,14 +469,23 @@ int main(void) {
         }
     }
     printf(&quot;\n&quot;);
+    int used = 0;
+    for (int i = 0; i &lt; 8; i++) {
+        if (nb[i] != NULL) {
+            used++;
+        }
+    }
+    printf(&quot;Buckets used: %d\n&quot;,
+           used);
     free(nb);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>Found: 3 5 6 7 9 14</pre>
+<pre data-fix-variant-target hidden>Found: 3 5 6 7 9 14
+Buckets used: 5</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the list of ids, 5, 9, 14, 7, 6 and 2.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the last id from 2 to 3, and Output did not show Found: 3 5 6 7 9 14. Does grow put each node in the list of bucket id % 8, and does has say 1 only for an id it meets?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Found: 2 9$" data-when-source="p-&gt;id % size;">Only 2 and 9 are found: their bucket is the same with 4 buckets and with 8. With which number of buckets does line 25 work out k?</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last id from 2 to 3, and Output did not show Found: 3 5 6 7 9 14 and Buckets used: 5. Does grow put each node in the list of bucket id % 8, and does has say 1 only for an id it meets?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Found: 2 9\nBuckets used: 3$" data-when-source="p-&gt;id % size;">Only 2 and 9 are found: their bucket is the same with 4 buckets and with 8. With which number of buckets does line 25 work out k?</template>
 <template data-hint-general>has looks for an id in the list of bucket id % 8. Which bucket of nb should grow put each node in?</template>
 <template data-fix-pass>grow now puts each node in its bucket for the new number of buckets, where has looks for it.</template>
 <template data-answer data-answer-lines="25"><p>Work out the bucket with the new number of buckets, big:</p>

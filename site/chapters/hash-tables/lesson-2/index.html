@@ -154,10 +154,11 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-hash-tables-2" data-fix data-fix-no-warnings data-fix-variant-pattern="put\(s, &amp;b\[1\], 7\);" data-fix-variant-replacement="put(s, &amp;b[1], 17);" data-fix-variant-find="the line that puts book 7" data-fix-variant-change="7 to 17" aria-label="Fix this code">
-<p data-fix-goal>A library puts each book on shelf no % 5, in front of the books already on that shelf. Shelf 2 should show 22, 7 and 12, the newest first. But it shows only 22.</p>
+<p data-fix-goal>A library puts each book on shelf no % 5, in front of the books already on that shelf. Shelf 2 should show 22, 7 and 12, the newest first, and shelf 3 should show 3. But shelf 2 shows only 22.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>Shelf 2: 22 7 12</pre>
+<pre data-fix-target>Shelf 2: 22 7 12
+Shelf 3: 3</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -190,13 +191,15 @@ int main(void) {
     put(s, &amp;b[2], 3);
     put(s, &amp;b[3], 22);
     show(s, 2);
+    show(s, 3);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>Shelf 2: 22 17 12</pre>
+<pre data-fix-variant-target hidden>Shelf 2: 22 17 12
+Shelf 3: 3</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that puts book 7.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed book 7 to book 17, and Output did not show Shelf 2: 22 17 12. Does each new book lead to the books already on its shelf?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Shelf 2: 22$" data-when-source="b-&gt;next = NULL;">Shelf 2 holds only the newest book: each put leaves a shelf with one book. Which book should the new book lead to, on line 10?</template>
+<template data-fix-hint data-phase="variant-fail">The page changed book 7 to book 17, and Output did not show Shelf 2: 22 17 12 and Shelf 3: 3. Does each new book lead to the books already on its own shelf, no % 5?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Shelf 2: 22\nShelf 3: 3$" data-when-source="b-&gt;next = NULL;">Shelf 2 holds only the newest book: each put leaves a shelf with one book. Which book should the new book lead to, on line 10?</template>
 <template data-hint-general>A new book goes in front of the books on its shelf. Which node should the new book lead to, before s[no % 5] leads to the new book?</template>
 <template data-fix-pass>Each new book now leads to the old first book of its shelf, so no book is lost.</template>
 <template data-answer data-answer-lines="10"><p>The new book leads to the book that was first on its shelf:</p>

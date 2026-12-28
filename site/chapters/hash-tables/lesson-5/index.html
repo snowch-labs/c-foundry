@@ -121,9 +121,9 @@ int main(void) {
 11 buckets: 10</pre>
 
 <p>With 10 buckets, every id lands in bucket 0. A find then walks one list of 100 ids: up to 100 compares, as a search that walks an array (<a href="../../arrays-text/lesson-3/">Lesson 5.3</a>). That is the worst case of a hash table: all n keys in one list, O(n) for each find (<a href="../../counting-work/lesson-4/">Lesson 16.4</a>).</p>
-<p>The ids are steps of 10, and 10 is also the number of buckets, so id % 10 never changes. 11 shares no factor with 10, so the remainders run through all 11 buckets before one comes again: no bucket gets more than 10 ids. A prime number of buckets, such as 11 or 101, shares no factor with any step smaller than itself. A hash function that mixes, such as mix in <a href="../lesson-3/">Lesson 23.3</a>, helps in the same way.</p>
+<p>The ids are steps of 10, and 10 is also the number of buckets, so id % 10 never changes. 11 shares no factor with 10, so the remainders run through all 11 buckets before one comes again: no bucket gets more than 10 ids. A prime number of buckets, such as 11 or 13, shares no factor with any step smaller than itself. A hash function that mixes, such as mix in <a href="../lesson-3/">Lesson 23.3</a>, helps in the same way.</p>
 <h3>Watch for</h3>
-<p>Test a table with keys like the ones it will hold. Keys 1, 2, 3 and so on spread over any number of buckets, and show one compare each, even for a table that is slow for real keys.</p>
+<p>Test a table with keys like the ones it will hold. Keys 1, 2, 3 and so on fill the buckets in turn, so no list grows longer than the others, even with 10 buckets, which is slow for ids in steps of 10.</p>
 <p class="takeaway"><strong>Remember:</strong> A hash table is fast on average only when the keys spread over the buckets. Keys with a pattern can all land in one bucket, and then a find costs O(n). Choose a number of buckets that shares no factor with the pattern, such as a prime.</p>
 </div>
 <details class="lesson-try" open>
@@ -136,11 +136,12 @@ int main(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-hash-tables-5" data-fix data-fix-no-warnings data-fix-variant-pattern="no &lt;= 5000;" data-fix-variant-replacement="no &lt;= 4000;" data-fix-variant-find="the line where the invoices end at 5000" data-fix-variant-change="5000 to 4000" aria-label="Fix this code">
-<p data-fix-goal>Invoices are numbered 100, 200, 300 and so on. The table should keep them apart, one in each bucket, so that it uses as many buckets as there are invoices. But with 100 buckets, all 50 invoices land in one.</p>
+<p data-fix-goal>Invoices are numbered 100, 200, 300 and so on. The table should keep them apart, one in each bucket, so that it uses as many buckets as there are invoices, and the fullest holds 1. But with 100 buckets, all 50 invoices land in one.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Invoices: 50
-Buckets used: 50</pre>
+Buckets used: 50
+Fullest: 1</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -150,6 +151,7 @@ int main(void) {
     int count[B] = {0};
     int all = 0;
     int used = 0;
+    int most = 0;
     // Invoices 100, 200, 300 and so
     // on, to 5000.
     for (int no = 100; no &lt;= 5000;
@@ -160,21 +162,26 @@ int main(void) {
         }
         count[k]++;
         all++;
+        if (count[k] &gt; most) {
+            most = count[k];
+        }
     }
     printf(&quot;Invoices: %d\n&quot;, all);
     printf(&quot;Buckets used: %d\n&quot;,
            used);
+    printf(&quot;Fullest: %d\n&quot;, most);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>Invoices: 40
-Buckets used: 40</pre>
+Buckets used: 40
+Fullest: 1</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the loop over the invoices 100 to 5000.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed 5000 to 4000, and Output did not show Invoices: 40 and Buckets used: 40. Does the program still count every invoice, and work out its bucket with no % B?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Invoices: 50\nBuckets used: 1$" data-when-source="#define B 100\b">All 50 invoices land in one bucket: every number ends in 00, so number % 100 is 0. Which number of buckets on line 3 shares no factor with 100?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Invoices: 50\nBuckets used: (?:[1-9]|[1-4]\d)$">Some invoices still share a bucket. Is the number of buckets at least 50? And does it share a factor, such as 2 or 5, with the step 100?</template>
+<template data-fix-hint data-phase="variant-fail">The page changed 5000 to 4000, and Output did not show Invoices: 40, Buckets used: 40 and Fullest: 1. Does the program still count every invoice, and work out its bucket with no % B?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Invoices: 50\nBuckets used: 1\nFullest: 50$" data-when-source="#define B 100\b">All 50 invoices land in one bucket: every number ends in 00, so number % 100 is 0. Which number of buckets on line 3 shares no factor with 100?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Invoices: 50\nBuckets used: (?:[1-9]|[1-4]\d)\nFullest: (?:[2-9]|[1-5]\d)$">Some invoices still share a bucket. Is the number of buckets at least 50? And does it share a factor, such as 2 or 5, with the step 100?</template>
 <template data-hint-general>Each invoice is 100 more than the one before. Which number of buckets gives the 50 invoices 50 different remainders?</template>
-<template data-fix-pass>The number of buckets now shares no factor with 100, so the 50 invoices land in 50 buckets.</template>
+<template data-fix-pass>No two invoices share a bucket now: the 50 invoices use 50 buckets, one in each.</template>
 <template data-answer data-answer-lines="3"><p>Choose a number of buckets that shares no factor with 100, and is at least 50, for example the prime 101:</p>
 <pre class="code-block">#define B 101</pre>
 <p>99, 103 or 149 work too. 100 shares the factors 2 and 5 with every invoice number.</p></template>

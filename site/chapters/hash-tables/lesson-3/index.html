@@ -140,7 +140,7 @@ tea: 2 0</pre>
 <p>98262 % 8 is 6, the bucket of cat. For act, mix gives 96402, and 96402 % 8 is 2. sum gives 312 for cat and act, and 312 % 8 is 0 for both.</p>
 <p>Each step of mix multiplies by 31, so a letter counts more the earlier it comes. A long word makes h larger than an unsigned int can hold, and h wraps around, as in <a href="../../values/lesson-5/">Lesson 2.5</a>. That is no fault here: the same word still gives the same number, and that is what a hash function must do. A good one also gives words that differ, even a little, numbers that differ, so that they spread over the buckets.</p>
 <h3>Watch for</h3>
-<p>Two different words can still get the same number, and many more get the same bucket: tea is in bucket 0 with mix, and so are many other words. So a table compares the words themselves, with strcmp, before it trusts a node, as find compared the ids in Lesson 23.2.</p>
+<p>Two different words can still get the same number, and many more get the same bucket: tea is in bucket 0 with mix, and so are many other words. So a table compares the words themselves, with strcmp (<a href="../../arrays-text/lesson-6/">Lesson 5.6</a>), before it trusts a node, as find compared the ids in <a href="../lesson-2/">Lesson 23.2</a>.</p>
 <p class="takeaway"><strong>Remember:</strong> A hash function for text uses every letter, in order: h = h × 31 + letter. The same word always gives the same number. Take that number % the number of buckets.</p>
 </div>
 <details class="lesson-try" open>
