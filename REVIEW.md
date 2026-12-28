@@ -223,7 +223,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
 | Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `dfa277d78b91712d16cc11320959c1040d27f6cc` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
-| Linux manual pages, `site/manuals/` | Debian 12 `manpages-dev` and `manpages` 6.03-2 (source package `manpages` 6.03-2), pinned by SHA-256 in `site/manuals/packages.lock`; converted with mandoc by shared's `platform/manuals` at the shared revision above | Each page under the licence its own header names: `Linux-man-pages-copyleft` (15 pages), `GPL-2.0-or-later` (printf(3), ascii(7)), `BSD-4-Clause-UC` (fopen(3), fclose(3), fread(3)), `BSD-3-Clause` (operator(7)). Format converted, anchors and links added, text unchanged. Shipped, with each licence text, Debian's copyright file and the unmodified roff. | Keep each page's notice, licence text and source with it; rebuild only from the pinned packages; keep the University of California acknowledgement in `site/manuals/NOTICE.md`. |
+| Linux manual pages, `site/manuals/` | Debian 12 `manpages-dev` and `manpages` 6.03-2 (source package `manpages` 6.03-2), pinned by SHA-256 in `site/manuals/packages.lock`; converted with mandoc by shared's `platform/manuals` at the shared revision above | Each page under the licence its own header names: `Linux-man-pages-copyleft` (15 pages), `GPL-2.0-or-later` (printf(3), ascii(7)), `BSD-4-Clause-UC` (fopen(3), fread(3)); fclose(3) left out, see the dated entry below, `BSD-3-Clause` (operator(7)). Format converted, anchors and links added, text unchanged. Shipped, with each licence text, Debian's copyright file and the unmodified roff. | Keep each page's notice, licence text and source with it; rebuild only from the pinned packages; keep the University of California acknowledgement in `site/manuals/NOTICE.md`. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
 No third-party manual texts other than the Linux manual pages above, no CUDA
@@ -1026,15 +1026,15 @@ On 2026-12-28 the owner approved shipping the Linux man-pages project's pages fr
 with the course, with their licence notices, shown in the shared manual reader. CUDA, the
 GNU C manual and the GDB manual stay links only.
 
-- **What ships.** `site/manuals/`: 21 pages from `manpages-dev` and `manpages` 6.03-2. Section 3:
+- **What ships.** `site/manuals/`: 20 pages from `manpages-dev` and `manpages` 6.03-2. Section 3:
   printf, scanf, fgetc (for fgets), strlen, strcmp, strspn (for strcspn), strchr, strcpy, malloc,
-  qsort, bsearch, fopen, fclose, fread, assert, NULL(3const), void(3type), intN_t(3type) and
+  qsort, bsearch, fopen, fread, assert, NULL(3const), void(3type), intN_t(3type) and
   size_t(3type). Section 7: operator and ascii. With them: each licence text, Debian's copyright
   file for `manpages` 6.03-2, the roff of each page as the package installs it, `NOTICE.md` and
   `LICENCES.md`. About 680 KB, in `site/course-files.json`, so a saved copy has them.
 - **Licences, read in each page's header.** Debian's copyright file agrees with each page's SPDX
   line; it calls the same licences GPL-2+, BSD-4-clause and BSD-3-clause (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
-  printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3), fclose(3) and fread(3); `NOTICE.md` carries
+  printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3) and fread(3); `NOTICE.md` carries
   the acknowledgement its third clause asks for. `BSD-3-Clause`: operator(7). The texts come from
   the `LICENSES/` folder of the `manpages` source package, and GPL-2 from Debian's
   `common-licenses`. `pages.json` records, for each page, the strings that the build must find in
@@ -1045,10 +1045,20 @@ GNU C manual and the GDB manual stay links only.
   text unchanged.", naming this course. The man-pages copyleft licence and both BSD licences ask
   for their notice in every copy, so those pages also carry the licence text in the notice.
 - **Text unchanged (LC-6).** mandoc converts the text. The build stops if adding ids and links
-  changes it. 15 pages have font macros (.BR and the like) inside their ATTRIBUTES table, which mandoc
-  would print outside their cells: assert, bsearch, fclose, fgetc, fopen, fread, malloc, printf,
+  changes it. 14 pages have font macros (.BR and the like) inside their ATTRIBUTES table, which mandoc
+  would print outside their cells: assert, bsearch, fgetc, fopen, fread, malloc, printf,
   qsort, scanf, strchr, strcmp, strcpy, strlen and strspn. They are written as the same fonts
   inline, and each page's rendering notes list each line.
+- **fclose(3) left out (LC-9), the owner's decision on 2026-12-28.** Debian's page has a paragraph
+  that upstream does not: `debian/patches/0001-fclose.3.patch`, reviewed and rejected upstream
+  (Debian#67239), credited to H. S. Teoh in `debian/changelog` 3.19-1. Its licence is not recorded,
+  and the only stanza of `debian/copyright` that covers the patch, `debian/*` under GPL-2+,
+  conflicts with the page's BSD-4-Clause-UC. A page whose licence is unclear is left out, so
+  `pages.json` lists fclose(3) under `left_out` with the reason, which `LICENCES.md` shows. The
+  `fclose` entry has no page to read here and keeps its link to man7.org. fopen(3) and fread(3)
+  still need the BSD-4-Clause-UC text and the acknowledgement, so both stay. Follow-up: ship
+  upstream man-pages 6.03 `fclose.3`, without the Debian patch, once the shared tool can take a
+  page from the upstream source.
 - **Checked on every build (LC-10).** `manual_set.py check`, in the inputs job of verify.yml, runs
   shared's `check.py` on the committed set and checks that each entry's page and part is there.
 - **Runtime overlap.** `manuals/licences/GPL-2.0.txt` has the same bytes as the runtime's

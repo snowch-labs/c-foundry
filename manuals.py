@@ -349,7 +349,8 @@ MANUALS = [
 ]
 # The page of the course's manual set (manuals/) that an entry's button "Read ... here" opens, and the
 # part of it. The set has the Linux man-pages project's pages from Debian 12; tests/test_manuals.py checks
-# that each page and part is in manuals/index.json. The entry \n has none: no page explains it.
+# that each page and part is in manuals/index.json. The entry \n has none: no page explains it. Nor has
+# fclose: its page is left out of the set (see manuals/LICENCES.md), so the entry has only its link.
 READ = {
     'printf': ('printf.3', 'description'), 'fprintf': ('printf.3', 'description'), 'snprintf': ('printf.3', 'return-value'),
     '%d': ('printf.3', 'd'), '%u': ('printf.3', 'o'), '%x': ('printf.3', 'o'), '%lld': ('printf.3', 'll'), '%zu': ('printf.3', 'z'),
@@ -359,7 +360,7 @@ READ = {
     'strchr': ('strchr.3', 'return-value'), 'strcpy': ('strcpy.3', 'caveats'),
     'malloc': ('malloc.3', 'malloc'), 'realloc': ('malloc.3', 'realloc'), 'free': ('malloc.3', 'free'),
     'qsort': ('qsort.3', 'description'), 'bsearch': ('bsearch.3', 'return-value'),
-    'fopen': ('fopen.3', 'description'), 'fclose': ('fclose.3', 'return-value'), 'fwrite': ('fread.3', 'description'), 'fread': ('fread.3', 'return-value'),
+    'fopen': ('fopen.3', 'description'), 'fwrite': ('fread.3', 'description'), 'fread': ('fread.3', 'return-value'),
     'assert': ('assert.3', 'description'), 'null': ('NULL.3const', 'description'), 'void-pointer': ('void.3type', 'description'),
     'fixed-width': ('intN_t.3type', 'description'), 'char': ('ascii.7', 'description'),
     **{key: ('operator.7', 'description') for key in ('divide', 'remainder', 'cast', 'increment', 'add-to', 'shift', 'bit-and', 'bit-or', 'bit-not',

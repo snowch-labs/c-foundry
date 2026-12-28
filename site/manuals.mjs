@@ -1054,8 +1054,6 @@ export const REFERENCE = {
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/fclose.3.html",
    "words": "file close end",
-   "page": "fclose.3",
-   "anchor": "return-value",
    "first": "lesson 13.1"
   },
   {

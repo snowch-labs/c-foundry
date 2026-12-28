@@ -21,7 +21,6 @@ Each page's notice block gives its copyright lines, its licence and links to its
 | qsort(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/qsort.3](source/manpages-6.03-2/installed/usr/share/man/man3/qsort.3) |
 | bsearch(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/bsearch.3](source/manpages-6.03-2/installed/usr/share/man/man3/bsearch.3) |
 | fopen(3) | manpages-dev 6.03-2 | `BSD-4-Clause-UC` | [BSD-4-Clause-UC.txt](licences/BSD-4-Clause-UC.txt) | [manpages-6.03-2/installed/usr/share/man/man3/fopen.3](source/manpages-6.03-2/installed/usr/share/man/man3/fopen.3) |
-| fclose(3) | manpages-dev 6.03-2 | `BSD-4-Clause-UC` | [BSD-4-Clause-UC.txt](licences/BSD-4-Clause-UC.txt) | [manpages-6.03-2/installed/usr/share/man/man3/fclose.3](source/manpages-6.03-2/installed/usr/share/man/man3/fclose.3) |
 | fread(3) | manpages-dev 6.03-2 | `BSD-4-Clause-UC` | [BSD-4-Clause-UC.txt](licences/BSD-4-Clause-UC.txt) | [manpages-6.03-2/installed/usr/share/man/man3/fread.3](source/manpages-6.03-2/installed/usr/share/man/man3/fread.3) |
 | assert(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/assert.3](source/manpages-6.03-2/installed/usr/share/man/man3/assert.3) |
 | NULL(3const) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/NULL.3const](source/manpages-6.03-2/installed/usr/share/man/man3/NULL.3const) |
@@ -32,4 +31,4 @@ Each page's notice block gives its copyright lines, its licence and links to its
 | ascii(7) | manpages 6.03-2 | `GPL-2.0-or-later` | [GPL-2.0.txt](licences/GPL-2.0.txt) | [manpages-6.03-2/installed/usr/share/man/man7/ascii.7](source/manpages-6.03-2/installed/usr/share/man/man7/ascii.7) |
 
 This product includes software developed by the University of California, Berkeley and its contributors
-(fopen(3), fclose(3) and fread(3), whose licence, BSD-4-Clause-UC, asks for this acknowledgement in advertising materials).
+(fopen(3) and fread(3), whose licence, BSD-4-Clause-UC, asks for this acknowledgement in advertising materials).

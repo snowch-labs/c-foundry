@@ -118,6 +118,7 @@ class Manuals(unittest.TestCase):
 
     def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
         """The set has a page for each function, type and sign whose link goes to a Linux manual page.
-        Only the sign \\n has none: no page of the set explains it."""
+        The sign \\n has none: no page of the set explains it. Nor has fclose: its page is left out, for its
+        licence (site/manuals/LICENCES.md), and the entry keeps its link to man7.org."""
         missing = {entry['id'] for entry in manuals.ENTRIES if entry['manual'] == 'Linux' and 'page' not in entry}
-        self.assertEqual(missing, {'newline'})
+        self.assertEqual(missing, {'newline', 'fclose'})

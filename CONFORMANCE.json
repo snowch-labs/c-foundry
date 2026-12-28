@@ -1117,7 +1117,7 @@
     },
     "LC-6": {
       "verdict": "meets",
-      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside the ATTRIBUTES table of 15 pages: assert, bsearch, fclose, fgetc, fopen, fread, malloc, printf, qsort, scanf, strchr, strcmp, strcpy, strlen and strspn)."
+      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside the ATTRIBUTES table of 14 pages: assert, bsearch, fgetc, fopen, fread, malloc, printf, qsort, scanf, strchr, strcmp, strcpy, strlen and strspn)."
     },
     "LC-7": {
       "verdict": "meets",
@@ -1129,7 +1129,7 @@
     },
     "LC-9": {
       "verdict": "meets",
-      "evidence": "No page's licence was unclear: each of the 21 pages names its licence by an SPDX line whose text is in the manpages source package. The set has no left_out entry."
+      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, LICENCES.md shows it, and shared's check.py checks that it is listed and not in the set. REVIEW.md records the decision."
     },
     "LC-10": {
       "verdict": "meets",
