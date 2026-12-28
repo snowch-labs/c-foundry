@@ -13,9 +13,13 @@ export const STARTED_KEY = 'c-foundry:linux-started';
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 // Once in a reading window: after an idle stop or Free memory, Linux waits for the learner.
 let tried = false;
+// The start of its own that is due, if any. While one is, the line offers none, so it
+// does not flash and move. Leaving the lesson cancels it, and the next lesson starts Linux.
+let due = null;
 const STARTING = 'Linux and the C compiler are starting. The first start can take a few minutes.';
 // Once Linux has been ready in this browser, a start reads its files from the device.
 const AGAIN = 'Linux and the C compiler are starting.';
+const STOPPED = 'Linux starts on your first Build and run.';
 const SLOW = 'The network is slow. Linux is still downloading…';
 
 // The words and whether "Start it now" is offered. `slow` is the runtime's own
@@ -27,7 +31,9 @@ export function linuxState(runner, slow = false, before = false) {
   }
   if (runner.busy) return {text: 'Linux is building and running your program.', start: false};
   if (runner.state === 'ready') return {text: 'Linux is running, and waits for your program.', start: false};
-  return {text: runner.reason, start: true};
+  // Short, so that with "Start it now" it fits two lines on a phone and nothing moves.
+  // A failed start says why, in the runner's own words.
+  return {text: runner.failed ? runner.reason : STOPPED, start: true};
 }
 
 // Puts the line in the lesson of `main`, after its introduction. Returns what
@@ -50,7 +56,7 @@ export function mountLinuxLine(main, runner, runtime) {
     if (text.textContent !== state.text) text.textContent = state.text;
     // Focus that was on the button goes to the line, not to the top of the page.
     if (!state.start && document.activeElement === button) { line.tabIndex = -1; line.focus({preventScroll: true}); }
-    button.hidden = !state.start;
+    button.hidden = !state.start || Boolean(due);
     box.classList.toggle('is-ready', runner.state === 'ready');
     // The runtime says when its files stop coming. Its frame is opened only by a start.
     if (runner.state === 'starting' && !heard) {
@@ -72,9 +78,10 @@ export function mountLinuxLine(main, runner, runtime) {
   };
   runner.addEventListener('change', draw);
   runner.addEventListener('change', remember);
+  startEarly(runner, () => box.isConnected, draw);
   draw();
-  startEarly(runner);
   return () => {
+    if (due) { due = null; tried = false; }
     runner.removeEventListener('change', draw);
     runner.removeEventListener('change', remember);
     unhear?.();
@@ -88,12 +95,18 @@ export function mayStartEarly({saveData, boots, state, failed}) {
   return !saveData && boots === 0 && state === 'stopped' && !failed;
 }
 
-function startEarly(runner) {
+// `here` says whether the lesson is still on the page: the learner may have left it.
+function startEarly(runner, here, redraw) {
   const facts = () => ({saveData: navigator.connection?.saveData === true, boots: runner.boots, state: runner.state, failed: runner.failed});
   if (tried || !mayStartEarly(facts())) return;
   tried = true;
+  const mine = due = {};
   // Quiet: the code runner's introduction waits for the first Build and run.
-  const go = () => { if (mayStartEarly(facts())) runner.start({quiet: true}); };
+  const go = () => {
+    if (due !== mine || !here()) return;
+    due = null;
+    if (mayStartEarly(facts())) runner.start({quiet: true}); else redraw();
+  };
   // Once the page has settled, so the lesson draws first.
   const soon = () => (globalThis.requestIdleCallback ?? (act => setTimeout(act, 200)))(go, {timeout: 1000});
   if (document.visibilityState === 'visible') soon();

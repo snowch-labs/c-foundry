@@ -213,6 +213,13 @@ async function verify(browser) {
     await page.waitForURL(root + 'chapters/first-program/');
     await page.locator('.lessons a[href="lesson-1/"]').click();
     await page.waitForURL(root + 'chapters/first-program/lesson-1/');
+    // With Save-Data Linux is stopped and the line offers "Start it now". Even at 320 px it
+    // fits the line's two reserved lines, so the steps do not move when Linux starts.
+    await page.setViewportSize({width: 320, height: 800});
+    assert.equal(await page.locator('[data-linux-start]').isVisible(), true);
+    assert.ok(await page.locator('.linux-line-text').evaluate(p => p.getBoundingClientRect().height <= parseFloat(getComputedStyle(p).minHeight) + 0.5),
+      'the stopped line fits its reserved height');
+    await page.setViewportSize({width: 390, height: 800});
     await page.locator('#lesson-1 [data-step=fix] .step-title button').click();
     await page.locator('#lesson-1 [data-donebar]').waitFor();
     assert.match(await page.textContent('#lesson-1 [data-donebar]'), /Lesson 1\.1 done\./);

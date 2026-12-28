@@ -306,9 +306,10 @@ const BOOT = 370000;
       assert.ok(await page.locator('#source-and-licences').isVisible());
       await page.evaluate(() => dispatchEvent(new Event('afterprint')));
       assert.equal(await page.locator('#source-and-licences').isVisible(), false);
-      await sources(ch2 + 'lesson-3/');
       // The lesson starts Linux by itself (linux-line.mjs); the link starts no other.
-      assert.ok((await runner()).boots <= 1);
+      await page.waitForFunction(() => window.cFoundryCodeRunner.boots === 1);
+      await sources(ch2 + 'lesson-3/');
+      assert.equal((await runner()).boots, 1);
       // An address that names the block opens it.
       await page.goto('about:blank');
       await page.goto(ch2 + 'lesson-3/#source-and-licences');

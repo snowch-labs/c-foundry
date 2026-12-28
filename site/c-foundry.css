@@ -33,7 +33,7 @@
 .output-title{font-size:1rem;margin:.9rem 0 0}
 .linux-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:.6rem 0;font-size:var(--small);color:var(--muted)}
 .linux-line-text{flex:1 1 16rem;margin:0;min-height:3em;line-height:1.5}
-.linux-start{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.15em;cursor:pointer}.linux-start[hidden]{display:none}
+.linux-start{display:inline;min-height:0;line-height:inherit;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:.15em;cursor:pointer}.linux-start[hidden]{display:none}
 .linux-line-text:focus{outline:none}
 @media print{.linux-line{display:none}}
 .page-note,.page-predicted{margin:.35rem 0;overflow-wrap:anywhere}

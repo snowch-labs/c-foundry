@@ -943,7 +943,7 @@ console.log(JSON.stringify({
         self.assertIsNotNone(node)
         script = '''
 const {linuxState} = await import(process.argv[1]);
-const at = (state, job = null, more = {}) => ({state, job, reason: 'Linux starts on your first Build and run.',
+const at = (state, job = null, more = {}) => ({state, job, reason: 'Shell words.',
   get busy() { return ['starting', 'compiling', 'running'].includes(state); }, ...more});
 console.log(JSON.stringify([
   linuxState(at('stopped')),
@@ -953,14 +953,16 @@ console.log(JSON.stringify([
   linuxState(at('running', {preparing: false})),
   linuxState(at('ready')),
   linuxState(at('starting', {preparing: true}), false, true),
+  linuxState(at('stopped', null, {failed: true, reason: 'Linux could not be loaded.'})),
 ]));
 '''
         result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        stopped, starting, slow, build, running, ready, again = json.loads(result.stdout)
+        stopped, starting, slow, build, running, ready, again, failed = json.loads(result.stdout)
         self.assertEqual(again['text'], 'Linux and the C compiler are starting.')
         self.assertEqual(stopped, {'text': 'Linux starts on your first Build and run.', 'start': True})
+        self.assertEqual(failed, {'text': 'Linux could not be loaded.', 'start': True})
         self.assertEqual(starting, {'text': 'Linux and the C compiler are starting. The first start can take a few minutes.', 'start': False})
         self.assertTrue(slow['text'].startswith('The network is slow.'))
         self.assertTrue(build['text'].endswith(' Then your program builds.'))
