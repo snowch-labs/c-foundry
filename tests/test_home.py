@@ -13,8 +13,8 @@ import contents
 
 ROOT = Path(__file__).resolve().parents[1]
 # The chapters in course order, and the lessons and tasks in all of them.
-CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'first-gpu']
-TOTAL = 6 + 6 + 10 + 8 + 8 + 8 + 9 + 8 + 7 + 8 + 7 + 8 + 8 + 7 + 7 + 7 + 7 + 7 + 8 + 8 + 8 + 7 + 8 + 7
+CHAPTERS = ['first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'lines-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'first-gpu']
+TOTAL = 6 + 6 + 10 + 8 + 8 + 8 + 9 + 8 + 7 + 8 + 7 + 8 + 8 + 7 + 7 + 7 + 7 + 7 + 8 + 8 + 8 + 7 + 8 + 8 + 7
 
 
 class HomeContents(unittest.TestCase):
