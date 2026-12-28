@@ -14,6 +14,8 @@ import taught
 from program_files import compiler as host_compiler, write_program
 
 ROOT = Path(__file__).resolve().parents[1]
+# The guest's limit on every file a command writes, the program's output included.
+GUEST_FILE_BYTES = int(re.search(r'MAX_SOURCE_BYTES = (\d+) \* 1024', (ROOT/'site/chapters/messages.mjs').read_text())[1]) * 1024
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
 # builds every lesson's code and Try it edits with both compilers in the guest.
 GCC_ONLY = {
@@ -192,13 +194,26 @@ def host_build(gcc, source, werror=False, limit=3):
                                   capture_output=True, text=True, timeout=30)
         if compiled.returncode:
             return compiled, None
-        try:
-            # In its own folder, as in the guest: the programs of Chapter 13 write files there.
-            executed = subprocess.run([str(root/'program')], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', timeout=limit)
-        except subprocess.TimeoutExpired:
-            # As timeout reports it in the guest: a loop that never ends.
-            executed = subprocess.CompletedProcess(['program'], 124, '', '')
-        return compiled, executed
+        # The guest limits every file a command writes, its output included, to 48 KB
+        # (site/chapters/messages.mjs). The output goes to files here too, as a pipe has
+        # no such limit: a program that prints without end stops at 48 KB, as on the page,
+        # instead of writing hundreds of megabytes in the time it is given.
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            try:
+                # In its own folder, as in the guest: the programs of Chapter 13 write files there.
+                # ulimit -f counts blocks of 512 bytes, as in the guest's ulimit -f 96.
+                executed = subprocess.run(['sh', '-c', 'ulimit -f %d && exec ./program' % (GUEST_FILE_BYTES // 512)],
+                                          cwd=root, stdout=out, stderr=err, timeout=limit)
+            except subprocess.TimeoutExpired:
+                # As timeout reports it in the guest: a loop that never ends.
+                return compiled, subprocess.CompletedProcess(['program'], 124, '', '')
+            text = []
+            for file in (out, err):
+                file.seek(0)
+                text.append(file.read().decode('utf-8', errors='replace'))
+        # A signal as the guest's shell reports it: 139 for a segmentation fault, 153 past the limit.
+        status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
+        return compiled, subprocess.CompletedProcess(['program'], status, *text)
 
 
 class FixParser(HTMLParser):
@@ -997,6 +1012,39 @@ console.log(JSON.stringify({
         self.assertEqual(json.loads(result.stdout), {'back': True, 'first': False, 'noIntro': False, 'saveData': False,
                                                      'again': False, 'failed': False, 'nothingKept': False, 'keepOff': False})
 
+    def test_long_output_is_checked_in_time(self):
+        """The guest stops a program's output at 48 KB. The page checks that much output at once,
+        even a long run of spaces or of newlines before the last letter, for which a pattern such
+        as /[ \\t]+$/ takes time that grows with the square of the run."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const m = await import(process.argv[1]);
+const bytes = Number(process.argv[2]);
+const spec = {target: 'x', faulty: 'int main(void) {}', hints: [{phase: 'output', output: 'x$'}]};
+const started = performance.now();
+const values = {
+  spaces: m.compareOutput(' '.repeat(bytes - 2) + 'x\\n', 'x'),
+  newlines: m.compareOutput('\\n'.repeat(bytes - 2) + 'x\\n', 'x'),
+  trailing: m.compareOutput('x' + ' '.repeat(bytes - 2) + '\\n', 'x'),
+  hintSpaces: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: ' '.repeat(bytes - 3) + 'x\\ny\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
+  hintNewlines: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: 'y' + '\\n'.repeat(bytes - 3) + 'x\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
+  inputs: m.judgeInputs([{lines: [], turns: ['x'], end: true}], [{turns: [' '.repeat(bytes - 2) + 'x'], state: 'exit', status: 0, err: ''}]).pass
+};
+values.ms = performance.now() - started;
+console.log(JSON.stringify(values));
+'''
+        url = (ROOT/'site/chapters/messages.mjs').as_uri()
+        result = subprocess.run([node, '--input-type=module', '-e', script, url, str(GUEST_FILE_BYTES)],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        values = json.loads(result.stdout)
+        self.assertLess(values.pop('ms'), 250)
+        self.assertEqual(values, {'spaces': 'Line 1 of your output differs from the target in its spaces.',
+                                  'newlines': 'Line 1 of your output differs from the target.',
+                                  'trailing': 'Your output matches the target, apart from a space at the end of line 1, which the check ignores.',
+                                  'hintSpaces': 0, 'hintNewlines': 0, 'inputs': False})
+
     def test_runner_messages(self):
         node = shutil.which('node')
         self.assertIsNotNone(node)
@@ -1125,9 +1173,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                         self.assertIn(step['starterBuildFails'], compiled.stderr)
                         continue
                     self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                    # Lesson 4.7 starts with a program that stops itself. A shell reports the signal as 128 more.
-                    status = executed.returncode if executed.returncode >= 0 else 128 - executed.returncode
-                    self.assertEqual(status, step.get('starterStatus', 0), executed.stderr)
+                    # Lesson 4.7 starts with a program that stops itself: host_build reports the signal as the shell does.
+                    self.assertEqual(executed.returncode, step.get('starterStatus', 0), executed.stderr)
                     # In the guest the shell adds the line Aborted, or Segmentation fault.
                     self.assertIn(step.get('starterError', '').removesuffix('\nAborted').replace('Segmentation fault', ''), executed.stderr)
                     self.assertEqual(executed.stdout.rstrip('\n'), step['starter'])

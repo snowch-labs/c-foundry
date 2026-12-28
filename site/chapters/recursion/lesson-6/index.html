@@ -7,15 +7,15 @@
 <title>18.6 A tree in a table · Chapter 18 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f5ad8ed9cd33">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f5ad8ed9cd33">
-<script src="../../../theme.js?v=f5ad8ed9cd33"></script>
-<script type="module" src="../../../app.mjs?v=f5ad8ed9cd33"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=70cead43802b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=70cead43802b">
+<script src="../../../theme.js?v=70cead43802b"></script>
+<script type="module" src="../../../app.mjs?v=70cead43802b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 18: Recursion</a> <span>Lesson 6 of 6</span></p>
@@ -184,6 +184,7 @@ int main(void) {
 - - Eve
 - Cy</pre>
 <template data-fix-hint data-phase="timeout">The program ran on and on: the calls of list did not end. Does each call go to a person who works for k, one step further down?</template>
+<template data-fix-hint data-phase="status" data-when-output="^(- ){20}[A-Z]">The program ran on and on: the calls of list did not end. Does each call go to a person who works for k, one step further down?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that sets boss.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Eve's boss to Ben, and Output did not show Eve with two -. Does the call for each person get one step more than the call for their boss?</template>
 <template data-hint-general>Follow the call for Ben on paper. Ben works for Ada, one step down, so how many - should Ben get, and which step does the call on line 14 give him?</template>
