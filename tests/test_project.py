@@ -46,15 +46,15 @@ class Projects(unittest.TestCase):
             self.assertIn(f'href="projects/{item["folder"]}/"', (ROOT/'site/index.html').read_text())
 
     def test_a_planned_project_is_a_plain_row(self):
-        """Parts 3 and 4 get their project when their chapters are written (issue 105). Until then the
+        """Part 4 gets its project when its chapters are written (issue 105). Until then the
         row is text marked Planned, as a planned chapter is: no link, no data-project, nothing that counts."""
         plan = contents.read_plan()
-        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [3, 4])
+        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [4])
         home = (ROOT/'site/index.html').read_text()
         row = ('<li><span class="home-planned"><span class="n"></span> <span class="what">Optional project</span> '
                '<span class="state">Planned</span></span></li>')
-        self.assertEqual(home.count(row), 2)
-        for number in (3, 4):
+        self.assertEqual(home.count(row), 1)
+        for number in (4,):
             part = home.split('<span class="home-label">Part ')[number]
             rows = part[part.index('<ol class="home-rows">'):part.index('</ol>')]
             # Last in its part, after the chapters.
@@ -133,7 +133,7 @@ class Projects(unittest.TestCase):
         if node is None:
             self.skipTest('Node.js is unavailable')
         tries = json.loads((ROOT/'tests/project-tries.json').read_text())['tries']
-        self.assertEqual(len(tries), 19)
+        self.assertEqual(len(tries), 39)
         for item in tries:
             with self.subTest(project=item['project'], step=item['step'], name=item['name']):
                 page = PAGES[item['project']]

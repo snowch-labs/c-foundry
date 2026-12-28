@@ -241,6 +241,290 @@
    ],
    "phase": "output",
    "hint": "The page cut off the last byte"
+  },
+  {
+   "project": "list-in-order",
+   "step": 1,
+   "name": "a search from the end",
+   "from": 0,
+   "replace": [
+    [
+     "for (int p = 0; p < count; p++) {\n        *looks",
+     "for (int p = count - 1; p >= 0; p--) {\n        *looks"
+    ]
+   ],
+   "phase": "output",
+   "hint": "One find looked at more rows than a binary search needs."
+  },
+  {
+   "project": "list-in-order",
+   "step": 1,
+   "name": "the middle row kept when its id is equal",
+   "from": 1,
+   "replace": [
+    [
+     "if (rows[mid].id < id) {\n            lo = mid + 1;",
+     "if (rows[mid].id <= id) {\n            lo = mid + 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "looks found a wrong answer from find"
+  },
+  {
+   "project": "list-in-order",
+   "step": 1,
+   "name": "no looks counted",
+   "from": 1,
+   "replace": [
+    [
+     "        *looks = *looks + 1;\n        if (rows[mid]",
+     "        if (rows[mid]"
+    ],
+    [
+     "        *looks = *looks + 1;\n        if (rows[lo]",
+     "        if (rows[lo]"
+    ]
+   ],
+   "phase": "output",
+   "hint": "find counted no looks."
+  },
+  {
+   "project": "list-in-order",
+   "step": 2,
+   "name": "each row at the end",
+   "from": 2,
+   "replace": [
+    [
+     "    int p = place(id);\n",
+     "    int p = count;\n"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The rows are still in the order in which you added them."
+  },
+  {
+   "project": "list-in-order",
+   "step": 2,
+   "name": "a taken id not refused",
+   "from": 2,
+   "replace": [
+    [
+     "    if (p < count && rows[p].id == id) {\n        return 0;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "The table has id 5 already"
+  },
+  {
+   "project": "list-in-order",
+   "step": 2,
+   "name": "the rows moved from the place on",
+   "from": 2,
+   "replace": [
+    [
+     "for (int k = count; k > p; k--) {\n        rows[k] = rows[k - 1];",
+     "for (int k = p; k < count; k++) {\n        rows[k + 1] = rows[k];"
+    ]
+   ],
+   "phase": "output",
+   "hint": ""
+  },
+  {
+   "project": "list-in-order",
+   "step": 2,
+   "name": "no row moved",
+   "from": 2,
+   "replace": [
+    [
+     "        rows[k] = rows[k - 1];\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "A row with id 0, no name and age 0 is an empty place"
+  },
+  {
+   "project": "list-in-order",
+   "step": 2,
+   "name": "the index goes the wrong way",
+   "from": 2,
+   "replace": [
+    [
+     "for (int k = count; k > p; k--) {",
+     "for (int k = count; k > p; k++) {"
+    ]
+   ],
+   "phase": "status",
+   "hint": "Your program stopped with an error."
+  },
+  {
+   "project": "list-in-order",
+   "step": 3,
+   "name": "count smaller, no row moved",
+   "from": 3,
+   "replace": [
+    [
+     "        rows[k] = rows[k + 1];\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "Id 20 is still there, and the last row is gone."
+  },
+  {
+   "project": "list-in-order",
+   "step": 3,
+   "name": "count not smaller",
+   "from": 3,
+   "replace": [
+    [
+     "    count--;\n    return 1;",
+     "    return 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "A row shows twice."
+  },
+  {
+   "project": "list-in-order",
+   "step": 4,
+   "name": "rows sorted in place",
+   "from": 4,
+   "replace": [
+    [
+     "        print(&order[p]);\n    }\n}\n\nint ages",
+     "        rows[p] = order[p];\n        print(&order[p]);\n    }\n}\n\nint ages"
+    ]
+   ],
+   "phase": "output",
+   "hint": "show printed the members by age."
+  },
+  {
+   "project": "list-in-order",
+   "step": 4,
+   "name": "a row moved past one of the same age",
+   "from": 4,
+   "replace": [
+    [
+     "order[k - 1].age > r.age",
+     "order[k - 1].age >= r.age"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Two members of the same age came in the wrong order"
+  },
+  {
+   "project": "list-in-order",
+   "step": 4,
+   "name": "oldest first",
+   "from": 4,
+   "replace": [
+    [
+     "order[k - 1].age > r.age",
+     "order[k - 1].age < r.age"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The oldest member came first."
+  },
+  {
+   "project": "list-in-order",
+   "step": 4,
+   "name": "the rows of rows printed",
+   "from": 4,
+   "replace": [
+    [
+     "        print(&order[p]);\n    }\n}\n\nint ages",
+     "        print(&rows[p]);\n    }\n}\n\nint ages"
+    ]
+   ],
+   "phase": "output",
+   "hint": "byage printed the members in the order of their ids."
+  },
+  {
+   "project": "list-in-order",
+   "step": 4,
+   "name": "no older row moved",
+   "from": 4,
+   "replace": [
+    [
+     "            order[k] = order[k - 1];\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "A row with id 0, no name and age 0 is an empty place"
+  },
+  {
+   "project": "list-in-order",
+   "step": 5,
+   "name": "To left out",
+   "from": 5,
+   "replace": [
+    [
+     "int q = first(to + 1);",
+     "int q = first(to);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Ann and Cy are 34, and To is 34"
+  },
+  {
+   "project": "list-in-order",
+   "step": 5,
+   "name": "From left out",
+   "from": 5,
+   "replace": [
+    [
+     "int p = first(from);",
+     "int p = first(from + 1);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Ben and Dee are 20, and From is 20"
+  },
+  {
+   "project": "list-in-order",
+   "step": 5,
+   "name": "the copy not sorted",
+   "from": 5,
+   "replace": [
+    [
+     "    sort_by_age();\n    int p = first(from);",
+     "    int p = first(from);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "ages printed no member."
+  },
+  {
+   "project": "list-in-order",
+   "step": 5,
+   "name": "From above To",
+   "from": 5,
+   "replace": [
+    [
+     "    if (q < p) {\n        return 0;\n    }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "ages handed back a number below 0."
+  },
+  {
+   "project": "list-in-order",
+   "step": 5,
+   "name": "one too many",
+   "from": 5,
+   "replace": [
+    [
+     "    return q - p;",
+     "    return q - p + 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": ""
   }
  ]
 }

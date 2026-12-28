@@ -135,15 +135,17 @@ async function verify(browser) {
     assert.equal(await page.locator('main > details.home-part').count(), await parts.count());
     assert.match(await parts.last().locator('> summary').innerText(), /^Part\s*\d+\s+A larger database$/);
     await parts.evaluateAll(all => all.forEach(part => { part.open = true; }));
-    // Parts 2 and 3 are written to their ends, Chapters 15 and 20; Part 3 plans its project.
+    // Parts 2 and 3 are written to their ends, Chapters 15 and 20, and end with their projects.
     const second = await parts.nth(1).ariaSnapshot();
     assert.match(second, /link "Chapter 15 Finding faults"/);
     assert.doesNotMatch(second, /Planned/);
-    assert.match(await parts.nth(2).ariaSnapshot(), /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*link "Chapter 20 Trying, choosing, remembering"[^]*Optional project Planned/);
-    // Part 2 ends with its project, a link. Parts 3 and 4 end with a planned project: text, as a planned chapter is.
+    const third = await parts.nth(2).ariaSnapshot();
+    assert.match(third, /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*link "Chapter 20 Trying, choosing, remembering"[^]*link "Project: a list in order Optional"/);
+    // Parts 2 and 3 end with their project, a link. Part 4 ends with a planned project: text, as a planned chapter is.
     assert.match(second, /link "Project: high scores in a file Optional"'?:\s*- \/url: projects\/high-scores\/\s*$/);
-    for (const n of [2, 3]) assert.match(await parts.nth(n).ariaSnapshot(), /- listitem: Optional project Planned\s*$/);
-    assert.equal(await page.locator('main [data-project]').count(), 2);
+    assert.match(third, /link "Project: a list in order Optional"'?:\s*- \/url: projects\/list-in-order\/\s*$/);
+    assert.match(await parts.nth(3).ariaSnapshot(), /- listitem: Optional project Planned\s*$/);
+    assert.equal(await page.locator('main [data-project]').count(), 3);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
