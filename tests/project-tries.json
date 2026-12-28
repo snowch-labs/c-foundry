@@ -254,7 +254,7 @@
     ]
    ],
    "phase": "output",
-   "hint": "One find looked at more rows than a binary search needs."
+   "hint": "One find counted more looks than a binary search needs."
   },
   {
    "project": "list-in-order",
@@ -388,6 +388,20 @@
   },
   {
    "project": "list-in-order",
+   "step": 3,
+   "name": "a removed id read past count",
+   "from": 3,
+   "replace": [
+    [
+     "    if (p < count && rows[p].id == id) {",
+     "    if (rows[p].id == id) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "add says that an id is taken, but that id was removed."
+  },
+  {
+   "project": "list-in-order",
    "step": 4,
    "name": "rows sorted in place",
    "from": 4,
@@ -426,7 +440,7 @@
     ]
    ],
    "phase": "output",
-   "hint": "The oldest member came first."
+   "hint": "The oldest member came first, and the youngest last."
   },
   {
    "project": "list-in-order",
@@ -525,6 +539,20 @@
    ],
    "phase": "output",
    "hint": ""
+  },
+  {
+   "project": "list-in-order",
+   "step": 1,
+   "name": "two looks counted for one row",
+   "from": 1,
+   "replace": [
+    [
+     "        *looks = *looks + 1;\n        if (rows[mid].id < id) {\n            lo = mid + 1;\n        } else {",
+     "        *looks = *looks + 1;\n        if (rows[mid].id < id) {\n            lo = mid + 1;\n        } else {\n            *looks = *looks + 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "One find counted more looks than a binary search needs."
   }
  ]
 }
