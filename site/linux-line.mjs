@@ -40,7 +40,7 @@ export function mountLinuxLine(main, runner, runtime) {
     if (text.textContent !== state.text) text.textContent = state.text;
     // Focus that was on the button goes to the line, not to the top of the page.
     if (!state.start && document.activeElement === button) { text.tabIndex = -1; text.focus({preventScroll: true}); }
-    button.classList.toggle('is-off', !state.start);
+    button.classList.toggle('linux-start-off', !state.start);
     button.disabled = !state.start;
     box.classList.toggle('is-ready', runner.state === 'ready');
     // The runtime says when its files stop coming. Its frame is opened only by a start.
