@@ -29,6 +29,7 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'strategies-1', 'strategies-2', 'strategies-3', 'strategies-4', 'strategies-5', 'strategies-6', 'strategies-7', 'strategies-task',
   'lists-1', 'lists-2', 'lists-3', 'lists-4', 'lists-5', 'lists-6', 'lists-7', 'lists-task',
   'stacks-queues-1', 'stacks-queues-2', 'stacks-queues-3', 'stacks-queues-4', 'stacks-queues-5', 'stacks-queues-6', 'stacks-queues-task',
+  'hash-tables-1', 'hash-tables-2', 'hash-tables-3', 'hash-tables-4', 'hash-tables-5', 'hash-tables-6', 'hash-tables-7', 'hash-tables-task',
   'first-gpu-1', 'first-gpu-2', 'first-gpu-3', 'first-gpu-4', 'first-gpu-5', 'first-gpu-6', 'first-gpu-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
@@ -150,9 +151,9 @@ async function verify(browser) {
     // Parts 2 and 3 end with their project, a link. Part 4 ends with a planned project: text, as a planned chapter is.
     assert.match(second, /link "Project: high scores in a file Optional"'?:\s*- \/url: projects\/high-scores\/\s*$/);
     assert.match(third, /link "Project: a list in order Optional"'?:\s*- \/url: projects\/list-in-order\/\s*$/);
-    // Part 4 starts with Chapters 21 and 22 and plans the rest.
+    // Part 4 starts with Chapters 21 to 23 and plans the rest.
     const fourth = await parts.nth(3).ariaSnapshot();
-    assert.match(fourth, /link "Chapter 21 Growing arrays and linked lists"[^]*link "Chapter 22 Stacks and queues"[^]*Chapter 23 .* Planned/);
+    assert.match(fourth, /link "Chapter 21 Growing arrays and linked lists"[^]*link "Chapter 22 Stacks and queues"[^]*link "Chapter 23 Hash tables"[^]*Chapter 24 .* Planned/);
     assert.match(fourth, /- listitem: Optional project Planned\s*$/);
     assert.equal(await page.locator('main [data-project]').count(), 3);
     const planned = page.locator('.home-rows li:not(:has(a))');
@@ -291,7 +292,7 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 23 is planned');
+    assert.equal(done.title, 'Chapter 24 is planned');
     assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
     assert.equal(done.href, 'chapters/first-gpu/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());

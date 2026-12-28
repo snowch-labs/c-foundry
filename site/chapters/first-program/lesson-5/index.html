@@ -7,15 +7,15 @@
 <title>1.5 What printf returns · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=61e191e80713">
-<link rel="stylesheet" href="../../../c-foundry.css?v=61e191e80713">
-<script src="../../../theme.js?v=61e191e80713"></script>
-<script type="module" src="../../../app.mjs?v=61e191e80713"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f92c0344088b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f92c0344088b">
+<script src="../../../theme.js?v=f92c0344088b"></script>
+<script type="module" src="../../../app.mjs?v=f92c0344088b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 5 of 5</span></p>
@@ -84,7 +84,7 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. The manual counts bytes, which for the letters, digits and symbols in this course is the same as characters. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
+<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. Some versions of the page say bytes, and some say characters. For the letters, digits and symbols in this course, the two counts are the same. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
 <h3>Watch for</h3>
 <p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but <code>printf</code> writes it as one newline.</p>
 <p class="takeaway"><strong>Remember:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what the function returns.</p>
@@ -171,7 +171,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
 </section>
 </details>
 </footer>
