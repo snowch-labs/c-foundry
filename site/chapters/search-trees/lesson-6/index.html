@@ -304,79 +304,32 @@ void put(struct node **link,
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-search-trees-6" data-fix data-fix-no-warnings data-fix-variant-pattern="60 - 10 \* i" data-fix-variant-replacement="80 - 10 * i" data-fix-variant-find="the line that gives each row of down its id" data-fix-variant-change="the ids of down from 60 down to 10 to the ids from 80 down to 30" aria-label="Fix this code">
-<p data-fix-goal>even should lift a child of a row when one side of the row is 2 levels taller. main adds the ids 60, 50 and so on down to 10 to the tree down, and 10 up to 60 to the tree up. Output shows the levels of each tree and then its shape: each row before the rows under it. Both trees should have 3 levels. But down is a chain of 6.</p>
+<section class="lesson-fix" id="fix-search-trees-6" data-fix data-fix-no-warnings data-fix-variant-pattern="struct row b = \{5, &amp;c, NULL\};" data-fix-variant-replacement="struct row b = {4, &amp;c, NULL};" data-fix-variant-find="the line that makes row 5 of the first chain" data-fix-variant-change="that row 5 to row 4" aria-label="Fix this code">
+<p data-fix-goal>even should lift a child of a row when one side of the row is 2 levels taller. main makes three trees by hand: a chain of 9, 5 and 1 on left links; a chain of 1, 5 and 9 on right links; and 6 with 5 on its left, which needs no turn. It hands the top of each to even, and report shows the levels and then the shape, each row before the rows under it. The two chains should end with 2 levels and 5 on top, but the first still has 3, with 9 on top. In this small program, levels counts the levels by walking, as in Lesson 24.4.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>3 levels: 30 20 10 50 40 60
-3 levels: 40 20 10 30 50 60</pre>
+<pre data-fix-target>2 levels: 5 1 9
+2 levels: 5 1 9
+2 levels: 6 5</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
-<pre class="code-block" data-fix-source><code>#file main.c
-#include &lt;stdio.h&gt;
-#include &quot;rows.h&quot;
-// Lifts a child of the row at leads
-// to, if one side is 2 taller.
-void even(struct row **at) {
-    struct row *p = *at;
-    renew(p);
-    if (tilt(p) == 2) {
-        right_up(at);
-    } else if (tilt(p) == 2) {
-        left_up(at);
-    }
-}
-int main(void) {
-    struct row r[12] = {{0}};
-    struct row *down = NULL;
-    struct row *up = NULL;
-    for (int i = 0; i &lt; 6; i++) {
-        r[i].id = 60 - 10 * i;
-        add(&amp;down, &amp;r[i]);
-        r[6 + i].id = 10 + 10 * i;
-        add(&amp;up, &amp;r[6 + i]);
-    }
-    report(down);
-    report(up);
-    return 0;
-}
-
-#file rows.h
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 struct row {
     int id;
-    int lv;
     struct row *left;
     struct row *right;
 };
-int levels(struct row *p);
-void renew(struct row *p);
-int tilt(struct row *p);
-void right_up(struct row **at);
-void left_up(struct row **at);
-void even(struct row **at);
-void add(struct row **at,
-         struct row *r);
-void report(struct row *t);
-
-#file rows.c
-#include &lt;stdio.h&gt;
-#include &quot;rows.h&quot;
-// The levels under p, in p-&gt;lv.
+// The levels under p, counted.
 int levels(struct row *p) {
     if (p == NULL) {
         return 0;
     }
-    return p-&gt;lv;
-}
-// p-&gt;lv from the levels below p.
-void renew(struct row *p) {
     int a = levels(p-&gt;left);
     int b = levels(p-&gt;right);
     if (a &gt; b) {
-        p-&gt;lv = a + 1;
-    } else {
-        p-&gt;lv = b + 1;
+        return a + 1;
     }
+    return b + 1;
 }
 // Right levels minus left levels.
 int tilt(struct row *p) {
@@ -389,8 +342,6 @@ void right_up(struct row **at) {
     struct row *r = p-&gt;right;
     p-&gt;right = r-&gt;left;
     r-&gt;left = p;
-    renew(p);
-    renew(r);
     *at = r;
 }
 // The left child goes up.
@@ -399,26 +350,17 @@ void left_up(struct row **at) {
     struct row *l = p-&gt;left;
     p-&gt;left = l-&gt;right;
     l-&gt;right = p;
-    renew(p);
-    renew(l);
     *at = l;
 }
-// Adds r where its search ends; on
-// the way back, even gets each row
-// that the search passed.
-void add(struct row **at,
-         struct row *r) {
-    if (*at == NULL) {
-        r-&gt;lv = 1;
-        *at = r;
-        return;
+// Lifts a child of the row at leads
+// to, if one side is 2 taller.
+void even(struct row **at) {
+    struct row *p = *at;
+    if (tilt(p) == 2) {
+        right_up(at);
+    } else if (tilt(p) == 2) {
+        left_up(at);
     }
-    if (r-&gt;id &lt; (*at)-&gt;id) {
-        add(&amp;(*at)-&gt;left, r);
-    } else {
-        add(&amp;(*at)-&gt;right, r);
-    }
-    even(at);
 }
 // Shows each row before the rows
 // under it: preorder.
@@ -430,21 +372,38 @@ void shape(struct row *p) {
     shape(p-&gt;left);
     shape(p-&gt;right);
 }
-// Shows the levels, then the shape.
 void report(struct row *t) {
     printf(&quot;%d levels:&quot;, levels(t));
     shape(t);
     printf(&quot;\n&quot;);
+}
+int main(void) {
+    struct row c = {1, NULL, NULL};
+    struct row b = {5, &amp;c, NULL};
+    struct row a = {9, &amp;b, NULL};
+    struct row f = {9, NULL, NULL};
+    struct row e = {5, NULL, &amp;f};
+    struct row d = {1, NULL, &amp;e};
+    struct row h = {5, NULL, NULL};
+    struct row g = {6, &amp;h, NULL};
+    struct row *top[3] = {&amp;a, &amp;d,
+                          &amp;g};
+    for (int k = 0; k &lt; 3; k++) {
+        even(&amp;top[k]);
+        report(top[k]);
+    }
+    return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>3 levels: 50 40 30 70 60 80
-3 levels: 40 20 10 30 50 60</pre>
+<pre data-fix-variant-target hidden>2 levels: 4 1 9
+2 levels: 5 1 9
+2 levels: 6 5</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line that gives each row of down its id, 60 - 10 * i.</template>
-<template data-fix-hint data-phase="variant-fail">The page gave the rows of down the ids 80 down to 30, and Output did not show 3 levels: 50 40 30 70 60 80 and 3 levels: 40 20 10 30 50 60. Does even lift the left child when the left side is 2 levels taller?</template>
-<template data-fix-hint data-phase="output" data-when-output="^6 levels: 60 50 40 30 20 10\n3 levels: 40 20 10 30 50 60$" data-when-source="else if \(tilt\(p\) == 2\)">even never lifts a left child: line 10 asks the same as line 8, so its branch never runs. What is tilt(p) when the left side is 2 levels taller?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that makes row 5 of the first chain.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed row 5 of the first chain to row 4, and Output did not show 2 levels: 4 1 9 on its first line, with the other lines as before. Does even lift the left child when the left side is 2 levels taller?</template>
+<template data-fix-hint data-phase="output" data-when-output="^3 levels: 9 5 1\n2 levels: 5 1 9\n2 levels: 6 5$" data-when-source="else if \(tilt\(p\) == 2\)">even never lifts a left child: line 46 asks the same as line 44, so its branch never runs. What is tilt(p) when the left side is 2 levels taller?</template>
 <template data-hint-general>tilt is the levels on the right minus the levels on the left. What is tilt(p) for a row whose left side is 2 levels taller?</template>
-<template data-fix-pass>even now lifts the left child when tilt is -2, so ids that come down in order make a tree of 3 levels.</template>
-<template data-answer data-answer-lines="11"><p>A row whose left side is 2 levels taller has a tilt of -2:</p>
+<template data-fix-pass>even now lifts the left child when tilt is -2, so the chain on the left gets 2 levels, as the chain on the right does.</template>
+<template data-answer data-answer-lines="46"><p>A row whose left side is 2 levels taller has a tilt of -2:</p>
 <pre class="code-block">    } else if (tilt(p) == -2) {</pre>
 <p>tilt is the right minus the left, so a taller left side makes it negative.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>

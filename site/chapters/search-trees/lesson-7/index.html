@@ -309,87 +309,33 @@ void put(struct node **link,
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-search-trees-7" data-fix data-fix-no-warnings data-fix-variant-pattern="\{30, 10, 20, 5\}" data-fix-variant-replacement="{50, 20, 40, 10}" data-fix-variant-find="the list of ids of one" data-fix-variant-change="the ids 30, 10, 20 and 5 to 50, 20, 40 and 10" aria-label="Fix this code">
-<p data-fix-goal>even should keep the tree balanced. main adds 30, 10, 20 and 5 to the tree one: at the add of 20, the left side of 30 bends in. It adds 10, 30, 20, 40 and 50 to the tree two. Output shows the levels of each tree and then its shape: each row before the rows under it. In one, 20 should end on top, but 10 is on top.</p>
+<section class="lesson-fix" id="fix-search-trees-7" data-fix data-fix-no-warnings data-fix-variant-pattern="struct row a = \{3, &amp;b, NULL\};" data-fix-variant-replacement="struct row a = {4, &amp;b, NULL};" data-fix-variant-find="the line that makes row 3 of the first tree" data-fix-variant-change="row 3 to row 4" aria-label="Fix this code">
+<p data-fix-goal>even should keep a tree balanced. main makes four small trees by hand and hands the top of each to even. The first, 3 with 1 on its left and 2 on the right of 1, bends in on the left; the second is a straight chain of 9, 5 and 1 on left links; the third, 6 with 5 on its left, needs no turn; the fourth bends in on the right. report shows the levels and then the shape, each row before the rows under it. The first tree should end with 2 on top and 2 levels, but it still has 3, with 1 on top. In this small program, levels counts the levels by walking, as in Lesson 24.4.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>3 levels: 20 10 5 30
-3 levels: 20 10 40 30 50</pre>
+<pre data-fix-target>2 levels: 2 1 3
+2 levels: 5 1 9
+2 levels: 6 5
+2 levels: 5 1 9</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
-<pre class="code-block" data-fix-source><code>#file main.c
-#include &lt;stdio.h&gt;
-#include &quot;rows.h&quot;
-void even(struct row **at) {
-    struct row *p = *at;
-    renew(p);
-    if (tilt(p) == 2) {
-        if (tilt(p-&gt;right) &lt; 0) {
-            left_up(&amp;p-&gt;right);
-        }
-        right_up(at);
-    } else if (tilt(p) == -2) {
-        if (tilt(p-&gt;left) &lt; 0) {
-            right_up(&amp;p-&gt;left);
-        }
-        left_up(at);
-    }
-}
-int main(void) {
-    int a[4] = {30, 10, 20, 5};
-    int b[5] = {10, 30, 20, 40, 50};
-    struct row r[9] = {{0}};
-    struct row *one = NULL;
-    struct row *two = NULL;
-    for (int i = 0; i &lt; 4; i++) {
-        r[i].id = a[i];
-        add(&amp;one, &amp;r[i]);
-    }
-    for (int i = 0; i &lt; 5; i++) {
-        r[4 + i].id = b[i];
-        add(&amp;two, &amp;r[4 + i]);
-    }
-    report(one);
-    report(two);
-    return 0;
-}
-
-#file rows.h
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 struct row {
     int id;
-    int lv;
     struct row *left;
     struct row *right;
 };
-int levels(struct row *p);
-void renew(struct row *p);
-int tilt(struct row *p);
-void right_up(struct row **at);
-void left_up(struct row **at);
-void even(struct row **at);
-void add(struct row **at,
-         struct row *r);
-void report(struct row *t);
-
-#file rows.c
-#include &lt;stdio.h&gt;
-#include &quot;rows.h&quot;
-// The levels under p, in p-&gt;lv.
+// The levels under p, counted.
 int levels(struct row *p) {
     if (p == NULL) {
         return 0;
     }
-    return p-&gt;lv;
-}
-// p-&gt;lv from the levels below p.
-void renew(struct row *p) {
     int a = levels(p-&gt;left);
     int b = levels(p-&gt;right);
     if (a &gt; b) {
-        p-&gt;lv = a + 1;
-    } else {
-        p-&gt;lv = b + 1;
+        return a + 1;
     }
+    return b + 1;
 }
 // Right levels minus left levels.
 int tilt(struct row *p) {
@@ -402,8 +348,6 @@ void right_up(struct row **at) {
     struct row *r = p-&gt;right;
     p-&gt;right = r-&gt;left;
     r-&gt;left = p;
-    renew(p);
-    renew(r);
     *at = r;
 }
 // The left child goes up.
@@ -412,26 +356,21 @@ void left_up(struct row **at) {
     struct row *l = p-&gt;left;
     p-&gt;left = l-&gt;right;
     l-&gt;right = p;
-    renew(p);
-    renew(l);
     *at = l;
 }
-// Adds r where its search ends; on
-// the way back, even gets each row
-// that the search passed.
-void add(struct row **at,
-         struct row *r) {
-    if (*at == NULL) {
-        r-&gt;lv = 1;
-        *at = r;
-        return;
+void even(struct row **at) {
+    struct row *p = *at;
+    if (tilt(p) == 2) {
+        if (tilt(p-&gt;right) &lt; 0) {
+            left_up(&amp;p-&gt;right);
+        }
+        right_up(at);
+    } else if (tilt(p) == -2) {
+        if (tilt(p) &gt; 0) {
+            right_up(&amp;p-&gt;left);
+        }
+        left_up(at);
     }
-    if (r-&gt;id &lt; (*at)-&gt;id) {
-        add(&amp;(*at)-&gt;left, r);
-    } else {
-        add(&amp;(*at)-&gt;right, r);
-    }
-    even(at);
 }
 // Shows each row before the rows
 // under it: preorder.
@@ -443,23 +382,45 @@ void shape(struct row *p) {
     shape(p-&gt;left);
     shape(p-&gt;right);
 }
-// Shows the levels, then the shape.
 void report(struct row *t) {
     printf(&quot;%d levels:&quot;, levels(t));
     shape(t);
     printf(&quot;\n&quot;);
+}
+int main(void) {
+    struct row c = {2, NULL, NULL};
+    struct row b = {1, NULL, &amp;c};
+    struct row a = {3, &amp;b, NULL};
+    struct row f = {1, NULL, NULL};
+    struct row e = {5, &amp;f, NULL};
+    struct row d = {9, &amp;e, NULL};
+    struct row h = {5, NULL, NULL};
+    struct row g = {6, &amp;h, NULL};
+    struct row l = {5, NULL, NULL};
+    struct row j = {9, &amp;l, NULL};
+    struct row i = {1, NULL, &amp;j};
+    struct row *top[4] = {&amp;a, &amp;d,
+                          &amp;g, &amp;i};
+    for (int k = 0; k &lt; 4; k++) {
+        even(&amp;top[k]);
+        report(top[k]);
+    }
+    return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>3 levels: 40 20 10 50
-3 levels: 20 10 40 30 50</pre>
+<pre data-fix-variant-target hidden>2 levels: 2 1 4
+2 levels: 5 1 9
+2 levels: 6 5
+2 levels: 5 1 9</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the list of ids of one, 30, 10, 20 and 5.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the ids of one to 50, 20, 40 and 10, and Output did not show 3 levels: 40 20 10 50 and 3 levels: 20 10 40 30 50. Does even lift the right child of the left child first, when the left child leans to the right?</template>
-<template data-fix-hint data-phase="output" data-when-output="^3 levels: 10 5 30 20\n3 levels: 20 10 40 30 50$" data-when-source="tilt\(p-&gt;left\) &lt; 0">The left child 10 leans to the right, toward the inside, but line 12 turns it only when it leans to the left. What is the tilt of a row whose right side is taller?</template>
-<template data-hint-general>When the left child leans to the right, toward the inside, even should lift the right child of that child first. What sign does tilt(p-&gt;left) have then?</template>
-<template data-fix-pass>even now turns the left child first when it leans to the right, so 20 ends on top of one.</template>
-<template data-answer data-answer-lines="13"><p>The left child leans to the right when its tilt is above 0:</p>
+<template data-fix-hint data-phase="variant-missing">Keep the line that makes row 3, the top of the first tree.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the top of the first tree from 3 to 4, and Output did not show 2 levels: 2 1 4 on its first line, with the other lines as before. Does even turn the left child first when the left child leans to the right?</template>
+<template data-fix-hint data-phase="status" data-when-source="if \(tilt\(p-&gt;left\)" data-when-source-not="if \(tilt\(p-&gt;left\) &gt; 0\)">Your program stopped with an error. right_up reads the right child of the row it gets, and left_up the left child. Does even turn the left child first only when it leans to the right, so that it has a right child to lift?</template>
+<template data-fix-hint data-phase="output" data-when-output="^3 levels: 1 3 2\n2 levels: 5 1 9\n2 levels: 6 5\n2 levels: 5 1 9$" data-when-source="if \(tilt\(p\) &gt; 0\)">The first tree bends in on the left: 1 leans to the right, toward the inside. Line 48 asks about the lean of p, which leans -2 in this branch, so the left child is never turned first. Whose lean should that line ask about?</template>
+<template data-hint-general>When the left side of p is taller, even should turn the left child first if that child leans to the right, toward the inside. Whose lean tells that?</template>
+<template data-fix-pass>even now asks about the lean of the left child, so the first tree turns 1 first, and 2 ends on top.</template>
+<template data-answer data-answer-lines="48"><p>Ask about the lean of the left child, not of p:</p>
 <pre class="code-block">        if (tilt(p-&gt;left) &gt; 0) {</pre>
-<p>Then right_up(&amp;p-&gt;left) takes the bend out, and left_up(at) evens both sides.</p></template>
+<p>In this branch p leans -2, so tilt(p) &gt; 0 never holds. The left child leans to the right when the side bends in.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 24.7 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 24 task: rows between two ids</a></div>
