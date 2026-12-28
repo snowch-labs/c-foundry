@@ -400,11 +400,17 @@ void stop(struct table *t) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-hash-tables-4" data-fix data-fix-no-warnings data-fix-variant-pattern="14, 7, 6, 2\}" data-fix-variant-replacement="14, 7, 6, 3}" data-fix-variant-find="the list of ids" data-fix-variant-change="the last id 2 to 3" aria-label="Fix this code">
-<p data-fix-goal>grow should move the ids from 4 buckets to 8, each to the list of bucket id % 8, where has looks for them. main asks has about every id from 1 to 15, and should find 5, 9, 14, 7, 6 and 2, in 5 of the 8 buckets. But has finds only 2 and 9.</p>
+<p data-fix-goal>grow should move the ids from 4 buckets to 8, each to bucket id % 8, and main then shows the ids in each bucket. But each id stays where it was with 4 buckets: 5 is still in bucket 1, and buckets 4 to 7 are empty.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>Found: 2 5 6 7 9 14
-Buckets used: 5</pre>
+<pre data-fix-target>Bucket 0:
+Bucket 1: 9
+Bucket 2: 2
+Bucket 3:
+Bucket 4:
+Bucket 5: 5
+Bucket 6: 14 6
+Bucket 7: 7</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -438,17 +444,6 @@ struct node **grow(struct node **b,
     }
     return nb;
 }
-// Is id in the list of nb[id % 8]?
-int has(struct node **nb, int id) {
-    struct node *p = nb[id % 8];
-    while (p != NULL) {
-        if (p-&gt;id == id) {
-            return 1;
-        }
-        p = p-&gt;next;
-    }
-    return 0;
-}
 int main(void) {
     struct node *b[4] = {NULL};
     int ids[] = {5, 9, 14, 7, 6, 2};
@@ -462,35 +457,35 @@ int main(void) {
     if (nb == NULL) {
         return 1;
     }
-    printf(&quot;Found:&quot;);
-    for (int i = 1; i &lt;= 15; i++) {
-        if (has(nb, i)) {
-            printf(&quot; %d&quot;, i);
+    for (int k = 0; k &lt; 8; k++) {
+        printf(&quot;Bucket %d:&quot;, k);
+        struct node *p = nb[k];
+        while (p != NULL) {
+            printf(&quot; %d&quot;, p-&gt;id);
+            p = p-&gt;next;
         }
+        printf(&quot;\n&quot;);
     }
-    printf(&quot;\n&quot;);
-    int used = 0;
-    for (int i = 0; i &lt; 8; i++) {
-        if (nb[i] != NULL) {
-            used++;
-        }
-    }
-    printf(&quot;Buckets used: %d\n&quot;,
-           used);
     free(nb);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>Found: 3 5 6 7 9 14
-Buckets used: 5</pre>
+<pre data-fix-variant-target hidden>Bucket 0:
+Bucket 1: 9
+Bucket 2:
+Bucket 3: 3
+Bucket 4:
+Bucket 5: 5
+Bucket 6: 14 6
+Bucket 7: 7</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the list of ids, 5, 9, 14, 7, 6 and 2.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the last id from 2 to 3, and Output did not show Found: 3 5 6 7 9 14 and Buckets used: 5. Does grow put each node in the list of bucket id % 8, and does has say 1 only for an id it meets?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Found: 2 9\nBuckets used: 3$" data-when-source="p-&gt;id % size;">Only 2 and 9 are found: their bucket is the same with 4 buckets and with 8. With which number of buckets does line 25 work out k?</template>
-<template data-hint-general>has looks for an id in the list of bucket id % 8. Which bucket of nb should grow put each node in?</template>
-<template data-fix-pass>grow now puts each node in its bucket for the new number of buckets, where has looks for it.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last id from 2 to 3, and Output did not show 3 alone in bucket 3, with the other ids where they were. Does grow put each node in bucket id % 8, for the new number of buckets?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Bucket 0:\nBucket 1: 5 9\nBucket 2: 14 6 2\nBucket 3: 7\nBucket 4:\nBucket 5:\nBucket 6:\nBucket 7:$" data-when-source="p-&gt;id % size;">Every id is still in the bucket it had with 4 buckets, and buckets 4 to 7 stay empty. With which number of buckets does line 25 work out k?</template>
+<template data-hint-general>There are 8 buckets after grow. Which bucket of nb should each node go to?</template>
+<template data-fix-pass>grow now puts each node in bucket id % 8, so ids that shared a bucket of 4, such as 5 and 9, are apart now.</template>
 <template data-answer data-answer-lines="25"><p>Work out the bucket with the new number of buckets, big:</p>
 <pre class="code-block">            int k = p-&gt;id % big;</pre>
-<p>size is the old number. With it, every id stays in the bucket it had, and has looks for most of them elsewhere.</p></template>
+<p>size is the old number. With it, every id stays in the bucket it had.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 23.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 23.5 Keys that all land together</a></div>
