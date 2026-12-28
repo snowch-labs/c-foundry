@@ -932,9 +932,38 @@ console.log(JSON.stringify({
         node = shutil.which('node')
         self.assertIsNotNone(node)
         for name in ('chapters/pilot.mjs', 'chapters/messages.mjs', 'home.mjs', 'app.mjs', 'machine.mjs',
-                     'router.mjs', 'entries.mjs', 'status.mjs', 'theme.js'):
+                     'router.mjs', 'entries.mjs', 'status.mjs', 'linux-line.mjs', 'theme.js'):
             result = subprocess.run([node, '--check', str(ROOT/'site'/name)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_linux_line_words(self):
+        # The line above a lesson's steps: what each state of the code runner says,
+        # and that Start Linux now is offered only while Linux is not running.
+        node = shutil.which('node')
+        self.assertIsNotNone(node)
+        script = '''
+const {linuxState} = await import(process.argv[1]);
+const at = (state, job = null, more = {}) => ({state, job, reason: 'Linux starts on your first Build and run.',
+  get busy() { return ['starting', 'compiling', 'running'].includes(state); }, ...more});
+console.log(JSON.stringify([
+  linuxState(at('stopped')),
+  linuxState(at('starting', {preparing: true})),
+  linuxState(at('starting', {preparing: true}), true),
+  linuxState(at('starting', {preparing: false})),
+  linuxState(at('running', {preparing: false})),
+  linuxState(at('ready')),
+]));
+'''
+        result = subprocess.run([node, '--input-type=module', '-e', script, (ROOT/'site/linux-line.mjs').as_uri()],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        stopped, starting, slow, build, running, ready = json.loads(result.stdout)
+        self.assertEqual(stopped, {'text': 'Linux starts on your first Build and run.', 'start': True})
+        self.assertEqual(starting, {'text': 'Linux and the C compiler are starting. The first start can take a few minutes.', 'start': False})
+        self.assertTrue(slow['text'].startswith('The network is slow.'))
+        self.assertTrue(build['text'].endswith(' Then your program builds.'))
+        self.assertEqual(running['text'], 'Linux is building and running your program.')
+        self.assertEqual(ready, {'text': 'Linux is running, and waits for your program.', 'start': False})
 
     def test_runner_messages(self):
         node = shutil.which('node')

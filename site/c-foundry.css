@@ -31,6 +31,10 @@
    can keep them for a while. It can go with the next release. */
 .pilot-lesson{min-width:0}
 .output-title{font-size:1rem;margin:.9rem 0 0}
+.linux-line{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:.6rem 0;font-size:var(--small);color:var(--muted)}
+.linux-line-text{margin:0}
+.linux-line-text:focus{outline:none}
+@media print{.linux-line{display:none}}
 .page-note,.page-predicted{margin:.35rem 0;overflow-wrap:anywhere}
 .page-note{font-weight:650}
 .page-note:empty{margin:0}
