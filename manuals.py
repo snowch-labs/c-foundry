@@ -133,6 +133,9 @@ ENTRIES = [
     {'id': 'fixed-width', 'group': KEEP, 'name': 'uint8_t, uint32_t', 'what': 'Unsigned whole numbers of exactly 8 or 32 bits.',
      'example': 'uint32_t n = 0x12345678;', 'note': 'A uint8_t is one byte, and a uint32_t is four bytes.', 'after': 'printf("%x\\n", n);', 'shows': '12345678\n',
      'head': 'stdint.h', 'code': r'\buint(?:8|16|32|64)_t\b', 'manual': 'Linux', 'docs': MAN + 'intN_t.3type.html', 'words': 'byte bits exact size stdint'},
+    {'id': 'size_t', 'group': KEEP, 'name': 'size_t', 'what': 'The type of a size: a whole number that is never below 0. sizeof and strlen hand it back.',
+     'example': 'size_t size = sizeof(int);', 'note': 'It comes with stdio.h, and some other headers. In printf, show it with %zu.', 'after': 'printf("%zu\\n", size);', 'shows': '4\n',
+     'code': r'\bsize_t\b', 'manual': 'Linux', 'docs': MAN + 'size_t.3type.html', 'words': 'size length unsigned'},
     language('double', KEEP, 'double name = number', 'Makes a variable for a number with a fraction.', 'double distance = 2.5;',
              'Floating-Point Data Types', after='printf("%.1f\\n", distance);', shows='2.5\n', code=r'\bdouble\b', words='variable decimal point'),
     language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Character Constants',
@@ -151,10 +154,14 @@ ENTRIES = [
              note='The program has to remember which member is there.', top=True, after='union cell c;\nc.number = 7;\nprintf("%d\\n", c.number);', shows='7\n', code=r'\bunion\b', words='share memory either'),
     language('const', KEEP, 'const', 'Short for constant. The program may not change the value by this name.', 'const int limit = 100;', 'const',
              after='printf("%d\\n", limit);', shows='100\n', code=r'\bconst\b', words='fixed read only'),
+    language('zero-fill', KEEP, 'int name[6] = {0};', 'Makes an array with 0 in every place.', 'int counts[6] = {0};', 'Array Initializers',
+             after='printf("%d\\n", counts[5]);', shows='0\n', code=r'= \{+0\}', words='initialize start empty array'),
     language('assign', KEEP, 'name = value', 'Stores a new value in a variable. The old value is gone.', 'total = total + 5;', 'Simple Assignment',
              note='The program works out the right side first.', before='int total = 7;', after='printf("%d\\n", total);', shows='12\n',
              code=r'(?m)^\s*\w+(?:\[\w+\])? = ', words='change store'),
 
+    language('plus-minus', COUNT, 'a + b, a - b, a * b', 'Adds, takes away or multiplies two numbers.', 'int total = 7 * 3 + 1;', 'Arithmetic',
+             after='printf("%d\\n", total);', shows='22\n', code=r'[\w)\]] [-+*] [\w(]', words='plus minus times add subtract multiply'),
     language('divide', COUNT, 'a / b', 'Divides a by b. For two whole numbers, the fraction is left out.', 'int each = 17 / 5;', 'Division and Remainder',
              after='printf("%d\\n", each);', shows='3\n', code=r'[\w)] / [\w(]', words='division'),
     language('remainder', COUNT, 'a % b', 'Gives what is left after a division, the remainder.', 'int left = 17 % 5;', 'Division and Remainder',
@@ -163,6 +170,8 @@ ENTRIES = [
              'Explicit Type Conversion', after='printf("%.1f\\n", each);', shows='3.4\n', code=r'\((?:double|int)\) ?\w', words='cast convert type'),
     language('increment', COUNT, 'name++', 'Adds 1 to the variable.', 'count++;', 'Increment/Decrement', before='int count = 7;',
              after='printf("%d\\n", count);', shows='8\n', code=r'\w\+\+', words='plus one count'),
+    language('decrement', COUNT, 'name--', 'Takes 1 away from the variable.', 'count--;', 'Increment/Decrement', before='int count = 7;',
+             after='printf("%d\\n", count);', shows='6\n', code=r'\w--', words='minus one count down'),
     language('add-to', COUNT, 'name += value', 'Adds the value to the variable.', 'total += 5;', 'Modifying Assignment', note='It is a short form of total = total + 5.',
              before='int total = 7;', after='printf("%d\\n", total);', shows='12\n', code=r'\+=', words='plus sum'),
     language('hex', COUNT, '0x1f', 'Writes a whole number in hexadecimal, with the digits 0 to 9 and a to f.', 'int light = 0xff;', 'Integer Constants',
@@ -186,6 +195,8 @@ ENTRIES = [
              'if-else Statement', before='int age = 9;', shows='Child\n', code=r'\belse\b', words='otherwise decide'),
     language('else-if', CHOOSE, 'else if (condition) { … }', 'Tests a second condition, but only if the first one is false.', 'if (age < 13) {\n    printf("Child\\n");\n} else if (age < 20) {\n    printf("Teenager\\n");\n} else {\n    printf("Adult\\n");\n}',
              'if-else Statement', before='int age = 15;', shows='Teenager\n', code=r'\belse if\b', words='otherwise decide chain'),
+    language('conditional', CHOOSE, 'condition ? a : b', 'Gives a if the condition is true, and b if it is false.', 'int larger = x > y ? x : y;', 'Conditional Expression',
+             before='int x = 3;\nint y = 5;', after='printf("%d\\n", larger);', shows='5\n', code=r' \? .* : ', words='question mark choose'),
     language('compare', CHOOSE, 'a == b, a != b', 'Asks if two numbers are the same, or if they differ.', 'if (left == 0) {\n    printf("None left\\n");\n}', 'Numeric Comparisons',
              note='Two equals signs compare. One equals sign stores a value.', before='int left = 0;', shows='None left\n', code=r'[=!]=', words='equal same differ'),
     language('order', CHOOSE, 'a < b, a <= b', 'Asks which number is smaller. The sign <= is also true when the two are the same.', 'if (price <= 20) {\n    printf("Cheap\\n");\n}',
@@ -210,6 +221,8 @@ ENTRIES = [
              last=True, shows='', code=r'\breturn\b', words='result end'),
     language('void', OWN, 'void', 'Says that a function hands back nothing, or has no parameters.', 'void greet(void) {\n    printf("Hello\\n");\n}', 'The Void Type',
              top=True, after='greet();', shows='Hello\n', code=r'\bvoid \w+\(', words='nothing empty'),
+    language('comment', OWN, '// note', 'A comment: a note for people. The compiler ignores it.', '// Count the apples.', 'Comments',
+             note='It runs from the two slashes to the end of the line.', after='printf("Hello\\n");', shows='Hello\n', code=r'//', words='comment slash explain'),
     function('assert', OWN, 'assert(condition)', 'Checks a condition. If the condition is false, the program stops and names the line.', 'assert(2 + 2 == 4);',
              note='If the condition is true, nothing happens.', shows='', head='assert.h', words='test check'),
 
@@ -252,6 +265,8 @@ ENTRIES = [
     language('include', TOP, '#include <name.h>', 'Tells the compiler about functions that are ready to use.', '#include <stdio.h>', 'include Syntax',
              top=True, after='printf("Hello\\n");', shows='Hello\n', code=r'#include',
              note='stdio.h has printf, scanf, fgets, snprintf and the functions for files. Each other function here names its own file.', words='header library'),
+    language('define', TOP, '#define NAME value', 'Makes NAME stand for the value in the lines below it.', '#define N 8', 'Object-like Macros',
+             top=True, after='printf("%d\\n", N);', shows='8\n', code=r'#define \w+ \S', words='constant macro name'),
     language('main', TOP, 'int main(void) { … }', 'The program starts at the first line of this function.', 'int main(void) {\n    return 0;\n}', 'The main Function',
              whole=True, shows='', code=r'\bmain\b', words='start begin'),
     function('fopen', FILES, 'fopen(name, way)', 'Opens a file and hands back a FILE pointer that leads to it.',
@@ -283,6 +298,8 @@ ENTRIES = [
              'static int part(int price) {\n    return price / 5;\n}', 'Static Functions', note='Another file may then have a function or a variable with the same name. '
              'A variable outside every function lasts for the whole run.', top=True, after='printf("%d\\n", part(100));', last=True, shows='20\n',
              code=r'\bstatic\b', words='file private hide keep'),
+    language('extern', OWN, 'extern int name;', 'Says that a variable is defined in another file.', 'extern int count;', 'Extern Declarations',
+             top=True, after='printf("%d\\n", count);', last=True, extra='int count = 3;', shows='3\n', code=r'\bextern\b', words='share files variable'),
     language('include-file', TOP, '#include "name.h"', 'Puts the lines of a header of your own program in this place, before GCC compiles the file.',
              '#include "twice.h"', 'Header Files', note='Quotation marks name a file in the folder of the program. Angle brackets name a header that comes with C.',
              program='#file main.c\n#include <stdio.h>\n#include "twice.h"\n\nint main(void) {\n    printf("%d\\n", twice(21));\n    return 0;\n}\n'
@@ -317,6 +334,8 @@ ENTRIES = [
             ['break 3', 'run', 'continue'], 'exited normally', words='go on resume debugger'),
     command('gdb-quit', 'quit', 'Ends GDB, and the program with it.', 'quit', 'Quitting-GDB',
             ['quit'], '', words='end stop exit debugger'),
+    command('gdb-help', 'help name', 'Shows what a command of GDB does.', 'help backtrace', 'Help',
+            ['help backtrace'], 'Print backtrace', words='manual explain debugger'),
     {'id': 'messages', 'group': BUILD, 'name': 'file:line:column: error: message', 'what': 'Says where the compiler could not go on, and why. Look at that line first, and then at the line above.',
      'example': "main.c:5:20: error: expected ';' before 'return'", 'note': 'An error stops the build. After a warning the program still runs.', 'code': r'\b(?:error|warning):',
      'faulty': '#include <stdio.h>\n\nint main(void) {\n    int apples = 3;\n    printf("red\\n")\n    return apples;\n}\n',
@@ -375,7 +394,8 @@ def shown(page):
                   lambda m: '<pre class="code-block">' + re.sub(r'(?m)^', 'gdb> ', m[1]) + '</pre>', page, flags=re.S)
     parts = re.findall(r'<(?:pre class="(?:code-block|[^"]*program)[^"]*"|textarea|code)[^>]*>(.*?)</(?:pre|textarea|code)>', page, re.S)
     text = '\n'.join(unescape(re.sub(r'<[^>]+>', '', part)) for part in parts)
-    text = re.sub(r'//.*', '', text)
+    # The words of a comment do not count. Its two slashes stay, for the entry about comments.
+    text = re.sub(r'//.*', '//', text)
     quoted = re.findall(r'"((?:[^"\\\n]|\\.)*)"', text)
     # A sign such as %d also stands alone in a lesson's text.
     alone = [part for part in map(unescape, parts) if re.fullmatch(r'%[\d.]*[a-z%]|\\n', part)]
