@@ -11,7 +11,7 @@ from pathlib import Path
 
 import build
 import taught
-from program_files import compiler, write_program
+from program_files import compiler as host_compiler, write_program
 
 ROOT = Path(__file__).resolve().parents[1]
 # Lessons whose text depends on GCC's own messages. tests/compiler-compare.cjs
@@ -588,7 +588,7 @@ class PilotContent(unittest.TestCase):
             self.assertNotIn(gone, raw)
 
     def test_try_it_edits(self):
-        gcc = compiler()
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
@@ -612,7 +612,7 @@ class PilotContent(unittest.TestCase):
                 self.assertEqual((executed.returncode, executed.stdout.rstrip('\n')), (edit['status'], edit['output']))
 
     def test_chapter_tasks_are_achievable(self):
-        gcc = compiler()
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         # Reference solutions; the guest test builds the same programs.
@@ -988,7 +988,7 @@ console.log(JSON.stringify({
         self.assertIn('1 MB', values['limitOutput'])
         self.assertEqual(values['compilerKb'], 1024)
         machine = (ROOT/'site/machine.mjs').read_text()
-        self.assertIn("'cat > main.c') +\n      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
+        self.assertIn("'cat > ' + sources) +\n      ' && (ulimit -f ' + COMPILER_FILE_KB * 2 + ' 2>/dev/null; timeout", machine)
         # The editor must not cut long files short.
         for chapter in ('first-program', 'values'):
             raw, _ = parse_chapter(chapter)
@@ -1036,7 +1036,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_all_examples_compile_and_match_expected_output(self):
         """Each lesson's program gives the output its walkthrough and question rely on.
         Lesson 1.4 starts with a program that does not build, on purpose."""
-        gcc = compiler()
+        gcc = host_compiler()
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
@@ -1068,7 +1068,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         named line of tests/fix-tries.json's programs gives way to the answer, or the new line
         goes below the named one. The words also say to keep the other lines as given, so a
         program with other lines is not counted. A task's answer replaces the learner's lines."""
-        gcc = compiler()
+        gcc = host_compiler()
         node = shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
@@ -1127,7 +1127,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_every_answer_is_right(self):
         """The answer that a page offers after three wrong tries: put in place of the lines
         that it names, it passes the page's own check, without a warning."""
-        gcc = compiler()
+        gcc = host_compiler()
         node = shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
@@ -1184,7 +1184,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         typed-in answer fails the re-run with one value changed. Lessons 1.3 and 2.1 also
         need a program GCC builds without warnings. The builds here use the host GCC with
         the guest's flags; tests/lesson-form-real.cjs makes the same builds in the guest."""
-        gcc = compiler()
+        gcc = host_compiler()
         node = shutil.which('node')
         tcc = shutil.which('tcc')
         if gcc is None or node is None:
@@ -1262,7 +1262,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
         true for the program that gets it, so each program names its reply."""
-        gcc, node = compiler(), shutil.which('node')
+        gcc, node = host_compiler(), shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         tries = json.loads((ROOT/'tests/fix-tries.json').read_text())['tries']
@@ -1309,7 +1309,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         one of its lines, put over a line of the faulty program, passes the check: the
         learner must use the idea in a new place. One test for each lesson, made below the
         class, so that tests/run_tests.py runs the lessons side by side."""
-        gcc, node = compiler(), shutil.which('node')
+        gcc, node = host_compiler(), shutil.which('node')
         if gcc is None or node is None:
             self.skipTest('GCC or Node.js is unavailable')
         chapter, number = step['lesson'].rsplit('-', 1)

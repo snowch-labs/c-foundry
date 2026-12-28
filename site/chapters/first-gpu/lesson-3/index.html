@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">41.3 Threads in blocks</h1>
 <div class="intro">
 <p>A GPU takes threads in groups, called <strong>blocks</strong>. Line 14 asks for 2 blocks of 3 threads. In each block <code>threadIdx.x</code> starts again at 0.</p>
-<p>So lines 5 and 6 use two numbers more. The block has the number <code>blockIdx.x</code>, and <code>blockDim.x</code> is the number of threads in a block.</p>
+<p>So the kernel needs two more numbers. In line 5 the word <code>blockIdx.x</code> stands for the number of the block, and <code>blockDim.x</code> for the number of threads in a block.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
