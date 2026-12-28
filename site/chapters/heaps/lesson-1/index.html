@@ -187,7 +187,7 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line with the waiting times 25, 5 and 18.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the time 5 to 6, and Output did not show Calls: 3 6 7 12 18 25 30. Does the inner loop look only at the times that are left, from slot i + 1 on? And does the swap put the shortest of them into slot i?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Calls: 3 3 3 3 3 3 3$" data-when-source="int k = 0;">Each time round, the loop starts k at slot 0, on line 11, where the 3 that was called first still is, so it finds 3 again. Which slot should k start at?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Calls: 3 3 3 3 3 3 3$" data-when-source="int k = 0;">Each time round, the loop starts k at slot 0, on line 11, so it also looks at the times that are called already, and finds 3 again. Which slot should k start at?</template>
 <template data-hint-general>Each time round, the times before slot i are called already. Does the inner loop look only at the times left, from slot i + 1 on? And does the swap put the shortest of them into slot i?</template>
 <template data-fix-pass>The inner loop now looks only at the times left, after slot i, so each time round it finds the shortest of them.</template>
 <template data-answer data-answer-lines="11"><p>Start k at the slot after i:</p>

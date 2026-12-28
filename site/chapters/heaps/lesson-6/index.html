@@ -22,7 +22,7 @@
 <article id="lesson-6" data-lesson="heaps-6" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">25.6 Keep only the largest few</h1>
 <div class="intro">
-<p>A database is often asked for only the few largest rows, such as the 3 largest orders of the day. Sorting every amount does more work than needed. main keeps h, a heap of at most 3 amounts, with the push and pop of <a href="../lesson-4/">Lesson 25.4</a>, in heap.c.</p>
+<p>A database is often asked for only the few largest rows, such as the 3 largest orders of the day. Sorting every amount does more work than needed. main keeps h, a heap of at most 3 amounts, with the push of <a href="../lesson-3/">Lesson 25.3</a> and the pop of <a href="../lesson-4/">Lesson 25.4</a>, in heap.c.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 340 110" role="img" aria-label="h after the first 3 amounts, 40, 95 and 15: 15 is on top, in slot 0, with 95 and 40 below it. The next amount, 60, is compared with 15, the key in slot 0."><path class="fig-arrow is-copy" d="M106.4 34 L50.4 67"/><path class="fig-head is-copy" d="M50.4 67 L57.4 55.3 L64.0 66.5 Z"/><path class="fig-arrow is-copy" d="M141.6 34 L197.6 67"/><path class="fig-head is-copy" d="M197.6 67 L184.0 66.5 L190.6 55.3 Z"/><rect class="fig-box is-hot" x="107" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="124" y="26.2" text-anchor="middle">15</text><rect class="fig-box" x="27" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="44" y="88.2" text-anchor="middle">95</text><rect class="fig-box" x="187" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="204" y="88.2" text-anchor="middle">40</text><text class="fig-under" x="103" y="26.2" text-anchor="end">0</text><text class="fig-under" x="23" y="88.2" text-anchor="end">1</text><text class="fig-under" x="183" y="88.2" text-anchor="end">2</text><rect class="fig-box is-hot" x="283" y="30" width="34" height="26" rx="3"/><text class="fig-name" x="300" y="48.2" text-anchor="middle">60</text><text class="fig-under" x="300" y="73" text-anchor="middle">next</text><path class="fig-arrow is-copy" d="M279 43 L147 21"/><path class="fig-head is-copy" d="M147 21 L159.9 16.6 L157.8 29.4 Z"/><text class="fig-under" x="226" y="18" text-anchor="middle">60 &gt; 15?</text></svg>
 <figcaption>After the first 3 amounts, the smallest of them, 15, is in slot 0. Each next amount is compared with it.</figcaption>
@@ -117,7 +117,7 @@ int main(void) {
                       60, 80, 25,
                       70, 10, 85,
                       30};
-    // h: the 3 largest amounts so far.
+    // h: the 3 largest so far.
     struct heap h = {{0}, 0};
     for (int i = 0; i &lt; 10; i++) {
         int x = amount[i];

@@ -244,7 +244,7 @@ int pop(struct heap *h) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-heaps-5" data-fix data-fix-no-warnings data-fix-variant-pattern="79, 40, 66, 58\}" data-fix-variant-replacement="79, 40, 66, 59}" data-fix-variant-find="the line with the scores 79, 40, 66 and 58" data-fix-variant-change="the score 58 to 59" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-heaps-5" data-fix data-fix-no-warnings data-fix-variant-pattern="40, 66, 58\}" data-fix-variant-replacement="40, 66, 59}" data-fix-variant-find="the line with the scores 40, 66 and 58" data-fix-variant-change="the score 58 to 59" aria-label="Fix this code">
 <p data-fix-goal>The program should show the 12 scores lowest first: 35 40 47 47 52 58 61 66 70 79 88 93. But it shows them in the order they came.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -294,9 +294,10 @@ int pop(struct heap *h) {
     return top;
 }
 int main(void) {
-    int score[12] = {61, 47, 88, 52,
-                     93, 35, 70, 47,
-                     79, 40, 66, 58};
+    int score[12] = {61, 47, 88,
+                     52, 93, 35,
+                     70, 47, 79,
+                     40, 66, 58};
     struct heap h = {{0}, 0};
     printf(&quot;Lowest first:&quot;);
     for (int i = 0; i &lt; 12; i++) {
@@ -308,12 +309,12 @@ int main(void) {
 }</code></pre>
 <pre data-fix-variant-target hidden>Lowest first: 35 40 47 47 52 59 61 66 70 79 88 93</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line with the scores 79, 40, 66 and 58.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the scores 40, 66 and 58.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the score 58 to 59, and Output did not show Lowest first: 35 40 47 47 52 59 61 66 70 79 88 93. Does every score go into the heap before the first pop? And does main pop as many scores as it pushed?</template>
-<template data-fix-hint data-phase="output" data-when-output="^Lowest first: 61 47 88 52 93 35 70 47 79 40 66 58$" data-when-source="push\(&amp;h, score\[i\]\);\s*printf\(&quot; %d&quot;, pop\(&amp;h\)\);">Each pop comes right after the push of the same score, on line 51, so the heap holds one score at a time, and pop hands it straight back. When can pop find the lowest of all 12?</template>
+<template data-fix-hint data-phase="output" data-when-output="^Lowest first: 61 47 88 52 93 35 70 47 79 40 66 58$" data-when-source="push\(&amp;h, score\[i\]\);\s*printf\(&quot; %d&quot;, pop\(&amp;h\)\);">Each pop comes right after the push of the same score, on line 52, so the heap holds one score at a time, and pop hands it straight back. When can pop find the lowest of all 12?</template>
 <template data-hint-general>pop hands back the lowest score that is in the heap at that moment. Does every score go into the heap before the first pop? And does main pop as many scores as it pushed?</template>
 <template data-fix-pass>All 12 scores are now in the heap before the first pop, so each pop hands back the lowest score that is left.</template>
-<template data-answer data-answer-lines="49-50"><p>Push every score first, and pop them in a second loop:</p>
+<template data-answer data-answer-lines="50-53"><p>Push every score first, and pop them in a second loop:</p>
 <pre class="code-block">    for (int i = 0; i &lt; 12; i++) {
         push(&amp;h, score[i]);
     }

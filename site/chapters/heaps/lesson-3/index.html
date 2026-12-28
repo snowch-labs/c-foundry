@@ -205,7 +205,7 @@ int main(void) {
 <template data-fix-hint data-phase="output" data-when-output="^Days: 9 14 3 20 15 12 11$" data-when-source="d\[at\] = t;\s*\}">3 went up one level, to slot 2, and stopped. After the swap, at still names the slot that 3 left, so the next look compares the same two days. Which slot is 3 in after the swap?</template>
 <template data-hint-general>After each swap, the new day is one level higher, in the slot of its old parent. Does add go on from there, and stop only when the parent is not later, or at the top?</template>
 <template data-fix-pass>add now moves at up to the slot of the parent after each swap, so 3 climbs to the top.</template>
-<template data-answer data-answer-lines="15"><p>After the swap, move at up to the slot of the parent. Add this line after line 15:</p>
+<template data-answer data-answer-lines="after 15"><p>After the swap, move at up to the slot of the parent. Add this line after line 15:</p>
 <pre class="code-block">        at = up;</pre>
 <p>Without it, at stays in the slot that the day left, and add stops after one level.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
