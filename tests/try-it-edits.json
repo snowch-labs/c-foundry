@@ -110,6 +110,13 @@
     {"lesson": "sorting-4", "replace": [["int a[8] = {5, 2, 8, 1,\n                9, 3, 7, 4};", "int a[8] = {1, 2, 3, 4,\n                5, 6, 7, 8};"]], "output": "1-8, moves: 24", "status": 0},
     {"lesson": "sorting-5", "replace": [["int mer = n * lg;", "int mer = 2 * n * lg;"]], "output": "2: 1 4\n4: 6 16\n8: 28 48\n16: 120 128\n32: 496 320\n64: 2016 768", "status": 0},
     {"lesson": "sorting-6", "replace": [["int a[8] = {1, 2, 3, 4,\n                5, 6, 7, 8};", "int a[8] = {5, 2, 8, 1,\n                9, 3, 7, 4};"]], "output": "looks: 16", "status": 0},
-    {"lesson": "sorting-7", "replace": [["t[j - 1].age > x.age", "t[j - 1].age >= x.age"]], "output": "5 25\n4 30\n2 30\n1 34\n3 41", "status": 0}
+    {"lesson": "sorting-7", "replace": [["t[j - 1].age > x.age", "t[j - 1].age >= x.age"]], "output": "5 25\n4 30\n2 30\n1 34\n3 41", "status": 0},
+    {"lesson": "strategies-1", "replace": [["ways(v, 5, 0, 14)", "ways(v, 5, 0, 30)"]], "output": "ways: 0\ntries: 32", "status": 0},
+    {"lesson": "strategies-2", "replace": [["int v[8] = {9, 8, 7, 6,\n                5, 4, 3, 2};", "int v[8] = {2, 3, 4, 5,\n                6, 7, 8, 9};"]], "output": "ways: 4\ncalls: 175", "status": 0},
+    {"lesson": "strategies-3", "replace": [["    int left = 6;", "    int left = 7;"]], "output": "4\n3\ncoins: 2", "status": 0},
+    {"lesson": "strategies-4", "replace": [["ways(50)", "ways(10)"]], "output": "89\ncalls: 19", "status": 0},
+    {"lesson": "strategies-5", "replace": [["int coin[3] = {1, 3, 4};", "int coin[3] = {1, 5, 6};"]], "output": "0 1 2 3 4 1 1 2 3 4 2", "status": 0},
+    {"lesson": "strategies-6", "replace": [["int ways[3][4];", "int ways[4][4];"], ["for (int r = 0; r < 3; r++)", "for (int r = 0; r < 4; r++)"]], "output": "  1  1  1  1\n  1  2  3  4\n  1  3  6 10\n  1  4 10 20", "status": 0},
+    {"lesson": "strategies-7", "replace": [["for (int w = 5; w >= s; w--)", "for (int w = s; w <= 5; w++)"]], "output": "0 0 3 4 6 7", "status": 0}
   ]
 }

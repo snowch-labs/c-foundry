@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>20.5 Fill a table from small to large · Chapter 20 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4ee692bcbf69">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4ee692bcbf69">
+<script src="../../../theme.js?v=4ee692bcbf69"></script>
+<script type="module" src="../../../app.mjs?v=4ee692bcbf69"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 20: Trying, choosing, remembering</a> <span>Lesson 5 of 7</span></p>
+<article id="lesson-5" data-lesson="strategies-5" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">20.5 Fill a table from small to large</h1>
+<div class="intro">
+<p>The largest coin first pays 6 with 4 + 1 + 1, though 3 + 3 is fewer. Here best[x] keeps the fewest coins of 1, 3 and 4 for each amount x. The last coin c of the best way to pay x leaves x - c, which is paid in the best way too. So best[x] is the smallest best[x - c] + 1.</p>
+<p>fewest works that out on lines 8 to 15, starting from x coins of 1. main fills best from 0 up to 10, so best[x - c] is always filled before best[x].</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-strategies-5">main.c<span class="visually-hidden"> for lesson 20.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 20.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</pre>
+<textarea id="code-strategies-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-strategies-5">#include &lt;stdio.h&gt;
+
+int coin[3] = {1, 3, 4};
+
+// Fewest coins for x, from the
+// answers for smaller amounts.
+int fewest(int *best, int x) {
+    int f = x;
+    for (int k = 0; k &lt; 3; k++) {
+        int c = coin[k];
+        if (c &lt;= x &amp;&amp;
+            best[x - c] + 1 &lt; f) {
+            f = best[x - c] + 1;
+        }
+    }
+    return f;
+}
+
+int main(void) {
+    // best[x]: fewest coins for x.
+    int best[11];
+    best[0] = 0;
+    for (int x = 1; x &lt;= 10; x++) {
+        best[x] = fewest(best, x);
+    }
+    for (int x = 0; x &lt; 10; x++) {
+        printf(&quot;%d &quot;, best[x]);
+    }
+    printf(&quot;%d\n&quot;, best[10]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-strategies-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-strategies-5" data-predict data-answer="A" data-answer-text="2">
+<p><span class="lesson-question" id="question-strategies-5">What is best[6], the seventh number of Output?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-strategies-5">
+<label class="lesson-choice"><input type="radio" name="predict-strategies-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-strategies-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">3</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> fewest tries each last coin: best[5] + 1 = 3, best[3] + 1 = 2 and best[2] + 1 = 3. The smallest is 2: 3 + 3.</template>
+<template data-feedback="B"><strong>You chose B.</strong> 3 is what the largest coin first gives: 4 + 1 + 1. fewest tries each last coin, and with a last coin of 3 the rest, 3, needs 1 coin: best[3] + 1 = 2.</template>
+<template data-feedback=""><strong>Answer: 2.</strong> fewest tries each last coin, and with a last coin of 3 the rest, 3, needs 1 coin: best[3] + 1 = 2.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>What is the fewest coins for 6?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 20.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-strategies-5">Output<span class="visually-hidden"> of lesson 20.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-strategies-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>0 1 2 1 1 2 2 2 2 3 3</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 112" role="img" aria-label="best for the amounts 0 to 6: 0, 1, 2, 1, 1, 2, 2, with best[6] marked. Under the amounts 2, 3 and 5, the last coin that leaves them from 6, and the coins that 6 then needs: last coin 4 leaves 2, 2 + 1 = 3 coins; last coin 3 leaves 3, 1 + 1 = 2 coins; last coin 1 leaves 5, 2 + 1 = 3 coins. The smallest, 2, is best[6]."><rect class="fig-box" x="74" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="88" y="25.6" text-anchor="middle">0</text><rect class="fig-box" x="106" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="120" y="25.6" text-anchor="middle">1</text><rect class="fig-box" x="138" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="152" y="25.6" text-anchor="middle">2</text><rect class="fig-box" x="170" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="184" y="25.6" text-anchor="middle">1</text><rect class="fig-box" x="202" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="216" y="25.6" text-anchor="middle">1</text><rect class="fig-box" x="234" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="248" y="25.6" text-anchor="middle">2</text><rect class="fig-box is-hot" x="266" y="6" width="28" height="28" rx="3"/><text class="fig-name" x="280" y="25.6" text-anchor="middle">2</text><text class="fig-under" x="2" y="26" text-anchor="start">best[x]</text><text class="fig-under" x="2" y="56" text-anchor="start">x</text><text class="fig-under" x="88" y="56" text-anchor="middle">0</text><text class="fig-under" x="120" y="56" text-anchor="middle">1</text><text class="fig-under" x="152" y="56" text-anchor="middle">2</text><text class="fig-under" x="184" y="56" text-anchor="middle">3</text><text class="fig-under" x="216" y="56" text-anchor="middle">4</text><text class="fig-under" x="248" y="56" text-anchor="middle">5</text><text class="fig-under" x="280" y="56" text-anchor="middle">6</text><text class="fig-under" x="2" y="80" text-anchor="start">last coin</text><text class="fig-under" x="152" y="80" text-anchor="middle">4</text><text class="fig-under" x="184" y="80" text-anchor="middle">3</text><text class="fig-under" x="248" y="80" text-anchor="middle">1</text><text class="fig-under" x="2" y="104" text-anchor="start">6 needs</text><text class="fig-under" x="152" y="104" text-anchor="middle">3</text><text class="fig-under is-hot" x="184" y="104" text-anchor="middle">2</text><text class="fig-under" x="248" y="104" text-anchor="middle">3</text></svg>
+<figcaption>For best[6], each last coin leaves an amount that the table already holds. Last coin 3 leaves 3, which needs 1 coin, so 6 needs 2.</figcaption>
+</figure>
+<p>Building each answer from the answers for smaller amounts, kept in a table, is called dynamic programming. No function calls itself here: when main fills best from small to large, each answer that fewest reads is in the table already.</p>
+<p>For an amount A and C kinds of coins, fewest looks C times for each amount: A × C looks, O(A × C), and a table of A + 1 places. Trying every choice of coins would take far more.</p>
+<h3>Watch for</h3>
+<p>best[x] starts at x, x coins of 1. That is a way to pay x only because there is a coin of 1. Without it, some amounts cannot be paid at all, and the table needs a mark for them, such as -1.</p>
+<p class="takeaway"><strong>Remember:</strong> Dynamic programming fills a table of answers from small to large, and builds each answer from smaller ones that are already in it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>In line 3, change the coins to 1, 5 and 6. Predict the last number of Output, for 10.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-strategies-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{1, 5, 6, 9\}" data-fix-variant-replacement="{1, 4, 6, 9}" data-fix-variant-find="the line with the coins 1, 5, 6 and 9" data-fix-variant-change="the coin 5 to 4" aria-label="Fix this code">
+<p data-fix-goal>low[a] should be the fewest coins of 1, 5, 6 and 9 for the amount a: 11 is 5 + 6, 2 coins. Output shows 3: the table is filled in the wrong order.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>11: 2 coins</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+int c[4] = {1, 5, 6, 9};
+
+// Fewest coins for a, from low[a]
+// and the answers for less.
+int least(int *low, int a) {
+    int f = low[a];
+    for (int k = 0; k &lt; 4; k++) {
+        if (c[k] &lt;= a &amp;&amp;
+            low[a - c[k]] + 1 &lt; f) {
+            f = low[a - c[k]] + 1;
+        }
+    }
+    return f;
+}
+
+int main(void) {
+    // low[a]: fewest coins for a.
+    // a coins of 1 always pay a.
+    int low[12];
+    for (int a = 0; a &lt;= 11; a++) {
+        low[a] = a;
+    }
+    for (int a = 11; a &gt;= 1; a--) {
+        low[a] = least(low, a);
+    }
+    printf(&quot;11: %d coins\n&quot;,
+           low[11]);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>11: 3 coins</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line with the coins 1, 5, 6 and 9.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the coin 5 to 4, and Output did not show 11: 3 coins. Is each low[a - c[k]] that least reads worked out before low[a]?</template>
+<template data-hint-general>least reads low[a - c[k]], the answer for a smaller amount. When the loop on line 25 works out low[11], which amounts has it worked out already?</template>
+<template data-fix-pass>The loop goes from small amounts to large, so each answer that least reads is worked out first.</template>
+<template data-answer data-answer-lines="25"><p>Fill the table from small amounts to large:</p>
+<pre class="code-block">    for (int a = 1; a &lt;= 11; a++) {</pre>
+<p>Going down, low[11] was worked out first, from answers that were still a coins of 1.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 20.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 20.6 A table with rows and columns</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 20.4 Remember each answer</a><a rel="next" href="../lesson-6/">Next: 20.6 A table with rows and columns</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.4">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.4.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>62c060883a6037de279058fd4b4bff616b7fc77dfcf9cd1daf47f7e343e9ea22</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 295,994 bytes (296 KB). SHA-256 <code>d7d50584b0e2b0184a9dd605d538c42cb1a86499691e78e831bd37bb73c14422</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.4">runtime-linux v0.2.0-rc.4 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
