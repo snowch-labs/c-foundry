@@ -1027,7 +1027,7 @@ const values = {
   trailing: m.compareOutput('x' + ' '.repeat(bytes - 2) + '\\n', 'x'),
   hintSpaces: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: ' '.repeat(bytes - 3) + 'x\\ny\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
   hintNewlines: m.fixVerdict({compile: {status: 0, err: ''}, run: {status: 0, out: 'y' + '\\n'.repeat(bytes - 3) + 'x\\n', err: ''}, source: 'int main(void) { }'}, spec).hint,
-  inputs: m.judgeInputs([{lines: [], turns: ['x'], end: true}], [{turns: [' '.repeat(bytes - 2) + 'x'], status: 0}]).pass
+  inputs: m.judgeInputs([{lines: [], turns: ['x'], end: true}], [{turns: [' '.repeat(bytes - 2) + 'x'], state: 'exit', status: 0, err: ''}]).pass
 };
 values.ms = performance.now() - started;
 console.log(JSON.stringify(values));
