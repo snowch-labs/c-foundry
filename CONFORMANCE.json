@@ -313,8 +313,9 @@
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
     },
     "SE-32": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/138",
+      "evidence": "site/linux-line.mjs (pull request 132) starts Linux by itself only on a lesson page with Build and run, never when the browser asks to save data (navigator.connection.saveData), once in a reading window (after an idle stop, Free memory or Stop it waits), and with a plain runner.start(), so it fetches only what a start fetches. The line above the steps says what Linux is doing from the runner's state, offers Start Linux now while it is stopped, and keeps one height (steps-browser.cjs, \"stays where it is\"). Not met: it starts only for a learner who has closed the code runner's introduction and has had Linux ready on this device before (mayStartEarly; test_linux_starts_early_only_for_a_returning_learner), so a first visit starts nothing. The shell at the pinned commit has the quiet start (runner.start({quiet: true})) that a first visit needs."
     },
     "OU-8": {
       "verdict": "meets",
@@ -627,60 +628,65 @@
       "evidence": "REVIEW.md, \"Verification before release\" and \"Shared acceptance gates\" and PR 30 (\"Not checked: a real on-screen keyboard, a screen reader and a printer.\") name what is open. No page claims a tested device or a learning result."
     },
     "CDG-189": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "Facts that must stay true fail CI rather than being compared by eye: build.py preflight (the shell copies, the shipped LICENSE.txt and the seal against shared), manual_set.py check (each manual page's notice, licence text, source, its rows in NOTICE.md and LICENCES.md, left_out, and each entry's page and anchor), the conformance validator, sha256sum --check pages.sha256, course-style.mjs, runtime_pin.py site, html, pages and sources (runtime.yml), contents.py and manuals.py output (test_home, test_manuals), and the fix steps (test_fix_steps)."
     },
     "CDG-190": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/140",
+      "evidence": "Generated: the home page's contents (contents.py, checked by test_home), site/manuals.mjs (manuals.py, test_manuals), site/course-files.json (build.py seal), the runtime part of each Source and licences block (runtime_pin.py fill) and the manual set (shared platform/manuals). Not generated: the course part of each page's Source and licences block, each chapter page's lesson list and each lesson's place line and Previous and Next links are written in each page and kept true by tests (test_structure_links_and_lesson_form, test_one_source_block_per_page)."
     },
     "CDG-191": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "The repository publishes what the notices ask for rather than promising it: the manual set ships each page's unmodified roff in site/manuals/source/, every licence text, Debian's copyright file and packages.lock with the exact package versions and SHA-256s; the Material Symbols licence ships beside the icons; and each page's Source and licences block links to the pinned runtime release, its source archive and its notices (runtime_pin.py, checked in CI)."
     },
     "CDG-192": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 138 (SE-32), 139 (checks and hints), 140 (generated lists), 141 (fclose(3) from upstream) and 142 (size_t after pull request 131); earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
     },
     "CDG-193": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "The owner's decisions are asked and recorded as decisions, then carried out by the change: for example the decision of 2026-12-28 to leave fclose(3) out (REVIEW.md, \"Linux manual pages to read here\") and the decision on an early start (pull request 132). The only steps handed to the owner are those that need the owner's own rights: the repository settings and the github-pages environment in RELEASE.md, and merging."
     },
     "CDG-194": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "A fix hint names its phase and may add data-when-error, -output, -warning, -source, -code or -turn patterns (site/chapters/messages.mjs fixVerdict). 16 hints are chosen only by how the program ended: one for status (decisions-loops 1, which names scanf for any crash) and 15 for timeout (lists 5, recursion 1, 2, 4, 5 and 6, searching 1 to 5, sorting 5 and 6, strategies 3). Most of them are true for any timeout, but lists 5, searching 1 to 5 and recursion 6 name a cause as a fact. The 38 warning hints without a pattern are reached only once the output is right, and say only that GCC gave a warning."
     },
     "CDG-195": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "Source rules test the code without comments and strings where they use data-when-code (splitSource). tests/fix-steps.json has 374 right answers for 142 lessons, which test_fix_steps runs in CI. For chapters 1 and 2 and several-files 2 and 5 they include comments, other names and other spaces. Many later lessons with source rules are tried on only one or two right answers, with no comment, other brace placement or other spacing: more-pointers 1 and 4, first-gpu 1 to 6, heap-memory 4 and 6, and pointers 1 and 7, among others."
     },
     "CDG-196": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "The lessons whose check looks for a line refuse it after the end of main. In heap-memory 4 and 6 a rule refuses free after return 0, with the attempts \"free after the end\" and \"ends too early\" in tests/fix-steps.json (test_fix_steps, in CI). In first-gpu 1, cudaMemcpy after the result is printed gives the wrong output (\"copy after free\"). tests/fix-steps.json and tests/fix-tries.json are the course's break reports."
     },
     "CDG-197": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "Pull request 130 corrected statements that later lessons contradicted, and test_corrected_claims and test_manuals_say_which_lesson_has_a_struct_first keep some of them true. No record shows that each lesson's takeaway was checked against the later lessons and the cases it names."
     },
     "CDG-198": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "The status line, Output and the fix verdict come from the same runner result (site/chapters/pilot.mjs). When the status says the output matches but a source rule refuses the program, the status line says so too. tests/lesson-form-real.cjs builds each fix and wrong attempt in tests/fix-steps.json in the real runtime and checks that the status line agrees with the verdict for each phase: changed value, missing variant and source rule. It is run by hand, not in CI (tests/test_browser_parts.py NOT_A_CHECK)."
     },
     "CDG-199": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "The break reports are tests/fix-steps.json (702 wrong attempts and 374 fixes for 142 lessons) and tests/fix-tries.json (139 typed programs). test_fix_steps and test_each_try_gets_the_reply_that_fits run all of them in every CI run, with the host GCC and the page's own check, and fail on any change of phase or hint. tests/lesson-form-real.cjs runs them through the pages in the pinned runtime, by hand at a runtime change."
     },
     "CDG-200": {
       "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "evidence": "The chapter pull requests (124 to 129) say how each departs from the old course and that the new shape is \"as the plan says\". They do not record, for each departure from the approved chapter plan, that it was asked of the owner first. Question for the owner: were the departures from each approved chapter plan asked of you before the chapter was written?"
     },
     "CDG-201": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "The guide's section was added on 2026-12-28. No chapter pull request records that its author went through \"Checks and hints that stay true\" before the independent review. Pull request 133 adds no check or hint."
     },
     "CDG-202": {
-      "verdict": "needs-person",
-      "evidence": "New at the pinned shared commit, which takes shared's main after dd8802b (pull request 121 and earlier). Not read again for C Foundry in this change, which adds the manual set. To be answered when the course pins shared's main."
+      "verdict": "meets",
+      "evidence": "Reviews end with the reviewer's approval after fixes: pull request 133's independent licensing review found changes needed, the fixes went in as separate commits, and the re-review approved with nits, which were then fixed. REVIEW.md records the same for pull requests 28 and 32 (both last looks, and the licensing looks after the text commits)."
     },
     "CDG-60": {
       "verdict": "meets",
