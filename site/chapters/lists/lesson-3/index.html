@@ -173,7 +173,7 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line that makes the stop Wien.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Wien to Graz, and Output did not show Stops: Oslo Bern Rome Graz. Does the loop show every stop, the last one too?</template>
-<template data-hint-general>Wien is the last stop, so its next is NULL. When s leads to Wien, does the loop on line 18 still show it?</template>
+<template data-hint-general>The next of the last stop is NULL. When s leads to the last stop, does the loop on line 18 still show it?</template>
 <template data-fix-pass>The loop now stops when s itself is NULL, after the last stop, so Wien is shown too.</template>
 <template data-answer data-answer-lines="18"><p>Stop when no stop is left, not when no next stop is left:</p>
 <pre class="code-block">    while (s != NULL) {</pre>

@@ -193,7 +193,7 @@ int main(void) {
 <template data-fix-hint data-phase="variant-missing">Keep the line that makes the stop Bern.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed Bern to Graz, and Output did not show Stops: Oslo Graz Rome. Does the new stop lead to Rome, and Oslo to the new stop?</template>
 <template data-fix-hint data-phase="timeout">The program ran on and on, so the walk never reached NULL. Does each stop lead on to the next one? Look at the address that s-&gt;next gets, and at what at-&gt;next holds at that moment.</template>
-<template data-hint-general>When line 12 runs, at-&gt;next already leads to s. So which address does s-&gt;next get there?</template>
+<template data-hint-general>s-&gt;next must get the stop that came after at, Rome, before at-&gt;next changes. In which order do the two lines of insert run, and what does each one change?</template>
 <template data-fix-pass>s-&gt;next gets the old next of at before at-&gt;next changes, so Rome stays on the list.</template>
 <template data-answer data-answer-lines="11-12"><p>Swap the two lines:</p>
 <pre class="code-block">    s-&gt;next = at-&gt;next;

@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">Chapter 21 task: open orders</h1>
 <div class="intro">
 <p>A shop keeps its open orders in a linked list, with the ids in order. When you type a number, a new order with that id goes into its place. When you type a number with a minus sign, the order with that id is done, and must come out of the list. 0 ends the program.</p>
-<p>put_in is written: it walks with the address of a link, as take_out did in <a href="../lesson-6/">Lesson 21.6</a>, and puts the new node in where the next id is larger. Write take_out. done gives back with free the node that take_out hands back, so take_out must not free it.</p>
+<p>put_in is written: it walks with the address of a link, as take_out did in <a href="../lesson-6/">Lesson 21.6</a>, and puts the new node in before the first id that is not smaller. Write take_out. done gives back with free the node that take_out hands back, so take_out must not free it.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed 12, 7, 30, -12 and 0.</p>
@@ -238,7 +238,7 @@ int main(void) {
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["12", "7", "30", "-12", "0"], "turns": ["Order? ", "Open: 12\nOrder? ", "Open: 7 12\nOrder? ", "Open: 7 12 30\nOrder? ", "Done: 12\nOpen: 7 30\nOrder? ", ""]}, {"lines": ["0"], "turns": ["Order? ", ""]}, {"lines": ["5", "-5", "0"], "turns": ["Order? ", "Open: 5\nOrder? ", "Done: 5\nOpen:\nOrder? ", ""]}, {"lines": ["4", "8", "6", "-4", "-8", "0"], "turns": ["Order? ", "Open: 4\nOrder? ", "Open: 4 8\nOrder? ", "Open: 4 6 8\nOrder? ", "Done: 4\nOpen: 6 8\nOrder? ", "Done: 8\nOpen: 6\nOrder? ", ""]}, {"lines": ["3", "-9", "0"], "turns": ["Order? ", "Open: 3\nOrder? ", "No order 9\nOpen: 3\nOrder? ", ""]}, {"lines": ["-2", "0"], "turns": ["Order? ", "No order 2\nOpen:\nOrder? ", ""]}, {"lines": ["10", "20", "30", "-20", "-30", "-10", "0"], "turns": ["Order? ", "Open: 10\nOrder? ", "Open: 10 20\nOrder? ", "Open: 10 20 30\nOrder? ", "Done: 20\nOpen: 10 30\nOrder? ", "Done: 30\nOpen: 10\nOrder? ", "Done: 10\nOpen:\nOrder? ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="No order (\d+)\n(?:Open:(?: \d+)*)$"><span>Your program said No order for an order that is open. take_out should look at each node until it finds the id, and hand that node back: write the parts in the list above.</span></template>
-<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does take_out stop at NULL, before it reads a node? And does it hand back a node that is no longer on the list, so that free in done does not leave the list leading to it?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does take_out stop at NULL, before it reads a node? Does it free the node itself, though done frees it? And does the link skip the node before take_out hands it back?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does link move on to next in the node it has passed, each time round the loop?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does link move on to next in the node it has passed, each time round the loop?</span></template>
 <template data-task-hint data-phase="more"><span>Your program asked for another order after the 0. Keep the function main as it is.</span></template>
