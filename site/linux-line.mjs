@@ -29,7 +29,9 @@ export function mountLinuxLine(main, runner, runtime) {
   const box = document.createElement('div');
   box.className = 'linux-line';
   box.dataset.linuxLine = '';
-  box.innerHTML = '<p class="linux-line-text" role="status"></p><button type="button" class="button" data-linux-start hidden>Start Linux now</button>';
+  // The button keeps its place while it is not offered, and the text has room for two lines, so
+  // the steps below never move when Linux starts or stops (steps-browser.cjs, "stays where it is").
+  box.innerHTML = '<p class="linux-line-text" role="status"></p><button type="button" class="button" data-linux-start>Start Linux now</button>';
   (article.querySelector(':scope > .intro') ?? article.querySelector(':scope > h1')).after(box);
   const text = box.querySelector('p'), button = box.querySelector('button');
   let slow = false, heard = null, unhear = null;
@@ -38,7 +40,8 @@ export function mountLinuxLine(main, runner, runtime) {
     if (text.textContent !== state.text) text.textContent = state.text;
     // Focus that was on the button goes to the line, not to the top of the page.
     if (!state.start && document.activeElement === button) { text.tabIndex = -1; text.focus({preventScroll: true}); }
-    button.hidden = !state.start;
+    button.classList.toggle('is-off', !state.start);
+    button.disabled = !state.start;
     box.classList.toggle('is-ready', runner.state === 'ready');
     // The runtime says when its files stop coming. Its frame is opened only by a start.
     if (runner.state === 'starting' && !heard) {

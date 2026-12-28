@@ -981,6 +981,11 @@ change.
 The runtime does not report how much of Linux has arrived while it starts, so the
 line has no progress bar.
 
+The line keeps one height in every state, so the steps under it never move: the
+button keeps its place while it is not offered, and the text has room for two lines.
+Measured at 320, 390, 820 and 1280 px wide, before a start, while starting, ready,
+while building, and after a stop.
+
 In Chromium on this machine, with the runtime's files already fetched, Build and run
 to the result in Lesson 2.2 took 14.1 s from a stopped Linux, and 10.4 s after Start
 Linux now and 20 seconds of reading. Most of the rest is the first GCC build.
