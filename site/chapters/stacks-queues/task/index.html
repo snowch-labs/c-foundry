@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 22 task: check the brackets of a query · Chapter 22 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=596384aeb6c7">
+<link rel="stylesheet" href="../../../c-foundry.css?v=596384aeb6c7">
+<script src="../../../theme.js?v=596384aeb6c7"></script>
+<script type="module" src="../../../app.mjs?v=596384aeb6c7"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="stacks-queues-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 22 task: check the brackets of a query</h1>
+<div class="intro">
+<p>A database checks the brackets of a query before it reads anything else in it. This program asks for queries until you type end. For each query it says ok, or the place of the first bracket that does not fit, and why. Places count from 0, as in an array.</p>
+<p>show and ask are written. Write check. It works as ok did in <a href="../lesson-2/">Lesson 22.2</a>, but its stack holds the place of each open bracket, and not the bracket itself. t[p] is the bracket at place p, so a place says both where a bracket is and which kind it is.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed four queries and end.</p>
+<div class="wanted-output"><pre data-task-shown>Query? <b class="program-typed">sum(price[2])</b>
+ok
+Query? <b class="program-typed">count(id))</b>
+Place 9: ) closes nothing
+Query? <b class="program-typed">max(a[1)]</b>
+Place 7: ) does not match
+Query? <b class="program-typed">avg((age)</b>
+Place 3: ( is never closed
+Query? <b class="program-typed">end</b></pre></div>
+<section><h2>Try it</h2><ol>
+<li>Walk the query, and push the place i of each ( and each [.</li>
+<li>At a ) or a ], put i in *at. If the stack is empty, hand back NOTHING_OPEN. Otherwise pop the newest place p, and hand back NO_MATCH if t[p] is not the open bracket that this one closes.</li>
+<li>At the end of the query, if places are left on the stack, put the newest of them in *at and hand back NEVER_CLOSED. Otherwise hand back OK.</li>
+</ol><p>A query has fewer than 50 characters, so a stack of 50 places is never full. Keep the functions show, ask and main as they are. Build and run after each part. When your program ends, the page types other queries into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-stacks-queues-task">main.c<span class="visually-hidden"> for the Chapter 22 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 22 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54</pre>
+<textarea id="code-stacks-queues-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="54" aria-describedby="position-stacks-queues-task">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// The answers that check can give.
+enum answer { OK, NOTHING_OPEN,
+    NO_MATCH, NEVER_CLOSED };
+
+// Checks the brackets ( ) and [ ]
+// of t, which has fewer than 50
+// chars. Hands back one of the
+// answers, and puts the place of
+// the bracket it is about in *at.
+int check(const char *t, int *at) {
+    return OK;
+}
+
+void show(int kind, const char *t,
+          int at) {
+    if (kind == OK) {
+        printf(&quot;ok\n&quot;);
+        return;
+    }
+    printf(&quot;Place %d: &quot;, at);
+    printf(&quot;%c &quot;, t[at]);
+    if (kind == NOTHING_OPEN) {
+        printf(&quot;closes nothing\n&quot;);
+    } else if (kind == NO_MATCH) {
+        printf(&quot;does not match\n&quot;);
+    } else {
+        printf(&quot;is never closed\n&quot;);
+    }
+}
+
+// Asks for a query, without the \n.
+void ask(char *t) {
+    printf(&quot;Query? &quot;);
+    // At the end of input, fgets
+    // leaves t as it is: end.
+    strcpy(t, &quot;end&quot;);
+    fgets(t, 50, stdin);
+    t[strcspn(t, &quot;\n&quot;)] = &#x27;\0&#x27;;
+}
+
+int main(void) {
+    char t[50];
+    ask(t);
+    while (strcmp(t, &quot;end&quot;) != 0) {
+        int at = 0;
+        int kind = check(t, &amp;at);
+        show(kind, t, at);
+        ask(t);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-stacks-queues-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 22 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 22 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-stacks-queues-task">Output<span class="visually-hidden"> of the Chapter 22 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-stacks-queues-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="13-15"><p>These lines go in place of lines 13 to 15, the function check:</p>
+<pre class="code-block">int check(const char *t, int *at) {
+    int open[50];
+    int n = 0;
+    int i = 0;
+    while (t[i] != &#x27;\0&#x27;) {
+        char c = t[i];
+        if (c == &#x27;(&#x27; || c == &#x27;[&#x27;) {
+            open[n] = i;
+            n++;
+        }
+        if (c == &#x27;)&#x27; || c == &#x27;]&#x27;) {
+            *at = i;
+            if (n == 0) {
+                return NOTHING_OPEN;
+            }
+            n--;
+            char want = &#x27;(&#x27;;
+            if (c == &#x27;]&#x27;) {
+                want = &#x27;[&#x27;;
+            }
+            int p = open[n];
+            if (t[p] != want) {
+                return NO_MATCH;
+            }
+        }
+        i++;
+    }
+    if (n &gt; 0) {
+        *at = open[n - 1];
+        return NEVER_CLOSED;
+    }
+    return OK;
+}</pre>
+<p>open holds places, so a closing bracket can look up the kind of its open bracket with t[p], and an open bracket that is never closed can still say where it is.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["sum(price[2])", "count(id))", "max(a[1)]", "avg((age)", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 9: ) closes nothing\nQuery? ", "Place 7: ) does not match\nQuery? ", "Place 3: ( is never closed\nQuery? ", ""]}, {"lines": ["end"], "turns": ["Query? ", ""]}, {"lines": ["()", "end"], "turns": ["Query? ", "ok\nQuery? ", ""]}, {"lines": ["]", "end"], "turns": ["Query? ", "Place 0: ] closes nothing\nQuery? ", ""]}, {"lines": ["([)]", "[", "end"], "turns": ["Query? ", "Place 2: ) does not match\nQuery? ", "Place 0: [ is never closed\nQuery? ", ""]}, {"lines": ["((a)[b](c))", "x)(", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 1: ) closes nothing\nQuery? ", ""]}, {"lines": ["([[", "end"], "turns": ["Query? ", "Place 2: [ is never closed\nQuery? ", ""]}, {"lines": ["f(a[1](2))", "g[(x])", "end"], "turns": ["Query? ", "ok\nQuery? ", "Place 4: ] does not match\nQuery? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^ok\nQuery\? $"><span>Your program said ok for a query whose brackets do not all fit. Write the parts in the list above: check hands back OK only when it reaches the end of the query with nothing left open.</span></template>
+<template data-task-hint data-phase="output" data-when-output="is never closed\nQuery\? $"><span>Your program says a bracket is never closed, but the page wanted another answer for this query, or the same answer at another place. Did each closing bracket take its open bracket off the stack? And is the place in *at the newest open bracket still on the stack?</span></template>
+<template data-task-hint data-phase="output" data-when-output="does not match\nQuery\? $"><span>Your program says a closing bracket does not match, but the page wanted another answer for this query, or the same answer at another place. Does check push the place of every ( and every [, and compare the closing bracket with t[p], where p is the place on top of the stack? And does it put i, the place of the closing bracket, in *at?</span></template>
+<template data-task-hint data-phase="output" data-when-output="closes nothing\nQuery\? $"><span>Your program says a closing bracket closes nothing, but the page wanted another answer for this query, or the same answer at another place. Does check push the place of every ( and every [? And does it put i, the place of the closing bracket, in *at?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does check read the stack only while it holds a place, and does its loop stop at the \0 at the end of the query?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop in check move on to the next character each time round?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop in check move on to the next character each time round?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for another query after end. Keep the function main as it is.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>check keeps a stack of places: each closing bracket takes the newest open bracket off it, and a place left at the end names the newest bracket that is never closed.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 22</h2>
+<p data-progress data-lessons="stacks-queues-1 stacks-queues-2 stacks-queues-3 stacks-queues-4 stacks-queues-5 stacks-queues-6 stacks-queues-task" data-finished="You have finished Chapter 22." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: serve in turn</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 22.6 Take from both ends</a><a href="../">Back to Chapter 22 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/dd8802bb3b5ed35d2e881672f672af83ff5e6b15">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
