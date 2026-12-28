@@ -1020,6 +1020,30 @@ page opened, by itself, and the first Build and run took 3.7 s (before: 7.3 s to
 
 Not tried: Firefox, Safari, a real phone and a screen reader.
 
+## 2026-12-28 · Linux starts when a lesson opens
+
+Later on 2026-12-28 the owner decided that Linux starts when a lesson opens, for
+every learner, as the network lab does: learners come to C Foundry to build and run
+code, and a learner who only reads is better served by a book. The shared design
+says so ("Start while the learner reads", SE-32).
+
+- **When.** A lesson with Build and run starts Linux once the page has drawn. Not
+  when the browser asks to save data, and only once in a reading window: after an
+  idle stop, Free memory or a failed start, Linux waits for the learner. Contents
+  and home pages start nothing.
+- **Quiet.** The start uses the shared shell's quiet start: the code runner's
+  introduction, with its warnings and source links, opens at the first Build and
+  run instead of covering the page on arrival. A quiet start that cannot load Linux
+  opens no dialog; the line says why and offers the start again.
+- **The line.** No button on arrival. While Linux is stopped, the line ends with a
+  small "Start it now" link.
+- **Licensing.** The start fetches only what a Build and run would fetch, and keeps
+  it as contract decision 46 says. Every page keeps its Source and licences block.
+- **Cost.** A lesson holds the guest's memory from the moment it opens, until the
+  idle stop (30 minutes by default) frees it.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
+
 ## 2026-12-28 · Linux manual pages to read here
 
 On 2026-12-28 the owner approved shipping the Linux man-pages project's pages, as Debian 12 ships

@@ -23,6 +23,9 @@ const assert = require('node:assert/strict');
   const learner = async ({width = 390, theme = 'light', motion = 'reduce', kept = {}, at = LESSON, scripts = true} = {}) => {
     const context = await browser.newContext({viewport: {width, height: HEIGHTS[width]}, colorScheme: theme, reducedMotion: motion, hasTouch: true, javaScriptEnabled: scripts});
     learners.push(context);
+    // The browser asks to save data, so a lesson starts no Linux by itself (linux-line.mjs):
+    // a build starts it, as before. Dozens of these pages run at once on one machine.
+    await context.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
     const asked = [], errors = [];
     const me = {context, asked, errors, accept: true};
     await context.addInitScript(entries => {

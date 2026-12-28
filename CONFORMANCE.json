@@ -123,7 +123,7 @@
     },
     "HC-27": {
       "verdict": "meets",
-      "evidence": "Seen on the first build: title, status \"Linux is starting. The first start can take a few minutes.\", the warnings, purpose, idle policy. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
+      "evidence": "Seen on the first Build and run, while the lesson's own quiet start was under way: title, status line, the warnings, purpose, idle policy (tests/document-browser.cjs). The quiet start on arrival opened nothing. After a failed load the key was not set and it came again at the next start (own test). Escape closed it."
     },
     "HC-28": {
       "verdict": "meets",
@@ -313,9 +313,8 @@
       "evidence": "The course does not start a fresh machine for each lesson. It takes the other branch: one document and one running Linux (router.mjs, machine.mjs)."
     },
     "SE-32": {
-      "verdict": "partly",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/138",
-      "evidence": "site/linux-line.mjs (pull request 132) starts Linux by itself only on a lesson page with Build and run, never when the browser asks to save data (navigator.connection.saveData), once in a reading window (after an idle stop, Free memory or Stop it waits), and with a plain runner.start(), so it fetches only what a start fetches. The line above the steps says what Linux is doing from the runner's state, offers Start Linux now while it is stopped, and keeps one height (steps-browser.cjs, \"stays where it is\"). Not met: it starts only for a learner who has closed the code runner's introduction and has had Linux ready on this device before (mayStartEarly; test_linux_starts_early_only_for_a_returning_learner), so a first visit starts nothing. The shell at the pinned commit has the quiet start (runner.start({quiet: true})) that a first visit needs."
+      "verdict": "meets",
+      "evidence": "linux-line.mjs: a lesson with Build and run calls runner.start({quiet: true}) once the page has drawn; contents and home pages do not. Not with Save-Data, and once in a window (not after an idle stop, Free memory or a failed start). The start fetches what a Build and run would. The line above the steps says what Linux is doing, keeps one height and offers Start it now while Linux is stopped. tests/document-browser.cjs checks the quiet start and the introduction at the first build; tests/browser.cjs checks Save-Data."
     },
     "OU-8": {
       "verdict": "meets",
@@ -642,7 +641,7 @@
     },
     "CDG-192": {
       "verdict": "meets",
-      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 138 (SE-32), 139 (checks and hints), 140 (generated lists) and 141 (fclose(3) from upstream). 142 (size_t after pull request 131) is done in pull request 133 and closed by it. Earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
+      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 139 (checks and hints), 140 (generated lists), 141 (fclose(3) from upstream) and 143 (chapter plans); its issue 138 (SE-32) is since met by pull request 136. 142 (size_t after pull request 131) is done in pull request 133 and closed by it. Earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
     },
     "CDG-193": {
       "verdict": "meets",

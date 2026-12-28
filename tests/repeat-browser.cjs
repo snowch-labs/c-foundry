@@ -14,6 +14,8 @@ const assert = require('node:assert/strict');
   const MARK = /^\{"started":"[^"]+"\}$/;
   try {
     const context = await browser.newContext({viewport:{width:390, height:844}, hasTouch:true, reducedMotion:'reduce'});
+    // This file starts no Linux: the browser asks to save data, so a lesson does not start it by itself (linux-line.mjs).
+    await context.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

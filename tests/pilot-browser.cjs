@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM, headless:true});
   try {
     const page = await browser.newPage({viewport:{width:360,height:800}, hasTouch:true, reducedMotion:'reduce'});
+    // This file starts no Linux: the browser asks to save data, so a lesson does not start it by itself (linux-line.mjs).
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
     await page.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -444,6 +446,7 @@ const assert = require('node:assert/strict');
     // already under 1.5's key is not replaced; the other record is kept apart.
     {
       const context = await browser.newContext({viewport:{width:1280, height:800}});
+      await context.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
       const moved = await context.newPage();
       moved.on('pageerror', error => errors.push(error.message));
       await moved.addInitScript(() => { try { localStorage.setItem('c-foundry:code-runner-intro:2', '1'); } catch {} });

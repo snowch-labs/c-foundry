@@ -166,6 +166,8 @@ async function main() {
     // the frame's page, its scripts, and the lists of files and of versions.
     // This is the first visit, because the runtime keeps its notices after a visit.
     const reader = await browser.newContext();
+    // The browser asks to save data, so the lesson does not start Linux by itself (linux-line.mjs).
+    await reader.addInitScript(() => Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}}));
     const looker = await reader.newPage();
     await looker.goto(origin + '/c-foundry/chapters/first-program/lesson-1/');
     await looker.locator('#app-status-open:enabled').waitFor();
