@@ -676,8 +676,9 @@
       "evidence": "The break reports are tests/fix-steps.json (702 wrong attempts and 374 fixes for 142 lessons) and tests/fix-tries.json (139 typed programs). test_fix_steps and test_each_try_gets_the_reply_that_fits run all of them in every CI run, with the host GCC and the page's own check, and fail on any change of phase or hint. tests/lesson-form-real.cjs runs them through the pages in the pinned runtime, by hand at a runtime change."
     },
     "CDG-200": {
-      "verdict": "needs-person",
-      "evidence": "The chapter pull requests (124 to 129) say how each departs from the old course and that the new shape is \"as the plan says\". They do not record, for each departure from the approved chapter plan, that it was asked of the owner first. Question for the owner: were the departures from each approved chapter plan asked of you before the chapter was written?"
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/143",
+      "evidence": "The owner answered on 2026-12-28. The chapters up to pull request 129 were written before the rule existed (added 2026-12-28). Their pull requests say how each chapter departs from the old course, and in places that the new shape is \"as the plan says\". They do not record that the approved chapter plan was read, or that each departure was asked of the owner first. From the next chapter on, its pull request records the plan it read, where each planned lesson went, and which departures the owner approved and when (issue 143)."
     },
     "CDG-201": {
       "verdict": "partly",
