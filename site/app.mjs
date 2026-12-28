@@ -19,6 +19,7 @@ import { mountRuntimeOffline, roundMegabytes, sameRuntime } from './shell/runtim
 import { createRouter, reveal } from './router.mjs';
 import { REFERENCE } from './manuals.mjs';
 import { mountAppStatus } from './status.mjs';
+import { mountLinuxLine } from './linux-line.mjs';
 import * as chapter from './chapters/pilot.mjs';
 import * as contents from './home.mjs';
 
@@ -278,6 +279,8 @@ const router = createRouter({
   leave() {
     page?.unmount();
     page = null;
+    unline();
+    unline = () => {};
   },
   enter() { page = mountPage(); },
   linuxRuns: () => Boolean(environment.current),
@@ -358,9 +361,13 @@ async function built({done, took}) {
       await olderSaved().catch(() => false)) await linux.built().catch(() => false);
 }
 
+// The line above a lesson's steps that says what Linux is doing (linux-line.mjs).
+let unline = () => {};
 function mountPage() {
   showCompiler();
   const main = document.querySelector('body > main');
+  unline();
+  unline = mountLinuxLine(main, runner, runtime);
   if (main?.querySelector('article[data-lesson]') || main?.matches('[data-chapter-lessons]')) return chapter.mount(main, {runner, environment, built});
   if (main?.matches('[data-course-contents]')) return contents.mount(main);
   return null;
