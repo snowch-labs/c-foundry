@@ -201,7 +201,7 @@ int main(void) {
 steps: 399</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the loop that adds up the scores, from i = 1 to 499.</template>
-<template data-fix-hint data-phase="variant-fail">The page made the loop stop at 400, and Output did not show sum: 1800 and steps: 399. Does the loop reach each node from the node before it, one link at a time?</template>
+<template data-fix-hint data-phase="variant-fail">The page made the loop end before 400, and Output did not show sum: 1800 and steps: 399. Does the loop reach each node from the node before it, one link at a time?</template>
 <template data-fix-hint data-phase="output" data-when-output="^sum: 2250\nsteps: 0$">The sum is right, but steps shows 0. steps counts the links that at follows. Does the loop still follow each link with at?</template>
 <template data-hint-general>When the loop reaches place i, p already holds the node at place i - 1. How many links does at need to follow from there?</template>
 <template data-fix-pass>at now follows one link from the node that p holds, so the loop follows 499 links in all.</template>
