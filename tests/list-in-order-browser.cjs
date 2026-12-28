@@ -71,7 +71,7 @@ const TYPED = [
       await page.fill('[data-code]', text);
     };
     // The program as given looks at every row: the hint for that.
-    assert.match(await run(TYPED[0]), /^Not finished yet[^]*One find looked at more rows than a binary search needs/);
+    assert.match(await run(TYPED[0]), /^Not finished yet[^]*One find counted more looks than a binary search needs/);
     // Three tries that do not build bring the answer, and the error names the file.
     const answer = page.locator('.project-steps > .step:nth-child(1) [data-answer-box]');
     assert.equal(await answer.isVisible(), false);
