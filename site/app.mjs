@@ -47,6 +47,7 @@ const LESSONS = {
   'chapters/strategies/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/lists/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/stacks-queues/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/hash-tables/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
