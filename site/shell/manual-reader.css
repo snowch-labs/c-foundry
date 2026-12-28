@@ -74,7 +74,7 @@
 .manual-body #licence-notice { margin-top:2.5rem; padding-top:1rem; border-top:2px solid var(--line); font-size:var(--small,.9rem); }
 .manual-body :is(.notice-title,.notice-header,.notice-changes,.notice-modified,.licence,.source) { overflow-wrap:anywhere; }
 .manual-body .notice-title { font-size:1.05rem; margin:0 0 .5rem; }
-.manual-body .notice-copyright { white-space:pre-wrap; overflow-wrap:anywhere; }
+.manual-body :is(.notice-copyright,.notice-licence) { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:40rem) { .manual-body :is(dd,.Bd-indent,.Bl-bullet) { margin-left:.75rem; } }
 @media print { .manual-search, .manual-find { display:none; } }
 /* A source file: its lines are numbered from their ids (L1, L2, ...), not in its text. */
