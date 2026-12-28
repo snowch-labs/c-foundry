@@ -7,15 +7,15 @@
 <title>22.4 A tree walked with a stack of its own · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=9dae90f4b33e">
-<script src="../../../theme.js?v=9dae90f4b33e"></script>
-<script type="module" src="../../../app.mjs?v=9dae90f4b33e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
+<script src="../../../theme.js?v=e9c4d7224f0b"></script>
+<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 4 of 6</span></p>
@@ -137,7 +137,7 @@ int main(void) {
 <tr><td>4</td><td>milk</td><td>nothing</td><td>5</td></tr>
 <tr><td>5</td><td>tea</td><td>nothing</td><td>empty</td></tr></tbody></table></div>
 <p>todo holds what the open calls held in Lesson 18.6: the rows that still wait for their turn. Each row is pushed once and popped once, so the loop does O(n) pops for n rows.</p>
-<p>The stack of calls has a limit that a program cannot see, as <a href="../../recursion/lesson-4/">Lesson 18.4</a> showed. todo has 6 places: a tree of 6 rows never holds more rows than it has, so todo can never be full. For a table that grows, todo can grow too, with realloc, as in <a href="../../lists/lesson-1/">Lesson 21.1</a>.</p>
+<p>The stack of calls has a limit that a program cannot see, as <a href="../../recursion/lesson-4/">Lesson 18.4</a> showed. todo has 6 places, and each row is pushed once, so todo never holds more than the 6 rows of the table: it can never be full. For a table that grows, todo can grow too, with realloc, as in <a href="../../lists/lesson-1/">Lesson 21.1</a>.</p>
 <h3>Watch for</h3>
 <p>In <a href="../../recursion/lesson-6/">Lesson 18.6</a>, each call of show had its own d, the depth of its row. A loop with its own stack needs that too: a second array beside todo, with the depth of each row it holds. The program to fix below has one.</p>
 <p class="takeaway"><strong>Remember:</strong> A loop with a stack of its own can do what calls did: push what is still to do, pop the newest. Push the rows under a row from the last to the first, so that the first comes out first.</p>

@@ -7,15 +7,15 @@
 <title>22.1 Last in, first out · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=9dae90f4b33e">
-<script src="../../../theme.js?v=9dae90f4b33e"></script>
-<script type="module" src="../../../app.mjs?v=9dae90f4b33e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
+<script src="../../../theme.js?v=e9c4d7224f0b"></script>
+<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 1 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">22.1 Last in, first out</h1>
 <div class="intro">
 <p>A stack keeps values like a pile of plates: a new value goes on top, and the value taken off is always the one on top. The last value in is the first out. An array and a count n make a stack, in one struct as in <a href="../../lists/lesson-1/">Lesson 21.1</a>: the values stand in places 0 to n - 1, and the top is place n - 1.</p>
-<p>push writes x at place n, the first free place, and then adds 1 to n. pop first takes 1 from n, and then hands back the value at place n through x, as in <a href="../../pointers/lesson-3/">Lesson 7.3</a>. pop hands back 0 when the stack is empty, and push when all 8 places are taken.</p>
+<p>push writes x at place n, the first free place, and then adds 1 to n; it hands back 0 when all 8 places are taken. pop first takes 1 from n, and then hands back the value at place n: the top.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -62,13 +62,8 @@
 28
 29
 30
-31
-32
-33
-34
-35
-36</pre>
-<textarea id="code-stacks-queues-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="36" aria-describedby="position-stacks-queues-1">#include &lt;stdio.h&gt;
+31</pre>
+<textarea id="code-stacks-queues-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-stacks-queues-1">#include &lt;stdio.h&gt;
 struct stack {
     int v[8];
     int n;
@@ -81,25 +76,20 @@ int push(struct stack *s, int x) {
     s-&gt;n++;
     return 1;
 }
-int pop(struct stack *s, int *x) {
-    if (s-&gt;n == 0) {
-        return 0;
-    }
+// The stack must not be empty.
+int pop(struct stack *s) {
     s-&gt;n--;
-    *x = s-&gt;v[s-&gt;n];
-    return 1;
+    return s-&gt;v[s-&gt;n];
 }
 int main(void) {
-    struct stack s;
-    s.n = 0;
-    int x;
+    struct stack s = {{0}, 0};
     push(&amp;s, 4);
     push(&amp;s, 5);
-    pop(&amp;s, &amp;x);
+    pop(&amp;s);
     push(&amp;s, 6);
     printf(&quot;Popped:&quot;);
-    while (pop(&amp;s, &amp;x)) {
-        printf(&quot; %d&quot;, x);
+    while (s.n &gt; 0) {
+        printf(&quot; %d&quot;, pop(&amp;s));
     }
     printf(&quot;\n&quot;);
     return 0;
@@ -109,7 +99,7 @@ int main(void) {
 <p class="code-place" id="position-stacks-queues-1" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-stacks-queues-1" data-predict data-answer="A" data-answer-text="Popped: 6 4">
-<p><span class="lesson-question" id="question-stacks-queues-1">Line 26 to line 29 push 4 and 5, pop once, and push 6. The loop then pops until the stack is empty. What does Output show?</span></p>
+<p><span class="lesson-question" id="question-stacks-queues-1">Lines 21 to 24 push 4 and 5, pop once, and push 6. The loop then pops while the stack has values. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-stacks-queues-1">
 <label class="lesson-choice"><input type="radio" name="predict-stacks-queues-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Popped: 6 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-stacks-queues-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Popped: 4 6</code></span></label>
@@ -117,7 +107,7 @@ int main(void) {
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> The first pop took 5, the top. Then 6 went on top of 4, so the loop takes 6 first, and 4 last.</template>
 <template data-feedback="B"><strong>You chose B.</strong> A stack does not hand values back in the order they came. pop always takes the top, the value pushed last: 6, then 4.</template>
-<template data-feedback="C"><strong>You chose C.</strong> The pop on line 28 already took 5, the top at that moment. Only 4 and 6 are left for the loop, and 6 is on top.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The pop on line 23 already took 5, the top at that moment. Only 4 and 6 are left for the loop, and 6 is on top.</template>
 <template data-feedback=""><strong>Answer: Popped: 6 4.</strong> The first pop took 5, the top. Then 6 went on top of 4, so the loop takes 6 first, and 4 last.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -148,15 +138,15 @@ int main(void) {
 <svg viewBox="0 0 340 146" role="img" aria-label="Four stacks, drawn from the bottom up. After push 4 and push 5 the stack holds 4, with 5 on top: n is 2. pop takes 5, so only 4 is left: n is 1. push 6 puts 6 on top of 4. Two more pops take 6 and then 4: the stack is empty, n is 0."><rect class="fig-box" x="18" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="38" y="109.16" text-anchor="middle">4</text><rect class="fig-box" x="18" y="66" width="40" height="24" rx="3"/><text class="fig-name" x="38" y="83.16" text-anchor="middle">5</text><path class="fig-arrow is-copy" d="M12 119 L64 119"/><text class="fig-under" x="38" y="138" text-anchor="middle">n = 2</text><text class="fig-under" x="38" y="18" text-anchor="middle">push 4, push 5</text><rect class="fig-box" x="100" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="120" y="109.16" text-anchor="middle">4</text><path class="fig-arrow is-copy" d="M94 119 L146 119"/><text class="fig-under" x="120" y="138" text-anchor="middle">n = 1</text><text class="fig-under" x="120" y="18" text-anchor="middle">pop: 5</text><rect class="fig-box" x="182" y="92" width="40" height="24" rx="3"/><text class="fig-name" x="202" y="109.16" text-anchor="middle">4</text><rect class="fig-box is-hot" x="182" y="66" width="40" height="24" rx="3"/><text class="fig-name" x="202" y="83.16" text-anchor="middle">6</text><path class="fig-arrow is-copy" d="M176 119 L228 119"/><text class="fig-under" x="202" y="138" text-anchor="middle">n = 2</text><text class="fig-under" x="202" y="18" text-anchor="middle">push 6</text><path class="fig-arrow is-copy" d="M258 119 L310 119"/><text class="fig-under" x="284" y="138" text-anchor="middle">n = 0</text><text class="fig-under" x="284" y="18" text-anchor="middle">pops: 6, then 4</text><text class="fig-under" x="284" y="106" text-anchor="middle">empty</text></svg>
 <figcaption>Each pop takes the value on top: the value pushed last. So 5 goes first, then 6, and 4, pushed first, goes last.</figcaption>
 </figure>
-<p>push and pop each change one place and n, whatever the number of values: O(1). Nothing moves, as the ids moved in <a href="../../lists/lesson-2/">Lesson 21.2</a>, because a stack only works at its top.</p>
-<p>The loop on line 31 stops when pop hands back 0: the stack is empty, and x keeps the last value it got. That is why pop checks n before it takes 1 from it, and push checks for room before it writes.</p>
+<p>push and pop each change one place and n, whatever the number of values: O(1). No value moves, unlike the ids in <a href="../../lists/lesson-2/">Lesson 21.2</a>, because a stack only works at its top.</p>
+<p>main starts the stack with {{0}, 0}: {0} fills the 8 places with 0, and n is 0. The loop on line 26 pops only while n is more than 0, because pop trusts that the stack has a value: on an empty stack it would read place -1, before the array. push checks for room itself, before it writes.</p>
 <h3>Watch for</h3>
 <p>The order of the two lines in pop matters. n is the first free place, so the top is at place n - 1. pop takes 1 from n first, and then reads place n. Reading place n first would read the free place above the top.</p>
-<p class="takeaway"><strong>Remember:</strong> A stack hands back the value put in last. An array and a count n make one: push writes at place n, pop reads place n - 1, and both check n first.</p>
+<p class="takeaway"><strong>Remember:</strong> A stack hands back the value put in last. An array and a count n make one: push writes at place n and pop reads place n - 1. Check n before each push and each pop.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>In line 28, change pop to push(&amp;s, 9) and predict Output.</li></ol>
+<ol><li>In line 23, change pop(&amp;s) to push(&amp;s, 9) and predict Output.</li></ol>
 </details>
 </div>
 </li>

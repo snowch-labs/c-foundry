@@ -7,22 +7,22 @@
 <title>22.5 First in, first out: a ring · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=9dae90f4b33e">
-<script src="../../../theme.js?v=9dae90f4b33e"></script>
-<script type="module" src="../../../app.mjs?v=9dae90f4b33e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
+<script src="../../../theme.js?v=e9c4d7224f0b"></script>
+<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 5 of 6</span></p>
 <article id="lesson-5" data-lesson="stacks-queues-5" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">22.5 First in, first out: a ring</h1>
 <div class="intro">
-<p>A queue hands values back in the order they came: first in, first out. queue.h keeps it in 4 slots: first is the slot of the first value, and n the number of values. leave takes the value at first, and moves first on one slot. No value moves, as the ids moved in <a href="../../lists/lesson-2/">Lesson 21.2</a>.</p>
+<p>A queue hands values back in the order they came: first in, first out. queue.h keeps it in 4 slots: first is the slot of the first value, and n the number of values. leave takes the value at first, and moves first on one slot. No value moves, unlike the ids in <a href="../../lists/lesson-2/">Lesson 21.2</a>.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 340 130" role="img" aria-label="Four slots in a row, 0 to 3. A dashed line leads from the end of slot 3 back to the start of slot 0: the slots form a ring. Slot 0 is free, slots 1 to 3 hold 2, 3 and 4. first points at slot 1. The next join points at slot 0, because (1 + 3) % 4 is 0."><rect class="fig-box" x="60" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="84" y="67" text-anchor="middle"></text><text class="fig-under" x="84" y="38" text-anchor="middle">slot 0</text><rect class="fig-box" x="120" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="144" y="67" text-anchor="middle">2</text><text class="fig-under" x="144" y="38" text-anchor="middle">slot 1</text><rect class="fig-box" x="180" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="204" y="67" text-anchor="middle">3</text><text class="fig-under" x="204" y="38" text-anchor="middle">slot 2</text><rect class="fig-box" x="240" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="264" y="67" text-anchor="middle">4</text><text class="fig-under" x="264" y="38" text-anchor="middle">slot 3</text><path class="fig-arrow is-copy" d="M288 61 L310 61 L310 96 L38 96 L38 61 L56 61"/><path class="fig-head is-copy" d="M56 61 L44.0 67.5 L44.0 54.5 Z"/><text class="fig-under" x="144" y="120" text-anchor="middle">first</text><path class="fig-arrow" d="M144 110 L144 80"/><path class="fig-head" d="M144 80 L150.5 92.0 L137.5 92.0 Z"/><text class="fig-under" x="84" y="120" text-anchor="middle">next join</text><path class="fig-arrow is-copy" d="M84 110 L84 80"/><path class="fig-head is-copy" d="M84 80 L90.5 92.0 L77.5 92.0 Z"/></svg>
 <figcaption>With first = 1 and n = 3, the queue is 2, 3, 4. The next join writes at slot (1 + 3) % 4, which is 0: after slot 3 comes slot 0 again.</figcaption>
@@ -205,8 +205,8 @@ No room for 6</pre>
 <svg viewBox="0 0 340 130" role="img" aria-label="The four slots hold 5, 2, 3 and 4. Slot 0, with 5, is marked. first points at slot 1. Read from first round the ring, the queue is 2, 3, 4, 5."><rect class="fig-box is-hot" x="60" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="84" y="67" text-anchor="middle">5</text><text class="fig-under" x="84" y="38" text-anchor="middle">slot 0</text><rect class="fig-box" x="120" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="144" y="67" text-anchor="middle">2</text><text class="fig-under" x="144" y="38" text-anchor="middle">slot 1</text><rect class="fig-box" x="180" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="204" y="67" text-anchor="middle">3</text><text class="fig-under" x="204" y="38" text-anchor="middle">slot 2</text><rect class="fig-box" x="240" y="46" width="48" height="30" rx="3"/><text class="fig-name" x="264" y="67" text-anchor="middle">4</text><text class="fig-under" x="264" y="38" text-anchor="middle">slot 3</text><path class="fig-arrow is-copy" d="M288 61 L310 61 L310 96 L38 96 L38 61 L56 61"/><path class="fig-head is-copy" d="M56 61 L44.0 67.5 L44.0 54.5 Z"/><text class="fig-under" x="144" y="120" text-anchor="middle">first</text><path class="fig-arrow" d="M144 110 L144 80"/><path class="fig-head" d="M144 80 L150.5 92.0 L137.5 92.0 Z"/></svg>
 <figcaption>All 4 slots are taken: n is 4, so join refuses 6. Read from first, round the ring, the queue is 2, 3, 4, 5.</figcaption>
 </figure>
-<p>Each join and each leave changes one slot, first or n: O(1), however many values wait. A queue in an array without the ring would need either to move every value forward at each leave, O(n), or to run out of places at its end while its first slots stand free.</p>
-<p>main starts the queue with {{0}, 0, 0}: {0} fills the 4 slots with 0, and first and n are 0. The fifth join found n at 4 and refused 6. It did not write over the oldest value: a queue of orders or requests must not lose one without saying so. main tells the person instead.</p>
+<p>Each join writes one slot and changes n, and each leave changes first and n: O(1), however many values wait. A queue in an array without the ring would need either to move every value forward at each leave, O(n), or to run out of places at its end while its first slots stand free.</p>
+<p>main starts the queue with {{0}, 0, 0}, as the stack started in <a href="../lesson-1/">Lesson 22.1</a>. The fifth join found n at 4 and refused 6. It did not write over the oldest value: a queue of orders or requests must not lose one without saying so. main tells the person instead.</p>
 <h3>Watch for</h3>
 <p>first + n alone can be past the last slot: 1 + 3 is 4, and the slots are 0 to 3. Write % 4 each time first moves on, and each time join works out its slot.</p>
 <p class="takeaway"><strong>Remember:</strong> A queue in a ring keeps first and n. join writes at slot (first + n) % size and leave moves first on by one, % size. Refuse a join when it is full, and a leave when it is empty.</p>

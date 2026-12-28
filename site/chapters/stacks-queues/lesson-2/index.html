@@ -7,15 +7,15 @@
 <title>22.2 Brackets that match · Chapter 22 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=9dae90f4b33e">
-<link rel="stylesheet" href="../../../c-foundry.css?v=9dae90f4b33e">
-<script src="../../../theme.js?v=9dae90f4b33e"></script>
-<script type="module" src="../../../app.mjs?v=9dae90f4b33e"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e9c4d7224f0b">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e9c4d7224f0b">
+<script src="../../../theme.js?v=e9c4d7224f0b"></script>
+<script type="module" src="../../../app.mjs?v=e9c4d7224f0b"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 22: Stacks and queues</a> <span>Lesson 2 of 6</span></p>
@@ -23,7 +23,7 @@
 <h1 aria-describedby="lesson-place">22.2 Brackets that match</h1>
 <div class="intro">
 <p>In a query such as sum(a[2]), each closing bracket must close the newest bracket that is still open. A stack of open brackets keeps them in that order: ok pushes each ( and [ it meets, so the newest is on top.</p>
-<p>At a ) or ], ok pops the top and compares it with want, the open bracket that this closing bracket needs. ok walks the text with the pointer t, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>. At the end, the stack must be empty, on line 29.</p>
+<p>At a ) or ], ok pops the top and compares it with want, the open bracket that this closing bracket needs. ok walks the text with the pointer t, as in <a href="../../pointers/lesson-5/">Lesson 7.5</a>. At the end, the stack must be empty, on line 26.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -62,21 +62,14 @@
 28
 29
 30
-31
-32
-33
-34
-35</pre>
-<textarea id="code-stacks-queues-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="35" aria-describedby="position-stacks-queues-2">#include &lt;stdio.h&gt;
+31</pre>
+<textarea id="code-stacks-queues-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="31" aria-describedby="position-stacks-queues-2">#include &lt;stdio.h&gt;
 int ok(const char *t) {
     char open[16];
     int n = 0;
     while (*t != &#x27;\0&#x27;) {
         char c = *t;
         if (c == &#x27;(&#x27; || c == &#x27;[&#x27;) {
-            if (n == 16) {
-                return 0;
-            }
             open[n] = c;
             n++;
         }
@@ -98,7 +91,6 @@ int ok(const char *t) {
     return n == 0;
 }
 int main(void) {
-    printf(&quot;([]) %d\n&quot;, ok(&quot;([])&quot;));
     printf(&quot;([)] %d\n&quot;, ok(&quot;([)]&quot;));
     return 0;
 }
@@ -107,7 +99,7 @@ int main(void) {
 <p class="code-place" id="position-stacks-queues-2" data-position>Line 1, column 1</p></div>
 </div>
 <div class="lesson-predict" id="predict-stacks-queues-2" data-predict data-answer="A" data-answer-text="([)] 0">
-<p><span class="lesson-question" id="question-stacks-queues-2">([)] has two of each kind of bracket. What does line 33 print?</span></p>
+<p><span class="lesson-question" id="question-stacks-queues-2">([)] has an open and a closing bracket of each kind. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-stacks-queues-2">
 <label class="lesson-choice"><input type="radio" name="predict-stacks-queues-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">([)] 0</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-stacks-queues-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">([)] 1</code></span></label>
@@ -139,21 +131,20 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>([]) 1
-([)] 0</pre>
+<pre class="output has-output" data-step-output>([)] 0</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 340 140" role="img" aria-label="The stack of open brackets for ([)], after each of its first three characters. After place 0 it holds (. After place 1 it holds ( with [ on top. At place 2, ) pops the top, [. A closing ) wants (, but it got [, so ok hands back 0."><text class="fig-under" x="40" y="18" text-anchor="middle">place 0: (</text><rect class="fig-box" x="20" y="78" width="40" height="24" rx="3"/><text class="fig-name" x="40" y="95.16" text-anchor="middle">(</text><path class="fig-arrow is-copy" d="M14 105 L66 105"/><text class="fig-under" x="122" y="18" text-anchor="middle">place 1: [</text><rect class="fig-box" x="102" y="78" width="40" height="24" rx="3"/><text class="fig-name" x="122" y="95.16" text-anchor="middle">(</text><rect class="fig-box is-hot" x="102" y="52" width="40" height="24" rx="3"/><text class="fig-name" x="122" y="69.16" text-anchor="middle">[</text><path class="fig-arrow is-copy" d="M96 105 L148 105"/><text class="fig-under" x="204" y="18" text-anchor="middle">place 2: )</text><rect class="fig-box" x="184" y="78" width="40" height="24" rx="3"/><text class="fig-name" x="204" y="95.16" text-anchor="middle">(</text><path class="fig-arrow is-copy" d="M178 105 L230 105"/><text class="fig-under" x="204" y="124" text-anchor="middle">pop: [</text><text class="fig-under" x="286" y="52" text-anchor="middle">) wants (,</text><text class="fig-under" x="286" y="72" text-anchor="middle">gets [</text><text class="fig-under" x="286" y="104" text-anchor="middle">ok: 0</text></svg>
 <figcaption>For ([)] the ) at place 2 takes the newest open bracket, [. It does not close it, so ok stops there with 0.</figcaption>
 </figure>
-<p>For ([]) the ] closes [, the top, and then ) closes (: the stack is empty at the end, so ok hands back 1. For ([)] the order is wrong, even though each kind has an open and a closing bracket.</p>
+<p>For ([)] the order is wrong, even though each kind has an open and a closing bracket. For ([]) the ] would close [, the top, and then ) would close (: the stack would be empty at the end, so ok would hand back 1.</p>
 <p>ok can stop in three ways with 0: a closing bracket when the stack is empty, a closing bracket of the wrong kind, and open brackets left at the end. return n == 0 hands back 1 when n is 0, and 0 for any other n.</p>
 <h3>Watch for</h3>
-<p>Check n before each pop: a text such as a) has a closing bracket with nothing open, and open[n - 1] would then be outside the array. ok also checks for room before each push, because open has 16 places.</p>
+<p>Check n before each pop: a text such as a) has a closing bracket with nothing open. After n-- the place n would be -1, outside the array. open has 16 places, so ok trusts its text to hold at most 16 open brackets at once. A program that checks texts from a person also checks for room before each push, as push did in <a href="../lesson-1/">Lesson 22.1</a>.</p>
 <p class="takeaway"><strong>Remember:</strong> To check brackets, push each open bracket, and let each closing bracket pop the newest one and compare. At the end, nothing may be left open.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>In line 32, change both texts ([]) to (() and predict that line of Output.</li></ol>
+<ol><li>In line 29, change both texts ([)] to ([]), and predict Output. Then try (().</li></ol>
 </details>
 </div>
 </li>
