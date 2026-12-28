@@ -961,3 +961,33 @@ Chapters 7 and 9.
 The simulated GPU ran on an Android phone in Firefox and on an Android tablet in Chrome, on a
 test page with other programs. These lessons were tried in Chromium only. Not tried:
 Safari and a screen reader. No learner has tried the chapter yet.
+
+## 2026-12-28 · A line that says what Linux is doing
+
+Every lesson, task and project with Build and run has a line under its introduction,
+above the steps. It says what Linux is doing, from the code runner's own state: that
+Linux starts on the first Build and run, that it is starting (or that the network is
+slow, from the runtime's own event), that it builds and runs the program, or that it
+is running and waits. After a stop it gives the runner's own reason. The xv6 course
+has the same line.
+
+While Linux is not running, the line offers **Start Linux now**, so a learner can
+start it while reading. Opening a page starts nothing and downloads nothing, as the
+shared design asks for a slow start ("Proposed prompts for slow-start labs" in
+`shared-environment-design.md`). The button does what Start in the Code runner panel
+does, so a first start shows the introduction with its warnings. The shell does not
+change.
+
+The runtime does not report how much of Linux has arrived while it starts, so the
+line has no progress bar.
+
+The line keeps one height in every state, so the steps under it never move: the
+button keeps its place while it is not offered, and the text has room for two lines.
+Measured at 320, 390, 820 and 1280 px wide, before a start, while starting, ready,
+while building, and after a stop.
+
+In Chromium on this machine, with the runtime's files already fetched, Build and run
+to the result in Lesson 2.2 took 14.1 s from a stopped Linux, and 10.4 s after Start
+Linux now and 20 seconds of reading. Most of the rest is the first GCC build.
+
+Not tried: Firefox, Safari, a real phone and a screen reader.
