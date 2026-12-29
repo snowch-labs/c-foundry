@@ -1055,8 +1055,8 @@ GNU C manual, the GCC manual and the GDB manual stay links only.
   qsort, bsearch, fopen, fread, assert, NULL(3const), void(3type), intN_t(3type) and
   size_t(3type). Section 7: operator and ascii. With them: each licence text, Debian's copyright
   file for `manpages` 6.03-2, the roff of each page as the package installs it, `NOTICE.md` and
-  `LICENCES.md`. 51 files, 522,326 bytes (about 510 KiB), all in `site/course-files.json`, so a
-  saved copy has them.
+  `LICENCES.md`, and `checksums.json`. 52 files, 526,356 bytes (about 514 KiB), all in
+  `site/course-files.json`, so a saved copy has them.
 - **Licences, read in each page's header.** Debian's copyright file agrees with each page's SPDX
   line; it calls the same licences GPL-2+, BSD-4-clause and BSD-3-clause (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
   printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3) and fread(3); `NOTICE.md` carries
@@ -1093,7 +1093,13 @@ GNU C manual, the GCC manual and the GDB manual stay links only.
   requests 119 (the tool) and 120 (the reader). The branch was built against an integration commit
   of the two, `0484b4f`; between that and `5a99f54` only the reader and the course copy changed (a
   lesson's pages are kept on the first visit), with their tests and documents. The tool is the same.
+  The pin's tool is newer than the one at the licensing review, and the set was built again with it:
+  it added `checksums.json` and regenerated `search.json`, where only the excerpts changed (they no
+  longer end in scraps of markup). Pages, sources, licences, `NOTICE.md`, `LICENCES.md` and
+  `index.json` are as reviewed.
 - **Independent licensing review.** It approved with nits at `8bb89a4` on 2026-12-28. The two nits,
-  R1 and R2, were fixed in `d90c5af` and `018b0a7`. A re-check of the pin change follows.
+  R1 and R2, were fixed in `d90c5af` and `018b0a7`. A re-check of the pin change at `6bc15a7`
+  approved the licensing and the pin. It found the answers to CDG-196 and CDG-199 in
+  `CONFORMANCE.json` too strong and some counts stale; both were corrected after it.
 - **Pending:** the owner's decision by the merge. Not tried: Firefox, Safari, a real phone and a
   screen reader.
