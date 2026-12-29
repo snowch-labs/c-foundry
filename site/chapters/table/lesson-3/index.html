@@ -7,16 +7,16 @@
 <title>27.3 Which refusal comes first · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c5cdd4a061c7">
-<script src="../../../theme.js?v=c5cdd4a061c7"></script>
-<script type="module" src="../../../app.mjs?v=c5cdd4a061c7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=83edb60c2535">
+<script src="../../../theme.js?v=83edb60c2535"></script>
+<script type="module" src="../../../app.mjs?v=83edb60c2535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 3 of 6</span></p>
@@ -237,7 +237,7 @@ void put(struct table *t, int id,
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Why does the id 5 get full, and the id 2 taken?</p>
+<p>What does add hand back for each of the two rows?</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 27.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -258,9 +258,9 @@ void put(struct table *t, int id,
 5 Ola: full
 Rows: 4</pre>
 <div class="table-box"><table><caption>The order of the checks in add</caption><thead><tr><th scope="col">Check</th><th scope="col">Status when it fails</th><th scope="col">Why here</th></tr></thead><tbody><tr><td>1. id above 0, name of 1 to 7 letters</td><td>WRONG</td><td>The row itself is wrong: nothing else about it matters.</td></tr>
-<tr><td>2. no row has the id</td><td>TAKEN</td><td>The row is there already: room would not help.</td></tr>
+<tr><td>2. no row has the id</td><td>TAKEN</td><td>Another row has the id: room would not help.</td></tr>
 <tr><td>3. a place is free</td><td>FULL</td><td>Only a right, new row needs room.</td></tr></tbody></table></div>
-<p>The first check that fails decides the status. Each status tells the caller what to do next. WRONG: change the row. TAKEN: the member is there already, so change that row, or choose another id. FULL: make room first. For the id 2, the true answer is TAKEN: even with room, the row could not get in.</p>
+<p>The first check that fails decides the status. Each status tells the caller what to do next. WRONG: change the row. TAKEN: a row has this id already, so choose another id, or change that row. FULL: make room first. For the id 2, the true answer is TAKEN: even with room, the row could not get in.</p>
 <p>With the check for room first, add would say full for the id 2. The caller might take a row out to make room, try again, and only then hear that the id is taken. The id 5 is new and right, so for that row the only problem is room: FULL.</p>
 <h3>Watch for</h3>
 <p>Change the order of the checks only when you mean to: the order is part of what add promises. A test that adds a taken id to a full table shows which check comes first.</p>
@@ -414,7 +414,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
 </section>
 </details>
 </footer>

@@ -7,23 +7,23 @@
 <title>27.2 Refuse a row that is wrong · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c5cdd4a061c7">
-<script src="../../../theme.js?v=c5cdd4a061c7"></script>
-<script type="module" src="../../../app.mjs?v=c5cdd4a061c7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=83edb60c2535">
+<script src="../../../theme.js?v=83edb60c2535"></script>
+<script type="module" src="../../../app.mjs?v=83edb60c2535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 2 of 6</span></p>
 <article id="lesson-2" data-lesson="table-2" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">27.2 Refuse a row that is wrong</h1>
 <div class="intro">
-<p>A table has rules, and a row that breaks one must not get in. add, in table.c, now checks the row first, and hands back what it did: an enum status (<a href="../../structs/lesson-6/">Lesson 10.6</a>), OK, WRONG, TAKEN or FULL. The id must be above 0, and the name must have 1 to 7 letters, so that it fits in 8 places with its zero byte.</p>
+<p>A table has rules for its rows. add, in table.c, now checks a row against them, and hands back what it did: an enum status (<a href="../../structs/lesson-6/">Lesson 10.6</a>), OK, WRONG, TAKEN or FULL. The id must be above 0, and the name must have 1 to 7 letters, so that it fits in 8 places with its zero byte.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 300 184" role="img" aria-label="The checks of add, one under the other. First: are the id and the name right? If not, add hands back WRONG. Then: is the id free? If not, TAKEN. Then: is there room left? If not, FULL. Only when all three say yes does add copy the row and hand back OK."><rect class="fig-box" x="20" y="20" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="40" text-anchor="middle">id and name right?</text><path class="fig-arrow" d="M172 35.0 L208 35.0"/><path class="fig-head" d="M210 35 L198.0 41.5 L198.0 28.5 Z"/><text class="fig-name" x="218" y="40" text-anchor="start">WRONG</text><path class="fig-arrow" d="M95.0 52 L95.0 64"/><path class="fig-head" d="M95 66 L88.5 54.0 L101.5 54.0 Z"/><text class="fig-under" x="103" y="63" text-anchor="start">yes</text><rect class="fig-box" x="20" y="66" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="86" text-anchor="middle">id free?</text><path class="fig-arrow" d="M172 81.0 L208 81.0"/><path class="fig-head" d="M210 81 L198.0 87.5 L198.0 74.5 Z"/><text class="fig-name" x="218" y="86" text-anchor="start">TAKEN</text><path class="fig-arrow" d="M95.0 98 L95.0 110"/><path class="fig-head" d="M95 112 L88.5 100.0 L101.5 100.0 Z"/><text class="fig-under" x="103" y="109" text-anchor="start">yes</text><rect class="fig-box" x="20" y="112" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="132" text-anchor="middle">room left?</text><path class="fig-arrow" d="M172 127.0 L208 127.0"/><path class="fig-head" d="M210 127 L198.0 133.5 L198.0 120.5 Z"/><text class="fig-name" x="218" y="132" text-anchor="start">FULL</text><text class="fig-name" x="95" y="176" text-anchor="middle">copy the row: OK</text><path class="fig-arrow" d="M95 144 L95 159"/><path class="fig-head" d="M95 160 L88.5 148.0 L101.5 148.0 Z"/><text class="fig-under" x="103" y="155" text-anchor="start">yes</text></svg>
 <figcaption>add copies the row only when all three checks say yes. Each no hands back its status at once.</figcaption>
@@ -367,7 +367,7 @@ Books: 2</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5:\ ok\
 8:\ ok\
 9:\ ok\
-Books:\ 3(?![\s\S])" data-when-source="len &lt; 1\) \{">Line 35 refuses an empty title, but no line refuses a long one, so Frankenstein gets in, cut by snprintf. Which length is the longest that fits in title?</template>
+Books:\ 3(?![\s\S])" data-when-source="(?&lt;![\s\S])(?![\s\S]*len\s*&gt;)(?=[\s\S]*&quot;Frankenstein&quot;)">add refuses an empty title, but no line refuses a long one, so Frankenstein gets in, cut by snprintf. Which length is the longest that fits in title?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5: ok\n8: wrong\n9: wrong\nBooks: 1(?![\s\S])">Middlemarch has 11 letters, and it fits: title has room for 11 letters and the zero byte. Which length is the first one that does not fit?</template>
 <template data-hint-general>title has room for 11 letters and the zero byte. Does add refuse a title of more than 11 letters, before it copies anything?</template>
 <template data-fix-pass>add now refuses a title that would not fit, so the shelf never holds a title that was cut.</template>
@@ -411,7 +411,7 @@ Books:\ 3(?![\s\S])" data-when-source="len &lt; 1\) \{">Line 35 refuses an empty
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
 </section>
 </details>
 </footer>

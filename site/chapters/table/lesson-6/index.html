@@ -7,16 +7,16 @@
 <title>27.6 Check the whole table · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c5cdd4a061c7">
-<script src="../../../theme.js?v=c5cdd4a061c7"></script>
-<script type="module" src="../../../app.mjs?v=c5cdd4a061c7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=83edb60c2535">
+<script src="../../../theme.js?v=83edb60c2535"></script>
+<script type="module" src="../../../app.mjs?v=83edb60c2535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 6 of 6</span></p>
@@ -24,7 +24,7 @@
 <h1 aria-describedby="lesson-place">27.6 Check the whole table</h1>
 <div class="intro">
 <p>Someone wrote change again, in table.c, and main.c tests it. check shows ok or FAIL for one check. The test changes the age of Ben, then checks the status, the number of rows, and the age of every row against values written by hand.</p>
-<p>A test that checks every row finds a change in the wrong place, as the asserts of <a href="../../find-faults/lesson-1/">Lesson 15.1</a> found a wrong count.</p>
+<p>Each check looks at one thing, as each assert of <a href="../../find-faults/lesson-1/">Lesson 15.1</a> did, but a check that fails does not stop the test: the next check still runs.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -268,7 +268,7 @@ FAIL: ages</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The status says only what change claims. change writes t-&gt;rows[id].age: rows[3], not Ben's row at place 1, so the ages are still 34 and 19.</template>
-<template data-feedback="C"><strong>You chose C.</strong> find does find Ben, so change goes on and hands back OK: the status is right. The age went to the wrong place, and only the check of the ages sees it.</template>
+<template data-feedback="C"><strong>You chose C.</strong> find does find Ben, so change goes on and hands back OK. The age went to the wrong place, and only the check of the ages sees it.</template>
 <template data-feedback=""><strong>Answer: A.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -277,7 +277,7 @@ FAIL: ages</code></span></label>
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Which check finds the fault?</p>
+<p>What does each check say?</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 27.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -394,6 +394,7 @@ int main(void) {
 ok: 3 books
 FAIL: ids 5 31 40</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\{5, &quot;&quot;, 1815\},\s*\{12, &quot;&quot;, 1965\},\s*\{31, &quot;&quot;, 1987\},\s*\{40, &quot;&quot;, 1922\}\}, 4\};)">Keep the four books of the shelf as they are, in their order. The test is right, and drop is not: mend drop.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*s\.book\[0\]\.id == 5 &amp;&amp;\s*s\.book\[1\]\.id == 31 &amp;&amp;\s*s\.book\[2\]\.id == 40,\s*&quot;&quot;\);)">Keep the check of the ids as it is: it wants 5 31 40, the books that should be left after drop(&amp;s, 12). The test is right, and drop is not. Mend drop, so that the test finds those books.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*if \(good\) \{\s*printf\(&quot;&quot;, what\);\s*\} else \{\s*printf\(&quot;&quot;, what\);)">Keep check as it is: it says ok only when the check is true. Mend drop, so that every check is true.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line int d = drop(&amp;s, 12);.</template>
@@ -442,7 +443,7 @@ FAIL:\ ids\ 5\ 31\ 40(?![\s\S])" data-when-source="    p\+\+;\n    while">Line 3
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
 </section>
 </details>
 </footer>

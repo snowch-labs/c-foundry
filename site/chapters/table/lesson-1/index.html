@@ -7,16 +7,16 @@
 <title>27.1 A key names one row · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c5cdd4a061c7">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c5cdd4a061c7">
-<script src="../../../theme.js?v=c5cdd4a061c7"></script>
-<script type="module" src="../../../app.mjs?v=c5cdd4a061c7"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=83edb60c2535">
+<link rel="stylesheet" href="../../../c-foundry.css?v=83edb60c2535">
+<script src="../../../theme.js?v=83edb60c2535"></script>
+<script type="module" src="../../../app.mjs?v=83edb60c2535"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 1 of 6</span></p>
@@ -28,7 +28,7 @@
 <svg viewBox="0 0 300 178" role="img" aria-label="The struct table: four places, 0 to 3, each with room for one row of three columns: id, name and age. No place holds a row yet, and n is 0."><text class="fig-under" x="24" y="18" text-anchor="middle">place</text><text class="fig-under" x="76" y="18" text-anchor="middle">id</text><text class="fig-under" x="138" y="18" text-anchor="middle">name</text><text class="fig-under" x="200" y="18" text-anchor="middle">age</text><text class="fig-under" x="24" y="43.36" text-anchor="middle">0</text><rect class="fig-frame" x="56" y="26" width="40" height="26" rx="3"/><rect class="fig-frame" x="100" y="26" width="76" height="26" rx="3"/><rect class="fig-frame" x="180" y="26" width="40" height="26" rx="3"/><text class="fig-under" x="24" y="75.36" text-anchor="middle">1</text><rect class="fig-frame" x="56" y="58" width="40" height="26" rx="3"/><rect class="fig-frame" x="100" y="58" width="76" height="26" rx="3"/><rect class="fig-frame" x="180" y="58" width="40" height="26" rx="3"/><text class="fig-under" x="24" y="107.36" text-anchor="middle">2</text><rect class="fig-frame" x="56" y="90" width="40" height="26" rx="3"/><rect class="fig-frame" x="100" y="90" width="76" height="26" rx="3"/><rect class="fig-frame" x="180" y="90" width="40" height="26" rx="3"/><text class="fig-under" x="24" y="139.36" text-anchor="middle">3</text><rect class="fig-frame" x="56" y="122" width="40" height="26" rx="3"/><rect class="fig-frame" x="100" y="122" width="76" height="26" rx="3"/><rect class="fig-frame" x="180" y="122" width="40" height="26" rx="3"/><text class="fig-under" x="56" y="168" text-anchor="start">n = 0</text></svg>
 <figcaption>A table has room for 4 rows here. n says how many places, from place 0 on, hold a row.</figcaption>
 </figure>
-<p>add, in table.c, puts a new row after the last one. find walks the rows from place 0 and hands back the place of the row with an id, or -1 when no row has it.</p>
+<p>add, in table.c, stores a new row in the table and adds 1 to n. find hands back the place of the row with an id, or -1 when no row has it.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -240,8 +240,9 @@ Id 3 at place 1</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-table-1" data-fix data-fix-no-warnings data-fix-variant-pattern="\{31, &quot;Dune&quot;, 1965\},\n        \{12, &quot;Emma&quot;, 2009\}" data-fix-variant-replacement="{12, &quot;Emma&quot;, 2009},
-        {31, &quot;Dune&quot;, 1965}" data-fix-variant-find="the books 31 and 12" data-fix-variant-change="the order of the books 31 and 12" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-table-1" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5, &quot;Emma&quot;, 1815\},\n        \{31, &quot;Dune&quot;, 1965\},\n        \{12, &quot;Emma&quot;, 2009\}" data-fix-variant-replacement="{12, &quot;Emma&quot;, 2009},
+        {5, &quot;Emma&quot;, 1815},
+        {31, &quot;Dune&quot;, 1965}" data-fix-variant-find="the three books" data-fix-variant-change="the order of the books, with book 12 first" aria-label="Fix this code">
 <p data-fix-goal>Book 12, the new Emma, came out in 2019, not in 2009. main should set its year to 2019. But the year of book 5, the old Emma, changes.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -307,12 +308,12 @@ int main(void) {
     show(&amp;s);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>5 Emma 1815
-12 Emma 2019
+<pre data-fix-variant-target hidden>12 Emma 2019
+5 Emma 1815
 31 Dune 1965</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the four books as they are, and their order.</template>
-<template data-fix-hint data-phase="variant-fail">The page put book 12 before book 31, and Output did not show 2019 for book 12. Keep the books as they are. Does main look for book 12 by its id, so that it finds the book wherever the book is?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the three books as they are, in their order.</template>
+<template data-fix-hint data-phase="variant-fail">The page put book 12 first, before both other books, and Output did not show 2019 for book 12. Keep the books as they are. Does main look for book 12 by its id, so that it finds the book wherever the book is?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5\ Emma\ 2019\
 31\ Dune\ 1965\
 12\ Emma\ 2009(?![\s\S])" data-when-source="titled\(&amp;s, &quot;Emma&quot;\)">Line 53 looks for the title Emma, and two books have it: titled hands back the first one, book 5. Which column names exactly one book?</template>
@@ -357,7 +358,7 @@ int main(void) {
 <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
 </div>
 <p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
-<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
 </section>
 </details>
 </footer>
