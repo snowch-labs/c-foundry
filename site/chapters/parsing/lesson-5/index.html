@@ -277,8 +277,18 @@
 242
 243
 244
-245</pre>
-<textarea id="code-parsing-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="245" aria-describedby="position-parsing-5">#file main.c
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255</pre>
+<textarea id="code-parsing-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="255" aria-describedby="position-parsing-5">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -358,7 +368,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too.
+// too, and at least one letter.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -373,6 +383,9 @@ static int quoted(char *s, int i,
         w[len] = s[i];
         len++;
         i++;
+    }
+    if (len == 0) {
+        return -1;
     }
     w[len] = &#x27;\0&#x27;;
     return i + 1;
@@ -415,8 +428,9 @@ static int letter(char c) {
 }
 
 // NUMBER: only digits. NAME: only
-// letters. SIGN: one of = &lt; and &gt;.
-// Anything else is BAD.
+// letters, and spaces, which only a
+// word in quotes has. SIGN: one of
+// = &lt; and &gt;. Anything else is BAD.
 enum kind kind_of(char *w) {
     int len = strlen(w);
     int digits = 0;
@@ -427,7 +441,12 @@ enum kind kind_of(char *w) {
             digits++;
         } else if (letter(c)) {
             letters++;
+        } else if (c == &#x27; &#x27;) {
+            letters++;
         }
+    }
+    if (len == 0) {
+        return BAD;
     }
     if (digits == len) {
         return NUMBER;
@@ -474,13 +493,14 @@ static char *names[] = {&quot;add&quot;,
 static int counts[] = {4, 2, 1};
 
 // Fills c from the words of an add.
-static int add(struct words *ws,
-               struct command *c) {
+static int fill(struct words *ws,
+                struct command *c) {
     if (!small(ws-&gt;w[1]) ||
         !small(ws-&gt;w[3])) {
         return -1;
     }
-    if (strlen(ws-&gt;w[2]) &gt; 7) {
+    if (kind_of(ws-&gt;w[2]) != NAME ||
+        strlen(ws-&gt;w[2]) &gt; 7) {
         return -1;
     }
     c-&gt;id = value(ws-&gt;w[1]);
@@ -513,7 +533,7 @@ int parse(struct words *ws,
     }
     c-&gt;what = k;
     if (k == ADD) {
-        return add(ws, c);
+        return fill(ws, c);
     }
     if (k == DROP) {
         if (!small(ws-&gt;w[1])) {
@@ -569,7 +589,7 @@ Refused: show all</pre>
 <tr><td>drop</td><td>2</td><td>id</td></tr>
 <tr><td>show</td><td>1</td><td>–</td></tr></tbody></table></div>
 <p>parse compares the first word with each name, so k ends as ADD, DROP or SHOW, the numbers of enum what. Then ws-&gt;n must be counts[k] exactly. drop 7 9 has one word too many, and show all has one too: both are refused.</p>
-<p>A word too many is refused, not left out. The person who typed drop 7 9 may have meant drop 9, and a database must not guess which. A table of forms also makes a new command one more line in names[] and counts[], and one more case in parse.</p>
+<p>A word too many is refused, not left out. The person who typed drop 7 9 may have meant drop 9, and a database must not guess which. With a table of forms, a new command needs its name in names[], its count in counts[] and enum what, one more in the 3 that counts the commands, and a case in parse.</p>
 <h3>Watch for</h3>
 <p>A first word that is in no name leaves k at 3, past the end of counts[]. parse checks for k == 3 before it reads counts[k].</p>
 <p class="takeaway"><strong>Remember:</strong> Give each command a form: its name and its exact number of words. Find the command by its first word, then refuse a line with too few words and a line with too many.</p>

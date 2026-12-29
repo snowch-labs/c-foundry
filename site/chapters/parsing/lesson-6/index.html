@@ -23,7 +23,7 @@
 <article id="lesson-6" data-lesson="parsing-6" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">28.6 Say where a line was refused</h1>
 <div class="intro">
-<p>A line can be refused at three steps. make, in command.c, splits the line and hands back WORDS when split refuses it. Else it hands back what parse says: FORM for a command that is not known or a wrong number of words, VALUE for a word of the wrong kind, and FINE for a command.</p>
+<p>A line can be refused at three steps. make, in command.c, splits the line and hands back WORDS when split refuses it. Else it hands back what parse says: FORM for a command that is not known or a wrong number of words, VALUE for a word of the wrong kind or size, and FINE for a command.</p>
 <p>main makes a command of each of four lines, and shows the step of each with why[], in the order of enum stop.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -294,8 +294,18 @@
 259
 260
 261
-262</pre>
-<textarea id="code-parsing-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="262" aria-describedby="position-parsing-6">#file main.c
+262
+263
+264
+265
+266
+267
+268
+269
+270
+271
+272</pre>
+<textarea id="code-parsing-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="272" aria-describedby="position-parsing-6">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -380,7 +390,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too.
+// too, and at least one letter.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -395,6 +405,9 @@ static int quoted(char *s, int i,
         w[len] = s[i];
         len++;
         i++;
+    }
+    if (len == 0) {
+        return -1;
     }
     w[len] = &#x27;\0&#x27;;
     return i + 1;
@@ -437,8 +450,9 @@ static int letter(char c) {
 }
 
 // NUMBER: only digits. NAME: only
-// letters. SIGN: one of = &lt; and &gt;.
-// Anything else is BAD.
+// letters, and spaces, which only a
+// word in quotes has. SIGN: one of
+// = &lt; and &gt;. Anything else is BAD.
 enum kind kind_of(char *w) {
     int len = strlen(w);
     int digits = 0;
@@ -449,7 +463,12 @@ enum kind kind_of(char *w) {
             digits++;
         } else if (letter(c)) {
             letters++;
+        } else if (c == &#x27; &#x27;) {
+            letters++;
         }
+    }
+    if (len == 0) {
+        return BAD;
     }
     if (digits == len) {
         return NUMBER;
@@ -496,13 +515,14 @@ static char *names[] = {&quot;add&quot;,
 static int counts[] = {4, 2, 1};
 
 // Fills c from the words of an add.
-static int add(struct words *ws,
-               struct command *c) {
+static int fill(struct words *ws,
+                struct command *c) {
     if (!small(ws-&gt;w[1]) ||
         !small(ws-&gt;w[3])) {
         return VALUE;
     }
-    if (strlen(ws-&gt;w[2]) &gt; 7) {
+    if (kind_of(ws-&gt;w[2]) != NAME ||
+        strlen(ws-&gt;w[2]) &gt; 7) {
         return VALUE;
     }
     c-&gt;id = value(ws-&gt;w[1]);
@@ -536,7 +556,7 @@ enum stop parse(struct words *ws,
     }
     c-&gt;what = k;
     if (k == ADD) {
-        return add(ws, c);
+        return fill(ws, c);
     }
     if (k == DROP) {
         if (!small(ws-&gt;w[1])) {
@@ -620,14 +640,15 @@ enum stop make(char *s,
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-parsing-6" data-fix data-fix-no-warnings data-fix-variant-pattern="\{\{&quot;pay&quot;, &quot;3&quot;, &quot;tea&quot;\}, 3\}," data-fix-variant-replacement="{{&quot;buy&quot;, &quot;3&quot;, &quot;tea&quot;}, 3}," data-fix-variant-find="the line {{&quot;pay&quot;, &quot;3&quot;, &quot;tea&quot;}, 3}," data-fix-variant-change="pay 3 tea to buy 3 tea" aria-label="Fix this code">
-<p data-fix-goal>check should say at which step each line stops: shape for a command that is not known or the wrong number of words, amount for a count that is no number. Output should show shape for pay 3 tea and for sell alone. But it says amount for pay 3 tea.</p>
+<p data-fix-goal>check should say at which step each line stops: shape for a command that is not known or the wrong number of words, amount for a count that is no number. Output should show shape for pay 3 tea, for sell alone and for pay x tea. But it says amount for pay 3 tea and for pay x tea.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>1: done
 2: shape
 3: amount
 4: shape
-5: shape</pre>
+5: shape
+6: shape</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -693,8 +714,9 @@ int main(void) {
         {{&quot;pay&quot;, &quot;3&quot;, &quot;tea&quot;}, 3},
         {{&quot;sell&quot;, &quot;x&quot;, &quot;tea&quot;}, 3},
         {{&quot;sell&quot;, &quot;2&quot;}, 2},
-        {{&quot;sell&quot;}, 1}};
-    for (int k = 0; k &lt; 5; k++) {
+        {{&quot;sell&quot;}, 1},
+        {{&quot;pay&quot;, &quot;x&quot;, &quot;tea&quot;}, 3}};
+    for (int k = 0; k &lt; 6; k++) {
         enum stop s = check(&amp;ls[k]);
         printf(&quot;%d: %s\n&quot;, k + 1,
                says[s]);
@@ -705,7 +727,8 @@ int main(void) {
 2: done
 3: amount
 4: shape
-5: shape</pre>
+5: shape
+6: shape</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {{"pay", "3", "tea"}, 3},.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed pay 3 tea to buy 3 tea, and Output did not show done for it. Keep the rest of the program as it is. Does check hand back SHAPE for a command that is not known, and for a wrong number of words, and DONE for a line that passes every check?</template>
@@ -713,7 +736,8 @@ int main(void) {
 2:\ amount\
 3:\ amount\
 4:\ shape\
-5:\ shape(?![\s\S])" data-when-source="strcmp\(c, &quot;sell&quot;\) != 0\) \{\n        return AMOUNT;">Line 47 hands back AMOUNT for a command that is neither buy nor sell. Which step refuses a command that is not known?</template>
+5:\ shape\
+6:\ amount(?![\s\S])" data-when-source="strcmp\(c, &quot;sell&quot;\) != 0\) \{\n        return AMOUNT;">Line 47 hands back AMOUNT for a command that is neither buy nor sell. Which step refuses a command that is not known?</template>
 <template data-hint-general>A command that is not known is refused at its shape, before its amount is looked at. Does check hand back SHAPE for it?</template>
 <template data-fix-pass>check now refuses a command that is not known at its shape.</template>
 <template data-answer data-answer-lines="47"><p>A command that is not known stops at its shape:</p>

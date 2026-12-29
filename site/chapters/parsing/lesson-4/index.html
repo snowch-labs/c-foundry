@@ -23,7 +23,7 @@
 <article id="lesson-4" data-lesson="parsing-4" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">28.4 A command in a struct</h1>
 <div class="intro">
-<p>Words are not a command yet. struct command, in command.h, holds what an add needs: an id, a name and an age. parse, in command.c, fills it from the words. It checks that there are 4, that the first is add, that the id and the age are numbers of 1 to 4 digits, and that the name has at most 7 letters.</p>
+<p>Words are not a command yet. struct command, in command.h, holds what an add needs: an id, a name and an age. parse, in command.c, fills it from the words. It checks that there are 4, that the first is add, that the id and the age are numbers of 1 to 4 digits, and that the name is a name of at most 7 letters.</p>
 <p>run, in main.c, shows the command that parse made, or Refused, for two lines.</p>
 </div>
 <div class="lesson-form is-steps">
@@ -234,8 +234,18 @@
 199
 200
 201
-202</pre>
-<textarea id="code-parsing-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="202" aria-describedby="position-parsing-4">#file main.c
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212</pre>
+<textarea id="code-parsing-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="212" aria-describedby="position-parsing-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -310,7 +320,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too.
+// too, and at least one letter.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -325,6 +335,9 @@ static int quoted(char *s, int i,
         w[len] = s[i];
         len++;
         i++;
+    }
+    if (len == 0) {
+        return -1;
     }
     w[len] = &#x27;\0&#x27;;
     return i + 1;
@@ -367,8 +380,9 @@ static int letter(char c) {
 }
 
 // NUMBER: only digits. NAME: only
-// letters. SIGN: one of = &lt; and &gt;.
-// Anything else is BAD.
+// letters, and spaces, which only a
+// word in quotes has. SIGN: one of
+// = &lt; and &gt;. Anything else is BAD.
 enum kind kind_of(char *w) {
     int len = strlen(w);
     int digits = 0;
@@ -379,7 +393,12 @@ enum kind kind_of(char *w) {
             digits++;
         } else if (letter(c)) {
             letters++;
+        } else if (c == &#x27; &#x27;) {
+            letters++;
         }
+    }
+    if (len == 0) {
+        return BAD;
     }
     if (digits == len) {
         return NUMBER;
@@ -428,7 +447,8 @@ int parse(struct words *ws,
         !small(ws-&gt;w[3])) {
         return -1;
     }
-    if (strlen(ws-&gt;w[2]) &gt; 7) {
+    if (kind_of(ws-&gt;w[2]) != NAME ||
+        strlen(ws-&gt;w[2]) &gt; 7) {
         return -1;
     }
     c-&gt;id = value(ws-&gt;w[1]);
@@ -446,11 +466,9 @@ int parse(struct words *ws,
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-parsing-4">
 <label class="lesson-choice"><input type="radio" name="predict-parsing-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Refused: add Ana 7 34</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-parsing-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Add 0, 7, 34</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-parsing-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Add 7, Ana, 34</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> The second word must be the id, a number. Ana is a name, so small says no, and parse hands back -1 before it fills anything.</template>
 <template data-feedback="B"><strong>You chose B.</strong> That turns Ana into a number. parse checks the kind of the id with small first, and Ana is no number, so the line is refused.</template>
-<template data-feedback="C"><strong>You chose C.</strong> parse does not look for the number among the words: each place has its value, and the second word must be the id.</template>
 <template data-feedback=""><strong>Answer: Refused.</strong> The second word must be the id, a number. Ana is a name, so parse hands back -1 before it fills anything.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -480,7 +498,7 @@ int parse(struct words *ws,
 Refused: add Ana 7 34</pre>
 <div class="table-box"><table><caption>The words of add 7 Ana 34, and where each goes</caption><thead><tr><th scope="col">Place</th><th scope="col">Word</th><th scope="col">Must be</th><th scope="col">Goes to</th></tr></thead><tbody><tr><td>w[0]</td><td>add</td><td>the name add</td><td>–</td></tr>
 <tr><td>w[1]</td><td>7</td><td>a number of 1 to 4 digits</td><td>c->id</td></tr>
-<tr><td>w[2]</td><td>Ana</td><td>at most 7 letters</td><td>c->name</td></tr>
+<tr><td>w[2]</td><td>Ana</td><td>a name of 1 to 7 letters</td><td>c->name</td></tr>
 <tr><td>w[3]</td><td>34</td><td>a number of 1 to 4 digits</td><td>c->age</td></tr></tbody></table></div>
 <p>parse checks every word for what its place needs before it fills any member: small asks kind_of of <a href="../lesson-2/">Lesson 28.2</a> for a number, and allows at most 4 digits, so value can turn the digits into an int, as in <a href="../../lines-text/lesson-5/">Lesson 6.5</a>, without getting too large. In add Ana 7 34, the id is Ana, so parse hands back -1 and c stays as it was.</p>
 <p>From here on, the program works with the struct, not with the text: run reads c.id, c.name and c.age. Turning words into such a struct is called parsing, and the function that does it is a parser.</p>
@@ -598,7 +616,7 @@ Refused</pre>
 Buy\ 7379\ 3\
 Refused(?![\s\S])" data-when-source="isnum\(w-&gt;p\[2\]\)">Line 53 checks the third word, the item, for a number. So order refuses buy 3 tea, and lets value read the letters of tea. Which word is the count?</template>
 <template data-hint-general>The count is the second word, w-&gt;p[1]. Does order check that word for a number before it uses value?</template>
-<template data-fix-pass>order now checks the count for a number, so buy tea 3 is refused before value reads it.</template>
+<template data-fix-pass>order now checks the count, the second word, for a number, so buy tea 3 and buy x milk are refused.</template>
 <template data-answer data-answer-lines="53"><p>Check the second word, the count:</p>
 <pre class="code-block">    if (!isnum(w-&gt;p[1])) {</pre>
 <p>w-&gt;p[1] is the word that value turns into the count.</p></template>

@@ -23,7 +23,7 @@
 <article id="chapter-task" data-lesson="parsing-task" data-timeout="10" data-typed="text" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 28 task: a command line for the table</h1>
 <div class="intro">
-<p>The table of the club from the Chapter 28 task now takes a whole command on one line, such as add 7 Ana 34. After each line it says ok, or why the table changed nothing, or at which step the line was refused: its words, its form or a value.</p>
+<p>The table of the club from the <a href="../../table/task/">Chapter 27 task</a> now takes a whole command on one line, such as add 7 Ana 34. After each line it says ok, or why the table changed nothing, or at which step the line was refused: its words, its form or a value.</p>
 <p>The table, split, number, same, run and main are written, with struct command and enum stop. Write parse, which turns the words of a line into a command, as Lessons 28.4 to 28.6 did.</p>
 </div>
 <h2>What your program should show</h2>
@@ -40,7 +40,7 @@ Rows: 1
 &gt; <b class="program-typed">end</b></pre></div>
 <section><h2>Try it</h2><ol>
 <li>Find the command by its first word, and check its number of words: add takes 4, drop 2, and show and end 1. Anything else is FORM (<a href="../lesson-5/">Lesson 28.5</a>).</li>
-<li>For add, put the second word in id and the fourth in age, with number; -1 from number means VALUE. Copy the third word into name: add checks the name (<a href="../lesson-4/">Lesson 28.4</a>).</li>
+<li>For add, put the second word in id and the fourth in age, with number; -1 from number means VALUE. Copy the third word into name: add checks the name (<a href="../../table/lesson-2/">Lesson 27.2</a>). Check every value before you fill any member (<a href="../lesson-4/">Lesson 28.4</a>).</li>
 <li>For drop, the second word is the id. Set what to ADD, DROP, SHOW or END, and hand back FINE (<a href="../lesson-6/">Lesson 28.6</a>).</li>
 </ol><p>Keep the other functions and main as they are. Build and run after each part. When your program ends, the page types other lines into it and says what is still missing.</p></section>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
@@ -271,8 +271,10 @@ Rows: 1
 222
 223
 224
-225</pre>
-<textarea id="code-parsing-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="225" aria-describedby="position-parsing-task">#include &lt;stdio.h&gt;
+225
+226
+227</pre>
+<textarea id="code-parsing-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="227" aria-describedby="position-parsing-task">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 struct row {
@@ -422,6 +424,8 @@ enum what { ADD, DROP, SHOW,
 struct command {
     enum what what;
     int id;
+    // Room for any word: add then
+    // refuses a name of 8 or more
     char name[12];
     int age;
 };
@@ -511,7 +515,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-parsing-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="159-174"><p>These lines go in place of lines 159 to 174, the function parse:</p>
+<template data-answer data-answer-lines="161-176"><p>These lines go in place of lines 161 to 176, the function parse:</p>
 <pre class="code-block">// Fills c from the words. FORM for
 // a command that is not known or
 // the wrong number of words, VALUE
@@ -525,23 +529,25 @@ enum stop parse(struct words *ws,
     char *first = ws-&gt;w[0];
     if (same(first, &quot;add&quot;) &amp;&amp;
         ws-&gt;n == 4) {
-        c-&gt;what = ADD;
-        c-&gt;id = number(ws-&gt;w[1]);
-        c-&gt;age = number(ws-&gt;w[3]);
-        if (c-&gt;id == -1 ||
-            c-&gt;age == -1) {
+        int id = number(ws-&gt;w[1]);
+        int age = number(ws-&gt;w[3]);
+        if (id == -1 || age == -1) {
             return VALUE;
         }
+        c-&gt;what = ADD;
+        c-&gt;id = id;
+        c-&gt;age = age;
         strcpy(c-&gt;name, ws-&gt;w[2]);
         return FINE;
     }
     if (same(first, &quot;drop&quot;) &amp;&amp;
         ws-&gt;n == 2) {
-        c-&gt;what = DROP;
-        c-&gt;id = number(ws-&gt;w[1]);
-        if (c-&gt;id == -1) {
+        int id = number(ws-&gt;w[1]);
+        if (id == -1) {
             return VALUE;
         }
+        c-&gt;what = DROP;
+        c-&gt;id = id;
         return FINE;
     }
     if (same(first, &quot;show&quot;) &amp;&amp;
@@ -559,7 +565,7 @@ enum stop parse(struct words *ws,
 <p>parse finds the command by its first word and its number of words before it reads any value, and it fills only the members that the command needs.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "drop 7", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "3 Ben 19\nRows: 1\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["add 7 Ana", "add 7 Ana 34 9", "drop", "drop 7 8", "show all", "end 1", "list", "show", "end"], "turns": ["> ", "Refused at form\n> ", "Refused at words\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add x Ana 34", "add 7 Ana 3y", "add 12345 Ana 3", "add 7 Ana 34", "drop x", "drop 7", "show", "end"], "turns": ["> ", "Refused at value\n> ", "Refused at value\n> ", "Refused at value\n> ", "ok\n> ", "Refused at value\n> ", "ok\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Margaret 34", "add 0 Kim 3", "add 9 Kim 121", "add 1 Bo 0", "show", "end"], "turns": ["> ", "wrong\n> ", "wrong\n> ", "wrong\n> ", "ok\n> ", "1 Bo 0\nRows: 1\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 2 F 6", "drop 9", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "full\n> ", "taken\n> ", "missing\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\nRows: 4\n> ", ""]}, {"lines": ["add 7 averyverylongname 3", "add 1 2 3 4 5", "show", "add 8 Ola 22", "show", "end"], "turns": ["> ", "Refused at words\n> ", "Refused at words\n> ", "Rows: 0\n> ", "ok\n> ", "8 Ola 22\nRows: 1\n> ", ""]}, {"lines": ["ADD 7 Ana 34", "add 7 Ana 34", "add 7 Ana 34", "end"], "turns": ["> ", "Refused at form\n> ", "ok\n> ", "taken\n> ", ""]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "drop 7", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "3 Ben 19\nRows: 1\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["add 7 Ana", "add 7 Ana 34 9", "drop", "drop 7 8", "show all", "end 1", "list", "show", "end"], "turns": ["> ", "Refused at form\n> ", "Refused at words\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add x Ana 34", "add 7 Ana 3y", "add 12345 Ana 3", "add 7 Ana 34", "drop x", "drop x 8", "add x Ana", "drop 7", "show", "end"], "turns": ["> ", "Refused at value\n> ", "Refused at value\n> ", "Refused at value\n> ", "ok\n> ", "Refused at value\n> ", "Refused at form\n> ", "Refused at form\n> ", "ok\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Margaret 34", "add 0 Kim 3", "add 9 Kim 121", "add 1 Bo 0", "show", "end"], "turns": ["> ", "wrong\n> ", "wrong\n> ", "wrong\n> ", "ok\n> ", "1 Bo 0\nRows: 1\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 2 F 6", "drop 9", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "full\n> ", "taken\n> ", "missing\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\nRows: 4\n> ", ""]}, {"lines": ["add 7 averyverylongname 3", "add 1 2 3 4 5", "show", "add 8 Ola 22", "show", "end"], "turns": ["> ", "Refused at words\n> ", "Refused at words\n> ", "Rows: 0\n> ", "ok\n> ", "8 Ola 22\nRows: 1\n> ", ""]}, {"lines": ["ADD 7 Ana 34", "add 7 Ana 34", "add 7 Ana 34", "end"], "turns": ["> ", "Refused at form\n> ", "ok\n> ", "taken\n> ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused at form\n"><span>Your program refused the line at its form where the page wanted another answer. Does parse know add with 4 words, drop with 2, and show and end with 1, and hand back FORM only for another first word or another number of words?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused at value\n"><span>Your program refused the line at a value where the page wanted another answer. Does parse check the form first, add with 4 words, drop with 2, and show and end with 1, and hand back VALUE only after that, when the id or the age is not a number, as number says with -1? The name is checked by add, not by parse.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:ok|wrong|taken|full|missing)\n"><span>The table answered, where the page wanted Refused at form or Refused at value, or it answered other than the page wanted. Does parse hand back FORM for a line that is not add with 4 words, drop with 2, and show and end with 1, and VALUE for an id or an age that is not a number? Does it put the second word in id, the third in name and the fourth in age?</span></template>

@@ -23,12 +23,12 @@
 <article id="lesson-3" data-lesson="parsing-3" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">28.3 A name in quotes</h1>
 <div class="intro">
-<p>A name can have a space in it, such as Bo Li. In a command, such a name stands in quotes. split, in command.c, now reads a word that starts with a quote with quoted: every character up to the next quote, spaces too. Any other word is read by plain, as in <a href="../lesson-1/">Lesson 28.1</a>.</p>
+<p>A name can have a space in it, such as Bo Li. In a command, such a name stands in quotes. split, in command.c, now hands a word that starts with a quote to quoted, and any other word to plain, which holds the loop of <a href="../lesson-1/">Lesson 28.1</a>.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 300 64" role="img" aria-label="The line add 7, a quote, Bo Li, a quote, 34, as 16 characters, places 0 to 15. The quotes are at places 6 and 12."><rect class="fig-box" x="6" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="14" y="43" text-anchor="middle">a</text><text class="fig-under" x="14" y="18" text-anchor="middle">0</text><rect class="fig-box" x="24" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="32" y="43" text-anchor="middle">d</text><rect class="fig-box" x="42" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="50" y="43" text-anchor="middle">d</text><rect class="fig-box" x="60" y="24" width="16" height="28" rx="3"/><rect class="fig-box" x="78" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="86" y="43" text-anchor="middle">7</text><rect class="fig-box" x="96" y="24" width="16" height="28" rx="3"/><text class="fig-under" x="104" y="18" text-anchor="middle">5</text><rect class="fig-box" x="114" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="122" y="43" text-anchor="middle">&quot;</text><rect class="fig-box" x="132" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="140" y="43" text-anchor="middle">B</text><rect class="fig-box" x="150" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="158" y="43" text-anchor="middle">o</text><rect class="fig-box" x="168" y="24" width="16" height="28" rx="3"/><rect class="fig-box" x="186" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="194" y="43" text-anchor="middle">L</text><text class="fig-under" x="194" y="18" text-anchor="middle">10</text><rect class="fig-box" x="204" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="212" y="43" text-anchor="middle">i</text><rect class="fig-box" x="222" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="230" y="43" text-anchor="middle">&quot;</text><rect class="fig-box" x="240" y="24" width="16" height="28" rx="3"/><rect class="fig-box" x="258" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="266" y="43" text-anchor="middle">3</text><rect class="fig-box" x="276" y="24" width="16" height="28" rx="3"/><text class="fig-name" x="284" y="43" text-anchor="middle">4</text><text class="fig-under" x="284" y="18" text-anchor="middle">15</text></svg>
 <figcaption>The line of main.c, one box for each character. The name Bo Li stands between two quotes.</figcaption>
 </figure>
-<p>quoted hands back the place after the closing quote, or -1 when the line ends before a quote closes the name.</p>
+<p>Each of the two hands back the place after its word, or -1 for a word that cannot be read.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -140,8 +140,11 @@
 101
 102
 103
-104</pre>
-<textarea id="code-parsing-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="104" aria-describedby="position-parsing-3">#file main.c
+104
+105
+106
+107</pre>
+<textarea id="code-parsing-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="107" aria-describedby="position-parsing-3">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -197,7 +200,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too.
+// too, and at least one letter.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -212,6 +215,9 @@ static int quoted(char *s, int i,
         w[len] = s[i];
         len++;
         i++;
+    }
+    if (len == 0) {
+        return -1;
     }
     w[len] = &#x27;\0&#x27;;
     return i + 1;
@@ -297,7 +303,7 @@ Words: 4</pre>
 <p>When split meets a quote, quoted moves past it with i++, then copies each character until s[i] is the next quote: B, o, the space, L and i. It ends the word with its zero byte and hands back i + 1, the place after the closing quote, so split goes on with the space before 34.</p>
 <p>The quotes are not part of the name: they only say where it starts and ends. So a name in quotes can hold any character but a quote, and the rest of the program never sees the quotes.</p>
 <h3>Watch for</h3>
-<p>A quote that is never closed would make quoted read on past the end of the line. The test s[i] == '\0' stops it there, and split refuses the line. Without the test, the loop reads memory that is not the line.</p>
+<p>A quote that is never closed would make quoted read on past the end of the line. The test s[i] == '\0' stops it there, and split refuses the line. Without the test, the loop reads memory that is not the line. Two quotes with nothing between them are refused too: an empty word is no name.</p>
 <p class="takeaway"><strong>Remember:</strong> A word in quotes runs from one quote to the next, spaces included, without the quotes. Check for the end of the line inside it: a quote that is never closed makes the line wrong, not a word.</p>
 </div>
 <details class="lesson-try" open>

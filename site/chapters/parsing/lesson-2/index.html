@@ -24,7 +24,7 @@
 <h1 aria-describedby="lesson-place">28.2 What kind of word</h1>
 <div class="intro">
 <p>The words of a command are of different kinds: show and age are names, 30 is a number, and &gt; is a sign that compares. kind_of, in command.c, looks at every character of a word and hands back its kind: NUMBER, NAME, SIGN, or BAD for anything else, as an enum (<a href="../../structs/lesson-6/">Lesson 10.6</a>).</p>
-<p>main shows the kind of each word of the line show age &gt; 30x, with the words of said[], in the order of enum kind.</p>
+<p>main shows the kind of each word of the line show age &gt; 30x, with the words of said[], in the order of enum kind. The line is no command yet: here only its words matter.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -142,8 +142,14 @@
 107
 108
 109
-110</pre>
-<textarea id="code-parsing-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="110" aria-describedby="position-parsing-2">#file main.c
+110
+111
+112
+113
+114
+115
+116</pre>
+<textarea id="code-parsing-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="116" aria-describedby="position-parsing-2">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -227,8 +233,9 @@ static int letter(char c) {
 }
 
 // NUMBER: only digits. NAME: only
-// letters. SIGN: one of = &lt; and &gt;.
-// Anything else is BAD.
+// letters, and spaces, which only a
+// word in quotes has. SIGN: one of
+// = &lt; and &gt;. Anything else is BAD.
 enum kind kind_of(char *w) {
     int len = strlen(w);
     int digits = 0;
@@ -239,7 +246,12 @@ enum kind kind_of(char *w) {
             digits++;
         } else if (letter(c)) {
             letters++;
+        } else if (c == &#x27; &#x27;) {
+            letters++;
         }
+    }
+    if (len == 0) {
+        return BAD;
     }
     if (digits == len) {
         return NUMBER;
@@ -300,11 +312,11 @@ age: name
 <tr><td>age</td><td>0</td><td>3</td><td>NAME</td></tr>
 <tr><td>&gt;</td><td>0</td><td>0</td><td>SIGN (one of = &lt; &gt;)</td></tr>
 <tr><td>30x</td><td>2</td><td>1</td><td>BAD</td></tr></tbody></table></div>
-<p>kind_of counts the digits and the letters of a word. A word is a NUMBER only when every character is a digit, and a NAME only when every character is a letter. A word of one character that strchr finds in "=&lt;&gt;" is a SIGN. Anything else, such as 30x, is BAD.</p>
+<p>kind_of counts the digits and the letters of a word. A word is a NUMBER only when every character is a digit, and a NAME only when every character is a letter; a space counts with the letters, because only a name in quotes can hold one (Lesson 28.3). A word of one character that strchr finds in "=&lt;&gt;" is a SIGN. Anything else, such as 30x, is BAD, and so is an empty word.</p>
 <p>A program that took 30x as 30 would follow a command that nobody typed. With a kind for each word, a command can be refused before any of its values is used. The next lessons check that each word of a command has the kind its place needs.</p>
 <h3>Watch for</h3>
 <p>A sign is one character here. A word such as &gt;= has two characters, and kind_of hands back BAD for it. A command language with such signs needs them in kind_of too.</p>
-<p class="takeaway"><strong>Remember:</strong> Give each word a kind from all of its characters: a number has only digits, and a name only letters. A word that is neither is refused, never read in part.</p>
+<p class="takeaway"><strong>Remember:</strong> Give each word a kind from all of its characters: a number has only digits, and a name only letters. An empty word, or a word that is neither, is BAD: refused, never read in part.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
