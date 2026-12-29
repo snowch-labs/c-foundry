@@ -1114,7 +1114,7 @@
     },
     "LC-3": {
       "verdict": "partly",
-      "evidence": "REVIEW.md records reviewer, scope, decision and evidence: for pull request 28 both last looks at c1373a8, for pull request 32 the licensing review at 9adc10f and two licensing looks at its later text commits up to 46aa00c, for pull requests 29 and 30 the licensing look at each one, made on 2026-12-23 after the merge, and for pull request 133 the licensing review at 8bb89a4 and its re-check at 6bc15a7. Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "evidence": "REVIEW.md records reviewer, scope, decision and evidence for the licensing reviews of 28, 32 and 133, and links the looks on 31, 46, 50, 51 and 63 to 67. Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. An independent licensing audit of every merge since 32, at main 5550e9a on 2026-12-29, found no licensing defect and nothing to take down, but it came after the fact (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231; REVIEW.md, \"Independent licensing audit of the merges since #32\").",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LC-4": {
@@ -1155,20 +1155,20 @@
     },
     "LCR-3": {
       "verdict": "partly",
-      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review before the merge, and the text commits of 32 had looks of their own. Pull requests 29 and 30 had an independent automated licensing look on 2026-12-23, but only after they were merged and live. It found nothing from outside and nothing that needs a credit (REVIEW.md). Pull request 133 had an independent licensing review at 8bb89a4 before the merge. Most other pull requests since 32 had none (issue 156).",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
+      "evidence": "Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. An independent licensing audit of every merge since 32, at main 5550e9a on 2026-12-29, found no licensing defect and nothing to take down, but it came after the fact (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231; REVIEW.md, \"Independent licensing audit of the merges since #32\").",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "RRC-1": {
       "verdict": "meets",
-      "evidence": "The site is 45 course files and runtime.json. runtime.json holds the pin."
+      "evidence": "The site holds lessons only: site/course-files.json lists 371 files (pages, scripts, the shared shell, the manual set and licences) and no runtime file. runtime.json holds the pin, runtime-linux v0.2.0-rc.5, which runtime-linux's own site serves."
     },
     "RRC-2": {
       "verdict": "meets",
-      "evidence": "runtime_pin.py html checks every page: name, version, notices, four source files with size and SHA-256, release, report link and warnings. Passed as \"Check 5\" in run 51289756778."
+      "evidence": "runtime_pin.py html checks every page: name, version, notices, the 11 source files with size and SHA-256, release, report link and warnings. It passed as \"Check 5\" of the Runtime pin workflow on main at 5550e9a (run 52504512769)."
     },
     "RRC-3": {
-      "verdict": "not-applicable",
-      "evidence": "The course has no service worker."
+      "verdict": "meets",
+      "evidence": "site/sw.js loads the shared shell/course-worker.js. It handles only GET requests on the course's own origin and path (course-worker.js:163) and stores only files listed in course-files.json whose SHA-256 matches. The runtime and its sources are on runtime-linux's path, so every such request goes to the network, unstored (audit, https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231)."
     },
     "RRC-4": {
       "verdict": "meets",
@@ -1354,7 +1354,7 @@
     },
     "LC-15": {
       "verdict": "meets",
-      "evidence": "The tracked files have been screened by name on 2026-12-29. None is a CUDA or NVIDIA file, a header, a binary or archive, or a file named like a credential. /.work/ is ignored. Unknown rights are settled before shipping: fclose(3) was left out because its licence is unclear (LC-9, LICENCES.md). REVIEW.md's provenance inventory names the origin and terms of each input. The judgement on each source is the licence review's (LC-3)."
+      "evidence": "The tracked files have been screened by name on 2026-12-29. None is a CUDA or NVIDIA file, a header, a binary or archive, or a file named like a credential. /.work/ is ignored. Unknown rights are settled before shipping: fclose(3) was left out because its licence is unclear (LC-9, LICENCES.md). REVIEW.md's provenance inventory names the origin and terms of each input. The judgement on each source is the licence review's (LC-3). tests/gpu_standin.py, test-only and not shipped, was written for this course from the CUDA runtime names in NVIDIA's public API documentation; no NVIDIA header or sample was used (REVIEW.md, provenance inventory). gpu.h and the simulated GPU come from runtime-linux under its notices, and the course ships neither."
     },
     "LC-17": {
       "verdict": "not-applicable",
@@ -1362,7 +1362,7 @@
     },
     "LC-18": {
       "verdict": "partly",
-      "evidence": "Pull requests 28, 32 and 133 had an independent licensing review before the merge. Pull requests 29 and 30 had one only after they were merged and live (REVIEW.md). Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "evidence": "Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. An independent licensing audit of every merge since 32, at main 5550e9a on 2026-12-29, found no licensing defect and nothing to take down, but it came after the fact (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231; REVIEW.md, \"Independent licensing audit of the merges since #32\").",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LC-19": {
@@ -1378,13 +1378,12 @@
       "evidence": "The course ships no RFC."
     },
     "LC-22": {
-      "verdict": "meets",
-      "evidence": "Each page's licence is read from its own SPDX header line and from the LICENSES/ file of the manpages source package. pages.json records the evidence strings, and the build stops when one is missing (LC-4). LICENCES.md shows it beside debian/copyright for each page."
+      "verdict": "not-applicable",
+      "evidence": "The rule is the checklist row on other projects' manuals (\"such as BIRD's\"). The course ships only Linux man-pages project pages, which LC-19 covers, and no other project's manual (site/manuals/pages.json)."
     },
     "LC-23": {
-      "verdict": "partly",
-      "evidence": "CUDA's, NVIDIA's and the other vendor manuals are links only, and none ships (REVIEW.md, \"Linux manual pages to read here\"). Chapter 41's explanations of CUDA are new project text (REVIEW.md, \"Chapter 41\"). No licence review has compared them with NVIDIA's documentation, so \"in the course's own words\" has not been checked.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+      "verdict": "meets",
+      "evidence": "CUDA's, NVIDIA's and the other vendor manuals are links only, and none ships. The independent audit compared Chapter 41, the CUDA entries of site/manuals.mjs and the GPU texts with 280,726 words of NVIDIA's CUDA documentation: 12 of 6,169 word 6-grams shared (0.19%, all common idioms such as the global-index line), against 0.06% for Chapter 21; prose, examples, figures and tables are the course's own (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231)."
     },
     "LC-24": {
       "verdict": "meets",
@@ -1392,21 +1391,22 @@
     },
     "LC-25": {
       "verdict": "partly",
-      "evidence": "The man-pages set and the shared pin of pull request 133 had an independent review, and so did the move of its pin. The runtime moves (119, 123) and the content pull requests since 32 have no recorded independent licensing review (issue 156). This pull request changes the pin and shared's check.py, and it waits for its own independent review.",
+      "evidence": "Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. The licence-check change of 123 (runtime_pin.py accepting the course's MIT text as a notice row) was reviewed only by the audit, which found it sound (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231). This pull request changes the pin and shared's check.py; its independent licensing review is on the pull request.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-4": {
       "verdict": "partly",
-      "evidence": "The man-pages import followed the checklist: licences read in each page's own source, notices kept, and fclose(3) left out for unclear rights (LICENCES.md, REVIEW.md). Pull requests 29 and 30 were looked at only after they were live (#42). Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "evidence": "The man-pages import followed the checklist: licences read in each page's own source, notices kept, and fclose(3) left out for unclear rights (LICENCES.md, REVIEW.md). Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. An independent licensing audit of every merge since 32, at main 5550e9a on 2026-12-29, found no licensing defect and nothing to take down, but it came after the fact (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231; REVIEW.md, \"Independent licensing audit of the merges since #32\").",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-5": {
-      "verdict": "meets",
-      "evidence": "Before each deploy, deploy.yml downloads every source file of the pinned runtime in full (LCR-2). After the deploy, it checks every live file against pages.sha256 (LC-2). runtime_pin.py ties the runtime version to its release files and their source files by size and SHA-256. Pages, sources and notices are reached without signing in and without starting Linux (tests/offline-browser.cjs, header checks). The reviewer's reading of the served files belongs to the licensing review (LCR-10, issue 156)."
+      "verdict": "partly",
+      "evidence": "The automated part holds: before each deploy, deploy.yml downloads every source file of the pinned runtime in full (LCR-2); after it, every live file is checked against pages.sha256 (LC-2); runtime_pin.py ties the runtime to its release and source files by size and SHA-256; pages, sources and notices are reached without signing in or starting Linux (tests/offline-browser.cjs, header checks). The reviewer's reading of the served files is the licensing review, which most changes from 69 to 151 did not have before the merge (LCR-10); the audit of https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231 read the served tree after the fact.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-6": {
       "verdict": "partly",
-      "evidence": "The checks are mandatory: deploy.yml deploys only after Verify passed on main, and no check has been skipped or relaxed. The pins in this pull request come from content and are explained, not refreshed to pass. Changed inputs and pins are not always reviewed independently for licensing: the runtime moves 119 and 123 and the content pull requests since 32 have no such record (issue 156).",
+      "evidence": "The checks are mandatory: deploy.yml deploys only after Verify passed on main, and no check has been skipped or relaxed. Changed inputs and pins were not always reviewed independently before the merge: From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. An independent licensing audit of every merge since 32, at main 5550e9a on 2026-12-29, found no licensing defect and nothing to take down, but it came after the fact (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231; REVIEW.md, \"Independent licensing audit of the merges since #32\").",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-7": {
@@ -1419,22 +1419,22 @@
     },
     "LCR-9": {
       "verdict": "partly",
-      "evidence": "Where a review was held (pull requests 28, 32 and 133), it was done by a fresh read-only reviewer in its own context, with no part in the work (REVIEW.md). Most candidates since 32 had no licensing review (issue 156).",
+      "evidence": "Each look and review that was held was by a fresh read-only reviewer in its own context, with no part in the work, and so was the audit of 2026-12-29. Licensing looks were made on the pull request before the merge for 28, 31, 32, 46, 50, 51, 63 to 67 and 133; for 29 and 30 they came only after the merge (REVIEW.md). From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-10": {
       "verdict": "partly",
-      "evidence": "The review of pull request 133 read the delivered pages, their licences, notices, sources and the reader (REVIEW.md, \"Linux manual pages to read here\"). The runtime's delivery and relinking paths were last reviewed for the shared releases. The runtime moves 119 and 123 and the content pull requests since 32 had no such review (issue 156).",
+      "evidence": "The reviews of 28, 32 and 133 and the looks on 31, 46, 50, 51 and 63 to 67 read the delivered files of their change. From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects. The audit read the delivered tree at 5550e9a after the fact: every page's notices, the offline list, the service worker, and the 11 runtime source files downloaded anonymously with their sizes and SHA-256 (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-11": {
       "verdict": "partly",
-      "evidence": "REVIEW.md records the dates, commits, findings and fixes of the reviews of pull requests 28, 32 and 133. Not every record names the CI run, or the checks and skips, and most candidates since 32 have no record (issues 42 and 156).",
+      "evidence": "The looks and reviews are recorded in their pull requests, and REVIEW.md records 28, 32 and 133 and links the others. Not every record names the CI run, or the checks and skips. From 69 to 151, only 133 had one: the others deployed without a recorded licensing review, among them the shared-pin import 104 (b27538f), the runtime moves 119 and 123, Chapters 8 to 26 and 41 and the part projects.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-12": {
       "verdict": "does-not-meet",
-      "evidence": "Full CI passes before every deploy (deploy.yml waits for Verify on main). The deployed main (a437d0b) has no current independent licensing pass: its last such pass is pull request 133's, and later merges such as 149 and 151 deployed without one (issue 156).",
+      "evidence": "Full CI passes before every deploy (deploy.yml waits for Verify on main). Most merges from 69 to 151 deployed without a current independent licensing pass. The audit of 2026-12-29 passed the deployed main, 5550e9a, after the fact; it is no pass made before that distribution, as the policy asks.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LCR-13": {
