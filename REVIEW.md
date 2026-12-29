@@ -1093,5 +1093,7 @@ GNU C manual, the GCC manual and the GDB manual stay links only.
   requests 119 (the tool) and 120 (the reader). The branch was built against an integration commit
   of the two, `0484b4f`; between that and `5a99f54` only the reader and the course copy changed (a
   lesson's pages are kept on the first visit), with their tests and documents. The tool is the same.
-- **Pending:** the independent licensing review, recorded in the pull request, and the owner's
-  decision by the merge. Not tried: Firefox, Safari, a real phone and a screen reader.
+- **Independent licensing review.** It approved with nits at `8bb89a4` on 2026-12-28. The two nits,
+  R1 and R2, were fixed in `d90c5af` and `018b0a7`. A re-check of the pin change follows.
+- **Pending:** the owner's decision by the merge. Not tried: Firefox, Safari, a real phone and a
+  screen reader.
