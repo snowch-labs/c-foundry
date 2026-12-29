@@ -937,6 +937,12 @@ console.log(JSON.stringify({
                     self.assertTrue(resolved.exists(), link)
                     if fragment and resolved.suffix == '.html':
                         self.assertIn(fragment, parse_links(resolved).ids)
+                # A click opens the page and anchor its data attributes name, so they must match the link.
+                for tag in re.findall(r'<a\b[^>]*\bdata-manual-page=[^>]*>', page.read_text()):
+                    attributes = {name: html.unescape(value) for name, value in re.findall(r'([\w-]+)="([^"]*)"', tag)}
+                    query = urllib.parse.parse_qs(attributes['href'].partition('?')[2])
+                    self.assertEqual(attributes['data-manual-page'], query['manual'][0], tag)
+                    self.assertEqual(attributes.get('data-manual-anchor'), query.get('manual-at', [None])[0], tag)
 
     def test_text_contrast_ratios(self):
         css = (ROOT/'site/shell/course-parts.css').read_text() + (ROOT/'site/c-foundry.css').read_text()
