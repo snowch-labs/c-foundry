@@ -1389,6 +1389,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                         self.assertEqual(verdict['hint'], -1)
                         continue
                     self.assertEqual(verdict['phase'], phase, verdict)
+                    # A line that never runs: the page says so before the hint (issue 148).
+                    self.assertEqual(verdict.get('after'), case.get('after'), verdict)
                     if not hint:
                         # An empty hint in the list means the page's general hint.
                         self.assertEqual(verdict['hint'], -1, verdict)
