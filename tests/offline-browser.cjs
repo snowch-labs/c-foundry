@@ -13,6 +13,15 @@ const SHOTS = process.env.SHOTS;
 const says = (page, pattern, timeout = 60_000) => page.waitForFunction(source =>
   new RegExp(source).test(document.querySelector('#runtime-offline-status')?.textContent ?? ''), pattern.source, {timeout});
 
+// Throws an error that says what the offline panel says, with the wait's own error as its cause.
+async function failWithPanel(page, what, error) {
+  // A page that has crashed cannot be read: then say so.
+  const panel = await page.evaluate(() => ['#runtime-offline-status', '#runtime-size', '#runtime-save-note', '#runtime-retry']
+    .map(name => { const node = document.querySelector(name); return `${name}: ${node?.hidden ? '(hidden) ' : ''}${node?.textContent ?? '(none)'}`; }))
+    .catch(problem => { throw new Error(`${what} The page could not be read: ${problem.message}`, {cause: error}); });
+  throw new Error(`${what} The panel says:\n  ` + panel.join('\n  '), {cause: error});
+}
+
 async function main() {
   const root = path.resolve(process.argv[2] ?? '');
   checkRelease(root);
@@ -61,16 +70,12 @@ async function main() {
     assert.equal(await page.textContent('#runtime-look'), 'Save this course');
     await shot(page, 'settings-1');
     await page.click('#runtime-look');
-    await says(page, /^This course is not saved on this device\./);
-    // When Save stays off, say what the panel says, so that a failure names its cause (issue 147).
+    // When the panel does not get there, say what it says, so that a failure names its cause (issue 147).
     // The shared shell may wait up to 60 s for the size of the lessons on a slow machine (shared issue 138).
-    await page.locator('#runtime-save:enabled').waitFor({timeout: 75_000}).catch(async error => {
-      // A page that has crashed cannot be read: then say so, with the wait's own error.
-      const panel = await page.evaluate(() => ['#runtime-offline-status', '#runtime-size', '#runtime-save-note', '#runtime-retry']
-        .map(name => { const node = document.querySelector(name); return `${name}: ${node?.hidden ? '(hidden) ' : ''}${node?.textContent ?? '(none)'}`; }))
-        .catch(problem => { throw new Error('Save did not turn on, and the page could not be read: ' + problem.message, {cause: error}); });
-      throw new Error('Save did not turn on. The panel says:\n  ' + panel.join('\n  '), {cause: error});
-    });
+    await says(page, /^This course is not saved on this device\./, 75_000)
+      .catch(error => failWithPanel(page, 'The panel did not say that the course is not saved.', error));
+    await page.locator('#runtime-save:enabled').waitFor({timeout: 75_000})
+      .catch(error => failWithPanel(page, 'Save did not turn on.', error));
     report.size = await page.textContent('#runtime-size');
     await shot(page, 'settings-2');
     const began = Date.now();
