@@ -62,7 +62,18 @@ async function main() {
     await shot(page, 'settings-1');
     await page.click('#runtime-look');
     await says(page, /^This course is not saved on this device\./);
-    await page.locator('#runtime-save:enabled').waitFor();
+    // Save is on only once Linux's frame has started and the site said this
+    // version may be saved. A slow runner can take more than Playwright's
+    // 30 s for that (the save itself took 27 s there against 5 s on a
+    // laptop), so it gets the time the other waits here get. How long it
+    // took is in the report, and a timeout shows what the panel said.
+    const asked = Date.now();
+    await page.locator('#runtime-save:enabled').waitFor({timeout: 120_000}).catch(async error => {
+      const panel = await page.evaluate(() => ['runtime-offline-status', 'runtime-size', 'runtime-save-note']
+        .map(id => `${id}: ${document.getElementById(id)?.textContent ?? '(none)'}`).join('\n'));
+      throw new Error(`#runtime-save stayed off for 120 s. The panel said:\n${panel}\n${error.message}`);
+    });
+    report.saveReadyMs = Date.now() - asked;
     report.size = await page.textContent('#runtime-size');
     await shot(page, 'settings-2');
     const began = Date.now();
