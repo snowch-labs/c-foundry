@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -914,6 +915,14 @@ console.log(JSON.stringify({
                 parser = parse_links(page)
                 for link in parser.links:
                     if link.startswith(('https://', 'http://', '/', 'data:', 'blob:')):
+                        continue
+                    if link.startswith('?manual='):
+                        # Opens a page of the inline Manuals reader, optionally at an anchor.
+                        query = urllib.parse.parse_qs(link[1:])
+                        manual = ROOT/'site/manuals/pages'/f"{query['manual'][0]}.html"
+                        self.assertTrue(manual.exists(), link)
+                        if 'manual-at' in query:
+                            self.assertIn(query['manual-at'][0], parse_links(manual).ids, link)
                         continue
                     target, _, fragment = link.partition('#')
                     target = target.partition('?v=')[0]
