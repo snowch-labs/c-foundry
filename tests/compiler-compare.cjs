@@ -41,7 +41,8 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'search-trees/lesson-1', 'search-trees/lesson-2', 'search-trees/lesson-3', 'search-trees/lesson-4', 'search-trees/lesson-5', 'search-trees/lesson-6', 'search-trees/lesson-7',
   'heaps/lesson-1', 'heaps/lesson-2', 'heaps/lesson-3', 'heaps/lesson-4', 'heaps/lesson-5', 'heaps/lesson-6',
   'graphs/lesson-1', 'graphs/lesson-2', 'graphs/lesson-3', 'graphs/lesson-4', 'graphs/lesson-5', 'graphs/lesson-6',
-  'table/lesson-1', 'table/lesson-2', 'table/lesson-3', 'table/lesson-4', 'table/lesson-5', 'table/lesson-6'];
+  'table/lesson-1', 'table/lesson-2', 'table/lesson-3', 'table/lesson-4', 'table/lesson-5', 'table/lesson-6',
+  'parsing/lesson-1', 'parsing/lesson-2', 'parsing/lesson-3', 'parsing/lesson-4', 'parsing/lesson-5', 'parsing/lesson-6'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs
