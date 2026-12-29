@@ -113,6 +113,7 @@ int main(void) {
 <p>The sign &amp;&amp; is another sign. It asks only whether both numbers are not 0. For the byte and any mask, that is true as long as the shop opens on at least one day.</p>
 <p>To compare the result with 0, write brackets round it. C does != before &amp;, so without them it compares the mask with 0 first:</p>
 <pre class="code-block">(open &amp; wed) != 0</pre>
+<p>The manual page named operator has a table of all the signs in its <a href="?manual=operator.7&amp;manual-at=description" data-manual-page="operator.7" data-manual-anchor="description">Description</a> section. C works out the signs in a higher row before those in a lower row. The &amp; between two numbers has a row of its own, just below the row with == and !=. The &amp; near the top of the table is a different sign, which gives the address of a variable.</p>
 <p class="takeaway"><strong>Remember:</strong> The sign &amp; with a mask keeps the bit that you ask about. The result is 0 if that bit is 0.</p>
 </div>
 <details class="lesson-try" open>

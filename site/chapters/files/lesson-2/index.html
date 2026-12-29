@@ -113,7 +113,7 @@ eggs 6</code></span></label>
 <div class="table-box"><table><caption>The three calls of fgets</caption><thead><tr><th scope="col">Call</th><th scope="col">line holds</th><th scope="col">fgets hands back</th></tr></thead><tbody><tr><td>1</td><td>milk 2 and a line break</td><td>the address of line</td></tr>
 <tr><td>2</td><td>eggs 6 and a line break</td><td>the address of line</td></tr>
 <tr><td>3</td><td>no new line</td><td><code>NULL</code></td></tr></tbody></table></div>
-<p>Each call goes on where the call before it stopped. The line break is part of each line, as with a typed line, so line 12 prints no line break of its own. The third call finds no line left and hands back NULL, and the loop ends.</p>
+<p>Each call goes on where the call before it stopped. The line break is part of each line, as with a typed line, so line 12 prints no line break of its own. The third call finds no line left and hands back NULL, and the loop ends. The manual page for <code>fgetc</code> also covers <code>fgets</code> and says in its <a href="?manual=fgetc.3&amp;manual-at=return-value" data-manual-page="fgetc.3" data-manual-anchor="return-value">Return value</a> section that a read error gives NULL too.</p>
 <h3>Watch for</h3>
 <p>The function fgets stops at a line break, or when the array is full. A line of more than 19 characters comes in two pieces, as in Lesson 6.3.</p>
 <p class="takeaway"><strong>Remember:</strong> Open a file with "r" to read it. fgets hands back NULL when no line is left.</p>
