@@ -28,7 +28,7 @@
 <svg viewBox="0 0 300 184" role="img" aria-label="The checks of add, one under the other. First: are the id and the name right? If not, add hands back WRONG. Then: is the id free? If not, TAKEN. Then: is there room left? If not, FULL. Only when all three say yes does add copy the row and hand back OK."><rect class="fig-box" x="20" y="20" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="40" text-anchor="middle">id and name right?</text><path class="fig-arrow" d="M172 35.0 L208 35.0"/><path class="fig-head" d="M210 35 L198.0 41.5 L198.0 28.5 Z"/><text class="fig-name" x="218" y="40" text-anchor="start">WRONG</text><path class="fig-arrow" d="M95.0 52 L95.0 64"/><path class="fig-head" d="M95 66 L88.5 54.0 L101.5 54.0 Z"/><text class="fig-under" x="103" y="63" text-anchor="start">yes</text><rect class="fig-box" x="20" y="66" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="86" text-anchor="middle">id free?</text><path class="fig-arrow" d="M172 81.0 L208 81.0"/><path class="fig-head" d="M210 81 L198.0 87.5 L198.0 74.5 Z"/><text class="fig-name" x="218" y="86" text-anchor="start">TAKEN</text><path class="fig-arrow" d="M95.0 98 L95.0 110"/><path class="fig-head" d="M95 112 L88.5 100.0 L101.5 100.0 Z"/><text class="fig-under" x="103" y="109" text-anchor="start">yes</text><rect class="fig-box" x="20" y="112" width="150" height="30" rx="3"/><text class="fig-name" x="95" y="132" text-anchor="middle">room left?</text><path class="fig-arrow" d="M172 127.0 L208 127.0"/><path class="fig-head" d="M210 127 L198.0 133.5 L198.0 120.5 Z"/><text class="fig-name" x="218" y="132" text-anchor="start">FULL</text><text class="fig-name" x="95" y="176" text-anchor="middle">copy the row: OK</text><path class="fig-arrow" d="M95 144 L95 159"/><path class="fig-head" d="M95 160 L88.5 148.0 L101.5 148.0 Z"/><text class="fig-under" x="103" y="155" text-anchor="start">yes</text></svg>
 <figcaption>add copies the row only when all three checks say yes. Each no hands back its status at once.</figcaption>
 </figure>
-<p>put, in main.c, calls add and shows the word for its status: word[s], with OK as 0.</p>
+<p>put, at the end of table.c, calls add and shows the word for its status: word[s], with OK as 0.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -122,23 +122,12 @@
 83
 84
 85
-86</pre>
-<textarea id="code-table-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="86" aria-describedby="position-table-2">#file main.c
+86
+87
+88</pre>
+<textarea id="code-table-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="88" aria-describedby="position-table-2">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
-
-// The word for each status
-char *word[] = {&quot;ok&quot;, &quot;wrong&quot;,
-                &quot;taken&quot;, &quot;full&quot;};
-
-// Adds a row, and says what add did
-void put(struct table *t, int id,
-         char *name, int age) {
-    enum status s = add(t, id, name,
-                        age);
-    printf(&quot;%d %s: %s\n&quot;, id, name,
-           word[s]);
-}
 
 int main(void) {
     struct table t = {0};
@@ -168,6 +157,8 @@ int find(struct table *t, int id);
 enum status add(struct table *t,
                 int id, char *name,
                 int age);
+void put(struct table *t, int id,
+         char *name, int age);
 
 #file table.c
 #include &lt;stdio.h&gt;
@@ -208,6 +199,19 @@ int find(struct table *t, int id) {
         }
     }
     return -1;
+}
+
+// The word for each status
+char *word[] = {&quot;ok&quot;, &quot;wrong&quot;,
+                &quot;taken&quot;, &quot;full&quot;};
+
+// Adds a row, shows what add did.
+void put(struct table *t, int id,
+         char *name, int age) {
+    enum status s = add(t, id, name,
+                        age);
+    printf(&quot;%d %s: %s\n&quot;, id, name,
+           word[s]);
 }
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
@@ -266,7 +270,7 @@ Rows: 1</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change "Margaret" on line 22 of main.c to "Maggie", and predict Output.</li></ol>
+<ol><li>Change "Margaret" on line 9 of main.c to "Maggie", and predict Output.</li></ol>
 </details>
 </div>
 </li>

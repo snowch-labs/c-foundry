@@ -124,23 +124,12 @@
 85
 86
 87
-88</pre>
-<textarea id="code-table-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="88" aria-describedby="position-table-3">#file main.c
+88
+89
+90</pre>
+<textarea id="code-table-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="90" aria-describedby="position-table-3">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
-
-// The word for each status
-char *word[] = {&quot;ok&quot;, &quot;wrong&quot;,
-                &quot;taken&quot;, &quot;full&quot;};
-
-// Adds a row, and says what add did
-void put(struct table *t, int id,
-         char *name, int age) {
-    enum status s = add(t, id, name,
-                        age);
-    printf(&quot;%d %s: %s\n&quot;, id, name,
-           word[s]);
-}
 
 int main(void) {
     struct table t = {0};
@@ -172,6 +161,8 @@ int find(struct table *t, int id);
 enum status add(struct table *t,
                 int id, char *name,
                 int age);
+void put(struct table *t, int id,
+         char *name, int age);
 
 #file table.c
 #include &lt;stdio.h&gt;
@@ -212,6 +203,19 @@ int find(struct table *t, int id) {
         }
     }
     return -1;
+}
+
+// The word for each status
+char *word[] = {&quot;ok&quot;, &quot;wrong&quot;,
+                &quot;taken&quot;, &quot;full&quot;};
+
+// Adds a row, shows what add did.
+void put(struct table *t, int id,
+         char *name, int age) {
+    enum status s = add(t, id, name,
+                        age);
+    printf(&quot;%d %s: %s\n&quot;, id, name,
+           word[s]);
 }
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
@@ -264,7 +268,7 @@ Rows: 4</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change put(&amp;t, 5, "Ola", 22) on line 24 of main.c to put(&amp;t, 0, "Ola", 22), and predict Output.</li></ol>
+<ol><li>Change put(&amp;t, 5, "Ola", 22) on line 11 of main.c to put(&amp;t, 0, "Ola", 22), and predict Output.</li></ol>
 </details>
 </div>
 </li>

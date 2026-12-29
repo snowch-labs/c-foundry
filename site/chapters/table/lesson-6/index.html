@@ -139,13 +139,11 @@
 104
 105
 106
-107
-108</pre>
-<textarea id="code-table-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="108" aria-describedby="position-table-6">#file main.c
+107</pre>
+<textarea id="code-table-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="107" aria-describedby="position-table-6">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
-// Says ok or FAIL for one check.
 void check(int good, char *what) {
     if (good) {
         printf(&quot;ok: %s\n&quot;, what);
@@ -159,11 +157,11 @@ int main(void) {
     add(&amp;t, 7, &quot;Ana&quot;, 34);
     add(&amp;t, 3, &quot;Ben&quot;, 19);
     int s = change(&amp;t, 3, 20);
-    check(s == OK, &quot;status ok&quot;);
-    check(t.n == 2, &quot;2 rows&quot;);
+    check(s == OK, &quot;status&quot;);
+    check(t.n == 2, &quot;rows&quot;);
     check(t.rows[0].age == 34 &amp;&amp;
           t.rows[1].age == 20,
-          &quot;the ages are 34 and 20&quot;);
+          &quot;ages&quot;);
     return 0;
 }
 
@@ -253,20 +251,20 @@ void show(struct table *t) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-table-6" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-table-6" data-predict data-answer="A" data-answer-text="ok: status ok
-ok: 2 rows
-FAIL: the ages are 34 and 20">
+<div class="lesson-predict" id="predict-table-6" data-predict data-answer="A" data-answer-text="ok: status
+ok: rows
+FAIL: ages">
 <p><span class="lesson-question" id="question-table-6">Which checks say FAIL?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-table-6">
-<label class="lesson-choice"><input type="radio" name="predict-table-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">ok: status ok
-ok: 2 rows
-FAIL: the ages are 34 and 20</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">ok: status ok
-ok: 2 rows
-ok: the ages are 34 and 20</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">FAIL: status ok
-ok: 2 rows
-FAIL: the ages are 34 and 20</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">ok: status
+ok: rows
+FAIL: ages</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">ok: status
+ok: rows
+ok: ages</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">FAIL: status
+ok: rows
+FAIL: ages</code></span></label>
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The status says only what change claims. change writes t-&gt;rows[id].age: rows[3], not Ben's row at place 1, so the ages are still 34 and 19.</template>
@@ -296,9 +294,9 @@ FAIL: the ages are 34 and 20</code></span></label>
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>ok: status ok
-ok: 2 rows
-FAIL: the ages are 34 and 20</pre>
+<pre class="output has-output" data-step-output>ok: status
+ok: rows
+FAIL: ages</pre>
 <figure class="lesson-figure">
 <svg viewBox="0 0 300 178" role="img" aria-label="The table after change(&amp;t, 3, 20). Place 0: 7 Ana 34. Place 1: 3 Ben 19: the age did not change. Place 3, outside the rows of the table, marked: its age is 20. n is 2."><text class="fig-under" x="24" y="18" text-anchor="middle">place</text><text class="fig-under" x="76" y="18" text-anchor="middle">id</text><text class="fig-under" x="138" y="18" text-anchor="middle">name</text><text class="fig-under" x="200" y="18" text-anchor="middle">age</text><text class="fig-under" x="24" y="43.36" text-anchor="middle">0</text><rect class="fig-box" x="56" y="26" width="40" height="26" rx="3"/><text class="fig-name" x="76" y="43.36" text-anchor="middle">7</text><rect class="fig-box" x="100" y="26" width="76" height="26" rx="3"/><text class="fig-name" x="138" y="43.36" text-anchor="middle">Ana</text><rect class="fig-box" x="180" y="26" width="40" height="26" rx="3"/><text class="fig-name" x="200" y="43.36" text-anchor="middle">34</text><text class="fig-under" x="24" y="75.36" text-anchor="middle">1</text><rect class="fig-box" x="56" y="58" width="40" height="26" rx="3"/><text class="fig-name" x="76" y="75.36" text-anchor="middle">3</text><rect class="fig-box" x="100" y="58" width="76" height="26" rx="3"/><text class="fig-name" x="138" y="75.36" text-anchor="middle">Ben</text><rect class="fig-box" x="180" y="58" width="40" height="26" rx="3"/><text class="fig-name" x="200" y="75.36" text-anchor="middle">19</text><text class="fig-under" x="24" y="107.36" text-anchor="middle">2</text><rect class="fig-frame" x="56" y="90" width="40" height="26" rx="3"/><rect class="fig-frame" x="100" y="90" width="76" height="26" rx="3"/><rect class="fig-frame" x="180" y="90" width="40" height="26" rx="3"/><text class="fig-under" x="24" y="139.36" text-anchor="middle">3</text><rect class="fig-box is-hot" x="56" y="122" width="40" height="26" rx="3"/><rect class="fig-box is-hot" x="100" y="122" width="76" height="26" rx="3"/><rect class="fig-box is-hot" x="180" y="122" width="40" height="26" rx="3"/><text class="fig-name" x="200" y="139.36" text-anchor="middle">20</text><text class="fig-under" x="228" y="139.36" text-anchor="start">rows[3]</text><text class="fig-under" x="56" y="168" text-anchor="start">n = 2</text></svg>
 <figcaption>change wrote 20 into rows[3], the place with the number of the id, and not into Ben's row. n is 2, so place 3 holds no row of the table.</figcaption>
