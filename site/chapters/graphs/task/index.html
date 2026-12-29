@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chapter 26 task: directions · Chapter 26 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=9040225588d7">
+<link rel="stylesheet" href="../../../c-foundry.css?v=9040225588d7">
+<script src="../../../theme.js?v=9040225588d7"></script>
+<script type="module" src="../../../app.mjs?v=9040225588d7"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 26: Graphs</a> <span>Chapter task</span></p>
+<article id="chapter-task" data-lesson="graphs-task" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Chapter 26 task: directions</h1>
+<div class="intro">
+<p>A map site answers two questions: what is the shortest way from one town to another, and which towns does it go through? This program knows the roads between the towns 1 to 6. It asks From? and To? until you type 0 for From, and shows the towns of the shortest way and its length in km, or No way when no road leads there.</p>
+<p>road, closest, shortest, answer and main are written. shortest finds the shortest ways with closest, as the program to fix of <a href="../lesson-6/">Lesson 26.6</a> did, and keeps in from[t] the town just before t on the way to t. Write two parts: the line in reach that keeps from, and route, which shows the towns of a way.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 1 and 5, then 5 and 1, then 2 and 6, and then 0.</p>
+<div class="wanted-output"><pre data-task-shown>From? <b class="program-typed">1</b>
+To? <b class="program-typed">5</b>
+1 3 2 4 5: 8 km
+From? <b class="program-typed">5</b>
+To? <b class="program-typed">1</b>
+5 4 2 3 1: 8 km
+From? <b class="program-typed">2</b>
+To? <b class="program-typed">6</b>
+No way
+From? <b class="program-typed">0</b></pre></div>
+<section><h2>Try it</h2><ol>
+<li>In reach, when the way to b through a is shorter, set from[b] to a, beside dist[b].</li>
+<li>route(t) shows the towns from the start to t. from leads back from t to the start, so route first shows the way to from[t], with a call of itself (<a href="../../recursion/lesson-1/">Lesson 18.1</a>), and then a space and t.</li>
+<li>The start has from 0: route shows only the start there, and stops.</li>
+</ol><p>Keep the functions road, closest, shortest, answer and main as they are. Build and run after each part. When your program ends, the page types other towns into it and says what is still missing.</p></section>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-graphs-task">main.c<span class="visually-hidden"> for the Chapter 26 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 26 task</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105</pre>
+<textarea id="code-graphs-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="105" aria-describedby="position-graphs-task">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+// Towns 1 to 6. km[a][b]: the km of
+// the road from a to b, or 0.
+int km[7][7];
+// dist[t]: the shortest way from
+// the start to t. from[t]: the town
+// before t on that way, or 0.
+int dist[7];
+int from[7];
+int done[7];
+
+void road(int a, int b, int k) {
+    km[a][b] = k;
+    km[b][a] = k;
+}
+
+// The closest town not done yet.
+int closest(void) {
+    int best = 0;
+    for (int t = 1; t &lt; 7; t++) {
+        if (done[t] == 1) {
+            continue;
+        }
+        if (best == 0 ||
+            dist[t] &lt; dist[best]) {
+            best = t;
+        }
+    }
+    return best;
+}
+
+// Each road from a that makes a
+// shorter way to b sets dist[b].
+void reach(int a) {
+    for (int b = 1; b &lt; 7; b++) {
+        int d = dist[a] + km[a][b];
+        if (km[a][b] &gt; 0 &amp;&amp;
+            d &lt; dist[b]) {
+            dist[b] = d;
+        }
+    }
+}
+
+// Shows the towns of the way from
+// the start to t, the start first.
+void route(int t) {
+    printf(&quot;%d&quot;, t);
+}
+
+// Fills dist and from, from town s.
+void shortest(int s) {
+    for (int t = 1; t &lt; 7; t++) {
+        dist[t] = INT_MAX;
+        from[t] = 0;
+        done[t] = 0;
+    }
+    dist[s] = 0;
+    for (int k = 1; k &lt; 7; k++) {
+        int a = closest();
+        if (dist[a] == INT_MAX) {
+            return;
+        }
+        done[a] = 1;
+        reach(a);
+    }
+}
+
+// Shows the shortest way, s to t.
+void answer(int s, int t) {
+    if (s &lt; 1 || s &gt; 6 ||
+        t &lt; 1 || t &gt; 6) {
+        printf(&quot;No such town\n&quot;);
+        return;
+    }
+    shortest(s);
+    if (dist[t] == INT_MAX) {
+        printf(&quot;No way\n&quot;);
+        return;
+    }
+    route(t);
+    printf(&quot;: %d km\n&quot;, dist[t]);
+}
+
+int main(void) {
+    road(1, 2, 7);
+    road(1, 3, 2);
+    road(3, 2, 3);
+    road(2, 4, 1);
+    road(3, 4, 8);
+    road(4, 5, 2);
+    int s = 0;
+    int t = 0;
+    printf(&quot;From? &quot;);
+    scanf(&quot;%d&quot;, &amp;s);
+    while (s != 0) {
+        printf(&quot;To? &quot;);
+        scanf(&quot;%d&quot;, &amp;t);
+        answer(s, t);
+        printf(&quot;From? &quot;);
+        scanf(&quot;%d&quot;, &amp;s);
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-graphs-task" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 26 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 26 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-graphs-task">Output<span class="visually-hidden"> of the Chapter 26 task</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-graphs-task">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="34-50"><p>These lines go in place of lines 34 to 50, the functions reach and route:</p>
+<pre class="code-block">// Each road from a that makes a
+// shorter way to b sets dist[b].
+void reach(int a) {
+    for (int b = 1; b &lt; 7; b++) {
+        int d = dist[a] + km[a][b];
+        if (km[a][b] &gt; 0 &amp;&amp;
+            d &lt; dist[b]) {
+            dist[b] = d;
+            from[b] = a;
+        }
+    }
+}
+
+// Shows the towns of the way from
+// the start to t, the start first.
+void route(int t) {
+    if (from[t] != 0) {
+        route(from[t]);
+        printf(&quot; &quot;);
+    }
+    printf(&quot;%d&quot;, t);
+}</pre>
+<p>from[b] changes each time dist[b] does, so at the end it names the town before b on the shortest way. route walks from back to the start with its calls, and shows the towns as the calls return: the start first.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["1", "5", "5", "1", "2", "6", "0"], "turns": ["From? ", "To? ", "1 3 2 4 5: 8 km\nFrom? ", "To? ", "5 4 2 3 1: 8 km\nFrom? ", "To? ", "No way\nFrom? ", ""]}, {"lines": ["0"], "turns": ["From? ", ""]}, {"lines": ["1", "2", "0"], "turns": ["From? ", "To? ", "1 3 2: 5 km\nFrom? ", ""]}, {"lines": ["3", "3", "0"], "turns": ["From? ", "To? ", "3: 0 km\nFrom? ", ""]}, {"lines": ["6", "1", "0"], "turns": ["From? ", "To? ", "No way\nFrom? ", ""]}, {"lines": ["4", "1", "1", "4", "0"], "turns": ["From? ", "To? ", "4 2 3 1: 6 km\nFrom? ", "To? ", "1 3 2 4: 6 km\nFrom? ", ""]}, {"lines": ["5", "3", "2", "5", "0"], "turns": ["From? ", "To? ", "5 4 2 3: 6 km\nFrom? ", "To? ", "2 4 5: 3 km\nFrom? ", ""]}, {"lines": ["1", "7", "0"], "turns": ["From? ", "To? ", "No such town\nFrom? ", ""]}, {"lines": ["2", "1", "3", "5", "1", "4", "0"], "turns": ["From? ", "To? ", "2 3 1: 5 km\nFrom? ", "To? ", "3 2 4 5: 6 km\nFrom? ", "To? ", "1 3 2 4: 6 km\nFrom? ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^(?&lt;![\s\S])\d+: [1-9]\d* km$"><span>This way shows one number before its km. A way of more than 0 km has at least two towns, with a space between two towns. Does route first show the way to from[t], then a space and t? And does reach keep from[b] = a?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?&lt;![\s\S]) "><span>This way starts with a space. route shows a space only between two towns: does it show the start, where from is 0, with no space before it?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?&lt;![\s\S])\d+(?: \d+)+: \d+ km$"><span>This way is not what the page wanted. Does reach set from[b] to a each time it finds a shorter way to b, also when b had a way already? Does route show the towns from the start to t, the start first, with one space between two towns?</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does route call itself only while from[t] is not 0, so that it stops at the start? And does it call itself with from[t], and not with t? Does reach set from[b] only beside dist[b], when the way to b through a is shorter?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does route stop at the start, where from is 0? And does it call itself with from[t], and not with t?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does route stop at the start, where from is 0? And does it call itself with from[t], and not with t?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after the 0 that ends the input. Keep the function main as it is.</span></template>
+<template data-hint-general><span>Do one part at a time, in the order of the list above.</span></template>
+<template data-task-pass><span>reach keeps the town before each town on its shortest way, and route shows the way from the start, so the program gives directions with every town on the way.</span></template>
+</article>
+<section class="chapter-close" aria-labelledby="chapter-close-title">
+<h2 id="chapter-close-title">End of Chapter 26</h2>
+<p data-progress data-lessons="graphs-1 graphs-2 graphs-3 graphs-4 graphs-5 graphs-6 graphs-task" data-finished="You have finished Chapter 26." hidden></p>
+<p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: friends of friends</a> starts from an empty file. It is optional.</p>
+</section>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 26.6 The shortest way</a><a href="../">Back to Chapter 26 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
