@@ -1,0 +1,154 @@
+<article class="man-page" data-page="scanf.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">scanf(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">scanf(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">scanf, fscanf, vscanf, vfscanf - input FILE format conversion</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdio.h&gt;</b></pre>
+<pre><b>int scanf(const char *restrict </b><i>format</i><b>, ...);</b>
+<b>int fscanf(FILE *restrict </b><i>stream</i><b>,</b>
+<b>           const char *restrict </b><i>format</i><b>, ...);</b></pre>
+<pre><b>#include &lt;stdarg.h&gt;</b></pre>
+<pre><b>int vscanf(const char *restrict </b><i>format</i><b>, va_list </b><i>ap</i><b>);</b>
+<b>int vfscanf(FILE *restrict </b><i>stream</i><b>,</b>
+<b>           const char *restrict </b><i>format</i><b>, va_list </b><i>ap</i><b>);</b></pre>
+<p class="Pp"></p>
+<div class="Bd-indent">Feature Test Macro Requirements for glibc (see
+  <b>feature_test_macros</b>(7)):</div>
+<p class="Pp"><b>vscanf</b>(), <b>vfscanf</b>():</p>
+<pre>
+<br/>
+    _ISOC99_SOURCE || _POSIX_C_SOURCE &gt;= 200112L</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">The <b>scanf</b>() family of functions scans input like
+    <b>sscanf</b>(3), but read from a <i>FILE</i>. It is very difficult to use
+    these functions correctly, and it is preferable to read entire lines with
+    <a class="xr" href="fgetc.3.html"><b>fgets</b>(3)</a> or <b>getline</b>(3) and parse them later with
+    <b>sscanf</b>(3) or more specialized functions such as <b>strtol</b>(3).</p>
+<p class="Pp">The <b>scanf</b>() function reads input from the standard input
+    stream <i>stdin</i> and <b>fscanf</b>() reads input from the stream pointer
+    <i>stream</i>.</p>
+<p class="Pp">The <b>vfscanf</b>() function is analogous to <b>vfprintf</b>(3)
+    and reads input from the stream pointer <i>stream</i> using a variable
+    argument list of pointers (see <b>stdarg</b>(3). The <b>vscanf</b>()
+    function is analogous to <b>vprintf</b>(3) and reads from the standard
+    input.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">On success, these functions return the number of input items
+    successfully matched and assigned; this can be fewer than provided for, or
+    even zero, in the event of an early matching failure.</p>
+<p class="Pp">The value <b>EOF</b> is returned if the end of input is reached
+    before either the first successful conversion or a matching failure occurs.
+    <b>EOF</b> is also returned if a read error occurs, in which case the error
+    indicator for the stream (see <b>ferror</b>(3)) is set, and <i>errno</i> is
+    set to indicate the error.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="errors">ERRORS</h1>
+<dl class="Bl-tag">
+  <dt id="EAGAIN"><b>EAGAIN</b></dt>
+  <dd>The file descriptor underlying <i>stream</i> is marked nonblocking, and
+      the read operation would block.</dd>
+  <dt id="EBADF"><b>EBADF</b></dt>
+  <dd>The file descriptor underlying <i>stream</i> is invalid, or not open for
+      reading.</dd>
+  <dt id="EILSEQ"><b>EILSEQ</b></dt>
+  <dd>Input byte sequence does not form a valid character.</dd>
+  <dt id="EINTR"><b>EINTR</b></dt>
+  <dd>The read operation was interrupted by a signal; see <b>signal</b>(7).</dd>
+  <dt id="EINVAL"><b>EINVAL</b></dt>
+  <dd>Not enough arguments; or <i>format</i> is NULL.</dd>
+  <dt id="ENOMEM"><b>ENOMEM</b></dt>
+  <dd>Out of memory.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>scanf</b>(), <b>fscanf</b>(), <b>vscanf</b>(), <b>vfscanf</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe locale</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">These functions conform to C99 and POSIX.1-2001.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><a class="xr" href="fgetc.3.html"><b>fgets</b>(3)</a>, <b>getline</b>(3), <b>sscanf</b>(3)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2022-12-29</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright 2022 Alejandro Colomar &lt;alx@kernel.org&gt;
+.\&quot; SPDX-License-Identifier:  Linux-man-pages-copyleft
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/scanf.3">usr/share/man/man3/scanf.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/scanf.3/">sources.debian.org/src/manpages/6.03-2/man3/scanf.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 129: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 130: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 131: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 132: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

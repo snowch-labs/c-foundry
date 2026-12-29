@@ -1,0 +1,132 @@
+<article class="man-page" data-page="assert.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">assert(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">assert(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">assert - abort the program if assertion is false</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;assert.h&gt;</b></pre>
+<pre><b>void assert(scalar </b><i>expression</i><b>);</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">This macro can help programmers find bugs in their programs, or
+    handle exceptional cases via a crash that will produce limited debugging
+    output.</p>
+<p class="Pp">If <i>expression</i> is false (i.e., compares equal to zero),
+    <b>assert</b>() prints an error message to standard error and terminates the
+    program by calling <b>abort</b>(3). The error message includes the name of
+    the file and function containing the <b>assert</b>() call, the source code
+    line number of the call, and the text of the argument; something like:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>prog: some_file.c:16: some_func: Assertion `val == 0' failed.
+</pre>
+<br/>
+<p class="Pp">If the macro <b>NDEBUG</b> is defined at the moment
+    <i>&lt;assert.h&gt;</i> was last included, the macro <b>assert</b>()
+    generates no code, and hence does nothing at all. It is not recommended to
+    define <b>NDEBUG</b> if using <b>assert</b>() to detect error conditions
+    since the software may behave non-deterministically.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">No value is returned.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>assert</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">POSIX.1-2001, POSIX.1-2008, C99.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="bugs">BUGS</h1>
+<p class="Pp"><b>assert</b>() is implemented as a macro; if the expression
+    tested has side-effects, program behavior will be different depending on
+    whether <b>NDEBUG</b> is defined. This may create Heisenbugs which go away
+    when debugging is turned on.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>abort</b>(3), <b>assert_perror</b>(3), <b>exit</b>(3)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright (c) 1993 by Thomas Koenig (ig25@rz.uni-karlsruhe.de)
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;
+.\&quot; Modified Sat Jul 24 21:42:42 1993 by Rik Faith &lt;faith@cs.unc.edu&gt;
+.\&quot; Modified Tue Oct 22 23:44:11 1996 by Eric S. Raymond &lt;esr@thyrsus.com&gt;
+.\&quot; Modified Thu Jun  2 23:44:11 2016 by Nikos Mavrogiannopoulos &lt;nmav@redhat.com&gt;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/assert.3">usr/share/man/man3/assert.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/assert.3/">sources.debian.org/src/manpages/6.03-2/man3/assert.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 70: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

@@ -43,7 +43,7 @@ class Conformance(unittest.TestCase):
         held = {name for name, value in self.answers['profile'].items() if value}
         self.assertEqual(held, {'managed-environment', 'browser-guest', 'snapshot', 'multi-document', 'offline-copy', 'tool-references',
                                 'teaches-tool', 'migration', 'pinned-runtime', 'typed-input', 'several-files',
-                                'part-projects', 'write-it-yourself'})
+                                'part-projects', 'write-it-yourself', 'ships-references'})
 
 
 if __name__ == '__main__':

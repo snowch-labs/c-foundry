@@ -1,0 +1,626 @@
+{
+ "converted_on": "2026-12-28",
+ "distribution": "Debian 12 (bookworm), amd64",
+ "course": {
+  "name": "C Foundry",
+  "url": "https://github.com/snowch-labs/c-foundry"
+ },
+ "licences": {
+  "BSD-3-Clause": {
+   "name": "BSD 3-Clause License",
+   "file": "BSD-3-Clause.txt",
+   "from": "src:manpages:LICENSES/BSD-3-Clause.txt"
+  }
+ },
+ "notice_md": {
+  "intro": "The pages in `pages/` are HTML conversions of manual pages from the Linux man-pages project,\nversion 6.03, as Debian 12 (bookworm) ships them in its `manpages-dev` and `manpages` packages.\nThe set has manual pages only. Each page is distributed under its own licence, listed below;\nthe course's own files are under the course's MIT licence, which does not cover this folder.\nEach page was converted to HTML on {converted_on}: anchors and links were added; the text is unchanged.\nEach page's notice block gives its copyright lines, its licence and links to its unmodified source.\n",
+  "footer": "This product includes software developed by the University of California, Berkeley and its contributors\n(fopen(3) and fread(3), whose licence, BSD-4-Clause-UC, asks for this acknowledgement in advertising materials).\n"
+ },
+ "pages": [
+  {
+   "name": "printf",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/printf.3.gz",
+   "upstream": [
+    "man3/printf.3"
+   ],
+   "aliases": [
+    "fprintf",
+    "snprintf"
+   ],
+   "licence": {
+    "spdx": "GPL-2.0-or-later",
+    "read_from": "the page's SPDX header line",
+    "note": "The page's header names GPL-2.0-or-later by its SPDX id. The GPL text is in licences/ (Debian's common-licenses/GPL-2), and the page's source is committed in source/ beside it.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: GPL-2.0-or-later"
+     ],
+     [
+      "LICENSES/GPL-2.0-or-later.txt",
+      "GNU GENERAL PUBLIC LICENSE"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true
+   }
+  },
+  {
+   "name": "scanf",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/scanf.3.gz",
+   "upstream": [
+    "man3/scanf.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier:  Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "fgetc",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/fgetc.3.gz",
+   "upstream": [
+    "man3/fgetc.3"
+   ],
+   "aliases": [
+    "fgets"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "strlen",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/strlen.3.gz",
+   "upstream": [
+    "man3/strlen.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "strcmp",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/strcmp.3.gz",
+   "upstream": [
+    "man3/strcmp.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "strspn",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/strspn.3.gz",
+   "upstream": [
+    "man3/strspn.3"
+   ],
+   "aliases": [
+    "strcspn"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "strchr",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/strchr.3.gz",
+   "upstream": [
+    "man3/strchr.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "strcpy",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/strcpy.3.gz",
+   "upstream": [
+    "man3/strcpy.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "malloc",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/malloc.3.gz",
+   "upstream": [
+    "man3/malloc.3"
+   ],
+   "aliases": [
+    "free",
+    "realloc"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "qsort",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/qsort.3.gz",
+   "upstream": [
+    "man3/qsort.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "bsearch",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/bsearch.3.gz",
+   "upstream": [
+    "man3/bsearch.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "fopen",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/fopen.3.gz",
+   "upstream": [
+    "man3/fopen.3"
+   ],
+   "licence": {
+    "spdx": "BSD-4-Clause-UC",
+    "read_from": "the page's SPDX header line; the text is LICENSES/BSD-4-Clause-UC.txt in the manpages source package",
+    "note": "The page's header names BSD-4-Clause-UC by its SPDX id. The licence asks that the copyright notice, the conditions and the disclaimer go with every copy, so the header and the licence text are reproduced in the notice block. Its advertising clause is met by the acknowledgement in NOTICE.md.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: BSD-4-Clause-UC"
+     ],
+     [
+      "LICENSES/BSD-4-Clause-UC.txt",
+      "This product includes software developed by the University of California, Berkeley and its contributors"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "fread",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/fread.3.gz",
+   "upstream": [
+    "man3/fread.3"
+   ],
+   "aliases": [
+    "fwrite"
+   ],
+   "licence": {
+    "spdx": "BSD-4-Clause-UC",
+    "read_from": "the page's SPDX header line; the text is LICENSES/BSD-4-Clause-UC.txt in the manpages source package",
+    "note": "The page's header names BSD-4-Clause-UC by its SPDX id. The licence asks that the copyright notice, the conditions and the disclaimer go with every copy, so the header and the licence text are reproduced in the notice block. Its advertising clause is met by the acknowledgement in NOTICE.md.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: BSD-4-Clause-UC"
+     ],
+     [
+      "LICENSES/BSD-4-Clause-UC.txt",
+      "This product includes software developed by the University of California, Berkeley and its contributors"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "assert",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/assert.3.gz",
+   "upstream": [
+    "man3/assert.3"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "NULL",
+   "section": "3const",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/NULL.3const.gz",
+   "upstream": [
+    "man3const/NULL.3const"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "void",
+   "section": "3type",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/void.3type.gz",
+   "upstream": [
+    "man3type/void.3type"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "intN_t",
+   "section": "3type",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/intN_t.3type.gz",
+   "upstream": [
+    "man3type/intN_t.3type"
+   ],
+   "aliases": [
+    "uint8_t",
+    "uint32_t"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "size_t",
+   "section": "3type",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/size_t.3type.gz",
+   "upstream": [
+    "man3type/size_t.3type"
+   ],
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "operator",
+   "section": "7",
+   "binary": "manpages",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man7/operator.7.gz",
+   "upstream": [
+    "man7/operator.7"
+   ],
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "the page's SPDX header line; the text is LICENSES/BSD-3-Clause.txt in the manpages source package",
+    "note": "The page's header names BSD-3-Clause by its SPDX id. The licence asks that the copyright notice, the conditions and the disclaimer go with every copy, so the header and the licence text are reproduced in the notice block.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: BSD-3-Clause"
+     ],
+     [
+      "LICENSES/BSD-3-Clause.txt",
+      "Redistribution and use in source and binary forms"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "ascii",
+   "section": "7",
+   "binary": "manpages",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man7/ascii.7.gz",
+   "upstream": [
+    "man7/ascii.7"
+   ],
+   "licence": {
+    "spdx": "GPL-2.0-or-later",
+    "read_from": "the page's SPDX header line",
+    "note": "The page's header names GPL-2.0-or-later by its SPDX id. The GPL text is in licences/ (Debian's common-licenses/GPL-2), and the page's source is committed in source/ beside it.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: GPL-2.0-or-later"
+     ],
+     [
+      "LICENSES/GPL-2.0-or-later.txt",
+      "GNU GENERAL PUBLIC LICENSE"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true
+   }
+  }
+ ],
+ "left_out": [
+  {
+   "name": "fclose(3)",
+   "reason": "Debian's manpages 6.03-2 adds a paragraph to this page (debian/patches/0001-fclose.3.patch) that upstream reviewed and rejected (Debian#67239); debian/changelog 3.19-1 credits it to H. S. Teoh. Its licence is not recorded, and the only stanza of debian/copyright that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. The owner decided on 2026-12-28 to leave the page out (LC-9). The fclose entry keeps its link to man7.org. To come back: the upstream man-pages 6.03 fclose.3, without the Debian patch, once the shared tool can take a page from the upstream source."
+  }
+ ]
+}

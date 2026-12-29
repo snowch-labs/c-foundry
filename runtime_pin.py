@@ -15,8 +15,10 @@ The course pins one runtime release (runtime release contract, section 5,
    (see check_html);
 6. the course's site/ holds no forbidden file. One exception: a course
    licence file named in COURSE_LICENCES may have the same bytes as a
-   runtime `licence` row (both are MIT), also when the runtime repeats that
-   text as a `notice` row (decision 63). Each match is printed, and a
+   runtime `licence` row, also when the runtime repeats that text as a
+   `notice` row (decision 63). There are two: the course's MIT licence, which
+   is also the runtime's, and the GPL-2 text that the manual set ships for
+   printf(3) and ascii(7), which the runtime ships for its own GPL-2 parts. Each match is printed, and a
    person confirms that the course serves it as a licence text.
 
 It also writes the runtime part of the "Source and licences" block from
@@ -76,7 +78,10 @@ FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2
 # Course files allowed to have the same bytes as a runtime `licence` row,
 # with the row's path inside the version folder. Check 6 allows no other
 # match, except a `notice` row that repeats the same bytes.
-COURSE_LICENCES = {'LICENSE.txt': 'LICENSE'}
+COURSE_LICENCES = {'LICENSE.txt': 'LICENSE',
+                   # The GPL-2 text that the manual set ships for printf(3) and ascii(7): Debian's
+                   # common-licenses/GPL-2, which the runtime also ships for its own GPL-2 parts.
+                   'manuals/licences/GPL-2.0.txt': 'licences/common-licenses/GPL-2'}
 USER_AGENT = 'c-foundry-runtime-check'
 # The token goes to this host only, never to Pages or a download.
 API_HOST = 'api.github.com'
@@ -302,8 +307,9 @@ def check_sources(rows, full=False):
 def check_site(rows, root=SITE):
     """Check 6: site/ holds no runtime file, by name, by content signature or by
     digest. One exception: a file named in COURSE_LICENCES may have the same
-    bytes as the runtime `licence` row named there, because the course and the
-    runtime are both MIT. The runtime may serve that text again as a `notice`
+    bytes as the runtime `licence` row named there, because both ship the same
+    licence text: MIT for the course and the runtime, and GPL-2 for the manual
+    set's printf(3) and ascii(7) and the runtime's GPL-2 parts. The runtime may serve that text again as a `notice`
     row (runtime release contract, decision 63). Each such match is printed for
     a person to confirm. Any other match fails, including one on a `notice` row
     alone."""
@@ -371,7 +377,8 @@ BLOCK = re.compile(r'<div class="runtime-sources" data-runtime="[^"]*">\n.*?</di
 
 
 def site_pages():
-    pages = sorted(SITE.rglob('*.html'))
+    # The manual set's pages (site/manuals/pages/) are fragments for the reader, not pages.
+    pages = sorted(path for path in SITE.rglob('*.html') if SITE/'manuals' not in path.parents)
     require(pages, 'site/ holds no page')
     return pages
 

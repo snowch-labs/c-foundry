@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "bdc63a9fdb37a16c302728b302c3c3487d102ec8",
+  "shared_revision": "5a99f54a7cb344ca84dd7250cf67e19a98f3fad2",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -18,7 +18,7 @@
     "several-files": true,
     "part-projects": true,
     "write-it-yourself": true,
-    "ships-references": false
+    "ships-references": true
   },
   "answers": {
     "HC-1": {
@@ -136,6 +136,10 @@
     "HC-30": {
       "verdict": "meets",
       "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 52 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
+    },
+    "HC-42": {
+      "verdict": "meets",
+      "evidence": "site/app.mjs gives mountManuals the set in site/manuals/ (manual_set.py builds it with shared's platform/manuals). 51 entries of manuals.py name a page and a part of it (READ); their Read buttons open the page whole in the panel, with the notice block at its end, and the man7.org link stays beside the button. tests/manual-set-browser.cjs opens printf(3) from its entry at 390 and 1200 px in both themes, checks the notice ends the page, opens every page and part that an entry names, and checks that a lesson keeps its pages in the worker's cache. The set is in site/course-files.json, so the saved copy has it (tests/offline-browser.cjs opens the saved course offline)."
     },
     "HC-31": {
       "verdict": "meets",
@@ -350,6 +354,10 @@
     "OU-19": {
       "verdict": "meets",
       "evidence": "runtime-browser.cjs puts an older version on the device and gets the update offer until Not now. Nothing downloads before that."
+    },
+    "OU-20": {
+      "verdict": "meets",
+      "evidence": "The shared panel reads, once the lesson page is idle, the pages its entries name (keepManualPages in site/shell/manual-reader.mjs) and nothing else of the set. tests/manual-set-browser.cjs opens chapters/files/lesson-1/ and waits until fopen(3) and the lesson's other pages are in the course worker's cache."
     },
     "CDG-1": {
       "verdict": "partly",
@@ -617,6 +625,71 @@
     "CDG-59": {
       "verdict": "meets",
       "evidence": "REVIEW.md, \"Verification before release\" and \"Shared acceptance gates\" and PR 30 (\"Not checked: a real on-screen keyboard, a screen reader and a printer.\") name what is open. No page claims a tested device or a learning result."
+    },
+    "CDG-189": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/140",
+      "evidence": "Facts that must stay true fail CI rather than being compared by eye: build.py preflight (the shell copies, the shipped LICENSE.txt and the seal against shared), manual_set.py check (each manual page's notice, licence text, source, its rows in NOTICE.md and LICENCES.md, left_out, and each entry's page and anchor), the conformance validator, sha256sum --check pages.sha256, course-style.mjs, runtime_pin.py site, html, pages and sources (runtime.yml), contents.py and manuals.py output (test_home, test_manuals), and the fix steps (test_fix_steps). Not met: counts and sizes written in CONFORMANCE.json and REVIEW.md have no check, and they drifted: the counts of tests/fix-steps.json stayed at 142 lessons after Chapter 24 made them 149 (Chapter 25 has since made them 155), and the size of the manual set stayed at its old figure after the set was built again. They were recounted by hand on 2026-12-29."
+    },
+    "CDG-190": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/140",
+      "evidence": "Generated: the home page's contents (contents.py, checked by test_home), site/manuals.mjs (manuals.py, test_manuals), site/course-files.json (build.py seal), the runtime part of each Source and licences block (runtime_pin.py fill) and the manual set (shared platform/manuals). Not generated: the course part of each page's Source and licences block, each chapter page's lesson list and each lesson's place line and Previous and Next links are written in each page and kept true by tests (test_structure_links_and_lesson_form, test_one_source_block_per_page)."
+    },
+    "CDG-191": {
+      "verdict": "meets",
+      "evidence": "The repository publishes what the notices ask for rather than promising it: the manual set ships each page's unmodified roff in site/manuals/source/, every licence text, Debian's copyright file and packages.lock with the exact package versions and SHA-256s; the Material Symbols licence ships beside the icons; and each page's Source and licences block links to the pinned runtime release, its source archive and its notices (runtime_pin.py, checked in CI)."
+    },
+    "CDG-192": {
+      "verdict": "meets",
+      "evidence": "Follow-ups are open issues, not notes in a session: for pull request 133 they are issues 139 (checks and hints), 140 (generated lists), 141 (fclose(3) from upstream), 143 (chapter plans), 147 (a CI timeout of offline-browser.cjs) and 148 (a required line after return). Issue 138 (SE-32) is met by pull request 136 and is to be closed. 142 (size_t after pull request 131) is done in pull request 133 and closed by it, as is 144 (these rules answered). Earlier ones include 54, 105, 107 and 134. Every partly or does-not-meet answer here links its issue, and the validator in CI refuses one without."
+    },
+    "CDG-193": {
+      "verdict": "meets",
+      "evidence": "The owner's decisions are asked and recorded as decisions, then carried out by the change: for example the decision of 2026-12-28 to leave fclose(3) out (REVIEW.md, \"Linux manual pages to read here\") and the decision on an early start (pull request 132). The only steps handed to the owner are those that need the owner's own rights: the repository settings and the github-pages environment in RELEASE.md, and merging."
+    },
+    "CDG-194": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "A fix hint names its phase and may add data-when-error, -output, -warning, -source, -code or -turn patterns (site/chapters/messages.mjs fixVerdict). 16 fix hints are chosen only by how the program ended: one for status (decisions-loops 1, which names scanf for any crash), one for flood (decisions-loops 7) and 14 for timeout (lists 5, recursion 1, 2, 4, 5 and 6, searching 1 to 5, sorting 5 and 6, strategies 3). Most of them are true for any timeout, but lists 5, searching 1 to 5 and recursion 6 name a cause as a fact. The 52 warning hints without a pattern are reached only once the output is right, and say only that GCC gave a warning. The task and write pages have more hints without a pattern that are chosen only by how the program ended: 47 for status (23 task and 24 write pages; for example heap-memory/write/index.html:147 asks about the return line also after a crash), 48 for time, 48 for flood, 47 for more and 15 for early. Whether each is true for every such program has not been reviewed."
+    },
+    "CDG-195": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "Source rules test the code without comments and strings where they use data-when-code (splitSource). tests/fix-steps.json has 397 right answers for 155 lessons, which test_fix_steps runs in CI. For chapters 1 and 2 and several-files 2 and 5 they include comments, other names and other spaces. Many later lessons with source rules are tried on only one or two right answers, with no comment, other brace placement or other spacing: more-pointers 1 and 4, first-gpu 1 to 6, heap-memory 4 and 6, and pointers 1 and 7, among others."
+    },
+    "CDG-196": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "tests/fix-steps.json is a hand-written list of broken programs, used as the break report; no script generates it. heap-memory 4 and 6 refuse free after return 0, with the attempts \"free after the end\" and \"ends too early\" (test_fix_steps, in CI), and in first-gpu 1 cudaMemcpy after the result is printed gives the wrong output (\"copy after free\"). Not met: a required line after return is accepted in heap-memory 2, 3 and 5 (free), find-faults 1 and 2 and functions 7 (assert), and in find-faults 1 and 2 and functions 7 the faulty program passes with only its failing check moved there (issue 148, https://github.com/snowch-labs/c-foundry/issues/148). Task and write pages and other kinds of required line have not been tried."
+    },
+    "CDG-197": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "Pull request 130 corrected statements that later lessons contradicted, and test_corrected_claims and test_manuals_say_which_lesson_has_a_struct_first keep some of them true. No record shows that each lesson's takeaway was checked against the later lessons and the cases it names."
+    },
+    "CDG-198": {
+      "verdict": "meets",
+      "evidence": "The status line, Output and the fix verdict come from the same runner result (site/chapters/pilot.mjs). When the status says the output matches but a source rule refuses the program, the status line says so too. tests/lesson-form-real.cjs builds each fix and wrong attempt in tests/fix-steps.json in the real runtime and checks that the status line agrees with the verdict for each phase: changed value, missing variant and source rule. It is run by hand, not in CI (tests/test_browser_parts.py NOT_A_CHECK)."
+    },
+    "CDG-199": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "tests/fix-steps.json is a hand-written list of broken programs, not a generated break report: 397 fixes and 752 wrong attempts for 155 of the 172 lessons, and none of the task or write pages. It leaves out decisions-loops 1 to 8, first-program 6 (which has no Fix this code), functions 6 and lines-text 1 to 7. tests/fix-tries.json adds 139 typed programs for chapters 1 and 2. test_fix_steps and test_each_try_gets_the_reply_that_fits run them all again in every CI run, with the host GCC and the page's own check, and fail on any change of phase or hint; tests/lesson-form-real.cjs runs fix-steps.json through the pages in the pinned runtime, by hand at a runtime change. Not met: the records do not hold each hint as a generated report does, and no step adds broken programs to older lessons after a change to the checks or the runtime."
+    },
+    "CDG-200": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/143",
+      "evidence": "The owner answered on 2026-12-28. The chapters up to pull request 129 were written before the rule existed (added 2026-12-28). Their pull requests say how each chapter departs from the old course, and in places that the new shape is \"as the plan says\". They do not record that the approved chapter plan was read, or that each departure was asked of the owner first. From the next chapter on, its pull request records the plan it read, where each planned lesson went, and which departures the owner approved and when (issue 143)."
+    },
+    "CDG-201": {
+      "verdict": "partly",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/139",
+      "evidence": "The guide's section was added on 2026-12-28. No chapter pull request records that its author went through \"Checks and hints that stay true\" before the independent review. Pull request 133 adds no check or hint."
+    },
+    "CDG-202": {
+      "verdict": "meets",
+      "evidence": "Reviews end with the reviewer's approval after fixes: pull request 133's independent licensing review found changes needed, the fixes went in as separate commits, and the re-review approved with nits, which were then fixed. REVIEW.md records the same for pull requests 28 and 32 (both last looks, and the licensing looks after the text commits)."
     },
     "CDG-60": {
       "verdict": "meets",
@@ -1043,6 +1116,34 @@
       "verdict": "meets",
       "evidence": "REVIEW.md records reviewer, scope, decision and evidence: for pull request 28 both last looks at c1373a8, for pull request 32 the licensing review at 9adc10f and two licensing looks at its later text commits up to 46aa00c, and for pull requests 29 and 30 the licensing look at each one, made on 2026-12-23 after the merge, with its result and limits."
     },
+    "LC-4": {
+      "verdict": "meets",
+      "evidence": "site/manuals/pages.json records, for each page, the licence read from the page's own header (its SPDX line) and the evidence strings that the build looks for in the page and in the manpages source package's LICENSES/ file; the build stops if one is missing. LICENCES.md shows each page's licence beside what debian/copyright says. debian/copyright agrees with each page's SPDX line (GPL-2+, BSD-4-clause and BSD-3-clause are Debian's names for the same licences)."
+    },
+    "LC-5": {
+      "verdict": "meets",
+      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
+    },
+    "LC-6": {
+      "verdict": "meets",
+      "evidence": "mandoc converts each page; render.py stops when adding ids and links changes the text, and lists in the page's notes what the converter could not show as the original does (font macros inside the ATTRIBUTES table of 14 pages: assert, bsearch, fgetc, fopen, fread, malloc, printf, qsort, scanf, strchr, strcmp, strcpy, strlen and strspn)."
+    },
+    "LC-7": {
+      "verdict": "meets",
+      "evidence": "site/manuals/source/manpages-6.03-2/ holds each page's roff exactly as the .deb installs it, linked from the notice block. check.py fails when one is missing."
+    },
+    "LC-8": {
+      "verdict": "meets",
+      "evidence": "site/manuals/licences/ holds GPL-2.0, Linux-man-pages-copyleft, BSD-4-Clause-UC and BSD-3-Clause texts and Debian's copyright file for manpages 6.03-2; NOTICE.md lists every page with its licence and the University of California acknowledgement that BSD-4-Clause-UC asks for; LICENCES.md is the licence review."
+    },
+    "LC-9": {
+      "verdict": "meets",
+      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
+    },
+    "LC-10": {
+      "verdict": "meets",
+      "evidence": "manual_set.py check runs shared's platform/manuals/check.py on the committed set in the inputs job of verify.yml, and checks that each entry's page and part is in the set. check.py fails on a missing notice, licence text, committed source or line in NOTICE.md or LICENCES.md."
+    },
     "LCR-1": {
       "verdict": "meets",
       "evidence": "Each page links \"Report missing source or a licence concern\" to shared's page with the private address. The owner confirmed on 2026-12-18 that the mailbox is read (REVIEW.md, \"Reporting and source access\")."
@@ -1233,74 +1334,6 @@
     "CDG-179": {
       "verdict": "meets",
       "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
-    },
-    "CDG-189": {
-      "verdict": "needs-person",
-      "evidence": "CI fails on many facts: build.py seal and preflight, runtime_pin.py, the conformance validator, the shell and page digests. Whether every fact the course states has such a check needs a review.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-190": {
-      "verdict": "needs-person",
-      "evidence": "build.py generates the version marks, course-files.json and the digests, and runtime_pin.py the Source and licences block. Whether every derived page, list or table is generated needs a review.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-191": {
-      "verdict": "needs-person",
-      "evidence": "Each page's Source and licences block links the complete corresponding source of the runtime release. Whether everything a notice may ask for is published needs a review.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-192": {
-      "verdict": "needs-person",
-      "evidence": "A process rule for the author; the repository alone cannot show it.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-193": {
-      "verdict": "needs-person",
-      "evidence": "A process rule for the author; the repository alone cannot show it.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-194": {
-      "verdict": "needs-person",
-      "evidence": "Every hint chosen by how a program ended must be checked against its condition. Not yet reviewed against this rule.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-195": {
-      "verdict": "needs-person",
-      "evidence": "The text patterns that refuse programs must be tried on right answers written in other ways. Not yet reviewed against this rule.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-196": {
-      "verdict": "not-applicable",
-      "evidence": "C Foundry keeps no break reports."
-    },
-    "CDG-197": {
-      "verdict": "needs-person",
-      "evidence": "Each lesson's takeaway must be checked against the later lessons. Not yet reviewed against this rule.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-198": {
-      "verdict": "needs-person",
-      "evidence": "tests/steps-browser.cjs and pilot-real-browser.cjs check status lines and check results for many runs. Whether they always agree about the same run needs a review against this rule.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-199": {
-      "verdict": "not-applicable",
-      "evidence": "C Foundry keeps no break reports."
-    },
-    "CDG-200": {
-      "verdict": "needs-person",
-      "evidence": "A process rule for the author; the repository alone cannot show it.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-201": {
-      "verdict": "needs-person",
-      "evidence": "A process rule for the author; the repository alone cannot show it.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
-    },
-    "CDG-202": {
-      "verdict": "needs-person",
-      "evidence": "A process rule for the author; the repository alone cannot show it.",
-      "issue": "https://github.com/snowch-labs/c-foundry/issues/144"
     }
   }
 }

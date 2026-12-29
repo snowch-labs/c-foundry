@@ -1,0 +1,148 @@
+<article class="man-page" data-page="operator.7" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">operator(7)</td>
+    <td class="head-vol">Miscellaneous Information Manual</td>
+    <td class="head-rtitle">operator(7)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">operator - C operator precedence and order of evaluation</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">This manual page lists C operators and their precedence in
+    evaluation.</p>
+<p class="Pp"></p>
+<div class="table-wrap"><table class="tbl">
+  <tr>
+    <td><b>Operator</b></td>
+    <td><b>Associativity</b></td>
+    <td><b>Notes</b></td>
+  </tr>
+  <tr>
+    <td>[] () . -&gt; ++ --</td>
+    <td>left to right</td>
+    <td>[1]</td>
+  </tr>
+  <tr>
+    <td>++ -- &amp; * + - ~ ! sizeof</td>
+    <td>right to left</td>
+    <td>[2]</td>
+  </tr>
+  <tr>
+    <td>(type)</td>
+    <td>right to left</td>
+  </tr>
+  <tr>
+    <td>* / %</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>+ -</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>&lt;&lt; &gt;&gt;</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>&lt; &gt; &lt;= &gt;=</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>== !=</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>&amp;</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>^</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>|</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>&amp;&amp;</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>||</td>
+    <td>left to right</td>
+  </tr>
+  <tr>
+    <td>?:</td>
+    <td>right to left</td>
+  </tr>
+  <tr>
+    <td>= *= /= %= += -= &lt;&lt;= &gt;&gt;= &amp;= ^= |=</td>
+    <td>right to left</td>
+  </tr>
+  <tr>
+    <td>,</td>
+    <td>left to right</td>
+  </tr>
+</table></div>
+<p class="Pp">The following notes provide further information to the above
+    table:</p>
+<p class="Pp"></p>
+<dl class="Bl-tag">
+  <dt id="1">[1]</dt>
+  <dd>The ++ and -- operators at this precedence level are the postfix flavors
+      of the operators.</dd>
+  <dt id="2">[2]</dt>
+  <dd>The ++ and -- operators at this precedence level are the prefix flavors of
+      the operators.</dd>
+</dl>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/BSD-3-Clause.txt">BSD 3-Clause License</a> (SPDX: <code>BSD-3-Clause</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/BSD-3-Clause.txt in the manpages source package.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt;. 
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright (c) 1989, 1990, 1993
+.\&quot;	The Regents of the University of California.  All rights reserved.
+.\&quot;
+.\&quot; SPDX-License-Identifier: BSD-3-Clause
+.\&quot;
+.\&quot;	@(#)operator.7	8.1 (Berkeley) 6/9/93
+.\&quot;
+.\&quot; Copied shamelessly from FreeBSD with minor changes. 2003-05-21
+.\&quot;     Brian M. Carlson &lt;sandals@crustytoothpaste.ath.cx&gt;
+.\&quot;
+.\&quot; Restored automatic formatting from FreeBSD.  2003-08-24
+.\&quot;	Martin Schulze &lt;joey@infodrom.org&gt;
+.\&quot;
+.\&quot; 2007-12-08, mtk, Converted from mdoc to man macros
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man7/operator.7">usr/share/man/man7/operator.7</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man7/operator.7/">sources.debian.org/src/manpages/6.03-2/man7/operator.7</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+</footer>
+</article>
