@@ -122,3 +122,26 @@ People still decide content, licensing and whether to release. They do it
 by reviewing the pull request. Review a merge as if it were the
 deployment, because it is. Device, accessibility, licence and learner
 checks stay manual.
+
+## Licensing pass before a merge
+
+The owner decided this on 2026-12-29, in
+[issue #156](https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186070256).
+
+A pull request that adds or changes what learners see, or what the course
+distributes, needs an independent licensing pass before it merges. That
+covers lesson and page text, code shown to learners, manual pages, pictures,
+notices, file lists and anything else under `site/` that ships.
+
+- A separate reviewer does the pass, not whoever built the change. An agent
+  doing it works read-only: it edits, pushes and merges nothing.
+- It checks the pull request against shared's `docs/licensing-checklist.md`
+  and `conformance/rules.json`, at the shared revision pinned in `build.py`.
+- It posts its verdict on the pull request. That comment is the record.
+- If commits that change learner-visible files are added after the pass,
+  the reviewer checks those commits too and posts again before the merge.
+  A merge from main that changes none of the pull request's own files does
+  not need a new pass.
+
+Changes only to tests, CI, build scripts or these documents need no
+licensing pass.
