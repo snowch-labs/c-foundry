@@ -91,7 +91,8 @@ export function pageEntry(raw) {
   const kind = raw.kind ?? 'man';
   if (!KINDS.has(kind)) fail(`kind must be man, document or source, not ${JSON.stringify(kind)}.`);
   if (typeof raw.id !== 'string' || !raw.id) fail('needs an id.');
-  if (typeof raw.file !== 'string' || !/^(?:[\w+-][\w.+-]*\/)*[\w+-][\w.+-]*$/.test(raw.file)) fail('needs the file of its fragment, inside the set.');
+  // As in course-files.mjs: a name may have ~ inside it, as Debian's do, but not at either end.
+  if (typeof raw.file !== 'string' || !/^(?:[\w+-](?:[\w.+~-]*[\w.+-])?\/)*[\w+-](?:[\w.+~-]*[\w.+-])?$/.test(raw.file)) fail('needs the file of its fragment, inside the set.');
   if (kind === 'man' && (typeof raw.name !== 'string' || !raw.name)) fail('a manual page needs a name.');
   const title = raw.title ?? (kind === 'man' ? (raw.section ? `${raw.name}(${raw.section})` : raw.name) : raw.path ?? raw.id);
   return {...raw, kind, title, description: raw.description ?? '', aliases: raw.aliases ?? [], anchors: raw.anchors ?? []};
