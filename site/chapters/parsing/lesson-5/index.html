@@ -24,7 +24,7 @@
 <h1 aria-describedby="lesson-place">28.5 The form of each command</h1>
 <div class="intro">
 <p>Each command has its own form. In command.c, names[] and counts[] hold the name and the number of words of each command, in the order of enum what: add takes 4 words, drop 2 and show 1. parse finds the command by its first word, then checks the number of words, then fills only what that command needs.</p>
-<p>run shows each command that parse made, or Refused, for three lines.</p>
+<p>run shows the id of each drop that parse made, or Refused, for three lines.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -285,10 +285,8 @@
 250
 251
 252
-253
-254
-255</pre>
-<textarea id="code-parsing-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="255" aria-describedby="position-parsing-5">#file main.c
+253</pre>
+<textarea id="code-parsing-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="253" aria-describedby="position-parsing-5">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -300,8 +298,6 @@ static void run(char *s) {
         printf(&quot;Refused: %s\n&quot;, s);
     } else if (c.what == DROP) {
         printf(&quot;Drop %d\n&quot;, c.id);
-    } else if (c.what == SHOW) {
-        printf(&quot;Show\n&quot;);
     }
 }
 
@@ -596,7 +592,7 @@ Refused: show all</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Add run("show"); after line 20 of main.c, and predict Output.</li></ol>
+<ol><li>Add run("drop 12345"); after line 18 of main.c, and predict Output.</li></ol>
 </details>
 </div>
 </li>
