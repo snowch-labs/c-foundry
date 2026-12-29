@@ -170,13 +170,13 @@ function lines(count) {
 export function fixVerdict(result, spec) {
   const {compile = null, run = null, variant, warnings = '', source = ''} = result;
   const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
-  let phase, judged = null;
+  let phase, judged = null, rule = null, unreached = null;
   if (compile && (compile.expired || compile.status)) phase = 'build';
   else if (spec.inputs) {
     judged = judgeInputs(spec.inputs, result.results ?? []);
     if (!judged.pass) phase = judged.phase;
     // After the output here, so its hint can say that the output is right.
-    else if (sourceRule(spec, source) >= 0) phase = 'source';
+    else if ((rule = sourceRule(spec, source))) phase = 'source';
     else if (spec.noWarnings && warnings.trim()) phase = 'warning';
     else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source), judged};
   } else if (!run || run.expired || run.status === 124) phase = 'timeout';
@@ -184,24 +184,29 @@ export function fixVerdict(result, spec) {
   // A source rule: a hint with phase "source" names a construct the fix must not
   // use, such as a conversion for another type that prints the right value only
   // by luck. It blocks the pass whatever the output, and gives its own hint.
-  else if (sourceRule(spec, source) >= 0) phase = 'source';
+  else if ((rule = sourceRule(spec, source))) phase = 'source';
   else if (!matches(run.out, spec.target)) phase = 'output';
   // The output is right, but the simulated GPU reported a mistake, such as a write past the end.
   else if (spec.gpu && run.err?.trim()) phase = 'gpu';
   else if (spec.noWarnings && warnings.trim()) phase = 'warning';
-  else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
+  // The line that the re-run changes must run: after a return, a change to it changes nothing.
+  // The page sends no re-run then (pilot.mjs), so this is asked first.
+  else if (spec.variant && ((unreached = unreachedVariant(spec.variant, source)) || !variant || variant.missing)) phase = 'variant-missing';
   else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
   else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
   else if (spec.gpu && spec.variant && variant.run.err?.trim()) phase = 'gpu-variant';
   else return {phase: 'pass', pass: true, hint: -1, praise: praise(spec, source)};
+  // The words for a line that never runs, put before the hint.
+  const after = rule?.after ?? unreached?.word;
   // The faulty program as given gets the general hint.
   if (asGiven(source, spec)) return {phase, pass: false, hint: -1, judged};
   const output = judged ? result.results?.[judged.first]?.turns[judged.turn] ?? '' : run ? trimEnd(run.out.split('\n').map(line => trimEnd(line, ' \t')).join('\n'), '\n') : '';
   const tests = {error: compile?.err ?? '', output, warning: warnings, source, code: splitSource(source).code, turn: String(judged?.turn ?? '')};
-  const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
+  // A rule that only the part that runs breaks: its hint, which the whole program does not match.
+  const hint = rule?.after ? rule.hint : (spec.hints ?? []).findIndex(item => item.phase === phase &&
     ['error', 'output', 'warning', 'source', 'code', 'turn'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
-  return {phase, pass: false, hint, judged};
+  return {phase, pass: false, hint, judged, ...after && {after}};
 }
 
 // The check of a fix whose program asks for input. sets: what the page typed, and
@@ -295,12 +300,22 @@ export const asGiven = (source, spec) => bare(source) === bare(spec.faulty ?? ''
 // percent sign) removed, so a rule about printf conversions never fires on the %
 // operator. Its "code" pattern reads only the rest, so a rule about an operator
 // never fires on a text.
-const sourceRule = (spec, source) => {
+// A rule reads the whole program, and then the part of it that runs (deadCode): a
+// required line that stands only after a return is no line, as if it were not there.
+// after: the word that ended the dead part, when only the part that runs breaks the rule.
+const ruleIn = (spec, source) => {
   const {strings, code} = splitSource(source);
   return (spec.hints ?? []).findIndex(item => item.phase === 'source' && (item.source !== undefined || item.code !== undefined) &&
     (item.source === undefined || new RegExp(item.source, 'm').test(strings)) &&
     (item.code === undefined || new RegExp(item.code, 'm').test(code)) &&
     (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+};
+const sourceRule = (spec, source) => {
+  const whole = ruleIn(spec, source);
+  if (whole >= 0) return {hint: whole};
+  const {live, word} = deadCode(source);
+  const running = live === source ? -1 : ruleIn(spec, live);
+  return running >= 0 ? {hint: running, after: word} : null;
 };
 
 // Which words a right program gets: a fix may be right in more than one way, and the
@@ -312,6 +327,120 @@ const praise = (spec, source) => {
 };
 
 export const stringText = source => splitSource(source).strings;
+
+// A line that never runs does not meet a rule (CDG-196). In a block between { and },
+// the statements after a return, exit, abort, break, continue or goto never run, up
+// to the block's } or to the next label (case, default or a goto label), where the
+// program can come in again. A return inside an if or a loop without braces, as in
+// `if (p == NULL) return 1;`, ends nothing: the next line runs when the if is false.
+// A return in braces of its own, as in `if (p == NULL) { return 1; }`, ends only those braces.
+// Returns the program with the dead statements blanked out (their newlines kept, so
+// lines keep their numbers), and the word that ended the first dead part.
+const ENDS = new Set(['return', 'break', 'continue', 'goto']);
+const STOPS = new Set(['exit', 'abort', '_Exit', 'quick_exit']);
+export function deadCode(source) {
+  const tokens = [];
+  for (let index = 0, lineStart = true; index < source.length;) {
+    const char = source[index];
+    if (char === '\n') { lineStart = true; index += 1; continue; }
+    if (/\s/.test(char)) { index += 1; continue; }
+    // A line of the preprocessor, or a #file line, is not code in a block.
+    if (lineStart && char === '#') {
+      while (index < source.length && source[index] !== '\n') index += source[index] === '\\' ? 2 : 1;
+      continue;
+    }
+    lineStart = false;
+    if (char === '/' && source[index + 1] === '/') {
+      while (index < source.length && source[index] !== '\n') index += 1;
+    } else if (char === '/' && source[index + 1] === '*') {
+      const end = source.indexOf('*/', index + 2);
+      index = end < 0 ? source.length : end + 2;
+    } else if (char === '"' || char === "'") {
+      const start = index;
+      for (index += 1; index < source.length && source[index] !== char && source[index] !== '\n'; index += 1)
+        if (source[index] === '\\') index += 1;
+      index += 1;
+      tokens.push({text: char, start});
+    } else {
+      const word = /^(?:[A-Za-z_]\w*|\d[\w.]*)/.exec(source.slice(index, index + 64))?.[0] ?? char;
+      tokens.push({text: word, start: index});
+      index += word.length;
+    }
+  }
+  const text = at => tokens[at]?.text;
+  // The : that ends case 2:, default: or a goto label such as again:, but not the : of a ?: (or of
+  // a bit-field). Found in order, since a label starts a statement only after an earlier ; { } or label.
+  const labelColons = new Set();
+  const begins = at => at === 0 || [';', '{', '}'].includes(text(at - 1)) || labelColons.has(at - 1);
+  for (let at = 0; at < tokens.length; at += 1) {
+    if (!begins(at)) continue;
+    if (text(at) === 'case') {
+      for (let end = at + 1, depth = 0; end < tokens.length && text(end) !== ';'; end += 1) {
+        if (['(', '['].includes(text(end))) depth += 1;
+        else if ([')', ']'].includes(text(end))) depth -= 1;
+        else if (text(end) === '?') depth += 1;  // a ?: inside the case value
+        else if (text(end) === ':' && !depth) { labelColons.add(end); break; }
+        else if (text(end) === ':') depth -= 1;
+      }
+    } else if (/^[A-Za-z_]/.test(text(at)) && text(at + 1) === ':') labelColons.add(at + 1);
+  }
+  const label = at => begins(at) && (text(at) === 'case' || /^[A-Za-z_]/.test(text(at)) && labelColons.has(at + 1));
+  // A goto label (not case or default) in a block nested in a dead part: goto can jump in there.
+  const gotoLabel = at => label(at) && text(at) !== 'case' && text(at) !== 'default';
+  const ranges = [], blocks = [];
+  for (let at = 0; at < tokens.length; at += 1) {
+    const block = blocks.at(-1), token = tokens[at];
+    if (block?.dead) {
+      if (token.text === '{') { block.nested += 1; continue; }
+      if (token.text === '}' && block.nested) { block.nested -= 1; continue; }
+      if (token.text === '}' || !block.nested && label(at) || block.nested && gotoLabel(at)) {
+        ranges.push({start: block.dead.start, end: token.start, word: block.dead.word});
+        block.dead = null;
+        // Past a label in nested braces, those braces are open blocks again.
+        for (; block.nested; block.nested -= 1) blocks.push({dead: null, nested: 0});
+      } else continue;
+    }
+    if (token.text === '{') blocks.push({dead: null, nested: 0});
+    else if (token.text === '}') blocks.pop();
+    else if (blocks.length && begins(at) && (ENDS.has(token.text) || STOPS.has(token.text) && text(at + 1) === '(')) {
+      // The end of this statement: its ; outside any brackets.
+      let depth = 0, end = at + 1;
+      for (; end < tokens.length; end += 1) {
+        if (['(', '[', '{'].includes(text(end))) depth += 1;
+        else if ([')', ']', '}'].includes(text(end))) { if (--depth < 0) break; }
+        else if (text(end) === ';' && !depth) break;
+      }
+      if (text(end) !== ';') continue;
+      blocks.at(-1).dead = {start: tokens[end].start + 1, word: token.text};
+      at = end;
+    }
+  }
+  for (const block of blocks) if (block.dead) ranges.push({start: block.dead.start, end: source.length, word: block.dead.word});
+  // Only a part that holds more than spaces and comments counts.
+  const dead = ranges.filter(range => splitSource(source.slice(range.start, range.end)).code.trim());
+  let live = '', from = 0;
+  for (const range of dead.sort((a, b) => a.start - b.start)) {
+    live += source.slice(from, range.start) + source.slice(range.start, range.end).replace(/[^\n]/g, ' ');
+    from = range.end;
+  }
+  return {live: live + source.slice(from), word: dead[0]?.word ?? ''};
+}
+
+// Words for a check that the program meets only in lines that never run.
+export const neverRuns = word => 'A line after ' + word + ' never runs, so the page does not count it.';
+
+// A changed-value re-run changes a line that runs. Where a line for it (the second
+// change first, as pilot.mjs makes it) stands only after a return, returns which it
+// is and the word that ends the part, so the page refuses the re-run. Else null.
+export function unreachedVariant(variant, source) {
+  if (!variant) return null;
+  const {live, word} = deadCode(source);
+  for (const item of [variant.also, variant].filter(Boolean)) {
+    if (!new RegExp(item.pattern).test(source)) return null;
+    if (!new RegExp(item.pattern).test(live)) return {find: item.find, word};
+  }
+  return null;
+}
 
 // The program's string literals, and its code with comments removed and the
 // text inside quotes left out.
