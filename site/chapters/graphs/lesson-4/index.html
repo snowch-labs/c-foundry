@@ -302,7 +302,7 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line share(4, 1);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed share(4, 1) to share(4, 6), and Output did not show the households. Does visit put c in home h before it visits the customers c shares a number with?</template>
-<template data-fix-hint data-phase="status" data-when-source="\}\n    home\[c\] = h;\n\}">visit puts c in home h only on line 25, after the loop. So visit(0) calls visit(3), which sees 0 in no home yet and calls visit(0) again, and so on until the calls fill the memory for calls. Where should visit mark c?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])" data-when-source="\}\n    home\[c\] = h;\n\}">visit puts c in home h only on line 25, after the loop. So visit(0) calls visit(3), which sees 0 in no home yet and calls visit(0) again, and so on until the calls fill the memory for calls. Where should visit mark c?</template>
 <template data-hint-general>visit must mark c before it goes on, so that a customer it comes back to is in a home already. Where does visit write home[c] = h?</template>
 <template data-fix-pass>visit now puts c in its home first, so a way back to c stops there, and each customer is visited once.</template>
 <template data-answer data-answer-lines="19-25"><p>Mark c first, before the loop:</p>

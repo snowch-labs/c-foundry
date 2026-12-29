@@ -22,9 +22,9 @@
 <article id="lesson-5" data-lesson="graphs-5" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">26.5 One-way roads and an order</h1>
 <div class="intro">
-<p>Some roads go one way: go(a, b), and not go(b, a). In a database, a table that refers to another table must be made after it. Here each table is a place, and go(a, b) says that a must come before b.</p>
+<p>Some roads go one way: go(a, b), and not go(b, a). In a database, a table that refers to another table must be made after it: a row of orders names its user, so users comes first. Here each table is a place, and go(a, b) says that a must come before b.</p>
 <figure class="intro-picture">
-<svg viewBox="0 0 340 158" role="img" aria-label="Five tables with one-way roads. customers to orders: orders refer to customers. orders to lines and products to lines: lines refer to orders and to products. orders to payments: payments refer to orders."><path class="fig-arrow" d="M102 34 L133 34"/><path class="fig-head" d="M133 34 L121.0 40.5 L121.0 27.5 Z"/><path class="fig-arrow" d="M190.978 50 L267.022 108"/><path class="fig-head" d="M267.022 108 L253.5 105.9 L261.4 95.6 Z"/><path class="fig-arrow" d="M98 124 L256 124"/><path class="fig-head" d="M256 124 L244.0 130.5 L244.0 117.5 Z"/><path class="fig-arrow" d="M207 34 L242 34"/><path class="fig-head" d="M242 34 L230.0 40.5 L230.0 27.5 Z"/><rect class="fig-box" x="4" y="20" width="96" height="28" rx="3"/><text class="fig-name" x="52" y="40" text-anchor="middle">customers</text><rect class="fig-box" x="8" y="110" width="88" height="28" rx="3"/><text class="fig-name" x="52" y="130" text-anchor="middle">products</text><rect class="fig-box" x="135" y="20" width="70" height="28" rx="3"/><text class="fig-name" x="170" y="40" text-anchor="middle">orders</text><rect class="fig-box" x="258" y="110" width="60" height="28" rx="3"/><text class="fig-name" x="288" y="130" text-anchor="middle">lines</text><rect class="fig-box" x="244" y="20" width="88" height="28" rx="3"/><text class="fig-name" x="288" y="40" text-anchor="middle">payments</text></svg>
+<svg viewBox="0 0 340 158" role="img" aria-label="Five tables with one-way roads. users to orders: orders refer to users. orders to lines and items to lines: lines refer to orders and to items. orders to bills: bills refer to orders."><path class="fig-arrow" d="M85 34 L133 34"/><path class="fig-head" d="M133 34 L121.0 40.5 L121.0 27.5 Z"/><path class="fig-arrow" d="M190.978 50 L267.022 108"/><path class="fig-head" d="M267.022 108 L253.5 105.9 L261.4 95.6 Z"/><path class="fig-arrow" d="M85 124 L255 124"/><path class="fig-head" d="M255 124 L243.0 130.5 L243.0 117.5 Z"/><path class="fig-arrow" d="M207 34 L255 34"/><path class="fig-head" d="M255 34 L243.0 40.5 L243.0 27.5 Z"/><rect class="fig-box" x="21" y="20" width="62" height="28" rx="3"/><text class="fig-name" x="52" y="40" text-anchor="middle">users</text><rect class="fig-box" x="21" y="110" width="62" height="28" rx="3"/><text class="fig-name" x="52" y="130" text-anchor="middle">items</text><rect class="fig-box" x="135" y="20" width="70" height="28" rx="3"/><text class="fig-name" x="170" y="40" text-anchor="middle">orders</text><rect class="fig-box" x="257" y="110" width="62" height="28" rx="3"/><text class="fig-name" x="288" y="130" text-anchor="middle">lines</text><rect class="fig-box" x="257" y="20" width="62" height="28" rx="3"/><text class="fig-name" x="288" y="40" text-anchor="middle">bills</text></svg>
 <figcaption>An arrow from a to b: table b refers to table a, so a must come first.</figcaption>
 </figure>
 <p>left[p], in map.c, counts the roads into p, and go adds 1 to it. sort first puts in order each table with no road into it. Then done, on lines 23 to 33, takes the tables of order one by one: each table after p has one road less to wait for, and one with nothing left goes last in order.</p>
@@ -144,8 +144,8 @@
 #include &quot;map.h&quot;
 
 const char *name[5] = {
-    &quot;orders&quot;, &quot;customers&quot;, &quot;lines&quot;,
-    &quot;products&quot;, &quot;payments&quot;};
+    &quot;orders&quot;, &quot;users&quot;, &quot;lines&quot;,
+    &quot;items&quot;, &quot;bills&quot;};
 
 int main(void) {
     // go(a, b): table b refers to
@@ -246,17 +246,17 @@ int sort(int n) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-graphs-5" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-graphs-5" data-predict data-answer="A" data-answer-text="Order: customers products orders lines payments">
+<div class="lesson-predict" id="predict-graphs-5" data-predict data-answer="A" data-answer-text="Order: users items orders lines bills">
 <p><span class="lesson-question" id="question-graphs-5">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-graphs-5">
-<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Order: customers products orders lines payments</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Order: customers orders lines payments products</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Order: orders customers lines products payments</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Order: users items orders lines bills</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Order: users orders lines bills items</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-graphs-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Order: orders users lines items bills</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> customers and products have no road into them, so they come first. Then orders is free, and after orders, lines and payments.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That follows the roads from customers as far as they go. But lines refers to products too, so lines can come only after products. A table goes in order when every table it refers to is in order.</template>
-<template data-feedback="C"><strong>You chose C.</strong> That is the order of the tables in name, by number. sort puts a table in order only when nothing is left that it must wait for: orders waits for customers.</template>
-<template data-feedback=""><strong>Answer: Order: customers products orders lines payments.</strong> customers and products have no road into them, so they come first. Then orders is free, and after orders, lines and payments.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> users and items have no road into them, so they come first. Then orders is free, and after orders, lines and bills.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That follows the roads from users as far as they go. But lines refers to items too, so lines can come only after items. A table goes in order when every table it refers to is in order.</template>
+<template data-feedback="C"><strong>You chose C.</strong> That is the order of the tables in name, by number. sort puts a table in order only when nothing is left that it must wait for: orders waits for users.</template>
+<template data-feedback=""><strong>Answer: Order: users items orders lines bills.</strong> users and items have no road into them, so they come first. Then orders is free, and after orders, lines and bills.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
 </div>
@@ -281,15 +281,15 @@ int sort(int n) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
-<pre class="output has-output" data-step-output>Order: customers products orders lines payments</pre>
-<div class="table-box"><table><caption>What sort puts in order, and when</caption><thead><tr><th scope="col">done takes</th><th scope="col">Put in order, with nothing left to wait for</th></tr></thead><tbody><tr><td>–</td><td>customers, products</td></tr>
-<tr><td>customers</td><td>orders</td></tr>
-<tr><td>products</td><td>–</td></tr>
-<tr><td>orders</td><td>lines, payments</td></tr>
+<pre class="output has-output" data-step-output>Order: users items orders lines bills</pre>
+<div class="table-box"><table><caption>What sort puts in order, and when</caption><thead><tr><th scope="col">done takes</th><th scope="col">Put in order, with nothing left to wait for</th></tr></thead><tbody><tr><td>–</td><td>users, items</td></tr>
+<tr><td>users</td><td>orders</td></tr>
+<tr><td>items</td><td>–</td></tr>
+<tr><td>orders</td><td>lines, bills</td></tr>
 <tr><td>lines</td><td>–</td></tr>
-<tr><td>payments</td><td>–</td></tr></tbody></table></div>
+<tr><td>bills</td><td>–</td></tr></tbody></table></div>
 <p>A table goes in order only when every table it refers to is in order: left counts those that are still missing. So in order, every road leads forward. Such an order is called a topological order. Each road lowers one left once, so sort takes O(n + r).</p>
-<p>More than one order can be right: products could come before customers. sort takes the tables with nothing to wait for in the order of their numbers.</p>
+<p>More than one order can be right: items could come before users. sort takes the tables with nothing to wait for in the order of their numbers.</p>
 <p>If orders referred to lines and lines to orders, the two would wait for each other in a loop, and neither would ever get to 0. sort then puts fewer than n tables in order, and main shows No order: no order exists.</p>
 <h3>Watch for</h3>
 <p>go(a, b) adds 1 to left[b], the table that waits. A road written the wrong way round, go(2, 0), would say that orders must wait for lines, and with go(0, 2) the two would make a loop.</p>
