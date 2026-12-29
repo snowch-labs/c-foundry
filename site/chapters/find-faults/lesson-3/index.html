@@ -7,16 +7,16 @@
 <title>15.3 Stopping a program with GDB · Chapter 15 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d3f9e39d5c5f">
-<script src="../../../theme.js?v=d3f9e39d5c5f"></script>
-<script type="module" src="../../../app.mjs?v=d3f9e39d5c5f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../c-foundry.css?v=365aba075c27">
+<script src="../../../theme.js?v=365aba075c27"></script>
+<script type="module" src="../../../app.mjs?v=365aba075c27"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 15: Finding faults</a> <span>Lesson 3 of 6</span></p>
@@ -112,6 +112,7 @@ $1 = 250
 <tr><td>quit</td><td>ends GDB, and the program with it</td></tr></tbody></table></div>
 <p>(gdb) is GDB&#8217;s prompt: GDB shows it when it waits for a command. When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. The number after Breakpoint 1 at is where line 5 starts in the program. You can pass over it.</p>
 <p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. While it built, the status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
+<p>To see every GDB command this course uses, open Manuals, choose All, and look under the heading GDB, the debugger.</p>
 <h3>Watch for</h3>
 <p>The line that GDB shows has not run yet. It is the line that runs next.</p>
 <p class="takeaway"><strong>Remember:</strong> break stops a program before a line runs. print shows a variable at that moment.</p>

@@ -7,16 +7,16 @@
 <title>9.6 Give the memory back once · Chapter 9 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d3f9e39d5c5f">
-<script src="../../../theme.js?v=d3f9e39d5c5f"></script>
-<script type="module" src="../../../app.mjs?v=d3f9e39d5c5f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../c-foundry.css?v=365aba075c27">
+<script src="../../../theme.js?v=365aba075c27"></script>
+<script type="module" src="../../../app.mjs?v=365aba075c27"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 9: Memory you ask for</a> <span>Lesson 6 of 6</span></p>
@@ -111,6 +111,7 @@ int main(void) {
 <div class="table-box"><table><caption>What can go wrong</caption><thead><tr><th scope="col">Mistake</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>The program never gives the memory back.</td><td>The memory stays taken until the program ends. In a program that runs for days, the memory runs out. This is called a memory leak.</td></tr>
 <tr><td>The program gives the same memory back twice.</td><td>The program stops, or it goes on with wrong values.</td></tr>
 <tr><td>The program uses the memory after it gave the memory back.</td><td>Another part of the program may have stored something there.</td></tr></tbody></table></div>
+<p>The manual page for <code>malloc</code> also covers <code>free</code> and says in its <a href="?manual=malloc.3&amp;manual-at=free" data-manual-page="malloc.3" data-manual-anchor="free">free()</a> section what it may be given: an address that malloc or realloc handed back and that was not given back yet, or NULL, which does nothing.</p>
 <h3>What works</h3>
 <p>For every piece of memory, decide which part of the program gives it back. Write this into a comment above the function that asks for the memory.</p>
 <p class="takeaway"><strong>Remember:</strong> One free for each malloc: no memory is forgotten, and none is given back twice.</p>

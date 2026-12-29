@@ -63,7 +63,7 @@
     },
     {
       "title": "Data structures",
-      "project": {"planned": true},
+      "project": {"folder": "list-that-is-fast", "id": "part-4-project", "title": "A list that is fast"},
       "summary": "Build the structures that keep data in order and find a value fast.",
       "chapters": [
         {"folder": "lists", "title": "Growing arrays and linked lists",

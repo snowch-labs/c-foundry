@@ -7,16 +7,16 @@
 <title>5.6 Comparing two texts · Chapter 5 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d3f9e39d5c5f">
-<script src="../../../theme.js?v=d3f9e39d5c5f"></script>
-<script type="module" src="../../../app.mjs?v=d3f9e39d5c5f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../c-foundry.css?v=365aba075c27">
+<script src="../../../theme.js?v=365aba075c27"></script>
+<script type="module" src="../../../app.mjs?v=365aba075c27"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 5: Arrays and text</a> <span>Lesson 6 of 7</span></p>
@@ -94,6 +94,7 @@ int main(void) {
 <div class="table-box"><table><caption>What strcmp hands back</caption><thead><tr><th scope="col">Result</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>0</td><td>the two texts are the same</td></tr>
 <tr><td>less than 0</td><td>the first text comes first</td></tr>
 <tr><td>greater than 0</td><td>the second text comes first</td></tr></tbody></table></div>
+<p>The manual page for <code>strcmp</code> says in its <a href="?manual=strcmp.3&amp;manual-at=return-value" data-manual-page="strcmp.3" data-manual-anchor="return-value">Return value</a> section only whether the result is below, equal to or above 0, so do not count on exactly 1 or -1.</p>
 <p>To ask whether two texts are the same, compare the result with 0:</p>
 <pre class="code-block"><code>if (strcmp(typed, &quot;yes&quot;) == 0) {</code></pre>
 <p>In a condition, the number 0 counts as false and every other number counts as true. Without the comparison with 0, the condition would be true when the texts are different.</p>

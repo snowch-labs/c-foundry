@@ -553,6 +553,344 @@
    ],
    "phase": "output",
    "hint": "One find counted more looks than a binary search needs."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "get still walks bucket 0",
+   "from": 1,
+   "replace": [
+    [
+     "    struct member *p = b[id % size];",
+     "    struct member *p = b[0];"
+    ]
+   ],
+   "phase": "output",
+   "hint": "looks found a wrong answer from find: it shows the first id where that happened."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "size stays 1",
+   "from": 1,
+   "replace": [
+    [
+     "    size = 8;",
+     "    size = 1;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "buckets still hands back 1: is size 8 after start?"
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "add puts every member in bucket 0",
+   "from": 1,
+   "replace": [
+    [
+     "    int k = id % size;",
+     "    int k = 0;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "looks found a wrong answer from find: it shows the first id where that happened."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "every member in bucket 0, and 8 buckets",
+   "from": 1,
+   "replace": [
+    [
+     "    int k = id % size;",
+     "    int k = 0;"
+    ],
+    [
+     "    struct member *p = b[id % size];",
+     "    struct member *p = b[0];"
+    ]
+   ],
+   "phase": "output",
+   "hint": "One find compared the id with as many members as the table has."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "get counts no looks",
+   "from": 1,
+   "replace": [
+    [
+     "        *looks = *looks + 1;\n        if (p->id == id) {",
+     "        if (p->id == id) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "find counted no looks."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 1,
+   "name": "start keeps no buckets",
+   "from": 1,
+   "replace": [
+    [
+     "    b = malloc(8 * sizeof(b[0]));\n",
+     ""
+    ]
+   ],
+   "phase": "status",
+   "hint": "start handed back 0, so main.c printed No memory and ended."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
+   "name": "grow moves by the old size",
+   "from": 2,
+   "replace": [
+    [
+     "            int j = p->id % big;",
+     "            int j = p->id % size;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "looks found a wrong answer from find: it shows the first id where that happened."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
+   "name": "add never grows",
+   "from": 2,
+   "replace": [
+    [
+     "    if (count == size && grow() == 0) {",
+     "    if (0 && grow() == 0) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The table still has 8 buckets."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
+   "name": "grow keeps the old size",
+   "from": 2,
+   "replace": [
+    [
+     "    b = nb;\n    size = big;",
+     "    b = nb;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "looks found a wrong answer from find: it shows the first id where that happened."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
+   "name": "the bucket worked out before grow",
+   "from": 2,
+   "replace": [
+    [
+     "int add(int id, char *name, int age) {\n    int looks = 0;",
+     "int add(int id, char *name, int age) {\n    int k = id % size;\n    int looks = 0;"
+    ],
+    [
+     "    int k = id % size;\n    m->next",
+     "    m->next"
+    ]
+   ],
+   "phase": "output",
+   "hint": "find found no id 12, which add took just as the buckets grew from 8 to 16."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
+   "name": "grow says it failed",
+   "from": 2,
+   "replace": [
+    [
+     "    size = big;\n    return 1;",
+     "    size = big;\n    return 0;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "add handed back -1, so main.c printed No memory."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 3,
+   "name": "the tree by age only",
+   "from": 3,
+   "replace": [
+    [
+     "    if (a->age != c->age) {\n        return a->age < c->age;\n    }\n    return a->id < c->id;",
+     "    return a->age < c->age;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Two members of the same age came in the wrong order: the smaller id comes first."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 3,
+   "name": "walk takes the right side first",
+   "from": 3,
+   "replace": [
+    [
+     "    walk(p->left);\n    print(p);\n    walk(p->right);",
+     "    walk(p->right);\n    print(p);\n    walk(p->left);"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The oldest member came first, and the youngest last."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 3,
+   "name": "add puts no member in the tree",
+   "from": 3,
+   "replace": [
+    [
+     "    put(m);\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "byage printed no member, but the table has some."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 3,
+   "name": "levels hands back 0",
+   "from": 3,
+   "replace": [
+    [
+     "    return height(root);",
+     "    return 0;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "levels hands back 0, but the table has members."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 4,
+   "name": "ages leaves out no side",
+   "from": 4,
+   "replace": [
+    [
+     "    if (p->age >= from) {\n        n += range(p->left",
+     "    if (1) {\n        n += range(p->left"
+    ],
+    [
+     "    if (p->age <= to) {\n        n += range(p->right",
+     "    if (1) {\n        n += range(p->right"
+    ]
+   ],
+   "phase": "output",
+   "hint": "ages printed the right members, but the number of members that it looked at is not right."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 4,
+   "name": "ages counts the NULL links too",
+   "from": 4,
+   "replace": [
+    [
+     "    if (p == NULL) {\n        return 0;\n    }\n    *looks = *looks + 1;",
+     "    *looks = *looks + 1;\n    if (p == NULL) {\n        return 0;\n    }"
+    ]
+   ],
+   "phase": "output",
+   "hint": "ages printed the right members, but the number of members that it looked at is not right."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 4,
+   "name": "the right side only below To",
+   "from": 4,
+   "replace": [
+    [
+     "    if (p->age <= to) {\n        n += range",
+     "    if (p->age < to) {\n        n += range"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Members whose age is To are missing."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 4,
+   "name": "a member of age From is not printed",
+   "from": 4,
+   "replace": [
+    [
+     "    if (p->age >= from &&\n        p->age <= to) {",
+     "    if (p->age > from &&\n        p->age <= to) {"
+    ]
+   ],
+   "phase": "output",
+   "hint": "Members whose age is From are missing."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 4,
+   "name": "ages counts no looks",
+   "from": 4,
+   "replace": [
+    [
+     "    *looks = *looks + 1;\n    int n = 0;",
+     "    int n = 0;"
+    ]
+   ],
+   "phase": "output",
+   "hint": "ages counted no looks."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 5,
+   "name": "balance turns once, also where the side bends in",
+   "from": 5,
+   "replace": [
+    [
+     "        if (lean(p->right) < 0) {\n            turn_right(&p->right);\n        }\n",
+     ""
+    ],
+    [
+     "        if (lean(p->left) > 0) {\n            turn_left(&p->left);\n        }\n",
+     ""
+    ]
+   ],
+   "phase": "output",
+   "hint": "Three members with the ages 30, 10 and 20 need 2 levels."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 5,
+   "name": "put balances nothing",
+   "from": 5,
+   "replace": [
+    [
+     "        put(&(*link)->right, m);\n    }\n    balance(link);",
+     "        put(&(*link)->right, m);\n    }"
+    ]
+   ],
+   "phase": "output",
+   "hint": "The tree has one member on each level."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 5,
+   "name": "turn_left takes the left child",
+   "from": 5,
+   "replace": [
+    [
+     "    struct member *r = p->right;",
+     "    struct member *r = p->left;"
+    ]
+   ],
+   "phase": "status",
+   "hint": "Your program stopped with an error."
   }
  ]
 }

@@ -51,6 +51,7 @@ const LESSONS = {
   'chapters/search-trees/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'lesson-7/', 'task/'],
   'chapters/heaps/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
   'chapters/graphs/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/table/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
   'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
@@ -58,7 +59,7 @@ const LESSONS = {
 const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};
 const CHAPTERS = Object.keys(LESSONS);
 // The projects at the end of a part.
-const PROJECTS = ['projects/list-you-can-ask/', 'projects/high-scores/', 'projects/list-in-order/'];
+const PROJECTS = ['projects/list-you-can-ask/', 'projects/high-scores/', 'projects/list-in-order/', 'projects/list-that-is-fast/'];
 // An optional page after each chapter's task: a whole program, from an empty file.
 const WRITE = CHAPTERS.map(chapter => chapter + 'write/');
 const ROUTES = ['', 'how-it-works/', ...PROJECTS, ...WRITE, ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];

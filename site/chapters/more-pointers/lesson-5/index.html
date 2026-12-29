@@ -7,16 +7,16 @@
 <title>11.5 Sorting with qsort · Chapter 11 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d3f9e39d5c5f">
-<script src="../../../theme.js?v=d3f9e39d5c5f"></script>
-<script type="module" src="../../../app.mjs?v=d3f9e39d5c5f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../c-foundry.css?v=365aba075c27">
+<script src="../../../theme.js?v=365aba075c27"></script>
+<script type="module" src="../../../app.mjs?v=365aba075c27"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 11: More with pointers</a> <span>Lesson 5 of 6</span></p>
@@ -116,6 +116,7 @@ int main(void) {
 <div class="table-box"><table><caption>What the function hands back</caption><thead><tr><th scope="col">Result</th><th scope="col">Then</th></tr></thead><tbody><tr><td>below 0</td><td>the value at a comes first</td></tr>
 <tr><td>0</td><td>the two values are equal</td></tr>
 <tr><td>above 0</td><td>the value at b comes first</td></tr></tbody></table></div>
+<p>The manual page for <code>qsort</code> states this rule in its <a href="?manual=qsort.3&amp;manual-at=description" data-manual-page="qsort.3" data-manual-anchor="description">Description</a> section, and adds that two equal values can end up in either order.</p>
 <div class="table-box"><table><caption>Two ways to write line 8</caption><thead><tr><th scope="col">Line 8</th><th scope="col">Order</th></tr></thead><tbody><tr><td><code>return *x - *y;</code></td><td>small numbers first</td></tr>
 <tr><td><code>return *y - *x;</code></td><td>large numbers first, as here</td></tr></tbody></table></div>
 <h3>Watch for</h3>

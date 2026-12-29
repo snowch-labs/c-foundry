@@ -81,6 +81,7 @@ SHARED = {
         [check('project-browser')],
         [check('high-scores-browser')],
         [check('list-in-order-browser')],
+        [check('list-that-is-fast-browser')],
         [check('offline-browser', '$RUNTIME_ROOT'), check('document-browser'), check('header-check', *(URL + page for page in HEADERS))],
     ],
 }

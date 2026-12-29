@@ -7,16 +7,16 @@
 <title>7.6 A pointer that leads nowhere · Chapter 7 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d3f9e39d5c5f">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d3f9e39d5c5f">
-<script src="../../../theme.js?v=d3f9e39d5c5f"></script>
-<script type="module" src="../../../app.mjs?v=d3f9e39d5c5f"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=365aba075c27">
+<link rel="stylesheet" href="../../../c-foundry.css?v=365aba075c27">
+<script src="../../../theme.js?v=365aba075c27"></script>
+<script type="module" src="../../../app.mjs?v=365aba075c27"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 7: Pointers</a> <span>Lesson 6 of 8</span></p>
@@ -100,7 +100,7 @@ int main(void) {
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>Lovelace</pre>
 <p>A text is known by the address of its first character. If you give the address of a later character, you get the rest of the text up to the zero byte. Nothing was copied, and the array still holds the whole name.</p>
-<p>For a name without a space, <code>strchr</code> hands back NULL. The condition notices this before the program uses the pointer.</p>
+<p>For a name without a space, <code>strchr</code> hands back NULL. The condition notices this before the program uses the pointer. The manual page for <code>strchr</code> describes this NULL in its <a href="?manual=strchr.3&amp;manual-at=return-value" data-manual-page="strchr.3" data-manual-anchor="return-value">Return value</a> section.</p>
 <h3>Watch for</h3>
 <p>The star in front of a pointer that is NULL usually stops the program. So a program must first test a pointer that can be NULL.</p>
 <p class="takeaway"><strong>Remember:</strong> NULL means that a pointer leads nowhere. Test for NULL before you use the pointer.</p>
