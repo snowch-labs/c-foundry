@@ -46,19 +46,19 @@ class Projects(unittest.TestCase):
             self.assertIn(f'href="projects/{item["folder"]}/"', (ROOT/'site/index.html').read_text())
 
     def test_a_planned_project_is_a_plain_row(self):
-        """Part 4 gets its project when its chapters are written (issue 105). Until then the
-        row is text marked Planned, as a planned chapter is: no link, no data-project, nothing that counts."""
+        """Parts 1 to 4 each have their project now (issue 105), and parts 5 on have none, so no part plans one.
+        A planned project would be a row of text marked Planned, as a planned chapter is: no link, no
+        data-project, nothing that counts (test_a_project_in_the_plan_has_a_page_or_is_planned)."""
         plan = contents.read_plan()
-        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [4])
+        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project', {}).get('planned')], [])
+        self.assertEqual([number for number, part in enumerate(plan, 1) if part.get('project')], [1, 2, 3, 4])
         home = (ROOT/'site/index.html').read_text()
-        row = ('<li><span class="home-planned"><span class="n"></span> <span class="what">Optional project</span> '
-               '<span class="state">Planned</span></span></li>')
-        self.assertEqual(home.count(row), 1)
-        for number in (4,):
+        self.assertNotIn('<span class="what">Optional project</span>', home)
+        for number in (1, 2, 3, 4):
             part = home.split('<span class="home-label">Part ')[number]
             rows = part[part.index('<ol class="home-rows">'):part.index('</ol>')]
             # Last in its part, after the chapters.
-            self.assertTrue(rows.endswith(row + '\n'), number)
+            self.assertRegex(rows.rstrip('\n').split('\n')[-1], r'^<li><a href="projects/[\w-]+/" data-project="part-%d-project">' % number)
         self.assertEqual(home.count('data-project='), len(contents.projects()))
         # The counts and the card know chapters only.
         self.assertEqual(json.loads(contents.counts(contents.chapters(ROOT/'site'))),
@@ -133,7 +133,7 @@ class Projects(unittest.TestCase):
         if node is None:
             self.skipTest('Node.js is unavailable')
         tries = json.loads((ROOT/'tests/project-tries.json').read_text())['tries']
-        self.assertEqual(len(tries), 41)
+        self.assertEqual(len(tries), 63)
         for item in tries:
             with self.subTest(project=item['project'], step=item['step'], name=item['name']):
                 page = PAGES[item['project']]
