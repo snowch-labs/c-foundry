@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -917,6 +918,14 @@ console.log(JSON.stringify({
                 for link in parser.links:
                     if link.startswith(('https://', 'http://', '/', 'data:', 'blob:')):
                         continue
+                    if link.startswith('?manual='):
+                        # Opens a page of the inline Manuals reader, optionally at an anchor.
+                        query = urllib.parse.parse_qs(link[1:])
+                        manual = ROOT/'site/manuals/pages'/f"{query['manual'][0]}.html"
+                        self.assertTrue(manual.exists(), link)
+                        if 'manual-at' in query:
+                            self.assertIn(query['manual-at'][0], parse_links(manual).ids, link)
+                        continue
                     target, _, fragment = link.partition('#')
                     target = target.partition('?v=')[0]
                     if not target:
@@ -930,6 +939,12 @@ console.log(JSON.stringify({
                     self.assertTrue(resolved.exists(), link)
                     if fragment and resolved.suffix == '.html':
                         self.assertIn(fragment, parse_links(resolved).ids)
+                # A click opens the page and anchor its data attributes name, so they must match the link.
+                for tag in re.findall(r'<a\b[^>]*\bdata-manual-page=[^>]*>', page.read_text()):
+                    attributes = {name: html.unescape(value) for name, value in re.findall(r'([\w-]+)="([^"]*)"', tag)}
+                    query = urllib.parse.parse_qs(attributes['href'].partition('?')[2])
+                    self.assertEqual(attributes['data-manual-page'], query['manual'][0], tag)
+                    self.assertEqual(attributes.get('data-manual-anchor'), query.get('manual-at', [None])[0], tag)
 
     def test_text_contrast_ratios(self):
         css = (ROOT/'site/shell/course-parts.css').read_text() + (ROOT/'site/c-foundry.css').read_text()
