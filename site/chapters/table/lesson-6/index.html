@@ -397,12 +397,13 @@ FAIL: ids 5 31 40</pre>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\{5, &quot;&quot;, 1815\},\s*\{12, &quot;&quot;, 1965\},\s*\{31, &quot;&quot;, 1987\},\s*\{40, &quot;&quot;, 1922\}\}, 4\};)">Keep the four books of the shelf as they are, in their order. The test is right, and drop is not: mend drop.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*s\.book\[0\]\.id == 5 &amp;&amp;\s*s\.book\[1\]\.id == 31 &amp;&amp;\s*s\.book\[2\]\.id == 40,\s*&quot;&quot;\);)">Keep the check of the ids as it is: it wants 5 31 40, the books that should be left after drop(&amp;s, 12). The test is right, and drop is not. Mend drop, so that the test finds those books.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*if \(good\) \{\s*printf\(&quot;&quot;, what\);\s*\} else \{\s*printf\(&quot;&quot;, what\);)">Keep check as it is: it says ok only when the check is true. Mend drop, so that every check is true.</template>
+<template data-fix-hint data-phase="output" data-when-output="^FAIL: 3 books$">The check of the number of books says FAIL. It wants 3 books, after drop takes one of the four out. Is that check as it was given, and does drop take 1 from n?</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line int d = drop(&amp;s, 12);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the test to drop book 5. A right drop then leaves 12 31 40, so the check of the ids should say FAIL, and the other two checks ok. Output showed something else. Keep find, the books and the checks as they are, and let drop move each book after the gap one place forward, starting with the book right after it.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])ok:\ drop\ says\ 1\
 ok:\ 3\ books\
 FAIL:\ ids\ 5\ 31\ 40(?![\s\S])" data-when-source="    p\+\+;\n    while">Line 32 moves p on before the loop, so the loop starts one place after book 12: book 12 stays, and book 31, the book after it, is lost. Where should the loop start?</template>
-<template data-hint-general>The check of the ids fails, so drop leaves the wrong books. Does drop start moving at the place of the book it takes out, so that the book right after it moves in there?</template>
+<template data-hint-general>The test checks what drop hands back, the number of books, and the ids that are left. Which check says FAIL? Does drop start moving at the place of the book it takes out, so that the book right after it moves in there, and does it take 1 from n?</template>
 <template data-fix-pass>drop now moves each book after book 12 one place forward, so the test finds 5 31 40.</template>
 <template data-answer data-answer-lines="32-33"><p>Start the loop at the place of book 12, with no p++ before it:</p>
 <pre class="code-block">    while (p &lt; s-&gt;n - 1) {</pre>

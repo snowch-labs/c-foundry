@@ -367,7 +367,7 @@ Books: 2</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5:\ ok\
 8:\ ok\
 9:\ ok\
-Books:\ 3(?![\s\S])" data-when-source="(?&lt;![\s\S])(?![\s\S]*len\s*&gt;)(?=[\s\S]*&quot;Frankenstein&quot;)">add refuses an empty title, but no line refuses a long one, so Frankenstein gets in, cut by snprintf. Which length is the longest that fits in title?</template>
+Books:\ 3(?![\s\S])" data-when-source="&quot;Frankenstein&quot;">Frankenstein, with 12 letters, still gets in, cut by snprintf to 11. Does a line of add refuse a title longer than the longest that fits in title, 11 letters, before anything is copied?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5: ok\n8: wrong\n9: wrong\nBooks: 1(?![\s\S])">Middlemarch has 11 letters, and it fits: title has room for 11 letters and the zero byte. Which length is the first one that does not fit?</template>
 <template data-hint-general>title has room for 11 letters and the zero byte. Does add refuse a title of more than 11 letters, before it copies anything?</template>
 <template data-fix-pass>add now refuses a title that would not fit, so the shelf never holds a title that was cut.</template>
