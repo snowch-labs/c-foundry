@@ -7,16 +7,16 @@
 <title>28.4 A command in a struct · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=57469c5bccc6">
-<script src="../../../theme.js?v=57469c5bccc6"></script>
-<script type="module" src="../../../app.mjs?v=57469c5bccc6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e20dcc3c13db">
+<script src="../../../theme.js?v=e20dcc3c13db"></script>
+<script type="module" src="../../../app.mjs?v=e20dcc3c13db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 4 of 6</span></p>
@@ -244,8 +244,11 @@
 209
 210
 211
-212</pre>
-<textarea id="code-parsing-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="212" aria-describedby="position-parsing-4">#file main.c
+212
+213
+214
+215</pre>
+<textarea id="code-parsing-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="215" aria-describedby="position-parsing-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -320,7 +323,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too, and at least one letter.
+// too, and at least one of them.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -379,14 +382,16 @@ static int letter(char c) {
     return c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;;
 }
 
-// NUMBER: only digits. NAME: only
-// letters, and spaces, which only a
+// NUMBER: only digits. NAME: at
+// least one letter, and only
+// letters and spaces, which only a
 // word in quotes has. SIGN: one of
 // = &lt; and &gt;. Anything else is BAD.
 enum kind kind_of(char *w) {
     int len = strlen(w);
     int digits = 0;
     int letters = 0;
+    int spaces = 0;
     for (int i = 0; i &lt; len; i++) {
         char c = w[i];
         if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) {
@@ -394,7 +399,7 @@ enum kind kind_of(char *w) {
         } else if (letter(c)) {
             letters++;
         } else if (c == &#x27; &#x27;) {
-            letters++;
+            spaces++;
         }
     }
     if (len == 0) {
@@ -403,7 +408,8 @@ enum kind kind_of(char *w) {
     if (digits == len) {
         return NUMBER;
     }
-    if (letters == len) {
+    if (letters &gt; 0 &amp;&amp;
+        letters + spaces == len) {
         return NAME;
     }
     char *at = strchr(&quot;=&lt;&gt;&quot;, w[0]);
@@ -498,7 +504,7 @@ int parse(struct words *ws,
 Refused: add Ana 7 34</pre>
 <div class="table-box"><table><caption>The words of add 7 Ana 34, and where each goes</caption><thead><tr><th scope="col">Place</th><th scope="col">Word</th><th scope="col">Must be</th><th scope="col">Goes to</th></tr></thead><tbody><tr><td>w[0]</td><td>add</td><td>the name add</td><td>–</td></tr>
 <tr><td>w[1]</td><td>7</td><td>a number of 1 to 4 digits</td><td>c->id</td></tr>
-<tr><td>w[2]</td><td>Ana</td><td>a name of 1 to 7 letters</td><td>c->name</td></tr>
+<tr><td>w[2]</td><td>Ana</td><td>a name of 1 to 7 characters</td><td>c->name</td></tr>
 <tr><td>w[3]</td><td>34</td><td>a number of 1 to 4 digits</td><td>c->age</td></tr></tbody></table></div>
 <p>parse checks every word for what its place needs before it fills any member: small asks kind_of of <a href="../lesson-2/">Lesson 28.2</a> for a number, and allows at most 4 digits, so value can turn the digits into an int, as in <a href="../../lines-text/lesson-5/">Lesson 6.5</a>, without getting too large. In add Ana 7 34, the id is Ana, so parse hands back -1 and c stays as it was.</p>
 <p>From here on, the program works with the struct, not with the text: run reads c.id, c.name and c.age. Turning words into such a struct is called parsing, and the function that does it is a parser.</p>

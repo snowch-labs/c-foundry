@@ -7,16 +7,16 @@
 <title>Write it yourself: settings, line by line · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=57469c5bccc6">
-<script src="../../../theme.js?v=57469c5bccc6"></script>
-<script type="module" src="../../../app.mjs?v=57469c5bccc6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e20dcc3c13db">
+<script src="../../../theme.js?v=e20dcc3c13db"></script>
+<script type="module" src="../../../app.mjs?v=e20dcc3c13db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Optional</span></p>
@@ -55,6 +55,7 @@ int main(void) {
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
 // struct words, split
 // number(w): 1 to 99, or -1
+// letters(w): only letters?
 // size 4, name "none"
 // follow(line): words, form,
 //     value; hands back what
@@ -153,6 +154,19 @@ int number(char *w) {
     return n;
 }
 
+// Is w only letters?
+int letters(char *w) {
+    int len = strlen(w);
+    for (int i = 0; i &lt; len; i++) {
+        char c = w[i];
+        if ((c &lt; &#x27;a&#x27; || c &gt; &#x27;z&#x27;) &amp;&amp;
+            (c &lt; &#x27;A&#x27; || c &gt; &#x27;Z&#x27;)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 int same(char *a, char *b) {
     return strcmp(a, b) == 0;
 }
@@ -182,7 +196,8 @@ char *follow(char *s) {
         return &quot;ok&quot;;
     }
     if (same(key, &quot;name&quot;)) {
-        if (strlen(v) &gt; 7) {
+        if (strlen(v) &gt; 7 ||
+            !letters(v)) {
             return bad;
         }
         strcpy(name, v);
@@ -215,7 +230,7 @@ int main(void) {
 <p>follow refuses a line at the first step that fails: its words, its form, then its value. A setting changes only after every check has passed.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["size = 12", "name = Ana", "size = x", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "Refused at value\n> ", "size 12, name Ana\n"]}, {"lines": ["end"], "turns": ["> ", "size 4, name none\n"]}, {"lines": ["size 12", "size = 12 13", "colour = red", "= 3", "size : 12", "name is Bo", "end"], "turns": ["> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "size 4, name none\n"]}, {"lines": ["size = 0", "size = 1", "size = 99", "size = 100", "end"], "turns": ["> ", "Refused at value\n> ", "ok\n> ", "ok\n> ", "Refused at value\n> ", "size 99, name none\n"]}, {"lines": ["name = Eleanor", "name = Margaret", "name = averyverylongname", "end"], "turns": ["> ", "ok\n> ", "Refused at value\n> ", "Refused at words\n> ", "size 4, name Eleanor\n"]}, {"lines": ["size  =  7", "name = Bo", "size = 07", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "size 7, name Bo\n"]}, {"lines": ["a b c d e", "size", "name = Kim", "end"], "turns": ["> ", "Refused at words\n> ", "Refused at form\n> ", "ok\n> ", "size 4, name Kim\n"]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["size = 12", "name = Ana", "size = x", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "Refused at value\n> ", "size 12, name Ana\n"]}, {"lines": ["end"], "turns": ["> ", "size 4, name none\n"]}, {"lines": ["size 12", "size = 12 13", "colour = red", "= 3", "size : 12", "name is Bo", "end"], "turns": ["> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at form\n> ", "size 4, name none\n"]}, {"lines": ["size = 0", "size = 1", "size = 99", "size = 100", "end"], "turns": ["> ", "Refused at value\n> ", "ok\n> ", "ok\n> ", "Refused at value\n> ", "size 99, name none\n"]}, {"lines": ["name = Eleanor", "name = Margaret", "name = averyverylongname", "name = 30x", "name = 12", "end"], "turns": ["> ", "ok\n> ", "Refused at value\n> ", "Refused at words\n> ", "Refused at value\n> ", "Refused at value\n> ", "size 4, name Eleanor\n"]}, {"lines": ["size  =  7", "name = Bo", "size = 07", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "size 7, name Bo\n"]}, {"lines": ["a b c d e", "size", "name = Kim", "end"], "turns": ["> ", "Refused at words\n> ", "Refused at form\n> ", "ok\n> ", "size 4, name Kim\n"]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])size -?\d+, name [^\n]*\n?(?![\s\S])"><span>The last line is not what the page wanted. It shows the settings after the line end: size, then name, as size 12, name Ana. size starts as 4, and name as none.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused at form\n"><span>Your program refused a line at its form where the page wanted another answer. The form is three words: a key, =, and a value. The keys are size and name; any other key is refused at its form too.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused at value\n"><span>Your program refused a line at its value where the page wanted another answer. A size is a number of 1 to 99, 1 and 99 too, and a name has 1 to 7 letters.</span></template>

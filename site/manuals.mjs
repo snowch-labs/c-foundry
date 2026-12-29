@@ -9384,6 +9384,7 @@ export const REFERENCE = {
    "dot",
    "enum",
    "assign",
+   "plus-minus",
    "increment",
    "if",
    "else",

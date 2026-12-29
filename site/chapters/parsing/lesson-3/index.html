@@ -7,16 +7,16 @@
 <title>28.3 A name in quotes · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=57469c5bccc6">
-<link rel="stylesheet" href="../../../c-foundry.css?v=57469c5bccc6">
-<script src="../../../theme.js?v=57469c5bccc6"></script>
-<script type="module" src="../../../app.mjs?v=57469c5bccc6"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=e20dcc3c13db">
+<link rel="stylesheet" href="../../../c-foundry.css?v=e20dcc3c13db">
+<script src="../../../theme.js?v=e20dcc3c13db"></script>
+<script type="module" src="../../../app.mjs?v=e20dcc3c13db"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 3 of 6</span></p>
@@ -200,7 +200,7 @@ static int plain(char *s, int i,
 
 // The same for a word in quotes:
 // all up to the next quote, spaces
-// too, and at least one letter.
+// too, and at least one of them.
 static int quoted(char *s, int i,
                   char *w) {
     int len = 0;
@@ -301,7 +301,7 @@ Words: 4</pre>
 <figcaption>quoted copies the characters between the two quotes, the space too. The quotes only say where the name starts and ends.</figcaption>
 </figure>
 <p>When split meets a quote, quoted moves past it with i++, then copies each character until s[i] is the next quote: B, o, the space, L and i. It ends the word with its zero byte and hands back i + 1, the place after the closing quote, so split goes on with the space before 34.</p>
-<p>The quotes are not part of the name: they only say where it starts and ends. So a name in quotes can hold any character but a quote, and the rest of the program never sees the quotes.</p>
+<p>The quotes are not part of the name: they only say where it starts and ends. So quoted takes any character but a quote, and the rest of the program never sees the quotes. Whether the word is then a name, kind_of decides (Lesson 28.2).</p>
 <h3>Watch for</h3>
 <p>A quote that is never closed would make quoted read on past the end of the line. The test s[i] == '\0' stops it there, and split refuses the line. Without the test, the loop reads memory that is not the line. Two quotes with nothing between them are refused too: an empty word is no name.</p>
 <p class="takeaway"><strong>Remember:</strong> A word in quotes runs from one quote to the next, spaces included, without the quotes. Check for the end of the line inside it: a quote that is never closed makes the line wrong, not a word.</p>
