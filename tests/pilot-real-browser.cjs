@@ -284,6 +284,7 @@ const PART = process.env.PART || 'all';
       'search-trees': async () => starters(),
       'heaps': async () => starters(),
       'graphs': async () => starters(),
+      'table': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {
