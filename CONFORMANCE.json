@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "5a99f54a7cb344ca84dd7250cf67e19a98f3fad2",
+  "shared_revision": "f7e5bbeaf9859f551006dc4b80b6964dd4f04853",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -1113,8 +1113,9 @@
       "evidence": "The built site matches pages.sha256 (own build), and after the deploy \"Check every live file\" passed for 2b1bec5 (run 51293479743)."
     },
     "LC-3": {
-      "verdict": "meets",
-      "evidence": "REVIEW.md records reviewer, scope, decision and evidence: for pull request 28 both last looks at c1373a8, for pull request 32 the licensing review at 9adc10f and two licensing looks at its later text commits up to 46aa00c, and for pull requests 29 and 30 the licensing look at each one, made on 2026-12-23 after the merge, with its result and limits."
+      "verdict": "partly",
+      "evidence": "REVIEW.md records reviewer, scope, decision and evidence: for pull request 28 both last looks at c1373a8, for pull request 32 the licensing review at 9adc10f and two licensing looks at its later text commits up to 46aa00c, for pull requests 29 and 30 the licensing look at each one, made on 2026-12-23 after the merge, and for pull request 133 the licensing review at 8bb89a4 and its re-check at 6bc15a7. Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
     },
     "LC-4": {
       "verdict": "meets",
@@ -1154,7 +1155,7 @@
     },
     "LCR-3": {
       "verdict": "partly",
-      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review before the merge, and the text commits of 32 had looks of their own. Pull requests 29 and 30 had an independent automated licensing look on 2026-12-23, but only after they were merged and live. It found nothing from outside and nothing that needs a credit (REVIEW.md).",
+      "evidence": "Pull requests 28 and 32 each had an independent automated licensing review before the merge, and the text commits of 32 had looks of their own. Pull requests 29 and 30 had an independent automated licensing look on 2026-12-23, but only after they were merged and live. It found nothing from outside and nothing that needs a credit (REVIEW.md). Pull request 133 had an independent licensing review at 8bb89a4 before the merge. Most other pull requests since 32 had none (issue 156).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/42"
     },
     "RRC-1": {
@@ -1334,6 +1335,135 @@
     "CDG-179": {
       "verdict": "meets",
       "evidence": "In step 4 the order is the program, Build and run, Output, and then the result of the check, the offered answer and the done box (site/chapters/steps.mjs:151-156; pull request 96, approved by the owner on 2026-12-26). When the build fails, the reason (a hint, or the first error and its line) stands in the same box, below the code on a phone and beside it on a wide screen; tests/steps-browser.cjs:469-479 holds that the box is in view and that the reason is said once."
+    },
+    "LC-11": {
+      "verdict": "not-applicable",
+      "evidence": "No page in site/manuals is under the GFDL: the set is 20 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at f7e5bbe in CI, which fails on a GFDL page without an approval record, and it passes."
+    },
+    "LC-12": {
+      "verdict": "not-applicable",
+      "evidence": "It is about shared's rule register (rules.json and the rule for when a rule is automated), not about a course. This file answers each rule that applies to C Foundry."
+    },
+    "LC-13": {
+      "verdict": "not-applicable",
+      "evidence": "The course ships no page from Python's documentation. site/manuals holds only Linux man-pages project pages (pages.json)."
+    },
+    "LC-14": {
+      "verdict": "meets",
+      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at f7e5bbe: \"20 pages OK in site/manuals\"."
+    },
+    "LC-15": {
+      "verdict": "meets",
+      "evidence": "The tracked files have been screened by name on 2026-12-29. None is a CUDA or NVIDIA file, a header, a binary or archive, or a file named like a credential. /.work/ is ignored. Unknown rights are settled before shipping: fclose(3) was left out because its licence is unclear (LC-9, LICENCES.md). REVIEW.md's provenance inventory names the origin and terms of each input. The judgement on each source is the licence review's (LC-3)."
+    },
+    "LC-17": {
+      "verdict": "not-applicable",
+      "evidence": "The course builds no source archive and takes no file out of one. The runtime's source files are runtime-linux's own release files, linked as they are (runtime.json, the source block of every page)."
+    },
+    "LC-18": {
+      "verdict": "partly",
+      "evidence": "Pull requests 28, 32 and 133 had an independent licensing review before the merge. Pull requests 29 and 30 had one only after they were merged and live (REVIEW.md). Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LC-19": {
+      "verdict": "meets",
+      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (LC-5). check.py at f7e5bbe checks the header and the note, and it passes (manual_set.py check)."
+    },
+    "LC-20": {
+      "verdict": "not-applicable",
+      "evidence": "The course ships no GNU manual. The GNU C manual, GCC and GDB are links only (REVIEW.md, \"Linux manual pages to read here\")."
+    },
+    "LC-21": {
+      "verdict": "not-applicable",
+      "evidence": "The course ships no RFC."
+    },
+    "LC-22": {
+      "verdict": "meets",
+      "evidence": "Each page's licence is read from its own SPDX header line and from the LICENSES/ file of the manpages source package. pages.json records the evidence strings, and the build stops when one is missing (LC-4). LICENCES.md shows it beside debian/copyright for each page."
+    },
+    "LC-23": {
+      "verdict": "partly",
+      "evidence": "CUDA's, NVIDIA's and the other vendor manuals are links only, and none ships (REVIEW.md, \"Linux manual pages to read here\"). Chapter 41's explanations of CUDA are new project text (REVIEW.md, \"Chapter 41\"). No licence review has compared them with NVIDIA's documentation, so \"in the course's own words\" has not been checked.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LC-24": {
+      "verdict": "meets",
+      "evidence": "The shared reader shows each page with its notice block, as the page's own fragment (LC-5). The reader's licence review was the one for pull request 133 at 8bb89a4, recorded in REVIEW.md. Between 5a99f54 and f7e5bbe, the reader's only change is that a file name may hold ~ (shared 137). Notices are untouched."
+    },
+    "LC-25": {
+      "verdict": "partly",
+      "evidence": "The man-pages set and the shared pin of pull request 133 had an independent review, and so did the move of its pin. The runtime moves (119, 123) and the content pull requests since 32 have no recorded independent licensing review (issue 156). This pull request changes the pin and shared's check.py, and it waits for its own independent review.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-4": {
+      "verdict": "partly",
+      "evidence": "The man-pages import followed the checklist: licences read in each page's own source, notices kept, and fclose(3) left out for unclear rights (LICENCES.md, REVIEW.md). Pull requests 29 and 30 were looked at only after they were live (#42). Most pull requests since 32 record no licensing review at all, and each merge deploys (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-5": {
+      "verdict": "meets",
+      "evidence": "Before each deploy, deploy.yml downloads every source file of the pinned runtime in full (LCR-2). After the deploy, it checks every live file against pages.sha256 (LC-2). runtime_pin.py ties the runtime version to its release files and their source files by size and SHA-256. Pages, sources and notices are reached without signing in and without starting Linux (tests/offline-browser.cjs, header checks). The reviewer's reading of the served files belongs to the licensing review (LCR-10, issue 156)."
+    },
+    "LCR-6": {
+      "verdict": "partly",
+      "evidence": "The checks are mandatory: deploy.yml deploys only after Verify passed on main, and no check has been skipped or relaxed. The pins in this pull request come from content and are explained, not refreshed to pass. Changed inputs and pins are not always reviewed independently for licensing: the runtime moves 119 and 123 and the content pull requests since 32 have no such record (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-7": {
+      "verdict": "needs-person",
+      "evidence": "The course hosts no runtime binary of its own. runtime-linux serves them, with their source files (runtime.json, RELEASE.md: an older version \"must still be hosted and its source files published\"). REVIEW.md, \"The way back to shared releases removed\" (2026-12-22), records that the shared releases up to rc.12 can no longer be deployed from here, but not what was checked about their sources first. Learners' saved copies from that time may still hold those binaries. Only the owner can say what was checked."
+    },
+    "LCR-8": {
+      "verdict": "not-applicable",
+      "evidence": "The rc.1 and rc.2 source-only corrections are release files of course-and-lab-shared, which only the owner can remove. This course holds none of them."
+    },
+    "LCR-9": {
+      "verdict": "partly",
+      "evidence": "Where a review was held (pull requests 28, 32 and 133), it was done by a fresh read-only reviewer in its own context, with no part in the work (REVIEW.md). Most candidates since 32 had no licensing review (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-10": {
+      "verdict": "partly",
+      "evidence": "The review of pull request 133 read the delivered pages, their licences, notices, sources and the reader (REVIEW.md, \"Linux manual pages to read here\"). The runtime's delivery and relinking paths were last reviewed for the shared releases. The runtime moves 119 and 123 and the content pull requests since 32 had no such review (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-11": {
+      "verdict": "partly",
+      "evidence": "REVIEW.md records the dates, commits, findings and fixes of the reviews of pull requests 28, 32 and 133. Not every record names the CI run, or the checks and skips, and most candidates since 32 have no record (issues 42 and 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-12": {
+      "verdict": "does-not-meet",
+      "evidence": "Full CI passes before every deploy (deploy.yml waits for Verify on main). The deployed main (a437d0b) has no current independent licensing pass: its last such pass is pull request 133's, and later merges such as 149 and 151 deployed without one (issue 156).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/156"
+    },
+    "LCR-13": {
+      "verdict": "needs-person",
+      "evidence": "The owner is the sole maintainer and reads the private mailbox (LCR-1). Whether a report has come in for this course, and how it was handled, only the owner can say. Nothing in this repository records one."
+    },
+    "LCR-14": {
+      "verdict": "needs-person",
+      "evidence": "The evidence is kept outside Git by design, so this repository cannot show it. The owner, as maintainer, keeps it."
+    },
+    "LCR-15": {
+      "verdict": "needs-person",
+      "evidence": "Scope is set when a case is investigated. No case is recorded here, and only the owner can say whether one exists."
+    },
+    "LCR-16": {
+      "verdict": "needs-person",
+      "evidence": "For one part the repository has evidence: deploy.yml downloads every runtime source file in full and stops the deploy if one fails (LCR-2). Suspending other channels, and removing a source file, are the owner's acts and records."
+    },
+    "LCR-17": {
+      "verdict": "needs-person",
+      "evidence": "A correction would run through a pull request with CI and another reviewer. No correction for a licence case is recorded here, and only the owner can say whether one was needed."
+    },
+    "LCR-18": {
+      "verdict": "needs-person",
+      "evidence": "Contacting earlier recipients needs the owner's approval, and no check can reach them. Only the owner can say whether a correction has been sent."
+    },
+    "LC-26": {
+      "verdict": "not-applicable",
+      "evidence": "No page in site/manuals has a diagram or a citation: the 20 man pages are text (searched the pages for <svg and <img on 2026-12-29), and pages.json declares no drawing tool. check.py at f7e5bbe would fail on an undeclared one, and it passes."
     }
   }
 }
