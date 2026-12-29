@@ -112,6 +112,7 @@ $1 = 250
 <tr><td>quit</td><td>ends GDB, and the program with it</td></tr></tbody></table></div>
 <p>(gdb) is GDB&#8217;s prompt: GDB shows it when it waits for a command. When the program stopped, GDB named the function and what it got, with_bonus with points=250, and showed line 5. Line 5 has not run yet. $1 is GDB&#8217;s name for the first value that it showed. The number after Breakpoint 1 at is where line 5 starts in the program. You can pass over it.</p>
 <p>GDB knows line 5 and the name points because Build and run added -g to the gcc command in this lesson. While it built, the status line said so. Without -g, a program holds no line numbers and no names of variables.</p>
+<p>To see every GDB command this course uses, open Manuals, choose All, and look under the heading GDB, the debugger.</p>
 <h3>Watch for</h3>
 <p>The line that GDB shows has not run yet. It is the line that runs next.</p>
 <p class="takeaway"><strong>Remember:</strong> break stops a program before a line runs. print shows a variable at that moment.</p>

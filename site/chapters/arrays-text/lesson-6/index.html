@@ -94,6 +94,7 @@ int main(void) {
 <div class="table-box"><table><caption>What strcmp hands back</caption><thead><tr><th scope="col">Result</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>0</td><td>the two texts are the same</td></tr>
 <tr><td>less than 0</td><td>the first text comes first</td></tr>
 <tr><td>greater than 0</td><td>the second text comes first</td></tr></tbody></table></div>
+<p>The manual page for <code>strcmp</code> says in its <a href="?manual=strcmp.3&amp;manual-at=return-value" data-manual-page="strcmp.3" data-manual-anchor="return-value">Return value</a> section only whether the result is below, equal to or above 0, so do not count on exactly 1 or -1.</p>
 <p>To ask whether two texts are the same, compare the result with 0:</p>
 <pre class="code-block"><code>if (strcmp(typed, &quot;yes&quot;) == 0) {</code></pre>
 <p>In a condition, the number 0 counts as false and every other number counts as true. Without the comparison with 0, the condition would be true when the texts are different.</p>
