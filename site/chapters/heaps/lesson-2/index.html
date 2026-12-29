@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>25.2 A tree kept in an array · Chapter 25 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=094c52e52b7c">
+<link rel="stylesheet" href="../../../c-foundry.css?v=094c52e52b7c">
+<script src="../../../theme.js?v=094c52e52b7c"></script>
+<script type="module" src="../../../app.mjs?v=094c52e52b7c"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Lesson 2 of 6</span></p>
+<article id="lesson-2" data-lesson="heaps-2" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">25.2 A tree kept in an array</h1>
+<div class="intro">
+<p>A heap keeps its keys in an array, and reads the array as a tree without links. Slot 0 is the top. The children of slot i are the slots 2 × i + 1 and 2 × i + 2, so the parent of slot i is slot (i - 1) / 2, a division of whole numbers that drops the fraction (<a href="../../values/lesson-3/">Lesson 2.3</a>).</p>
+<figure class="intro-picture">
+<svg viewBox="0 0 340 240" role="img" aria-label="The array h of main: 10, 30, 20, 70, 40, 90 and 60 in slots 0 to 6. Above it, slots 0 to 4 drawn as a tree: slot 0 has the children slot 1 and slot 2, and slot 1 has the children slot 3 and slot 4."><path class="fig-arrow is-copy" d="M152.4 34 L96.4 67"/><path class="fig-head is-copy" d="M96.4 67 L103.4 55.3 L110.0 66.5 Z"/><path class="fig-arrow is-copy" d="M187.6 34 L243.6 67"/><path class="fig-head is-copy" d="M243.6 67 L230.0 66.5 L236.6 55.3 Z"/><path class="fig-arrow is-copy" d="M81.2 96 L53.2 129"/><path class="fig-head is-copy" d="M53.2 129 L56.0 115.6 L65.9 124.1 Z"/><path class="fig-arrow is-copy" d="M98.8 96 L126.8 129"/><path class="fig-head is-copy" d="M126.8 129 L114.1 124.1 L124.0 115.6 Z"/><rect class="fig-box" x="153" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="170" y="26.2" text-anchor="middle">10</text><rect class="fig-box" x="73" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="90" y="88.2" text-anchor="middle">30</text><rect class="fig-box" x="233" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="250" y="88.2" text-anchor="middle">20</text><rect class="fig-box" x="33" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="50" y="150.2" text-anchor="middle">70</text><rect class="fig-box" x="113" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="130" y="150.2" text-anchor="middle">40</text><text class="fig-under" x="149" y="26.2" text-anchor="end">0</text><text class="fig-under" x="69" y="88.2" text-anchor="end">1</text><text class="fig-under" x="229" y="88.2" text-anchor="end">2</text><text class="fig-under" x="29" y="150.2" text-anchor="end">3</text><text class="fig-under" x="109" y="150.2" text-anchor="end">4</text><rect class="fig-box" x="32" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="50" y="203" text-anchor="middle">10</text><text class="fig-under" x="50" y="229" text-anchor="middle">0</text><rect class="fig-box" x="72" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="90" y="203" text-anchor="middle">30</text><text class="fig-under" x="90" y="229" text-anchor="middle">1</text><rect class="fig-box" x="112" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="130" y="203" text-anchor="middle">20</text><text class="fig-under" x="130" y="229" text-anchor="middle">2</text><rect class="fig-box" x="152" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="170" y="203" text-anchor="middle">70</text><text class="fig-under" x="170" y="229" text-anchor="middle">3</text><rect class="fig-box" x="192" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="210" y="203" text-anchor="middle">40</text><text class="fig-under" x="210" y="229" text-anchor="middle">4</text><rect class="fig-box" x="232" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="250" y="203" text-anchor="middle">90</text><text class="fig-under" x="250" y="229" text-anchor="middle">5</text><rect class="fig-box" x="272" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="290" y="203" text-anchor="middle">60</text><text class="fig-under" x="290" y="229" text-anchor="middle">6</text><text class="fig-under" x="24" y="229" text-anchor="end">slot</text></svg>
+<figcaption>Slot i has its children in slots 2 × i + 1 and 2 × i + 2: slot 0 has slots 1 and 2, and slot 1 has slots 3 and 4. The tree shows slots 0 to 4.</figcaption>
+</figure>
+<p>In a heap, each key is at least the key of its parent. The loop on lines 9 to 12 walks from slot 6 up to the top, and shows the key of each slot on the way.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-heaps-2">main.c<span class="visually-hidden"> for lesson 25.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 25.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre>
+<textarea id="code-heaps-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="15" aria-describedby="position-heaps-2">#include &lt;stdio.h&gt;
+int main(void) {
+    // A heap: each key is at least
+    // the key of its parent.
+    int h[7] = {10, 30, 20, 70, 40,
+                90, 60};
+    int i = 6;
+    printf(&quot;Up from slot %d:&quot;, i);
+    while (i &gt; 0) {
+        printf(&quot; %d&quot;, h[i]);
+        i = (i - 1) / 2;
+    }
+    printf(&quot; %d\n&quot;, h[0]);
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-heaps-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-heaps-2" data-predict data-answer="A" data-answer-text="Up from slot 6: 60 20 10">
+<p><span class="lesson-question" id="question-heaps-2">Line 11 moves i to the parent of slot i. What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-heaps-2">
+<label class="lesson-choice"><input type="radio" name="predict-heaps-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Up from slot 6: 60 20 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-heaps-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Up from slot 6: 60 90 40 70 20 30 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-heaps-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Up from slot 6: 60 70 30 10</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> (6 - 1) / 2 is 2, and (2 - 1) / 2 is 0, so the walk visits slots 6, 2 and 0, and shows 60, 20 and 10.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That is every slot from 6 back to 0, as if the parent of a slot were the slot before it. The parent of slot 6 is (6 - 1) / 2, slot 2.</template>
+<template data-feedback="C"><strong>You chose C.</strong> That takes i / 2 as the parent: slots 6, 3, 1 and 0. i / 2 fits a heap whose top is slot 1. With the top in slot 0, the parent of slot 6 is (6 - 1) / 2, slot 2.</template>
+<template data-feedback=""><strong>Answer: Up from slot 6: 60 20 10.</strong> (6 - 1) / 2 is 2, and (2 - 1) / 2 is 0, so the walk visits slots 6, 2 and 0, and shows 60, 20 and 10.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which slots does the walk visit?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 25.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-heaps-2">Output<span class="visually-hidden"> of lesson 25.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-heaps-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Up from slot 6: 60 20 10</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 340 240" role="img" aria-label="The same 7 keys drawn as a tree. Slot 0, 10, is the top, with the children 30 in slot 1 and 20 in slot 2. 30 has the children 70 and 40, and 20 has the children 90 and 60. The walk up goes from 60 in slot 6 to 20 in slot 2, then to 10 in slot 0."><path class="fig-arrow is-copy" d="M152.4 34 L96.4 67"/><path class="fig-head is-copy" d="M96.4 67 L103.4 55.3 L110.0 66.5 Z"/><path class="fig-arrow" d="M187.6 34 L243.6 67"/><path class="fig-head" d="M243.6 67 L230.0 66.5 L236.6 55.3 Z"/><path class="fig-arrow is-copy" d="M81.2 96 L53.2 129"/><path class="fig-head is-copy" d="M53.2 129 L56.0 115.6 L65.9 124.1 Z"/><path class="fig-arrow is-copy" d="M98.8 96 L126.8 129"/><path class="fig-head is-copy" d="M126.8 129 L114.1 124.1 L124.0 115.6 Z"/><path class="fig-arrow is-copy" d="M241.2 96 L213.2 129"/><path class="fig-head is-copy" d="M213.2 129 L216.0 115.6 L225.9 124.1 Z"/><path class="fig-arrow" d="M258.8 96 L286.8 129"/><path class="fig-head" d="M286.8 129 L274.1 124.1 L284.0 115.6 Z"/><rect class="fig-box is-hot" x="153" y="8" width="34" height="26" rx="3"/><text class="fig-name" x="170" y="26.2" text-anchor="middle">10</text><rect class="fig-box" x="73" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="90" y="88.2" text-anchor="middle">30</text><rect class="fig-box is-hot" x="233" y="70" width="34" height="26" rx="3"/><text class="fig-name" x="250" y="88.2" text-anchor="middle">20</text><rect class="fig-box" x="33" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="50" y="150.2" text-anchor="middle">70</text><rect class="fig-box" x="113" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="130" y="150.2" text-anchor="middle">40</text><rect class="fig-box" x="193" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="210" y="150.2" text-anchor="middle">90</text><rect class="fig-box is-hot" x="273" y="132" width="34" height="26" rx="3"/><text class="fig-name" x="290" y="150.2" text-anchor="middle">60</text><text class="fig-under" x="149" y="26.2" text-anchor="end">0</text><text class="fig-under" x="69" y="88.2" text-anchor="end">1</text><text class="fig-under" x="229" y="88.2" text-anchor="end">2</text><text class="fig-under" x="29" y="150.2" text-anchor="end">3</text><text class="fig-under" x="109" y="150.2" text-anchor="end">4</text><text class="fig-under" x="189" y="150.2" text-anchor="end">5</text><text class="fig-under" x="269" y="150.2" text-anchor="end">6</text><rect class="fig-box is-hot" x="32" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="50" y="203" text-anchor="middle">10</text><text class="fig-under" x="50" y="229" text-anchor="middle">0</text><rect class="fig-box" x="72" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="90" y="203" text-anchor="middle">30</text><text class="fig-under" x="90" y="229" text-anchor="middle">1</text><rect class="fig-box is-hot" x="112" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="130" y="203" text-anchor="middle">20</text><text class="fig-under" x="130" y="229" text-anchor="middle">2</text><rect class="fig-box" x="152" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="170" y="203" text-anchor="middle">70</text><text class="fig-under" x="170" y="229" text-anchor="middle">3</text><rect class="fig-box" x="192" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="210" y="203" text-anchor="middle">40</text><text class="fig-under" x="210" y="229" text-anchor="middle">4</text><rect class="fig-box" x="232" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="250" y="203" text-anchor="middle">90</text><text class="fig-under" x="250" y="229" text-anchor="middle">5</text><rect class="fig-box is-hot" x="272" y="182" width="36" height="30" rx="3"/><text class="fig-name" x="290" y="203" text-anchor="middle">60</text><text class="fig-under" x="290" y="229" text-anchor="middle">6</text><text class="fig-under" x="24" y="229" text-anchor="end">slot</text></svg>
+<figcaption>The walk from slot 6 goes to its parent, slot 2, and then to slot 0. On the way up, the keys get smaller: 60, 20, 10.</figcaption>
+</figure>
+<p>Each step up about halves the slot, so a walk from the bottom of a heap of n keys to the top takes about log₂ n steps, as halving did in <a href="../../counting-work/lesson-3/">Lesson 16.3</a>: 2 steps for 7 keys, 19 for a million. On the way up, the keys never get larger, because each key is at least the key of its parent. So the smallest key of a heap is always in slot 0.</p>
+<p>The rule says nothing about the two children of a slot: slot 1 holds 30 and slot 2 holds 20. A heap is not sorted. Its keys are in order only along each path from the top down.</p>
+<h3>Watch for</h3>
+<p>A binary search (<a href="../../searching/lesson-1/">Lesson 17.1</a>) does not work in a heap, because the array is not in order: 70 in slot 3 comes before 40 in slot 4. A heap finds its smallest key at once, and no other key fast.</p>
+<p class="takeaway"><strong>Remember:</strong> A heap keeps a tree in an array: the children of slot i are slots 2 × i + 1 and 2 × i + 2, and its parent is slot (i - 1) / 2. Each key is at least the key of its parent, so the smallest key is in slot 0.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change i = 6 on line 7 to i = 4, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-heaps-2" data-fix data-fix-no-warnings data-fix-variant-pattern="9, 12, 8\}" data-fix-variant-replacement="9, 12, 6}" data-fix-variant-find="the line that makes the array c" data-fix-variant-change="the last key of c from 8 to 6" aria-label="Fix this code">
+<p data-fix-goal>ok should hand back 1 when each key of the array h is at least the key of its parent, and 0 when a key is smaller. a and c are heaps and b is not, so Output should show a: 1, b: 0 and c: 1. But ok hands back 0 for all three.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>a: 1
+b: 0
+c: 1</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+// 1 if each key of h is at least
+// the key of its parent, else 0.
+int ok(int h[], int n) {
+    for (int k = 1; k &lt; n; k++) {
+        int up = k / 2;
+        if (h[k] &lt; h[up]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+int main(void) {
+    int a[6] = {10, 20, 40, 30, 25,
+                50};
+    int b[6] = {30, 20, 40, 35, 25,
+                45};
+    int c[6] = {5, 9, 7, 9, 12, 8};
+    printf(&quot;a: %d\n&quot;, ok(a, 6));
+    printf(&quot;b: %d\n&quot;, ok(b, 6));
+    printf(&quot;c: %d\n&quot;, ok(c, 6));
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>a: 1
+b: 0
+c: 0</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line that makes the array c.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last key of c from 8 to 6, and Output did not show a: 1, b: 0 and c: 0. Does ok compare each slot k with its parent, the slot whose children are 2 × up + 1 and 2 × up + 2?</template>
+<template data-fix-hint data-phase="output" data-when-output="^a: 0\nb: 0\nc: 0$" data-when-source="int up = k / 2;">ok hands back 0 for the heaps a and c too. For slot 2, line 6 takes slot 1 as its parent, but slot 2 is a child of slot 0. Which slot is the parent of slot k, when the top is slot 0?</template>
+<template data-hint-general>The top is slot 0, and the children of a slot up are the slots 2 × up + 1 and 2 × up + 2. Does ok compare each slot k with that parent? And does it hand back 0 only when a key is smaller than the key of its parent?</template>
+<template data-fix-pass>ok now compares each slot k with its parent, slot (k - 1) / 2, so it says 1 for the heaps a and c and 0 for b.</template>
+<template data-answer data-answer-lines="6"><p>The parent of slot k is slot (k - 1) / 2:</p>
+<pre class="code-block">        int up = (k - 1) / 2;</pre>
+<p>k / 2 would be the parent if the top were slot 1. With the top in slot 0, the children of slot up are 2 × up + 1 and 2 × up + 2.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 25.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 25.3 A new key moves up</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 25.1 Take the smallest, again and again</a><a rel="next" href="../lesson-3/">Next: 25.3 A new key moves up</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
