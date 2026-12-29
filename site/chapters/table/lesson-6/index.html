@@ -405,7 +405,7 @@ ok:\ 3\ books\
 FAIL:\ ids\ 5\ 31\ 40(?![\s\S])" data-when-source="    p\+\+;\n    while">Line 32 moves p on before the loop, so the loop starts one place after book 12: book 12 stays, and book 31, the book after it, is lost. Where should the loop start?</template>
 <template data-hint-general>The check of the ids fails, so drop leaves the wrong books. Does drop start moving at the place of the book it takes out, so that the book right after it moves in there?</template>
 <template data-fix-pass>drop now moves each book after book 12 one place forward, so the test finds 5 31 40.</template>
-<template data-answer data-answer-lines="32"><p>Take out line 32, so that the loop starts at the place of book 12:</p>
+<template data-answer data-answer-lines="32-33"><p>Start the loop at the place of book 12, with no p++ before it:</p>
 <pre class="code-block">    while (p &lt; s-&gt;n - 1) {</pre>
 <p>Book 31 moves into the place of book 12, then book 40 into the place of book 31.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
