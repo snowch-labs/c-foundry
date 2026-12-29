@@ -368,19 +368,36 @@ export function deadCode(source) {
     }
   }
   const text = at => tokens[at]?.text;
-  // A statement of the block itself starts here, not the body of an if, else, loop or do.
-  const begins = at => at === 0 || [';', '{', '}', ':'].includes(text(at - 1));
-  // case 2:, default: or a goto label such as again:
-  const label = at => begins(at) && (text(at) === 'case' || /^[A-Za-z_]/.test(text(at)) && text(at + 1) === ':');
+  // The : that ends case 2:, default: or a goto label such as again:, but not the : of a ?: (or of
+  // a bit-field). Found in order, since a label starts a statement only after an earlier ; { } or label.
+  const labelColons = new Set();
+  const begins = at => at === 0 || [';', '{', '}'].includes(text(at - 1)) || labelColons.has(at - 1);
+  for (let at = 0; at < tokens.length; at += 1) {
+    if (!begins(at)) continue;
+    if (text(at) === 'case') {
+      for (let end = at + 1, depth = 0; end < tokens.length && text(end) !== ';'; end += 1) {
+        if (['(', '['].includes(text(end))) depth += 1;
+        else if ([')', ']'].includes(text(end))) depth -= 1;
+        else if (text(end) === '?') depth += 1;  // a ?: inside the case value
+        else if (text(end) === ':' && !depth) { labelColons.add(end); break; }
+        else if (text(end) === ':') depth -= 1;
+      }
+    } else if (/^[A-Za-z_]/.test(text(at)) && text(at + 1) === ':') labelColons.add(at + 1);
+  }
+  const label = at => begins(at) && (text(at) === 'case' || /^[A-Za-z_]/.test(text(at)) && labelColons.has(at + 1));
+  // A goto label (not case or default) in a block nested in a dead part: goto can jump in there.
+  const gotoLabel = at => label(at) && text(at) !== 'case' && text(at) !== 'default';
   const ranges = [], blocks = [];
   for (let at = 0; at < tokens.length; at += 1) {
     const block = blocks.at(-1), token = tokens[at];
     if (block?.dead) {
       if (token.text === '{') { block.nested += 1; continue; }
       if (token.text === '}' && block.nested) { block.nested -= 1; continue; }
-      if (token.text === '}' || !block.nested && label(at)) {
+      if (token.text === '}' || !block.nested && label(at) || block.nested && gotoLabel(at)) {
         ranges.push({start: block.dead.start, end: token.start, word: block.dead.word});
         block.dead = null;
+        // Past a label in nested braces, those braces are open blocks again.
+        for (; block.nested; block.nested -= 1) blocks.push({dead: null, nested: 0});
       } else continue;
     }
     if (token.text === '{') blocks.push({dead: null, nested: 0});

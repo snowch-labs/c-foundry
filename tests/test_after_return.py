@@ -189,6 +189,10 @@ class AfterReturn(unittest.TestCase):
             'int f(int x) {\n    switch (x) {\n    case 1:\n        return 2;\n        x++;\n    case 2:\n        x--;\n    }\n    exit(0);\n    puts("}");\n}\n',
             'void f(void) {\n    for (;;) {\n        break;\n        g();\n    }\n    h();\n}\n',
             '#file a.c\nint f(void) { return 1; } // a note\n#file b.c\nint g(void) { return 2; }\n',
+            # The : of a ?: is not a label, so exit after it ends nothing.
+            'int main(void) {\n    a != NULL ? (void)0 : exit(1);\n    free(a);\n    return 0;\n}\n',
+            # goto can jump to a label in braces nested in a dead part.
+            'int main(void) {\n    goto done;\n    g();\n    {\n    done:\n        free(a);\n    }\n    return 0;\n}\n',
         ]
         reply = subprocess.run([shutil.which('node'), '--input-type=module', '-e', script], cwd=ROOT, capture_output=True,
                                text=True, input=json.dumps(programs), timeout=30, check=True)
@@ -197,7 +201,8 @@ class AfterReturn(unittest.TestCase):
         self.assertEqual(found, [
             (programs[0], ''), (programs[1], ''), (blank(programs[2], 'free(p);'), 'return'),
             (blank(blank(programs[3], 'x++;'), 'puts("}");'), 'return'),
-            (blank(programs[4], 'g();'), 'break'), (programs[5], '')])
+            (blank(programs[4], 'g();'), 'break'), (programs[5], ''), (programs[6], ''),
+            (programs[7].replace('g();\n    {', '    \n     '), 'goto')])
 
 
 if __name__ == '__main__':
