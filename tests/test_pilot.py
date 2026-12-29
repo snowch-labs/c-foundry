@@ -395,7 +395,8 @@ class PilotContent(unittest.TestCase):
         icon = (ROOT/'site/icon.svg').read_text()
         self.assertIn('MIT licence: see LICENSE.txt', icon)
         self.assertNotIn('<text', icon, 'the letter is a drawing, not a font')
-        for page in (ROOT/'site').rglob('*.html'):
+        # The manual set's pages are fragments for the manual reader, not pages (build.pages).
+        for page in [ROOT/path for path in build.pages()]:
             with self.subTest(page=str(page.relative_to(ROOT))):
                 href = re.findall(r'<link rel="icon" type="image/svg\+xml" href="([^"]+)">', page.read_text())
                 self.assertEqual([(page.parent/item).resolve() for item in href], [(ROOT/'site/icon.svg').resolve()])
@@ -439,7 +440,7 @@ class PilotContent(unittest.TestCase):
                 self.assertIn(f'<div class="runtime-sources" data-runtime="{runtime["tag"]}">', block)
                 for link in (release + 'download/' + runtime['tag'] + '/linux-base-source.tar',
                              release + 'tag/' + runtime['tag'], runtime['runtime_url'] + 'index.html',
-                             prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', '#report-a-concern',
+                             prefix + 'LICENSE.txt', prefix + 'shell/header-controls.LICENSE.txt', prefix + 'manuals/NOTICE.md', '#report-a-concern',
                              'https://github.com/snowch-labs/course-and-lab-shared/tree/' + build.REV):
                     self.assertIn(link + '"', block)
                 # The v0.1 runtime's folder is not part of the course any more.
@@ -835,8 +836,8 @@ class PilotContent(unittest.TestCase):
         app = (ROOT/'site/app.mjs').read_text()
         self.assertIn("const RENAMED = {'chapters/first-program/lesson-6/': 'chapters/first-program/lesson-5/'};", app)
         self.assertIn('renamed: RENAMED,', app)
-        # Every page in site/ is a course page or this one.
-        pages = {path.relative_to(ROOT/'site') for path in (ROOT/'site').rglob('*.html')}
+        # Every page in site/ is a course page or this one. The manual set's pages are fragments.
+        pages = {path.relative_to('site') for path in build.pages()}
         self.assertEqual(pages, {path.relative_to(ROOT/'site') for path in all_pages()} | {Path('chapters/first-program/lesson-6/index.html')})
 
     def test_renamed_lesson_work_moves_once(self):

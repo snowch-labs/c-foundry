@@ -361,12 +361,34 @@ ENTRIES = [
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},
-    {'name': 'Linux', 'version': 'man-pages 6.20', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
+    {'name': 'Linux', 'version': 'man-pages 6.20 online (the pages to read here are man-pages 6.03, as Debian 12 ships them)', 'docs': 'https://man7.org/linux/man-pages/dir_section_3.html'},
     {'name': 'GCC', 'version': '12.2', 'docs': 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'},
     {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
     {'name': 'CUDA', 'version': 'online, December 2026', 'docs': CUDA_DOCS},
 ]
-SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words')
+# The page of the course's manual set (manuals/) that an entry's button "Read ... here" opens, and the
+# part of it. The set has the Linux man-pages project's pages, as Debian 12 ships them; tests/test_manuals.py checks
+# that each page and part is in manuals/index.json. The entry \n has none: no page explains it. Nor has
+# fclose: its page is left out of the set (see manuals/LICENCES.md), so the entry has only its link.
+READ = {
+    'printf': ('printf.3', 'description'), 'fprintf': ('printf.3', 'description'), 'snprintf': ('printf.3', 'return-value'),
+    '%d': ('printf.3', 'd'), '%u': ('printf.3', 'o'), '%x': ('printf.3', 'o'), '%lld': ('printf.3', 'll'), '%zu': ('printf.3', 'z'),
+    '%f': ('printf.3', 'f'), '%c': ('printf.3', 'c'), '%s': ('printf.3', 's'), '%%': ('printf.3', 'conversion-specifiers-section'),
+    'scanf': ('scanf.3', 'return-value'), 'fgets': ('fgetc.3', 'description'),
+    'strlen': ('strlen.3', 'description'), 'strcmp': ('strcmp.3', 'return-value'), 'strcspn': ('strspn.3', 'description'),
+    'strchr': ('strchr.3', 'return-value'), 'strcpy': ('strcpy.3', 'caveats'),
+    'malloc': ('malloc.3', 'malloc'), 'realloc': ('malloc.3', 'realloc'), 'free': ('malloc.3', 'free'),
+    'qsort': ('qsort.3', 'description'), 'bsearch': ('bsearch.3', 'return-value'),
+    'fopen': ('fopen.3', 'description'), 'fwrite': ('fread.3', 'description'), 'fread': ('fread.3', 'return-value'),
+    'assert': ('assert.3', 'description'), 'null': ('NULL.3const', 'description'), 'void-pointer': ('void.3type', 'description'),
+    'fixed-width': ('intN_t.3type', 'description'), 'size_t': ('size_t.3type', 'size_t'), 'char': ('ascii.7', 'description'),
+    **{key: ('operator.7', 'description') for key in ('divide', 'remainder', 'cast', 'increment', 'add-to', 'shift', 'bit-and', 'bit-or', 'bit-not',
+                                                      'bit-xor', 'compare', 'order', 'and', 'or', 'address', 'follow', 'arrow', 'sizeof')},
+}
+for entry in ENTRIES:
+    if entry['id'] in READ:
+        entry['page'], entry['anchor'] = READ[entry['id']]
+SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words', 'page', 'anchor')
 
 
 def program(entry):

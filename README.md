@@ -36,6 +36,26 @@ out of date, if a chapter is missing from the plan, or if a planned chapter is a
 example that the tests build and run. It writes `site/manuals.mjs`, and the lessons' own programs decide where an
 entry shows. After changing an entry or a lesson's program, run `python3 -B manuals.py`, then `python3 -B build.py seal`.
 
+Some entries have a button that opens a manual page in the panel, to read without a connection. The pages are
+in `site/manuals/`: 20 pages of the Linux man-pages project, version 6.03, as Debian 12 ships them in `manpages-dev`
+and `manpages`. Each page ends with its licence, its authors and a link to its unmodified source, which is in the
+same folder. `READ` in `manuals.py` says which page and which part of it each entry opens. The link beside
+the button still goes to man7.org, which has man-pages 6.20. CUDA, the GNU C manual, GCC and GDB stay links only.
+
+`site/manuals/pages.json` lists the pages and where each licence was read. `site/manuals/packages.lock` pins
+the Debian packages by version and SHA-256. Shared's
+[`platform/manuals`](https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/platform/manuals)
+builds the set from them. To build it again, which needs Docker, then check it as CI does:
+
+~~~sh
+python3 -B manual_set.py build
+python3 -B build.py seal
+python3 -B manual_set.py check
+~~~
+
+The check fails when a page lacks its notice, its licence text or its source, or when an entry names a
+page or a part that the set does not have.
+
 Each lesson has its own page, and moving between pages keeps Linux running.
 Only run code you trust. One limit remains: leaving a page while a build
 compiles or runs stops that build and Linux, until the shared code runner
@@ -65,7 +85,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -95,7 +115,8 @@ the tests and the release scripts. Third-party material, including the
 guest, emulator, GCC and other runtime components, retains its own terms. The
 app shell in `site/shell/` is copied unchanged from the shared project, under
 the same MIT licence. Its Material Symbols icons are under the Apache License
-2.0 (`site/shell/header-controls.LICENSE.txt`). See
+2.0 (`site/shell/header-controls.LICENSE.txt`). The manual pages in `site/manuals/` are
+under their own licences, which `site/manuals/NOTICE.md` lists page by page. See
 the [release evidence and pending reviews](REVIEW.md) for provenance and
 distribution obligations; a licence file does not constitute publication
 approval.
@@ -117,7 +138,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach bdc63a9fdb37a16c302728b302c3c3487d102ec8
+git -C .work/shared checkout --detach 5a99f54a7cb344ca84dd7250cf67e19a98f3fad2
 python3 -B build.py preflight
 python3 -B tests/run_tests.py
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ShellImport(unittest.TestCase):
     def test_every_place_names_the_shared_commit(self):
-        for name in shell_import.PLACES + [str(path) for path in sorted((ROOT/'site').rglob('*.html'))]:
+        for name in shell_import.PLACES + [str(path) for path in build.pages()]:
             with self.subTest(place=name):
                 self.assertIn(build.REV, (ROOT/name).read_text())
 

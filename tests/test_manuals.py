@@ -89,3 +89,36 @@ class Manuals(unittest.TestCase):
         for chapter in contents.chapters(ROOT/'site'):
             for unit in chapter['lessons']:
                 self.assertEqual((ROOT/'site'/unit['href']/'index.html').read_text().count('data-open-manuals'), 1, unit['href'])
+
+    def test_each_page_and_part_is_in_the_manual_set(self):
+        """An entry's button opens a page of site/manuals/ at a part that the page has."""
+        import manual_set
+        known = manual_set.anchors()
+        calls = {call['id']: call for call in manuals.reference()['calls']}
+        for key, (page, anchor) in manuals.READ.items():
+            with self.subTest(key):
+                self.assertIn(key, calls, 'READ names an entry that is not there')
+                self.assertEqual((calls[key]['page'], calls[key]['anchor']), (page, anchor))
+                self.assertIn(page, known)
+                self.assertIn(anchor, known[page])
+        manual_set.check_entries()
+
+    def test_a_read_row_for_an_entry_that_is_not_there_is_refused(self):
+        """READ may only name entries that exist. (A page of the set that no entry uses would be fine.)"""
+        import manual_set
+        try:
+            manuals.READ['no-such-entry'] = ('size_t.3type', 'description')
+            with self.assertRaisesRegex(ValueError, 'READ names an entry that is not there'):
+                manual_set.check_entries()
+        finally:
+            del manuals.READ['no-such-entry']
+
+    def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
+        """The set has a page for each function, type and sign whose link goes to a Linux manual page.
+        The sign \\n has none: no page of the set explains it. Nor has fclose: its page is left out, for its
+        licence (site/manuals/LICENCES.md), and the entry keeps its link to man7.org."""
+        missing = {entry['id'] for entry in manuals.ENTRIES if entry['manual'] == 'Linux' and 'page' not in entry}
+        self.assertEqual(missing, {'newline', 'fclose'})
+        # size_t opens its page at the term size_t, not at the description, which is about ssize_t too.
+        size_t = next(entry for entry in manuals.ENTRIES if entry['id'] == 'size_t')
+        self.assertEqual((size_t['page'], size_t['anchor']), ('size_t.3type', 'size_t'))

@@ -17,7 +17,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `bdc63a9fdb37a16c302728b302c3c3487d102ec8` supplies the
+Shared revision `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -221,12 +221,14 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `bdc63a9fdb37a16c302728b302c3c3487d102ec8` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
+| Linux manual pages, `site/manuals/` | Debian 12 `manpages-dev` and `manpages` 6.03-2 (source package `manpages` 6.03-2), pinned by SHA-256 in `site/manuals/packages.lock`; converted with mandoc by shared's `platform/manuals` at the shared revision above | Each page under the licence its own header names: `Linux-man-pages-copyleft` (15 pages), `GPL-2.0-or-later` (printf(3), ascii(7)), `BSD-4-Clause-UC` (fopen(3), fread(3)), `BSD-3-Clause` (operator(7)). fclose(3) is left out: see the dated entry below. Format converted, anchors and links added, text unchanged. Shipped, with each licence text, Debian's copyright file and the unmodified roff. | Keep each page's notice, licence text and source with it; rebuild only from the pinned packages; keep the University of California acknowledgement in `site/manuals/NOTICE.md`. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
-No third-party manual texts, CUDA material, old emulator binaries, generated
-course archives, credentials or private session records are included.
+No third-party manual texts other than the Linux manual pages above, no CUDA
+material, old emulator binaries, generated course archives, credentials or
+private session records are included.
 
 ### Reporting and source access
 
@@ -252,15 +254,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.5, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `bdc63a9fdb37a16c302728b302c3c3487d102ec8`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/bdc63a9fdb37a16c302728b302c3c3487d102ec8/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
@@ -1041,3 +1043,63 @@ says so ("Start while the learner reads", SE-32).
   idle stop (30 minutes by default) frees it.
 
 Not tried: Firefox, Safari, a real phone and a screen reader.
+
+## 2026-12-28 · Linux manual pages to read here
+
+On 2026-12-28 the owner approved shipping the Linux man-pages project's pages, as Debian 12 ships
+them, with the course, with their licence notices, shown in the shared manual reader. CUDA, the
+GNU C manual, the GCC manual and the GDB manual stay links only.
+
+- **What ships.** `site/manuals/`: 20 pages from `manpages-dev` and `manpages` 6.03-2. Section 3:
+  printf, scanf, fgetc (for fgets), strlen, strcmp, strspn (for strcspn), strchr, strcpy, malloc,
+  qsort, bsearch, fopen, fread, assert, NULL(3const), void(3type), intN_t(3type) and
+  size_t(3type). Section 7: operator and ascii. With them: each licence text, Debian's copyright
+  file for `manpages` 6.03-2, the roff of each page as the package installs it, `NOTICE.md` and
+  `LICENCES.md`, and `checksums.json`. 52 files, 526,356 bytes (about 514 KiB), all in
+  `site/course-files.json`, so a saved copy has them.
+- **Licences, read in each page's header.** Debian's copyright file agrees with each page's SPDX
+  line; it calls the same licences GPL-2+, BSD-4-clause and BSD-3-clause (LC-4). `Linux-man-pages-copyleft`: 15 pages. `GPL-2.0-or-later`:
+  printf(3) and ascii(7). `BSD-4-Clause-UC`: fopen(3) and fread(3); `NOTICE.md` carries
+  the acknowledgement its third clause asks for. `BSD-3-Clause`: operator(7). The texts come from
+  the `LICENSES/` folder of the `manpages` source package, and GPL-2 from Debian's
+  `common-licenses`. `pages.json` records, for each page, the strings that the build must find in
+  the page and in the licence file, or it stops.
+- **Notices (LC-5).** Each page ends with the original header verbatim, the licence linked to its
+  text, the package and version, links to the unmodified source here and on sources.debian.org,
+  and "Converted from the original manual page to HTML on 2026-12-28: anchors and links added;
+  text unchanged.", naming this course. The man-pages copyleft licence and both BSD licences ask
+  for their notice in every copy, so those pages also carry the licence text in the notice.
+- **Text unchanged (LC-6).** mandoc converts the text. The build stops if adding ids and links
+  changes it. 14 pages have font macros (.BR and the like) inside their ATTRIBUTES table, which mandoc
+  would print outside their cells: assert, bsearch, fgetc, fopen, fread, malloc, printf,
+  qsort, scanf, strchr, strcmp, strcpy, strlen and strspn. They are written as the same fonts
+  inline, and each page's rendering notes list each line.
+- **fclose(3) left out (LC-9), the owner's decision on 2026-12-28.** Debian's page has a paragraph
+  that upstream does not: `debian/patches/0001-fclose.3.patch`, reviewed and rejected upstream
+  (Debian#67239), credited to H. S. Teoh in `debian/changelog` 3.19-1. Its licence is not recorded,
+  and the only stanza of `debian/copyright` that covers the patch, `debian/*` under GPL-2+,
+  conflicts with the page's BSD-4-Clause-UC. A page whose licence is unclear is left out, so
+  `pages.json` lists fclose(3) under `left_out` with the reason, which `LICENCES.md` shows. The
+  `fclose` entry has no page to read here and keeps its link to man7.org. fopen(3) and fread(3)
+  still need the BSD-4-Clause-UC text and the acknowledgement, so both stay. Follow-up: ship
+  upstream man-pages 6.03 `fclose.3`, without the Debian patch, once the shared tool can take a
+  page from the upstream source.
+- **Checked on every build (LC-10).** `manual_set.py check`, in the inputs job of verify.yml, runs
+  shared's `check.py` on the committed set and checks that each entry's page and part is there.
+- **Runtime overlap.** `manuals/licences/GPL-2.0.txt` has the same bytes as the runtime's
+  `licences/common-licenses/GPL-2`. It ships as a licence text, so `runtime_pin.py` allows that one
+  match (RRC-18) and prints it.
+- **Shared pin.** The shell and the tool come from shared's main at `5a99f54`, which has pull
+  requests 119 (the tool) and 120 (the reader). The branch was built against an integration commit
+  of the two, `0484b4f`; between that and `5a99f54` only the reader and the course copy changed (a
+  lesson's pages are kept on the first visit), with their tests and documents. The tool is the same.
+  The pin's tool is newer than the one at the licensing review, and the set was built again with it:
+  it added `checksums.json` and regenerated `search.json`, where only the excerpts changed (they no
+  longer end in scraps of markup). Pages, sources, licences, `NOTICE.md`, `LICENCES.md` and
+  `index.json` are as reviewed.
+- **Independent licensing review.** It approved with nits at `8bb89a4` on 2026-12-28. The two nits,
+  R1 and R2, were fixed in `d90c5af` and `018b0a7`. A re-check of the pin change at `6bc15a7`
+  approved the licensing and the pin. It found the answers to CDG-196 and CDG-199 in
+  `CONFORMANCE.json` too strong and some counts stale; both were corrected after it.
+- **Pending:** the owner's decision by the merge. Not tried: Firefox, Safari, a real phone and a
+  screen reader.

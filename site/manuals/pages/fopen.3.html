@@ -1,0 +1,316 @@
+<article class="man-page" data-page="fopen.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">fopen(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">fopen(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">fopen, fdopen, freopen - stream open functions</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdio.h&gt;</b></pre>
+<pre><b>FILE *fopen(const char *restrict </b><i>pathname</i><b>, const char *restrict </b><i>mode</i><b>);</b>
+<b>FILE *fdopen(int </b><i>fd</i><b>, const char *</b><i>mode</i><b>);</b>
+<b>FILE *freopen(const char *restrict </b><i>pathname</i><b>, const char *restrict </b><i>mode</i><b>,</b>
+<b>              FILE *restrict </b><i>stream</i><b>);</b></pre>
+<p class="Pp"></p>
+<div class="Bd-indent">Feature Test Macro Requirements for glibc (see
+  <b>feature_test_macros</b>(7)):</div>
+<p class="Pp"><b>fdopen</b>():</p>
+<pre>
+<br/>
+    _POSIX_C_SOURCE</pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">The <b>fopen</b>() function opens the file whose name is the
+    string pointed to by <i>pathname</i> and associates a stream with it.</p>
+<p class="Pp">The argument <i>mode</i> points to a string beginning with one of
+    the following sequences (possibly followed by additional characters, as
+    described below):</p>
+<dl class="Bl-tag">
+  <dt id="r"><b>r</b></dt>
+  <dd>Open text file for reading. The stream is positioned at the beginning of
+      the file.</dd>
+  <dt id="r+"><b>r+</b></dt>
+  <dd>Open for reading and writing. The stream is positioned at the beginning of
+      the file.</dd>
+  <dt id="w"><b>w</b></dt>
+  <dd>Truncate file to zero length or create text file for writing. The stream
+      is positioned at the beginning of the file.</dd>
+  <dt id="w+"><b>w+</b></dt>
+  <dd>Open for reading and writing. The file is created if it does not exist,
+      otherwise it is truncated. The stream is positioned at the beginning of
+      the file.</dd>
+  <dt id="a"><b>a</b></dt>
+  <dd>Open for appending (writing at end of file). The file is created if it
+      does not exist. The stream is positioned at the end of the file.</dd>
+  <dt id="a+"><b>a+</b></dt>
+  <dd>Open for reading and appending (writing at end of file). The file is
+      created if it does not exist. Output is always appended to the end of the
+      file. POSIX is silent on what the initial read position is when using this
+      mode. For glibc, the initial file position for reading is at the beginning
+      of the file, but for Android/BSD/MacOS, the initial file position for
+      reading is at the end of the file.</dd>
+</dl>
+<p class="Pp">The <i>mode</i> string can also include the letter 'b' either as a
+    last character or as a character between the characters in any of the
+    two-character strings described above. This is strictly for compatibility
+    with ISO C and has no effect; the 'b' is ignored on all POSIX conforming
+    systems, including Linux. (Other systems may treat text files and binary
+    files differently, and adding the 'b' may be a good idea if you do I/O to a
+    binary file and expect that your program may be ported to non-UNIX
+    environments.)</p>
+<p class="Pp">See NOTES below for details of glibc extensions for
+  <i>mode</i>.</p>
+<p class="Pp">Any created file will have the mode <b>S_IRUSR</b> |
+    <b>S_IWUSR</b> | <b>S_IRGRP</b> | <b>S_IWGRP</b> | <b>S_IROTH</b> |
+    <b>S_IWOTH</b> (0666), as modified by the process's umask value (see
+    <b>umask</b>(2)).</p>
+<p class="Pp">Reads and writes may be intermixed on read/write streams in any
+    order. Note that ANSI C requires that a file positioning function intervene
+    between output and input, unless an input operation encounters end-of-file.
+    (If this condition is not met, then a read is allowed to return the result
+    of writes other than the most recent.) Therefore it is good practice (and
+    indeed sometimes necessary under Linux) to put an <b>fseek</b>(3) or
+    <b>fsetpos</b>(3) operation between write and read operations on such a
+    stream. This operation may be an apparent no-op (as in <i>fseek(..., 0L,
+    SEEK_CUR)</i> called for its synchronizing side effect).</p>
+<p class="Pp">Opening a file in append mode (<b>a</b> as the first character of
+    <i>mode</i>) causes all subsequent write operations to this stream to occur
+    at end-of-file, as if preceded by the call:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>fseek(stream, 0, SEEK_END);
+</pre>
+<br/>
+<p class="Pp">The file descriptor associated with the stream is opened as if by
+    a call to <b>open</b>(2) with the following flags:</p>
+<div class="Bd-indent">
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>fopen() mode</b></td>
+    <td><b>open() flags</b></td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>r</i></td>
+    <td>O_RDONLY</td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>w</i></td>
+    <td>O_WRONLY | O_CREAT | O_TRUNC</td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>a</i></td>
+    <td>O_WRONLY | O_CREAT | O_APPEND</td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>r+</i></td>
+    <td>O_RDWR</td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>w+</i></td>
+    <td>O_RDWR | O_CREAT | O_TRUNC</td>
+  </tr>
+  <tr>
+    <td class="td-center"><i>a+</i></td>
+    <td>O_RDWR | O_CREAT | O_APPEND</td>
+  </tr>
+</table></div>
+</div>
+<section class="Ss">
+<h2 class="Ss" id="fdopen">fdopen()</h2>
+<p class="Pp">The <b>fdopen</b>() function associates a stream with the existing
+    file descriptor, <i>fd</i>. The <i>mode</i> of the stream (one of the values
+    &quot;r&quot;, &quot;r+&quot;, &quot;w&quot;, &quot;w+&quot;, &quot;a&quot;,
+    &quot;a+&quot;) must be compatible with the mode of the file descriptor. The
+    file position indicator of the new stream is set to that belonging to
+    <i>fd</i>, and the error and end-of-file indicators are cleared. Modes
+    &quot;w&quot; or &quot;w+&quot; do not cause truncation of the file. The
+    file descriptor is not dup'ed, and will be closed when the stream created by
+    <b>fdopen</b>() is closed. The result of applying <b>fdopen</b>() to a
+    shared memory object is undefined.</p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="freopen">freopen()</h2>
+<p class="Pp">The <b>freopen</b>() function opens the file whose name is the
+    string pointed to by <i>pathname</i> and associates the stream pointed to by
+    <i>stream</i> with it. The original stream (if it exists) is closed. The
+    <i>mode</i> argument is used just as in the <b>fopen</b>() function.</p>
+<p class="Pp">If the <i>pathname</i> argument is a null pointer,
+    <b>freopen</b>() changes the mode of the stream to that specified in
+    <i>mode</i>; that is, <b>freopen</b>() reopens the pathname that is
+    associated with the stream. The specification for this behavior was added in
+    the C99 standard, which says:</p>
+<p class="Pp"></p>
+<div class="Bd-indent">In this case, the file descriptor associated with the
+  stream need not be closed if the call to <b>freopen</b>() succeeds. It is
+  implementation-defined which changes of mode are permitted (if any), and under
+  what circumstances.</div>
+<p class="Pp">The primary use of the <b>freopen</b>() function is to change the
+    file associated with a standard text stream (<i>stderr</i>, <i>stdin</i>, or
+    <i>stdout</i>).</p>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">Upon successful completion <b>fopen</b>(), <b>fdopen</b>(), and
+    <b>freopen</b>() return a <i>FILE</i> pointer. Otherwise, NULL is returned
+    and <i>errno</i> is set to indicate the error.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="errors">ERRORS</h1>
+<dl class="Bl-tag">
+  <dt id="EINVAL"><b>EINVAL</b></dt>
+  <dd>The <i>mode</i> provided to <b>fopen</b>(), <b>fdopen</b>(), or
+      <b>freopen</b>() was invalid.</dd>
+</dl>
+<p class="Pp">The <b>fopen</b>(), <b>fdopen</b>(), and <b>freopen</b>()
+    functions may also fail and set <i>errno</i> for any of the errors specified
+    for the routine <a class="xr" href="malloc.3.html"><b>malloc</b>(3)</a>.</p>
+<p class="Pp">The <b>fopen</b>() function may also fail and set <i>errno</i> for
+    any of the errors specified for the routine <b>open</b>(2).</p>
+<p class="Pp">The <b>fdopen</b>() function may also fail and set <i>errno</i>
+    for any of the errors specified for the routine <b>fcntl</b>(2).</p>
+<p class="Pp">The <b>freopen</b>() function may also fail and set <i>errno</i>
+    for any of the errors specified for the routines <b>open</b>(2),
+    <b>fclose</b>(3), and <b>fflush</b>(3).</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>fopen</b>(), <b>fdopen</b>(), <b>freopen</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp"><b>fopen</b>(), <b>freopen</b>(): POSIX.1-2001, POSIX.1-2008,
+  C99.</p>
+<p class="Pp"><b>fdopen</b>(): POSIX.1-2001, POSIX.1-2008.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="notes">NOTES</h1>
+<section class="Ss">
+<h2 class="Ss" id="glibc-notes">glibc
+  notes</h2>
+<p class="Pp">The GNU C library allows the following extensions for the string
+    specified in <i>mode</i>:</p>
+<dl class="Bl-tag">
+  <dt id="c"><b>c</b> (since glibc
+    2.3.3)</dt>
+  <dd>Do not make the open operation, or subsequent read and write operations,
+      thread cancelation points. This flag is ignored for <b>fdopen</b>().</dd>
+  <dt id="e"><b>e</b> (since glibc 2.7)</dt>
+  <dd>Open the file with the <b>O_CLOEXEC</b> flag. See <b>open</b>(2) for more
+      information. This flag is ignored for <b>fdopen</b>().</dd>
+  <dt id="m"><b>m</b> (since glibc 2.3)</dt>
+  <dd>Attempt to access the file using <b>mmap</b>(2), rather than I/O system
+      calls (<b>read</b>(2), <b>write</b>(2)). Currently, use of <b>mmap</b>(2)
+      is attempted only for a file opened for reading.</dd>
+  <dt id="x"><b>x</b></dt>
+  <dd>Open the file exclusively (like the <b>O_EXCL</b> flag of <b>open</b>(2)).
+      If the file already exists, <b>fopen</b>() fails, and sets <i>errno</i> to
+      <b>EEXIST</b>. This flag is ignored for <b>fdopen</b>().</dd>
+</dl>
+<p class="Pp">In addition to the above characters, <b>fopen</b>() and
+    <b>freopen</b>() support the following syntax in <i>mode</i>:</p>
+<p class="Pp"><b> ,ccs=</b><i>string</i></p>
+<p class="Pp">The given <i>string</i> is taken as the name of a coded character
+    set and the stream is marked as wide-oriented. Thereafter, internal
+    conversion functions convert I/O to and from the character set
+    <i>string</i>. If the <b>,ccs=</b><i>string</i> syntax is not specified,
+    then the wide-orientation of the stream is determined by the first file
+    operation. If that operation is a wide-character operation, the stream is
+    marked wide-oriented, and functions to convert to the coded character set
+    are loaded.</p>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="bugs">BUGS</h1>
+<p class="Pp">When parsing for individual flag characters in <i>mode</i> (i.e.,
+    the characters preceding the &quot;ccs&quot; specification), the glibc
+    implementation of <b>fopen</b>() and <b>freopen</b>() limits the number of
+    characters examined in <i>mode</i> to 7 (or, before glibc 2.14, to 6, which
+    was not enough to include possible specifications such as
+    &quot;rb+cmxe&quot;). The current implementation of <b>fdopen</b>() parses
+    at most 5 characters in <i>mode</i>.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>open</b>(2), <b>fclose</b>(3), <b>fileno</b>(3),
+    <b>fmemopen</b>(3), <b>fopencookie</b>(3), <b>open_memstream</b>(3)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/BSD-4-Clause-UC.txt">BSD 4-Clause &quot;Original&quot; licence (University of California)</a> (SPDX: <code>BSD-4-Clause-UC</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/BSD-4-Clause-UC.txt in the manpages source package.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">BSD-4-Clause (University of California-Specific)
+
+Copyright [various years] The Regents of the University of California. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. All advertising materials mentioning features or use of this software must display the following acknowledgement: This product includes software developed by the University of California, Berkeley and its contributors.
+
+4. Neither the name of the University nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS&#x27;&#x27; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright (c) 1990, 1991 The Regents of the University of California.
+.\&quot; All rights reserved.
+.\&quot;
+.\&quot; This code is derived from software contributed to Berkeley by
+.\&quot; Chris Torek and the American National Standards Committee X3,
+.\&quot; on Information Processing Systems.
+.\&quot;
+.\&quot; SPDX-License-Identifier: BSD-4-Clause-UC
+.\&quot;
+.\&quot;     @(#)fopen.3	6.8 (Berkeley) 6/29/91
+.\&quot;
+.\&quot; Converted for Linux, Mon Nov 29 15:22:01 1993, faith@cs.unc.edu
+.\&quot; Modified, aeb, 960421, 970806
+.\&quot; Modified, joey, aeb, 2002-01-03
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/fopen.3">usr/share/man/man3/fopen.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/fopen.3/">sources.debian.org/src/manpages/6.03-2/man3/fopen.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 283: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 284: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 285: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

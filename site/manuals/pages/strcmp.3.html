@@ -1,0 +1,238 @@
+<article class="man-page" data-page="strcmp.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">strcmp(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">strcmp(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">strcmp, strncmp - compare two strings</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;string.h&gt;</b></pre>
+<pre><b>int strcmp(const char *</b><i>s1</i><b>, const char *</b><i>s2</i><b>);</b>
+<b>int strncmp(const char </b><i>s1</i><b>[.</b><i>n</i><b>], const char </b><i>s2</i><b>[.</b><i>n</i><b>], size_t </b><i>n</i><b>);</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">The <b>strcmp</b>() function compares the two strings <i>s1</i>
+    and <i>s2</i>. The locale is not taken into account (for a locale-aware
+    comparison, see <b>strcoll</b>(3)). The comparison is done using unsigned
+    characters.</p>
+<p class="Pp"><b>strcmp</b>() returns an integer indicating the result of the
+    comparison, as follows:</p>
+<dl class="Bl-tag">
+  <dt id="section">&#x2022;</dt>
+  <dd>0, if the <i>s1</i> and <i>s2</i> are equal;</dd>
+  <dt id="description-section">&#x2022;</dt>
+  <dd>a negative value if <i>s1</i> is less than <i>s2</i>;</dd>
+  <dt id="description-section-2">&#x2022;</dt>
+  <dd>a positive value if <i>s1</i> is greater than <i>s2</i>.</dd>
+</dl>
+<p class="Pp">The <b>strncmp</b>() function is similar, except it compares only
+    the first (at most) <i>n</i> bytes of <i>s1</i> and <i>s2</i>.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">The <b>strcmp</b>() and <b>strncmp</b>() functions return an
+    integer less than, equal to, or greater than zero if <i>s1</i> (or the first
+    <i>n</i> bytes thereof) is found, respectively, to be less than, to match,
+    or be greater than <i>s2</i>.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>strcmp</b>(), <b>strncmp</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">POSIX.1-2001, POSIX.1-2008, C99, SVr4, 4.3BSD.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="notes">NOTES</h1>
+<p class="Pp">POSIX.1 specifies only that:</p>
+<div class="Bd-indent">
+<p class="Pp">The sign of a nonzero return value shall be determined by the sign
+    of the difference between the values of the first pair of bytes (both
+    interpreted as type <i>unsigned char</i>) that differ in the strings being
+    compared.</p>
+</div>
+<p class="Pp">In glibc, as in most other implementations, the return value is
+    the arithmetic result of subtracting the last compared byte in <i>s2</i>
+    from the last compared byte in <i>s1</i>. (If the two characters are equal,
+    this difference is 0.)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="examples">EXAMPLES</h1>
+<p class="Pp">The program below can be used to demonstrate the operation of
+    <b>strcmp</b>() (when given two arguments) and <b>strncmp</b>() (when given
+    three arguments). First, some examples using <b>strcmp</b>():</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>./string_comp ABC ABC</b>
+&lt;str1&gt; and &lt;str2&gt; are equal
+$ <b>./string_comp ABC AB</b>      # 'C' is ASCII 67; 'C' - '\0' = 67
+&lt;str1&gt; is greater than &lt;str2&gt; (67)
+$ <b>./string_comp ABA ABZ</b>     # 'A' is ASCII 65; 'Z' is ASCII 90
+&lt;str1&gt; is less than &lt;str2&gt; (-25)
+$ <b>./string_comp ABJ ABC</b>
+&lt;str1&gt; is greater than &lt;str2&gt; (7)
+$ .<b>/string_comp $'\201' A</b>   # 0201 - 0101 = 0100 (or 64 decimal)
+&lt;str1&gt; is greater than &lt;str2&gt; (64)
+</pre>
+<br/>
+<p class="Pp">The last example uses <b>bash</b>(1)-specific syntax to produce a
+    string containing an 8-bit ASCII code; the result demonstrates that the
+    string comparison uses unsigned characters.</p>
+<p class="Pp">And then some examples using <b>strncmp</b>():</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>./string_comp ABC AB 3</b>
+&lt;str1&gt; is greater than &lt;str2&gt; (67)
+$ <b>./string_comp ABC AB 2</b>
+&lt;str1&gt; and &lt;str2&gt; are equal in the first 2 bytes
+</pre>
+<br/>
+<section class="Ss">
+<h2 class="Ss" id="program-source">Program
+  source</h2>
+<p class="Pp"></p>
+<pre>/* string_comp.c
+<br/>
+   Licensed under GNU General Public License v2 or later.
+*/
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+int
+main(int argc, char *argv[])
+{
+<br/>
+    int res;
+<br/>
+    if (argc &lt; 3) {
+<br/>
+        fprintf(stderr, &quot;Usage: %s &lt;str1&gt; &lt;str2&gt; [&lt;len&gt;]\n&quot;, argv[0]);
+<br/>
+        exit(EXIT_FAILURE);
+<br/>
+    }
+<br/>
+    if (argc == 3)
+<br/>
+        res = strcmp(argv[1], argv[2]);
+<br/>
+    else
+<br/>
+        res = strncmp(argv[1], argv[2], atoi(argv[3]));
+<br/>
+    if (res == 0) {
+<br/>
+        printf(&quot;&lt;str1&gt; and &lt;str2&gt; are equal&quot;);
+<br/>
+        if (argc &gt; 3)
+<br/>
+            printf(&quot; in the first %d bytes\n&quot;, atoi(argv[3]));
+<br/>
+        printf(&quot;\n&quot;);
+<br/>
+    } else if (res &lt; 0) {
+<br/>
+        printf(&quot;&lt;str1&gt; is less than &lt;str2&gt; (%d)\n&quot;, res);
+<br/>
+    } else {
+<br/>
+        printf(&quot;&lt;str1&gt; is greater than &lt;str2&gt; (%d)\n&quot;, res);
+<br/>
+    }
+<br/>
+    exit(EXIT_SUCCESS);
+}
+</pre>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>memcmp</b>(3), <b>strcasecmp</b>(3), <b>strcoll</b>(3),
+    <b>string</b>(3), <b>strncasecmp</b>(3), <b>strverscmp</b>(3),
+    <b>wcscmp</b>(3), <b>wcsncmp</b>(3), <a class="xr" href="ascii.7.html"><b>ascii</b>(7)</a></p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright 1993 David Metcalfe (david@prism.demon.co.uk)
+.\&quot; and Copyright 2020 Michael Kerrisk &lt;mtk.manpages@gmail.com&gt;
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;
+.\&quot; References consulted:
+.\&quot;     Linux libc source code
+.\&quot;     Lewine&#x27;s _POSIX Programmer&#x27;s Guide_ (O&#x27;Reilly &amp; Associates, 1991)
+.\&quot;     386BSD man pages
+.\&quot; Modified Sat Jul 24 18:08:52 1993 by Rik Faith (faith@cs.unc.edu)
+.\&quot; Modified 2001-08-31, aeb
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/strcmp.3">usr/share/man/man3/strcmp.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/strcmp.3/">sources.debian.org/src/manpages/6.03-2/man3/strcmp.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 90: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 91: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

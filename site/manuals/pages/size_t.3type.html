@@ -1,0 +1,150 @@
+<article class="man-page" data-page="size_t.3type" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">size_t(3type)</td>
+    <td class="head-vol"></td>
+    <td class="head-rtitle">size_t(3type)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">size_t, ssize_t - count of bytes</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stddef.h&gt;</b></pre>
+<pre><b>typedef</b> /* ... */  <b>size_t;</b></pre>
+<pre><b>#include &lt;sys/types.h&gt;</b></pre>
+<pre><b>typedef</b> /* ... */  <b>ssize_t;</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<dl class="Bl-tag">
+  <dt id="size_t"><i>size_t</i></dt>
+  <dd>Used for a count of bytes. It is the result of the <i>sizeof</i>()
+      operator. It is an unsigned integer type capable of storing values in the
+      range [<b>0</b>, <b>SIZE_MAX</b>].</dd>
+  <dt id="ssize_t"><i>ssize_t</i></dt>
+  <dd>Used for a count of bytes or an error indication. It is a signed integer
+      type capable of storing values al least in the range [<b>-1</b>,
+      <b>SSIZE_MAX</b>].</dd>
+</dl>
+<section class="Ss">
+<h2 class="Ss" id="use-with-printf-3-and-scanf-3">Use
+  with <a class="xr" href="printf.3.html">printf(3)</a> and <a class="xr" href="scanf.3.html">scanf(3)</a></h2>
+<dl class="Bl-tag">
+  <dt id="use-with-printf-3-and-scanf-3-size_t"><i>size_t</i></dt>
+  <dd>The length modifier for <i>size_t</i> for the <a class="xr" href="printf.3.html"><b>printf</b>(3)</a> and the
+      <a class="xr" href="scanf.3.html"><b>scanf</b>(3)</a> families of functions is <b>z</b>, resulting commonly in
+      <b>%zu</b> or <b>%zx</b> for printing <i>size_t</i> values.</dd>
+  <dt id="use-with-printf-3-and-scanf-3-ssize_t"><i>ssize_t</i></dt>
+  <dd>glibc and most other implementations provide a length modifier for
+      <i>ssize_t</i> for the <a class="xr" href="printf.3.html"><b>printf</b>(3)</a> and the <a class="xr" href="scanf.3.html"><b>scanf</b>(3)</a> families
+      of functions, which is <b>z</b>; resulting commonly in <b>%zd</b> or
+      <b>%zi</b> for printing <i>ssize_t</i> values. Although <b>z</b> works for
+      <i>ssize_t</i> on most implementations, portable POSIX programs should
+      avoid using it&#x2014;for example, by converting the value to
+      <i>intmax_t</i> and using its length modifier (<b>j</b>).</dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="versions">VERSIONS</h1>
+<dl class="Bl-tag">
+  <dt id="versions-size_t"><i>size_t</i></dt>
+  <dd><i>&lt;aio.h&gt;</i>, <i>&lt;glob.h&gt;</i>, <i>&lt;grp.h&gt;</i>,
+      <i>&lt;iconv.h&gt;</i>, <i>&lt;mqueue.h&gt;</i>, <i>&lt;pwd.h&gt;</i>,
+      <i>&lt;signal.h&gt;</i>, and <i>&lt;sys/socket.h&gt;</i> define
+      <i>size_t</i> since POSIX.1-2008.</dd>
+  <dt id="versions-ssize_t"><i>ssize_t</i></dt>
+  <dd><i>&lt;aio.h&gt;</i>, <i>&lt;mqueue.h&gt;</i>, and
+      <i>&lt;sys/socket.h&gt;</i> define <i>ssize_t</i> since POSIX.1-2008.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp"><i>size_t</i>: C99 and later; POSIX.1-2001 and later.</p>
+<p class="Pp"><i>ssize_t</i>: POSIX.1-2001 and later.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="notes">NOTES</h1>
+<dl class="Bl-tag">
+  <dt id="notes-size_t"><i>size_t</i></dt>
+  <dd>The following headers also provide <i>size_t</i>: <i>&lt;aio.h&gt;</i>,
+      <i>&lt;glob.h&gt;</i>, <i>&lt;grp.h&gt;</i>, <i>&lt;iconv.h&gt;</i>,
+      <i>&lt;monetary.h&gt;</i>, <i>&lt;mqueue.h&gt;</i>, <i>&lt;ndbm.h&gt;</i>,
+      <i>&lt;pwd.h&gt;</i>, <i>&lt;regex.h&gt;</i>, <i>&lt;search.h&gt;</i>,
+      <i>&lt;signal.h&gt;</i>, <i>&lt;stdio.h&gt;</i>, <i>&lt;stdlib.h&gt;</i>,
+      <i>&lt;string.h&gt;</i>, <i>&lt;strings.h&gt;</i>,
+      <i>&lt;sys/mman.h&gt;</i>, <i>&lt;sys/msg.h&gt;</i>,
+      <i>&lt;sys/sem.h&gt;</i>, <i>&lt;sys/shm.h&gt;</i>,
+      <i>&lt;sys/socket.h&gt;</i>, <i>&lt;sys/types.h&gt;</i>,
+      <i>&lt;sys/uio.h&gt;</i>, <i>&lt;time.h&gt;</i>, <i>&lt;unistd.h&gt;</i>,
+      <i>&lt;wchar.h&gt;</i>, and <i>&lt;wordexp.h&gt;</i>.</dd>
+  <dt id="notes-ssize_t"><i>ssize_t</i></dt>
+  <dd>The following headers also provide <i>ssize_t</i>: <i>&lt;aio.h&gt;</i>,
+      <i>&lt;monetary.h&gt;</i>, <i>&lt;mqueue.h&gt;</i>,
+      <i>&lt;stdio.h&gt;</i>, <i>&lt;sys/msg.h&gt;</i>,
+      <i>&lt;sys/socket.h&gt;</i>, <i>&lt;sys/uio.h&gt;</i>, and
+      <i>&lt;unistd.h&gt;</i>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>read</b>(2), <b>readlink</b>(2), <b>readv</b>(2),
+    <b>recv</b>(2), <b>send</b>(2), <b>write</b>(2), <a class="xr" href="fread.3.html"><b>fread</b>(3)</a>,
+    <a class="xr" href="fread.3.html"><b>fwrite</b>(3)</a>, <b>memcmp</b>(3), <b>memcpy</b>(3), <b>memset</b>(3),
+    <b>offsetof</b>(3), <b>ptrdiff_t</b>(3type)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2023-02-05</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">.\&quot; Copyright (c) 2020-2022 by Alejandro Colomar &lt;alx@kernel.org&gt;
+.\&quot; and Copyright (c) 2020 by Michael Kerrisk &lt;mtk.manpages@gmail.com&gt;
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/size_t.3type">usr/share/man/man3/size_t.3type</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3type/size_t.3type/">sources.debian.org/src/manpages/6.03-2/man3type/size_t.3type</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+</footer>
+</article>

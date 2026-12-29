@@ -44,7 +44,7 @@ class Verification(unittest.TestCase):
     def test_every_page_names_the_version_of_its_styles_and_scripts(self):
         # Without the version, a browser shows a new page with styles that it still has.
         mark = build.version()
-        for page in build.COURSE.rglob('*.html'):
+        for page in build.pages():
             rows = re.findall(r'<(?:link rel="stylesheet" href|script[^>]* src)="([^"]+)"', page.read_text())
             self.assertTrue(all(row.endswith('?v=' + mark) for row in rows), page)
         old = '<link rel="stylesheet" href="../a.css?v=0123"><script src="b.js"></script><link rel="icon" href="i.svg">'

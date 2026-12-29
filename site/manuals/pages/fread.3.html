@@ -1,0 +1,203 @@
+<article class="man-page" data-page="fread.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">fread(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">fread(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">fread, fwrite - binary stream input/output</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdio.h&gt;</b></pre>
+<pre><b>size_t fread(void </b><i>ptr</i><b>[restrict .</b><i>size</i><b> * .</b><i>nmemb</i><b>],</b>
+<b>             size_t </b><i>size</i><b>, size_t </b><i>nmemb</i><b>,</b>
+<b>             FILE *restrict </b><i>stream</i><b>);</b>
+<b>size_t fwrite(const void </b><i>ptr</i><b>[restrict .</b><i>size</i><b> * .</b><i>nmemb</i><b>],</b>
+<b>             size_t </b><i>size</i><b>, size_t </b><i>nmemb</i><b>,</b>
+<b>             FILE *restrict </b><i>stream</i><b>);</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp">The function <b>fread</b>() reads <i>nmemb</i> items of data, each
+    <i>size</i> bytes long, from the stream pointed to by <i>stream</i>, storing
+    them at the location given by <i>ptr</i>.</p>
+<p class="Pp">The function <b>fwrite</b>() writes <i>nmemb</i> items of data,
+    each <i>size</i> bytes long, to the stream pointed to by <i>stream</i>,
+    obtaining them from the location given by <i>ptr</i>.</p>
+<p class="Pp">For nonlocking counterparts, see <b>unlocked_stdio</b>(3).</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">On success, <b>fread</b>() and <b>fwrite</b>() return the number
+    of items read or written. This number equals the number of bytes transferred
+    only when <i>size</i> is 1. If an error occurs, or the end of the file is
+    reached, the return value is a short item count (or zero).</p>
+<p class="Pp">The file position indicator for the stream is advanced by the
+    number of bytes successfully read or written.</p>
+<p class="Pp"><b>fread</b>() does not distinguish between end-of-file and error,
+    and callers must use <b>feof</b>(3) and <b>ferror</b>(3) to determine which
+    occurred.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>fread</b>(), <b>fwrite</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">POSIX.1-2001, POSIX.1-2008, C99.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="examples">EXAMPLES</h1>
+<p class="Pp">The program below demonstrates the use of <b>fread</b>() by
+    parsing /bin/sh ELF executable in binary mode and printing its magic and
+    class:</p>
+<p class="Pp">
+  <br/>
+</p>
+<pre>$ <b>./a.out</b>
+ELF magic: 0x7f454c46
+Class: 0x02
+</pre>
+<br/>
+<section class="Ss">
+<h2 class="Ss" id="program-source">Program
+  source</h2>
+<p class="Pp"></p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
+int
+main(void)
+{
+<br/>
+    FILE           *fp;
+<br/>
+    size_t         ret;
+<br/>
+    unsigned char  buffer[4];
+<br/>
+    fp = fopen(&quot;/bin/sh&quot;, &quot;rb&quot;);
+<br/>
+    if (!fp) {
+<br/>
+        perror(&quot;fopen&quot;);
+<br/>
+        return EXIT_FAILURE;
+<br/>
+    }
+<br/>
+    ret = fread(buffer, sizeof(*buffer), ARRAY_SIZE(buffer), fp);
+<br/>
+    if (ret != ARRAY_SIZE(buffer)) {
+<br/>
+        fprintf(stderr, &quot;fread() failed: %zu\n&quot;, ret);
+<br/>
+        exit(EXIT_FAILURE);
+<br/>
+    }
+<br/>
+    printf(&quot;ELF magic: %#04x%02x%02x%02x\n&quot;, buffer[0], buffer[1],
+<br/>
+           buffer[2], buffer[3]);
+<br/>
+    ret = fread(buffer, 1, 1, fp);
+<br/>
+    if (ret != 1) {
+<br/>
+        fprintf(stderr, &quot;fread() failed: %zu\n&quot;, ret);
+<br/>
+        exit(EXIT_FAILURE);
+<br/>
+    }
+<br/>
+    printf(&quot;Class: %#04x\n&quot;, buffer[0]);
+<br/>
+    fclose(fp);
+<br/>
+    exit(EXIT_SUCCESS);
+}
+</pre>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>read</b>(2), <b>write</b>(2), <b>feof</b>(3), <b>ferror</b>(3),
+    <b>unlocked_stdio</b>(3)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2022-12-29</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/BSD-4-Clause-UC.txt">BSD 4-Clause &quot;Original&quot; licence (University of California)</a> (SPDX: <code>BSD-4-Clause-UC</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/BSD-4-Clause-UC.txt in the manpages source package.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">BSD-4-Clause (University of California-Specific)
+
+Copyright [various years] The Regents of the University of California. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. All advertising materials mentioning features or use of this software must display the following acknowledgement: This product includes software developed by the University of California, Berkeley and its contributors.
+
+4. Neither the name of the University nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS&#x27;&#x27; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; Copyright (c) 1990, 1991 The Regents of the University of California.
+.\&quot; and Copyright (c) 2020 Arkadiusz Drabczyk &lt;arkadiusz@drabczyk.org&gt;
+.\&quot; All rights reserved.
+.\&quot;
+.\&quot; This code is derived from software contributed to Berkeley by
+.\&quot; Chris Torek and the American National Standards Committee X3,
+.\&quot; on Information Processing Systems.
+.\&quot;
+.\&quot; SPDX-License-Identifier: BSD-4-Clause-UC
+.\&quot;
+.\&quot;     @(#)fread.3	6.6 (Berkeley) 6/29/91
+.\&quot;
+.\&quot; Converted for Linux, Mon Nov 29 15:37:33 1993, faith@cs.unc.edu
+.\&quot; Sun Feb 19 21:26:54 1995 by faith, return values
+.\&quot; Modified Thu Apr 20 20:43:53 1995 by Jim Van Zandt &lt;jrv@vanzandt.mv.com&gt;
+.\&quot; Modified Fri May 17 10:21:51 1996 by Martin Schulze &lt;joey@infodrom.north.de&gt;
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/fread.3">usr/share/man/man3/fread.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/fread.3/">sources.debian.org/src/manpages/6.03-2/man3/fread.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 93: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li><li>line 94: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>
