@@ -200,7 +200,9 @@ async function main() {
       for (const item of attempts) {
         await run(item.replace.reduce((source, [old, now]) => source.replaceAll(old, () => now), solutions[0]), ['4']);
         const said = await verdict();
-        assert.ok(said.startsWith('Not finished yet. ' + item.hint), item.name + ': ' + said);
+        // A needed line that never runs: the page says so before the hint.
+        const after = item.after ? `A line after ${item.after} never runs, so the page does not count it. ` : '';
+        assert.ok(said.startsWith('Not finished yet. ' + after + item.hint), item.name + ': ' + said);
         // A program that is right for every line, but works in a way that the task refuses, has nothing to compare.
         assert.equal(said.includes('Compare with the expected output'), item.phase !== 'source', item.name);
       }

@@ -1,5 +1,5 @@
 import { projectOf } from './project.mjs';
-import { asGiven, buildHint, compareOutput, curlyQuotes, errorFiles, errorPlace, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, sizeMessage, typedSets, where, files } from './messages.mjs';
+import { asGiven, buildHint, compareOutput, curlyQuotes, errorFiles, errorPlace, firstError, compilerLimitReached, COMPILER_LIMIT_OUTPUT, endMessage, exitMessage, failedRun, fixVerdict, inputFailure, neverRuns, sizeMessage, typedSets, unreachedVariant, where, files } from './messages.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
 import { mountChapterEnd } from '../shell/chapter-end.mjs';
 import { mountPictures } from './pictures.mjs';
@@ -896,6 +896,8 @@ export function mount(main, {runner, environment, built}) {
     const {change} = spec.variant;
     const find = lesson.variantFind ?? spec.variant.find;
     const what = spec.task ? 'that your numbers come from the variables' : 'your fix with another value';
+    if (lesson.variantAfter)
+      return ' The page found ' + find + ' only after ' + lesson.variantAfter + ', where it never runs, so it could not check ' + what + '.';
     if (!variant || variant.missing)
       return ' The page could not find ' + find + ', so it could not check ' + what + '.';
     if (variant.compile.status || variant.compile.expired || !variant.run)
@@ -910,14 +912,19 @@ export function mount(main, {runner, environment, built}) {
   // The changed-value re-run the runner makes when the output matches. A second
   // change (also) is made here, so the runner makes one as before. When the
   // line for either change is missing, the runner reports the re-run as missing,
-  // and the status line names the line it could not find.
+  // and the status line names the line it could not find. A line that stands only
+  // after a return never runs, so a change to it proves nothing: it counts as missing.
   function variantRequest(lesson, spec, source) {
-    lesson.variantFind = undefined;
+    lesson.variantFind = lesson.variantAfter = undefined;
     if (!spec?.variant) return null;
     const {also} = spec.variant;
     let changed = source;
     let {pattern, replacement} = spec.variant;
-    if (also) {
+    const unreached = unreachedVariant(spec.variant, source);
+    if (unreached) {
+      [lesson.variantFind, lesson.variantAfter] = [unreached.find, unreached.word];
+      [pattern, replacement] = ['(?!)', ''];
+    } else if (also) {
       const rule = new RegExp(also.pattern, 'g');
       if (rule.test(source)) changed = source.replace(rule, also.replacement);
       else {
@@ -1607,7 +1614,8 @@ export function mount(main, {runner, environment, built}) {
     } else {
       heading.textContent = 'Not fixed yet.';
       // The status line may already say the output matches: say why it is not fixed.
-      if (verdict.phase === 'source') lesson.status.textContent += lesson.stepped ? '' : ' But the program uses something this step does not accept yet. See Fix this code.';
+      if (verdict.phase === 'source') lesson.status.textContent += lesson.stepped ? '' : verdict.after ? ' But ' + neverRuns(verdict.after).replace(/^A/, 'a') + ' See Fix this code.' :
+        ' But the program uses something this step does not accept yet. See Fix this code.';
       const hint = verdict.hint >= 0 ? form.hints[verdict.hint] : form.general;
       // Output is below the code, out of sight on a phone. When none of the
       // lesson's hints knows the mistake, the box itself says why the build failed.
@@ -1621,6 +1629,7 @@ export function mount(main, {runner, environment, built}) {
       box.replaceChildren(heading, ' ', unknown ? 'The program did not build. ' + (place ? firstError(compile, true) : lesson.hint.textContent || firstError(compile)) :
         endless ? 'Your program did not end, so the page stopped it after ' + timeout + ' seconds. Look for what keeps the program running.' :
         failed ? (verdict.judged ? '' : failedRun(reply.run.status)) : hint.content.cloneNode(true));
+      if (verdict.after) heading.after(' ' + neverRuns(verdict.after));
       if (unknown) setHint(lesson, '');
       if (unknown && place) box.append(' ', openButton(lesson, place));
       if (verdict.judged && !verdict.judged.pass) box.append(' ', ...failedInput(spec, reply.results, verdict.judged, verdict.hint < 0));
@@ -1647,7 +1656,8 @@ export function mount(main, {runner, environment, built}) {
     heading.textContent = more ? stepDone(lesson) : verdict.pass ? doneWords(lesson) : notYet(lesson);
     feedback.classList.toggle('is-wrong', !verdict.pass);
     feedback.hidden = false;
-    feedback.replaceChildren(heading, ' ', (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
+    feedback.replaceChildren(heading, ' ', ...verdict.after ? [neverRuns(verdict.after), ' '] : [],
+      (verdict.pass ? pass : hints[verdict.hint] ?? general).content.cloneNode(true), ' ',
       // A program can be right for every line and still do what the task asks the learner not to do.
       ...verdict.pass ? [project ? 'The page also typed ' + check.inputs.length + ' rows of commands of its own, and your program was right each time.' : typedSets(check.inputs)] : verdict.judged.pass ? [] : failedInput(check, reply.results, verdict.judged, verdict.hint < 0));
     offerNext(lesson);

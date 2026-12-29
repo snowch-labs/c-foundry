@@ -121,11 +121,14 @@ async function main() {
           // Where the page re-runs with a changed value, the status line says so.
           if (variant) says(/The page also ran your program with .*, and the output was right again\./, id);
         } else {
-          assert.ok(verdict.startsWith('Not fixed yet. ' + item.hint), `${id} ${item.name}: ${verdict}`);
+          // A needed line that never runs (issue 148): the page says so before the hint.
+          const after = item.after ? `A line after ${item.after} never runs, so the page does not count it.` : '';
+          assert.ok(verdict.startsWith('Not fixed yet. ' + (after && after + ' ') + item.hint), `${id} ${item.name}: ${verdict}`);
           if (item.phase === 'variant-fail') says(/But with .*, your program did not print the right output\./, `${id} ${item.name}`);
-          if (item.phase === 'variant-missing') says(/The page could not find /, `${id} ${item.name}`);
+          if (item.phase === 'variant-missing') says(after ? new RegExp(`The page found .* only after ${item.after}, where it never runs, so it could not check `) : /The page could not find /, `${id} ${item.name}`);
           // A source rule's refusal says so in the status line too, not only in the box.
-          if (item.phase === 'source') says(/But the program uses something this step does not accept yet\./, `${id} ${item.name}`);
+          if (item.phase === 'source') says(after ? new RegExp(`But a line after ${item.after} never runs, so the page does not count it\\. See Fix this code\\.`) :
+            /But the program uses something this step does not accept yet\./, `${id} ${item.name}`);
         }
       }
       record = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), 'c-foundry:pilot:' + id);
