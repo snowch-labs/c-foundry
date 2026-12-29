@@ -134,7 +134,7 @@ int main(void) {
 <p class="whole-label">Good to know</p>
 <p>The picture shows memory that has to move. In a small program like this one, there is often free memory right behind the old piece. Then the address stays the same, and nothing is copied. A program cannot know this, so it always uses the new address.</p>
 <h3>Watch for</h3>
-<p>When there is no room, <code>realloc</code> hands back NULL, and the old memory still belongs to the program. So store the new address in a second variable first. Otherwise the old address is lost. The manual page for <code>realloc</code>, which it shares with <code>malloc</code>, says this in its <a href="?manual=malloc.3&amp;manual-at=return-value" data-manual-page="malloc.3" data-manual-anchor="return-value">Return value</a> section.</p>
+<p>When there is no room, <code>realloc</code> hands back NULL, and the old memory still belongs to the program. So store the new address in a second variable first. Otherwise the old address is lost. The manual page for <code>malloc</code> also covers <code>realloc</code> and says this in its <a href="?manual=malloc.3&amp;manual-at=return-value" data-manual-page="malloc.3" data-manual-anchor="return-value">Return value</a> section.</p>
 <p>A list that grows often takes twice as many places each time. From 2 places to 1024 it then needs only 9 steps.</p>
 <p class="takeaway"><strong>Remember:</strong> After realloc, use only the new address. The old values stand in the same order in the larger room.</p>
 </div>
