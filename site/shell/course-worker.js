@@ -60,11 +60,12 @@ async function readerOf(id) {
   readers.set(id, name);
   return name;
 }
-// Writes down which copy a page reads, and forgets the pages that are closed.
+// Writes down which copy a page or its worker reads, and forgets the pages and
+// workers that are closed: type 'all', or an open worker would be forgotten.
 // course-copy.mjs leaves a copy that is written down here.
 async function setReader(id, name) {
   if (id) readers.set(id, name);
-  const cache = await caches.open(READERS), open = new Set((await self.clients.matchAll({includeUncontrolled: true})).map(client => client.id));
+  const cache = await caches.open(READERS), open = new Set((await self.clients.matchAll({includeUncontrolled: true, type: 'all'})).map(client => client.id));
   for (const request of await cache.keys()) if (!open.has(request.url.split('/').pop())) await cache.delete(request);
   if (id) await cache.put(new URL('__reader__/' + id, SCOPE), new Response(name));
 }
@@ -145,7 +146,12 @@ async function page(event) {
 // from the site, and gets its files from the site alone.
 async function file(event) {
   const href = fileAt(new URL(event.request.url));
-  const found = await from(await readerOf(event.clientId), href);
+  const name = await readerOf(event.clientId), found = await from(name, href);
+  // A worker that a page starts reads the copy that the page reads. Its script
+  // comes with the page's id, and resultingClientId is the worker's own, which
+  // its imports and importScripts come with. A shared worker reads the copy of
+  // the page that started it.
+  if (name && event.resultingClientId && /worker$/.test(event.request.destination)) await setReader(event.resultingClientId, name).catch(() => {});
   if (found) return response(found);
   const answer = await fetch(event.request, fresh(event.request));
   event.waitUntil(keep(href, answer.clone()).catch(() => {}));

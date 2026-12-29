@@ -5,7 +5,7 @@
 // lesson that course-files.json lists, checks each file, and brings a saved
 // copy up to date by itself. course-worker.js reads the copy. The Settings
 // panel is runtime-offline.mjs, which takes the object that this gives as its
-// course option.
+// course option, or course-offline.mjs for a course that pins no runtime.
 import {digest, LIST, readCourseFiles} from './course-files.mjs';
 
 const TRIES = 4;
@@ -17,8 +17,10 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 // address of the course's first page. runtimeSaved: a function that says
 // whether the learner's saved runtime is the version named (runtime-offline.mjs
 // remembers it), so that saved lessons never move on to a runtime that is
-// not on this device.
-export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = savedRuntime(appId), pauseMs = 1000,
+// not on this device. stallMs: how long a file may send no bytes before its
+// download stops and is tried again. A limit on the whole file would never let
+// a large one, such as a saved machine, finish on a slow connection.
+export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = savedRuntime(appId), pauseMs = 1000, stallMs = 30_000,
   storage = globalThis.caches, container = globalThis.navigator?.serviceWorker, locks = globalThis.navigator?.locks,
   online = () => globalThis.navigator?.onLine !== false} = {}) {
   const base = new URL('./', root), prefix = `${appId}:${base.pathname}:`;
@@ -81,15 +83,38 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     const bytes = await answer.arrayBuffer();
     return bytes.byteLength === file.bytes && await digest(bytes) === file.sha256 ? bytes : null;
   };
-  async function fetched(file) {
+  // The body of an answer, read as it arrives. It stops when no bytes come for
+  // stallMs, or when more come than the list says. arrived(n) hears each part.
+  async function body(answer, file, stop, arm, arrived) {
+    const reader = answer.body.getReader(), parts = [];
+    let size = 0;
+    for (let part; !(part = await reader.read()).done;) {
+      arm();
+      size += part.value.byteLength;
+      if (size > file.bytes) { stop(); break; }
+      parts.push(part.value);
+      arrived(part.value.byteLength);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+    return bytes.buffer;
+  }
+  async function fetched(file, arrived = () => {}) {
     for (let turn = 1; ; turn++) {
-      let answer = null;
+      let answer = null, got = 0, timer = 0;
+      const control = new AbortController(), stop = () => control.abort();
+      const arm = () => { clearTimeout(timer); timer = setTimeout(stop, stallMs); };
       try {
+        arm();
         // The SHA-256 in the address passes a cache that still holds the file of before.
-        answer = await fetch(at(file.path) + '?v=' + file.sha256.slice(0, 16), {cache: 'no-store', signal: AbortSignal.timeout(30_000)});
-        const bytes = answer.ok ? await good(answer.clone(), file) : null;
-        if (bytes) return new Response(bytes, {headers: {'Content-Type': answer.headers.get('Content-Type') ?? ''}});
-      } catch { /* No answer: tried again below. */ }
+        answer = await fetch(at(file.path) + '?v=' + file.sha256.slice(0, 16), {cache: 'no-store', signal: control.signal});
+        const bytes = answer.ok && answer.body ? await body(answer, file, stop, arm, n => { got += n; arrived(n); }) : null;
+        if (bytes && bytes.byteLength === file.bytes && await digest(bytes) === file.sha256) {
+          return new Response(bytes, {headers: {'Content-Type': answer.headers.get('Content-Type') ?? ''}});
+        }
+      } catch { /* No answer, or it stopped: tried again below. */ } finally { clearTimeout(timer); }
+      arrived(-got);
       if (turn === TRIES || !online()) throw new Error('A file of the course did not load: ' + file.path);
       await wait(pauseMs * 2 ** turn * (answer?.status === 429 ? 4 : 1));
     }
@@ -101,8 +126,10 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     const name = COPY + files.id, cache = await storage.open(name);
     const others = await Promise.all((await copies()).filter(copy => copy.name !== name).map(copy => storage.open(copy.name)));
     if (await storage.has(KEPT)) others.push(await storage.open(KEPT));
-    const queue = [...files.files];
-    let done = 0;
+    const queue = [...files.files], bytes = files.files.reduce((sum, file) => sum + file.bytes, 0);
+    // progress(files done, files, bytes here, bytes): the bytes move while a large file arrives.
+    let done = 0, here = 0;
+    const arrived = count => { here += count; if (count) progress?.(done, files.files.length, here, bytes); };
     await Promise.all(Array.from({length: 6}, async () => {
       for (let file; (file = queue.shift());) {
         try {
@@ -114,13 +141,18 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
               const old = await other.match(href);
               if (old && await good(old.clone(), file)) { answer = old; break; }
             }
-            await cache.put(href, answer ?? await fetched(file));
+            if (answer) await cache.put(href, answer);
+            else {
+              await cache.put(href, await fetched(file, arrived));
+              here -= file.bytes;  // Counted as they arrived.
+            }
           }
         } catch (error) {
           queue.length = 0;
           throw error;
         }
-        progress?.(++done, files.files.length);
+        here += file.bytes;
+        progress?.(++done, files.files.length, here, bytes);
       }
     }));
     // Once more, as the files lie on this device.
@@ -186,9 +218,24 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     try { files = await list(copy ? 3000 : 8000); } catch (error) { if (copy) return 0; throw error; }
     if (copy && (copy.id === files.id || copy.runtime === files.runtime)) return 0;
     const name = COPY + files.id;
-    let bytes = 0;
-    for (const file of files.files) if (!await storage.match(at(file.path), {cacheName: name})) bytes += file.bytes;
+    // A first save: no file of this version is here, so none is looked up. A
+    // course has hundreds of files, and on a slow device, while Linux starts,
+    // one lookup after another takes longer than Settings waits (shared#138).
+    if (!await storage.has(name)) return Math.max(1, files.bytes);
+    // Otherwise all lookups go at once. Not storage.open and keys(): open would
+    // bring back a copy that another tab removes just now.
+    const here = await Promise.all(files.files.map(file => storage.match(at(file.path), {cacheName: name})));
+    const bytes = files.files.reduce((sum, file, index) => here[index] ? sum : sum + file.bytes, 0);
     return Math.max(1, bytes);
+  }
+  // Whether the course is saved here: {saved: 'none', 'partial' or
+  // 'complete', missing: the bytes a save would still fetch}. 'partial' is a
+  // save that did not finish, or a copy of an earlier version that waits for
+  // a save. Rejects as missingBytes() does.
+  async function status() {
+    const missing = await missingBytes();
+    if (missing === 0) return {saved: 'complete', missing};
+    return {saved: (await copies()).length ? 'partial' : 'none', missing};
   }
   // Brings the pages kept from visits up to date: what the course no longer has
   // goes, and what this page has loaded comes in, because a first page loads
@@ -244,7 +291,7 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   });
   const updated = update().catch(() => false);
   updated.then(() => listedNow(false));
-  return {whole: true, save, missingBytes, remove, update, updated, saved, listed};
+  return {whole: true, save, missingBytes, status, remove, update, updated, saved, listed};
 }
 
 // Whether the runtime version that this course's learner saved is the one named.

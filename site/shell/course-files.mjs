@@ -8,6 +8,7 @@
 //   node course-files.mjs SITE            write SITE/course-files.json
 //   node course-files.mjs SITE --check    exit 1 unless the file is current
 //   ... --add runtime.json=../runtime.json   a file that the build adds to the site
+//   ... --no-runtime                         a course that pins no runtime
 //
 // A page and the service worker read the list with readCourseFiles.
 export const LIST = 'course-files.json';
@@ -37,9 +38,11 @@ export function readCourseFiles(value) {
   let total = 0;
   for (const file of value.files) {
     // A name of a folder or a file starts with a letter, a digit, _, - or +, so
-    // that no path leaves the course: a manual set's sources have folders such
-    // as iputils-20221126-1+deb12u1.
-    if (!/^(?:[\w+-][\w.+-]*\/)*[\w+-][\w.+-]*$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
+    // that no path leaves the course. Later characters may also be . or ~: a
+    // manual set's sources and licences have names such as
+    // iputils-20221126-1+deb12u1 and apache2_2.4.72-1~deb12u1.copyright.txt.
+    // A name never ends in ~, so an editor's backup fails the build.
+    if (!/^(?:[\w+-](?:[\w.+~-]*[\w.+-])?\/)*[\w+-](?:[\w.+~-]*[\w.+-])?$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
         !Number.isSafeInteger(file.bytes) || file.bytes < 0 || !/^[0-9a-f]{64}$/.test(file.sha256)) bad('bad file ' + file?.path);
     seen.add(file.path);
     total += file.bytes;
@@ -48,15 +51,17 @@ export function readCourseFiles(value) {
   return value;
 }
 
-// The list for files: {path: bytes}.
-export async function listCourseFiles(files) {
+// The list for files: {path: bytes}. runtime: false for a course that pins
+// none, whose machine is among its own files; it then has no runtime.json.
+export async function listCourseFiles(files, {runtime = true} = {}) {
   const rows = [];
   for (const path of Object.keys(files).filter(path => !LEFT_OUT.has(path)).sort()) {
     rows.push({path, bytes: files[path].length, sha256: await digest(files[path])});
   }
   const id = await digest(new TextEncoder().encode(rows.map(row => `${row.sha256}  ${row.path}\n`).join('')));
+  if (!runtime && files['runtime.json']) throw new Error('runtime.json pins a runtime: leave out --no-runtime.');
   const pin = files['runtime.json'] ? JSON.parse(new TextDecoder().decode(files['runtime.json'])) : null;
-  return readCourseFiles({schema: 1, id, runtime: pinnedVersion(pin), bytes: rows.reduce((sum, row) => sum + row.bytes, 0), files: rows});
+  return readCourseFiles({schema: 1, id, runtime: runtime ? pinnedVersion(pin) : null, bytes: rows.reduce((sum, row) => sum + row.bytes, 0), files: rows});
 }
 
 if (globalThis.process?.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
@@ -73,7 +78,7 @@ if (globalThis.process?.argv[1] && import.meta.url === (await import('node:url')
     const [name, from] = rest[++at].split('=');
     files[name] = await readFile(from);
   }
-  const text = JSON.stringify(await listCourseFiles(files), null, 1) + '\n';
+  const text = JSON.stringify(await listCourseFiles(files, {runtime: !rest.includes('--no-runtime')}), null, 1) + '\n';
   if (!rest.includes('--check')) await writeFile(`${site}/${LIST}`, text);
   else if (files[LIST]?.toString() !== text) {
     console.error(`${site}/${LIST} is not current. Run course-files.mjs without --check.`);
