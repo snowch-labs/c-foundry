@@ -17,7 +17,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2` supplies the
+Shared revision `f7e5bbeaf9859f551006dc4b80b6964dd4f04853` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -165,8 +165,9 @@ read-only workflow description records the initial review.
 ## Chapters 1–2 migration pilot — pending owner review
 
 See [MIGRATION-PILOT.md](MIGRATION-PILOT.md) for the exact source revisions,
-scope, omissions and review questions. No third-party manuals, CUDA material or
-old runtime binaries are included.
+scope, omissions and review questions. No third-party manuals, no NVIDIA
+documentation, headers, samples or other NVIDIA files, and no old runtime binaries
+are included.
 
 This is a draft migration, not a readiness claim or deployment approval.
 An AI agent's manual wording review of 2026-12-20 is recorded in `MIGRATION-PILOT.md`; independent
@@ -221,13 +222,14 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `f7e5bbeaf9859f551006dc4b80b6964dd4f04853` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Linux manual pages, `site/manuals/` | Debian 12 `manpages-dev` and `manpages` 6.03-2 (source package `manpages` 6.03-2), pinned by SHA-256 in `site/manuals/packages.lock`; converted with mandoc by shared's `platform/manuals` at the shared revision above | Each page under the licence its own header names: `Linux-man-pages-copyleft` (15 pages), `GPL-2.0-or-later` (printf(3), ascii(7)), `BSD-4-Clause-UC` (fopen(3), fread(3)), `BSD-3-Clause` (operator(7)). fclose(3) is left out: see the dated entry below. Format converted, anchors and links added, text unchanged. Shipped, with each licence text, Debian's copyright file and the unmodified roff. | Keep each page's notice, licence text and source with it; rebuild only from the pinned packages; keep the University of California acknowledgement in `site/manuals/NOTICE.md`. |
+| Chapter 41, Your first GPU program (`site/chapters/first-gpu/`, the CUDA entries of `site/manuals.mjs`, `site/gpu.mjs`) and `tests/gpu_standin.py` | `snowch-labs/c-foundry` #125 and later | Original project work under the MIT terms: the text, programs, figures and tests. It uses CUDA API names in the course's own words. Lessons build against `gpu.h` and run on the simulated GPU of runtime-linux, which come from runtime-linux under that runtime's own notices; the course ships neither. The CUDA Programming Guide is linked only. `tests/gpu_standin.py` is test-only and not shipped; it was written for this course from the API names in NVIDIA's public documentation, with no NVIDIA header or sample used. Checked against NVIDIA's documentation by the audit of 2026-12-29 (below). | Keep NVIDIA's guides linked only, and the GPU text in the course's own words. |
 | Playwright Core and GitHub checkout action | Shared locked test harness and workflow action pins | Playwright Core 1.66.0 is Apache-2.0; checkout is MIT. CI/test only; neither ships in the course payload. | Retain lock and action pins; independently review changes. |
 
-No third-party manual texts other than the Linux manual pages above, no CUDA
-material, old emulator binaries, generated course archives, credentials or
+No third-party manual texts other than the Linux manual pages above, no NVIDIA
+documentation, headers, samples or other NVIDIA files, no old emulator binaries, generated course archives, credentials or
 private session records are included.
 
 ### Reporting and source access
@@ -254,15 +256,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.5, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `5a99f54a7cb344ca84dd7250cf67e19a98f3fad2`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `f7e5bbeaf9859f551006dc4b80b6964dd4f04853`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/5a99f54a7cb344ca84dd7250cf67e19a98f3fad2/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 
@@ -1103,3 +1105,48 @@ GNU C manual, the GCC manual and the GDB manual stay links only.
   `CONFORMANCE.json` too strong and some counts stale; both were corrected after it.
 - **Pending:** the owner's decision by the merge. Not tried: Firefox, Safari, a real phone and a
   screen reader.
+
+## 2026-12-29 · Independent licensing audit of the merges since #32
+
+Issue #156 found that most pull requests after #32 had merged and deployed without a recorded
+licensing review. On the owner's decision there, an independent licensing audit read main at
+`5550e9a` (#150), from #32 on: 87 merged pull requests. The report is the
+[#156 audit comment](https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231).
+
+- **Reviewer.** A read-only reviewer in its own context, with no part in the audited changes.
+  Policy: shared at `f7e5bbe`.
+- **Method.**
+  - Every shipped file under `site/` was listed by type. The shell copies were compared byte for byte.
+  - The notices on all 264 pages and in the offline list were checked, and so was the service worker.
+  - The 11 runtime source files were downloaded anonymously and their sizes and SHA-256 compared.
+  - Chapter 41 was compared with 280,726 words of NVIDIA's CUDA documentation by word n-grams and by
+    reading. All chapters were compared mechanically with the shipped man pages, and ten
+    distinctive sentences were searched on the web.
+- **Result: technical pass, records to fix.** No copied third-party text, code or figures were found,
+  and every distributed file has its licence or notice. Nothing needed taking down. Chapter 41
+  shares 0.19% of its word 6-grams with NVIDIA's text, and all of them are common idioms (0.06% for
+  Chapter 21, which has no CUDA). Its prose, examples, figures and tables are the course's own.
+- **The gap.** From #69 to #151, only #133 had a licensing review before the merge. The others
+  deployed without one, among them the shared-pin import #104 (`b27538f`), the runtime moves #119
+  and #123, Chapters 8 to 26 and 41, and the part projects. The audit passes them after the fact.
+  That does not replace the record each pull request should have carried.
+- **Earlier licensing looks**, made on the pull request before the merge:
+  [#31](https://github.com/snowch-labs/c-foundry/pull/31#issuecomment-7995204355) (Chapter 3),
+  [#46](https://github.com/snowch-labs/c-foundry/pull/46#issuecomment-7993633061),
+  [#50](https://github.com/snowch-labs/c-foundry/pull/50#issuecomment-7994166550) (the move to rc.3),
+  [#51](https://github.com/snowch-labs/c-foundry/pull/51#issuecomment-7995203546),
+  [#63](https://github.com/snowch-labs/c-foundry/pull/63#issuecomment-8024804764),
+  [#64](https://github.com/snowch-labs/c-foundry/pull/64#issuecomment-8025747384) (Chapter 4),
+  [#65](https://github.com/snowch-labs/c-foundry/pull/65#issuecomment-8026223927) (Chapter 5),
+  [#66](https://github.com/snowch-labs/c-foundry/pull/66#issuecomment-8026726548) (Chapter 6) and
+  [#67](https://github.com/snowch-labs/c-foundry/pull/67#issuecomment-8026984431) (Chapter 7).
+  #29 and #30 were looked at only after the merge (above).
+- **Records fixed with it.**
+  - `CONFORMANCE.json`: LC-3, LC-15, LC-23, LCR-3 and the RRC-1 to RRC-3 answers.
+  - The "no NVIDIA files" wording, above.
+  - The Chapter 41 row of the provenance inventory, which records where `tests/gpu_standin.py` came from.
+- **Not checked.**
+  - The owner's earlier private course, which Chapters 6 to 8 take ideas from.
+  - Paywalled textbooks, and the GNU manuals, which could not be fetched.
+  - NVIDIA's blog and samples, which the network blocked.
+  - runtime-linux itself, beyond its downloads and hashes.
