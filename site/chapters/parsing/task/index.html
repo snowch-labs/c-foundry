@@ -264,8 +264,15 @@ Rows: 1
 215
 216
 217
-218</pre>
-<textarea id="code-parsing-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="218" aria-describedby="position-parsing-task">#include &lt;stdio.h&gt;
+218
+219
+220
+221
+222
+223
+224
+225</pre>
+<textarea id="code-parsing-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="225" aria-describedby="position-parsing-task">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
 struct row {
@@ -430,6 +437,13 @@ enum stop { FINE, WORDS, FORM,
 // number.
 enum stop parse(struct words *ws,
                 struct command *c) {
+    // end works already, so that
+    // the program can stop
+    if (ws-&gt;n == 1 &amp;&amp;
+        same(ws-&gt;w[0], &quot;end&quot;)) {
+        c-&gt;what = END;
+        return FINE;
+    }
     return FORM;
 }
 
@@ -497,7 +511,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-parsing-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="159-167"><p>These lines go in place of lines 159 to 167, the function parse:</p>
+<template data-answer data-answer-lines="159-174"><p>These lines go in place of lines 159 to 174, the function parse:</p>
 <pre class="code-block">// Fills c from the words. FORM for
 // a command that is not known or
 // the wrong number of words, VALUE
