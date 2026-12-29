@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: rooms for meetings · Chapter 25 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f029660beb1a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f029660beb1a">
+<script src="../../../theme.js?v=f029660beb1a"></script>
+<script type="module" src="../../../app.mjs?v=f029660beb1a"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 25: Heaps</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="heaps-write" data-timeout="10" data-typed="number" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: rooms for meetings</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>A booking system needs to know how many rooms a day of meetings takes. The program asks for the start and the end of each meeting, as hours, until you type 0 for Start. The meetings come in the order they start. After each meeting it shows Rooms in use: and the number of meetings that are on when it starts, with the new one. A meeting that ends at 10 frees its room for a meeting that starts at 10. At the end it shows Rooms needed: and the most rooms in use at once. At most 50 meetings come.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed the meetings 9 to 11, 9 to 10, 10 to 12, 11 to 13 and 12 to 13, and then 0.</p>
+<div class="wanted-output"><pre data-task-shown>Start? <b class="program-typed">9</b>
+End? <b class="program-typed">11</b>
+Rooms in use: 1
+Start? <b class="program-typed">9</b>
+End? <b class="program-typed">10</b>
+Rooms in use: 2
+Start? <b class="program-typed">10</b>
+End? <b class="program-typed">12</b>
+Rooms in use: 2
+Start? <b class="program-typed">11</b>
+End? <b class="program-typed">13</b>
+Rooms in use: 2
+Start? <b class="program-typed">12</b>
+End? <b class="program-typed">13</b>
+Rooms in use: 2
+Start? <b class="program-typed">0</b>
+Rooms needed: 2</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Keep the end of each meeting that is on in a heap, with the earliest end in slot 0, so that the next room to free up is always on top.</li>
+<li>Read the start of a meeting, and stop at 0. Read its end.</li>
+<li>While the heap is not empty and its top is at most the start, pop: that meeting is over, and its room is free.</li>
+<li>Push the end of the new meeting. The number of ends in the heap is the number of rooms in use: show it, and keep the largest.</li>
+<li>At the end, show Rooms needed: and the largest.</li>
+</ol><p>You choose the names of your variables and functions. When your program ends, the page types other meetings into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. The rest of main goes above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the heap</summary><p>The struct heap of <a href="../lesson-4/">Lesson 25.4</a>, with room for 50 ends, is enough, with the push of <a href="../lesson-3/">Lesson 25.3</a> and the pop of Lesson 25.4 written for it. Here the result of pop is not needed.</p><div class="project-code"><pre class="code-block">struct heap {
+    int v[50];
+    int n;
+};</pre></div></details>
+<details class="step-more"><summary>Hint 3: the meetings that are over</summary><p>Look at slot 0 only when the heap is not empty:</p><div class="project-code"><pre class="code-block">while (on.n &gt; 0 &amp;&amp;
+       on.v[0] &lt;= start) {
+    pop(&amp;on);
+}</pre></div></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include line
+// struct heap: v and n
+// push: as in Lesson 25.3
+// pop: as in Lesson 25.4
+// main: an empty heap; most is 0
+//     ask Start?; while it is not 0:
+//         ask End?
+//         pop each end at most start
+//         push the end
+//         show Rooms in use:
+//         keep the most
+//         ask Start? again
+//     show Rooms needed:
+//     return line</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>A loop that asks again until a value says stop (<a href="../../decisions-loops/lesson-6/">Lesson 3.6</a>)</li>
+<li>A function that changes a struct through its address (<a href="../../structs/lesson-3/">Lesson 10.3</a>)</li>
+<li>Putting a key into a heap (<a href="../lesson-3/">Lesson 25.3</a>), and taking the top out (<a href="../lesson-4/">Lesson 25.4</a>)</li>
+</ul>
+<p>The first line of your program includes <code>stdio.h</code> for printf and scanf.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-heaps-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-heaps-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-heaps-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-heaps-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-heaps-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-heaps-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+
+struct heap {
+    int v[50];
+    int n;
+};
+
+void push(struct heap *h, int x) {
+    int i = h-&gt;n;
+    h-&gt;v[i] = x;
+    h-&gt;n++;
+    while (i &gt; 0) {
+        int p = (i - 1) / 2;
+        if (h-&gt;v[p] &lt;= h-&gt;v[i]) {
+            return;
+        }
+        int t = h-&gt;v[p];
+        h-&gt;v[p] = h-&gt;v[i];
+        h-&gt;v[i] = t;
+        i = p;
+    }
+}
+
+int pop(struct heap *h) {
+    int top = h-&gt;v[0];
+    h-&gt;n--;
+    h-&gt;v[0] = h-&gt;v[h-&gt;n];
+    int i = 0;
+    while (2 * i + 1 &lt; h-&gt;n) {
+        int c = 2 * i + 1;
+        if (c + 1 &lt; h-&gt;n &amp;&amp;
+            h-&gt;v[c + 1] &lt; h-&gt;v[c]) {
+            c = c + 1;
+        }
+        if (h-&gt;v[i] &lt;= h-&gt;v[c]) {
+            return top;
+        }
+        int t = h-&gt;v[i];
+        h-&gt;v[i] = h-&gt;v[c];
+        h-&gt;v[c] = t;
+        i = c;
+    }
+    return top;
+}
+
+int main(void) {
+    // When each room frees up.
+    struct heap on = {{0}, 0};
+    int most = 0;
+    int start = 0;
+    int end = 0;
+    printf(&quot;Start? &quot;);
+    scanf(&quot;%d&quot;, &amp;start);
+    while (start != 0) {
+        printf(&quot;End? &quot;);
+        scanf(&quot;%d&quot;, &amp;end);
+        while (on.n &gt; 0 &amp;&amp;
+               on.v[0] &lt;= start) {
+            pop(&amp;on);
+        }
+        push(&amp;on, end);
+        if (on.n &gt; most) {
+            most = on.n;
+        }
+        printf(&quot;Rooms in use: %d\n&quot;,
+               on.n);
+        printf(&quot;Start? &quot;);
+        scanf(&quot;%d&quot;, &amp;start);
+    }
+    printf(&quot;Rooms needed: %d\n&quot;,
+           most);
+    return 0;
+}</pre>
+<p>The heap on holds the end of each meeting that is on, so its slot 0 is the next room to free up. Each meeting pops the ends that are over, and pushes its own end: about log₂ n steps for each, in place of a look at every meeting before it.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["9", "11", "9", "10", "10", "12", "11", "13", "12", "13", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "Rooms needed: 2\n"]}, {"lines": ["0"], "turns": ["Start? ", "Rooms needed: 0\n"]}, {"lines": ["8", "9", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "Rooms needed: 1\n"]}, {"lines": ["1", "10", "2", "9", "3", "8", "4", "7", "5", "6", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 4\nStart? ", "End? ", "Rooms in use: 5\nStart? ", "Rooms needed: 5\n"]}, {"lines": ["1", "2", "2", "3", "3", "4", "4", "5", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 1\nStart? ", "Rooms needed: 1\n"]}, {"lines": ["9", "17", "10", "11", "10", "12", "11", "13", "12", "15", "13", "14", "16", "18", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "Rooms needed: 3\n"]}, {"lines": ["5", "20", "6", "7", "6", "8", "7", "9", "8", "10", "9", "21", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "Rooms needed: 3\n"]}, {"lines": ["8", "13", "9", "15", "9", "13", "9", "10", "12", "17", "14", "17", "14", "20", "0"], "turns": ["Start? ", "End? ", "Rooms in use: 1\nStart? ", "End? ", "Rooms in use: 2\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 4\nStart? ", "End? ", "Rooms in use: 4\nStart? ", "End? ", "Rooms in use: 3\nStart? ", "End? ", "Rooms in use: 4\nStart? ", "Rooms needed: 4\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="^(?&lt;![\s\S])Rooms in use: \d+\nStart\? ?(?![\s\S])"><span>A Rooms in use line is not what the page wanted. Before you count, do you take out the end of every meeting that is over, an end at most the new start? Does the count take in the new meeting too?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?&lt;![\s\S])Rooms needed: \d+\n?(?![\s\S])"><span>The Rooms needed line is not what the page wanted. It shows the most rooms that were in use at once, after any meeting, and 0 when no meeting came.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*(?:Start|End)\? $)"><span>This line is not what the page wanted. Compare it with the example at the top: the questions are Start? and End?, each meeting gets one line Rooms in use:, and the last line is Rooms needed:.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does your program pop only when the heap is not empty? And does it use no more than 50 slots?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop that reads meetings stop when Start is 0? And does each loop that pops stop when the heap is empty, or the top is later than the start?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop that reads meetings stop when Start is 0? And does each loop that pops stop when the heap is empty, or the top is later than the start?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after the 0 that ends the meetings. Stop reading there.</span></template>
+<template data-hint-general><span>Compare the questions and the Rooms lines with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: a heap of end times that says how many rooms the meetings need.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 25 task: jobs in turn</a><a href="../">Back to Chapter 25 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/bdc63a9fdb37a16c302728b302c3c3487d102ec8">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
