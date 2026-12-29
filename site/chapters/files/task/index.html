@@ -7,16 +7,16 @@
 <title>Chapter 13 task: a file with a check · Chapter 13 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=094c52e52b7c">
-<link rel="stylesheet" href="../../../c-foundry.css?v=094c52e52b7c">
-<script src="../../../theme.js?v=094c52e52b7c"></script>
-<script type="module" src="../../../app.mjs?v=094c52e52b7c"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=fedb39272582">
+<link rel="stylesheet" href="../../../c-foundry.css?v=fedb39272582">
+<script src="../../../theme.js?v=fedb39272582"></script>
+<script type="module" src="../../../app.mjs?v=fedb39272582"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 13: Files</a> <span>Chapter task</span></p>
@@ -225,6 +225,7 @@ int main(void) {
 </div>
 </div>
 <script type="application/json" data-task-inputs>[{"lines": ["1000", "70000", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Read: 1000 70000\n"]}, {"lines": ["0"], "turns": ["Number? ", "Read:\n"]}, {"lines": ["4294967295", "0"], "turns": ["Number? ", "Number? ", "Read: 4294967295\n"]}, {"lines": ["305419896", "258", "16777216", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Number? ", "Read: 305419896 258 16777216\n"]}, {"lines": ["7", "7", "0"], "turns": ["Number? ", "Number? ", "Number? ", "Read: 7 7\n"]}]</script>
+<template data-task-hint data-phase="source" data-when-code="#include\s*&lt;stdio\.h&gt;(?![\s\S]*\bn\s*=\s*load\s*\(\s*nums\s*\)\s*;)"><span>Keep the line n = load(nums); in main. The task is to write save, so that load reads the numbers back from the file.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Read: 3892510720"><span>The bytes stand in the other order. load reads the lowest byte first, so b[0] should hold the lowest byte.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Damaged file\n?(?![\s\S])"><span>load found the file damaged. Does save write 4 bytes for each number, then the check byte, and close the file?</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped before its end. Does each loop use only the places 0 to 3 of b?</span></template>

@@ -283,6 +283,7 @@ const PART = process.env.PART || 'all';
       'hash-tables': async () => starters(),
       'search-trees': async () => starters(),
       'heaps': async () => starters(),
+      'graphs': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {

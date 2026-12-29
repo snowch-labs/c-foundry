@@ -322,7 +322,7 @@ class TypedLessons(unittest.TestCase):
             sources.append(source)
         for case, verdict in zip(task['attempts'], self.verdicts(sources, spec), strict=True):
             with self.subTest(task=task['lesson'], case=case['name']):
-                self.assertEqual((verdict['pass'], verdict['phase']), (False, case['phase']))
+                self.assertEqual((verdict['pass'], verdict['phase'], verdict.get('after')), (False, case['phase'], case.get('after')))
                 hint = words[verdict['hint']] if verdict['hint'] >= 0 else ''
                 self.assertTrue(hint.startswith(case['hint']) if case['hint'] else not hint, hint)
 
