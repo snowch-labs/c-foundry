@@ -57,7 +57,8 @@ To roll back, revert a commit on main and let the deploy run:
 2. Open a pull request that reverts it. If later changes build on it,
    revert those too, newest first. If the revert conflicts, keep removed
    files removed and adjust the tests in the same pull request.
-3. Merge it once `course` and `runtime` pass. The deploy runs and
+3. Merge it once `course` and `runtime` pass and, as for any change to what
+   learners see, a licensing pass is recorded on it. The deploy runs and
    replaces the live site. Nothing rolls back by itself.
 
 A revert needs the runtime version that `runtime.json` then names. That
@@ -126,22 +127,28 @@ checks stay manual.
 ## Licensing pass before a merge
 
 The owner decided this on 2026-12-29, in
-[issue #156](https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186070256).
+[issue #156](https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186070256):
+a pull request that adds or changes what learners see, or what the course
+distributes, needs an independent licensing pass before it merges,
+recorded on the pull request. Test-only and internal changes, which change
+nothing learners see and nothing the course distributes, need none.
 
-A pull request that adds or changes what learners see, or what the course
-distributes, needs an independent licensing pass before it merges. That
-covers lesson and page text, code shown to learners, manual pages, pictures,
-notices, file lists and anything else under `site/` that ships.
+What learners see and what the course distributes covers everything under
+`site/` and `runtime.json`: lesson and page text, code shown to learners,
+manual pages, pictures, notices, file lists and runtime moves. A revert of
+such a change is such a change too.
 
-- A separate reviewer does the pass, not whoever built the change. An agent
-  doing it works read-only: it edits, pushes and merges nothing.
+- The reviewer is a fresh, read-only reviewer with separate context and no
+  part in building the change. An agent doing it edits, pushes and merges
+  nothing.
 - It checks the pull request against shared's `docs/licensing-checklist.md`
   and `conformance/rules.json`, at the shared revision pinned in `build.py`.
-- It posts its verdict on the pull request. That comment is the record.
-- If commits that change learner-visible files are added after the pass,
-  the reviewer checks those commits too and posts again before the merge.
-  A merge from main that changes none of the pull request's own files does
-  not need a new pass.
+- It posts its verdict on the pull request, naming the commit and the
+  shared revision it checked. That comment is the record.
+- The pull request merges only after a verdict of pass. A blocker holds
+  the merge until it is fixed and checked again.
 
-Changes only to tests, CI, build scripts or these documents need no
-licensing pass.
+Working practice: if commits that change what learners see, or what the
+course distributes, are added after the pass, the reviewer checks those
+commits and posts again before the merge. A merge from main that changes
+none of the pull request's own files needs no new pass.
