@@ -476,6 +476,8 @@ function browserStorage() {
 // offerAfter: a selector, or a function returning an element, after which
 //   built() and needSet() put their notice (the lesson's status line).
 // frameMs: how long to wait for the frame to load; waitMs: how long to wait for each answer from the frame or the course;
+//   countMs: how long the course's count of its own missing bytes may take in all,
+//   on a slow device while Linux starts, before the panel says the size is unknown;
 //   slowMs: for a check or a removal of all files;
 //   checkMs: for the last look at the size after a click; stallMs: how long a
 //   save may finish no file before the panel says so; askMs: the same before
@@ -484,7 +486,7 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   dialog = '#app-status-dialog', after = '#course-status', control = '#app-status-open', text: custom = {},
   appId = 'course', stop = null, course = null, exportsWork = false, addons: showAddons = true, offerAfter = '[data-offline-offer-after]',
   storage = browserStorage(), online = () => globalThis.navigator?.onLine !== false,
-  frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, askMs = 5000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
+  frameMs = 65_000, waitMs = 10_000, countMs = 60_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, askMs = 5000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
   const together = course?.whole === true, base = {...defaultRuntimeText, ...(together ? wholeCourseText : {})};
   const text = {...base, ...custom, saved: {...base.saved, ...custom.saved},
     status: {...defaultRuntimeText.status, ...custom.status}};
@@ -592,7 +594,8 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     capabilities: capabilities(null), warning: null, damaged: false, bad: false, usage: null, version: null, base: null,
     persisted: null, saving: null, paused: null, again: [], free: null,
     // The bytes of the course's own lessons that are not here yet. null: not known.
-    own: together ? null : 0};
+    // counting: that count takes longer than waitMs, and the panel still waits for it.
+    own: together ? null : 0, counting: false};
   const status = $('runtime-offline-status');
   const setHeader = value => { if (header) header.dataset.runtimeState = value; };
   // A failure of an action here, in plain words. An unknown one is not a
@@ -668,8 +671,16 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // Nothing that can be tapped shows for a moment after that button, so that a
   // double click or a double tap on it does nothing else.
   let holdUntil = 0, held = null;
+  // While the course's count of its lessons is slow, the part stays as it is in
+  // its first seconds, and settles once the count ends.
+  let settleAfterCount = false;
+  const checkingNow = () => state.read === 'ok' && together && state.own === null && state.counting;
   const settle = () => {
     if (settled) return;
+    if (checkingNow() && !state.busy) {
+      settleAfterCount = true;
+      return;
+    }
     const left = holdUntil - Date.now();
     clearTimeout(held);
     if (left > 0) {
@@ -697,7 +708,15 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   }
   function render() {
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
-    const ready = state.read === 'ok';
+    // The course's count of its lessons is slow, and its size is still to come:
+    // the part shows what it shows while it reads the device, folded as then.
+    const checking = checkingNow();
+    const ready = state.read === 'ok' && !checking;
+    if (checking && settled && !state.busy) {
+      settled = false;
+      section.dataset.settling = '';
+      settleAfterCount = true;
+    }
     if (state.busy || state.read === 'failed') settle();
     if (state.busy && !asked) reveal(true);
     // The runtime is here in full, and only the course's own lessons are not.
@@ -712,7 +731,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     // A version with a warning cannot be saved, so the warning stands alone.
     write(status, !asked ? (closed ? text.cannotSave : was ? text.wasSaved : state.warning ? '' : state.damaged ? text.damaged
       : state.bad ? text.saved.partial : text.canSave)
-      : state.message ?? (state.read === 'reading' ? text.reading : !ready ? state.readError
+      : state.message ?? (state.read === 'reading' || checking ? text.reading : !ready ? state.readError
       : state.blocked ? plainError('storage-blocked').message : state.paused ?? (state.damaged ? text.damaged : lessonsLeft ? text.lessonsLeft : text.saved[state.saved])));
     if (!saving && asked) tell(status.textContent);
     $('runtime-saved-icon').toggleAttribute('hidden', !complete || !asked);
@@ -1116,6 +1135,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       render();
       let moved = false;  // whether the course changed after this page was opened
       outcome.lessons = await Promise.resolve().then(() => course.save()).then(value => value !== false, error => { moved = error?.code === 'changed'; return false; });
+      ownChanged();
       if (outcome.lessons && together) state.own = 0;
       state.busy = false;
       if (together) outcome.message = outcome.lessons ? text.savedAll : moved ? text.lessonsChanged : text.lessonsFailed;
@@ -1331,6 +1351,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     let message = keptOnly ? text.removedKept : text.removed;
     try { await within(Promise.resolve(course?.remove?.()), slowMs); }
     catch { message += ' ' + text.removedCourseFailed; }
+    // What was counted before is no longer so.
+    ownChanged();
+    if (together) state.own = null;
     await reread(opened);
     await readOwn();
     return message;
@@ -1478,8 +1501,13 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     if (!state.busy) await readFiles();
     return state.read === 'ok' ? state.usage : null;
   }
-  async function readOwn() {
-    if (together) state.own = await ownMissing();
+  // The course's own count, for the panel: this waits for it up to waitMs,
+  // and a later answer shows when it comes.
+  function readOwn() {
+    if (!together) return Promise.resolve();
+    const known = ownMissing();
+    let timer;
+    return Promise.race([known, new Promise(resolve => { timer = setTimeout(resolve, waitMs); })]).finally(() => clearTimeout(timer));
   }
   // Whether the site says this version may be saved.
   async function hosted() {
@@ -1487,10 +1515,59 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     return savable();
   }
   // The course's own bytes still missing, or null when that is not known.
+  // One count runs at a time, and all who ask share it (shared#138): opening
+  // Settings asks twice. A count may look up every file of the course, and on
+  // a slow device, while Linux starts, that can take longer than waitMs. The
+  // part then goes on saying that it checks, and waits for the same count, up
+  // to countMs in all. A count that fails after waitMs is tried once more, in
+  // the time that is left. One that is still running after countMs goes on, and
+  // the next count waits for it rather than start another beside it.
+  // A count that began before the lessons were saved or removed is not used.
+  let ownTurn = 0, asking = null;  // asking: the course's count running now, {turn, answer}
+  const ownChanged = () => { ownTurn++; };
+  function missing() {
+    if (!asking) {
+      const now = asking = {turn: ownTurn, answer: Promise.resolve().then(() => course.missingBytes())};
+      now.answer.then(() => {}, () => {}).then(() => { if (asking === now) asking = null; });
+    }
+    return asking;
+  }
+  // The count's answer, {value} or {error}, or null when ms pass first.
+  async function by(answer, ms) {
+    let timer;
+    const late = new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, ms), null); });
+    try { return await Promise.race([answer.then(value => ({value}), error => ({error: error ?? true})), late]); }
+    finally { clearTimeout(timer); }
+  }
+  const counted = value => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : null;
+  const countOwn = once(async () => {
+    const end = Date.now() + countMs, slow = setTimeout(() => { state.counting = true; render(); }, waitMs);
+    let value = null, run = null;
+    try {
+      for (let tried = false; ;) {
+        run = missing();
+        const result = await by(run.answer, end - Date.now());
+        if (!result) break;
+        if (asking === run) asking = null;
+        // The lessons were saved or removed meanwhile: count again.
+        if (run.turn !== ownTurn) continue;
+        if (!result.error) { value = counted(result.value); break; }
+        if (tried || !state.counting || !online()) break;
+        tried = true;
+      }
+    } finally {
+      clearTimeout(slow);
+      state.counting = false;
+      // Not over what a save or a removal since has said.
+      if (together && run?.turn === ownTurn) state.own = value;
+      if (settleAfterCount) { settleAfterCount = false; settle(); }
+      render();
+    }
+    return value;
+  });
   async function ownMissing() {
     if (!course?.missingBytes) return 0;
-    const value = await within(Promise.resolve().then(() => course.missingBytes()), waitMs).catch(() => null);
-    return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : null;
+    return countOwn();
   }
   // After the learner's first successful build: offer the rest (OU-15,
   // OU-16), or, when the course pins a new version and the learner saved an
@@ -1504,7 +1581,6 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const usage = await current();
     if (!usage || state.busy || !await hosted()) return false;
     const own = await ownMissing();
-    if (together) state.own = own;
     if (own === null || state.busy) return false;
     const missing = () => { const plan = price(); return plan && {plan, bytes: plan.missing + own}; };
     if (!(missing()?.bytes > 0)) return false;
