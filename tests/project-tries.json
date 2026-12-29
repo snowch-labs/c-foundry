@@ -687,6 +687,24 @@
   {
    "project": "list-that-is-fast",
    "step": 2,
+   "name": "the bucket worked out before grow",
+   "from": 2,
+   "replace": [
+    [
+     "int add(int id, char *name, int age) {\n    int looks = 0;",
+     "int add(int id, char *name, int age) {\n    int k = id % size;\n    int looks = 0;"
+    ],
+    [
+     "    int k = id % size;\n    m->next",
+     "    m->next"
+    ]
+   ],
+   "phase": "output",
+   "hint": "find found no id 12, which add took just as the buckets grew from 8 to 16."
+  },
+  {
+   "project": "list-that-is-fast",
+   "step": 2,
    "name": "grow says it failed",
    "from": 2,
    "replace": [
