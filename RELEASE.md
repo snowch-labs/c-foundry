@@ -150,5 +150,4 @@ such a change is such a change too.
 
 Working practice: if commits that change what learners see, or what the
 course distributes, are added after the pass, the reviewer checks those
-commits and posts again before the merge. A merge from main that changes
-none of the pull request's own files needs no new pass.
+commits and posts again before the merge.
