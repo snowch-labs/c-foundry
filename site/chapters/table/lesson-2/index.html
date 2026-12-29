@@ -362,12 +362,13 @@ int main(void) {
 9: wrong
 Books: 2</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*char title\[12\];[\s\S]*snprintf\(b-&gt;title, 12,)">Keep title and the snprintf of add as they are, with room for 11 letters and the zero byte. add should refuse a title that does not fit, not make the room larger.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line put(&amp;s, 5, "Emma", 1815);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the id of Emma from 5 to 6, and Output did not show what the page wanted. Keep the other checks and the books as they are. Does add refuse a title of more than 11 letters?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5:\ ok\
 8:\ ok\
 9:\ ok\
-Books:\ 3(?![\s\S])" data-when-source="&quot;Frankenstein&quot;">Frankenstein, with 12 letters, still gets in, cut by snprintf to 11. Does a line of add refuse a title longer than the longest that fits in title, 11 letters, before anything is copied?</template>
+Books:\ 3(?![\s\S])" data-when-source="(?&lt;![\s\S])(?=[\s\S]*&quot;Frankenstein&quot;)(?=[\s\S]*char title\[12\];)(?=[\s\S]*snprintf\(b-&gt;title, 12,)">Frankenstein, with 12 letters, still gets in, cut by snprintf to 11. Does a line of add refuse a title longer than the longest that fits in title, 11 letters, before anything is copied?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])5: ok\n8: wrong\n9: wrong\nBooks: 1(?![\s\S])">Middlemarch has 11 letters, and it fits: title has room for 11 letters and the zero byte. Which length is the first one that does not fit?</template>
 <template data-hint-general>title has room for 11 letters and the zero byte. Does add refuse a title of more than 11 letters, before it copies anything?</template>
 <template data-fix-pass>add now refuses a title that would not fit, so the shelf never holds a title that was cut.</template>

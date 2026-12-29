@@ -297,7 +297,7 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 27 is planned');
+    assert.equal(done.title, 'Chapter 28 is planned');
     assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
     assert.equal(done.href, 'chapters/first-gpu/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());
