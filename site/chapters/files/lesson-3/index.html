@@ -110,7 +110,7 @@ int main(void) {
 <p>The program handed back 1 from main, so the status line says that it exited with status 1. That tells whoever started the program that something went wrong.</p>
 <p>Without the check, line 10 would give NULL to fgets. fgets would then use the address that leads nowhere, and the program would stop with a segmentation fault, as in Lesson 7.6.</p>
 <h3>Watch for</h3>
-<p>A file can be missing for other reasons too, such as a wrong name. The check is the same for each.</p>
+<p>A file can be missing for other reasons too, such as a wrong name. The check is the same for each. The manual page for <code>fopen</code> says in its <a href="?manual=fopen.3&amp;manual-at=return-value" data-manual-page="fopen.3" data-manual-anchor="return-value">Return value</a> section that <code>fopen</code> then also sets a number named errno, which says why.</p>
 <p class="takeaway"><strong>Remember:</strong> Before you use a file, check that fopen did not hand back NULL.</p>
 </div>
 <details class="lesson-try" open>

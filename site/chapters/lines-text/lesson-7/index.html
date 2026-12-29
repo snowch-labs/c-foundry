@@ -107,7 +107,7 @@ scanf(&quot;%19s&quot;, word);</code></pre>
 <p>After them, the program can ask for the number again.</p>
 <h3>Watch for</h3>
 <p>These lines take one word away. If more words may come, read the whole line with <code>fgets</code> and find the digits in it.</p>
-<p>When no more input comes at all, <code>scanf</code> hands back a number below 0. A loop that asks again must end then, or it asks for ever.</p>
+<p>When no more input comes at all, <code>scanf</code> hands back a number below 0. A loop that asks again must end then, or it asks for ever. The manual page for <code>scanf</code> calls this number EOF, and describes it in its <a href="?manual=scanf.3&amp;manual-at=return-value" data-manual-page="scanf.3" data-manual-anchor="return-value">Return value</a> section.</p>
 <p class="takeaway"><strong>Remember:</strong> Look at what scanf hands back before you use the number. After a 0, read the word away and ask again.</p>
 </div>
 <details class="lesson-try" open>

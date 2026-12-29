@@ -140,7 +140,7 @@ int main(void) {
 <pre class="code-block">qsort(t, 4, sizeof t[0], by_id);</pre>
 <p>A table that keeps its rows sorted by id finds any row in about log₂ n looks: 20 for a million rows. A database keeps an order like this for each column that it searches fast.</p>
 <h3>Watch for</h3>
-<p>bsearch does not say where a missing row would go. For that, use a search like place in <a href="../lesson-4/">Lesson 17.4</a>.</p>
+<p>bsearch does not say where a missing row would go. For that, use a search like place in <a href="../lesson-4/">Lesson 17.4</a>. When several rows match the key, the manual page for <code>bsearch</code> says in its <a href="?manual=bsearch.3&amp;manual-at=return-value" data-manual-page="bsearch.3" data-manual-anchor="return-value">Return value</a> section that any one of them can come back.</p>
 <p class="takeaway"><strong>Remember:</strong> bsearch finds a row that is the same as the key in a sorted array, in about log₂ n looks. It hands back the row’s address, or NULL when no row is the same.</p>
 </div>
 <details class="lesson-try" open>
