@@ -63,9 +63,12 @@ async function main() {
     await page.click('#runtime-look');
     await says(page, /^This course is not saved on this device\./);
     // When Save stays off, say what the panel says, so that a failure names its cause (issue 147).
-    await page.locator('#runtime-save:enabled').waitFor().catch(async error => {
+    // The shared shell may wait up to 60 s for the size of the lessons on a slow machine (shared issue 138).
+    await page.locator('#runtime-save:enabled').waitFor({timeout: 75_000}).catch(async error => {
+      // A page that has crashed cannot be read: then say so, with the wait's own error.
       const panel = await page.evaluate(() => ['#runtime-offline-status', '#runtime-size', '#runtime-save-note', '#runtime-retry']
-        .map(name => { const node = document.querySelector(name); return `${name}: ${node?.hidden ? '(hidden) ' : ''}${node?.textContent ?? '(none)'}`; }));
+        .map(name => { const node = document.querySelector(name); return `${name}: ${node?.hidden ? '(hidden) ' : ''}${node?.textContent ?? '(none)'}`; }))
+        .catch(problem => { throw new Error('Save did not turn on, and the page could not be read: ' + problem.message, {cause: error}); });
       throw new Error('Save did not turn on. The panel says:\n  ' + panel.join('\n  '), {cause: error});
     });
     report.size = await page.textContent('#runtime-size');
