@@ -292,7 +292,7 @@ void walk(int s) {
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-graphs-3" data-fix data-fix-no-warnings data-fix-variant-pattern="meet\(0, 1\);" data-fix-variant-replacement="meet(3, 2);" data-fix-variant-find="the line meet(0, 1);" data-fix-variant-change="meet(0, 1) to meet(3, 2)" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-graphs-3" data-fix data-fix-no-warnings data-fix-variant-pattern="meet\(3, 4\);" data-fix-variant-replacement="meet(2, 4);" data-fix-variant-find="the line meet(3, 4);" data-fix-variant-change="meet(3, 4) to meet(2, 4)" aria-label="Fix this code">
 <p data-fix-goal>The program should show the fewest links from person 0 to each person: Steps: 0 1 2 1 2. Person 2 knows person 1, who knows 0. But Output shows 3 for person 2.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -350,10 +350,10 @@ int main(void) {
     printf(&quot;\n&quot;);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>Steps: 0 3 2 1 2</pre>
+<pre data-fix-variant-target hidden>Steps: 0 1 2 1 3</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line meet(0, 1);.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed meet(0, 1) to meet(3, 2), and Output did not show the fewest links. Does the loop look at the people in the order they joined the line, the first one first?</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line meet(3, 4);.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed meet(3, 4) to meet(2, 4), and Output did not show the fewest links. Does the loop look at the people in the order they joined the line, the first one first?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Steps:\ 0\ 1\ 3\ 1\ 2(?![\s\S])" data-when-source="line\[n - 1\]">Line 41 takes the person who joined the line last, so the walk goes deep along 0, 3, 4 and finds 2 there, three links away. Which person should the loop look at next, so that the nearest people come first?</template>
 <template data-hint-general>The walk finds the fewest links only when it looks at the people in the order they were found: a queue, first in, first out. Which person does the loop take each time round?</template>
 <template data-fix-pass>The loop now takes the people in the order they joined the line, so each person is found by the fewest links.</template>

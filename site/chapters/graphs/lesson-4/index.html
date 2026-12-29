@@ -209,7 +209,7 @@ void visit(int p, int g) {
 <li class="step" data-step="run">
 <h2 class="step-title" id="step-2">Run the program</h2>
 <div class="step-body">
-<p>Which group is place 5 in?</p>
+<p>Which places does visit(0) put in group 1?</p>
 <div class="lesson-card lesson-run">
 <div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 26.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
@@ -235,7 +235,7 @@ void visit(int p, int g) {
 <p>main starts a new group at each place that is in no group yet, so a place with no road, such as place 5, is a group of one.</p>
 <p>Each place is visited once and each list is walked once: O(n + r), as in <a href="../lesson-3/">Lesson 26.3</a>. Both walks find every place a start can reach. BFS also finds the fewest roads; DFS needs no queue. A database uses the same walk to find rows that belong together, such as the customers of one household.</p>
 <h3>Watch for</h3>
-<p>group is an array outside main, so it starts with zeros, and nothing clears it again. A program that cleared group before each start would visit the places of the first group again from each of them, and count a group for every place.</p>
+<p>group is an array outside main, so it starts with zeros, and nothing clears it again. A program that cleared group at each place of main's loop, before the test on line 12, would find every place in no group, visit the first group again from each of its places, and count a group for every place.</p>
 <p class="takeaway"><strong>Remember:</strong> visit marks a place, then visits each place next to it that is not marked yet: it reaches every place the start can reach, deep first. A new start at each place that is not marked yet finds all the groups, also a place with no road.</p>
 </div>
 <details class="lesson-try" open>
