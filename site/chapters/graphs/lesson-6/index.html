@@ -27,7 +27,7 @@
 <svg viewBox="0 0 340 200" role="img" aria-label="The map of five places with the length of each road. 0 to 1 is 4 long, 0 to 2 is 1, 2 to 1 is 2, 1 to 3 is 5, 2 to 3 is 8, and 3 to 4 is 3."><path class="fig-box" d="M59.0 79.6 L131.0 40.4"/><path class="fig-box" d="M59.0 100.4 L131.0 139.6"/><path class="fig-box" d="M150.0 134.0 L150.0 46.0"/><path class="fig-box" d="M169.0 40.4 L241.0 79.6"/><path class="fig-box" d="M169.0 139.6 L241.0 100.4"/><path class="fig-box" d="M270.0 106.0 L300.0 154.0"/><text class="fig-under" x="89.3" y="54.5" text-anchor="middle">4</text><text class="fig-under" x="100.7" y="114.5" text-anchor="middle">1</text><text class="fig-under" x="138.0" y="95.0" text-anchor="middle">2</text><text class="fig-under" x="210.7" y="54.5" text-anchor="middle">5</text><text class="fig-under" x="199.3" y="114.5" text-anchor="middle">8</text><text class="fig-under" x="295.2" y="128.6" text-anchor="middle">3</text><rect class="fig-box" x="23" y="76" width="34" height="28" rx="3"/><text class="fig-name" x="40" y="96" text-anchor="middle">0</text><rect class="fig-box" x="133" y="16" width="34" height="28" rx="3"/><text class="fig-name" x="150" y="36" text-anchor="middle">1</text><rect class="fig-box" x="133" y="136" width="34" height="28" rx="3"/><text class="fig-name" x="150" y="156" text-anchor="middle">2</text><rect class="fig-box" x="243" y="76" width="34" height="28" rx="3"/><text class="fig-name" x="260" y="96" text-anchor="middle">3</text><rect class="fig-box" x="293" y="156" width="34" height="28" rx="3"/><text class="fig-name" x="310" y="176" text-anchor="middle">4</text></svg>
 <figcaption>The roads of main.c, with the length of each.</figcaption>
 </figure>
-<p>Each time round, shortest pops the shortest way that waits, to some place p. roads then looks at each road from p, on lines 78 to 88: a way to q through p that is shorter than dist[q] takes its place, and goes in the heap. A way that comes out longer than dist[p] is old, and is skipped.</p>
+<p>Each time round, shortest pops the shortest way that waits, to some place p. roads then looks at each road from p, on lines 78 to 88. A way that comes out longer than dist[p] is old, and is skipped.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -343,7 +343,7 @@ void shortest(int s) {
 </fieldset>
 <template data-feedback="A"><strong>You chose A. Output matches.</strong> The way to 1 through 2 is 1 + 2 = 3, shorter than the road of 4. From 1, the way to 3 is 3 + 5 = 8, shorter than 1 + 8 = 9 through 2, and 4 is 8 + 3 = 11.</template>
 <template data-feedback="B"><strong>You chose B.</strong> Those are the first ways found, with the fewest roads. A shorter way that comes later takes their place: through 2, place 1 is 1 + 2 = 3 away, not 4.</template>
-<template data-feedback="C"><strong>You chose C.</strong> That makes 1 shorter, but keeps the way to 3 found first. After 1 gets 3, roads(1) looks at the road from 1 again: 3 + 5 = 8 is shorter than 9.</template>
+<template data-feedback="C"><strong>You chose C.</strong> That makes 1 shorter, but keeps the way to 3 found first. After 1 gets 3, roads(1) looks at the road from 1 to 3: 3 + 5 = 8 is shorter than 9.</template>
 <template data-feedback=""><strong>Answer: From 0: 0 3 1 8 11.</strong> The way to 1 through 2 is 1 + 2 = 3, shorter than the road of 4. From 1, the way to 3 is 3 + 5 = 8, shorter than 1 + 8 = 9 through 2, and 4 is 8 + 3 = 11.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -381,7 +381,7 @@ void shortest(int s) {
 <tr><td>3 at 8</td><td>roads of 3: 4 at 11</td><td>0 3 1 8 11</td></tr>
 <tr><td>3 at 9</td><td>old: dist[3] is 8, skipped</td><td>0 3 1 8 11</td></tr>
 <tr><td>4 at 11</td><td>roads of 4: nothing shorter</td><td>0 3 1 8 11</td></tr></tbody></table></div>
-<p>shortest always takes the shortest way that waits. No road is shorter than 0, so a way found later, through a place still waiting, can only be as long or longer. So when a way to p comes out with dist[p], dist[p] is the shortest way: it never changes again. This way of finding the shortest ways is called Dijkstra's algorithm.</p>
+<p>roads lets a way to q through p in when it is shorter than dist[q]: it takes the place of dist[q], and goes in the heap. shortest always takes the shortest way that waits. No road is shorter than 0, so a way found later, through a place still waiting, can only be as long or longer. So when a way to p comes out with dist[p], dist[p] is the shortest way: it never changes again. This way of finding the shortest ways is called Dijkstra's algorithm.</p>
 <p>Without a heap, a function can find the closest place that is not done with a look at every place, as closest does here. done[p] is 1 once the ways from p are looked at. With n looks each time, the walk takes O(n²): fine for a few places, as in the program to fix below.</p>
 <pre class="code-block">// The closest place not done yet.
 int closest(void) {
@@ -412,10 +412,10 @@ int closest(void) {
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-graphs-6" data-fix data-fix-no-warnings data-fix-variant-pattern="road\(2, 1, 3\);" data-fix-variant-replacement="road(2, 1, 4);" data-fix-variant-find="the line road(2, 1, 3);" data-fix-variant-change="the road from 2 to 1 from 3 to 4 km" aria-label="Fix this code">
-<p data-fix-goal>The program should show the shortest way from town 0 to each town: From 0: 0 5 2 6 8. But it shows 7 for town 1, though the way through town 2 is 2 + 3 = 5.</p>
+<p data-fix-goal>The program should show the shortest way from town 0 to each town: From 0: 0 5 2 6 7. But it shows 7 for town 1, though the way through town 2 is 2 + 3 = 5.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>From 0: 0 5 2 6 8</pre>
+<pre data-fix-target>From 0: 0 5 2 6 7</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -466,6 +466,7 @@ int main(void) {
     road(3, 1, 1);
     road(2, 3, 8);
     road(3, 4, 2);
+    road(2, 4, 5);
     for (int t = 0; t &lt; 5; t++) {
         dist[t] = INT_MAX;
     }
@@ -482,11 +483,11 @@ int main(void) {
     printf(&quot;\n&quot;);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>From 0: 0 6 2 7 9</pre>
+<pre data-fix-variant-target hidden>From 0: 0 6 2 7 7</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line road(2, 1, 3);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the road from 2 to 1 from 3 to 4 km, and Output did not show the shortest ways. Does reach put d in dist[b] whenever d is shorter than dist[b]?</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])From\ 0:\ 0\ 7\ 2\ 10\ 12(?![\s\S])" data-when-source="dist\[b\] == INT_MAX">Line 36 lets d in only when b has no way yet, so each town keeps the first way found. When should a new way to b take the place of dist[b]?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])From\ 0:\ 0\ 7\ 2\ 10\ 7(?![\s\S])" data-when-source="dist\[b\] == INT_MAX">Line 36 lets d in only when b has no way yet, so each town keeps the first way found. When should a new way to b take the place of dist[b]?</template>
 <template data-hint-general>A way found later can be shorter than the first one. Does reach put d in dist[b] whenever d is shorter, and not only for a town with no way yet?</template>
 <template data-fix-pass>reach now lets a shorter way take the place of a longer one, so each town gets its shortest way.</template>
 <template data-answer data-answer-lines="36"><p>Let d in whenever it is shorter:</p>

@@ -25,9 +25,9 @@
 <p>A group is the places that roads join, such as the places of one island. visit, in map.c, puts p in group g, and then calls itself for each place next to p that is in no group yet, as <a href="../../recursion/lesson-5/">Lesson 18.5</a> called a function twice. So it follows one road as far as it goes before it comes back: it goes deep first.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 340 130" role="img" aria-label="The map of eight places. 0, 1 and 2 are joined in a ring: 0 to 1, 1 to 2, and 2 back to 0. A road joins 3 and 4, and a road joins 6 and 7. Place 5 has no road."><path class="fig-box" d="M59.0 34.0 L91.0 34.0"/><path class="fig-box" d="M102.0 50.0 L83.0 88.0"/><path class="fig-box" d="M67.0 88.0 L48.0 50.0"/><path class="fig-box" d="M175.0 50.0 L175.0 88.0"/><path class="fig-box" d="M300.0 50.0 L300.0 88.0"/><rect class="fig-box" x="23" y="20" width="34" height="28" rx="3"/><text class="fig-name" x="40" y="40" text-anchor="middle">0</text><rect class="fig-box" x="93" y="20" width="34" height="28" rx="3"/><text class="fig-name" x="110" y="40" text-anchor="middle">1</text><rect class="fig-box" x="58" y="90" width="34" height="28" rx="3"/><text class="fig-name" x="75" y="110" text-anchor="middle">2</text><rect class="fig-box" x="158" y="20" width="34" height="28" rx="3"/><text class="fig-name" x="175" y="40" text-anchor="middle">3</text><rect class="fig-box" x="158" y="90" width="34" height="28" rx="3"/><text class="fig-name" x="175" y="110" text-anchor="middle">4</text><rect class="fig-box" x="223" y="56" width="34" height="28" rx="3"/><text class="fig-name" x="240" y="76" text-anchor="middle">5</text><rect class="fig-box" x="283" y="20" width="34" height="28" rx="3"/><text class="fig-name" x="300" y="40" text-anchor="middle">6</text><rect class="fig-box" x="283" y="90" width="34" height="28" rx="3"/><text class="fig-name" x="300" y="110" text-anchor="middle">7</text></svg>
-<figcaption>The roads of main.c. Place 5 has no road.</figcaption>
+<figcaption>The roads of main.c.</figcaption>
 </figure>
-<p>main starts a new group at each place that is in no group yet, on lines 12 to 15, and visit puts every place that the start can reach in it.</p>
+<p>The loop of main, on lines 11 to 16, counts the groups in groups, and calls visit for each new group.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -231,9 +231,10 @@ void visit(int p, int g) {
 <figcaption>Under each place, its group. Place 5 is a group of one.</figcaption>
 </figure>
 <p>visit(0) marks 0 and calls visit(1), which marks 1 and calls visit(2). From 2, the road back to 0 leads to a place that is in a group already, so visit stops there and returns. Because visit marks p before it goes on, each place is visited once, and the ring 0, 1, 2 does not make it go round and round. This walk is called depth-first search, DFS for short. The calls that are still open (<a href="../../recursion/lesson-2/">Lesson 18.2</a>) keep the way back, as the stack of <a href="../../stacks-queues/lesson-4/">Lesson 22.4</a> did.</p>
+<p>main starts a new group at each place that is in no group yet, so a place with no road, such as place 5, is a group of one.</p>
 <p>Each place is visited once and each list is walked once: O(n + r), as in <a href="../lesson-3/">Lesson 26.3</a>. Both walks find every place a start can reach. BFS also finds the fewest roads; DFS needs no queue. A database uses the same walk to find rows that belong together, such as the customers of one household.</p>
 <h3>Watch for</h3>
-<p>main gives group its zeros once, before the loop. A program that cleared group before each start would visit the places of the first group again from each of them, and count a group for every place.</p>
+<p>group is an array outside main, so it starts with zeros, and nothing clears it again. A program that cleared group before each start would visit the places of the first group again from each of them, and count a group for every place.</p>
 <p class="takeaway"><strong>Remember:</strong> visit marks a place, then visits each place next to it that is not marked yet: it reaches every place the start can reach, deep first. A new start at each place that is not marked yet finds all the groups, also a place with no road.</p>
 </div>
 <details class="lesson-try" open>
@@ -302,7 +303,7 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line share(4, 1);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed share(4, 1) to share(4, 6), and Output did not show the households. Does visit put c in home h before it visits the customers c shares a number with?</template>
-<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])" data-when-source="\}\n    home\[c\] = h;\n\}">visit puts c in home h only on line 25, after the loop. So visit(0) calls visit(3), which sees 0 in no home yet and calls visit(0) again, and so on until the calls fill the memory for calls. Where should visit mark c?</template>
+<template data-fix-hint data-phase="status" data-when-output="(?&lt;![\s\S])(?![\s\S])" data-when-source="\}\n    home\[c\] = h;\n\}">visit puts c in home h only on line 25, after the loop. So two customers who share a number call visit for each other again and again, because neither is in a home yet, until the calls fill the memory for calls. Where should visit mark c?</template>
 <template data-hint-general>visit must mark c before it goes on, so that a customer it comes back to is in a home already. Where does visit write home[c] = h?</template>
 <template data-fix-pass>visit now puts c in its home first, so a way back to c stops there, and each customer is visited once.</template>
 <template data-answer data-answer-lines="19-25"><p>Mark c first, before the loop:</p>

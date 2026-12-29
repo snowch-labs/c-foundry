@@ -27,7 +27,7 @@
 <svg viewBox="0 0 340 158" role="img" aria-label="Five tables with one-way roads. users to orders: orders refer to users. orders to lines and items to lines: lines refer to orders and to items. orders to bills: bills refer to orders."><path class="fig-arrow" d="M85 34 L133 34"/><path class="fig-head" d="M133 34 L121.0 40.5 L121.0 27.5 Z"/><path class="fig-arrow" d="M190.978 50 L267.022 108"/><path class="fig-head" d="M267.022 108 L253.5 105.9 L261.4 95.6 Z"/><path class="fig-arrow" d="M85 124 L255 124"/><path class="fig-head" d="M255 124 L243.0 130.5 L243.0 117.5 Z"/><path class="fig-arrow" d="M207 34 L255 34"/><path class="fig-head" d="M255 34 L243.0 40.5 L243.0 27.5 Z"/><rect class="fig-box" x="21" y="20" width="62" height="28" rx="3"/><text class="fig-name" x="52" y="40" text-anchor="middle">users</text><rect class="fig-box" x="21" y="110" width="62" height="28" rx="3"/><text class="fig-name" x="52" y="130" text-anchor="middle">items</text><rect class="fig-box" x="135" y="20" width="70" height="28" rx="3"/><text class="fig-name" x="170" y="40" text-anchor="middle">orders</text><rect class="fig-box" x="257" y="110" width="62" height="28" rx="3"/><text class="fig-name" x="288" y="130" text-anchor="middle">lines</text><rect class="fig-box" x="257" y="20" width="62" height="28" rx="3"/><text class="fig-name" x="288" y="40" text-anchor="middle">bills</text></svg>
 <figcaption>An arrow from a to b: table b refers to table a, so a must come first.</figcaption>
 </figure>
-<p>left[p], in map.c, counts the roads into p, and go adds 1 to it. sort first puts in order each table with no road into it. Then done, on lines 23 to 33, takes the tables of order one by one: each table after p has one road less to wait for, and one with nothing left goes last in order.</p>
+<p>left[p], in map.c, counts the roads into p, and go adds 1 to it. sort, on lines 35 to 49, uses left to put the tables in order, with done, on lines 23 to 33.</p>
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -288,8 +288,9 @@ int sort(int n) {
 <tr><td>orders</td><td>lines, bills</td></tr>
 <tr><td>lines</td><td>–</td></tr>
 <tr><td>bills</td><td>–</td></tr></tbody></table></div>
+<p>sort first puts in order each table with no road into it: users and items. Then done takes the tables of order one by one: each table after p has one road less to wait for, and one with nothing left goes last in order.</p>
 <p>A table goes in order only when every table it refers to is in order: left counts those that are still missing. So in order, every road leads forward. Such an order is called a topological order. Each road lowers one left once, so sort takes O(n + r).</p>
-<p>More than one order can be right: items could come before users. sort takes the tables with nothing to wait for in the order of their numbers.</p>
+<p>More than one order can be right: items could come before users. At the start, sort takes the tables with nothing to wait for in the order of their numbers, and later in the order done finds them.</p>
 <p>If orders referred to lines and lines to orders, the two would wait for each other in a loop, and neither would ever get to 0. sort then puts fewer than n tables in order, and main shows No order: no order exists.</p>
 <h3>Watch for</h3>
 <p>go(a, b) adds 1 to left[b], the table that waits. A road written the wrong way round, go(2, 0), would say that orders must wait for lines, and with go(0, 2) the two would make a loop.</p>
