@@ -332,15 +332,15 @@ enum kind { NUMBER, OTHER };
 
 // NUMBER when w has only digits
 enum kind kind_of(char *w) {
-    int len = strlen(w);
-    int digits = 0;
-    for (int i = 0; i &lt; len; i++) {
+    int n = strlen(w);
+    int count = 0;
+    for (int i = 0; i &lt; n; i++) {
         char c = w[i];
         if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) {
-            digits++;
+            count++;
         }
     }
-    if (digits &gt; 0) {
+    if (count &gt; 0) {
         return NUMBER;
     }
     return OTHER;
@@ -371,11 +371,11 @@ x3: other</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])tea:\ other\
 12:\ number\
 3x:\ number\
-x3:\ number(?![\s\S])" data-when-source="digits &gt; 0">Line 16 says NUMBER as soon as a word has one digit, so 3x and x3 are numbers too. How many of the characters of a number are digits?</template>
-<template data-hint-general>A number has only digits. Does kind_of compare the number of digits with the length of the whole word?</template>
+x3:\ number(?![\s\S])" data-when-source="count &gt; 0">Line 16 says NUMBER as soon as a word has one digit, so 3x and x3 are numbers too. How many of the characters of a number are digits?</template>
+<template data-hint-general>A number has only digits. Does kind_of compare count, the number of digits, with n, the length of the whole word?</template>
 <template data-fix-pass>kind_of now says number only when every character is a digit, so 3x and x3 are other.</template>
 <template data-answer data-answer-lines="16"><p>Compare the digits with the length:</p>
-<pre class="code-block">    if (digits == len) {</pre>
+<pre class="code-block">    if (count == n) {</pre>
 <p>Only a word whose every character is a digit is a number.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

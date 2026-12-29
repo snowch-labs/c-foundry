@@ -609,8 +609,8 @@ int isnum(char *w) {
         return 0;
     }
     for (int i = 0; i &lt; len; i++) {
-        char c = w[i];
-        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+        char ch = w[i];
+        if (ch &lt; &#x27;0&#x27; || ch &gt; &#x27;9&#x27;) {
             return 0;
         }
     }
@@ -687,7 +687,8 @@ Refused(?![\s\S])" data-when-source="w-&gt;n &lt; need\[k\]">Line 56 refuses onl
 <template data-hint-general>A command has exactly its number of words. Does which refuse a word too many, as well as a word too few?</template>
 <template data-fix-pass>which now refuses any number of words but the right one, so list all is refused.</template>
 <template data-answer data-answer-lines="56"><p>Refuse any number of words but the right one:</p>
-<pre class="code-block">        if (w-&gt;n != need[k]) {</pre></template>
+<pre class="code-block">        if (w-&gt;n != need[k]) {</pre>
+<p>list all, with one word too many, is then refused.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 28.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 28.6 Say where a line was refused</a></div>

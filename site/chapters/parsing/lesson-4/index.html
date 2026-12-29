@@ -523,8 +523,8 @@ int isnum(char *w) {
         return 0;
     }
     for (int i = 0; i &lt; len; i++) {
-        char c = w[i];
-        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+        char ch = w[i];
+        if (ch &lt; &#x27;0&#x27; || ch &gt; &#x27;9&#x27;) {
             return 0;
         }
     }
