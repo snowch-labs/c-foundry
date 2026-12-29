@@ -66,8 +66,7 @@ async function main() {
     await page.locator('#runtime-save:enabled').waitFor().catch(async error => {
       const panel = await page.evaluate(() => ['#runtime-offline-status', '#runtime-size', '#runtime-save-note', '#runtime-retry']
         .map(name => { const node = document.querySelector(name); return `${name}: ${node?.hidden ? '(hidden) ' : ''}${node?.textContent ?? '(none)'}`; }));
-      error.message += '\nThe panel says:\n  ' + panel.join('\n  ');
-      throw error;
+      throw new Error('Save did not turn on. The panel says:\n  ' + panel.join('\n  '), {cause: error});
     });
     report.size = await page.textContent('#runtime-size');
     await shot(page, 'settings-2');
