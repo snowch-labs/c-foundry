@@ -1138,7 +1138,7 @@
     },
     "LC-9": {
       "verdict": "meets",
-      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
+      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 with the tool at shared commit 0484b4f, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". The set was built with that tool and has not been built again at f7e5bbe, whose render.py and check.py are newer (shared pull request 131). f7e5bbe's check.py passes the committed set (\"20 pages OK\") and, tried on 2026-12-29 in a scratch copy with printf(3) added to left_out, reported \"left out printf(3): but it is in the set (printf.3)\". REVIEW.md records the decision."
     },
     "LC-10": {
       "verdict": "meets",
@@ -1170,7 +1170,7 @@
     },
     "LC-18": {
       "verdict": "partly",
-      "evidence": "The manual pages (pull request 133) had an independent licensing review before the merge (REVIEW.md, \"Linux manual pages to read here\"), and so did pull requests 28 and 32. A merge to main deploys, but pull requests 131, 135, 136, 145, 146, 149 and 151 record no licensing review (checked on 2026-12-29). Whether each merge that deploys needs one is the owner's question in the issue.",
+      "evidence": "The manual pages (pull request 133) had an independent licensing review before the merge (REVIEW.md, \"Linux manual pages to read here\"), and so did pull requests 28 and 32. A merge to main deploys. Of the 21 merges to main from 2026-12-28 to 2026-12-29 (#121 to #151, searched on 2026-12-29 in each body, comment and review for \"licensing review\", \"licensing look\" and \"independent licensing\"), only #133 records a licensing review. Whether each merge that deploys needs one is the owner's question in the issue.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/157"
     },
     "LC-19": {
@@ -1190,16 +1190,17 @@
       "evidence": "The one project whose manual ships is the Linux man-pages project. Each page's licence was read from its own SPDX header and from the LICENSES/ folder of the manpages source package, and Debian's copyright file agrees (LC-4). pages.json holds the strings that the build must find in each, or it stops."
     },
     "LC-23": {
-      "verdict": "meets",
-      "evidence": "The CUDA programming guide (docs.nvidia.com) is a link only (manuals.py CUDA_DOCS and MANUALS). The entries of the Manuals panel are one or two sentences that the course wrote for its own lessons, with its own examples (manuals.py ENTRIES)."
+      "verdict": "partly",
+      "evidence": "The CUDA programming guide (docs.nvidia.com), the GNU C manual, the GCC manual and the GDB manual are links only (manuals.py CUDA_DOCS and MANUALS; the owner's decision of 2026-12-28 in REVIEW.md). The entries of the Manuals panel are one or two sentences with the course's own examples, but no licence review recorded in a pull request has compared them with the vendors' text: the CUDA entries came with #125 and others with #131, neither with a licensing review (see LC-18).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/157"
     },
     "LC-24": {
       "verdict": "meets",
-      "evidence": "The course uses shared's manual-reader.mjs, copied unchanged (shell.sha256). It shows a page whole and unchanged with its notice at the end, and refuses a page whose notice is missing (\"This page is not shown\"). Each page's Source and licences block links to manuals/NOTICE.md. The reader and the set had the independent licensing review of pull request 133, and the shell import at f7e5bbe changes the reader in one line only: a fragment's file name may have ~ inside it, as Debian's names do (shared pull request 137)."
+      "evidence": "The course uses shared's manual-reader.mjs, copied unchanged (shell.sha256). It shows a page whole and unchanged with its notice at the end, and refuses a page whose notice is missing (\"This page is not shown\"). Each page's Source and licences block links to manuals/NOTICE.md. The reader and the set had the independent licensing review of pull request 133, and the shell import at f7e5bbe changes the reader in one check, with a comment: a fragment's file name may have ~ inside it, as Debian's names do (shared pull request 137)."
     },
     "LC-25": {
       "verdict": "partly",
-      "evidence": "This pull request's changes to shell.sha256, shared.sha256, course.sha256, pages.sha256 and the shared pin go to an independent review, recorded in the pull request. Earlier merges that changed course.sha256, pages.sha256 and site/course-files.json do not all record one: pull requests 131, 135 and 136 record no independent review (checked on 2026-12-29).",
+      "evidence": "This pull request's changes to shell.sha256, shared.sha256, course.sha256, pages.sha256 and the shared pin go to an independent review, recorded in the pull request. Earlier merges that changed course.sha256, pages.sha256 and site/course-files.json do not all record one: in #123, #128, #130, #131, #132, #136 and #150 no review is found in the body or comments (searched on 2026-12-29).",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/157"
     },
     "LC-26": {
@@ -1224,8 +1225,9 @@
       "evidence": "The manual pages were imported after the checklist: provenance and licences in pages.json, LICENCES.md and NOTICE.md, notices and the unmodified roff kept, and fclose(3) left out where the rights of a Debian patch were unclear (LC-9, the owner's decision of 2026-12-28). REVIEW.md, \"Provenance inventory\", records each source with its terms and duty. The shell is copied unchanged under shared's MIT licence."
     },
     "LCR-5": {
-      "verdict": "meets",
-      "evidence": "The deploy's live job compares every public file of the course with the reviewed bytes (\"Pages serves 373 files of c-foundry with the reviewed bytes\", deploy run 52485820913). Each page's \"Source and licences\" footer is plain HTML that opens without signing in or starting Linux. The runtime's files are runtime-linux's, which runtime_pin.py checks against its release."
+      "verdict": "partly",
+      "evidence": "The deploy's live job compares every public file of the course with the reviewed bytes (\"Pages serves 373 files of c-foundry with the reviewed bytes\", deploy run 52485820913), and each page's \"Source and licences\" footer is plain HTML that opens without signing in or starting Linux. The human check of the served files that the rule's reason names, a licence review recorded in the pull request, is missing for most merges: see LC-18.",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/157"
     },
     "LCR-6": {
       "verdict": "partly",
@@ -1252,7 +1254,7 @@
     },
     "LCR-11": {
       "verdict": "partly",
-      "evidence": "Where a licensing review was made, REVIEW.md and the pull request record its commit, findings and verdict, for example pull request 133 at 8bb89a4 and its re-check at 6bc15a7. Pull requests 131, 135, 136, 145, 146, 149 and 151 record none.",
+      "evidence": "Where a licensing review was made, REVIEW.md and the pull request record its commit, findings and verdict, for example pull request 133 at 8bb89a4 and its re-check at 6bc15a7. Of the 21 merges to main from 2026-12-28 to 2026-12-29 (#121 to #151, searched on 2026-12-29 in each body, comment and review for \"licensing review\", \"licensing look\" and \"independent licensing\"), only #133 records a licensing review.",
       "issue": "https://github.com/snowch-labs/c-foundry/issues/157"
     },
     "LCR-12": {
