@@ -152,15 +152,17 @@ async function verify(browser) {
     assert.doesNotMatch(second, /Planned/);
     const third = await parts.nth(2).ariaSnapshot();
     assert.match(third, /link "Chapter 16 Counting work"[^]*link "Chapter 17 Searching"[^]*link "Chapter 18 Recursion"[^]*link "Chapter 19 Sorting"[^]*link "Chapter 20 Trying, choosing, remembering"[^]*link "Project: a list in order Optional"/);
-    // Parts 2 and 3 end with their project, a link. Part 4 ends with a planned project: text, as a planned chapter is.
+    // Parts 2, 3 and 4 end with their project, a link.
     assert.match(second, /link "Project: high scores in a file Optional"'?:\s*- \/url: projects\/high-scores\/\s*$/);
     assert.match(third, /link "Project: a list in order Optional"'?:\s*- \/url: projects\/list-in-order\/\s*$/);
-    // Part 4 has Chapters 21 to 26, and plans its project.
+    // Part 4 has Chapters 21 to 26, and its project.
     const fourth = await parts.nth(3).ariaSnapshot();
     assert.match(fourth, /link "Chapter 21 Growing arrays and linked lists"[^]*link "Chapter 22 Stacks and queues"[^]*link "Chapter 23 Hash tables"[^]*link "Chapter 24 Search trees"[^]*link "Chapter 25 Heaps"[^]*link "Chapter 26 Graphs"/);
-    assert.doesNotMatch(fourth, /Chapter \d+[^\n]*Planned/);
-    assert.match(fourth, /- listitem: Optional project Planned\s*$/);
-    assert.equal(await page.locator('main [data-project]').count(), 3);
+    assert.doesNotMatch(fourth, /Planned/);
+    assert.match(fourth, /link "Project: a list that is fast Optional"'?:\s*- \/url: projects\/list-that-is-fast\/\s*$/);
+    // No part plans a project now: each one has its page, or the part has none.
+    assert.doesNotMatch(await page.locator('main').innerText(), /Optional project/);
+    assert.equal(await page.locator('main [data-project]').count(), 4);
     const planned = page.locator('.home-rows li:not(:has(a))');
     assert.equal(await planned.locator('button, input, [tabindex], [role]').count(), 0);
     assert.equal(await planned.count(), await planned.filter({hasText: 'Planned'}).count());
