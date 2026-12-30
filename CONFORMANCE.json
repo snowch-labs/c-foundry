@@ -577,7 +577,7 @@
     },
     "CDG-47": {
       "verdict": "meets",
-      "evidence": "The course ships 20 Linux man pages, man-pages 6.03 as Debian 12 packages them, in site/manuals/. Each page ends with its licence notice; the licence texts, unmodified sources, NOTICE.md and LICENCES.md are beside it. Licences were read in each page header before shipping, and fclose(3), whose Debian patch has no recorded licence, is left out. manual_set.py check runs on every build. The GNU C, GCC, GDB and CUDA manuals are links only. Record: REVIEW.md, \"2026-12-28 · Linux manual pages to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-28--linux-manual-pages-to-read-here"
+      "evidence": "The course ships 22 Linux man pages, man-pages 6.03 as Debian 12 packages them, in site/manuals/. Each page ends with its licence notice; the licence texts, unmodified sources, NOTICE.md and LICENCES.md are beside it. Licences were read in each page header before shipping, and fclose(3), whose Debian patch has no recorded licence, is left out. manual_set.py check runs on every build. The GNU C, GCC, GDB and CUDA manuals are links only. Records: REVIEW.md, \"2026-12-28 · Linux manual pages to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-28--linux-manual-pages-to-read-here, and \"2026-12-30 · rename(2) and remove(3) to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-30--rename2-and-remove3-to-read-here"
     },
     "CDG-48": {
       "verdict": "meets",
@@ -1128,7 +1128,7 @@
     },
     "LC-5": {
       "verdict": "meets",
-      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
+      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
     },
     "LC-6": {
       "verdict": "meets",
@@ -1144,7 +1144,7 @@
     },
     "LC-9": {
       "verdict": "meets",
-      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
+      "evidence": "Each of the 22 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
     },
     "LC-10": {
       "verdict": "meets",
@@ -1165,7 +1165,7 @@
     },
     "RRC-1": {
       "verdict": "meets",
-      "evidence": "The site holds lessons only: site/course-files.json lists 371 files (pages, scripts, the shared shell, the manual set and licences) and no runtime file. runtime.json holds the pin, runtime-linux v0.2.0-rc.5, which runtime-linux's own site serves."
+      "evidence": "The site holds lessons only: site/course-files.json lists 394 files (pages, scripts, the shared shell, the manual set and licences) and no runtime file. runtime.json holds the pin, runtime-linux v0.2.0-rc.5, which runtime-linux's own site serves."
     },
     "RRC-2": {
       "verdict": "meets",
@@ -1343,7 +1343,7 @@
     },
     "LC-11": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals is under the GFDL: the set is 20 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at e50fed6 in CI, which fails on a GFDL page without an approval record, and it passes."
+      "evidence": "No page in site/manuals is under the GFDL: the set is 22 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at the pinned e50fed6 in CI, which fails on a GFDL page without an approval record, and it passes."
     },
     "LC-12": {
       "verdict": "not-applicable",
@@ -1355,7 +1355,7 @@
     },
     "LC-14": {
       "verdict": "meets",
-      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at e50fed6: \"20 pages OK in site/manuals\"."
+      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at e50fed6 on 2026-12-30, with rename(2) and remove(3) added: \"22 pages OK in site/manuals\". The same day `build.sh --out` at e50fed6 rebuilt the 20 pages committed before, byte for byte."
     },
     "LC-15": {
       "verdict": "meets",
@@ -1372,7 +1372,7 @@
     },
     "LC-19": {
       "verdict": "meets",
-      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (LC-5). check.py at e50fed6 checks the header and the note, and it passes (manual_set.py check)."
+      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) (LC-5). check.py at the pinned e50fed6 checks the header and each note's date against pages.json, and it passes (manual_set.py check)."
     },
     "LC-20": {
       "verdict": "not-applicable",
@@ -1468,7 +1468,7 @@
     },
     "LC-26": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals has a diagram or a citation: the 20 man pages are text (searched the pages for <svg and <img on 2026-12-29), and pages.json declares no drawing tool. check.py at e50fed6 would fail on an undeclared one, and it passes."
+      "evidence": "No page in site/manuals has a diagram or a citation: the 22 man pages are text (searched the pages for <svg and <img on 2026-12-30), and pages.json declares no drawing tool. check.py at the pinned e50fed6 would fail on an undeclared one, and it passes."
     }
   }
 }
