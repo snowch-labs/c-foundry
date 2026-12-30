@@ -37,7 +37,7 @@ example that the tests build and run. It writes `site/manuals.mjs`, and the less
 entry shows. After changing an entry or a lesson's program, run `python3 -B manuals.py`, then `python3 -B build.py seal`.
 
 Some entries have a button that opens a manual page in the panel, to read without a connection. The pages are
-in `site/manuals/`: 20 pages of the Linux man-pages project, version 6.03, as Debian 12 ships them in `manpages-dev`
+in `site/manuals/`: 22 pages of the Linux man-pages project, version 6.03, as Debian 12 ships them in `manpages-dev`
 and `manpages`. Each page ends with its licence, its authors and a link to its unmodified source, which is in the
 same folder. `READ` in `manuals.py` says which page and which part of it each entry opens, and the button
 names that part, as in "Read printf(3) at DESCRIPTION". An entry of the Linux manual with a page has no link to

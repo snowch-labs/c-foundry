@@ -577,7 +577,7 @@
     },
     "CDG-47": {
       "verdict": "meets",
-      "evidence": "The course ships 20 Linux man pages, man-pages 6.03 as Debian 12 packages them, in site/manuals/. Each page ends with its licence notice; the licence texts, unmodified sources, NOTICE.md and LICENCES.md are beside it. Licences were read in each page header before shipping, and fclose(3), whose Debian patch has no recorded licence, is left out. manual_set.py check runs on every build. The GNU C, GCC, GDB and CUDA manuals are links only. Record: REVIEW.md, \"2026-12-28 · Linux manual pages to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-28--linux-manual-pages-to-read-here"
+      "evidence": "The course ships 22 Linux man pages, man-pages 6.03 as Debian 12 packages them, in site/manuals/. Each page ends with its licence notice; the licence texts, unmodified sources, NOTICE.md and LICENCES.md are beside it. Licences were read in each page header before shipping, and fclose(3), whose Debian patch has no recorded licence, is left out. manual_set.py check runs on every build. The GNU C, GCC, GDB and CUDA manuals are links only. Records: REVIEW.md, \"2026-12-28 · Linux manual pages to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-28--linux-manual-pages-to-read-here, and \"2026-12-30 · rename(2) and remove(3) to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-30--rename2-and-remove3-to-read-here"
     },
     "CDG-48": {
       "verdict": "meets",
@@ -1144,7 +1144,7 @@
     },
     "LC-9": {
       "verdict": "meets",
-      "evidence": "Each of the 20 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
+      "evidence": "Each of the 22 pages names its licence by an SPDX line whose text is in the manpages source package. fclose(3) was left out on the owner's decision of 2026-12-28: Debian's page has a paragraph from debian/patches/0001-fclose.3.patch (rejected upstream, Debian#67239, credited to H. S. Teoh in debian/changelog 3.19-1) whose licence is not recorded, and the only stanza that covers the patch, debian/* under GPL-2+, conflicts with the page's BSD-4-Clause-UC. pages.json lists it under left_out with the reason, and LICENCES.md shows it. Shared's tool enforces both: render.py stops the build if a left_out name is also a page of the set, and check.py (manual_set.py check, in CI) fails if a left_out entry has no reason, is not listed with its reason in LICENCES.md, or names a page that is in the set. Tried on 2026-12-28 at shared commit 0484b4f, whose tool is the same as the pinned commit's, with fclose(3) put back beside its left_out row: the build stopped (\"fclose(3) is both in the set (fclose.3) and left out\") and check.py reported \"left out fclose(3): but it is in the set (fclose.3)\". REVIEW.md records the decision."
     },
     "LC-10": {
       "verdict": "meets",
@@ -1343,7 +1343,7 @@
     },
     "LC-11": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals is under the GFDL: the set is 20 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at f7e5bbe in CI, which fails on a GFDL page without an approval record, and it passes."
+      "evidence": "No page in site/manuals is under the GFDL: the set is 22 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at the pinned e50fed6 in CI, which fails on a GFDL page without an approval record, and it passes."
     },
     "LC-12": {
       "verdict": "not-applicable",
@@ -1355,7 +1355,7 @@
     },
     "LC-14": {
       "verdict": "meets",
-      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at f7e5bbe: \"20 pages OK in site/manuals\"."
+      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at e50fed6 on 2026-12-30, with rename(2) and remove(3) added: \"22 pages OK in site/manuals\". The same day `build.sh --out` at e50fed6 rebuilt the 20 pages committed before, byte for byte."
     },
     "LC-15": {
       "verdict": "meets",

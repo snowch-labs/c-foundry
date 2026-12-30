@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "id": "9935aa91c7a1d2a91600e011985cd9dbe9f98cfb35a0209e4f06158971d07692",
+ "id": "fe82a94c826193966d71439492941fdac7669be744bc8895d31bd3bdf32570d8",
  "runtime": "v0.2.0-rc.5",
- "bytes": 6405209,
+ "bytes": 6464274,
  "files": [
   {
    "path": "LICENSE.txt",
@@ -1491,23 +1491,23 @@
   },
   {
    "path": "manuals/LICENCES.md",
-   "bytes": 11743,
-   "sha256": "30d0a89c26dd373d6e51d12df44880df7177a2e318dd5b087e43aa99e781e634"
+   "bytes": 12781,
+   "sha256": "4fe9cab8ab49c649d36ecf8ead5fe896a0597a2cee809991e50bd161ede0f781"
   },
   {
    "path": "manuals/NOTICE.md",
-   "bytes": 5889,
-   "sha256": "0413375fc6fb290a261cfb7959db971b8e911bf074b8268ce3a4cf37a6216f1a"
+   "bytes": 6484,
+   "sha256": "6c3907da9daf808968ad204114819a5ab4f42e7270cfdeb995b4b0166e3dc229"
   },
   {
    "path": "manuals/checksums.json",
-   "bytes": 5354,
-   "sha256": "2416d4e85fbd5cc9116267a244c177f45327c34c0ffa8d74aa37cc9853b021f5"
+   "bytes": 5800,
+   "sha256": "94bef6befdc0546bfe423978f0223b9121f6654e4f357d4343d589ef15b1c483"
   },
   {
    "path": "manuals/index.json",
-   "bytes": 30957,
-   "sha256": "dcc2a11564be0e6d8258bceaa353b2507d8ca9de0c00845fe7c186de22397482"
+   "bytes": 35653,
+   "sha256": "9ff51f03205f1e1002f78772b88c3636834eba16bf58c24c21e8a646d1e567cb"
   },
   {
    "path": "manuals/licences/BSD-3-Clause.txt",
@@ -1541,8 +1541,8 @@
   },
   {
    "path": "manuals/pages.json",
-   "bytes": 20596,
-   "sha256": "f923637390ab6f237cf3628a61ea599f42ddb4a5e6ceb276011361efbab44732"
+   "bytes": 24085,
+   "sha256": "2656b3522ce10b6f5aa70146c23c1bc371b473a8883862401c3be25ae9918544"
   },
   {
    "path": "manuals/pages/NULL.3const.html",
@@ -1605,6 +1605,16 @@
    "sha256": "dc63e82b5efc48f939fed2e9cf5e7c96d29d421006aacdd363e915ce3cbd95ab"
   },
   {
+   "path": "manuals/pages/remove.3.html",
+   "bytes": 6427,
+   "sha256": "93d57cb4e4f8b6d187d4728038806f7e31dcab90dd4745f1f7ea5e94291da0a7"
+  },
+  {
+   "path": "manuals/pages/rename.2.html",
+   "bytes": 19461,
+   "sha256": "8a9d09dfb40d2171699c1f2861303bf4337b2bef8286d1d324392dd0739d9409"
+  },
+  {
    "path": "manuals/pages/scanf.3.html",
    "bytes": 8111,
    "sha256": "fcf4f1f047c8d3f8b3ee21aa9f50a82d922a0475de489e320c01fd607a23d806"
@@ -1646,8 +1656,13 @@
   },
   {
    "path": "manuals/search.json",
-   "bytes": 36529,
-   "sha256": "d8200282b0443113145f31429e0cdf259dadd5997bfa4077fc73ec5ded7e003c"
+   "bytes": 44092,
+   "sha256": "879cba5323b1b728cbc9894602fd4365e2b6dfda13ebdb8e359fa4ba5012c749"
+  },
+  {
+   "path": "manuals/source/manpages-6.03-2/installed/usr/share/man/man2/rename.2",
+   "bytes": 13157,
+   "sha256": "530ab58237bd833c2bd2b06add3ba965acc2b9c26371562e5ab6983b10816a5f"
   },
   {
    "path": "manuals/source/manpages-6.03-2/installed/usr/share/man/man3/NULL.3const",
@@ -1698,6 +1713,11 @@
    "path": "manuals/source/manpages-6.03-2/installed/usr/share/man/man3/qsort.3",
    "bytes": 3842,
    "sha256": "a3e9354b3c5d2dc8731769bbff41d1e501c567bd3c29c458a77d7369a1c2c5fb"
+  },
+  {
+   "path": "manuals/source/manpages-6.03-2/installed/usr/share/man/man3/remove.3",
+   "bytes": 2193,
+   "sha256": "32ae717f191820178826833429d3f2fade824a3a170e57e37443a6d0aeedbea6"
   },
   {
    "path": "manuals/source/manpages-6.03-2/installed/usr/share/man/man3/scanf.3",

@@ -13,8 +13,11 @@
   }
  },
  "notice_md": {
-  "intro": "The pages in `pages/` are HTML conversions of manual pages from the Linux man-pages project,\nversion 6.03, as Debian 12 (bookworm) ships them in its `manpages-dev` and `manpages` packages.\nThe set has manual pages only. Each page is distributed under its own licence, listed below;\nthe course's own files are under the course's MIT licence, which does not cover this folder.\nEach page was converted to HTML on {converted_on}: anchors and links were added; the text is unchanged.\nEach page's notice block gives its copyright lines, its licence and links to its unmodified source.\n",
+  "intro": "The pages in `pages/` are HTML conversions of manual pages from the Linux man-pages project,\nversion 6.03, as Debian 12 (bookworm) ships them in its `manpages-dev` and `manpages` packages.\nThe set has manual pages only. Each page is distributed under its own licence, listed below;\nthe course's own files are under the course's MIT licence, which does not cover this folder.\nEach page was converted to HTML: anchors and links were added; the text is unchanged. Most pages were converted on\n{converted_on}, and rename(2) and remove(3) on 2026-12-30. Each page's notice block gives that date,\nits copyright lines, its licence and links to its unmodified source.\n",
   "footer": "This product includes software developed by the University of California, Berkeley and its contributors\n(fopen(3) and fread(3), whose licence, BSD-4-Clause-UC, asks for this acknowledgement in advertising materials).\n"
+ },
+ "licences_md": {
+  "requirements": "- **Notice of changes**: every page ends with a notice block with a dated note: \"Converted from the original \u2026 to HTML on DATE: \u2026 added; text unchanged.\", with the date the page was converted ({converted_on}, or 2026-12-30 for rename(2) and remove(3)), the course that converted it, and any rendering notes. A document's note also says which part of the work was taken.\n- **Notice retention and attribution**: the notice block gives the copyright and authors as the source states them (the original header verbatim where the licence asks for it, the copyright lines from Debian's copyright file, or the work's title, authors and copyright), the licence and a link to the source.\n- **Licence text**: the notice block links to the full licence text in `licences/`; Debian's copyright file for each Debian source package is in `licences/debian/`. A licence that must go with every copy (MIT, BSD) is also reproduced in the page's notice block where the page asks for it.\n- **Source**: the unmodified source of every page is committed in `source/`, and linked from the notice block, with a link to the same file online.\n- **Text unchanged**: mandoc, docutils and Asciidoctor convert the text, and the build fails if adding ids and links changes any word. A source file's code view is checked to be exactly the file. What a converter cannot show as the original does is listed in the page's rendering notes.\n"
  },
  "pages": [
   {
@@ -402,6 +405,66 @@
      [
       "LICENSES/BSD-4-Clause-UC.txt",
       "This product includes software developed by the University of California, Berkeley and its contributors"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "rename",
+   "section": "2",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man2/rename.2.gz",
+   "upstream": [
+    "man2/rename.2"
+   ],
+   "converted_on": "2026-12-30",
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
+     ]
+    ]
+   },
+   "copyright": {
+    "header": true,
+    "inline_licence": true
+   }
+  },
+  {
+   "name": "remove",
+   "section": "3",
+   "binary": "manpages-dev",
+   "source": "manpages",
+   "deb_path": "usr/share/man/man3/remove.3.gz",
+   "upstream": [
+    "man3/remove.3"
+   ],
+   "converted_on": "2026-12-30",
+   "licence": {
+    "spdx": "Linux-man-pages-copyleft",
+    "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package",
+    "note": "The page's header names the licence by its SPDX id and holds no licence text. The text, which asks that the copyright notice and the permission notice go with every copy, is reproduced in the notice block and is in licences/.",
+    "evidence": [
+     [
+      "page",
+      "SPDX-License-Identifier: Linux-man-pages-copyleft"
+     ],
+     [
+      "LICENSES/Linux-man-pages-copyleft.txt",
+      "Permission is granted to make and distribute verbatim copies"
      ]
     ]
    },
