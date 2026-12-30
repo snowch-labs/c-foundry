@@ -7,16 +7,16 @@
 <title>29.6 Add up a column · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
-<script src="../../../theme.js?v=f6c2537c86cd"></script>
-<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../c-foundry.css?v=aa3846cbc317">
+<script src="../../../theme.js?v=aa3846cbc317"></script>
+<script type="module" src="../../../app.mjs?v=aa3846cbc317"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 6 of 6</span></p>
@@ -186,16 +186,16 @@ struct sums add_up(struct table *t,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-queries-6" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-queries-6" data-predict data-answer="A" data-answer-text="Average: 39">
+<div class="lesson-predict" id="predict-queries-6" data-predict data-question-version="2" data-answer="C" data-answer-text="Average: 39">
 <p><span class="lesson-question" id="question-queries-6">What does the last line of Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-6">
-<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Average: 39</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Average: 40</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Average: 33</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Average: 40</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Average: 33</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Average: 39</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The rows over 30 are 34, 51 and 34: their sum is 119. 119 / 3 is 39, as int division leaves out the fraction (<a href="../../values/lesson-3/">Lesson 2.3</a>).</template>
-<template data-feedback="B"><strong>You chose B.</strong> 119 / 3 is 39.67, and that rounds to 40. But s.sum and s.count are both int, so the division leaves out the fraction: 39 (<a href="../../values/lesson-3/">Lesson 2.3</a>).</template>
-<template data-feedback="C"><strong>You chose C.</strong> That is the average of all 5 rows. add_up counts only the ages above 30: 34, 51 and 34.</template>
+<template data-feedback="A"><strong>You chose A.</strong> 119 / 3 is 39.67, and that rounds to 40. But s.sum and s.count are both int, so the division leaves out the fraction: 39 (<a href="../../values/lesson-3/">Lesson 2.3</a>).</template>
+<template data-feedback="B"><strong>You chose B.</strong> That is the average of all 5 rows. add_up counts only the ages above 30: 34, 51 and 34.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The rows over 30 are 34, 51 and 34: their sum is 119. 119 / 3 is 39, as int division leaves out the fraction (<a href="../../values/lesson-3/">Lesson 2.3</a>).</template>
 <template data-feedback=""><strong>Answer: Average: 39.</strong> 34 + 51 + 34 is 119, and 119 / 3 in int division is 39.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>

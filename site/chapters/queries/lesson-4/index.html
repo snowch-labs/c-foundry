@@ -7,16 +7,16 @@
 <title>29.4 In order of a column · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
-<script src="../../../theme.js?v=f6c2537c86cd"></script>
-<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../c-foundry.css?v=aa3846cbc317">
+<script src="../../../theme.js?v=aa3846cbc317"></script>
+<script type="module" src="../../../app.mjs?v=aa3846cbc317"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 4 of 6</span></p>
@@ -180,14 +180,14 @@ void show(struct table *t) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-queries-4" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-queries-4" data-predict data-answer="A" data-answer-text="First in t: Ana">
+<div class="lesson-predict" id="predict-queries-4" data-predict data-question-version="2" data-answer="B" data-answer-text="First in t: Ana">
 <p><span class="lesson-question" id="question-queries-4">What does the last line of Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-4">
-<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">First in t: Ana</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">First in t: Ben</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">First in t: Ben</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">First in t: Ana</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> qsort sorts s, the copy made on line 20 of query.c. t keeps its order, so Ana is still in rows[0].</template>
-<template data-feedback="B"><strong>You chose B.</strong> Ben is first in the sorted copy s. qsort sorts only s, the copy made on line 20 of query.c; t keeps its order.</template>
+<template data-feedback="A"><strong>You chose A.</strong> Ben is first in the sorted copy s. qsort sorts only s, the copy made on line 20 of query.c; t keeps its order.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> qsort sorts s, the copy made on line 20 of query.c. t keeps its order, so Ana is still in rows[0].</template>
 <template data-feedback=""><strong>Answer: First in t: Ana.</strong> qsort sorts the copy s. t keeps its order, so Ana is still in rows[0].</template>
 <p class="lesson-result" data-predict-result></p>
 </div>

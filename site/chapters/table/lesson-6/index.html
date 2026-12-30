@@ -7,16 +7,16 @@
 <title>27.6 Check the whole table · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
-<script src="../../../theme.js?v=f6c2537c86cd"></script>
-<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../c-foundry.css?v=aa3846cbc317">
+<script src="../../../theme.js?v=aa3846cbc317"></script>
+<script type="module" src="../../../app.mjs?v=aa3846cbc317"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 6 of 6</span></p>
@@ -251,23 +251,23 @@ void show(struct table *t) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-table-6" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-table-6" data-predict data-answer="A" data-answer-text="ok: status
+<div class="lesson-predict" id="predict-table-6" data-predict data-question-version="2" data-answer="B" data-answer-text="ok: status
 ok: rows
 FAIL: ages">
 <p><span class="lesson-question" id="question-table-6">Which checks say FAIL?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-table-6">
 <label class="lesson-choice"><input type="radio" name="predict-table-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">ok: status
 ok: rows
-FAIL: ages</code></span></label>
+ok: ages</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-table-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">ok: status
 ok: rows
-ok: ages</code></span></label>
+FAIL: ages</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-table-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">FAIL: status
 ok: rows
 FAIL: ages</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The status says only what change claims. change writes t-&gt;rows[id].age: rows[3], not Ben's row at place 1, so the ages are still 34 and 19.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The status says only what change claims. change writes t-&gt;rows[id].age: rows[3], not Ben's row at place 1, so the ages are still 34 and 19.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
 <template data-feedback="C"><strong>You chose C.</strong> find does find Ben, so change goes on and hands back OK. The age went to the wrong place, and only the check of the ages sees it.</template>
 <template data-feedback=""><strong>Answer: A.</strong> change finds Ben and hands back OK, but it writes the age into rows[3]: it takes the id 3 for the place. Only the check of the ages sees that.</template>
 <p class="lesson-result" data-predict-result></p>
