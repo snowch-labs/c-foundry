@@ -7,24 +7,24 @@
 <title>Chapter 30 task: a table that keeps its rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=26bf0940142d">
-<link rel="stylesheet" href="../../../c-foundry.css?v=26bf0940142d">
-<script src="../../../theme.js?v=26bf0940142d"></script>
-<script type="module" src="../../../app.mjs?v=26bf0940142d"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=262553bc939a">
+<link rel="stylesheet" href="../../../c-foundry.css?v=262553bc939a">
+<script src="../../../theme.js?v=262553bc939a"></script>
+<script type="module" src="../../../app.mjs?v=262553bc939a"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Chapter task</span></p>
-<article id="chapter-task" data-lesson="saving-task" data-timeout="10" data-typed="text" class="pilot-lesson">
+<article id="chapter-task" data-lesson="saving-task" data-timeout="10" data-typed="text" data-files="store.c" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 30 task: a table that keeps its rows</h1>
 <div class="intro">
-<p>This is the whole database of Part 5. The table of the <a href="../../table/task/">Chapter 27 task</a> takes whole command lines, as in the <a href="../../parsing/task/">Chapter 28 task</a>: add ID NAME AGE, drop ID, show and end, and a line it cannot follow is refused at its words, its form or a value. It answers a question of <a href="../../queries/lesson-2/">Lesson 29.2</a>, such as count age &gt; 30. And now it keeps its rows in club.db: save and load. Two more commands harm the file on purpose, as a fault of the disk might: flip K changes one bit of byte K, and cut K keeps only the first K bytes.</p>
-<p>save writes the file as Lesson 30.6 did: a head, n, the rows and a check byte, in a new file that rename puts in place of club.db. load already checks the head. Write the rest of load: n, the rows and the check byte, as <a href="../lesson-2/">Lessons 30.2</a> to <a href="../lesson-5/">30.5</a> did. load says loaded and the number of rows, cut short, too many rows or damaged, and changes the table only when every check has passed.</p>
+<p>This is the whole database of Part 5. The table of the <a href="../../table/task/">Chapter 27 task</a> takes whole command lines, as in the <a href="../../parsing/task/">Chapter 28 task</a>: add ID NAME AGE, drop ID, show and end, and a line it cannot follow is refused at its words, its form or a value. It answers a question of <a href="../../queries/lesson-2/">Lesson 29.2</a>, such as count age &gt; 30. And now it keeps its rows in club.db: save and load. Two more commands harm the file on purpose, as a fault of the disk might: flip K changes one bit of byte K, and cut K keeps only the first K bytes. It leaves out change of <a href="../../table/lesson-4/">Lesson 27.4</a> and names in quotes of <a href="../../parsing/lesson-3/">Lesson 28.3</a>.</p>
+<p>The program is in several files. main.c reads each line and runs it. table.c keeps the rows and checks a condition, command.c turns a line into a command, and store.c keeps the rows in the file. Each .h file says what its .c file gives the others. store.c is yours. In it, save writes the file as Lesson 30.6 did: a head, n, the rows and a check byte, in a new file that rename puts in place of club.db. load already checks the head. Write the rest of load: n, the rows and the check byte, as <a href="../lesson-2/">Lessons 30.2</a> to <a href="../lesson-5/">30.5</a> did. load says loaded and the number of rows, cut short, too many rows or damaged, and changes the table only when every check has passed.</p>
 <p>main removes club.db when the program starts, so that the page's checks start from no file. When the page has passed your load, leave that line out, and build and run twice: what you saved in one run is loaded in the next. Put the line back before the page checks your program again.</p>
 </div>
 <h2>What your program should show</h2>
@@ -53,7 +53,7 @@ Count: 1
 <li>Read the 4 bytes of n with got, and turn them into n with get4. If they are not all there, the file is cut short (<a href="../lesson-2/">Lesson 30.2</a>). Refuse an n below 0 or above 8 before you read a row (<a href="../lesson-4/">Lesson 30.4</a>).</li>
 <li>Read n rows of 16 bytes into a table u of your own, with unpack. Mix each byte into a check byte with mix, from the 4 bytes of n on (<a href="../lesson-5/">Lesson 30.5</a>).</li>
 <li>Read the last byte. Say damaged when it is not the check byte. Only then put u in place of t, and say LOADED. Close the file on every way out.</li>
-</ol><p>Keep the other functions and main as they are. Build and run after each part. When your program ends, the page types other lines into it and says what is still missing.</p></section>
+</ol><p>Keep the other files, and the rest of store.c, as they are. Build and run after each part. When your program ends, the page types other lines into it and says what is still missing.</p></section>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -581,410 +581,69 @@ Count: 1
 521
 522
 523
-524</pre>
-<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="524" aria-describedby="position-saving-task">#include &lt;stdio.h&gt;
+524
+525
+526
+527
+528
+529
+530
+531
+532
+533
+534
+535
+536
+537
+538
+539
+540
+541
+542
+543
+544
+545
+546
+547
+548
+549
+550
+551
+552
+553
+554
+555
+556
+557
+558
+559
+560
+561
+562
+563
+564
+565
+566
+567
+568
+569
+570
+571
+572
+573
+574
+575
+576
+577
+578
+579
+580</pre>
+<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="580" aria-describedby="position-saving-task">#file main.c
+#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;string.h&gt;
-
-struct row {
-    int id;
-    char name[8];
-    int age;
-};
-// Room for 8 rows: rows[0] to
-// rows[n - 1].
-struct table {
-    struct row rows[8];
-    int n;
-};
-enum status { OK, WRONG, TAKEN,
-              FULL, MISSING };
-
-// The place of the row with this
-// id, or -1.
-int find(struct table *t, int id) {
-    for (int i = 0; i &lt; t-&gt;n; i++) {
-        if (t-&gt;rows[i].id == id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// Adds the row if it keeps the
-// rules. Else it changes nothing.
-enum status add(struct table *t,
-                int id, char *name,
-                int age) {
-    int len = strlen(name);
-    if (id &lt; 1 || id &gt; 999 ||
-        len &lt; 1 || len &gt; 7 ||
-        age &lt; 0 || age &gt; 120) {
-        return WRONG;
-    }
-    if (find(t, id) != -1) {
-        return TAKEN;
-    }
-    if (t-&gt;n == 8) {
-        return FULL;
-    }
-    struct row *r = &amp;t-&gt;rows[t-&gt;n];
-    r-&gt;id = id;
-    snprintf(r-&gt;name, 8, &quot;%s&quot;,
-             name);
-    r-&gt;age = age;
-    t-&gt;n++;
-    return OK;
-}
-
-// Takes the row out. The rows after
-// it keep their order.
-enum status drop(struct table *t,
-                 int id) {
-    int p = find(t, id);
-    if (p == -1) {
-        return MISSING;
-    }
-    while (p &lt; t-&gt;n - 1) {
-        t-&gt;rows[p] = t-&gt;rows[p + 1];
-        p++;
-    }
-    t-&gt;n--;
-    return OK;
-}
-
-// The rows, in their order.
-void show(struct table *t) {
-    for (int i = 0; i &lt; t-&gt;n; i++) {
-        struct row r = t-&gt;rows[i];
-        printf(&quot;%d %s %d\n&quot;, r.id,
-               r.name, r.age);
-    }
-    printf(&quot;Rows: %d\n&quot;, t-&gt;n);
-}
-
-// The words of a line: at most 4,
-// each of 1 to 11 letters.
-struct words {
-    char w[4][12];
-    int n;
-};
-
-// Puts the words of s in o, as in
-// Lesson 28.1. -1 for a word that
-// is too long or too many words.
-int split(char *s,
-          struct words *o) {
-    o-&gt;n = 0;
-    int i = 0;
-    while (s[i] != &#x27;\0&#x27;) {
-        if (s[i] == &#x27; &#x27;) {
-            i++;
-            continue;
-        }
-        if (o-&gt;n == 4) {
-            return -1;
-        }
-        char *w = o-&gt;w[o-&gt;n];
-        int len = 0;
-        while (s[i] != &#x27; &#x27; &amp;&amp;
-               s[i] != &#x27;\0&#x27;) {
-            if (len == 11) {
-                return -1;
-            }
-            w[len] = s[i];
-            len++;
-            i++;
-        }
-        w[len] = &#x27;\0&#x27;;
-        o-&gt;n++;
-    }
-    return 0;
-}
-
-// The number of w, if it has 1 to
-// 4 digits and nothing else. Else
-// -1.
-int number(char *w) {
-    int len = strlen(w);
-    if (len &lt; 1 || len &gt; 4) {
-        return -1;
-    }
-    int n = 0;
-    for (int i = 0; i &lt; len; i++) {
-        char c = w[i];
-        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
-            return -1;
-        }
-        n = n * 10 + (c - &#x27;0&#x27;);
-    }
-    return n;
-}
-
-// Are the two texts the same?
-int same(char *a, char *b) {
-    return strcmp(a, b) == 0;
-}
-
-// A condition such as age &gt; 30
-// (Lesson 29.2)
-enum column { ID, AGE };
-struct cond {
-    enum column col;
-    char sign;
-    int value;
-};
-
-// Does r meet c?
-int match(struct row *r,
-          struct cond *c) {
-    int v = r-&gt;age;
-    if (c-&gt;col == ID) {
-        v = r-&gt;id;
-    }
-    if (c-&gt;sign == &#x27;&lt;&#x27;) {
-        return v &lt; c-&gt;value;
-    }
-    if (c-&gt;sign == &#x27;&gt;&#x27;) {
-        return v &gt; c-&gt;value;
-    }
-    return v == c-&gt;value;
-}
-
-// A command, and the values it
-// needs
-enum what { ADD, DROP, SHOW, COUNT,
-            SAVE, LOAD, FLIP, CUT,
-            END };
-struct command {
-    enum what what;
-    // the id, or the byte of flip
-    // and cut
-    int id;
-    // Room for any word: add then
-    // refuses a name of 8 or more
-    char name[12];
-    int age;
-    struct cond c;
-};
-// Where a line was refused, if it
-// was
-enum stop { FINE, WORDS, FORM,
-            VALUE };
-
-// Fills c from the words, as in
-// Lesson 28.6: FORM for a command
-// that is not known or the wrong
-// number of words, VALUE for a
-// value that is not right.
-enum stop parse(struct words *ws,
-                struct command *c) {
-    char *names[] = {&quot;add&quot;, &quot;drop&quot;,
-        &quot;show&quot;, &quot;count&quot;, &quot;save&quot;,
-        &quot;load&quot;, &quot;flip&quot;, &quot;cut&quot;,
-        &quot;end&quot;};
-    int counts[] = {4, 2, 1, 4, 1,
-                    1, 2, 2, 1};
-    if (ws-&gt;n == 0) {
-        return FORM;
-    }
-    char *first = ws-&gt;w[0];
-    int k = 0;
-    while (k &lt; 9 &amp;&amp;
-           !same(first, names[k])) {
-        k++;
-    }
-    if (k == 9 ||
-        ws-&gt;n != counts[k]) {
-        return FORM;
-    }
-    c-&gt;what = k;
-    if (k == ADD || k == DROP ||
-        k == FLIP || k == CUT) {
-        c-&gt;id = number(ws-&gt;w[1]);
-        if (c-&gt;id == -1) {
-            return VALUE;
-        }
-    }
-    if (k == ADD) {
-        c-&gt;age = number(ws-&gt;w[3]);
-        if (c-&gt;age == -1) {
-            return VALUE;
-        }
-        strcpy(c-&gt;name, ws-&gt;w[2]);
-    }
-    if (k == COUNT) {
-        char *col = ws-&gt;w[1];
-        char *sign = ws-&gt;w[2];
-        int v = number(ws-&gt;w[3]);
-        char *at = strchr(&quot;&lt;=&gt;&quot;,
-                          sign[0]);
-        if (strlen(sign) != 1 ||
-            at == NULL || v == -1) {
-            return VALUE;
-        }
-        int id = same(col, &quot;id&quot;);
-        int age = same(col, &quot;age&quot;);
-        if (!id &amp;&amp; !age) {
-            return VALUE;
-        }
-        c-&gt;c.col = AGE;
-        if (id) {
-            c-&gt;c.col = ID;
-        }
-        c-&gt;c.sign = sign[0];
-        c-&gt;c.value = v;
-    }
-    return FINE;
-}
-
-// v as 4 bytes, the low byte first
-// (Lesson 12.6)
-void put4(uint8_t *b,
-          int v) {
-    for (int i = 0; i &lt; 4; i++) {
-        int move = 8 * i;
-        b[i] = (v &gt;&gt; move) &amp; 0xff;
-    }
-}
-
-// A row as 16 bytes: the id, the 8
-// bytes of the name, then the age
-void pack(struct row *r,
-          uint8_t *b) {
-    put4(b, r-&gt;id);
-    for (int i = 0; i &lt; 8; i++) {
-        b[4 + i] = r-&gt;name[i];
-    }
-    put4(b + 12, r-&gt;age);
-}
-
-// 4 bytes back into a number
-// (Lesson 12.7)
-int get4(uint8_t *b) {
-    uint32_t v = 0;
-    for (int i = 0; i &lt; 4; i++) {
-        uint32_t part = b[i];
-        v = v | (part &lt;&lt; (8 * i));
-    }
-    return v;
-}
-
-// The row in 16 bytes, as pack
-// wrote it
-void unpack(uint8_t *b,
-            struct row *r) {
-    r-&gt;id = get4(b);
-    for (int i = 0; i &lt; 8; i++) {
-        r-&gt;name[i] = b[4 + i];
-    }
-    r-&gt;age = get4(b + 12);
-}
-
-// Reads k bytes into b. 1 if all k
-// were there (Lesson 13.6), else 0.
-int got(FILE *f, uint8_t *b,
-        size_t k) {
-    return fread(b, 1, k, f) == k;
-}
-
-// The first 8 bytes of a club file:
-// its name, then version 1
-static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
-    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
-
-// Do the 8 bytes of b start a club
-// file?
-int is_head(uint8_t *b) {
-    for (int i = 0; i &lt; 8; i++) {
-        if (b[i] != head[i]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// x, mixed with the k bytes of b
-// (Lesson 13.7)
-uint8_t mix(uint8_t x,
-            uint8_t *b,
-            int k) {
-    for (int i = 0; i &lt; k; i++) {
-        x = x ^ b[i];
-    }
-    return x;
-}
-
-// Writes the head, n, each row and
-// the check byte to f. 0 if a write
-// failed.
-int write_all(
-    struct table *t, FILE *f) {
-    uint8_t b[16];
-    put4(b, t-&gt;n);
-    int out = fwrite(head, 1, 8, f);
-    out += fwrite(b, 1, 4, f);
-    uint8_t x = mix(0, b, 4);
-    for (int i = 0; i &lt; t-&gt;n; i++) {
-        pack(&amp;t-&gt;rows[i], b);
-        out += fwrite(b, 1, 16, f);
-        x = mix(x, b, 16);
-    }
-    out += fwrite(&amp;x, 1, 1, f);
-    return out == 13 + 16 * t-&gt;n;
-}
-
-// Saves t in path.new, then puts
-// that file in place of path. -1
-// if any step failed: path is then
-// as it was.
-int save(struct table *t,
-         char *path) {
-    char tmp[40];
-    snprintf(tmp, 40, &quot;%s.new&quot;,
-             path);
-    FILE *f = fopen(tmp, &quot;wb&quot;);
-    if (f == NULL) {
-        return -1;
-    }
-    int ok = write_all(t, f);
-    if (fclose(f) != 0 || !ok) {
-        remove(tmp);
-        return -1;
-    }
-    return rename(tmp, path);
-}
-
-// What load found
-enum loaded { LOADED, NO_FILE,
-              CUT_SHORT, NOT_CLUB,
-              TOO_MANY, DAMAGED };
-
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every check has passed.
-enum loaded load(struct table *t,
-                 char *path) {
-    FILE *f = fopen(path, &quot;rb&quot;);
-    if (f == NULL) {
-        return NO_FILE;
-    }
-    uint8_t b[16];
-    int club = got(f, b, 8) &amp;&amp;
-               is_head(b);
-    if (!club) {
-        fclose(f);
-        return NOT_CLUB;
-    }
-    // Your code: n, the rows and
-    // the check byte, as save
-    // wrote them. For now, the
-    // table is emptied.
-    fclose(f);
-    struct table u = {0};
-    *t = u;
-    return LOADED;
-}
+#include &quot;command.h&quot;
+#include &quot;store.h&quot;
 
 // For this task: changes bit 0 of
 // byte k of path, or, with cut,
@@ -1106,6 +765,459 @@ int main(void) {
         }
     }
 }
+
+#file table.h
+#ifndef TABLE_H
+#define TABLE_H
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1].
+struct table {
+    struct row rows[8];
+    int n;
+};
+enum status { OK, WRONG, TAKEN,
+              FULL, MISSING };
+
+// The place of the row with this
+// id, or -1
+int find(struct table *t, int id);
+// Adds the row if it keeps the
+// rules. Else it changes nothing.
+enum status add(struct table *t,
+                int id, char *name,
+                int age);
+// Takes the row out. The rows after
+// it keep their order.
+enum status drop(struct table *t,
+                 int id);
+// The rows, in their order
+void show(struct table *t);
+
+// A condition such as age &gt; 30
+// (Lesson 29.2)
+enum column { ID, AGE };
+struct cond {
+    enum column col;
+    char sign;
+    int value;
+};
+// Does r meet c?
+int match(struct row *r,
+          struct cond *c);
+
+#endif
+
+#file table.c
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &quot;table.h&quot;
+
+int find(struct table *t, int id) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        if (t-&gt;rows[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+enum status add(struct table *t,
+                int id, char *name,
+                int age) {
+    int len = strlen(name);
+    if (id &lt; 1 || id &gt; 999 ||
+        len &lt; 1 || len &gt; 7 ||
+        age &lt; 0 || age &gt; 120) {
+        return WRONG;
+    }
+    if (find(t, id) != -1) {
+        return TAKEN;
+    }
+    if (t-&gt;n == 8) {
+        return FULL;
+    }
+    struct row *r = &amp;t-&gt;rows[t-&gt;n];
+    r-&gt;id = id;
+    snprintf(r-&gt;name, 8, &quot;%s&quot;,
+             name);
+    r-&gt;age = age;
+    t-&gt;n++;
+    return OK;
+}
+
+enum status drop(struct table *t,
+                 int id) {
+    int p = find(t, id);
+    if (p == -1) {
+        return MISSING;
+    }
+    while (p &lt; t-&gt;n - 1) {
+        t-&gt;rows[p] = t-&gt;rows[p + 1];
+        p++;
+    }
+    t-&gt;n--;
+    return OK;
+}
+
+void show(struct table *t) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        struct row r = t-&gt;rows[i];
+        printf(&quot;%d %s %d\n&quot;, r.id,
+               r.name, r.age);
+    }
+    printf(&quot;Rows: %d\n&quot;, t-&gt;n);
+}
+
+int match(struct row *r,
+          struct cond *c) {
+    int v = r-&gt;age;
+    if (c-&gt;col == ID) {
+        v = r-&gt;id;
+    }
+    if (c-&gt;sign == &#x27;&lt;&#x27;) {
+        return v &lt; c-&gt;value;
+    }
+    if (c-&gt;sign == &#x27;&gt;&#x27;) {
+        return v &gt; c-&gt;value;
+    }
+    return v == c-&gt;value;
+}
+
+#file command.h
+#ifndef COMMAND_H
+#define COMMAND_H
+#include &quot;table.h&quot;
+
+// The words of a line: at most 4,
+// each of 1 to 11 letters
+struct words {
+    char w[4][12];
+    int n;
+};
+// Puts the words of s in o, as in
+// Lesson 28.1. -1 for a word that
+// is too long or too many words.
+int split(char *s,
+          struct words *o);
+
+// A command, and the values it
+// needs
+enum what { ADD, DROP, SHOW, COUNT,
+            SAVE, LOAD, FLIP, CUT,
+            END };
+struct command {
+    enum what what;
+    // the id, or the byte of flip
+    // and cut
+    int id;
+    // Room for any word: add then
+    // refuses a name of 8 or more
+    char name[12];
+    int age;
+    struct cond c;
+};
+// Where a line was refused, if it
+// was
+enum stop { FINE, WORDS, FORM,
+            VALUE };
+// Fills c from the words, as in
+// Lesson 28.6: FORM for a command
+// that is not known or the wrong
+// number of words, VALUE for a
+// value that is not right.
+enum stop parse(struct words *ws,
+                struct command *c);
+
+#endif
+
+#file command.c
+#include &lt;string.h&gt;
+#include &quot;command.h&quot;
+
+int split(char *s,
+          struct words *o) {
+    o-&gt;n = 0;
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+            continue;
+        }
+        if (o-&gt;n == 4) {
+            return -1;
+        }
+        char *w = o-&gt;w[o-&gt;n];
+        int len = 0;
+        while (s[i] != &#x27; &#x27; &amp;&amp;
+               s[i] != &#x27;\0&#x27;) {
+            if (len == 11) {
+                return -1;
+            }
+            w[len] = s[i];
+            len++;
+            i++;
+        }
+        w[len] = &#x27;\0&#x27;;
+        o-&gt;n++;
+    }
+    return 0;
+}
+
+// The number of w, if it has 1 to
+// 4 digits and nothing else. Else
+// -1.
+int number(char *w) {
+    int len = strlen(w);
+    if (len &lt; 1 || len &gt; 4) {
+        return -1;
+    }
+    int n = 0;
+    for (int i = 0; i &lt; len; i++) {
+        char c = w[i];
+        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+            return -1;
+        }
+        n = n * 10 + (c - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// Are the two texts the same?
+int same(char *a, char *b) {
+    return strcmp(a, b) == 0;
+}
+
+enum stop parse(struct words *ws,
+                struct command *c) {
+    char *names[] = {&quot;add&quot;, &quot;drop&quot;,
+        &quot;show&quot;, &quot;count&quot;, &quot;save&quot;,
+        &quot;load&quot;, &quot;flip&quot;, &quot;cut&quot;,
+        &quot;end&quot;};
+    int counts[] = {4, 2, 1, 4, 1,
+                    1, 2, 2, 1};
+    if (ws-&gt;n == 0) {
+        return FORM;
+    }
+    char *first = ws-&gt;w[0];
+    int k = 0;
+    while (k &lt; 9 &amp;&amp;
+           !same(first, names[k])) {
+        k++;
+    }
+    if (k == 9 ||
+        ws-&gt;n != counts[k]) {
+        return FORM;
+    }
+    c-&gt;what = k;
+    if (k == ADD || k == DROP ||
+        k == FLIP || k == CUT) {
+        c-&gt;id = number(ws-&gt;w[1]);
+        if (c-&gt;id == -1) {
+            return VALUE;
+        }
+    }
+    if (k == ADD) {
+        c-&gt;age = number(ws-&gt;w[3]);
+        if (c-&gt;age == -1) {
+            return VALUE;
+        }
+        strcpy(c-&gt;name, ws-&gt;w[2]);
+    }
+    if (k == COUNT) {
+        char *col = ws-&gt;w[1];
+        char *sign = ws-&gt;w[2];
+        int v = number(ws-&gt;w[3]);
+        char *at = strchr(&quot;&lt;=&gt;&quot;,
+                          sign[0]);
+        if (strlen(sign) != 1 ||
+            at == NULL || v == -1) {
+            return VALUE;
+        }
+        int id = same(col, &quot;id&quot;);
+        int age = same(col, &quot;age&quot;);
+        if (!id &amp;&amp; !age) {
+            return VALUE;
+        }
+        c-&gt;c.col = AGE;
+        if (id) {
+            c-&gt;c.col = ID;
+        }
+        c-&gt;c.sign = sign[0];
+        c-&gt;c.value = v;
+    }
+    return FINE;
+}
+
+#file store.h
+#ifndef STORE_H
+#define STORE_H
+#include &quot;table.h&quot;
+
+// Saves t in path.new, then puts
+// that file in place of path. -1
+// if any step failed: path is then
+// as it was.
+int save(struct table *t,
+         char *path);
+
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+// Puts the rows of path in t, in
+// place of its own. t changes only
+// when every check has passed.
+enum loaded load(struct table *t,
+                 char *path);
+
+#endif
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &quot;store.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+void put4(uint8_t *b,
+          int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+void pack(struct row *r,
+          uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+void unpack(uint8_t *b,
+            struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+uint8_t mix(uint8_t x,
+            uint8_t *b,
+            int k) {
+    for (int i = 0; i &lt; k; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// Writes the head, n, each row and
+// the check byte to f. 0 if a write
+// failed.
+int write_all(
+    struct table *t, FILE *f) {
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    int out = fwrite(head, 1, 8, f);
+    out += fwrite(b, 1, 4, f);
+    uint8_t x = mix(0, b, 4);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        out += fwrite(b, 1, 16, f);
+        x = mix(x, b, 16);
+    }
+    out += fwrite(&amp;x, 1, 1, f);
+    return out == 13 + 16 * t-&gt;n;
+}
+
+int save(struct table *t,
+         char *path) {
+    char tmp[40];
+    snprintf(tmp, 40, &quot;%s.new&quot;,
+             path);
+    FILE *f = fopen(tmp, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    int ok = write_all(t, f);
+    if (fclose(f) != 0 || !ok) {
+        remove(tmp);
+        return -1;
+    }
+    return rename(tmp, path);
+}
+
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    // Your code: n, the rows and
+    // the check byte, as save
+    // wrote them. For now, the
+    // table is emptied.
+    fclose(f);
+    struct table u = {0};
+    *t = u;
+    return LOADED;
+}
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage></p>
 <p class="code-place" id="position-saving-task" data-position>Line 1, column 1</p>
@@ -1120,7 +1232,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-saving-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="395-403"><p>These lines go in place of lines 395 to 403, the rest of the function load:</p>
+<template data-answer data-answer-lines="572-580"><p>These lines go in place of lines 131 to 139 of store.c, the rest of the function load:</p>
 <pre class="code-block">    int ok = got(f, b, 4);
     int n = get4(b);
     // Room for 8 rows: check n
@@ -1159,7 +1271,7 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])too many rows\n"><span>Your program said too many rows where the page wanted another answer. Does load refuse n only when n was read whole, and is below 0 or above 8? 8 rows fit.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])damaged\n"><span>Your program said damaged where the page wanted another answer. Does load read the check byte after the last row with got, and compare it with the mix of the 4 bytes of n and the 16 bytes of each row, in that order, as write_all mixes them?</span></template>
 <template data-task-hint data-phase="output" data-when-output="Rows: \d+\n"><span>show printed other rows than the page wanted. Does load change t only when every check has passed, and then put every row of the file in place of those t had?</span></template>
-<template data-task-hint data-phase="more"><span>Your program asked for more after end. Keep main and follow as they are: they stop at end.</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after end. Keep main.c as it is: main stops at end.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does load check n before it reads a row into u.rows[u.n], and close the file on each way out?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop of load stop after n rows, and when a read fails?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop of load stop after n rows, and when a read fails?</span></template>

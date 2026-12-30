@@ -10523,7 +10523,8 @@ export const REFERENCE = {
    "remove",
    "declaration",
    "static",
-   "include-file"
+   "include-file",
+   "include-guard"
   ],
   "chapters/saving/write/": [
    "printf",
@@ -10703,7 +10704,8 @@ export const REFERENCE = {
    "remove",
    "declaration",
    "static",
-   "include-file"
+   "include-file",
+   "include-guard"
   ],
   "chapters/first-gpu/lesson-1/": [
    "printf",
