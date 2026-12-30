@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'saving-task': 'add 7 Ana 34, add 3 Ben 19, save, add 9 Kim 30, show, load, show, end; then end; then load, save, load, add 9 Kim 30, load, show, end; then add 7 Ana 34, save, flip 20, load, show, end; then add 7 Ana 34, add 3 Ben 19, save, flip 0, load, end; then add 7 Ana 34, save, flip 11, load, show, end; then add 7 Ana 34, add 3 Ben 19, save, cut 30, load, cut 12, load, cut 8, load, show, end; then add 7 Ana 34, save, flip 28, load, cut 28, load, end; then add 1 A 1, add 2 B 2, add 3 C 3, add 4 D 4, add 5 E 5, add 6 F 6, add 7 G 7, add 8 H 8, save, load, show, end'};
+const TYPED = {'saving-task': 'add 7 Ana 34, add 3 Ben 19, save, add 9 Kim 30, show, load, show, end; then end; then load, save, load, add 9 Kim 30, load, show, end; then add 7 Ana 34, save, flip 20, load, show, end; then add 7 Ana 34, add 3 Ben 19, save, flip 0, load, end; then add 7 Ana 34, save, flip 11, load, show, end; then add 7 Ana 34, add 3 Ben 19, save and so on to end; then add 7 Ana 34, save, flip 28, load, cut 28, load, end; then add 1 A 1, add 2 B 2, add 3 C 3 and so on to end'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
