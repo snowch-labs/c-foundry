@@ -295,7 +295,7 @@ ENTRIES = [
              before='FILE *f = fopen("a.new", "w");\nif (f == NULL) {\n    return 1;\n}\nfclose(f);',
              after='printf("%d\\n", r);', shows='0\n', words='file name move replace'),
     function('remove', FILES, 'remove(name)', 'Deletes a file.',
-             'int r = remove("a.txt");', note='The result is 0 when the file was removed, and -1 when it was not, as when no file has that name.',
+             'int r = remove("a.txt");', note='The result is 0 when it removed the file, and -1 when it could not.',
              before='FILE *f = fopen("a.txt", "w");\nif (f == NULL) {\n    return 1;\n}\nfclose(f);',
              after='printf("%d\\n", r);', shows='0\n', words='file delete'),
     language('declaration', OWN, 'int name(int n);', 'A declaration: the first line of a function, with a semicolon in place of its body.',

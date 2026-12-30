@@ -549,8 +549,8 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
 <template data-fix-hint data-phase="variant-fail">The page saved 1 player, and Output did not show 5: 1000 alone. Keep the rest of the program as it is. Does load start u with no players before it adds those of the file?</template>
-<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*void show\(struct board \*b\) \{\n    for \(int i = 0; i &lt; b-&gt;n; i\+\+\) \{)">Keep show as it is: it shows every player of b. Mend load.</template>
-<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*struct board b = \{\{\{2, 40\}\}, 1\};\n    load\(&amp;b, &quot;&quot;\);)">Keep main as it is: b has a player of its own when load is called. Mend load.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*void show\(struct board \*b\) \{\n    for \(int i = 0; i &lt; b-&gt;n; i\+\+\) \{\n        struct player q = b-&gt;p\[i\];\n        printf\(&quot;&quot;, q\.id,\n               q\.points\);\n    \}\n\})">Keep show as it is: it shows every player of b. Mend load.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*struct board b = \{\{\{2, 40\}\}, 1\};\n    load\(&amp;b, &quot;&quot;\);\n    show\(&amp;b\);)">Keep main as it is: b has a player of its own when load is called, and show comes right after. Mend load.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*struct board b = \{\{\{2, 40\}\}, 1\};)">Keep b with its own player, 2: 40: load should put the players of the file in its place. Mend load.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])2:\ 40\
 5:\ 1000\

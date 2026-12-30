@@ -575,10 +575,11 @@ club.db: damaged</pre>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="flip\(&quot;game\.db&quot;,\ 9\);" data-fix-variant-replacement="flip(&quot;game.db&quot;, 1);" data-fix-variant-find="the line flip(&quot;game.db&quot;, 9);" data-fix-variant-change="the byte that changes to byte 1, in the head" aria-label="Fix this code">
-<p data-fix-goal>mix should change the check byte for any bit that changes. Output should show damaged twice: after flip changes a bit of the id of player 5, and after it changes a bit of its points. But load takes the file as it is.</p>
+<p data-fix-goal>mix should change the check byte for any bit that changes. Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load takes the file as it is.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>game.db: loaded 2
+game.db: damaged
 game.db: damaged
 game.db: damaged</pre>
 </div>
@@ -768,15 +769,22 @@ int main(void) {
     save(&amp;s, &quot;game.db&quot;);
     flip(&quot;game.db&quot;, 13);
     say(&amp;b, &quot;game.db&quot;);
+    // Then one bit of the id of
+    // player 8
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 17);
+    say(&amp;b, &quot;game.db&quot;);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>game.db: loaded 2
 game.db: not a game file
+game.db: damaged
 game.db: damaged</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line flip("game.db", 9);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed a bit of byte 1, in the head, and Output did not show not a game file. Keep the rest of the program as it is. Does mix change x for each bit that changes?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
+game\.db:\ loaded\ 2\
 game\.db:\ loaded\ 2\
 game\.db:\ loaded\ 2(?![\s\S])" data-when-source="x = x \| b\[j\];">Line 58 mixes with |, which keeps a bit that one byte has already set. The changed bit is 1 in another byte too, so x does not change. Which sign changes x for every bit (Lesson 13.7)?</template>
 <template data-hint-general>A check byte changes when any bit of the bytes changes. Does mix use the sign that does that?</template>
