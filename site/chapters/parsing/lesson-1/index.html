@@ -232,7 +232,7 @@ Words: 4</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-parsing-1" data-fix data-fix-no-warnings data-fix-variant-pattern="char s\[\] = &quot;red  green blue&quot;;" data-fix-variant-replacement="char s[] = &quot;tea  milk&quot;;" data-fix-variant-find="the line char s[] = &quot;red  green blue&quot;;" data-fix-variant-change="the tags to &quot;tea  milk&quot;" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-parsing-1" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="char s\[\] = &quot;red  green blue&quot;;" data-fix-variant-replacement="char s[] = &quot;tea  milk&quot;;" data-fix-variant-find="the line char s[] = &quot;red  green blue&quot;;" data-fix-variant-change="the tags to &quot;tea  milk&quot;" aria-label="Fix this code">
 <p data-fix-goal>cut should put the tags of each line in tg, one for each word between spaces. For the second line, Output should show [red][green][blue] and Tags: 3. But the two spaces after red make an empty tag.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -316,6 +316,60 @@ Tags:\ 3\
 Tags:\ 4(?![\s\S])" data-when-source="        o-&gt;n\+\+;\n        if \(s\[i\] == \&#x27; \&#x27;\)">Line 33 counts a tag after each word it reads, also when the word has no letter: the second space makes the empty tag []. When should cut count a tag?</template>
 <template data-hint-general>Two spaces in a row make no tag. Does cut count a tag only when it has at least one letter?</template>
 <template data-fix-pass>cut now counts a tag only when it has letters, so two spaces make no empty tag.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+// The tags of an item: at most 4,
+// each of 1 to 7 letters.
+struct tags {
+    char t[4][8];
+    int n;
+};
+
+// Puts the tags of s, which stand
+// between spaces, in o. -1 when a
+// tag is too long or there are too
+// many, else 0.
+int cut(char *s, struct tags *o) {
+    o-&gt;n = 0;
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (o-&gt;n == 4) {
+            return -1;
+        }
+        char *t = o-&gt;t[o-&gt;n];
+        int len = 0;
+        while (s[i] != &#x27; &#x27; &amp;&amp;
+               s[i] != &#x27;\0&#x27;) {
+            if (len == 7) {
+                return -1;
+            }
+            t[len] = s[i];
+            len++;
+            i++;
+        }
+        t[len] = &#x27;\0&#x27;;
+        o-&gt;n++;
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+        }
+    }
+    return 0;
+}
+
+int main(void) {
+    char s[] = &quot;red  green blue&quot;;
+    struct tags tg;
+    if (cut(s, &amp;tg) == -1) {
+        printf(&quot;Refused\n&quot;);
+        return 0;
+    }
+    for (int k = 0; k &lt; tg.n; k++) {
+        printf(&quot;[%s]&quot;, tg.t[k]);
+    }
+    printf(&quot;\nTags: %d\n&quot;, tg.n);
+    return 0;
+}
+</template>
 <template data-answer data-answer-lines="33"><p>Count the tag only when it has letters:</p>
 <pre class="code-block">        if (len &gt; 0) {
             o-&gt;n++;
