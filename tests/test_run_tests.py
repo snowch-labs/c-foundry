@@ -1,4 +1,5 @@
 """tests/run_tests.py: the shards of the Python tests, and the check that each test ran once."""
+import json
 import unittest
 from pathlib import Path
 
@@ -16,27 +17,50 @@ def record(index, total, names):
 class Shards(unittest.TestCase):
     def setUp(self):
         self.tests = run_tests.found()
+        self.durations = json.loads(run_tests.DURATIONS.read_text())
+        # The recorded times; a made-up spread, slow and fast at random; and no times at all.
+        spread = {name: 1 + (7 * at) % 600 for at, name in enumerate(self.tests)}
+        self.cases = {'recorded': self.durations, 'spread': spread, 'none': {}}
 
     def test_the_shards_hold_every_test_once(self):
-        for total in range(1, 9):
-            with self.subTest(total=total):
-                shards = [run_tests.shard(self.tests, index, total) for index in range(1, total + 1)]
-                together = [name for part in shards for name in part]
-                self.assertEqual(sorted(together), sorted(self.tests))
-                self.assertEqual(len(together), len(set(together)))
-                self.assertEqual(run_tests.checked([record(index, total, part) for index, part in enumerate(shards, 1)], self.tests), [])
+        for case, durations in self.cases.items():
+            for total in range(1, 9):
+                with self.subTest(case=case, total=total):
+                    shards = [run_tests.shard(self.tests, index, total, durations) for index in range(1, total + 1)]
+                    together = [name for part in shards for name in part]
+                    self.assertEqual(sorted(together), sorted(self.tests))
+                    self.assertEqual(len(together), len(set(together)))
+                    records = [record(index, total, [f'{name}\t1.0' for name in part]) for index, part in enumerate(shards, 1)]
+                    self.assertEqual(run_tests.checked(records, self.tests), [])
 
-    def test_the_slow_lessons_spread_evenly(self):
-        for total in range(1, 9):
-            for slow in ('test_pilot.PilotContent.test_copying_the_example_does_not_pass_', 'test_typed_input.TypedLessons.test_task_'):
-                with self.subTest(total=total, slow=slow):
-                    counts = [sum(name.startswith(slow) for name in run_tests.shard(self.tests, index, total)) for index in range(1, total + 1)]
-                    self.assertLessEqual(max(counts) - min(counts), 1)
+    def test_the_shards_share_the_time_evenly(self):
+        """No shard expects more time than another by more than its slowest test, so a new
+        chapter's tests, at the median until timed, spread over the shards too."""
+        for case, durations in self.cases.items():
+            expected = run_tests.estimates(self.tests, durations)
+            for total in range(1, 9):
+                with self.subTest(case=case, total=total):
+                    sums = [sum(expected[name] for name in part) for part in run_tests.shards(self.tests, total, durations)]
+                    self.assertLessEqual(max(sums) - min(sums), max(expected.values()))
+                    # The slowest test starts first.
+                    for part in run_tests.shards(self.tests, total, durations):
+                        self.assertEqual([expected[name] for name in part], sorted((expected[name] for name in part), reverse=True))
+
+    def test_a_test_with_no_time_counts_as_the_median(self):
+        self.assertEqual(run_tests.estimates(['a', 'b', 'c', 'd'], {'a': 10, 'b': 30, 'c': 20, 'gone': 999}),
+                         {'a': 10, 'b': 30, 'c': 20, 'd': 20})
+        self.assertEqual(run_tests.estimates(['a', 'b'], {}), {'a': 1, 'b': 1})
+
+    def test_the_times_come_from_the_records(self):
+        self.assertEqual(run_tests.times([record(1, 2, ['b.B.test_2\t12.6', 'a.A.test_1\t0.2']), record(2, 2, ['c.C.test_3\t300.0'])]),
+                         {'a.A.test_1': 1, 'b.B.test_2': 13, 'c.C.test_3': 300})
+        self.assertEqual(list(self.durations), sorted(self.durations))
+        self.assertTrue(all(isinstance(seconds, int) and seconds >= 1 for seconds in self.durations.values()))
 
     def test_there_is_no_shard_beyond_the_count(self):
         for index, total in ((0, 4), (5, 4)):
             with self.subTest(index=index, total=total), self.assertRaises(AssertionError):
-                run_tests.shard(self.tests, index, total)
+                run_tests.shard(self.tests, index, total, {})
 
 
 class Checked(unittest.TestCase):
@@ -77,14 +101,16 @@ class Workflow(unittest.TestCase):
         self.assertEqual((upload['with']['name'], upload['with']['path']), ('tests-ran-${{ matrix.shard }}', '.work/ran'))
         # No other job runs the Python tests.
         self.assertEqual([name for name, other in self.jobs.items() for step in other['steps']
-                          if 'run_tests.py' in step.get('run', '') and '--check-ran' not in step['run']], ['tests'])
+                          if 'run_tests.py' in step.get('run', '') and not {'--check-ran', '--durations'} & set(step['run'].split())], ['tests'])
 
     def test_the_records_of_every_shard_are_checked(self):
         job = self.jobs['tests-ran']
         self.assertEqual(job['needs'], 'tests')
-        download = job['steps'][-2]['with']
+        download = job['steps'][1]['with']
         self.assertEqual(download, {'pattern': 'tests-ran-*', 'merge-multiple': True, 'path': '.work/ran'})
-        self.assertEqual(job['steps'][-1]['run'], 'python3 -B tests/run_tests.py --check-ran .work/ran/*.txt')
+        self.assertEqual(job['steps'][2]['run'], 'python3 -B tests/run_tests.py --check-ran .work/ran/*.txt')
+        self.assertEqual(job['steps'][3]['run'], 'python3 -B tests/run_tests.py --durations .work/durations.json .work/ran/*.txt')
+        self.assertEqual((job['steps'][4]['with']['name'], job['steps'][4]['with']['path']), ('durations', '.work/durations.json'))
         self.assertIn('tests', self.jobs['course']['needs'])
         self.assertIn('tests-ran', self.jobs['course']['needs'])
 

@@ -6,12 +6,17 @@ Usage: python3 -B tests/run_tests.py [FILE...]   (test_pilot.py, for example)
 
 CI runs the tests in shards on separate machines (.github/workflows/verify.yml):
 
-    python3 -B tests/run_tests.py --shard 2/4 --record FILE   # the second quarter; FILE names what ran
+    python3 -B tests/run_tests.py --shard 2/4 --record FILE   # the second of four; FILE: what ran, and how long
     python3 -B tests/run_tests.py --check-ran FILE...        # the records: every test ran exactly once
+    python3 -B tests/run_tests.py --durations OUT FILE...    # the records' times, for tests/durations.json
 
-A shard takes every Nth test of the run order, so the many slow lessons spread evenly
-over the shards, and a new chapter's tests do too.
+The shards share out the time, not the count: tests/durations.json holds how long each
+test took, and the longest test goes next to the shard with the least so far. A test
+with no time yet, such as one of a new chapter, counts as the median. The slowest tests
+start first. The times need only be roughly right: one test's time in CI can vary by
+half from run to run. To refresh them, copy the artifact `durations` of a CI run.
 """
+import json
 import os
 import re
 import subprocess
@@ -22,6 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
+DURATIONS = TESTS/'durations.json'
 ENV = {**os.environ, 'PYTHONPATH': os.pathsep.join([str(TESTS), str(TESTS.parent)])}
 
 
@@ -54,10 +60,45 @@ def found(files=()):
     return tests
 
 
-def shard(tests, index, total):
-    """Shard `index` of `total`, counted from 1: every `total`th test, from the `index`th."""
+def estimates(tests, durations):
+    """The seconds each test is expected to take: its time in CI, or else the median."""
+    known = sorted(durations[name] for name in tests if name in durations)
+    middle = known[len(known) // 2] if known else 1
+    return {name: durations.get(name, middle) for name in tests}
+
+
+def ordered(tests, durations):
+    """The tests, the slowest first. Tests of equal time keep their order."""
+    expected = estimates(tests, durations)
+    return sorted(tests, key=lambda name: -expected[name])
+
+
+def shards(tests, total, durations):
+    """The tests in `total` shards of about equal time: each test, the slowest first, goes
+    to the shard with the least time so far (the first such shard). Each shard keeps the
+    slowest-first order."""
+    expected, parts, sums = estimates(tests, durations), [[] for _ in range(total)], [0] * total
+    for name in ordered(tests, durations):
+        least = sums.index(min(sums))
+        parts[least].append(name)
+        sums[least] += expected[name]
+    return parts
+
+
+def shard(tests, index, total, durations):
+    """Shard `index` of `total`, counted from 1."""
     assert 1 <= index <= total, f'No shard {index} of {total}'
-    return tests[index - 1::total]
+    return shards(tests, total, durations)[index - 1]
+
+
+def times(records):
+    """The seconds of each test in the records, as tests/durations.json holds them."""
+    found = {}
+    for text in records:
+        for line in text.splitlines()[1:]:
+            name, seconds = line.split('\t')
+            found[name] = max(1, round(float(seconds)))
+    return dict(sorted(found.items()))
 
 
 def checked(records, tests):
@@ -72,8 +113,8 @@ def checked(records, tests):
             continue
         index, total = int(match[1]), int(match[2])
         shards.setdefault(total, []).append(index)
-        for name in ran:
-            seen.setdefault(name, []).append(f'{index}/{total}')
+        for line in ran:
+            seen.setdefault(line.split('\t')[0], []).append(f'{index}/{total}')
     if len(shards) != 1:
         wrong.append(f'The records name {len(shards)} shard counts, not one: {sorted(shards)}')
     for total, indexes in shards.items():
@@ -91,6 +132,9 @@ def main(args):
         wrong = checked([Path(path).read_text() for path in args[1:]], tests)
         print('\n'.join(wrong) or f'Each of the {len(tests)} tests ran exactly once, in {len(args) - 1} shards.')
         return bool(wrong)
+    if args[:1] == ['--durations']:
+        Path(args[1]).write_text(json.dumps(times(Path(path).read_text() for path in args[2:]), indent=0) + '\n')
+        return 0
     part, record = None, None
     while args[:1] in (['--shard'], ['--record']):
         if args[0] == '--shard':
@@ -98,10 +142,14 @@ def main(args):
         else:
             record = Path(args[1])
         args = args[2:]
-    tests = found(args)
+    every, durations = found(args), json.loads(DURATIONS.read_text())
+    tests = shard(every, *part, durations) if part else ordered(every, durations)
     if part:
-        tests = shard(tests, *part)
-        print(f'Shard {part[0]} of {part[1]}: {len(tests)} tests')
+        expected = estimates(every, durations)
+        print(f'Shard {part[0]} of {part[1]}: {len(tests)} tests, expected {sum(expected[name] for name in tests)} s')
+    unknown = [name for name in tests if name not in durations]
+    if unknown:
+        print(f'{len(unknown)} tests have no time in {DURATIONS.name} yet, and count as the median')
     start = time.monotonic()
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(run, tests))
@@ -114,7 +162,7 @@ def main(args):
     print(f'{len(results)} tests, {failed} failed, {sum(item[2] for item in results)} skipped, {time.monotonic() - start:.0f} s')
     if record:
         record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text(''.join(f'{line}\n' for line in [f'shard {part[0]}/{part[1]}' if part else 'shard 1/1', *(item[0] for item in results)]))
+        record.write_text(''.join(f'{line}\n' for line in [f'shard {part[0]}/{part[1]}' if part else 'shard 1/1', *(f'{item[0]}\t{item[3]:.1f}' for item in results)]))
     return bool(failed)
 
 
