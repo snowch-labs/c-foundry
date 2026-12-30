@@ -168,7 +168,7 @@
     {"lesson": "parsing-3", "replace": [["    char s[] = \"add 7 \\\"Bo Li\\\" 34\";", "    char s[] = \"add 7 \\\"Bo Li 34\";"]], "output": "Refused", "status": 0},
     {"lesson": "parsing-4", "replace": [["    run(\"add 7 Ana 34\");", "    run(\"add 7 Ana 12345\");"]], "output": "Refused: add 7 Ana 12345\nRefused: add Ana 7 34", "status": 0},
     {"lesson": "parsing-5", "replace": [["    run(\"show all\");", "    run(\"show all\");\n    run(\"drop 12345\");"]], "output": "Drop 7\nRefused: drop 7 9\nRefused: show all\nRefused: drop 12345", "status": 0},
-    {"lesson": "parsing-6", "replace": [["                  \"drop x\"};", "                  \"drop 7\"};"]], "output": "1: ok\n2: refused at words\n3: refused at form\n4: ok", "status": 0},
+    {"lesson": "parsing-6", "replace": [["        \"drop x\"};", "        \"drop 7\"};"]], "output": "1: ok\n2: refused at words\n3: refused at form\n4: ok", "status": 0},
     {"lesson": "first-gpu-1", "replace": [["*p = 7;", "*p = 70;"]], "output": "70", "status": 0},
     {"lesson": "first-gpu-2", "replace": [["i * 10;", "i + 1;"]], "output": "a: 1 2 3 4", "status": 0},
     {"lesson": "first-gpu-3", "replace": [["<<<2, 3>>>", "<<<3, 2>>>"]], "output": "a: 0 0 1 1 2 2", "status": 0},
