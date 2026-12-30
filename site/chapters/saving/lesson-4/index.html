@@ -7,16 +7,16 @@
 <title>30.4 Check the count first · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=ac1b2a0b1971">
+<link rel="stylesheet" href="../../../c-foundry.css?v=ac1b2a0b1971">
+<script src="../../../theme.js?v=ac1b2a0b1971"></script>
+<script type="module" src="../../../app.mjs?v=ac1b2a0b1971"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 4 of 6</span></p>
@@ -579,13 +579,9 @@ four.db: cut short</pre>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
-struct player {
-    int id;
-    int points;
-};
-// Room for 4 players
+// Room for the ids of 4 players
 struct board {
-    struct player p[4];
+    int id[4];
     int n;
 };
 
@@ -599,15 +595,8 @@ int get4(uint8_t *b) {
     return v;
 }
 
-// Reads k bytes into b: 1 if all k
-// were there
-int got(FILE *f, uint8_t *b,
-        size_t k) {
-    return fread(b, 1, k, f) == k;
-}
-
-// The players of path, in place of
-// those of b: n, then 8 bytes for
+// The ids of path, in place of
+// those of b: n, then 4 bytes for
 // each. -1: no file or cut short;
 // -2: too many players.
 int load(struct board *b,
@@ -616,19 +605,17 @@ int load(struct board *b,
     if (f == NULL) {
         return -1;
     }
-    uint8_t buf[8];
-    int ok = got(f, buf, 4);
-    int n = get4(buf);
+    uint8_t w[4];
+    int ok = fread(w, 1, 4, f) == 4;
+    int n = get4(w);
     if (ok &amp;&amp; n &lt; 0) {
         fclose(f);
         return -2;
     }
     struct board u = {0};
     while (ok &amp;&amp; u.n &lt; n) {
-        ok = got(f, buf, 8);
-        u.p[u.n].id = get4(buf);
-        u.p[u.n].points =
-            get4(buf + 4);
+        ok = fread(w, 1, 4, f) == 4;
+        u.id[u.n] = get4(w);
         u.n++;
     }
     fclose(f);
@@ -665,24 +652,21 @@ void put_bytes(char *path,
     }
 }
 
+// main writes 4 files: game.db, 2
+// players with ids 5 and 8; big.db,
+// which says 5 players and holds
+// the same 2; huge.db, which says
+// 1000 and holds none; and four.db,
+// which says 4 and is cut short.
 int main(void) {
     struct board b = {0};
-    // 2 players: 5 with 1000
-    // points, then 8 with 750
-    uint8_t g[20] = {2, 0, 0, 0,
-        5, 0, 0, 0, 0xe8, 3, 0, 0,
-        8, 0, 0, 0, 0xee, 2, 0, 0};
-    put_bytes(&quot;game.db&quot;, g, 20);
-    // A file that says 5 players,
-    // and holds the same 2
+    uint8_t g[12] = {2, 0, 0, 0,
+        5, 0, 0, 0, 8, 0, 0, 0};
+    put_bytes(&quot;game.db&quot;, g, 12);
     g[0] = 5;
-    put_bytes(&quot;big.db&quot;, g, 20);
-    // One that says 1000, and holds
-    // none
+    put_bytes(&quot;big.db&quot;, g, 12);
     uint8_t h[4] = {0xe8, 3, 0, 0};
     put_bytes(&quot;huge.db&quot;, h, 4);
-    // And one that says 4, and is
-    // cut short
     uint8_t q[4] = {4, 0, 0, 0};
     put_bytes(&quot;four.db&quot;, q, 4);
     say(&amp;b, &quot;game.db&quot;);
@@ -703,7 +687,7 @@ four.db: too many players</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
 big\.db:\ cut\ short\
 huge\.db:\ cut\ short\
-four\.db:\ cut\ short(?![\s\S])" data-when-source="if \(ok &amp;&amp; n &lt; 0\) \{">Line 44 refuses only an n below 0. big.db says 5 players, and the board has room for 4. What is the most players that fit?</template>
+four\.db:\ cut\ short(?![\s\S])" data-when-source="if \(ok &amp;&amp; n &lt; 0\) \{">Line 33 refuses only an n below 0. big.db says 5 players, and the board has room for 4. What is the most players that fit?</template>
 <template data-hint-general>The board has room for 4 players. Does load refuse an n above 4, as well as below 0, before it reads a player?</template>
 <template data-fix-pass>load now refuses any n that does not fit the room of 4.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
@@ -876,7 +860,7 @@ int main(void) {
     return 0;
 }
 </template>
-<template data-answer data-answer-lines="44"><p>Refuse an n that does not fit:</p>
+<template data-answer data-answer-lines="33"><p>Refuse an n that does not fit:</p>
 <pre class="code-block">    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {</pre>
 <p>The check comes before the loop that reads the players.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
