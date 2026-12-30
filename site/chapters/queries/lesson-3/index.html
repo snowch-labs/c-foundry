@@ -23,13 +23,13 @@
 <article id="lesson-3" data-lesson="queries-3" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">29.3 Only some columns</h1>
 <div class="intro">
-<p>A question often wants only some of the columns: the name and the id, and not the age. In table.h, enum column names the columns. main lists the columns it wants in cols[], in the order it wants them.</p>
+<p>A question often wants only some of the columns: the name and the id, and not the age. In table.h, enum column names the columns. main lists the columns it wants in cols[], in the order it wants them. columns, in query.c, shows the columns of cols[] for every row. put shows one column of one row, and line shows the k columns of one row, with a space between them.</p>
 <div class="table-box"><table><caption>The rows of t, in their order</caption><thead><tr><th scope="col">Place</th><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>rows[0]</td><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>rows[1]</td><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>rows[2]</td><td>9</td><td>Kim</td><td>30</td></tr>
 <tr><td>rows[3]</td><td>4</td><td>Bo</td><td>51</td></tr>
 <tr><td>rows[4]</td><td>5</td><td>Eva</td><td>34</td></tr></tbody></table></div>
-<p>columns, in query.c, shows the columns of cols[] for every row. put shows one column of one row, and line shows the k columns of one row, with a space between them.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -110,9 +110,8 @@
 70
 71
 72
-73
-74</pre>
-<textarea id="code-queries-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="74" aria-describedby="position-queries-3">#file main.c
+73</pre>
+<textarea id="code-queries-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="73" aria-describedby="position-queries-3">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -123,8 +122,7 @@ int main(void) {
         {9, &quot;Kim&quot;, 30},
         {4, &quot;Bo&quot;, 51},
         {5, &quot;Eva&quot;, 34}}, 5};
-    // Name, then id: the order the
-    // columns are given in
+    // The columns to show
     enum column cols[] = {NAME, ID};
     columns(&amp;t, cols, 2);
     return 0;
@@ -197,7 +195,7 @@ void columns(struct table *t,
 <label class="lesson-choice"><input type="radio" name="predict-queries-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">7 Ana</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-queries-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">7 Ana 34</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> cols[] on line 13 of main.c lists NAME, then ID, and line shows the columns in that order.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> cols[] on line 12 of main.c lists NAME, then ID, and line shows the columns in that order.</template>
 <template data-feedback="B"><strong>You chose B.</strong> That is the order of the columns in struct row. line takes the order of cols[]: NAME first, then ID.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That shows every column. cols[] lists only two, NAME and ID, and k is 2, so the age is left out.</template>
 <template data-feedback=""><strong>Answer: Ana 7.</strong> cols[] lists NAME, then ID, and line shows the columns in that order.</template>
@@ -240,7 +238,7 @@ Eva 5</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change {NAME, ID} on line 13 of main.c to {AGE, NAME, ID}, and 2 to 3 on line 14 of main.c. Predict Output.</li></ol>
+<ol><li>Change {NAME, ID} on line 12 of main.c to {AGE, NAME, ID}, and 2 to 3 on line 13 of main.c. Predict Output.</li></ol>
 </details>
 </div>
 </li>

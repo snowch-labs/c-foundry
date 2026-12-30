@@ -23,13 +23,13 @@
 <article id="lesson-5" data-lesson="queries-5" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">29.5 Only the first rows</h1>
 <div class="intro">
-<p>Often a question wants only the first few rows of an answer: the two oldest members. oldest, in query.c, makes a copy sorted by age, the oldest first; the same age in order of id.</p>
+<p>Often a question wants only the first few rows of an answer: the two oldest members. oldest, in query.c, makes a copy sorted by age, the oldest first; the same age in order of id. show_first shows the first k rows of a table. main asks for 2 rows, then for 10, from a table of 5.</p>
 <div class="table-box"><table><caption>The rows of t, in their order</caption><thead><tr><th scope="col">Place</th><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>rows[0]</td><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>rows[1]</td><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>rows[2]</td><td>9</td><td>Kim</td><td>30</td></tr>
 <tr><td>rows[3]</td><td>4</td><td>Bo</td><td>51</td></tr>
 <tr><td>rows[4]</td><td>5</td><td>Eva</td><td>34</td></tr></tbody></table></div>
-<p>show_first shows the first k rows of a table. main asks for 2 rows, then for 10, from a table of 5.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -112,9 +112,8 @@
 72
 73
 74
-75
-76</pre>
-<textarea id="code-queries-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="76" aria-describedby="position-queries-5">#file main.c
+75</pre>
+<textarea id="code-queries-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="75" aria-describedby="position-queries-5">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -177,8 +176,7 @@ struct table oldest(
     return s;
 }
 
-// The first k rows, or every row
-// if there are fewer than k.
+// Shows the first k rows of t.
 void show_first(struct table *t,
                 int k) {
     if (k &gt; t-&gt;n) {
@@ -201,8 +199,8 @@ void show_first(struct table *t,
 <label class="lesson-choice"><input type="radio" name="predict-queries-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>10 rows: the 5 rows, then 5 rows of 0</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-queries-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The table has 5 rows, fewer than 10, so line 32 of query.c makes k 5, and the loop shows each row once.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That would read past the rows. When k is larger than n, line 32 of query.c makes k equal to n, so only rows are shown.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The table has 5 rows, fewer than 10, so line 31 of query.c makes k 5, and the loop shows each row once.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That would read past the rows. When k is larger than n, line 31 of query.c makes k equal to n, so only rows are shown.</template>
 <template data-feedback="C"><strong>You chose C.</strong> A k larger than n does not refuse the question: show_first shows every row there is, here all 5.</template>
 <template data-feedback=""><strong>Answer: the 5 rows.</strong> There are fewer rows than 10, so show_first makes k equal to n and shows every row.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -310,6 +308,7 @@ int main(void) {
 3 Maps</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {4, "Notes", 90}}, 4};.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*first\(&amp;s, 2\);[\s\S]*first\(&amp;s, 5\);)">Keep main as it is, with first(&amp;s, 2) and first(&amp;s, 5): first itself should stop at the books there are.</template>
 <template data-fix-hint data-phase="variant-fail">The page set the number of books to 3, and Output did not show 3 books after --. Keep the rest of the program as it is. Does first show at most the books that s-&gt;n says there are?</template>
 <template data-fix-hint data-phase="source" data-when-code="\bk &gt; 4\b|\bk = 4;">first compares k with 4: the books of this shelf now. Another shelf has another number of books, and s-&gt;n holds it.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])1\ Moby\
@@ -325,7 +324,8 @@ int main(void) {
 <template data-answer data-answer-lines="18"><p>Make k no larger than the number of books, before the loop:</p>
 <pre class="code-block">    if (k &gt; s-&gt;n) {
         k = s-&gt;n;
-    }</pre>
+    }
+    for (int i = 0; i &lt; k; i++) {</pre>
 <p>A k of 2 stays 2, and a k of 5 becomes 4.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
