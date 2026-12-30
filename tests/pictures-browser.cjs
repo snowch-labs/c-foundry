@@ -29,7 +29,9 @@ const LESSONS = fs.readdirSync(SITE, {recursive: true}).map(String).filter(name 
           await page.evaluate(() => {
             const {lesson} = document.querySelector('[data-lesson]').dataset;
             localStorage.setItem('c-foundry:pilot:' + lesson, JSON.stringify({form: 2, mode: 'example', code: document.querySelector('[data-code]').defaultValue,
-              fix: null, choice: '', marked: true, opened: true, done: false, step: 'why', ran: '', told: true, fixed: false}));
+              fix: null, choice: '', marked: true, opened: true, done: false, step: 'why', ran: '', told: true, fixed: false,
+              // A record made now carries the question's version, as a page that changed its question gives one.
+              questionVersion: document.querySelector('[data-predict]')?.dataset.questionVersion}));
           });
           await page.goto(ROOT + 'chapters/' + lesson + '/#step-3');
           await page.reload();
