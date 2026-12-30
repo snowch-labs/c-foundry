@@ -24,7 +24,7 @@ SOURCE = 'platform/shell/src/'
 # Everything that names the shared commit. In REVIEW.md only the current
 # record does; the links in its dated entries stay as they were reviewed.
 PLACES = ['build.py', 'README.md', 'MIGRATION-PILOT.md', '.github/workflows/verify.yml',
-          '.github/workflows/deploy.yml', 'site/shell/README.txt']
+          '.github/workflows/deploy.yml', 'site/shell/README.txt', 'served-files.json']
 
 
 def git(*args):

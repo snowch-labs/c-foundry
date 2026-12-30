@@ -136,9 +136,10 @@ def plan(base):
 
 def verdict(needs):
     """What is wrong with the jobs of this run. No job of the workflow may be skipped:
-    a part that a change does not need is not in the plan, and the plan says why."""
+    a part that a change does not need is not in the plan, and the plan says why. The
+    licence check is one of them: deploy.py deploys only a commit whose check passed (LC-27)."""
     wrong = [f'{name}: {job.get("result")}' for name, job in sorted(needs.items()) if job.get('result') != 'success']
-    missing = {'inputs', 'site', 'parts'} - needs.keys()
+    missing = {'inputs', 'site', 'licence', 'parts'} - needs.keys()
     wrong += [f'{name}: not there' for name in sorted(missing)]
     try:
         planned = json.loads(needs['site']['outputs']['parts'])

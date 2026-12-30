@@ -46,7 +46,7 @@ CUDA, the GNU C manual, GCC and GDB stay links only.
 
 `site/manuals/pages.json` lists the pages and where each licence was read. `site/manuals/packages.lock` pins
 the Debian packages by version and SHA-256. Shared's
-[`platform/manuals`](https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2/platform/manuals)
+[`platform/manuals`](https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988/platform/manuals)
 builds the set from them. To build it again, which needs Docker, then check it as CI does:
 
 ~~~sh
@@ -87,7 +87,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -123,6 +123,23 @@ the [release evidence and pending reviews](REVIEW.md) for provenance and
 distribution obligations; a licence file does not constitute publication
 approval.
 
+`served-files.json` lists every file that the site serves, by path or pattern, with its SPDX licence and
+its origin; the manual set is covered by its own `checksums.json`. The `licence` job of
+[Verification](https://github.com/snowch-labs/c-foundry/actions/workflows/verify.yml) runs shared's
+[licence check](https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988/platform/licence-check)
+on the built site, at the shared commit the course pins. It fails on a served file the inventory does not list, a
+page that does not link the notices and the reporting route, a manual set that fails shared's check, and a
+`CONFORMANCE.json` that does not validate. The check `course` needs it, so nothing deploys without it (LC-27).
+After adding, moving or removing a served file, change the inventory and check it as CI does:
+
+~~~sh
+python3 -B build.py
+python3 -B .work/shared/platform/licence-check/check.py --site .work/web/c-foundry \
+  --conformance CONFORMANCE.json --shared-git .work/shared --workflows .github/workflows --base-path /c-foundry/
+~~~
+
+A pass is technical evidence, not a legal opinion: the licence review of each change still happens.
+
 Report a licence concern or report missing source through the
 [shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/e1382c1aeb0f15947f680edb66516131026f79d4/docs/licence-compliance-and-remediation.md#report-a-concern),
 which lists the private reporting route. Every course page links the runtime's
@@ -140,7 +157,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach e50fed6c623782d1847ec958716d3bc2df740ab2
+git -C .work/shared checkout --detach a5c4d26ee105d5709aac52c100dde83e6c2b6988
 python3 -B build.py preflight
 python3 -B tests/run_tests.py
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund

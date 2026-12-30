@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: a5c4d26ee105d5709aac52c100dde83e6c2b6988
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs
@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: a5c4d26ee105d5709aac52c100dde83e6c2b6988
           path: .work/shared
           persist-credentials: false
       - name: Verify inputs and rejection tests
@@ -131,7 +131,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: a5c4d26ee105d5709aac52c100dde83e6c2b6988
           path: .work/shared
           persist-credentials: false
       - name: Build the course site (lessons, shell copies and runtime.json)
@@ -160,6 +160,20 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+  # The shared licence check (LC-27) on the site that the job `site` built, whose bytes
+  # pages.sha256 pins and deploy.yml deploys: every served file has its licence and origin
+  # in served-files.json, every page reaches the notices and the reporting route, the
+  # manual set passes shared's check, and CONFORMANCE.json validates. Shared's workflow
+  # runs only shared's code at the pinned commit. The job `course` needs it, so the
+  # required check, and deploy.py's gate on it, wait for it.
+  licence:
+    needs: site
+    permissions:
+      contents: read
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@a5c4d26ee105d5709aac52c100dde83e6c2b6988
+    with:
+      artifact: site
+      site: web/c-foundry
   parts:
     needs: site
     strategy:
@@ -176,7 +190,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: a5c4d26ee105d5709aac52c100dde83e6c2b6988
           path: .work/shared
           persist-credentials: false
       - name: Install the shared project's locked browser harness
@@ -222,7 +236,7 @@ jobs:
   # The required check. It always runs, because GitHub counts a skipped required
   # job as passed, and it fails if a job before it failed, was cancelled or was skipped.
   course:
-    needs: [inputs, tests, tests-ran, site, parts]
+    needs: [inputs, tests, tests-ran, site, licence, parts]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

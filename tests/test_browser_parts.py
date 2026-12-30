@@ -154,7 +154,7 @@ class Choice(unittest.TestCase):
 
 class Verdict(unittest.TestCase):
     def needs(self, **results):
-        jobs = {name: {'result': 'success', 'outputs': {}} for name in ('inputs', 'site', 'parts')}
+        jobs = {name: {'result': 'success', 'outputs': {}} for name in ('inputs', 'site', 'licence', 'parts')}
         jobs['site']['outputs'] = {'parts': '["values", "pages", "linux"]'}
         for name, result in results.items():
             jobs[name]['result'] = result
@@ -162,7 +162,7 @@ class Verdict(unittest.TestCase):
 
     def test_passes_only_when_every_job_passed(self):
         self.assertEqual(parts.verdict(self.needs()), [])
-        for name in ('inputs', 'site', 'parts'):
+        for name in ('inputs', 'site', 'licence', 'parts'):
             for result in ('failure', 'cancelled', 'skipped', ''):
                 with self.subTest(name=name, result=result):
                     self.assertEqual(parts.verdict(self.needs(**{name: result})), [f'{name}: {result}'])
@@ -198,14 +198,26 @@ class Workflow(unittest.TestCase):
             self.assertNotIn('continue-on-error', job)
             if name != 'course':
                 self.assertNotIn('if', job)
-            for step in job['steps']:
+            for step in job.get('steps', []):
                 self.assertNotIn('continue-on-error', step)
+
+    def test_the_licence_check_reads_the_built_site_at_the_shared_pin(self):
+        # LC-27: shared's check, at the commit that build.py pins, on the files of the one build
+        # that the parts test and pages.sha256 pins. It needs only that build.
+        import build
+        job = self.jobs['licence']
+        self.assertEqual(job, {
+            'needs': 'site', 'permissions': {'contents': 'read'},
+            'uses': f'snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@{build.REV}',
+            'with': {'artifact': 'site', 'site': 'web/c-foundry'}})
+        self.assertEqual(self.jobs['site']['steps'][-1]['with']['name'], 'site')
+        self.assertEqual(self.jobs['site']['steps'][-1]['with']['path'].split(), ['.work/web', '.work/SHA256SUMS'])
 
     def test_the_parts_come_from_the_plan_and_test_the_files_of_one_build(self):
         job = self.jobs['parts']
         self.assertEqual(job['strategy'], {'fail-fast': False, 'matrix': {'part': '${{ fromJSON(needs.site.outputs.parts) }}'}})
         self.assertNotIn('build.py\n', ''.join(step.get('run', '') + '\n' for step in job['steps']))
-        self.assertEqual(sum('python3 -B build.py' in step.get('run', '').splitlines() for name in self.jobs for step in self.jobs[name]['steps']), 1)
+        self.assertEqual(sum('python3 -B build.py' in step.get('run', '').splitlines() for name in self.jobs for step in self.jobs[name].get('steps', [])), 1)
         self.assertIn('sha256sum --check pages.sha256', job['steps'][-1]['run'])
         plan = next(step for step in self.jobs['site']['steps'] if step.get('id') == 'plan')
         # Only a pull request to main can leave a part out. A new base starts no new run.
@@ -214,9 +226,10 @@ class Workflow(unittest.TestCase):
 
     def test_reads_only_and_pins_every_action(self):
         self.assertEqual(self.flow['permissions'], {'contents': 'read'})
-        for job in self.jobs.values():
-            self.assertNotIn('permissions', job)
-            for step in job['steps']:
+        for name, job in self.jobs.items():
+            # Shared's licence check is a reusable workflow, and reads only.
+            self.assertEqual(job.get('permissions'), {'contents': 'read'} if name == 'licence' else None)
+            for step in job.get('steps', []):
                 self.assertNotIn('${{', step.get('run', ''))
                 if 'uses' in step:
                     self.assertRegex(step['uses'], r'^actions/[a-z-]+@[0-9a-f]{40}$')

@@ -100,7 +100,7 @@ class Workflow(unittest.TestCase):
         upload = job['steps'][-1]
         self.assertEqual((upload['with']['name'], upload['with']['path']), ('tests-ran-${{ matrix.shard }}', '.work/ran'))
         # No other job runs the Python tests.
-        self.assertEqual([name for name, other in self.jobs.items() for step in other['steps']
+        self.assertEqual([name for name, other in self.jobs.items() for step in other.get('steps', [])
                           if 'run_tests.py' in step.get('run', '') and not {'--check-ran', '--durations'} & set(step['run'].split())], ['tests'])
 
     def test_the_records_of_every_shard_are_checked(self):
