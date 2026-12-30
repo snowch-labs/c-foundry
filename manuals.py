@@ -1,8 +1,9 @@
 """Write site/manuals.mjs: the functions and the parts of C that the Manuals button shows.
 
 Each entry says in plain words what a function or a part of C does, with a small example. It opens its
-page of the course's manual set, or else links to its place in the official manual. The lessons decide in which of them an entry shows and where it comes
-first: this script reads their programs and the code in their text, but not the hints and the answers.
+page of the course's manual set, or else links to its place in the official manual. The lessons decide in
+which of them an entry shows and where it comes first: this script reads their programs and the code in
+their text, but not the hints and the answers.
 Run it after a change of an entry or of a lesson's program:
 
     python3 -B manuals.py          # rewrite site/manuals.mjs
