@@ -1128,7 +1128,7 @@
     },
     "LC-5": {
       "verdict": "meets",
-      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
+      "evidence": "Each page in site/manuals/pages/ ends with its notice block: the page's original header verbatim (its copyright and authors), the licence linked to its text in licences/, the package and version (manpages-dev or manpages 6.03-2, Debian 12), links to the unmodified source in source/ and on sources.debian.org, and the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) with the course's name. Pages under the man-pages copyleft licence and the BSD licences also carry the licence text in the notice. Checked by shared's check.py (manual_set.py check, in CI)."
     },
     "LC-6": {
       "verdict": "meets",
@@ -1165,7 +1165,7 @@
     },
     "RRC-1": {
       "verdict": "meets",
-      "evidence": "The site holds lessons only: site/course-files.json lists 371 files (pages, scripts, the shared shell, the manual set and licences) and no runtime file. runtime.json holds the pin, runtime-linux v0.2.0-rc.5, which runtime-linux's own site serves."
+      "evidence": "The site holds lessons only: site/course-files.json lists 394 files (pages, scripts, the shared shell, the manual set and licences) and no runtime file. runtime.json holds the pin, runtime-linux v0.2.0-rc.5, which runtime-linux's own site serves."
     },
     "RRC-2": {
       "verdict": "meets",
@@ -1372,7 +1372,7 @@
     },
     "LC-19": {
       "verdict": "meets",
-      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (LC-5). check.py at f7e5bbe checks the header and the note, and it passes (manual_set.py check)."
+      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) (LC-5). check.py at the pinned e50fed6 checks the header and each note's date against pages.json, and it passes (manual_set.py check)."
     },
     "LC-20": {
       "verdict": "not-applicable",
@@ -1468,7 +1468,7 @@
     },
     "LC-26": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals has a diagram or a citation: the 20 man pages are text (searched the pages for <svg and <img on 2026-12-29), and pages.json declares no drawing tool. check.py at f7e5bbe would fail on an undeclared one, and it passes."
+      "evidence": "No page in site/manuals has a diagram or a citation: the 22 man pages are text (searched the pages for <svg and <img on 2026-12-30), and pages.json declares no drawing tool. check.py at the pinned e50fed6 would fail on an undeclared one, and it passes."
     }
   }
 }

@@ -1189,3 +1189,6 @@ Debian 12's pages for both, like the 20 pages before them, and not to link to ma
   link to a page that the course ships.
 - **Shared.** Nothing in shared changes for these pages: its tool already takes Debian pages of
   sections 2 and 3 under this licence, and C Foundry's set and its inputs are in this repository.
+  The tool's default wording gives one date for a set whose pages have their own, and `index.json`
+  keeps only the set's date. Until shared changes that (course-and-lab-shared #147), `pages.json`
+  names the two dates by hand, and no check compares that text with the pages' `converted_on`.
