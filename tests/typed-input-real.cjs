@@ -15,7 +15,7 @@ const {lessons, tasks} = JSON.parse(fs.readFileSync(path.join(__dirname, 'typed-
 const ROOT = process.env.ROOT || 'http://127.0.0.1:8156/c-foundry/';
 const COMPILER = process.env.COMPILER || 'gcc';
 // What each task's page says it typed.
-const TYPED = {'queries-task': 'count age > 30, show id < 5, average age > 30, oldest id > 4, end; then end; then count age = 30, count age < 30, count age > 30, show age = 30, show id = 12, end; then count age > 90, show age > 90, average age > 90, oldest id = 1, end; then show id > 5, count id < 100, average id > 0, oldest age < 40, end; then count age >= 30, sum age > 3, count name > 3, show age > x, count age, show, end; then average age < 31, average id > 4, average age = 45, oldest age < 34, end; then show age > 0, count age < 0, show id = 0, oldest age > 0, end'};
+const TYPED = {'saving-task': 'add 7 Ana 34, add 3 Ben 19, save, add 9 Kim 30, show, load, show, end; then end; then load, save, load, add 9 Kim 30, load, show, end; then add 7 Ana 34, save, flip 20, load, show, end; then add 7 Ana 34, add 3 Ben 19, save, flip 0, load, end; then add 7 Ana 34, save, flip 11, load, show, end; then add 7 Ana 34, add 3 Ben 19, save, cut 30, load, cut 12, load, cut 8, load, show, end; then add 7 Ana 34, save, flip 28, load, cut 28, load, end; then add 1 A 1, add 2 B 2, add 3 C 3, add 4 D 4, add 5 E 5, add 6 F 6, add 7 G 7, add 8 H 8, save, load, show, end'};
 const VIEW = {width: Number(process.env.WIDTH) || 390, height: process.env.WIDTH ? 1100 : 740};
 const COUNT = /^You have (done|finished)/;
 const WAIT = {timeout: 240_000};
@@ -191,7 +191,7 @@ async function main() {
           if (!await page.locator('.program-input.is-waiting').count()) break;
           assert.equal(await page.isVisible('[data-build]'), false);
           // The tasks of chapters 9, 13, 14, 15, 16, 17, 19, 20, 21, 24, 25 and 26 ask until they get a 0, and that of chapter 18 until it gets a number that is no row.
-          await say(lines[turn] ?? (lesson === 'recursion-task' ? '-1' : ['heap-memory-task', 'files-task', 'several-files-task', 'find-faults-task', 'counting-work-task', 'searching-task', 'sorting-task', 'strategies-task', 'lists-task', 'search-trees-task', 'heaps-task', 'graphs-task'].includes(lesson) && turn > 2 ? '0' : ['structs-task', 'stacks-queues-task', 'hash-tables-task', 'table-task', 'parsing-task', 'queries-task'].includes(lesson) ? 'end' : '4'));
+          await say(lines[turn] ?? (lesson === 'recursion-task' ? '-1' : ['heap-memory-task', 'files-task', 'several-files-task', 'find-faults-task', 'counting-work-task', 'searching-task', 'sorting-task', 'strategies-task', 'lists-task', 'search-trees-task', 'heaps-task', 'graphs-task'].includes(lesson) && turn > 2 ? '0' : ['structs-task', 'stacks-queues-task', 'hash-tables-task', 'table-task', 'parsing-task', 'queries-task', 'saving-task'].includes(lesson) ? 'end' : '4'));
         }
       };
       const starter = await code(), done = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.done === true, 'c-foundry:pilot:' + lesson);

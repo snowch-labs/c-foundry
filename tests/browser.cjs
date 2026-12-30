@@ -36,6 +36,7 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6', 'table-task',
   'parsing-1', 'parsing-2', 'parsing-3', 'parsing-4', 'parsing-5', 'parsing-6', 'parsing-task',
   'queries-1', 'queries-2', 'queries-3', 'queries-4', 'queries-5', 'queries-6', 'queries-task',
+  'saving-1', 'saving-2', 'saving-3', 'saving-4', 'saving-5', 'saving-6', 'saving-task',
   'first-gpu-1', 'first-gpu-2', 'first-gpu-3', 'first-gpu-4', 'first-gpu-5', 'first-gpu-6', 'first-gpu-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
@@ -301,7 +302,7 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 30 is planned');
+    assert.equal(done.title, 'Chapter 31 is planned');
     assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
     assert.equal(done.href, 'chapters/first-gpu/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());
