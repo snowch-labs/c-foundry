@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>30.5 A check byte for the rows · Chapter 30 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
+<script src="../../../theme.js?v=d95655f0c606"></script>
+<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="saving-5" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">30.5 A check byte for the rows</h1>
+<div class="intro">
+<p>A disk or a copy can change a byte of a file, and the file still has its head and a count that fits. save now mixes every byte after the head into one check byte with ^ (<a href="../../files/lesson-7/">Lesson 13.7</a>), and writes it at the end. load mixes the bytes it reads the same way, and says DAMAGED when the last byte differs. main saves club.db and loads it. Then flip changes one bit of byte 20, which is in the 8 bytes of Ana's name, after its letters, and report loads the file again.</p>
+<div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
+<tr><td>3</td><td>Ben</td><td>19</td></tr>
+<tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
+
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-saving-5">main.c<span class="visually-hidden"> for lesson 30.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 30.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235
+236
+237
+238
+239
+240</pre>
+<textarea id="code-saving-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="240" aria-describedby="position-saving-5">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    // One bit of byte 20, in Ana&#x27;s
+    // name, changes
+    flip(&quot;club.db&quot;, 20);
+    report(&amp;u, &quot;club.db&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+void put_bytes(char *path,
+               uint8_t *b, int k);
+void flip(char *path, int k);
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+static void put4(uint8_t *b,
+                 int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+static void pack(struct row *r,
+                 uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+static int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+static void unpack(uint8_t *b,
+                   struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+static int got(FILE *f, uint8_t *b,
+               size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+static uint8_t mix(uint8_t x,
+                   uint8_t *b,
+                   int k) {
+    for (int i = 0; i &lt; k; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// Saves the head, n, each row, then
+// a check byte, in path. -1 if it
+// cannot.
+int save(struct table *t,
+         char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    fwrite(head, 1, 8, f);
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    fwrite(b, 1, 4, f);
+    uint8_t x = mix(0, b, 4);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        fwrite(b, 1, 16, f);
+        x = mix(x, b, 16);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+    return 0;
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    // Room for 8 rows: check n
+    // before any row is read
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 8)) {
+        fclose(f);
+        return TOO_MANY;
+    }
+    uint8_t x = mix(0, b, 4);
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        x = mix(x, b, 16);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, b, 1);
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    if (b[0] != x) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;,
+        &quot;too many rows&quot;, &quot;damaged&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of
+// path, as a fault of the disk
+// might.
+void flip(char *path, int k) {
+    uint8_t b[200];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    size_t n = fread(b, 1, 200, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-saving-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-saving-5" data-predict data-answer="C" data-answer-text="club.db: damaged">
+<p><span class="lesson-question" id="question-saving-5">What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-saving-5">
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">club.db: 3 rows</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">club.db: cut short</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">club.db: damaged</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The name would still show as Ana: byte 20 comes after its zero byte. But the bit changes the mix of the bytes, and load compares it with the check byte.</template>
+<template data-feedback="B"><strong>You chose B.</strong> flip changes a bit and keeps every byte, so the file is as long as before. The check byte finds the change.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte at the end of the file.</template>
+<template data-feedback=""><strong>Answer: damaged.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which load found the change?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 30.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-saving-5">Output<span class="visually-hidden"> of lesson 30.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-saving-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>club.db: 3 rows
+club.db: damaged</pre>
+<div class="table-box"><table><caption>Byte 20, before and after flip</caption><thead><tr><th scope="col"></th><th scope="col">Byte 20</th><th scope="col">Name shown</th><th scope="col">Mix of the bytes</th></tr></thead><tbody><tr><td>saved</td><td>00</td><td>Ana</td><td>the check byte</td></tr>
+<tr><td>after flip</td><td>01</td><td>Ana</td><td>the check byte ^ 01</td></tr></tbody></table></div>
+<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As <a href="../../files/lesson-7/">Lesson 13.7</a> showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
+<p>The check finds a change that nothing else would: the name still reads Ana, and the count is right. A program that loaded the file anyway would keep a row that is not what was saved, and save it again later.</p>
+<h3>Watch for</h3>
+<p>save and load must mix the same bytes. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
+<p class="takeaway"><strong>Remember:</strong> In a file, let the check byte cover the count and every row, and mix exactly the same bytes when you save and when you load.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 20 on line 14 of main.c to 60, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}, {3, 9}}, 3};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the board to 3 players" aria-label="Fix this code">
+<p data-fix-goal>The first load should say loaded 2, as nothing has changed the file yet. Then Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load says damaged every time.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>game.db: loaded 2
+game.db: damaged
+game.db: damaged
+game.db: damaged</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 4; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k) {
+    for (int j = 0; j &lt; k; j++) {
+        x = x ^ b[j];
+    }
+    return x;
+}
+
+// Saves the head, n, then each
+// player, then a check byte
+void save(struct board *b,
+          char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    uint8_t x = mix(0, buf, 4);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+        x = mix(x, buf, 8);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file; -3:
+// too many players; -4: damaged.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {
+        fclose(f);
+        return -3;
+    }
+    uint8_t x = 0;
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        x = mix(x, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, buf, 1);
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    if (buf[0] != x) {
+        return -4;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+// Writes k bytes to path
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of path
+void flip(char *path, int k) {
+    uint8_t b[100];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    int n = fread(b, 1, 100, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    say(&amp;b, &quot;game.db&quot;);
+    // One bit of the id of player 5
+    flip(&quot;game.db&quot;, 9);
+    say(&amp;b, &quot;game.db&quot;);
+    // Saved again; then one bit of
+    // its points
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 13);
+    say(&amp;b, &quot;game.db&quot;);
+    // Then one bit of the id of
+    // player 8
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 17);
+    say(&amp;b, &quot;game.db&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>game.db: loaded 3
+game.db: damaged
+game.db: damaged
+game.db: damaged</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*fwrite\(buf, 1, 4, f\);\s*uint8_t x = mix\(0, buf, 4\);)">Keep save as it is: its check byte covers the 4 bytes of n and every player. Mend load, so that it mixes the same bytes.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
+<template data-fix-hint data-phase="variant-fail">The page gave the board a third player, and the first load did not say loaded 3. Keep the rest of the program as it is. Does load mix the same bytes as save?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged(?![\s\S])" data-when-source="uint8_t x = 0;">Line 106 starts the mix of load at 0, so the 4 bytes of n are left out. save mixed them in, so the two check bytes differ for every file. Which bytes does save mix first?</template>
+<template data-hint-general>A file that nothing changed should load. Does load mix the same bytes as save, in the same order?</template>
+<template data-fix-pass>load now mixes the 4 bytes of n first, as save does, so an unchanged file gives its check byte.</template>
+<template data-answer data-answer-lines="106"><p>Start with the bytes of n, as save does:</p>
+<pre class="code-block">    uint8_t x = mix(0, buf, 4);</pre>
+<p>Only a changed bit now makes the two check bytes differ.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 30.4 Check the count first</a><a rel="next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

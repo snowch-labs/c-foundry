@@ -291,6 +291,7 @@ const PART = process.env.PART || 'all';
       'table': async () => starters(),
       'parsing': async () => starters(),
       'queries': async () => starters(),
+      'saving': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {
