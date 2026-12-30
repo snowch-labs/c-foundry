@@ -7,16 +7,16 @@
 <title>30.5 A check byte for the rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
+<script src="../../../theme.js?v=f6c2537c86cd"></script>
+<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 5 of 6</span></p>
@@ -275,8 +275,690 @@
 237
 238
 239
-240</pre>
-<textarea id="code-saving-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="240" aria-describedby="position-saving-5">#file main.c
+240
+241
+242
+243
+244
+245
+246
+247
+248
+249
+250
+251
+252
+253
+254
+255
+256
+257
+258
+259
+260
+261
+262
+263
+264
+265
+266
+267
+268
+269
+270
+271
+272
+273
+274
+275
+276
+277</pre>
+<textarea id="code-saving-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="277" aria-describedby="position-saving-5">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+#include &quot;bytes.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    // One bit of byte 20, in Ana&#x27;s
+    // name, changes
+    flip(&quot;club.db&quot;, 20);
+    report(&amp;u, &quot;club.db&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+
+#file bytes.h
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+// struct row is in table.h: here
+// its name is enough, as these
+// functions only take a pointer
+struct row;
+
+// The bytes of a row, as Lessons
+// 30.1 and 30.2 wrote and read them
+void put4(uint8_t *b, int v);
+void pack(struct row *r,
+          uint8_t *b);
+int get4(uint8_t *b);
+void unpack(uint8_t *b,
+            struct row *r);
+int got(FILE *f, uint8_t *b,
+        size_t k);
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k);
+
+// For this lesson: writes the k
+// bytes of b to path, as another
+// program might
+void put_bytes(char *path,
+               uint8_t *b, int k);
+// For this lesson: changes one bit
+// of byte k of path
+void flip(char *path, int k);
+
+#file bytes.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+#include &quot;bytes.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+void put4(uint8_t *b,
+          int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+void pack(struct row *r,
+          uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+void unpack(uint8_t *b,
+            struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+uint8_t mix(uint8_t x,
+            uint8_t *b,
+            int k) {
+    for (int i = 0; i &lt; k; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of
+// path, as a fault of the disk
+// might.
+void flip(char *path, int k) {
+    uint8_t b[200];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    size_t n = fread(b, 1, 200, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;bytes.h&quot;
+#include &quot;table.h&quot;
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Saves the head, n, each row, then
+// a check byte, in path. -1 if it
+// cannot.
+int save(struct table *t,
+         char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    fwrite(head, 1, 8, f);
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    fwrite(b, 1, 4, f);
+    uint8_t x = mix(0, b, 4);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        fwrite(b, 1, 16, f);
+        x = mix(x, b, 16);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+    return 0;
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    // Room for 8 rows: check n
+    // before any row is read
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 8)) {
+        fclose(f);
+        return TOO_MANY;
+    }
+    uint8_t x = mix(0, b, 4);
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        x = mix(x, b, 16);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, b, 1);
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    if (b[0] != x) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;,
+        &quot;too many rows&quot;, &quot;damaged&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-saving-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-saving-5" data-predict data-answer="C" data-answer-text="club.db: damaged">
+<p><span class="lesson-question" id="question-saving-5">What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-saving-5">
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">club.db: 3 rows</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">club.db: cut short</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">club.db: damaged</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> The name would still show as Ana: byte 20 comes after its zero byte. But the bit changes the mix of the bytes, and load compares it with the check byte.</template>
+<template data-feedback="B"><strong>You chose B.</strong> flip changes a bit and keeps every byte, so the file is as long as before. The check byte finds the change.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte at the end of the file.</template>
+<template data-feedback=""><strong>Answer: damaged.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which load found the change?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 30.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-saving-5">Output<span class="visually-hidden"> of lesson 30.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-saving-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>club.db: 3 rows
+club.db: damaged</pre>
+<div class="table-box"><table><caption>Byte 20, before and after flip</caption><thead><tr><th scope="col"></th><th scope="col">Byte 20</th><th scope="col">Name shown</th><th scope="col">Mix of the bytes</th></tr></thead><tbody><tr><td>saved</td><td>00</td><td>Ana</td><td>the check byte</td></tr>
+<tr><td>after flip</td><td>01</td><td>Ana</td><td>the check byte ^ 01</td></tr></tbody></table></div>
+<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As <a href="../../files/lesson-7/">Lesson 13.7</a> showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
+<p>The check finds a change that nothing else would: the name still reads Ana, and the count is right. A program that loaded the file anyway would keep a row that is not what was saved, and save it again later.</p>
+<h3>Watch for</h3>
+<p>save and load must mix the same bytes. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
+<p class="takeaway"><strong>Remember:</strong> In a file, let the check byte cover the count and every row, and mix exactly the same bytes when you save and when you load.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 20 on line 15 of main.c to 60, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="int\ n\ =\ 8;" data-fix-variant-replacement="int n = 4;" data-fix-variant-find="the line int n = 8;" data-fix-variant-change="n to 4: one player" aria-label="Fix this code">
+<p data-fix-goal>The first load should say loaded 2, as nothing has changed the file yet. Then Output should show damaged three times: after a bit of the id of player 5 changes, a bit of its points, and a bit of the id of player 8. But say finds every file damaged.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>game.db: loaded 2
+game.db: damaged
+game.db: damaged
+game.db: damaged</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+// x, mixed with the k bytes of b
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k) {
+    for (int j = 0; j &lt; k; j++) {
+        x = x ^ b[j];
+    }
+    return x;
+}
+
+// Saves n, the n bytes of d, then a
+// check byte that mixes n and d.
+// For this lesson, a fault of the
+// disk then changes bit 0 of byte
+// bad of the file (-1: none).
+void save(char *path, uint8_t *d,
+          int n, int bad) {
+    uint8_t b[40];
+    b[0] = n;
+    for (int i = 0; i &lt; n; i++) {
+        b[1 + i] = d[i];
+    }
+    b[n + 1] = mix(0, b, n + 1);
+    if (bad &gt;= 0) {
+        b[bad] = b[bad] ^ 1;
+    }
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, n + 2, f);
+        fclose(f);
+    }
+}
+
+// Loads path, and says how it went:
+// 4 bytes for each player
+void say(char *path) {
+    uint8_t b[40];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    int k = fread(b, 1, 40, f);
+    fclose(f);
+    if (k &lt; 1 || k != b[0] + 2) {
+        printf(&quot;%s: cut short\n&quot;,
+               path);
+        return;
+    }
+    int n = b[0];
+    uint8_t x = mix(0, b + 1, n);
+    if (b[n + 1] != x) {
+        printf(&quot;%s: damaged\n&quot;,
+               path);
+    } else {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, n / 4);
+    }
+}
+
+// d holds players 5 and 8: an id of
+// 2 bytes, then 2 bytes of points.
+// main saves them 4 times: as they
+// are, then with one bit changed in
+// the id of player 5, in its
+// points, and in the id of player
+// 8.
+int main(void) {
+    uint8_t d[8] = {5, 0, 0xe8, 3,
+                    8, 0, 0xee, 2};
+    int n = 8;
+    save(&quot;game.db&quot;, d, n, -1);
+    say(&quot;game.db&quot;);
+    save(&quot;game.db&quot;, d, n, 1);
+    say(&quot;game.db&quot;);
+    save(&quot;game.db&quot;, d, n, 3);
+    say(&quot;game.db&quot;);
+    save(&quot;game.db&quot;, d, n, 5);
+    say(&quot;game.db&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>game.db: loaded 1
+game.db: damaged
+game.db: damaged
+game.db: damaged</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*b\[n \+ 1\] = mix\(0, b, n \+ 1\);)">Keep save as it is: its check byte mixes n and every byte of d. Mend say, so that it mixes the same bytes.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line int n = 8;.</template>
+<template data-fix-hint data-phase="variant-fail">The page saved 4 bytes, one player, and the first load did not say loaded 1. Keep the rest of the program as it is. Does say mix the same bytes as save?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged(?![\s\S])" data-when-source="mix\(0, b \+ 1, n\)">Line 52 mixes the n bytes of d, from b[1], but not n itself, in b[0]. save mixed n in too, so the two check bytes differ for every file. Which bytes does save mix?</template>
+<template data-hint-general>A file that nothing changed should load. Does say mix the same bytes as save?</template>
+<template data-fix-pass>say now mixes n and the bytes of d, as save does, so an unchanged file gives its check byte.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 4; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k) {
+    for (int j = 0; j &lt; k; j++) {
+        x = x ^ b[j];
+    }
+    return x;
+}
+
+// Saves the head, n, then each
+// player, then a check byte
+void save(struct board *b,
+          char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    uint8_t x = mix(0, buf, 4);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+        x = mix(x, buf, 8);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file; -3:
+// too many players; -4: damaged.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {
+        fclose(f);
+        return -3;
+    }
+    uint8_t x = 0;
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        x = mix(x, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, buf, 1);
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    if (buf[0] != x) {
+        return -4;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+// Writes k bytes to path
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of path
+void flip(char *path, int k) {
+    uint8_t b[100];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    int n = fread(b, 1, 100, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    say(&amp;b, &quot;game.db&quot;);
+    // One bit of the id of player 5
+    flip(&quot;game.db&quot;, 9);
+    say(&amp;b, &quot;game.db&quot;);
+    // Saved again; then one bit of
+    // its points
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 13);
+    say(&amp;b, &quot;game.db&quot;);
+    // Then one bit of the id of
+    // player 8
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 17);
+    say(&amp;b, &quot;game.db&quot;);
+    return 0;
+}
+</template>
+<template data-answer data-answer-lines="52"><p>Mix n as well, from b[0], as save does:</p>
+<pre class="code-block">    uint8_t x = mix(0, b, n + 1);</pre>
+<p>Only a changed bit now makes the two check bytes differ.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<template data-old-starter>#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -516,291 +1198,7 @@ void flip(char *path, int k) {
     b[k] = b[k] ^ 1;
     put_bytes(path, b, n);
 }
-</textarea></div>
-<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
-<p class="code-place" id="position-saving-5" data-position>Line 1, column 1</p></div>
-</div>
-<div class="lesson-predict" id="predict-saving-5" data-predict data-answer="C" data-answer-text="club.db: damaged">
-<p><span class="lesson-question" id="question-saving-5">What does the last line of Output show?</span></p>
-<fieldset class="lesson-choices" data-choices aria-labelledby="question-saving-5">
-<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">club.db: 3 rows</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">club.db: cut short</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-saving-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">club.db: damaged</code></span></label>
-</fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> The name would still show as Ana: byte 20 comes after its zero byte. But the bit changes the mix of the bytes, and load compares it with the check byte.</template>
-<template data-feedback="B"><strong>You chose B.</strong> flip changes a bit and keeps every byte, so the file is as long as before. The check byte finds the change.</template>
-<template data-feedback="C"><strong>You chose C. Output matches.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte at the end of the file.</template>
-<template data-feedback=""><strong>Answer: damaged.</strong> The changed bit changes the mix of the bytes, so it no longer gives the check byte.</template>
-<p class="lesson-result" data-predict-result></p>
-</div>
-</div>
-</li>
-<li class="step" data-step="run">
-<h2 class="step-title" id="step-2">Run the program</h2>
-<div class="step-body">
-<p>Which load found the change?</p>
-<div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 30.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
-<p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="output-title" id="output-saving-5">Output<span class="visually-hidden"> of lesson 30.5</span></h3>
-<p class="page-note" data-stale hidden></p>
-<pre class="output" data-output tabindex="0" aria-labelledby="output-saving-5">Output appears here after you build and run.</pre>
-<p class="page-note" data-hint hidden></p>
-</div>
-</div>
-</li>
-<li class="step" data-step="why">
-<h2 class="step-title" id="step-3">What happened</h2>
-<div class="step-body">
-<div class="lesson-feedback" data-predict-feedback hidden></div>
-<div class="lesson-explain" data-explain>
-<p>The program prints:</p>
-<pre class="output has-output" data-step-output>club.db: 3 rows
-club.db: damaged</pre>
-<div class="table-box"><table><caption>Byte 20, before and after flip</caption><thead><tr><th scope="col"></th><th scope="col">Byte 20</th><th scope="col">Name shown</th><th scope="col">Mix of the bytes</th></tr></thead><tbody><tr><td>saved</td><td>00</td><td>Ana</td><td>the check byte</td></tr>
-<tr><td>after flip</td><td>01</td><td>Ana</td><td>the check byte ^ 01</td></tr></tbody></table></div>
-<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As <a href="../../files/lesson-7/">Lesson 13.7</a> showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
-<p>The check finds a change that nothing else would: the name still reads Ana, and the count is right. A program that loaded the file anyway would keep a row that is not what was saved, and save it again later.</p>
-<h3>Watch for</h3>
-<p>save and load must mix the same bytes. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
-<p class="takeaway"><strong>Remember:</strong> In a file, let the check byte cover the count and every row, and mix exactly the same bytes when you save and when you load.</p>
-</div>
-<details class="lesson-try" open>
-<summary>Try it (optional)</summary>
-<ol><li>Change 20 on line 14 of main.c to 60, and predict Output.</li></ol>
-</details>
-</div>
-</li>
-<li class="step" data-step="fix">
-<h2 class="step-title" id="step-4">Fix a program and check it</h2>
-<div class="step-body">
-<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}, {3, 9}}, 3};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the board to 3 players" aria-label="Fix this code">
-<p data-fix-goal>The first load should say loaded 2, as nothing has changed the file yet. Then Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load says damaged every time.</p>
-<div class="wanted-output" data-fix-wanted>
-<p>Output should show:</p>
-<pre data-fix-target>game.db: loaded 2
-game.db: damaged
-game.db: damaged
-game.db: damaged</pre>
-</div>
-<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
-<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
-#include &lt;stdint.h&gt;
-
-struct player {
-    int id;
-    int points;
-};
-// Room for 4 players
-struct board {
-    struct player p[4];
-    int n;
-};
-
-// v as 4 bytes, the low byte first
-void put4(uint8_t *b, int v) {
-    for (int k = 0; k &lt; 4; k++) {
-        int shift = 8 * k;
-        b[k] = (v &gt;&gt; shift) &amp; 0xff;
-    }
-}
-
-// 4 bytes back into a number
-int get4(uint8_t *b) {
-    uint32_t v = 0;
-    for (int k = 0; k &lt; 4; k++) {
-        uint32_t part = b[k];
-        v = v | (part &lt;&lt; (8 * k));
-    }
-    return v;
-}
-
-// Reads k bytes into b: 1 if all k
-// were there
-int got(FILE *f, uint8_t *b,
-        size_t k) {
-    return fread(b, 1, k, f) == k;
-}
-
-
-// The first 4 bytes of a game file
-uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
-                   &#x27;E&#x27;};
-
-// Does b start a game file?
-int is_head(uint8_t *b) {
-    for (int k = 0; k &lt; 4; k++) {
-        if (b[k] != head[k]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// x, mixed with the k bytes of b
-uint8_t mix(uint8_t x, uint8_t *b,
-            int k) {
-    for (int j = 0; j &lt; k; j++) {
-        x = x ^ b[j];
-    }
-    return x;
-}
-
-// Saves the head, n, then each
-// player, then a check byte
-void save(struct board *b,
-          char *path) {
-    FILE *f = fopen(path, &quot;wb&quot;);
-    if (f == NULL) {
-        return;
-    }
-    uint8_t buf[8];
-    fwrite(head, 1, 4, f);
-    put4(buf, b-&gt;n);
-    fwrite(buf, 1, 4, f);
-    uint8_t x = mix(0, buf, 4);
-    for (int i = 0; i &lt; b-&gt;n; i++) {
-        struct player q = b-&gt;p[i];
-        put4(buf, q.id);
-        put4(buf + 4, q.points);
-        fwrite(buf, 1, 8, f);
-        x = mix(x, buf, 8);
-    }
-    fwrite(&amp;x, 1, 1, f);
-    fclose(f);
-}
-
-// The players of path, in place of
-// those of b. -1: no file or cut
-// short; -2: not a game file; -3:
-// too many players; -4: damaged.
-int load(struct board *b,
-         char *path) {
-    FILE *f = fopen(path, &quot;rb&quot;);
-    if (f == NULL) {
-        return -1;
-    }
-    uint8_t buf[8];
-    int game = got(f, buf, 4) &amp;&amp;
-               is_head(buf);
-    int ok = game &amp;&amp; got(f, buf, 4);
-    int n = get4(buf);
-    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {
-        fclose(f);
-        return -3;
-    }
-    uint8_t x = 0;
-    struct board u = {0};
-    while (ok &amp;&amp; u.n &lt; n) {
-        ok = got(f, buf, 8);
-        x = mix(x, buf, 8);
-        u.p[u.n].id = get4(buf);
-        u.p[u.n].points =
-            get4(buf + 4);
-        u.n++;
-    }
-    ok = ok &amp;&amp; got(f, buf, 1);
-    fclose(f);
-    if (!game) {
-        return -2;
-    }
-    if (!ok) {
-        return -1;
-    }
-    if (buf[0] != x) {
-        return -4;
-    }
-    *b = u;
-    return 0;
-}
-
-// Loads path into b, and says how
-// it went.
-void say(struct board *b,
-         char *path) {
-    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
-        &quot;not a game file&quot;,
-        &quot;too many players&quot;,
-        &quot;damaged&quot;};
-    int r = load(b, path);
-    if (r == 0) {
-        printf(&quot;%s: loaded %d\n&quot;,
-               path, b-&gt;n);
-    } else {
-        printf(&quot;%s: %s\n&quot;, path,
-               why[-r]);
-    }
-}
-
-// Writes k bytes to path
-void put_bytes(char *path,
-               uint8_t *b, int k) {
-    FILE *f = fopen(path, &quot;wb&quot;);
-    if (f != NULL) {
-        fwrite(b, 1, k, f);
-        fclose(f);
-    }
-}
-
-// Changes one bit of byte k of path
-void flip(char *path, int k) {
-    uint8_t b[100];
-    FILE *f = fopen(path, &quot;rb&quot;);
-    if (f == NULL) {
-        return;
-    }
-    int n = fread(b, 1, 100, f);
-    fclose(f);
-    b[k] = b[k] ^ 1;
-    put_bytes(path, b, n);
-}
-
-int main(void) {
-    struct board s = {{
-        {5, 1000}, {8, 750}}, 2};
-    struct board b = {0};
-    save(&amp;s, &quot;game.db&quot;);
-    say(&amp;b, &quot;game.db&quot;);
-    // One bit of the id of player 5
-    flip(&quot;game.db&quot;, 9);
-    say(&amp;b, &quot;game.db&quot;);
-    // Saved again; then one bit of
-    // its points
-    save(&amp;s, &quot;game.db&quot;);
-    flip(&quot;game.db&quot;, 13);
-    say(&amp;b, &quot;game.db&quot;);
-    // Then one bit of the id of
-    // player 8
-    save(&amp;s, &quot;game.db&quot;);
-    flip(&quot;game.db&quot;, 17);
-    say(&amp;b, &quot;game.db&quot;);
-    return 0;
-}</code></pre>
-<pre data-fix-variant-target hidden>game.db: loaded 3
-game.db: damaged
-game.db: damaged
-game.db: damaged</pre>
-<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*fwrite\(buf, 1, 4, f\);\s*uint8_t x = mix\(0, buf, 4\);)">Keep save as it is: its check byte covers the 4 bytes of n and every player. Mend load, so that it mixes the same bytes.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
-<template data-fix-hint data-phase="variant-fail">The page gave the board a third player, and the first load did not say loaded 3. Keep the rest of the program as it is. Does load mix the same bytes as save?</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
-game\.db:\ damaged\
-game\.db:\ damaged\
-game\.db:\ damaged(?![\s\S])" data-when-source="uint8_t x = 0;">Line 106 starts the mix of load at 0, so the 4 bytes of n are left out. save mixed them in, so the two check bytes differ for every file. Which bytes does save mix first?</template>
-<template data-hint-general>A file that nothing changed should load. Does load mix the same bytes as save, in the same order?</template>
-<template data-fix-pass>load now mixes the 4 bytes of n first, as save does, so an unchanged file gives its check byte.</template>
-<template data-answer data-answer-lines="106"><p>Start with the bytes of n, as save does:</p>
-<pre class="code-block">    uint8_t x = mix(0, buf, 4);</pre>
-<p>Only a changed bit now makes the two check bytes differ.</p></template>
-<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
-</section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></div>
-</div>
-</li>
-</ol>
-<p class="visually-hidden" data-announce role="status"></p>
-</div>
+</template>
 </article>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 30.4 Check the count first</a><a rel="next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></nav>
 </main>
