@@ -306,9 +306,8 @@
 271
 272
 273
-274
-275</pre>
-<textarea id="code-parsing-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="275" aria-describedby="position-parsing-6">#file main.c
+274</pre>
+<textarea id="code-parsing-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="274" aria-describedby="position-parsing-6">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;command.h&quot;
 
@@ -319,9 +318,8 @@ char *why[] = {&quot;ok&quot;,
 
 int main(void) {
     char *ls[] = {&quot;add 7 Bo 34&quot;,
-                  &quot;add 7 \&quot;Bo 34&quot;,
-                  &quot;drop 7 9&quot;,
-                  &quot;drop x&quot;};
+        &quot;add 7 \&quot;Bo 34&quot;, &quot;drop 7 9&quot;,
+        &quot;drop x&quot;};
     for (int k = 0; k &lt; 4; k++) {
         struct command c;
         int at = make(ls[k], &amp;c);
@@ -638,7 +636,7 @@ enum stop make(char *s,
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change "drop x" on line 13 of main.c to "drop 7", and predict Output.</li></ol>
+<ol><li>Change "drop x" on line 12 of main.c to "drop 7", and predict Output.</li></ol>
 </details>
 </div>
 </li>
