@@ -1183,7 +1183,7 @@ export const REFERENCE = {
    "name": "remove(name)",
    "what": "Deletes a file.",
    "example": "int r = remove(\"a.txt\");",
-   "note": "The result is 0 when the file was removed, and -1 when it was not, as when no file has that name.",
+   "note": "The result is 0 when it removed the file, and -1 when it could not.",
    "manual": "Linux",
    "docs": "https://man7.org/linux/man-pages/man3/remove.3.html",
    "words": "file delete",
