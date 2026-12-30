@@ -238,7 +238,7 @@ int save(struct table *t,
 <p>Each number is written byte by byte, the low byte first, and each name as its 8 bytes, the zero bytes after the letters too. The order of the bytes is part of the file: a program that reads it must read them in the same order.</p>
 <p>fwrite could write the struct itself, with the bytes it has in memory. But how an int is kept in memory, and the room a struct leaves between its members, can differ from one machine and one compiler to another. Bytes written one by one, in an order the program chose, read the same everywhere.</p>
 <h3>Watch for</h3>
-<p>A file keeps every byte it is given, and a reader takes each one as data. Bytes for the empty room after rows[n - 1] would come back as rows that are not there. So save writes only the n rows, and club.db has 4 + 16 × n bytes.</p>
+<p>A file holds only the bytes written to it, and n already says how many rows follow. Bytes for the empty room after rows[n - 1] would only make the file larger. So save writes the n rows, and club.db has 4 + 16 × n bytes.</p>
 <p class="takeaway"><strong>Remember:</strong> To save a table, write n and then each row as bytes, in an order you choose: each number as 4 bytes, the low byte first, and each name as its whole room.</p>
 </div>
 <details class="lesson-try" open>
@@ -281,42 +281,43 @@ void put4(uint8_t *b, int v) {
 // Saves n, then 8 bytes for each
 // player: the id, then the points.
 // The number of bytes, or -1.
-int save(struct board *bd,
+int save(struct board *b,
          char *path) {
     FILE *f = fopen(path, &quot;wb&quot;);
     if (f == NULL) {
         return -1;
     }
-    uint8_t b[8];
-    put4(b, bd-&gt;n);
-    int out = fwrite(b, 1, 4, f);
+    uint8_t buf[8];
+    put4(buf, b-&gt;n);
+    int out = fwrite(buf, 1, 4, f);
     for (int k = 0; k &lt; 4; k++) {
-        struct player q = bd-&gt;p[k];
-        put4(b, q.id);
-        put4(b + 4, q.points);
-        out += fwrite(b, 1, 8, f);
+        struct player q = b-&gt;p[k];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        out += fwrite(buf, 1, 8, f);
     }
     fclose(f);
     return out;
 }
 
 int main(void) {
-    struct board bd = {{
+    struct board b = {{
         {5, 1000},
         {2, 40}}, 2};
-    int out = save(&amp;bd, &quot;game.db&quot;);
+    int out = save(&amp;b, &quot;game.db&quot;);
     printf(&quot;%d bytes\n&quot;, out);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>12 bytes</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*return out;)">Keep the line return out; of save: it hands back the bytes that fwrite wrote. Mend the loop, so that the file gets only the players there are.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {2, 40}}, 2};.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed n to 1, and Output did not show 12 bytes. Keep the rest of the program as it is. Does the loop of save stop at the number of players the board has?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])36\ bytes(?![\s\S])" data-when-source="k &lt; 4;">Line 34 goes through the room of 4 players, but the board has 2. The 2 empty places are saved too, 8 bytes each. Which players does the file need?</template>
 <template data-hint-general>save writes 8 bytes for each player it goes through. How many players does the board have?</template>
 <template data-fix-pass>save now writes only the players the board has: 4 bytes for n, and 8 for each of the 2 players.</template>
 <template data-answer data-answer-lines="34"><p>Stop at the number of players:</p>
-<pre class="code-block">    for (int k = 0; k &lt; bd-&gt;n; k++) {</pre>
+<pre class="code-block">    for (int k = 0; k &lt; b-&gt;n; k++) {</pre>
 <p>The room after the last player holds no player, and has no place in the file.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

@@ -559,7 +559,7 @@ void flip(char *path, int k) {
 club.db: damaged</pre>
 <div class="table-box"><table><caption>Byte 20, before and after flip</caption><thead><tr><th scope="col"></th><th scope="col">Byte 20</th><th scope="col">Name shown</th><th scope="col">Mix of the bytes</th></tr></thead><tbody><tr><td>saved</td><td>00</td><td>Ana</td><td>the check byte</td></tr>
 <tr><td>after flip</td><td>01</td><td>Ana</td><td>the check byte ^ 01</td></tr></tbody></table></div>
-<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As {link("13.7")} showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
+<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As <a href="../../files/lesson-7/">Lesson 13.7</a> showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
 <p>The check finds a change that nothing else would: the name still reads Ana, and the count is right. A program that loaded the file anyway would keep a row that is not what was saved, and save it again later.</p>
 <h3>Watch for</h3>
 <p>save and load must mix the same bytes. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
@@ -781,6 +781,7 @@ game.db: damaged
 game.db: damaged
 game.db: damaged</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*fwrite\(buf, 1, 4, f\);\s*uint8_t x = mix\(0, buf, 4\);)">Keep save as it is: its check byte covers the 4 bytes of n and every player. Mend load, so that it mixes the same bytes.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
 <template data-fix-hint data-phase="variant-fail">The page gave the board a third player, and the first load did not say loaded 3. Keep the rest of the program as it is. Does load mix the same bytes as save?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
