@@ -7,16 +7,16 @@
 <title>28.1 Cut a line into words · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=e20dcc3c13db">
-<link rel="stylesheet" href="../../../c-foundry.css?v=e20dcc3c13db">
-<script src="../../../theme.js?v=e20dcc3c13db"></script>
-<script type="module" src="../../../app.mjs?v=e20dcc3c13db"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4c1bd2bb8104">
+<script src="../../../theme.js?v=4c1bd2bb8104"></script>
+<script type="module" src="../../../app.mjs?v=4c1bd2bb8104"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 1 of 6</span></p>
@@ -232,15 +232,91 @@ Words: 4</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-parsing-1" data-fix data-fix-no-warnings data-fix-variant-pattern="char s\[\] = &quot;red  green blue&quot;;" data-fix-variant-replacement="char s[] = &quot;tea  milk&quot;;" data-fix-variant-find="the line char s[] = &quot;red  green blue&quot;;" data-fix-variant-change="the tags to &quot;tea  milk&quot;" aria-label="Fix this code">
-<p data-fix-goal>cut should put the tags of the line in tg, one for each word between spaces. Output should show [red][green][blue] and Tags: 3. But the two spaces after red make an empty tag.</p>
+<section class="lesson-fix" id="fix-parsing-1" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="char s\[\] = &quot;red  green blue&quot;;" data-fix-variant-replacement="char s[] = &quot;tea  milk&quot;;" data-fix-variant-find="the line char s[] = &quot;red  green blue&quot;;" data-fix-variant-change="the tags to &quot;tea  milk&quot;" aria-label="Fix this code">
+<p data-fix-goal>cut should put the tags of each line in tg, one for each word between spaces. For the second line, Output should show [red][green][blue] and Tags: 3. But the two spaces after red make an empty tag.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>[red][green][blue]
+<pre data-fix-target>[purple][orange][pink]
+Tags: 3
+[red][green][blue]
 Tags: 3</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// The tags of an item: at most 4,
+// each of 1 to 7 letters.
+struct tags {
+    char t[4][8];
+    int n;
+};
+
+// Puts the tags of s, which stand
+// between spaces, in o. -1 when a
+// tag is too long or there are too
+// many, else 0.
+int cut(char *s, struct tags *o) {
+    o-&gt;n = 0;
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (o-&gt;n == 4) {
+            return -1;
+        }
+        char *t = o-&gt;t[o-&gt;n];
+        int len = 0;
+        while (s[i] != &#x27; &#x27; &amp;&amp;
+               s[i] != &#x27;\0&#x27;) {
+            if (len == 7) {
+                return -1;
+            }
+            t[len] = s[i];
+            len++;
+            i++;
+        }
+        t[len] = &#x27;\0&#x27;;
+        o-&gt;n++;
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+        }
+    }
+    return 0;
+}
+
+// Shows the tags of s, or Refused
+void show(char *s, struct tags *o) {
+    if (cut(s, o) == -1) {
+        printf(&quot;Refused\n&quot;);
+        return;
+    }
+    for (int k = 0; k &lt; o-&gt;n; k++) {
+        printf(&quot;[%s]&quot;, o-&gt;t[k]);
+    }
+    printf(&quot;\nTags: %d\n&quot;, o-&gt;n);
+}
+
+int main(void) {
+    // One struct for the tags of
+    // two items, one after another
+    struct tags tg;
+    show(&quot;purple orange pink&quot;, &amp;tg);
+    char s[] = &quot;red  green blue&quot;;
+    show(s, &amp;tg);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>[purple][orange][pink]
+Tags: 3
+[tea][milk]
+Tags: 2</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line char s[] = "red  green blue";.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the tags to "tea  milk", and Output did not show [tea][milk] and Tags: 2. Keep the rest of the program as it is. Does cut count a tag only when it has at least one letter?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])\[purple\]\[orange\]\[pink\]\
+Tags:\ 3\
+\[red\]\[\]\[green\]\[blue\]\
+Tags:\ 4(?![\s\S])" data-when-source="        o-&gt;n\+\+;\n        if \(s\[i\] == \&#x27; \&#x27;\)">Line 33 counts a tag after each word it reads, also when the word has no letter: the second space makes the empty tag []. When should cut count a tag?</template>
+<template data-hint-general>Two spaces in a row make no tag. Does cut count a tag only when it has at least one letter?</template>
+<template data-fix-pass>cut now counts a tag only when it has letters, so two spaces make no empty tag.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
 
 // The tags of an item: at most 4,
 // each of 1 to 7 letters.
@@ -292,16 +368,8 @@ int main(void) {
     }
     printf(&quot;\nTags: %d\n&quot;, tg.n);
     return 0;
-}</code></pre>
-<pre data-fix-variant-target hidden>[tea][milk]
-Tags: 2</pre>
-<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line char s[] = "red  green blue";.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed the tags to "tea  milk", and Output did not show [tea][milk] and Tags: 2. Keep the rest of the program as it is. Does cut count a tag only when it has at least one letter?</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])\[red\]\[\]\[green\]\[blue\]\
-Tags:\ 4(?![\s\S])" data-when-source="        o-&gt;n\+\+;\n        if \(s\[i\] == \&#x27; \&#x27;\)">Line 33 counts a tag after each word it reads, also when the word has no letter: the second space makes the empty tag []. When should cut count a tag?</template>
-<template data-hint-general>Two spaces in a row make no tag. Does cut count a tag only when it has at least one letter?</template>
-<template data-fix-pass>cut now counts a tag only when it has letters, so two spaces make no empty tag.</template>
+}
+</template>
 <template data-answer data-answer-lines="33"><p>Count the tag only when it has letters:</p>
 <pre class="code-block">        if (len &gt; 0) {
             o-&gt;n++;
