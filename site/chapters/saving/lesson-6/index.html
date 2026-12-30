@@ -23,11 +23,11 @@
 <article id="lesson-6" data-lesson="saving-6" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.6 Save without losing the old file</h1>
 <div class="intro">
-<p>A save that stops halfway, because the power went off or the disk was full, leaves a file cut short, and the old rows are gone with it. save now writes to a new file, club.db.new, and only when every byte was written does it put that file in place of club.db with rename. rename, of stdio.h, gives a file another name, and replaces a file that has that name. If any step fails, save removes the new file with remove, and club.db is as it was.</p>
+<p>A save that stops halfway, because the power went off or the disk was full, leaves a file cut short, and the old rows are gone with it. save now writes to a new file, club.db.new, and only when every byte was written does it put that file in place of club.db with rename. rename, of stdio.h, gives a file another name, and replaces a file that has that name. If any step fails, save removes the new file with remove, and club.db is as it was. main saves the 3 rows. Then it saves 2 rows, with power_off_after(1): that save stops after the first row, as if the power went off. report loads club.db after each.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
-<p>main saves the 3 rows. Then it saves 2 rows, with power_off_after(1): that save stops after the first row, as if the power went off. report loads club.db after each.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -276,9 +276,8 @@
 238
 239
 240
-241
-242</pre>
-<textarea id="code-saving-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="242" aria-describedby="position-saving-6">#file main.c
+241</pre>
+<textarea id="code-saving-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="241" aria-describedby="position-saving-6">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -439,9 +438,8 @@ static int write_all(
 }
 
 // Saves t in path.new, then puts
-// that file in place of path. -1
-// if any step failed: path is then
-// as it was.
+// that file in place of path with
+// rename. -1 if any step failed.
 int save(struct table *t,
          char *path) {
     char tmp[40];
@@ -459,9 +457,9 @@ int save(struct table *t,
     return rename(tmp, path);
 }
 
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every check has passed.
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
 enum loaded load(struct table *t,
                  char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);
@@ -531,7 +529,7 @@ void report(struct table *t,
 <label class="lesson-choice"><input type="radio" name="predict-saving-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">club.db: 2 rows</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-saving-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">club.db: cut short</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The second save stopped in club.db.new, so line 128 of store.c was never reached. club.db still holds the 3 rows of the first save.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The second save stopped in club.db.new, so line 127 of store.c was never reached. club.db still holds the 3 rows of the first save.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The second save stopped after its first row, so no file of 2 rows was ever whole. save puts the new file in place only when every byte was written.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That happens when save writes over club.db itself. Here it wrote club.db.new, and stopped there; club.db was not touched.</template>
 <template data-feedback=""><strong>Answer: 3 rows.</strong> The save that stopped wrote only club.db.new, so club.db is as the first save left it.</template>

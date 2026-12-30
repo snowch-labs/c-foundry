@@ -23,11 +23,11 @@
 <article id="lesson-5" data-lesson="saving-5" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.5 A check byte for the rows</h1>
 <div class="intro">
-<p>A disk or a copy can change a byte of a file, and the file still has its head and a count that fits. save now mixes every byte after the head into one check byte with ^ (<a href="../../files/lesson-7/">Lesson 13.7</a>), and writes it at the end. load mixes the bytes it reads the same way, and says DAMAGED when the last byte differs.</p>
+<p>A disk or a copy can change a byte of a file, and the file still has its head and a count that fits. save now mixes every byte after the head into one check byte with ^ (<a href="../../files/lesson-7/">Lesson 13.7</a>), and writes it at the end. load mixes the bytes it reads the same way, and says DAMAGED when the last byte differs. main saves club.db and loads it. Then flip changes one bit of byte 20, which is in the 8 bytes of Ana's name, after its letters, and report loads the file again.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
-<p>main saves club.db and loads it. Then flip changes one bit of byte 20, which is in the 8 bytes of Ana's name, after its letters, and report loads the file again.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -429,9 +429,9 @@ int save(struct table *t,
     return 0;
 }
 
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every check has passed.
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
 enum loaded load(struct table *t,
                  char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);

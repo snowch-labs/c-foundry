@@ -23,11 +23,11 @@
 <article id="lesson-2" data-lesson="saving-2" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.2 Read the rows back</h1>
 <div class="intro">
-<p>load, in store.c, reads the file back: n first, then n rows of 16 bytes, which unpack turns back into rows. got reads k bytes, and says whether all k were there (<a href="../../files/lesson-6/">Lesson 13.6</a>). load reads into a table u of its own, and copies u into t only when every byte was there (<a href="../../structs/lesson-2/">Lesson 10.2</a>). What it found is a value of enum loaded.</p>
+<p>load, in store.c, reads the file back: n first, then n rows of 16 bytes, which unpack turns back into rows. got reads k bytes, and says whether all k were there (<a href="../../files/lesson-6/">Lesson 13.6</a>). load reads into a table u of its own, and copies u into t only when every byte was there (<a href="../../structs/lesson-2/">Lesson 10.2</a>). What it found is a value of enum loaded. main saves t in club.db. u already has a row of its own; report loads club.db into u and shows what load said, then main shows the rows of u.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
-<p>main saves t in club.db. u already has a row of its own; report loads club.db into u and shows what load said, then main shows the rows of u.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -319,9 +319,9 @@ int save(struct table *t,
     return out;
 }
 
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every byte was there.
+// Loads the rows of path into t.
+// t changes only when every byte
+// was there.
 enum loaded load(struct table *t,
                  char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);
@@ -554,7 +554,8 @@ int main(void) {
 <template data-hint-general>After load, b has the players of the file, and no others. Does load start b with none?</template>
 <template data-fix-pass>load now starts b with no players, so it has those of the file alone.</template>
 <template data-answer data-answer-lines="71"><p>Start b with no players, before the loop:</p>
-<pre class="code-block">    b-&gt;n = 0;</pre>
+<pre class="code-block">    b-&gt;n = 0;
+    for (int i = 0; i &lt; n; i++) {</pre>
 <p>The players of the file then take their places from b-&gt;p[0].</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>

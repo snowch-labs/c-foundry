@@ -23,11 +23,11 @@
 <article id="lesson-4" data-lesson="saving-4" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.4 Check the count first</h1>
 <div class="intro">
-<p>A file can have the right head and still say something that cannot be: a file that was cut, changed, or written by a faulty program. load now checks n as soon as it has read it: a table has room for 8 rows, so any n below 0 or above 8 is TOO_MANY, before any row is read.</p>
+<p>A file can have the right head and still say something that cannot be: a file that was cut, changed, or written by a faulty program. load now checks n as soon as it has read it: a table has room for 8 rows, so any n below 0 or above 8 is TOO_MANY, before any row is read. main saves club.db, then writes big.db: a head, then the number 200, and no rows. report loads each file.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
-<p>main saves club.db, then writes big.db: a head, then the number 200, and no rows. report loads each file.</p>
+
 </div>
 <div class="lesson-form is-steps">
 <ol class="steps">
@@ -380,9 +380,9 @@ int save(struct table *t,
     return 0;
 }
 
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every check has passed.
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
 enum loaded load(struct table *t,
                  char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);
