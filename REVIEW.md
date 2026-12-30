@@ -17,7 +17,7 @@ describe a single lesson that the course no longer has.
 
 ## Dependency record
 
-Shared revision `f7e5bbeaf9859f551006dc4b80b6964dd4f04853` supplies the
+Shared revision `e50fed6c623782d1847ec958716d3bc2df740ab2` supplies the
 app shell and the test harness. The course no longer uses shared's Pages
 assembler or guest interface: Linux comes from the runtime-linux release
 pinned in `runtime.json`. Third-party packages retain their respective
@@ -222,7 +222,7 @@ release scripts, as well as the chapters. Third-party terms are unchanged.
 | New pilot HTML, CSS, JavaScript, tests and documents | `snowch-labs/c-foundry` PR #4; exact candidate heads and inventory digests are recorded in the PR body for each candidate | Original project work under target MIT terms. Shipped, test-only and documentation scope is distinguished by path. | Independent diff and served-tree review; preserve notices and record the final digest. |
 | Tab icon, `site/icon.svg` | Drawn for this course on 2026-12-23: a letter C as one stroke on a rounded square, in the two colours of the header mark. It copies no font, logo or other icon | Original project work under the MIT terms of `site/LICENSE.txt`, which the file names. Shipped. | None beyond the course's own notice. |
 | Shared guest interface (before the switch to runtime-linux) | `snowch-labs/course-and-lab-shared` at `216e43d5f68d7645f1b9d15c6faae065f0214144` | MIT interface terms; unmodified adapter and licence. Shipped until then as `linux/guest.mjs` and `linux/LICENSE.txt`; no longer shipped. | Preserve interface notice and corresponding source access. |
-| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `f7e5bbeaf9859f551006dc4b80b6964dd4f04853` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
+| Shared app shell (`@lab-platform/shell` 0.1.0) | `snowch-labs/course-and-lab-shared` `platform/shell/src` at `e50fed6c623782d1847ec958716d3bc2df740ab2` | The files listed in `shell.sha256`, copied unchanged into `site/shell/` by `shell_import.py`; `build.py` checks each copy against shared at that revision. Shell code is under shared's MIT licence, the same text as `LICENSE`. `header-controls.mjs` embeds Material Symbols Rounded icons, © Google, Apache License 2.0; the licence text ships beside it as `shell/header-controls.LICENSE.txt` and the page footers link to it. `site/shell/README.txt` records this. Shipped. | Keep the copies byte for byte. Update them only together with the shared pin, and keep the Apache-2.0 text beside the icons. |
 | Browser Linux, emulator, GCC and other runtime components | runtime-linux, at the release and commit in `runtime.json`; before the switch, shared RC.4, with the digests recorded above | Third-party terms remain unchanged. The course ships none of it: the runtime is served from runtime-linux's own Pages site, with its notices. | Verify component notices, corresponding source, build/relinking material, anonymous access, retention and recovery on the actual host. |
 | Linux manual pages, `site/manuals/` | Debian 12 `manpages-dev` and `manpages` 6.03-2 (source package `manpages` 6.03-2), pinned by SHA-256 in `site/manuals/packages.lock`; converted with mandoc by shared's `platform/manuals` at the shared revision above | Each page under the licence its own header names: `Linux-man-pages-copyleft` (15 pages), `GPL-2.0-or-later` (printf(3), ascii(7)), `BSD-4-Clause-UC` (fopen(3), fread(3)), `BSD-3-Clause` (operator(7)). fclose(3) is left out: see the dated entry below. Format converted, anchors and links added, text unchanged. Shipped, with each licence text, Debian's copyright file and the unmodified roff. | Keep each page's notice, licence text and source with it; rebuild only from the pinned packages; keep the University of California acknowledgement in `site/manuals/NOTICE.md`. |
 | Chapter 41, Your first GPU program (`site/chapters/first-gpu/`, the CUDA entries of `site/manuals.mjs`, `site/gpu.mjs`) and `tests/gpu_standin.py` | `snowch-labs/c-foundry` #125 and later | Original project work under the MIT terms: the text, programs, figures and tests. It uses CUDA API names in the course's own words. Lessons build against `gpu.h` and run on the simulated GPU of runtime-linux, which come from runtime-linux under that runtime's own notices; the course ships neither. The CUDA Programming Guide is linked only. `tests/gpu_standin.py` is test-only and not shipped; it was written for this course from the API names in NVIDIA's public documentation, with no NVIDIA header or sample used. Checked against NVIDIA's documentation by the audit of 2026-12-29 (below). | Keep NVIDIA's guides linked only, and the GPU text in the course's own words. |
@@ -256,15 +256,15 @@ passes do not transfer automatically.
 | --- | --- |
 | Linux | runtime-linux v0.2.0-rc.5, pinned in `runtime.json` by repository, tag, commit and inventory SHA-256. The inventory holds the SHA-256 of each file |
 | Machine | one x86-64 processor, machine type q35, 256 MiB of memory, as that release's `loader.mjs` sets them. The course sets none of these itself |
-| Shared project | `f7e5bbeaf9859f551006dc4b80b6964dd4f04853`, pinned in `.github/workflows/verify.yml` |
+| Shared project | `e50fed6c623782d1847ec958716d3bc2df740ab2`, pinned in `.github/workflows/verify.yml` |
 | Browser checks | `tests/check-browser.sh`, in Chrome on Linux. `tests/browser_parts.py` splits them into parts that run at the same time, and the required check `course` needs all of them. The summary of each run names the Chrome version and the time of each check |
 
 ### Review instructions
 
 Review this course against the shared project's
-[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/course-design-guide.md), its
-[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/learning-review.md) and its
-[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/docs/lab-acceptance.md), at the commit that this course pins.
+[course design guide](https://github.com/snowch-labs/course-and-lab-shared/blob/e50fed6c623782d1847ec958716d3bc2df740ab2/docs/course-design-guide.md), its
+[learning review worksheet](https://github.com/snowch-labs/course-and-lab-shared/blob/e50fed6c623782d1847ec958716d3bc2df740ab2/docs/learning-review.md) and its
+[acceptance gates](https://github.com/snowch-labs/course-and-lab-shared/blob/e50fed6c623782d1847ec958716d3bc2df740ab2/docs/lab-acceptance.md), at the commit that this course pins.
 
 ### Shared acceptance gates
 

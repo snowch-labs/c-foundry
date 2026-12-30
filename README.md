@@ -44,7 +44,7 @@ the button still goes to man7.org, which has man-pages 6.20. CUDA, the GNU C man
 
 `site/manuals/pages.json` lists the pages and where each licence was read. `site/manuals/packages.lock` pins
 the Debian packages by version and SHA-256. Shared's
-[`platform/manuals`](https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853/platform/manuals)
+[`platform/manuals`](https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2/platform/manuals)
 builds the set from them. To build it again, which needs Docker, then check it as CI does:
 
 ~~~sh
@@ -85,7 +85,7 @@ python3 -B runtime_pin.py html .work/runtime
 ~~~
 
 The app shell comes from
-[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853).
+[course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2).
 To take a newer one, read its changes, then run this with the full commit id:
 
 ~~~sh
@@ -138,7 +138,7 @@ the course site is the reviewed lessons, the shared shell copies and
 set -eu
 mkdir -p .work
 git clone --no-checkout https://github.com/snowch-labs/course-and-lab-shared.git .work/shared
-git -C .work/shared checkout --detach f7e5bbeaf9859f551006dc4b80b6964dd4f04853
+git -C .work/shared checkout --detach e50fed6c623782d1847ec958716d3bc2df740ab2
 python3 -B build.py preflight
 python3 -B tests/run_tests.py
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
