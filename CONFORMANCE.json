@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "f7e5bbeaf9859f551006dc4b80b6964dd4f04853",
+  "shared_revision": "e50fed6c623782d1847ec958716d3bc2df740ab2",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -135,11 +135,11 @@
     },
     "HC-30": {
       "verdict": "meets",
-      "evidence": "Three manuals (C, Linux and GCC) with the version checked, and 52 entries, each with a link that says it opens a new tab. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
+      "evidence": "Five manuals (C, Linux, GCC, GDB and CUDA), each with the version checked, and 117 entries. Each entry has a page of the course's manual set, an outside link that says it opens a new tab, or both; tests/test_manuals.py checks that none has neither. callReference checks each entry (site/shell/manuals.mjs). tests/manuals-browser.cjs opens the panel in lessons, a task and the home page."
     },
     "HC-42": {
       "verdict": "meets",
-      "evidence": "site/app.mjs gives mountManuals the set in site/manuals/ (manual_set.py builds it with shared's platform/manuals). 51 entries of manuals.py name a page and a part of it (READ); their Read buttons open the page whole in the panel, with the notice block at its end, and the man7.org link stays beside the button. tests/manual-set-browser.cjs opens printf(3) from its entry at 390 and 1200 px in both themes, checks the notice ends the page, opens every page and part that an entry names, and checks that a lesson keeps its pages in the worker's cache. The set is in site/course-files.json, so the saved copy has it (tests/offline-browser.cjs opens the saved course offline)."
+      "evidence": "site/app.mjs gives mountManuals the set in site/manuals/ (manual_set.py builds it with shared's platform/manuals). 52 entries of manuals.py name a page and a part of it (READ). Their Read buttons name that part, as in \"Read printf(3) at DESCRIPTION\", and open the page whole in the panel, with the notice block at its end. The 31 entries of the Linux manual among them leave out their man7.org link, as the rule now allows; the 21 entries of the GNU C manual keep theirs, because that manual is not shipped. fclose has no page (its licence, site/manuals/LICENCES.md) and keeps its man7.org link. tests/test_manuals.py checks that no file of the site links man7.org for a shipped page and that each Linux entry has a page or a link. tests/manual-set-browser.cjs opens printf(3) from its entry at 390 and 1200 px in both themes, checks the button's words, that only fclose links to man7.org, that the notice ends the page, opens every page and part that an entry names, and checks that a lesson keeps its pages in the worker's cache. The set is in site/course-files.json, so the saved copy has it (tests/offline-browser.cjs opens the saved course offline)."
     },
     "HC-31": {
       "verdict": "meets",
@@ -315,6 +315,11 @@
     "SE-32": {
       "verdict": "meets",
       "evidence": "linux-line.mjs: a lesson with Build and run calls runner.start({quiet: true}) once the page has drawn; contents and home pages do not. Not with Save-Data, and once in a window (not after an idle stop, Free memory or a failed start). The start fetches what a Build and run would. The line above the steps says what Linux is doing, keeps one height and offers Start it now while Linux is stopped. tests/document-browser.cjs checks the quiet start and the introduction at the first build; tests/browser.cjs checks Save-Data."
+    },
+    "SE-33": {
+      "verdict": "partly",
+      "evidence": "Covered: item 12, Save-Data starts nothing (mayStartEarly in tests/test_pilot.py; the browser tests that set Save-Data find Linux stopped with the offer to start). Partly: item 11, tests/document-browser.cjs checks a quiet start with no dialog and the introduction at the first build, but at 1280 px after the chapter page, not a direct link at a phone's size; item 13, tests/pilot-real-browser.cjs checks that a failed quiet start opens no dialog and that the next Build and run starts again, but no browser check reads the line's words; item 15, tests/browser.cjs measures the stopped line with its offer at 320 px only. Not checked: item 14, leaving a lesson before its start runs (site/linux-line.mjs drops the due start, but no browser test does it). No physical phone (#45).",
+      "issue": "https://github.com/snowch-labs/c-foundry/issues/169"
     },
     "OU-8": {
       "verdict": "meets",
@@ -1296,7 +1301,7 @@
     },
     "CDG-167": {
       "verdict": "meets",
-      "evidence": "Manuals explains each library function that the lessons use and the main parts of C, in plain words with an example that tests/test_manuals.py builds and runs, and a link to its page in the manual. It opens with the entries of the lesson, and a line beside each program to mend or write leads there (manuals.py)."
+      "evidence": "Manuals explains each library function that the lessons use and the main parts of C, in plain words with an example that tests/test_manuals.py builds and runs. Each entry opens its page where the course ships it (52 entries, the button names the part), and otherwise links to its page in the official manual (fclose, the GNU C manual, GCC, GDB and CUDA). It opens with the entries of the lesson, and a line beside each program to mend or write leads there (manuals.py)."
     },
     "CDG-168": {
       "verdict": "does-not-meet",
