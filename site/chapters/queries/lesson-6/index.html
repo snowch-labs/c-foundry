@@ -317,7 +317,7 @@ Average: 397</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line report(&amp;s, 80);.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the call to report(&amp;s, 100), and Output did not show Fewest: 210. Keep the rest of the program as it is. Does the first book that counts set lo, as it sets hi?</template>
-<template data-fix-hint data-phase="source" data-when-code="\bint lo = [1-9]\d*;">lo starts at a number that fits these books. Another shelf can have a book of more pages: let the first book that counts set lo, as it sets hi.</template>
+<template data-fix-hint data-phase="source" data-when-code="\bint lo = [1-9]\d*;">lo starts at a number of its own. Let the first book that counts set lo, as it sets hi: then lo is always the pages of a book.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Books:\ 3\
 Fewest:\ 0\
 Most:\ 585\
