@@ -11,9 +11,10 @@ CI runs the tests in shards on separate machines (.github/workflows/verify.yml):
     python3 -B tests/run_tests.py --durations OUT FILE...    # the records' times, for tests/durations.json
 
 The shards share out the time, not the count: tests/durations.json holds how long each
-test took in CI, and the longest test goes next to the shard with the least so far. A
-test with no time yet, such as one of a new chapter, counts as the median. The slowest
-tests start first. To refresh the times, copy the artifact `durations` of a run on main.
+test took, and the longest test goes next to the shard with the least so far. A test
+with no time yet, such as one of a new chapter, counts as the median. The slowest tests
+start first. The times need only be roughly right: one test's time in CI can vary by
+half from run to run. To refresh them, copy the artifact `durations` of a CI run.
 """
 import json
 import os
