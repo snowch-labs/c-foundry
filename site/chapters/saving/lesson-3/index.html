@@ -7,16 +7,16 @@
 <title>30.3 A file that says what it is · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../c-foundry.css?v=efeb3b470e92">
-<script src="../../../theme.js?v=efeb3b470e92"></script>
-<script type="module" src="../../../app.mjs?v=efeb3b470e92"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=64c70a680d9f">
+<script src="../../../theme.js?v=64c70a680d9f"></script>
+<script type="module" src="../../../app.mjs?v=64c70a680d9f"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 3 of 6</span></p>
@@ -305,10 +305,10 @@ static void pack(struct row *r,
 // 4 bytes back into a number
 // (Lesson 12.7)
 static int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int i = 0; i &lt; 4; i++) {
-        int move = 8 * i;
-        v = v | (b[i] &lt;&lt; move);
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
     }
     return v;
 }
@@ -477,7 +477,7 @@ n.bin: not a club file</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change "n.bin" on line 12 of main.c to "club.db", and predict Output.</li></ol>
+<ol><li>Change the 4 bytes of n.bin on line 11 of main.c to {'C', 'L', 'U', 'B'}, and predict Output.</li></ol>
 </details>
 </div>
 </li>
@@ -485,11 +485,12 @@ n.bin: not a club file</pre>
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
 <section class="lesson-fix" id="fix-saving-3" data-fix data-fix-no-warnings data-fix-variant-pattern="&#x27;S&#x27;,\ 1,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="&#x27;E&#x27;, 1, 0, 0, 0};" data-fix-variant-find="the line &#x27;S&#x27;, 1, 0, 0, 0}; of gams.db" data-fix-variant-change="the last letter of gams.db to E, so that it starts as a game file" aria-label="Fix this code">
-<p data-fix-goal>is_head should say that b starts a game file only when its 4 bytes are G A M E. Output should show not a game file for gams.db. But load takes gams.db for a game file.</p>
+<p data-fix-goal>is_head should say that b starts a game file only when its 4 bytes are G A M E. Output should show not a game file for gams.db and for fame.db. But load takes gams.db for a game file.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>game.db: loaded 2
-gams.db: not a game file</pre>
+gams.db: not a game file
+fame.db: not a game file</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
@@ -515,10 +516,10 @@ void put4(uint8_t *b, int v) {
 
 // 4 bytes back into a number
 int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int k = 0; k &lt; 4; k++) {
-        int shift = 8 * k;
-        v = v | (b[k] &lt;&lt; shift);
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
     }
     return v;
 }
@@ -637,17 +638,24 @@ int main(void) {
     uint8_t g[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
         &#x27;S&#x27;, 1, 0, 0, 0};
     put_bytes(&quot;gams.db&quot;, g, 8);
+    // And one that ends with AME
+    uint8_t h[8] = {&#x27;F&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+        &#x27;E&#x27;, 1, 0, 0, 0};
+    put_bytes(&quot;fame.db&quot;, h, 8);
     say(&amp;b, &quot;game.db&quot;);
     say(&amp;b, &quot;gams.db&quot;);
+    say(&amp;b, &quot;fame.db&quot;);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>game.db: loaded 2
-gams.db: cut short</pre>
+gams.db: cut short
+fame.db: not a game file</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line 'S', 1, 0, 0, 0}; of gams.db.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed gams.db to start with GAME, and Output did not show cut short for it: it says 1 player and holds none. Keep the rest of the program as it is. Does is_head compare every byte of head, and nothing else?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
-gams\.db:\ cut\ short(?![\s\S])" data-when-source="k &lt; 1; k\+\+">Line 46 compares only the first byte of the head, so a file that starts with G is taken for a game file. How many bytes has head?</template>
+gams\.db:\ cut\ short\
+fame\.db:\ not\ a\ game\ file(?![\s\S])" data-when-source="k &lt; 1; k\+\+">Line 46 compares only the first byte of the head, so a file that starts with G is taken for a game file. How many bytes has head?</template>
 <template data-hint-general>A game file starts with all 4 bytes of head. Does is_head compare each of them?</template>
 <template data-fix-pass>is_head now compares all 4 bytes, so gams.db is not a game file.</template>
 <template data-answer data-answer-lines="46"><p>Compare all 4 bytes of head:</p>

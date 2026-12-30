@@ -7,16 +7,16 @@
 <title>30.2 Read the rows back · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../c-foundry.css?v=efeb3b470e92">
-<script src="../../../theme.js?v=efeb3b470e92"></script>
-<script type="module" src="../../../app.mjs?v=efeb3b470e92"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=64c70a680d9f">
+<script src="../../../theme.js?v=64c70a680d9f"></script>
+<script type="module" src="../../../app.mjs?v=64c70a680d9f"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 2 of 6</span></p>
@@ -273,10 +273,10 @@ static void pack(struct row *r,
 // 4 bytes back into a number
 // (Lesson 12.7)
 static int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int i = 0; i &lt; 4; i++) {
-        int move = 8 * i;
-        v = v | (b[i] &lt;&lt; move);
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
     }
     return v;
 }
@@ -364,23 +364,23 @@ void report(struct table *t,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-saving-2" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-saving-2" data-predict data-answer="A" data-answer-text="7 Ana
+<div class="lesson-predict" id="predict-saving-2" data-predict data-answer="C" data-answer-text="7 Ana
 3 Ben
 9 Kim">
 <p><span class="lesson-question" id="question-saving-2">Which rows does u have after report?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-saving-2">
-<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">7 Ana
-3 Ben
-9 Kim</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4 Bo
+<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">4 Bo
 7 Ana
 3 Ben
 9 Kim</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">4 Bo</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">4 Bo</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">7 Ana
+3 Ben
+9 Kim</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> load fills a table u of its own from the file, and line 96 of store.c puts it in place of the rows u of main had. Bo is gone.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That adds the rows of the file after Bo. load copies its own table over t on line 96 of store.c, so Bo is replaced.</template>
-<template data-feedback="C"><strong>You chose C.</strong> load found every byte of the file, so it said LOADED and changed the rows of u. It keeps a table as it was only when the file is not there or is cut short.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That adds the rows of the file after Bo. load copies its own table over t on line 96 of store.c, so Bo is replaced.</template>
+<template data-feedback="B"><strong>You chose B.</strong> load found every byte of the file, so it said LOADED and changed the rows of u. It keeps a table as it was only when the file is not there or is cut short.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> load fills a table u of its own from the file, and line 96 of store.c puts it in place of the rows u of main had. Bo is gone.</template>
 <template data-feedback=""><strong>Answer: Ana, Ben and Kim.</strong> load puts the rows of the file in place of those u had.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -460,10 +460,10 @@ void put4(uint8_t *b, int v) {
 
 // 4 bytes back into a number
 int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int k = 0; k &lt; 4; k++) {
-        int shift = 8 * k;
-        v = v | (b[k] &lt;&lt; shift);
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
     }
     return v;
 }
@@ -507,21 +507,23 @@ int load(struct board *b,
     uint8_t buf[8];
     int ok = got(f, buf, 4);
     int n = get4(buf);
+    // The players read so far
+    struct board u = *b;
     for (int i = 0; i &lt; n; i++) {
         ok = ok &amp;&amp; got(f, buf, 8);
-        if (!ok || b-&gt;n == 4) {
+        if (!ok || u.n == 4) {
             break;
         }
-        struct player *q =
-            &amp;b-&gt;p[b-&gt;n];
-        q-&gt;id = get4(buf);
-        q-&gt;points = get4(buf + 4);
-        b-&gt;n++;
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
     }
     fclose(f);
     if (!ok) {
         return -1;
     }
+    *b = u;
     return 0;
 }
 
@@ -546,17 +548,18 @@ int main(void) {
 <pre data-fix-variant-target hidden>5: 1000</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
-<template data-fix-hint data-phase="variant-fail">The page saved 1 player, and Output did not show 5: 1000 alone. Keep the rest of the program as it is. Does load start b with no players before it adds those of the file?</template>
+<template data-fix-hint data-phase="variant-fail">The page saved 1 player, and Output did not show 5: 1000 alone. Keep the rest of the program as it is. Does load start u with no players before it adds those of the file?</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*void show\(struct board \*b\) \{\n    for \(int i = 0; i &lt; b-&gt;n; i\+\+\) \{)">Keep show as it is: it shows every player of b. Mend load.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*struct board b = \{\{\{2, 40\}\}, 1\};\n    load\(&amp;b, &quot;&quot;\);)">Keep main as it is: b has a player of its own when load is called. Mend load.</template>
 <template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*struct board b = \{\{\{2, 40\}\}, 1\};)">Keep b with its own player, 2: 40: load should put the players of the file in its place. Mend load.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])2:\ 40\
 5:\ 1000\
-8:\ 750(?![\s\S])" data-when-source="(?&lt;!b-&gt;n = 0;\n)    for \(int i = 0; i &lt; n; i\+\+\) \{">Line 71 adds the players of the file after those b already has, so 2: 40 stays. Which players should b have after load?</template>
-<template data-hint-general>After load, b has the players of the file, and no others. Does load start b with none?</template>
-<template data-fix-pass>load now starts b with no players, so it has those of the file alone.</template>
-<template data-answer data-answer-lines="71"><p>Start b with no players, before the loop:</p>
-<pre class="code-block">    b-&gt;n = 0;
-    for (int i = 0; i &lt; n; i++) {</pre>
-<p>The players of the file then take their places from b-&gt;p[0].</p></template>
+8:\ 750(?![\s\S])" data-when-source="struct board u = \*b;">Line 72 starts u with the players b already has, so 2: 40 stays. Which players should u start with?</template>
+<template data-hint-general>After load, b has the players of the file, and no others. Does load start u with none?</template>
+<template data-fix-pass>load now starts u with no players, so b gets those of the file alone.</template>
+<template data-answer data-answer-lines="72"><p>Start u, the board that load fills, with no players:</p>
+<pre class="code-block">    struct board u = {0};</pre>
+<p>The players of the file then take their places from u.p[0], and u goes in place of b only at the end.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 30.3 A file that says what it is</a></div>

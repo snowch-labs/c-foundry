@@ -7,16 +7,16 @@
 <title>Chapter 30 task: a table that keeps its rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../c-foundry.css?v=efeb3b470e92">
-<script src="../../../theme.js?v=efeb3b470e92"></script>
-<script type="module" src="../../../app.mjs?v=efeb3b470e92"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=64c70a680d9f">
+<script src="../../../theme.js?v=64c70a680d9f"></script>
+<script type="module" src="../../../app.mjs?v=64c70a680d9f"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Chapter task</span></p>
@@ -454,8 +454,9 @@ Rows: 2
 395
 396
 397
-398</pre>
-<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="398" aria-describedby="position-saving-task">#include &lt;stdio.h&gt;
+398
+399</pre>
+<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="399" aria-describedby="position-saving-task">#include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;string.h&gt;
 
@@ -607,10 +608,10 @@ void pack(struct row *r,
 // 4 bytes back into a number
 // (Lesson 12.7)
 int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int i = 0; i &lt; 4; i++) {
-        int move = 8 * i;
-        v = v | (b[i] &lt;&lt; move);
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
     }
     return v;
 }
@@ -721,9 +722,10 @@ enum loaded load(struct table *t,
         fclose(f);
         return NOT_CLUB;
     }
-    // Your code: n, the rows and the
-    // check byte, as save wrote them.
-    // For now, the table is emptied.
+    // Your code: n, the rows and
+    // the check byte, as save
+    // wrote them. For now, the
+    // table is emptied.
     fclose(f);
     struct table u = {0};
     *t = u;
@@ -839,11 +841,11 @@ int main(void) {
     char s[40];
     while (1) {
         printf(&quot;&gt; &quot;);
-        char *got = fgets(s, 40,
-                          stdin);
+        char *in = fgets(s, 40,
+                         stdin);
         // No more input: as if you
         // typed end
-        if (got == NULL) {
+        if (in == NULL) {
             return 0;
         }
         int n = strcspn(s, &quot;\n&quot;);
@@ -867,7 +869,7 @@ int main(void) {
 <pre class="output" data-output tabindex="0" aria-labelledby="output-saving-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="267-274"><p>These lines go in place of lines 267 to 274, the rest of the function load:</p>
+<template data-answer data-answer-lines="267-275"><p>These lines go in place of lines 267 to 275, the rest of the function load:</p>
 <pre class="code-block">    int ok = got(f, b, 4);
     int n = get4(b);
     // Room for 8 rows: check n
@@ -898,7 +900,7 @@ int main(void) {
 <p>load checks each thing that the file says before it uses it: n against the room, each read against the bytes asked for, and the bytes against the check byte. The table changes only at the end, so a file that fails a check leaves it as it was.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "add 9 Kim 30", "show", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "7 Ana 34\n3 Ben 19\n9 Kim 30\nRows: 3\n> ", "loaded 2\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "save", "load", "add 9 Kim 30", "load", "show", "end"], "turns": ["> ", "no file\n> ", "saved\n> ", "loaded 0\n> ", "ok\n> ", "loaded 0\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 20", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "flip 0", "load", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "not a club file\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 11", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "cut 30", "load", "cut 12", "load", "cut 8", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 28", "load", "cut 28", "load", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "done\n> ", "cut short\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "loaded 8\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "add 9 Kim 30", "show", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "7 Ana 34\n3 Ben 19\n9 Kim 30\nRows: 3\n> ", "loaded 2\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "save", "load", "add 9 Kim 30", "load", "show", "end"], "turns": ["> ", "no file\n> ", "saved\n> ", "loaded 0\n> ", "ok\n> ", "loaded 0\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 20", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "flip 0", "load", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "not a club file\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 11", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "cut 30", "load", "cut 12", "load", "cut 8", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 28", "load", "cut 28", "load", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "done\n> ", "cut short\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "loaded 8\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "flip 8", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])loaded \d+\n"><span>Your program said loaded where the page wanted another answer. Does load check n against the room of 8 before it reads a row, read every row and the check byte, and compare the check byte with the mix of the bytes it read?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])cut short\n"><span>Your program said cut short where the page wanted another answer. Does load say cut short only when a read finds fewer bytes than it asked for: n, a row, or the check byte?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])too many rows\n"><span>Your program said too many rows where the page wanted another answer. Does load refuse n only when n was read whole, and is below 0 or above 8? 8 rows fit.</span></template>

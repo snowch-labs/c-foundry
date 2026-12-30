@@ -1166,6 +1166,30 @@ export const REFERENCE = {
    "first": "lesson 13.5"
   },
   {
+   "id": "rename",
+   "group": "Files",
+   "name": "rename(old, new)",
+   "what": "Gives a file another name. A file that already has the new name is replaced by it.",
+   "example": "int r = rename(\"a.new\", \"a.txt\");",
+   "note": "The result is 0 when it worked. When it is -1, both files are as they were.",
+   "manual": "Linux",
+   "docs": "https://man7.org/linux/man-pages/man2/rename.2.html",
+   "words": "file name move replace",
+   "first": "lesson 30.6"
+  },
+  {
+   "id": "remove",
+   "group": "Files",
+   "name": "remove(name)",
+   "what": "Deletes a file.",
+   "example": "int r = remove(\"a.txt\");",
+   "note": "The result is 0 when the file was removed, and -1 when it was not, as when no file has that name.",
+   "manual": "Linux",
+   "docs": "https://man7.org/linux/man-pages/man3/remove.3.html",
+   "words": "file delete",
+   "first": "lesson 30.6"
+  },
+  {
    "id": "declaration",
    "group": "Functions and checks",
    "name": "int name(int n);",
@@ -10456,6 +10480,8 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
+   "rename",
+   "remove",
    "declaration",
    "static",
    "include-file"
@@ -10516,6 +10542,8 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
+   "rename",
+   "remove",
    "declaration",
    "static",
    "include-file"
@@ -10613,6 +10641,8 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
+   "rename",
+   "remove",
    "declaration",
    "static",
    "extern",
@@ -10688,6 +10718,8 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
+   "rename",
+   "remove",
    "declaration",
    "static",
    "include-file"
@@ -10995,6 +11027,8 @@ export const REFERENCE = {
    "fclose",
    "fwrite",
    "fread",
+   "rename",
+   "remove",
    "declaration",
    "static",
    "extern",

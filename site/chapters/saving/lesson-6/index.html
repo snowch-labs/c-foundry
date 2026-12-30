@@ -7,23 +7,23 @@
 <title>30.6 Save without losing the old file · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=efeb3b470e92">
-<link rel="stylesheet" href="../../../c-foundry.css?v=efeb3b470e92">
-<script src="../../../theme.js?v=efeb3b470e92"></script>
-<script type="module" src="../../../app.mjs?v=efeb3b470e92"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=64c70a680d9f">
+<link rel="stylesheet" href="../../../c-foundry.css?v=64c70a680d9f">
+<script src="../../../theme.js?v=64c70a680d9f"></script>
+<script type="module" src="../../../app.mjs?v=64c70a680d9f"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 6 of 6</span></p>
 <article id="lesson-6" data-lesson="saving-6" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.6 Save without losing the old file</h1>
 <div class="intro">
-<p>A save that stops halfway, because the power went off or the disk was full, leaves a file cut short, and the old rows are gone with it. save now writes to a new file, club.db.new, and only when every byte was written does it put that file in place of club.db with rename. rename, of stdio.h, gives a file another name, and replaces a file that has that name. If any step fails, save removes the new file with remove, and club.db is as it was. main saves the 3 rows. Then it saves 2 rows, with power_off_after(1): that save stops after the first row, as if the power went off. report loads club.db after each.</p>
+<p>A save that stops halfway, because the power went off or the disk was full, leaves a file cut short, and the old rows are gone with it. save now writes to a new file, club.db.new, and only when every byte was written does it put that file in place of club.db with rename. rename, of stdio.h, gives a file another name, and replaces a file that has that name. If a write or fclose fails, save removes the new file with remove; if rename fails, it changes nothing. Either way club.db is as it was. main saves the 3 rows. Then it saves 2 rows, with power_off_after(1): that save stops after the first row, as if the power went off. report loads club.db after each.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
@@ -355,10 +355,10 @@ static void pack(struct row *r,
 // 4 bytes back into a number
 // (Lesson 12.7)
 static int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int i = 0; i &lt; 4; i++) {
-        int move = 8 * i;
-        v = v | (b[i] &lt;&lt; move);
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
     }
     return v;
 }
@@ -563,8 +563,8 @@ club.db: 3 rows</pre>
 <div class="table-box"><table><caption>The files, step by step</caption><thead><tr><th scope="col">Step</th><th scope="col">club.db</th><th scope="col">club.db.new</th></tr></thead><tbody><tr><td>first save</td><td>3 rows</td><td>written, then renamed to club.db</td></tr>
 <tr><td>second save stops</td><td>3 rows</td><td>cut short, then removed</td></tr>
 <tr><td>load</td><td>3 rows</td><td>–</td></tr></tbody></table></div>
-<p>rename either gives club.db.new the name club.db, or changes nothing: on Linux, no program ever sees a club.db that is half of each. So at every moment club.db is a whole file, the old one or the new one.</p>
-<p>A power cut would stop the program before remove, and leave club.db.new behind. That does no harm: load never reads it, and the next save writes over it. Databases keep their data safe in the same way, with a new file or a log written before the old data is changed.</p>
+<p>rename either gives club.db.new the name club.db, or changes nothing: on Linux, no program ever sees a club.db that is half of each. So a program that loads club.db finds a whole file, the old one or the new one.</p>
+<p>A power cut would stop the program before remove, and leave club.db.new behind. That does no harm: load never reads it, and the next save writes over it. A power cut can still lose bytes that the system had not yet written to the disk, so databases also ask it to write them first, which standard C has no function for. They keep their data safe in the same way, with a new file or a log written before the old data is changed.</p>
 <h3>Watch for</h3>
 <p>Check every step of a save: each fwrite, fclose, and rename. fclose writes the last bytes, and can fail when the disk is full.</p>
 <p class="takeaway"><strong>Remember:</strong> Save into a new file, and put it in place of the old one with rename only when all of it was written and closed. A save that fails then leaves the old file whole.</p>
@@ -610,10 +610,10 @@ void put4(uint8_t *b, int v) {
 
 // 4 bytes back into a number
 int get4(uint8_t *b) {
-    int v = 0;
+    uint32_t v = 0;
     for (int k = 0; k &lt; 4; k++) {
-        int shift = 8 * k;
-        v = v | (b[k] &lt;&lt; shift);
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
     }
     return v;
 }
