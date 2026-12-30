@@ -27,11 +27,8 @@ jobs:
           ref: e50fed6c623782d1847ec958716d3bc2df740ab2
           path: .work/shared
           persist-credentials: false
-      - name: Verify inputs and rejection tests
-        run: |
-          python3 -B build.py preflight
-          # Each test runs by itself, four at a time. One failure fails the step.
-          python3 -B tests/run_tests.py
+      - name: Verify inputs
+        run: python3 -B build.py preflight
       # Every shared rule that applies to the course has an answer, and an answer
       # "partly" or "does-not-meet" has an issue. The rules are those of the pinned commit.
       - name: Check the answers to the shared rules
@@ -58,6 +55,57 @@ jobs:
           set -eu
           for f in site/*.mjs site/shell/*.mjs site/chapters/*.mjs tests/*.cjs; do node --check "$f"; done
           bash -n tests/check-browser.sh
+  # The Python tests, in shards on separate machines: shard i of N runs every Nth test
+  # from the ith (tests/run_tests.py), so a new chapter's tests spread over all shards.
+  # Add a shard to the list when the slowest one nears half of timeout-minutes.
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          path: .work/shared
+          persist-credentials: false
+      - name: Verify inputs and rejection tests
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: |
+          python3 -B build.py preflight
+          # Each test runs by itself, four at a time. One failure fails the step.
+          python3 -B tests/run_tests.py --shard "$SHARD" --record ".work/ran/shard-${SHARD%/*}.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-ran-${{ matrix.shard }}
+          path: .work/ran
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  # Every test ran exactly once: each shard 1..N reported, and their records together
+  # name each test of the checkout once.
+  tests-ran:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tests-ran-*
+          merge-multiple: true
+          path: .work/ran
+      - name: Check that every test ran exactly once
+        run: python3 -B tests/run_tests.py --check-ran .work/ran/*.txt
   # Builds the site once. Every part tests these files.
   site:
     runs-on: ubuntu-24.04
@@ -165,7 +213,7 @@ jobs:
   # The required check. It always runs, because GitHub counts a skipped required
   # job as passed, and it fails if a job before it failed, was cancelled or was skipped.
   course:
-    needs: [inputs, site, parts]
+    needs: [inputs, tests, tests-ran, site, parts]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
