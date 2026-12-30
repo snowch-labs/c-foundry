@@ -310,8 +310,10 @@
 272
 273
 274
-275</pre>
-<textarea id="code-saving-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="275" aria-describedby="position-saving-5">#file main.c
+275
+276
+277</pre>
+<textarea id="code-saving-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="277" aria-describedby="position-saving-5">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 #include &quot;bytes.h&quot;
@@ -361,6 +363,9 @@ void report(struct table *t,
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
+// struct row is in table.h: here
+// its name is enough, as these
+// functions only take a pointer
 struct row;
 
 // The bytes of a row, as Lessons
@@ -483,7 +488,6 @@ void flip(char *path, int k) {
 #include &lt;stdio.h&gt;
 #include &quot;bytes.h&quot;
 #include &quot;table.h&quot;
-
 
 // The first 8 bytes of a club file:
 // its name, then version 1
@@ -644,7 +648,7 @@ club.db: damaged</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}, {3, 9}}, 3};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the board to 3 players" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}, {3, 9}}, 3};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the board to 3 players" aria-label="Fix this code">
 <p data-fix-goal>The first load should say loaded 2, as nothing has changed the file yet. Then Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load says damaged every time.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -832,6 +836,199 @@ game\.db:\ damaged\
 game\.db:\ damaged(?![\s\S])" data-when-source="uint8_t x = 0;">Line 88 starts the mix of load at 0, so the 4 bytes of n are left out. save mixed them in, so the two check bytes differ for every file. Which bytes does save mix first?</template>
 <template data-hint-general>A file that nothing changed should load. Does load mix the same bytes as save, in the same order?</template>
 <template data-fix-pass>load now mixes the 4 bytes of n first, as save does, so an unchanged file gives its check byte.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 4; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k) {
+    for (int j = 0; j &lt; k; j++) {
+        x = x ^ b[j];
+    }
+    return x;
+}
+
+// Saves the head, n, then each
+// player, then a check byte
+void save(struct board *b,
+          char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    uint8_t x = mix(0, buf, 4);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+        x = mix(x, buf, 8);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file; -3:
+// too many players; -4: damaged.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {
+        fclose(f);
+        return -3;
+    }
+    uint8_t x = 0;
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        x = mix(x, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, buf, 1);
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    if (buf[0] != x) {
+        return -4;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+// Writes k bytes to path
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of path
+void flip(char *path, int k) {
+    uint8_t b[100];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    int n = fread(b, 1, 100, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    say(&amp;b, &quot;game.db&quot;);
+    // One bit of the id of player 5
+    flip(&quot;game.db&quot;, 9);
+    say(&amp;b, &quot;game.db&quot;);
+    // Saved again; then one bit of
+    // its points
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 13);
+    say(&amp;b, &quot;game.db&quot;);
+    // Then one bit of the id of
+    // player 8
+    save(&amp;s, &quot;game.db&quot;);
+    flip(&quot;game.db&quot;, 17);
+    say(&amp;b, &quot;game.db&quot;);
+    return 0;
+}
+</template>
 <template data-answer data-answer-lines="88"><p>Start with the bytes of n, as save does:</p>
 <pre class="code-block">    uint8_t x = mix(0, buf, 4);</pre>
 <p>Only a changed bit now makes the two check bytes differ.</p></template>
@@ -843,6 +1040,247 @@ game\.db:\ damaged(?![\s\S])" data-when-source="uint8_t x = 0;">Line 88 starts t
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
+<template data-old-starter>#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    // One bit of byte 20, in Ana&#x27;s
+    // name, changes
+    flip(&quot;club.db&quot;, 20);
+    report(&amp;u, &quot;club.db&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+void put_bytes(char *path,
+               uint8_t *b, int k);
+void flip(char *path, int k);
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+static void put4(uint8_t *b,
+                 int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+static void pack(struct row *r,
+                 uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+static int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+static void unpack(uint8_t *b,
+                   struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+static int got(FILE *f, uint8_t *b,
+               size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+static uint8_t mix(uint8_t x,
+                   uint8_t *b,
+                   int k) {
+    for (int i = 0; i &lt; k; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// Saves the head, n, each row, then
+// a check byte, in path. -1 if it
+// cannot.
+int save(struct table *t,
+         char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    fwrite(head, 1, 8, f);
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    fwrite(b, 1, 4, f);
+    uint8_t x = mix(0, b, 4);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        fwrite(b, 1, 16, f);
+        x = mix(x, b, 16);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    fclose(f);
+    return 0;
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    // Room for 8 rows: check n
+    // before any row is read
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 8)) {
+        fclose(f);
+        return TOO_MANY;
+    }
+    uint8_t x = mix(0, b, 4);
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        x = mix(x, b, 16);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, b, 1);
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    if (b[0] != x) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;,
+        &quot;too many rows&quot;, &quot;damaged&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+// Changes one bit of byte k of
+// path, as a fault of the disk
+// might.
+void flip(char *path, int k) {
+    uint8_t b[200];
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    size_t n = fread(b, 1, 200, f);
+    fclose(f);
+    b[k] = b[k] ^ 1;
+    put_bytes(path, b, n);
+}
+</template>
 </article>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 30.4 Check the count first</a><a rel="next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></nav>
 </main>

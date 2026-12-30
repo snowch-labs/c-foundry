@@ -304,8 +304,10 @@
 266
 267
 268
-269</pre>
-<textarea id="code-saving-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="269" aria-describedby="position-saving-6">#file main.c
+269
+270
+271</pre>
+<textarea id="code-saving-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="271" aria-describedby="position-saving-6">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -359,6 +361,9 @@ void power_off_after(int k);
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
+// struct row is in table.h: here
+// its name is enough, as these
+// functions only take a pointer
 struct row;
 
 // The bytes of a row, as Lessons
@@ -446,7 +451,6 @@ uint8_t mix(uint8_t x,
 #include &lt;stdio.h&gt;
 #include &quot;bytes.h&quot;
 #include &quot;table.h&quot;
-
 
 // The first 8 bytes of a club file:
 // its name, then version 1
@@ -585,7 +589,7 @@ void report(struct table *t,
 <label class="lesson-choice"><input type="radio" name="predict-saving-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">club.db: 2 rows</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-saving-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">club.db: cut short</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The second save stopped in club.db.new, so line 68 of store.c was never reached. club.db still holds the 3 rows of the first save.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> The second save stopped in club.db.new, so line 67 of store.c was never reached. club.db still holds the 3 rows of the first save.</template>
 <template data-feedback="B"><strong>You chose B.</strong> The second save stopped after its first row, so no file of 2 rows was ever whole. save puts the new file in place only when every byte was written.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That happens when save writes over club.db itself. Here it wrote club.db.new, and stopped there; club.db was not touched.</template>
 <template data-feedback=""><strong>Answer: 3 rows.</strong> The save that stopped wrote only club.db.new, so club.db is as the first save left it.</template>
@@ -637,7 +641,7 @@ club.db: 3 rows</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-saving-6" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}}, 1};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the number of players saved to 1" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-saving-6" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}}, 1};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the number of players saved to 1" aria-label="Fix this code">
 <p data-fix-goal>save should write game.db.new, and put it in place of game.db only when every byte was written. Output should show loaded 2 after the save that stopped. But game.db is cut short.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -683,7 +687,6 @@ int got(FILE *f, uint8_t *b,
         size_t k) {
     return fread(b, 1, k, f) == k;
 }
-
 
 // save stops after this many
 // players, as if the power went off
@@ -798,10 +801,197 @@ game.db: loaded 1</pre>
 <template data-fix-hint data-phase="variant-fail">The page saved 1 player, so the second save does not stop, and Output did not show loaded 1 twice and no Save stopped. Keep the rest of the program as it is. Does save write next, and rename it to path?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
 Save\ stopped\
-game\.db:\ cut\ short(?![\s\S])" data-when-source="fopen\(path, &quot;wb&quot;\)">Line 71 opens path itself, so a save that stops leaves game.db cut short, and rename finds no game.db.new. Which file should save write first?</template>
+game\.db:\ cut\ short(?![\s\S])" data-when-source="fopen\(path, &quot;wb&quot;\)">Line 70 opens path itself, so a save that stops leaves game.db cut short, and rename finds no game.db.new. Which file should save write first?</template>
 <template data-hint-general>save writes the new file first, and renames it to path at the end. Does it open next?</template>
 <template data-fix-pass>save now writes game.db.new first, so a save that stops leaves game.db whole.</template>
-<template data-answer data-answer-lines="71"><p>Write the new file:</p>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 4; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+uint8_t mix(uint8_t x, uint8_t *b,
+            int k) {
+    for (int j = 0; j &lt; k; j++) {
+        x = x ^ b[j];
+    }
+    return x;
+}
+
+// save stops after this many
+// players, as if the power went off
+int power = -1;
+
+// Saves the head, n, then each
+// player, then a check byte
+int write_all(struct board *b,
+              FILE *f) {
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    uint8_t x = mix(0, buf, 4);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        if (i == power) {
+            return 0;
+        }
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+        x = mix(x, buf, 8);
+    }
+    fwrite(&amp;x, 1, 1, f);
+    return 1;
+}
+
+// Saves b in path.new, then puts
+// that file in place of path. -1
+// if any step failed.
+int save(struct board *b,
+         char *path) {
+    char next[40];
+    snprintf(next, 40, &quot;%s.new&quot;,
+             path);
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    int ok = write_all(b, f);
+    if (fclose(f) != 0 || !ok) {
+        remove(next);
+        return -1;
+    }
+    return rename(next, path);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file; -3:
+// too many players; -4: damaged.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {
+        fclose(f);
+        return -3;
+    }
+    uint8_t x = mix(0, buf, 4);
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        x = mix(x, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, buf, 1);
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    if (buf[0] != x) {
+        return -4;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    say(&amp;b, &quot;game.db&quot;);
+    // A save that stops after the
+    // first player
+    power = 1;
+    if (save(&amp;s, &quot;game.db&quot;) != 0) {
+        printf(&quot;Save stopped\n&quot;);
+    }
+    say(&amp;b, &quot;game.db&quot;);
+    return 0;
+}
+</template>
+<template data-answer data-answer-lines="70"><p>Write the new file:</p>
 <pre class="code-block">    FILE *f = fopen(next, "wb");</pre>
 <p>rename then puts it in place of path.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
@@ -812,6 +1002,248 @@ game\.db:\ cut\ short(?![\s\S])" data-when-source="fopen\(path, &quot;wb&quot;\)
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
+<template data-old-starter>#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    // A save of 2 rows that stops
+    // after the first
+    t.n = 2;
+    power_off_after(1);
+    if (save(&amp;t, &quot;club.db&quot;) != 0) {
+        printf(&quot;Save stopped\n&quot;);
+    }
+    report(&amp;u, &quot;club.db&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+void power_off_after(int k);
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+static void put4(uint8_t *b,
+                 int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+static void pack(struct row *r,
+                 uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+static int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+static void unpack(uint8_t *b,
+                   struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+static int got(FILE *f, uint8_t *b,
+               size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// x, mixed with the k bytes of b
+// (Lesson 13.7)
+static uint8_t mix(uint8_t x,
+                   uint8_t *b,
+                   int k) {
+    for (int i = 0; i &lt; k; i++) {
+        x = x ^ b[i];
+    }
+    return x;
+}
+
+// For this lesson: save stops after
+// k rows, as if the power went off.
+static int power = -1;
+void power_off_after(int k) {
+    power = k;
+}
+
+// Writes the head, n, each row and
+// the check byte to f. 0 if a write
+// failed or the power went off.
+static int write_all(
+    struct table *t, FILE *f) {
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    int out = fwrite(head, 1, 8, f);
+    out += fwrite(b, 1, 4, f);
+    uint8_t x = mix(0, b, 4);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        if (i == power) {
+            return 0;
+        }
+        pack(&amp;t-&gt;rows[i], b);
+        out += fwrite(b, 1, 16, f);
+        x = mix(x, b, 16);
+    }
+    out += fwrite(&amp;x, 1, 1, f);
+    return out == 13 + 16 * t-&gt;n;
+}
+
+// Saves t in path.new, then puts
+// that file in place of path with
+// rename. -1 if any step failed.
+int save(struct table *t,
+         char *path) {
+    char tmp[40];
+    snprintf(tmp, 40, &quot;%s.new&quot;,
+             path);
+    FILE *f = fopen(tmp, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    int ok = write_all(t, f);
+    if (fclose(f) != 0 || !ok) {
+        remove(tmp);
+        return -1;
+    }
+    return rename(tmp, path);
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    // Room for 8 rows: check n
+    // before any row is read
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 8)) {
+        fclose(f);
+        return TOO_MANY;
+    }
+    uint8_t x = mix(0, b, 4);
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        x = mix(x, b, 16);
+        u.n++;
+    }
+    ok = ok &amp;&amp; got(f, b, 1);
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    if (b[0] != x) {
+        return DAMAGED;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;,
+        &quot;too many rows&quot;, &quot;damaged&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+</template>
 </article>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 30.5 A check byte for the rows</a><a rel="next" href="../task/">Next: Chapter 30 task: a table that keeps its rows</a></nav>
 </main>

@@ -259,8 +259,10 @@
 221
 222
 223
-224</pre>
-<textarea id="code-saving-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="224" aria-describedby="position-saving-3">#file main.c
+224
+225
+226</pre>
+<textarea id="code-saving-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="226" aria-describedby="position-saving-3">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 #include &quot;bytes.h&quot;
@@ -309,6 +311,9 @@ void report(struct table *t,
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 
+// struct row is in table.h: here
+// its name is enough, as these
+// functions only take a pointer
 struct row;
 
 // The bytes of a row, as Lessons
@@ -398,7 +403,6 @@ void put_bytes(char *path,
 #include &lt;stdio.h&gt;
 #include &quot;bytes.h&quot;
 #include &quot;table.h&quot;
-
 
 // The first 8 bytes of a club file:
 // its name, then version 1
@@ -542,7 +546,7 @@ n.bin: not a club file</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-saving-3" data-fix data-fix-no-warnings data-fix-variant-pattern="&#x27;S&#x27;,\ 1,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="&#x27;E&#x27;, 1, 0, 0, 0};" data-fix-variant-find="the line &#x27;S&#x27;, 1, 0, 0, 0}; of gams.db" data-fix-variant-change="the last letter of gams.db to E, so that it starts as a game file" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-saving-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="&#x27;S&#x27;,\ 1,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="&#x27;E&#x27;, 1, 0, 0, 0};" data-fix-variant-find="the line &#x27;S&#x27;, 1, 0, 0, 0}; of gams.db" data-fix-variant-change="the last letter of gams.db to E, so that it starts as a game file" aria-label="Fix this code">
 <p data-fix-goal>is_head should say that b starts a game file only when its 4 bytes are G A M E. Output should show not a game file for gams.db and for fame.db. But say takes gams.db for a game file.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -621,11 +625,167 @@ fame.db: not a game file</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line 'S', 1, 0, 0, 0}; of gams.db.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed gams.db to start with GAME, and Output did not show a game file for it. Keep the rest of the program as it is. Does is_head compare every byte of head, and nothing else?</template>
+<template data-fix-hint data-phase="source" data-when-code="k &lt;= [4-9]|k &lt; [5-9]">is_head now reads past the 4 bytes of head and of b, into memory that is neither. How many bytes has head?</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ a\ game\ file\
 gams\.db:\ a\ game\ file\
 fame\.db:\ not\ a\ game\ file(?![\s\S])" data-when-source="k &lt; 1; k\+\+">Line 10 compares only the first byte of the head, so a file that starts with G is taken for a game file. How many bytes has head?</template>
 <template data-hint-general>A game file starts with all 4 bytes of head. Does is_head compare each of them?</template>
 <template data-fix-pass>is_head now compares all 4 bytes, so gams.db is not a game file.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 1; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Saves the head, n, then each
+// player
+void save(struct board *b,
+          char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+    }
+    fclose(f);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+// Writes k bytes to path
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    // Another program&#x27;s file, which
+    // also starts with GAM
+    uint8_t g[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+        &#x27;S&#x27;, 1, 0, 0, 0};
+    put_bytes(&quot;gams.db&quot;, g, 8);
+    // And one that ends with AME
+    uint8_t h[8] = {&#x27;F&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+        &#x27;E&#x27;, 1, 0, 0, 0};
+    put_bytes(&quot;fame.db&quot;, h, 8);
+    say(&amp;b, &quot;game.db&quot;);
+    say(&amp;b, &quot;gams.db&quot;);
+    say(&amp;b, &quot;fame.db&quot;);
+    return 0;
+}
+</template>
 <template data-answer data-answer-lines="10"><p>Compare all 4 bytes of head:</p>
 <pre class="code-block">    for (int k = 0; k &lt; 4; k++) {</pre>
 <p>gams.db differs from GAME in its last byte.</p></template>
@@ -637,6 +797,202 @@ fame\.db:\ not\ a\ game\ file(?![\s\S])" data-when-source="k &lt; 1; k\+\+">Line
 </ol>
 <p class="visually-hidden" data-announce role="status"></p>
 </div>
+<template data-old-starter>#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    // 1000 as 4 bytes (Lesson 13.5)
+    uint8_t b[4] = {0xe8, 3, 0, 0};
+    put_bytes(&quot;n.bin&quot;, b, 4);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    report(&amp;u, &quot;n.bin&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+void put_bytes(char *path,
+               uint8_t *b, int k);
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+static void put4(uint8_t *b,
+                 int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+static void pack(struct row *r,
+                 uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+static int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+static void unpack(uint8_t *b,
+                   struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+static int got(FILE *f, uint8_t *b,
+               size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Saves the head, n, then each row,
+// in path. -1 if it cannot.
+int save(struct table *t,
+         char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    fwrite(head, 1, 8, f);
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    fwrite(b, 1, 4, f);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        fwrite(b, 1, 16, f);
+    }
+    fclose(f);
+    return 0;
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        u.n++;
+    }
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+</template>
 </article>
 <nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 30.2 Read the rows back</a><a rel="next" href="../lesson-4/">Next: 30.4 Check the count first</a></nav>
 </main>

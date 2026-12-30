@@ -24,7 +24,7 @@
 <h1 aria-describedby="lesson-place">Write it yourself: scores that last</h1>
 <div class="intro">
 <p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
-<p>A program keeps the scores of a game in a file. main starts with three scores: Ana 30, Ben 45 and Kim 12, in room for 8. The program asks with &gt; and a space, until the line end. save writes the scores to scores.db and says saved. load puts the scores of scores.db in place of those the program has, and says loaded and their number, or no file. show lists each score as name and points, then Scores: and their number. clear takes out every score and says cleared; drop takes out the last one and says dropped. Any other line is Refused, and so is drop when there is no score. At the start, the program removes scores.db, so that each run starts fresh.</p>
+<p>A program keeps the scores of a game in a file. main starts with three scores: Ana 30, Ben 45 and Kim 12, in room for 8. The program asks with &gt; and a space, until the line end. save writes the scores to scores.db and says saved. load puts the scores of scores.db in place of those the program has, and says loaded and their number, or no file when there is no whole file to load. show lists each score as name and points, then Scores: and their number. clear takes out every score and says cleared; drop takes out the last one and says dropped. Any other line is Refused, and so is drop when there is no score. At the start, the program removes scores.db, so that each run starts fresh.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed drop, save, clear, show, load, show and end.</p>
@@ -79,7 +79,7 @@ int main(void) {
 <li>Numbers as bytes, and bytes in a file (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>, <a href="../../files/lesson-5/">Lesson 13.5</a>)</li>
 <li>Saving rows, and loading them in place of the old ones (<a href="../lesson-1/">Lesson 30.1</a>, <a href="../lesson-2/">Lesson 30.2</a>)</li>
 </ul>
-<p>The first lines of your program include <code>stdio.h</code> for printf, fgets, fopen, fread, fwrite and remove, <code>stdint.h</code> for uint8_t, and <code>string.h</code> for strcmp, strcspn and memcpy.</p>
+<p>The first lines of your program include <code>stdio.h</code> for printf, fgets, fopen, fread, fwrite and remove, <code>stdint.h</code> for uint8_t, and <code>string.h</code> for strcmp and strcspn.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -132,6 +132,26 @@ int get4(uint8_t *b) {
     return v;
 }
 
+// A score as 12 bytes: the 8 bytes
+// of the name, then the points
+void pack(struct score *q,
+          uint8_t *b) {
+    for (int k = 0; k &lt; 8; k++) {
+        b[k] = q-&gt;name[k];
+    }
+    put4(b + 8, q-&gt;points);
+}
+
+// The score in 12 bytes, as pack
+// wrote it
+void unpack(uint8_t *b,
+            struct score *q) {
+    for (int k = 0; k &lt; 8; k++) {
+        q-&gt;name[k] = b[k];
+    }
+    q-&gt;points = get4(b + 8);
+}
+
 // Saves n, then 12 bytes for each
 // score: the 8 bytes of the name,
 // then the points
@@ -145,9 +165,7 @@ void save(struct scores *a,
     put4(b, a-&gt;n);
     fwrite(b, 1, 4, f);
     for (int i = 0; i &lt; a-&gt;n; i++) {
-        struct score q = a-&gt;s[i];
-        memcpy(b, q.name, 8);
-        put4(b + 8, q.points);
+        pack(&amp;a-&gt;s[i], b);
         fwrite(b, 1, 12, f);
     }
     fclose(f);
@@ -173,9 +191,7 @@ int load(struct scores *a,
     while (ok &amp;&amp; u.n &lt; n) {
         int k = fread(b, 1, 12, f);
         ok = k == 12;
-        struct score *q = &amp;u.s[u.n];
-        memcpy(q-&gt;name, b, 8);
-        q-&gt;points = get4(b + 8);
+        unpack(b, &amp;u.s[u.n]);
         u.n++;
     }
     fclose(f);
@@ -256,6 +272,8 @@ int main(void) {
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused\n"><span>Your program refused a line where the page wanted another answer. save, load, show, clear, drop and end are words alone on their line, and drop takes out the last score while there is one.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:saved|loaded \d+|no file|cleared|dropped)\n"><span>Your program answered a line that the page wanted Refused. Any line that is not one of the six words is refused, and so is drop when there is no score.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&amp;gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space.</span></template>
+<template data-task-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bfwrite\s*\()"><span>Your program is right for every line the page typed. But it never writes the scores to a file with fwrite: save should write them to scores.db, so that another run can load them.</span></template>
+<template data-task-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bfread\s*\()"><span>Your program is right for every line the page typed. But it never reads the scores back with fread: load should read them from scores.db.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does load check the number that the file says before it reads the scores into the room for 8?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
 <template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
