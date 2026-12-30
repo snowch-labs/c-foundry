@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "shared_revision": "e50fed6c623782d1847ec958716d3bc2df740ab2",
+  "shared_revision": "0806a3f4668777bc4b1b03f15798f84dad270838",
   "profile": {
     "managed-environment": true,
     "browser-guest": true,
@@ -1152,7 +1152,7 @@
     },
     "LCR-1": {
       "verdict": "meets",
-      "evidence": "Each page links \"Report missing source or a licence concern\" to shared's page with the private address. The owner confirmed on 2026-12-18 that the mailbox is read (REVIEW.md, \"Reporting and source access\")."
+      "evidence": "Each page links \"Report missing source or a licence concern\" to shared's page with the private address. The owner confirmed on 2026-12-18 that the mailbox is read (REVIEW.md, \"Reporting and source access\"). Shared's licence check (LC-27), which verify.yml runs on every pull request and push to main, confirms that every served page outside site/manuals links LICENSE.txt and the reporting route. The 22 manual pages do not link the route themselves; learners reach them through the course's pages, which do, as LCR-1's reason at 0806a3f allows."
     },
     "LCR-2": {
       "verdict": "meets",
@@ -1343,7 +1343,7 @@
     },
     "LC-11": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals is under the GFDL: the set is 22 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at the pinned e50fed6 in CI, which fails on a GFDL page without an approval record, and it passes."
+      "evidence": "No page in site/manuals is under the GFDL: the set is 22 pages from the Linux man-pages project, under Linux-man-pages-copyleft, GPL-2.0-or-later, BSD-4-Clause-UC and BSD-3-Clause (LICENCES.md). The GNU manuals are links only (REVIEW.md, \"Linux manual pages to read here\"). manual_set.py check runs shared's check.py at the pinned 0806a3f in CI (unchanged since e50fed6), which fails on a GFDL page without an approval record, and it passes."
     },
     "LC-12": {
       "verdict": "not-applicable",
@@ -1355,7 +1355,7 @@
     },
     "LC-14": {
       "verdict": "meets",
-      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at e50fed6 on 2026-12-30, with rename(2) and remove(3) added: \"22 pages OK in site/manuals\". The same day `build.sh --out` at e50fed6 rebuilt the 20 pages committed before, byte for byte."
+      "evidence": "site/manuals is built with shared's platform/manuals at the pinned revision (manual_set.py: TOOL = build.SHARED/'platform/manuals'). The inputs job of verify.yml runs `python3 -B manual_set.py check`, which runs that revision's check.py on the committed set. It passed at e50fed6 on 2026-12-30, with rename(2) and remove(3) added: \"22 pages OK in site/manuals\". The same day `build.sh --out` at e50fed6 rebuilt the 20 pages committed before, byte for byte. platform/manuals/check.py is the same file at 0806a3f (shared.sha256 pins it), and manual_set.py check passed again at 0806a3f on 2026-12-30."
     },
     "LC-15": {
       "verdict": "meets",
@@ -1372,7 +1372,7 @@
     },
     "LC-19": {
       "verdict": "meets",
-      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) (LC-5). check.py at the pinned e50fed6 checks the header and each note's date against pages.json, and it passes (manual_set.py check)."
+      "evidence": "Each page's notice block has its original header verbatim, with the dated note \"Converted from the original manual page to HTML on 2026-12-28: anchors and links added; text unchanged.\" (2026-12-30 on rename(2) and remove(3), which were added then) (LC-5). check.py at the pinned 0806a3f (unchanged since e50fed6) checks the header and each note's date against pages.json, and it passes (manual_set.py check)."
     },
     "LC-20": {
       "verdict": "not-applicable",
@@ -1392,7 +1392,7 @@
     },
     "LC-24": {
       "verdict": "meets",
-      "evidence": "The shared reader shows each page with its notice block, as the page's own fragment (LC-5). The reader's licence review was the one for pull request 133 at 8bb89a4, recorded in REVIEW.md. Between 5a99f54 and e50fed6, the reader's only change is that a file name may hold ~ (shared 137); the Manuals panel's buttons now name the part they open at (shared 142). Notices are untouched."
+      "evidence": "The shared reader shows each page with its notice block, as the page's own fragment (LC-5). The reader's licence review was the one for pull request 133 at 8bb89a4, recorded in REVIEW.md. Between 5a99f54 and e50fed6, the reader's only change is that a file name may hold ~ (shared 137); the Manuals panel's buttons now name the part they open at (shared 142). Notices are untouched. Between e50fed6 and 0806a3f the shell, the reader included, is unchanged (shell_import.py copied no new bytes)."
     },
     "LC-25": {
       "verdict": "partly",
@@ -1468,7 +1468,11 @@
     },
     "LC-26": {
       "verdict": "not-applicable",
-      "evidence": "No page in site/manuals has a diagram or a citation: the 22 man pages are text (searched the pages for <svg and <img on 2026-12-30), and pages.json declares no drawing tool. check.py at the pinned e50fed6 would fail on an undeclared one, and it passes."
+      "evidence": "No page in site/manuals has a diagram or a citation: the 22 man pages are text (searched the pages for <svg and <img on 2026-12-30), and pages.json declares no drawing tool. check.py at the pinned 0806a3f (unchanged since e50fed6) would fail on an undeclared one, and it passes."
+    },
+    "LC-27": {
+      "verdict": "meets",
+      "evidence": "verify.yml runs on every pull request and every push to main, with no branch, path or type filter. Its job `licence` calls snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@0806a3f4668777bc4b1b03f15798f84dad270838, a full commit on shared's main, with no `if` or `continue-on-error`. It checks the artifact `site`: the build that the job `site` checks against pages.sha256 and the browser parts test, and that deploy.yml's `stage` builds again and checks against the same pages.sha256 before it deploys. served-files.json lists all 414 served files with their licence and origin. The required job `course` needs `licence`, and tests/browser_parts.py result fails unless it succeeded (tests/test_browser_parts.py). deploy.yml's workflow_run deploy requires Verify C Foundry's conclusion to be success. callers.py accepts this, with a note for the schedule and workflow_dispatch runs, answered here by review: the weekly run never deploys (deploy.py plan fails if the site differs), and a manual run deploys only through deploy.py gate, which requires the newest `course` check of main's head to have passed. Run locally on 2026-12-30: check.py on the build, \"414 served files match the inventory\"; callers.py passes."
     }
   }
 }

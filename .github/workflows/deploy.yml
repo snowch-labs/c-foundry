@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: 0806a3f4668777bc4b1b03f15798f84dad270838
           path: .work/shared
           persist-credentials: false
       - name: Build the reviewed course and check its inventory
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/course-and-lab-shared
-          ref: e50fed6c623782d1847ec958716d3bc2df740ab2
+          ref: 0806a3f4668777bc4b1b03f15798f84dad270838
           path: .work/shared
           persist-credentials: false
       - name: Check every live file

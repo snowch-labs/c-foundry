@@ -24,8 +24,11 @@ class Conformance(unittest.TestCase):
         self.steps = self.job['steps']
 
     def test_answers_are_for_the_pinned_shared_commit(self):
-        pins = {step['with']['ref'] for job in self.flow['jobs'].values() for step in job['steps']
+        pins = {step['with']['ref'] for job in self.flow['jobs'].values() for step in job.get('steps', [])
                 if step.get('with', {}).get('path') == '.work/shared'}
+        # The licence check (LC-27) runs shared's workflow at the same commit.
+        pins |= {job['uses'].rpartition('@')[2] for job in self.flow['jobs'].values()
+                 if job.get('uses', '').startswith('snowch-labs/course-and-lab-shared/')}
         self.assertEqual({self.answers['shared_revision']}, pins,
                          'The shared pin moved. Answer the rules that changed again (README.md), then name the new commit')
 
