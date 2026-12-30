@@ -1392,7 +1392,7 @@
     },
     "LC-24": {
       "verdict": "meets",
-      "evidence": "The shared reader shows each page with its notice block, as the page's own fragment (LC-5). The reader's licence review was the one for pull request 133 at 8bb89a4, recorded in REVIEW.md. Between 5a99f54 and f7e5bbe, the reader's only change is that a file name may hold ~ (shared 137). Notices are untouched."
+      "evidence": "The shared reader shows each page with its notice block, as the page's own fragment (LC-5). The reader's licence review was the one for pull request 133 at 8bb89a4, recorded in REVIEW.md. Between 5a99f54 and e50fed6, the reader's only change is that a file name may hold ~ (shared 137); the Manuals panel's buttons now name the part they open at (shared 142). Notices are untouched."
     },
     "LC-25": {
       "verdict": "partly",
