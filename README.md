@@ -39,8 +39,10 @@ entry shows. After changing an entry or a lesson's program, run `python3 -B manu
 Some entries have a button that opens a manual page in the panel, to read without a connection. The pages are
 in `site/manuals/`: 20 pages of the Linux man-pages project, version 6.03, as Debian 12 ships them in `manpages-dev`
 and `manpages`. Each page ends with its licence, its authors and a link to its unmodified source, which is in the
-same folder. `READ` in `manuals.py` says which page and which part of it each entry opens. The link beside
-the button still goes to man7.org, which has man-pages 6.20. CUDA, the GNU C manual, GCC and GDB stay links only.
+same folder. `READ` in `manuals.py` says which page and which part of it each entry opens, and the button
+names that part, as in "Read printf(3) at DESCRIPTION". An entry of the Linux manual with a page has no link to
+man7.org, which has the newer man-pages 6.20. Only fclose(3) keeps that link, because its page is not in the set.
+CUDA, the GNU C manual, GCC and GDB stay links only.
 
 `site/manuals/pages.json` lists the pages and where each licence was read. `site/manuals/packages.lock` pins
 the Debian packages by version and SHA-256. Shared's

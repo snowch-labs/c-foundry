@@ -116,29 +116,37 @@ class Manuals(unittest.TestCase):
 
     def test_no_link_goes_to_man7_for_a_page_that_the_course_ships(self):
         """The course's copy is Debian 12's, like its C library, and opens without a connection. man7.org
-        shows a newer page. So a link to a page of the set goes to the set: ?manual=ID in a page.
-        Every page of the site is read, so a new chapter is covered without a change here."""
+        shows a newer page. So a link to a page of the set goes to the set: ?manual=ID in a page, or the
+        entry's Read button in the Manuals panel. Every page of the site is read, site/manuals.mjs too, so a
+        new chapter or entry is covered without a change here."""
         index = json.loads((ROOT/'site/manuals/index.json').read_text())
         shipped = {(name, page['section']) for page in index['pages'] for name in (page['name'], *page['aliases'])}
-        # The shared Manuals panel needs a docs link on every entry, so manuals.py's entries keep
-        # theirs for now. When the pinned shell no longer needs one, this fails: remove the links.
-        self.assertIn('manual: true, docs: true,', (ROOT/'site/shell/manuals.mjs').read_text(),
-                      'The panel no longer needs docs: remove the man7.org links of the entries with a page, and this exception')
-        entries = ROOT/'site/manuals.mjs'
         files = [path for path in sorted((ROOT/'site').rglob('*')) if path.suffix in ('.html', '.mjs', '.js', '.json')
-                 and path != entries and ROOT/'site/manuals' not in path.parents]
+                 and ROOT/'site/manuals' not in path.parents]
         self.assertIn(ROOT/'site/chapters/first-program/lesson-5/index.html', files)
+        self.assertIn(ROOT/'site/manuals.mjs', files)
         for path in files:
             with self.subTest(path.relative_to(ROOT).as_posix()):
                 linked = re.findall(r'man7\.org/linux/man-pages/man\w+/([\w.+-]+?)\.(\d\w*)\.html', path.read_text())
                 self.assertEqual([f'{name}({section})' for name, section in linked if (name, section) in shipped], [])
 
+    def test_an_entry_with_a_page_has_no_man7_link(self):
+        """An entry of the Linux manual opens its page of the set and has no link to man7.org, and an entry
+        without a page keeps its link, so that every entry still leads somewhere."""
+        for call in manuals.reference()['calls']:
+            with self.subTest(call['id']):
+                self.assertTrue(call.get('page') or call.get('docs'), 'an entry with neither a page nor a link')
+                if call['manual'] == 'Linux':
+                    self.assertEqual('docs' in call, 'page' not in call)
+
     def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
-        """The set has a page for each function, type and sign whose link goes to a Linux manual page.
-        The sign \\n has none: no page of the set explains it. Nor has fclose: its page is left out, for its
+        """The set has a page for each function, type and sign of the Linux manual. The sign \\n opens
+        ascii(7), whose table names it as one character, LF. Only fclose has none: its page is left out, for its
         licence (site/manuals/LICENCES.md), and the entry keeps its link to man7.org."""
         missing = {entry['id'] for entry in manuals.ENTRIES if entry['manual'] == 'Linux' and 'page' not in entry}
-        self.assertEqual(missing, {'newline', 'fclose'})
+        self.assertEqual(missing, {'fclose'})
+        newline = next(entry for entry in manuals.ENTRIES if entry['id'] == 'newline')
+        self.assertEqual((newline['page'], newline['anchor']), ('ascii.7', 'description'))
         # size_t opens its page at the term size_t, not at the description, which is about ssize_t too.
         size_t = next(entry for entry in manuals.ENTRIES if entry['id'] == 'size_t')
         self.assertEqual((size_t['page'], size_t['anchor']), ('size_t.3type', 'size_t'))
