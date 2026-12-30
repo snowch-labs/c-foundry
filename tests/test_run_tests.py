@@ -35,7 +35,7 @@ class Shards(unittest.TestCase):
 
     def test_the_shards_share_the_time_evenly(self):
         """No shard expects more time than another by more than its slowest test, so a new
-        chapter's tests, at the median until timed, spread over the shards too."""
+        chapter's tests, counted as the slowest until timed, spread over the shards too."""
         for case, durations in self.cases.items():
             expected = run_tests.estimates(self.tests, durations)
             for total in range(1, 9):
@@ -46,9 +46,9 @@ class Shards(unittest.TestCase):
                     for part in run_tests.shards(self.tests, total, durations):
                         self.assertEqual([expected[name] for name in part], sorted((expected[name] for name in part), reverse=True))
 
-    def test_a_test_with_no_time_counts_as_the_median(self):
+    def test_a_test_with_no_time_counts_as_the_slowest(self):
         self.assertEqual(run_tests.estimates(['a', 'b', 'c', 'd'], {'a': 10, 'b': 30, 'c': 20, 'gone': 999}),
-                         {'a': 10, 'b': 30, 'c': 20, 'd': 20})
+                         {'a': 10, 'b': 30, 'c': 20, 'd': 30})
         self.assertEqual(run_tests.estimates(['a', 'b'], {}), {'a': 1, 'b': 1})
 
     def test_the_times_come_from_the_records(self):

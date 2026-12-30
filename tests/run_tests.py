@@ -12,8 +12,9 @@ CI runs the tests in shards on separate machines (.github/workflows/verify.yml):
 
 The shards share out the time, not the count: tests/durations.json holds how long each
 test took, and the longest test goes next to the shard with the least so far. A test
-with no time yet, such as one of a new chapter, counts as the median. The slowest tests
-start first. The times need only be roughly right: one test's time in CI can vary by
+with no time yet, such as one of a new chapter, counts as the slowest test there is, so
+that it starts first and the new tests spread over the shards. The slowest tests start
+first. The times need only be roughly right: one test's time in CI can vary by
 half from run to run. To refresh them, copy the artifact `durations` of a CI run.
 """
 import json
@@ -61,10 +62,10 @@ def found(files=()):
 
 
 def estimates(tests, durations):
-    """The seconds each test is expected to take: its time in CI, or else the median."""
-    known = sorted(durations[name] for name in tests if name in durations)
-    middle = known[len(known) // 2] if known else 1
-    return {name: durations.get(name, middle) for name in tests}
+    """The seconds each test is expected to take: its recorded time, or else that of the
+    slowest test, since a new chapter's tests have so far been the slowest."""
+    slowest = max((durations[name] for name in tests if name in durations), default=1)
+    return {name: durations.get(name, slowest) for name in tests}
 
 
 def ordered(tests, durations):
@@ -149,7 +150,7 @@ def main(args):
         print(f'Shard {part[0]} of {part[1]}: {len(tests)} tests, expected {sum(expected[name] for name in tests)} s')
     unknown = [name for name in tests if name not in durations]
     if unknown:
-        print(f'{len(unknown)} tests have no time in {DURATIONS.name} yet, and count as the median')
+        print(f'{len(unknown)} tests have no time in {DURATIONS.name} yet, and count as the slowest')
     start = time.monotonic()
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(run, tests))
