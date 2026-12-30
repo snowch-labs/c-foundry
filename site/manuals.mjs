@@ -9329,6 +9329,7 @@ export const REFERENCE = {
    "for",
    "function",
    "return",
+   "void",
    "comment",
    "address",
    "pointer",
