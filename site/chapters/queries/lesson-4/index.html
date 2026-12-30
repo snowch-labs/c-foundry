@@ -7,16 +7,16 @@
 <title>29.4 In order of a column · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=4b5c7984a046">
-<link rel="stylesheet" href="../../../c-foundry.css?v=4b5c7984a046">
-<script src="../../../theme.js?v=4b5c7984a046"></script>
-<script type="module" src="../../../app.mjs?v=4b5c7984a046"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=efeb3b470e92">
+<link rel="stylesheet" href="../../../c-foundry.css?v=efeb3b470e92">
+<script src="../../../theme.js?v=efeb3b470e92"></script>
+<script type="module" src="../../../app.mjs?v=efeb3b470e92"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 4 of 6</span></p>
@@ -106,9 +106,8 @@
 66
 67
 68
-69
-70</pre>
-<textarea id="code-queries-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="70" aria-describedby="position-queries-4">#file main.c
+69</pre>
+<textarea id="code-queries-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="69" aria-describedby="position-queries-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
 
@@ -160,8 +159,7 @@ static int by_age(const void *a,
     return x-&gt;id - y-&gt;id;
 }
 
-// A copy of t in order of age. t
-// keeps its own order.
+// A copy of t in order of age.
 struct table sorted(
     struct table *t) {
     struct table s = *t;
@@ -188,8 +186,8 @@ void show(struct table *t) {
 <label class="lesson-choice"><input type="radio" name="predict-queries-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">First in t: Ana</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-queries-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">First in t: Ben</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> qsort sorts s, the copy made on line 21 of query.c. t keeps its order, so Ana is still in rows[0].</template>
-<template data-feedback="B"><strong>You chose B.</strong> Ben is first in the sorted copy s. qsort sorts only s, the copy made on line 21 of query.c; t keeps its order.</template>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> qsort sorts s, the copy made on line 20 of query.c. t keeps its order, so Ana is still in rows[0].</template>
+<template data-feedback="B"><strong>You chose B.</strong> Ben is first in the sorted copy s. qsort sorts only s, the copy made on line 20 of query.c; t keeps its order.</template>
 <template data-feedback=""><strong>Answer: First in t: Ana.</strong> qsort sorts the copy s. t keeps its order, so Ana is still in rows[0].</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -226,7 +224,7 @@ First in t: Ana</pre>
 <figcaption>qsort sorts the copy s by age. Eva and Ana are both 34: Eva, with the smaller id, comes first. t keeps its order.</figcaption>
 </figure>
 <p>struct table s = *t copies the whole struct: the rows, and n. qsort then changes only the copy. The order of t is the order in which the rows were added, and other questions may need it, so a question does not change it.</p>
-<p>Eva and Ana are both 34. by_age compares their ids when the ages are equal, so Eva, with id 5, comes before Ana, with id 7. Without that, qsort could put them in either order ({link("19.6")}): the same question could get a different answer.</p>
+<p>Eva and Ana are both 34. by_age compares their ids when the ages are equal, so Eva, with id 5, comes before Ana, with id 7. Without that, qsort could put them in either order (<a href="../../sorting/lesson-7/">Lesson 19.7</a>): the same question could get a different answer.</p>
 <h3>Watch for</h3>
 <p>Sort a copy, not the table. A copy of 8 rows is cheap; a table whose order changed under every other question is not.</p>
 <p class="takeaway"><strong>Remember:</strong> To answer in order, sort a copy of the rows, by the column asked for and then by the id. The table keeps its own order.</p>
