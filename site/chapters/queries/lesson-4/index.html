@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>29.4 In order of a column · Chapter 29 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=39d4270838c4">
+<link rel="stylesheet" href="../../../c-foundry.css?v=39d4270838c4">
+<script src="../../../theme.js?v=39d4270838c4"></script>
+<script type="module" src="../../../app.mjs?v=39d4270838c4"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="queries-4" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">29.4 In order of a column</h1>
+<div class="intro">
+<p>An answer is easier to read in order: the youngest first, say. sorted, in query.c, makes a copy of the table (<a href="../../structs/lesson-2/">Lesson 10.2</a>) and sorts the rows of the copy with qsort (<a href="../../more-pointers/lesson-5/">Lesson 11.5</a>). by_age compares two rows by their age, and by their id when the ages are equal (<a href="../../sorting/lesson-7/">Lesson 19.7</a>).</p>
+<div class="table-box"><table><caption>The rows of t, in their order</caption><thead><tr><th scope="col">Place</th><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>rows[0]</td><td>7</td><td>Ana</td><td>34</td></tr>
+<tr><td>rows[1]</td><td>3</td><td>Ben</td><td>19</td></tr>
+<tr><td>rows[2]</td><td>9</td><td>Kim</td><td>30</td></tr>
+<tr><td>rows[3]</td><td>4</td><td>Bo</td><td>51</td></tr>
+<tr><td>rows[4]</td><td>5</td><td>Eva</td><td>34</td></tr></tbody></table></div>
+<p>main shows the sorted copy, then the name in the first row of t.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-queries-4">main.c<span class="visually-hidden"> for lesson 29.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 29.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71</pre>
+<textarea id="code-queries-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="71" aria-describedby="position-queries-4">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30},
+        {4, &quot;Bo&quot;, 51},
+        {5, &quot;Eva&quot;, 34}}, 5};
+    struct table s = sorted(&amp;t);
+    show(&amp;s);
+    // t keeps its own order
+    printf(&quot;First in t: %s\n&quot;,
+           t.rows[0].name);
+    return 0;
+}
+
+#file table.h
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+struct table sorted(
+    struct table *t);
+void show(struct table *t);
+
+#file query.c
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &quot;table.h&quot;
+
+// Youngest first; the same age
+// in order of id (Lesson 19.7)
+static int by_age(const void *a,
+                  const void *b) {
+    const struct row *x = a;
+    const struct row *y = b;
+    if (x-&gt;age != y-&gt;age) {
+        return x-&gt;age - y-&gt;age;
+    }
+    return x-&gt;id - y-&gt;id;
+}
+
+// A copy of t in order of age. t
+// keeps its own order.
+struct table sorted(
+    struct table *t) {
+    struct table s = *t;
+    qsort(s.rows, s.n,
+          sizeof(struct row),
+          by_age);
+    return s;
+}
+
+void show(struct table *t) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        struct row *r = &amp;t-&gt;rows[i];
+        printf(&quot;%d %s %d\n&quot;, r-&gt;id,
+               r-&gt;name, r-&gt;age);
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-queries-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-queries-4" data-predict data-answer="A" data-answer-text="First in t: Ana">
+<p><span class="lesson-question" id="question-queries-4">What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-4">
+<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">First in t: Ana</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">First in t: Ben</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> qsort sorts s, the copy made on line 21 of query.c. t keeps its order, so Ana is still in rows[0].</template>
+<template data-feedback="B"><strong>You chose B.</strong> Ben is first in the sorted copy s. qsort sorts only s, the copy made on line 21 of query.c; t keeps its order.</template>
+<template data-feedback=""><strong>Answer: First in t: Ana.</strong> qsort sorts the copy s. t keeps its order, so Ana is still in rows[0].</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which two rows have the same age, and in which order are they?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 29.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-queries-4">Output<span class="visually-hidden"> of lesson 29.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-queries-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>3 Ben 19
+9 Kim 30
+5 Eva 34
+7 Ana 34
+4 Bo 51
+First in t: Ana</pre>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 184" role="img" aria-label="Two columns of boxes. The sorted copy s: 3 Ben 19, 9 Kim 30, 5 Eva 34, 7 Ana 34, 4 Bo 51. t, in its own order: 7 Ana 34, 3 Ben 19, 9 Kim 30, 4 Bo 51, 5 Eva 34. The two rows of age 34 are marked."><text class="fig-title" x="75" y="16" text-anchor="middle">sorted copy s</text><text class="fig-title" x="225" y="16" text-anchor="middle">t</text><rect class="fig-box" x="10" y="26" width="130" height="26" rx="3"/><text class="fig-name" x="75" y="44" text-anchor="middle">3 Ben 19</text><rect class="fig-box is-hot" x="160" y="26" width="130" height="26" rx="3"/><text class="fig-name" x="225" y="44" text-anchor="middle">7 Ana 34</text><rect class="fig-box" x="10" y="56" width="130" height="26" rx="3"/><text class="fig-name" x="75" y="74" text-anchor="middle">9 Kim 30</text><rect class="fig-box" x="160" y="56" width="130" height="26" rx="3"/><text class="fig-name" x="225" y="74" text-anchor="middle">3 Ben 19</text><rect class="fig-box is-hot" x="10" y="86" width="130" height="26" rx="3"/><text class="fig-name" x="75" y="104" text-anchor="middle">5 Eva 34</text><rect class="fig-box" x="160" y="86" width="130" height="26" rx="3"/><text class="fig-name" x="225" y="104" text-anchor="middle">9 Kim 30</text><rect class="fig-box is-hot" x="10" y="116" width="130" height="26" rx="3"/><text class="fig-name" x="75" y="134" text-anchor="middle">7 Ana 34</text><rect class="fig-box" x="160" y="116" width="130" height="26" rx="3"/><text class="fig-name" x="225" y="134" text-anchor="middle">4 Bo 51</text><rect class="fig-box" x="10" y="146" width="130" height="26" rx="3"/><text class="fig-name" x="75" y="164" text-anchor="middle">4 Bo 51</text><rect class="fig-box is-hot" x="160" y="146" width="130" height="26" rx="3"/><text class="fig-name" x="225" y="164" text-anchor="middle">5 Eva 34</text></svg>
+<figcaption>qsort sorts the copy s by age. Eva and Ana are both 34: Eva, with the smaller id, comes first. t keeps its order.</figcaption>
+</figure>
+<p>struct table s = *t copies the whole struct: the rows, and n. qsort then changes only the copy. The order of t is the order in which the rows were added, and other questions may need it, so a question does not change it.</p>
+<p>Eva and Ana are both 34. by_age compares their ids when the ages are equal, so Eva, with id 5, comes before Ana, with id 7. Without that, qsort could put them in either order (Lesson 19.6): the same question could get a different answer.</p>
+<h3>Watch for</h3>
+<p>Sort a copy, not the table. A copy of 8 rows is cheap; a table whose order changed under every other question is not.</p>
+<p class="takeaway"><strong>Remember:</strong> To answer in order, sort a copy of the rows, by the column asked for and then by the id. The table keeps its own order.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 34 to 19 in {5, "Eva", 34} on line 10 of main.c, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-queries-4" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ &quot;Tales&quot;,\ 210\}," data-fix-variant-replacement="{5, &quot;Tales&quot;, 700}," data-fix-variant-find="the line {5, &quot;Tales&quot;, 210}," data-fix-variant-change="the pages of Tales to 700" aria-label="Fix this code">
+<p data-fix-goal>by_pages should make a copy of the shelf with the most pages first, and keep the shelf in its own order. Output should show Moby first by pages, and the books in their order on the shelf. But the two lists are swapped.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>By pages:
+1 Moby 585
+3 Maps 210
+5 Tales 210
+4 Notes 90
+2 Poems 64
+On the shelf:
+1 Moby 585
+5 Tales 210
+2 Poems 64
+3 Maps 210
+4 Notes 90</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct book {
+    int id;
+    char title[12];
+    int pages;
+};
+// Room for 6 books: books[0] to
+// books[n - 1]
+struct shelf {
+    struct book books[6];
+    int n;
+};
+
+// Most pages first; the same pages
+// in order of id
+int most(const void *a,
+         const void *b) {
+    const struct book *p = a;
+    const struct book *q = b;
+    if (p-&gt;pages != q-&gt;pages) {
+        return q-&gt;pages - p-&gt;pages;
+    }
+    return p-&gt;id - q-&gt;id;
+}
+
+// A copy of s, most pages first. s
+// keeps its own order.
+struct shelf by_pages(
+    struct shelf *s) {
+    struct shelf c = *s;
+    qsort(s-&gt;books, s-&gt;n,
+          sizeof(struct book),
+          most);
+    return c;
+}
+
+void list(struct shelf *s) {
+    for (int i = 0; i &lt; s-&gt;n; i++) {
+        struct book b = s-&gt;books[i];
+        printf(&quot;%d %s %d\n&quot;, b.id,
+               b.title, b.pages);
+    }
+}
+
+int main(void) {
+    struct shelf s = {{
+        {1, &quot;Moby&quot;, 585},
+        {5, &quot;Tales&quot;, 210},
+        {2, &quot;Poems&quot;, 64},
+        {3, &quot;Maps&quot;, 210},
+        {4, &quot;Notes&quot;, 90}}, 5};
+    struct shelf c = by_pages(&amp;s);
+    printf(&quot;By pages:\n&quot;);
+    list(&amp;c);
+    printf(&quot;On the shelf:\n&quot;);
+    list(&amp;s);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>By pages:
+5 Tales 700
+1 Moby 585
+3 Maps 210
+4 Notes 90
+2 Poems 64
+On the shelf:
+1 Moby 585
+5 Tales 700
+2 Poems 64
+3 Maps 210
+4 Notes 90</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line {5, "Tales", 210},.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the pages of Tales to 700, and Output did not show Moby, then Tales, by pages. Keep the rest of the program as it is. Does by_pages sort its copy c, and hand it back?</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*return c;)">Keep return c; in by_pages: it hands back the copy. Mend what qsort sorts.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])By\ pages:\
+1\ Moby\ 585\
+5\ Tales\ 210\
+2\ Poems\ 64\
+3\ Maps\ 210\
+4\ Notes\ 90\
+On\ the\ shelf:\
+1\ Moby\ 585\
+3\ Maps\ 210\
+5\ Tales\ 210\
+4\ Notes\ 90\
+2\ Poems\ 64(?![\s\S])" data-when-source="qsort\(s-&gt;books, s-&gt;n,">Line 33 sorts s-&gt;books, the books of the shelf itself, after c was copied from them. c keeps the old order, and the shelf is changed. Which books should qsort sort?</template>
+<template data-hint-general>qsort should sort the copy c, after it was made. Does it get the books of c?</template>
+<template data-fix-pass>by_pages now sorts the copy c, and the shelf keeps its order.</template>
+<template data-answer data-answer-lines="33"><p>Sort the books of the copy:</p>
+<pre class="code-block">    qsort(c.books, c.n,</pre>
+<p>c is a struct, not a pointer, so its members are reached with a dot.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 29.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 29.5 Only the first rows</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 29.3 Only some columns</a><a rel="next" href="../lesson-5/">Next: 29.5 Only the first rows</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
