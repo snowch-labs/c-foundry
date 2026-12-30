@@ -9,6 +9,7 @@
 .manuals-command code[tabindex] { user-select:all; }
 .manuals-command .button { margin-inline-start:4px; }
 .manuals-lab { border-inline-start:3px solid var(--accent); padding-inline-start:8px; }
+.manuals-note { margin:6px 0; }
 .manuals-list a { display:inline-flex; align-items:center; min-height:44px; }
 .manuals-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 /* The short reference of calls. */

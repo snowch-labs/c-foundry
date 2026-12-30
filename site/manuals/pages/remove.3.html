@@ -1,0 +1,134 @@
+<article class="man-page" data-page="remove.3" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">remove(3)</td>
+    <td class="head-vol">Library Functions Manual</td>
+    <td class="head-rtitle">remove(3)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">remove - remove a file or directory</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="library">LIBRARY</h1>
+<p class="Pp">Standard C library (<i>libc</i>, <i>-lc</i>)</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<pre><b>#include &lt;stdio.h&gt;</b></pre>
+<pre><b>int remove(const char *</b><i>pathname</i><b>);</b></pre>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="description">DESCRIPTION</h1>
+<p class="Pp"><b>remove</b>() deletes a name from the filesystem. It calls
+    <b>unlink</b>(2) for files, and <b>rmdir</b>(2) for directories.</p>
+<p class="Pp">If the removed name was the last link to a file and no processes
+    have the file open, the file is deleted and the space it was using is made
+    available for reuse.</p>
+<p class="Pp">If the name was the last link to a file, but any processes still
+    have the file open, the file will remain in existence until the last file
+    descriptor referring to it is closed.</p>
+<p class="Pp">If the name referred to a symbolic link, the link is removed.</p>
+<p class="Pp">If the name referred to a socket, FIFO, or device, the name is
+    removed, but processes which have the object open may continue to use
+  it.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="return-value">RETURN
+  VALUE</h1>
+<p class="Pp">On success, zero is returned. On error, -1 is returned, and
+    <i>errno</i> is set to indicate the error.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="errors">ERRORS</h1>
+<p class="Pp">The errors that occur are those for <b>unlink</b>(2) and
+    <b>rmdir</b>(2).</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="attributes">ATTRIBUTES</h1>
+<p class="Pp">For an explanation of the terms used in this section, see
+    <b>attributes</b>(7).</p>
+<div class="table-wrap"><table class="tbl tbl-box" border="1">
+  <tr>
+    <td><b>Interface</b></td>
+    <td><b>Attribute</b></td>
+    <td><b>Value</b></td>
+  </tr>
+  <tr>
+    <td><b>remove</b>()</td>
+    <td>Thread safety</td>
+    <td>MT-Safe</td>
+  </tr>
+</table></div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="standards">STANDARDS</h1>
+<p class="Pp">POSIX.1-2001, POSIX.1-2008, C99, 4.3BSD.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="bugs">BUGS</h1>
+<p class="Pp">Infelicities in the protocol underlying NFS can cause the
+    unexpected disappearance of files which are still being used.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><b>rm</b>(1), <b>unlink</b>(1), <b>link</b>(2), <b>mknod</b>(2),
+    <b>open</b>(2), <a class="xr" href="rename.2.html"><b>rename</b>(2)</a>, <b>rmdir</b>(2), <b>unlink</b>(2),
+    <b>mkfifo</b>(3), <b>symlink</b>(7)</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">2022-12-29</td>
+    <td class="foot-os">Linux man-pages 6.03</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>manpages-dev</b> version <b>6.03-2</b> (source package manpages 6.03-2).</p>
+<p>Licence: <a class="licence" href="../licences/Linux-man-pages-copyleft.txt">Linux man-pages copyleft licence</a> (SPDX: <code>Linux-man-pages-copyleft</code>), as stated in the page&#x27;s SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt in the manpages source package.</p>
+<p>This HTML version is a processed version of the page. It is distributed with its source, under the same permission notice as the original.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) &lt;year&gt; &lt;owner&gt; All rights reserved.
+
+Permission is granted to make and distribute verbatim copies of this
+manual provided the copyright notice and this permission notice are
+preserved on all copies.
+
+Permission is granted to copy and distribute modified versions of
+this manual under the conditions for verbatim copying, provided that
+the entire resulting derived work is distributed under the terms of
+a permission notice identical to this one.
+
+Since the Linux kernel and libraries are constantly changing, this
+manual page may be incorrect or out-of-date.  The author(s) assume
+no responsibility for errors or omissions, or for damages resulting
+from the use of the information contained herein.  The author(s) may
+not have taken the same level of care in the production of this
+manual, which is licensed free of charge, as they might when working
+professionally.
+
+Formatted or processed versions of this manual, if unaccompanied by
+the source, must acknowledge the copyright and authors of this work.</pre>
+<p>The page's original header, reproduced verbatim:</p>
+<pre class="notice-header">&#x27;\&quot; t
+.\&quot; This file is derived from unlink.2, which has the following copyright:
+.\&quot;
+.\&quot; This manpage is Copyright (C) 1992 Drew Eckhardt;
+.\&quot;             and Copyright (C) 1993 Ian Jackson.
+.\&quot;
+.\&quot; Edited into remove.3 shape by:
+.\&quot; Graeme W. Wilford (G.Wilford@ee.surrey.ac.uk) on 13th July 1994
+.\&quot;
+.\&quot; SPDX-License-Identifier: Linux-man-pages-copyleft
+.\&quot;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/manpages-6.03-2/installed/usr/share/man/man3/remove.3">usr/share/man/man3/remove.3</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/manpages/6.03-2/man3/remove.3/">sources.debian.org/src/manpages/6.03-2/man3/remove.3</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-30: anchors and links added; text unchanged. Converted by the C Foundry course (<a href="https://github.com/snowch-labs/c-foundry">github.com/snowch-labs/c-foundry</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>line 67: the .BR macro inside a table was written as inline font escapes, so its text stays in its table cell</li></ul>
+</footer>
+</article>

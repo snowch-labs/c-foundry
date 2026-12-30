@@ -8,16 +8,19 @@
 // needs neither the file nor its download.
 import {icon} from './header-controls.mjs';
 
-const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'anchor']);
+const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'anchor', 'note']);
 
 // One reference: the tool, how to open its manual or help in the lab terminal,
 // the official documentation, the version the lesson was checked against and,
 // for a lab-built implementation, the options it does not implement.
 //   {tool, version, command?, docs?, lab?: {unimplemented: [option, ...]}, page?, anchor?}
-// At least one of command and docs is required. lab.unimplemented must be an
+// At least one of command, docs and page is required, so an entry with a page
+// may leave docs out. lab.unimplemented must be an
 // explicit list; an empty list states that every option is implemented. page
 // names a page of the course's manual set (its id in index.json), and anchor a
-// part of it.
+// part of it. note says, in the course's own words, what the lesson uses the tool
+// or the page for.
+//   {..., note?}
 export function referenceEntry(raw) {
   const fail = message => { throw new Error(`Reference ${JSON.stringify(raw?.tool ?? null)}: ${message}`); };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('must be an object.');
@@ -31,9 +34,10 @@ export function referenceEntry(raw) {
     try { docs = new URL(raw.docs); } catch { fail('docs must be an absolute URL.'); }
     if (!['https:', 'http:'].includes(docs.protocol)) fail('docs must be an http or https URL.');
   }
-  if (raw.command === undefined && raw.docs === undefined) fail('needs a command or a documentation link.');
+  if (raw.command === undefined && raw.docs === undefined && raw.page === undefined) fail('needs a command or a documentation link, or a page of the manual set.');
   if (raw.page !== undefined && !text(raw.page)) fail('page must name a page of the manual set.');
   if (raw.anchor !== undefined && (raw.page === undefined || !text(raw.anchor))) fail('anchor needs a page, and names a part of it.');
+  if (raw.note !== undefined && !text(raw.note)) fail('note must be text.');
   let lab = null;
   if (raw.lab !== undefined) {
     if (!raw.lab || typeof raw.lab !== 'object' || !Array.isArray(raw.lab.unimplemented) ||
@@ -43,7 +47,7 @@ export function referenceEntry(raw) {
     lab = Object.freeze({unimplemented: Object.freeze([...raw.lab.unimplemented])});
   }
   return Object.freeze({tool: raw.tool, version: raw.version, command: raw.command ?? null, docs: docs ? docs.href : null, lab,
-    page: raw.page ?? null, anchor: raw.anchor ?? null});
+    page: raw.page ?? null, anchor: raw.anchor ?? null, note: raw.note ?? null});
 }
 
 // references: a function (route) -> entries, or a map {route: entries}.
@@ -55,12 +59,13 @@ export function referencesFor(references, route) {
 }
 
 // A short reference of single calls or commands, in the course's own words:
-//   {calls: [{id, group, name, what, example, note?, first, manual, docs, words?, page?, anchor?}, ...],
+//   {calls: [{id, group, name, what, example, note?, first, manual, docs?, words?, page?, anchor?}, ...],
 //    manuals: [{name, version, docs}, ...], lessons: {route: [id, ...]}, limits?: {title, items: [...]}}
 // `first` says where the course uses the call first. `manual` names one of `manuals`, and `docs` is
 // the call's page there. `words` are more words that a search should find. `page`
 // and `anchor` name the call's page in the course's manual set, and a part of it.
-const callFields = {id: true, group: true, name: true, what: true, example: true, note: false, first: true, manual: true, docs: true, words: false, page: false, anchor: false};
+// A call with a page may leave docs out.
+const callFields = {id: true, group: true, name: true, what: true, example: true, note: false, first: true, manual: true, docs: false, words: false, page: false, anchor: false};
 export function callReference(raw) {
   const text = value => typeof value === 'string' && value.trim() !== '';
   const link = (value, where) => { let url; try { url = new URL(value); } catch {} if (!url || !['https:', 'http:'].includes(url.protocol)) throw new Error(`${where}: docs must be an http or https URL.`); };
@@ -81,7 +86,8 @@ export function callReference(raw) {
     if (call.anchor !== undefined && call.page === undefined) throw new Error(`${where}: anchor needs a page.`);
     if (ids.has(call.id)) throw new Error(`${where}: is there twice.`);
     if (!raw.manuals.some(({name}) => name === call.manual)) throw new Error(`${where}: "${call.manual}" is not one of the manuals.`);
-    link(call.docs, where);
+    if (call.docs === undefined && call.page === undefined) throw new Error(`${where}: needs docs or a page.`);
+    if (call.docs !== undefined) link(call.docs, where);
     ids.add(call.id);
   }
   for (const [route, list] of Object.entries(raw.lessons ?? {})) if (!Array.isArray(list)) throw new Error(`Lesson ${route}: needs a list of calls.`);
@@ -129,6 +135,8 @@ export const defaultText = {
   manual: name => `${name} manual`,
   offline: list => `Checked against ${list}. The links to the official manuals need a connection.`,
   read: page => `Read ${page.title} here`,
+  // With the part of the page that the button opens at; the part's heading follows.
+  readAt: page => `Read ${page.title} at`,
   back: 'Back to the list',
   pages: 'Manual pages',
   pagesIntro: 'Whole pages, each with its licence at the end. They also open from the list above.',
@@ -257,9 +265,14 @@ export function mountManuals({appId, references, reference, set: setOption, runI
     for (const node of panel.querySelectorAll('[data-manuals-top], [data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = false;
   }
   // A button that opens a page of the set in the panel, when the set has it.
+  // It names the part of the page it opens at, as the set's index has it: an option
+  // in code, a section as it is. The button's text, and so its accessible name, has it.
   const readButton = (page, anchor) => {
     const entry = page && setData?.byId.get(page);
-    return entry ? `<button type="button" class="button manuals-read" data-read-page="${escape(page)}"${anchor ? ` data-read-anchor="${escape(anchor)}"` : ''}>${escape(text.read(entry))}</button>` : '';
+    if (!entry) return '';
+    const target = anchor ? entry.anchors.find(one => one.id === anchor && typeof one.label === 'string' && one.label.trim()) : null;
+    const label = target ? `${escape(text.readAt(entry))} ${target.kind === 'section' ? escape(target.label) : `<code>${escape(target.label)}</code>`}` : escape(text.read(entry));
+    return `<button type="button" class="button manuals-read" data-read-page="${escape(page)}"${anchor ? ` data-read-anchor="${escape(anchor)}"` : ''}>${label}</button>`;
   };
   panel.addEventListener('click', event => {
     const control = event.target.closest?.('[data-read-page]');
@@ -283,7 +296,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
     const which = top.querySelector('.manuals-which'), here = top.querySelector('[data-manuals-here]'), all = top.querySelector('[data-manuals-all]'), box = top.querySelector('[data-manuals-search]');
     const outside = ({name, docs}) => `<a href="${escape(docs)}" target="_blank" rel="noopener">${escape(text.manual(name))}<span class="manuals-hidden">${escape(text.newTab)}</span></a>`;
     const item = call => `<li><details class="manuals-call" data-call="${escape(call.id)}"><summary><code>${escape(call.name)}</code><span>${escape(call.what)}</span><i class="manuals-turn" aria-hidden="true"></i></summary>
-<pre tabindex="0"><code>${escape(call.example)}</code></pre>${call.note ? `<p>${escape(call.note)}</p>` : ''}<p class="manuals-foot"><span>${escape(text.first(call.first))}</span>${readButton(call.page, call.anchor)}${outside({name: call.manual, docs: call.docs})}</p></details></li>`;
+<pre tabindex="0"><code>${escape(call.example)}</code></pre>${call.note ? `<p>${escape(call.note)}</p>` : ''}<p class="manuals-foot"><span>${escape(text.first(call.first))}</span>${readButton(call.page, call.anchor)}${call.docs ? outside({name: call.manual, docs: call.docs}) : ''}</p></details></li>`;
     drawCalls = () => {
       const route = getRoute(), own = Object.hasOwn(book.lessons, route) ? book.lessons[route] : null;
       which.hidden = !own;
@@ -324,6 +337,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
     list.innerHTML = `<ul class="manuals-list">${entries.map((entry, index) => `<li data-tool="${escape(entry.tool)}">
 <h3>${escape(entry.tool)}</h3>
 <p class="runner-setting-note">${escape(text.checked(entry.version))}</p>
+${entry.note ? `<p class="manuals-note">${escape(entry.note)}</p>` : ''}
 ${entry.lab ? `<p class="manuals-lab"><strong>${escape(text.lab)}</strong> ${entry.lab.unimplemented.length ? `${escape(text.unimplemented)} ${entry.lab.unimplemented.map(option => `<code>${escape(option)}</code>`).join(', ')}` : escape(text.allImplemented)}</p>` : ''}
 ${entry.command ? (runInTerminal
     ? `<p class="manuals-command"><button type="button" class="button" data-run-command="${index}">${escape(text.run)}: <code>${escape(entry.command)}</code></button></p>`

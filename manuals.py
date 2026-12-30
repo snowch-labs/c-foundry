@@ -1,8 +1,9 @@
 """Write site/manuals.mjs: the functions and the parts of C that the Manuals button shows.
 
-Each entry says in plain words what a function or a part of C does, with a small example and a link to
-its place in the official manual. The lessons decide in which of them an entry shows and where it comes
-first: this script reads their programs and the code in their text, but not the hints and the answers.
+Each entry says in plain words what a function or a part of C does, with a small example. It opens its
+page of the course's manual set, or else links to its place in the official manual. The lessons decide in
+which of them an entry shows and where it comes first: this script reads their programs and the code in
+their text, but not the hints and the answers.
 Run it after a change of an entry or of a lesson's program:
 
     python3 -B manuals.py          # rewrite site/manuals.mjs
@@ -132,10 +133,10 @@ ENTRIES = [
              'unsigned char light = 200;', 'Integer Types', after='printf("%d\\n", light);', shows='200\n', code=r'\bunsigned char\b', words='variable byte small'),
     {'id': 'fixed-width', 'group': KEEP, 'name': 'uint8_t, uint32_t', 'what': 'Unsigned whole numbers of exactly 8 or 32 bits.',
      'example': 'uint32_t n = 0x12345678;', 'note': 'A uint8_t is one byte, and a uint32_t is four bytes.', 'after': 'printf("%x\\n", n);', 'shows': '12345678\n',
-     'head': 'stdint.h', 'code': r'\buint(?:8|16|32|64)_t\b', 'manual': 'Linux', 'docs': MAN + 'intN_t.3type.html', 'words': 'byte bits exact size stdint'},
+     'head': 'stdint.h', 'code': r'\buint(?:8|16|32|64)_t\b', 'manual': 'Linux', 'words': 'byte bits exact size stdint'},
     {'id': 'size_t', 'group': KEEP, 'name': 'size_t', 'what': 'The type of a size: a whole number that is never below 0. sizeof and strlen hand it back.',
      'example': 'size_t size = sizeof(int);', 'note': 'It comes with stdio.h, and some other headers. In printf, show it with %zu.', 'after': 'printf("%zu\\n", size);', 'shows': '4\n',
-     'code': r'\bsize_t\b', 'manual': 'Linux', 'docs': MAN + 'size_t.3type.html', 'words': 'size length unsigned'},
+     'code': r'\bsize_t\b', 'manual': 'Linux', 'words': 'size length unsigned'},
     language('double', KEEP, 'double name = number', 'Makes a variable for a number with a fraction.', 'double distance = 2.5;',
              'Floating-Point Data Types', after='printf("%.1f\\n", distance);', shows='2.5\n', code=r'\bdouble\b', words='variable decimal point'),
     language('char', KEEP, "char name = 'A'", 'Makes a variable for one character.', "char letter = 'A';", 'Character Constants',
@@ -375,10 +376,12 @@ MANUALS = [
     {'name': 'GDB', 'version': '13.1', 'docs': GDB_DOCS},
     {'name': 'CUDA', 'version': 'online, December 2026', 'docs': CUDA_DOCS},
 ]
-# The page of the course's manual set (manuals/) that an entry's button "Read ... here" opens, and the
+# The page of the course's manual set (manuals/) that an entry's button "Read ... at ..." opens, and the
 # part of it. The set has the Linux man-pages project's pages, as Debian 12 ships them; tests/test_manuals.py checks
-# that each page and part is in manuals/index.json. The entry \n has none: no page explains it. Nor has
-# fclose: its page is left out of the set (see manuals/LICENCES.md), so the entry has only its link.
+# that each page and part is in manuals/index.json. An entry of the Linux manual with a page has no link to
+# man7.org: the course's copy is the one that matches its C library, and it opens without a connection. Only
+# fclose keeps its link: its page is left out of the set (see manuals/LICENCES.md). The sign \n opens ascii(7),
+# whose table names it as one character, LF, number 10.
 READ = {
     'printf': ('printf.3', 'description'), 'fprintf': ('printf.3', 'description'), 'snprintf': ('printf.3', 'return-value'),
     '%d': ('printf.3', 'd'), '%u': ('printf.3', 'o'), '%x': ('printf.3', 'o'), '%lld': ('printf.3', 'll'), '%zu': ('printf.3', 'z'),
@@ -389,14 +392,18 @@ READ = {
     'malloc': ('malloc.3', 'malloc'), 'realloc': ('malloc.3', 'realloc'), 'free': ('malloc.3', 'free'),
     'qsort': ('qsort.3', 'description'), 'bsearch': ('bsearch.3', 'return-value'),
     'fopen': ('fopen.3', 'description'), 'fwrite': ('fread.3', 'description'), 'fread': ('fread.3', 'return-value'),
+    'rename': ('rename.2', 'description'), 'remove': ('remove.3', 'return-value'),
     'assert': ('assert.3', 'description'), 'null': ('NULL.3const', 'description'), 'void-pointer': ('void.3type', 'description'),
     'fixed-width': ('intN_t.3type', 'description'), 'size_t': ('size_t.3type', 'size_t'), 'char': ('ascii.7', 'description'),
+    'newline': ('ascii.7', 'description'),
     **{key: ('operator.7', 'description') for key in ('divide', 'remainder', 'cast', 'increment', 'add-to', 'shift', 'bit-and', 'bit-or', 'bit-not',
                                                       'bit-xor', 'compare', 'order', 'and', 'or', 'address', 'follow', 'arrow', 'sizeof')},
 }
 for entry in ENTRIES:
     if entry['id'] in READ:
         entry['page'], entry['anchor'] = READ[entry['id']]
+        if entry['manual'] == 'Linux':
+            entry.pop('docs', None)
 SHOWN = ('id', 'group', 'name', 'what', 'example', 'note', 'manual', 'docs', 'words', 'page', 'anchor')
 
 
