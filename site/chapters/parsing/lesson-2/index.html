@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>28.2 What kind of word · Chapter 28 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4c1bd2bb8104">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4c1bd2bb8104">
+<script src="../../../theme.js?v=4c1bd2bb8104"></script>
+<script type="module" src="../../../app.mjs?v=4c1bd2bb8104"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 2 of 6</span></p>
+<article id="lesson-2" data-lesson="parsing-2" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">28.2 What kind of word</h1>
+<div class="intro">
+<p>The words of a command are of different kinds: show and age are names, 30 is a number, and &gt; is a sign that compares. kind_of, in command.c, looks at every character of a word and hands back its kind: NUMBER, NAME, SIGN, or BAD for anything else, as an enum (<a href="../../structs/lesson-6/">Lesson 10.6</a>).</p>
+<p>main shows the kind of each word of the line show age &gt; 30x, with the words of said[], in the order of enum kind. The line is no command yet: here only its words matter.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-parsing-2">main.c<span class="visually-hidden"> for lesson 28.2</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 28.2</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119</pre>
+<textarea id="code-parsing-2" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="119" aria-describedby="position-parsing-2">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;command.h&quot;
+
+char *said[] = {&quot;number&quot;, &quot;name&quot;,
+                &quot;sign&quot;, &quot;bad&quot;};
+
+int main(void) {
+    char line[] = &quot;show age &gt; 30x&quot;;
+    struct words ws;
+    if (split(line, &amp;ws) == -1) {
+        printf(&quot;Refused\n&quot;);
+        return 0;
+    }
+    for (int k = 0; k &lt; ws.n; k++) {
+        char *w = ws.w[k];
+        printf(&quot;%s: %s\n&quot;, w,
+               said[kind_of(w)]);
+    }
+    return 0;
+}
+
+#file command.h
+// The words of a line: at most 4,
+// each of 1 to 11 letters.
+struct words {
+    char w[4][12];
+    int n;
+};
+
+int split(char *s, struct words *o);
+// What a word is
+enum kind { NUMBER, NAME, SIGN,
+            BAD };
+enum kind kind_of(char *w);
+
+#file command.c
+#include &lt;string.h&gt;
+#include &quot;command.h&quot;
+
+// Is c part of a word?
+static int inword(char c) {
+    return c != &#x27; &#x27; &amp;&amp; c != &#x27;\0&#x27;;
+}
+
+// Puts the words of s in o. Hands
+// back -1 for a word that is too
+// long or too many words, else 0.
+int split(char *s,
+          struct words *o) {
+    o-&gt;n = 0;
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+            continue;
+        }
+        if (o-&gt;n == 4) {
+            return -1;
+        }
+        char *w = o-&gt;w[o-&gt;n];
+        int len = 0;
+        while (inword(s[i])) {
+            if (len == 11) {
+                return -1;
+            }
+            w[len] = s[i];
+            len++;
+            i++;
+        }
+        w[len] = &#x27;\0&#x27;;
+        o-&gt;n++;
+    }
+    return 0;
+}
+
+static int letter(char c) {
+    if (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) {
+        return 1;
+    }
+    return c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;;
+}
+
+// NUMBER: only digits. NAME: at
+// least one letter, and only
+// letters and spaces, which only a
+// word in quotes has. SIGN: one of
+// = &lt; and &gt;. Anything else is BAD.
+enum kind kind_of(char *w) {
+    int len = strlen(w);
+    int digits = 0;
+    int letters = 0;
+    int spaces = 0;
+    for (int i = 0; i &lt; len; i++) {
+        char c = w[i];
+        if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) {
+            digits++;
+        } else if (letter(c)) {
+            letters++;
+        } else if (c == &#x27; &#x27;) {
+            spaces++;
+        }
+    }
+    if (len == 0) {
+        return BAD;
+    }
+    if (digits == len) {
+        return NUMBER;
+    }
+    if (letters &gt; 0 &amp;&amp;
+        letters + spaces == len) {
+        return NAME;
+    }
+    char *at = strchr(&quot;=&lt;&gt;&quot;, w[0]);
+    if (len == 1 &amp;&amp; at != NULL) {
+        return SIGN;
+    }
+    return BAD;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-parsing-2" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-parsing-2" data-predict data-answer="A" data-answer-text="30x: bad">
+<p><span class="lesson-question" id="question-parsing-2">What does Output show for 30x?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-parsing-2">
+<label class="lesson-choice"><input type="radio" name="predict-parsing-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">30x: bad</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-parsing-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">30x: number</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-parsing-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">30x: name</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A. Output matches.</strong> 30x has 2 digits and 1 letter. It is not only digits, so it is no number, and not only letters, so it is no name: kind_of hands back BAD.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That reads the digits at the front and stops at the x. kind_of counts the digits of the whole word: 2 of its 3 characters, so 30x is not a number.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A name has no digits. 30x has 1 letter of 3 characters, so kind_of hands back BAD.</template>
+<template data-feedback=""><strong>Answer: 30x: bad.</strong> 30x has 2 digits and 1 letter. It is not only digits and not only letters, so kind_of hands back BAD.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which words have only one kind of character?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 28.2</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-parsing-2">Output<span class="visually-hidden"> of lesson 28.2</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-parsing-2">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>show: name
+age: name
+&gt;: sign
+30x: bad</pre>
+<div class="table-box"><table><caption>Each word and its kind</caption><thead><tr><th scope="col">Word</th><th scope="col">Digits</th><th scope="col">Letters</th><th scope="col">Kind</th></tr></thead><tbody><tr><td>show</td><td>0</td><td>4</td><td>NAME</td></tr>
+<tr><td>age</td><td>0</td><td>3</td><td>NAME</td></tr>
+<tr><td>&gt;</td><td>0</td><td>0</td><td>SIGN (one of = &lt; &gt;)</td></tr>
+<tr><td>30x</td><td>2</td><td>1</td><td>BAD</td></tr></tbody></table></div>
+<p>kind_of counts the digits and the letters of a word. A word is a NUMBER only when every character is a digit. It is a NAME when it has at least one letter and nothing but letters and spaces; only a name in quotes can hold a space (Lesson 28.3). A word of one character that strchr finds in "=&lt;&gt;" is a SIGN. Anything else, such as 30x, is BAD, and so is an empty word.</p>
+<p>A program that took 30x as 30 would follow a command that nobody typed. With a kind for each word, a command can be refused before any of its values is used. The next lessons check that each word of a command has the kind its place needs.</p>
+<h3>Watch for</h3>
+<p>A sign is one character here. A word such as &gt;= has two characters, and kind_of hands back BAD for it. A command language with such signs needs them in kind_of too.</p>
+<p class="takeaway"><strong>Remember:</strong> Give each word a kind from all of its characters: a number has only digits, and a name has letters, with spaces only in quotes. An empty word, or a word that is neither, is BAD: refused, never read in part.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change "show age &gt; 30x" on line 8 of main.c to "show age &gt; 30", and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-parsing-2" data-fix data-fix-no-warnings data-fix-variant-pattern="char \*ws\[\] = \{&quot;tea&quot;, &quot;12&quot;, &quot;3x&quot;," data-fix-variant-replacement="char *ws[] = {&quot;tea&quot;, &quot;7&quot;, &quot;a1&quot;," data-fix-variant-find="the line char *ws[] = {&quot;tea&quot;, &quot;12&quot;, &quot;3x&quot;," data-fix-variant-change="the words 12 and 3x to 7 and a1" aria-label="Fix this code">
+<p data-fix-goal>kind_of should say number only for a word of digits alone. Output should show number for 12, and other for 3x and x3. But it says number for every word with a digit.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>tea: other
+12: number
+3x: other
+x3: other</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+enum kind { NUMBER, OTHER };
+
+// NUMBER when w has only digits
+enum kind kind_of(char *w) {
+    int n = strlen(w);
+    int count = 0;
+    for (int i = 0; i &lt; n; i++) {
+        char c = w[i];
+        if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) {
+            count++;
+        }
+    }
+    if (count &gt; 0) {
+        return NUMBER;
+    }
+    return OTHER;
+}
+
+int main(void) {
+    char *ws[] = {&quot;tea&quot;, &quot;12&quot;, &quot;3x&quot;,
+                  &quot;x3&quot;};
+    for (int k = 0; k &lt; 4; k++) {
+        int kd = kind_of(ws[k]);
+        if (kd == NUMBER) {
+            printf(&quot;%s: number\n&quot;,
+                   ws[k]);
+        } else {
+            printf(&quot;%s: other\n&quot;,
+                   ws[k]);
+        }
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>tea: other
+7: number
+a1: other
+x3: other</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line char *ws[] = {"tea", "12", "3x",.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the words 12 and 3x to 7 and a1, and Output did not show number for 7 and other for a1. Keep the rest of the program as it is. Does kind_of say NUMBER only when every character of the word is a digit?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])tea:\ other\
+12:\ number\
+3x:\ number\
+x3:\ number(?![\s\S])" data-when-source="count &gt; 0">Line 16 says NUMBER as soon as a word has one digit, so 3x and x3 are numbers too. How many of the characters of a number are digits?</template>
+<template data-hint-general>A number has only digits. Does kind_of compare count, the number of digits, with n, the length of the whole word?</template>
+<template data-fix-pass>kind_of now says number only when every character is a digit, so 3x and x3 are other.</template>
+<template data-answer data-answer-lines="16"><p>Compare the digits with the length:</p>
+<pre class="code-block">    if (count == n) {</pre>
+<p>Only a word whose every character is a digit is a number.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 28.2 done.</strong></p><a class="button primary done-next" href="../lesson-3/">Next: 28.3 A name in quotes</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-1/">Previous: 28.1 Cut a line into words</a><a rel="next" href="../lesson-3/">Next: 28.3 A name in quotes</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f7e5bbeaf9859f551006dc4b80b6964dd4f04853">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
