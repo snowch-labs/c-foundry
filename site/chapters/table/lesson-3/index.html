@@ -7,16 +7,16 @@
 <title>27.3 Which refusal comes first · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 3 of 6</span></p>
@@ -221,14 +221,14 @@ void put(struct table *t, int id,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-table-3" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-table-3" data-predict data-answer="A" data-answer-text="2 Ola: taken">
+<div class="lesson-predict" id="predict-table-3" data-predict data-question-version="2" data-answer="B" data-answer-text="2 Ola: taken">
 <p><span class="lesson-question" id="question-table-3">What does Output show for put(&amp;t, 2, "Ola", 22)?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-table-3">
-<label class="lesson-choice"><input type="radio" name="predict-table-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2 Ola: taken</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">2 Ola: full</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">2 Ola: full</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">2 Ola: taken</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> add checks whether the id is free before it checks for room. The id 2 is taken, so add hands back TAKEN and never gets to the check for room.</template>
-<template data-feedback="B"><strong>You chose B.</strong> The table is full, but add checks for room last. The id 2 is taken, and the check for a free id comes first, so add hands back TAKEN.</template>
+<template data-feedback="A"><strong>You chose A.</strong> The table is full, but add checks for room last. The id 2 is taken, and the check for a free id comes first, so add hands back TAKEN.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> add checks whether the id is free before it checks for room. The id 2 is taken, so add hands back TAKEN and never gets to the check for room.</template>
 <template data-feedback=""><strong>Answer: 2 Ola: taken.</strong> add checks whether the id is free before it checks for room. The id 2 is taken, so add hands back TAKEN and never gets to the check for room.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>

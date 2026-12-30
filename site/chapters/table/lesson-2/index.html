@@ -7,16 +7,16 @@
 <title>27.2 Refuse a row that is wrong · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 2 of 6</span></p>
@@ -217,15 +217,15 @@ void put(struct table *t, int id,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-table-2" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-table-2" data-predict data-answer="A" data-answer-text="Rows: 1">
+<div class="lesson-predict" id="predict-table-2" data-predict data-question-version="2" data-answer="B" data-answer-text="Rows: 1">
 <p><span class="lesson-question" id="question-table-2">What does the last line of Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-table-2">
-<label class="lesson-choice"><input type="radio" name="predict-table-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Rows: 1</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Rows: 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Rows: 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Rows: 1</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-table-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Rows: 4</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> Only Ana keeps the rules. The id 7 is taken, Kim has the id 0, and Margaret has 8 letters. add hands back before it copies anything, so a refused row changes nothing.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That lets Margaret in, cut to 7 letters as snprintf would cut her. add checks the length first, and 8 letters do not fit, so add hands back WRONG before it copies anything.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That lets Margaret in, cut to 7 letters as snprintf would cut her. add checks the length first, and 8 letters do not fit, so add hands back WRONG before it copies anything.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Only Ana keeps the rules. The id 7 is taken, Kim has the id 0, and Margaret has 8 letters. add hands back before it copies anything, so a refused row changes nothing.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That counts every row add was given. add hands back WRONG or TAKEN before it copies the row or changes n, so only Ana gets in.</template>
 <template data-feedback=""><strong>Answer: Rows: 1.</strong> Only Ana keeps the rules. The id 7 is taken, Kim has the id 0, and Margaret has 8 letters. add hands back before it copies anything, so a refused row changes nothing.</template>
 <p class="lesson-result" data-predict-result></p>

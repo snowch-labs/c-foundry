@@ -7,16 +7,16 @@
 <title>28.2 What kind of word · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 2 of 6</span></p>
@@ -318,7 +318,7 @@ age: name
 <tr><td>age</td><td>0</td><td>3</td><td>NAME</td></tr>
 <tr><td>&gt;</td><td>0</td><td>0</td><td>SIGN (one of = &lt; &gt;)</td></tr>
 <tr><td>30x</td><td>2</td><td>1</td><td>BAD</td></tr></tbody></table></div>
-<p>kind_of counts the digits and the letters of a word. A word is a NUMBER only when every character is a digit. It is a NAME when it has at least one letter and nothing but letters and spaces; only a name in quotes can hold a space (Lesson 28.3). A word of one character that strchr finds in "=&lt;&gt;" is a SIGN. Anything else, such as 30x, is BAD, and so is an empty word.</p>
+<p>kind_of counts the digits and the letters of a word. A word is a NUMBER only when every character is a digit. It is a NAME when it has at least one letter and nothing but letters and spaces; only a name in quotes can hold a space (<a href="../lesson-3/">Lesson 28.3</a>). A word of one character that strchr finds in "=&lt;&gt;" is a SIGN. Anything else, such as 30x, is BAD, and so is an empty word.</p>
 <p>A program that took 30x as 30 would follow a command that nobody typed. With a kind for each word, a command can be refused before any of its values is used. The next lessons check that each word of a command has the kind its place needs.</p>
 <h3>Watch for</h3>
 <p>A sign is one character here. A word such as &gt;= has two characters, and kind_of hands back BAD for it. A command language with such signs needs them in kind_of too.</p>

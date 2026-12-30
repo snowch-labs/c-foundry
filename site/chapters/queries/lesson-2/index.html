@@ -7,16 +7,16 @@
 <title>29.2 A condition as data · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 2 of 6</span></p>
@@ -211,19 +211,19 @@ void show(struct table *t,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-queries-2" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-queries-2" data-predict data-answer="A" data-answer-text="3 Ben 19
+<div class="lesson-predict" id="predict-queries-2" data-predict data-question-version="2" data-answer="B" data-answer-text="3 Ben 19
 4 Bo 51">
 <p><span class="lesson-question" id="question-queries-2">What does Output show after --, for id &lt; 5?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-2">
 <label class="lesson-choice"><input type="radio" name="predict-queries-2" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">3 Ben 19
-4 Bo 51</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">3 Ben 19
 4 Bo 51
 5 Eva 34</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-2" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">3 Ben 19
+4 Bo 51</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-queries-2" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">3 Ben 19</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> Ben has id 3 and Bo id 4. Eva has id 5, and 5 is not below 5: the sign of low is &lt;, as line 14 of main.c says.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That takes Eva, whose id is 5. The sign is &lt;, and 5 is not below 5.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That takes Eva, whose id is 5. The sign is &lt;, and 5 is not below 5.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Ben has id 3 and Bo id 4. Eva has id 5, and 5 is not below 5: the sign of low is &lt;, as line 14 of main.c says.</template>
 <template data-feedback="C"><strong>You chose C.</strong> That stops at the first row that meets the condition. show looks at every row, and Bo, with id 4, meets it too.</template>
 <template data-feedback=""><strong>Answer: 3 Ben 19 and 4 Bo 51.</strong> Their ids, 3 and 4, are below 5. Eva has id 5, which is not below 5.</template>
 <p class="lesson-result" data-predict-result></p>

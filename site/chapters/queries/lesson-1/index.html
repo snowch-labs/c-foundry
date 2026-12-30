@@ -7,23 +7,23 @@
 <title>29.1 Look at every row · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 1 of 6</span></p>
 <article id="lesson-1" data-lesson="queries-1" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">29.1 Look at every row</h1>
 <div class="intro">
-<p>A database answers questions such as: how many members are over 30? The table of <a href="../../table/">Chapter 27</a>, which takes its commands as <a href="../../parsing/">Chapter 28</a> showed, keeps its rows in the order they were added, so the only way to answer is to look at every row. In table.h, struct table now has room for 8 rows, where Chapter 27 had 4; n says how many of them are rows.</p>
+<p>A database answers questions such as: how many members are over 30? The table of <a href="../../table/">Chapter 27</a>, which takes its commands as <a href="../../parsing/">Chapter 28</a> showed, keeps its rows in the order they were added, so the only way to answer is to look at every row. find, in <a href="../../table/lesson-1/">Lesson 27.1</a>, could stop at the row it looked for; a question cannot stop early, as any later row can match. In table.h, struct table now has room for 8 rows, where Chapter 27 had 4; n says how many of them are rows.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 300 276" role="img" aria-label="The table t: rows[0] to rows[4] hold 7 Ana 34, 3 Ben 19, 9 Kim 30, 4 Bo 51 and 5 Eva 34. A line under rows[4] marks n = 5. rows[5] to rows[7] hold no row."><text class="fig-under" x="58" y="18" text-anchor="end">place</text><text class="fig-under" x="140" y="18" text-anchor="middle">id name age</text><text class="fig-under" x="58" y="48" text-anchor="end">rows[0]</text><rect class="fig-box" x="70" y="30" width="140" height="26" rx="3"/><text class="fig-name" x="140" y="48" text-anchor="middle">7 Ana 34</text><text class="fig-under" x="58" y="78" text-anchor="end">rows[1]</text><rect class="fig-box" x="70" y="60" width="140" height="26" rx="3"/><text class="fig-name" x="140" y="78" text-anchor="middle">3 Ben 19</text><text class="fig-under" x="58" y="108" text-anchor="end">rows[2]</text><rect class="fig-box" x="70" y="90" width="140" height="26" rx="3"/><text class="fig-name" x="140" y="108" text-anchor="middle">9 Kim 30</text><text class="fig-under" x="58" y="138" text-anchor="end">rows[3]</text><rect class="fig-box" x="70" y="120" width="140" height="26" rx="3"/><text class="fig-name" x="140" y="138" text-anchor="middle">4 Bo 51</text><text class="fig-under" x="58" y="168" text-anchor="end">rows[4]</text><rect class="fig-box" x="70" y="150" width="140" height="26" rx="3"/><text class="fig-name" x="140" y="168" text-anchor="middle">5 Eva 34</text><text class="fig-under" x="58" y="198" text-anchor="end">rows[5]</text><text class="fig-under" x="140" y="198" text-anchor="middle">no row</text><text class="fig-under" x="58" y="228" text-anchor="end">rows[6]</text><text class="fig-under" x="140" y="228" text-anchor="middle">no row</text><text class="fig-under" x="58" y="258" text-anchor="end">rows[7]</text><text class="fig-under" x="140" y="258" text-anchor="middle">no row</text><path class="fig-arrow" d="M70 178 L210 178"/><text class="fig-under" x="250" y="184" text-anchor="middle">n = 5</text></svg>
 <figcaption>The table has room for 8 rows. n says that the first 5 are rows.</figcaption>
@@ -137,16 +137,16 @@ int older(struct table *t,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-queries-1" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-queries-1" data-predict data-answer="A" data-answer-text="Over 30: 3">
+<div class="lesson-predict" id="predict-queries-1" data-predict data-question-version="2" data-answer="C" data-answer-text="Over 30: 3">
 <p><span class="lesson-question" id="question-queries-1">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-1">
-<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Over 30: 3</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Over 30: 4</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Over 30: 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Over 30: 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Over 30: 2</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Over 30: 3</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> Ana 34, Bo 51 and Eva 34 are above 30. Kim is 30, and the test on line 9 of query.c is &gt;, so 30 does not count.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That counts Kim, who is 30. The test on line 9 of query.c is &gt;: an age of 30 is not above 30.</template>
-<template data-feedback="C"><strong>You chose C.</strong> That counts the age 34 once. Ana and Eva are both 34, and older looks at each row, so both count.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That counts Kim, who is 30. The test on line 9 of query.c is &gt;: an age of 30 is not above 30.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That counts the age 34 once. Ana and Eva are both 34, and older looks at each row, so both count.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> Ana 34, Bo 51 and Eva 34 are above 30. Kim is 30, and the test on line 9 of query.c is &gt;, so 30 does not count.</template>
 <template data-feedback=""><strong>Answer: Over 30: 3.</strong> Ana 34, Bo 51 and Eva 34 are above 30. Kim is 30, and 30 is not above 30.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -180,8 +180,8 @@ int older(struct table *t,
 <p>The loop runs from i = 0 while i &lt; t-&gt;n, so it looks at rows[0] to rows[4], each once. rows[5] to rows[7] are room for later rows, and hold none: the loop never reads them.</p>
 <p>Looking at every row is called a scan, or a full table scan. Its work grows with the number of rows, O(n) (<a href="../../counting-work/">Chapter 16</a>): a table of 1000 rows takes 1000 tests for each question. It needs nothing but the rows, and it answers any question about them.</p>
 <h3>Watch for</h3>
-<p>Stop at n, not at the room. A loop up to 8 would read rows that were never written, and count them as if they were rows.</p>
-<p class="takeaway"><strong>Remember:</strong> To answer a question about a table, look at every row, rows[0] to rows[n - 1], and test each one. The room after n holds no rows.</p>
+<p>Do not stop at the first row that does not match. The rows are in the order they were added, not sorted, so a row that matches can come after any other.</p>
+<p class="takeaway"><strong>Remember:</strong> To answer a question about a table, look at every row, rows[0] to rows[n - 1], and test each one. Unlike find, a question cannot stop early: any later row can match.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -192,14 +192,61 @@ int older(struct table *t,
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-queries-1" data-fix data-fix-no-warnings data-fix-variant-pattern="\{4,\ &quot;Notes&quot;,\ 90\}\},\ 4\};" data-fix-variant-replacement="{4, &quot;Notes&quot;, 90}}, 3};" data-fix-variant-find="the line {4, &quot;Notes&quot;, 90}}, 4};" data-fix-variant-change="the number of books to 3" aria-label="Fix this code">
-<p data-fix-goal>thin should count the books with fewer pages than most. Output should show Thin books: 2, for Poems and Notes. But it shows 4.</p>
+<section class="lesson-fix" id="fix-queries-1" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="int\ n\ =\ thin\(\&amp;s,\ 100\);" data-fix-variant-replacement="int n = thin(&amp;s, 300);" data-fix-variant-find="the line int n = thin(&amp;s, 100);" data-fix-variant-change="most to 300" aria-label="Fix this code">
+<p data-fix-goal>thin should count the books with fewer pages than most. Output should show Thin books: 2, for Poems and Notes. But it shows 1.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>Thin books: 2</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+struct book {
+    int id;
+    char title[12];
+    int pages;
+};
+// Room for 6 books: books[0] to
+// books[n - 1]
+struct shelf {
+    struct book books[6];
+    int n;
+};
+
+// How many books have fewer pages
+// than most?
+int thin(struct shelf *s,
+         int most) {
+    int count = 0;
+    for (int i = 0; i &lt; s-&gt;n; i++) {
+        int p = s-&gt;books[i].pages;
+        // A book that is not thin
+        if (p &gt;= most) {
+            break;
+        }
+        count++;
+    }
+    return count;
+}
+
+int main(void) {
+    struct shelf s = {{
+        {2, &quot;Poems&quot;, 64},
+        {1, &quot;Moby&quot;, 585},
+        {3, &quot;Maps&quot;, 210},
+        {4, &quot;Notes&quot;, 90}}, 4};
+    int n = thin(&amp;s, 100);
+    printf(&quot;Thin books: %d\n&quot;, n);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>Thin books: 3</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line int n = thin(&amp;s, 100);.</template>
+<template data-fix-hint data-phase="variant-fail">The page asked for the books under 300 pages, and Output did not show Thin books: 3. Keep the rest of the program as it is. Does thin look at every book, whatever the books before it were?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Thin\ books:\ 1(?![\s\S])" data-when-source="break;">Line 24 stops the loop at the first book that is not thin: Moby. But the books are in the order they were added, so Notes, after Moby, is never looked at. Which word goes on to the next book instead?</template>
+<template data-hint-general>A question looks at every book. Does thin go on to the last book, whatever it finds before it?</template>
+<template data-fix-pass>thin now goes past a book that is not thin, so it looks at every book.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
 
 struct book {
     int id;
@@ -236,18 +283,11 @@ int main(void) {
     int n = thin(&amp;s, 100);
     printf(&quot;Thin books: %d\n&quot;, n);
     return 0;
-}</code></pre>
-<pre data-fix-variant-target hidden>Thin books: 1</pre>
-<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line {4, "Notes", 90}}, 4};.</template>
-<template data-fix-hint data-phase="variant-fail">The page set the number of books to 3, and Output did not show Thin books: 1. Keep the rest of the program as it is. Does thin look at the books that s-&gt;n says there are, and no others?</template>
-<template data-fix-hint data-phase="source" data-when-code="\bi &lt; 4\b">thin looks at 4 places: the books of this shelf now. Another shelf has another number of books, and s-&gt;n holds it.</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Thin\ books:\ 4(?![\s\S])" data-when-source="i &lt; 6\b">Line 20 looks at all 6 places of books[]. books[4] and books[5] hold no book: their pages are 0, which is under 100. Which places hold books?</template>
-<template data-hint-general>Only books[0] to books[n - 1] hold books. Does thin look at those alone?</template>
-<template data-fix-pass>thin now looks at the books alone, and not at the room after them.</template>
-<template data-answer data-answer-lines="20"><p>Look at the places that hold books:</p>
-<pre class="code-block">    for (int i = 0; i &lt; s-&gt;n; i++) {</pre>
-<p>The room after them is never read.</p></template>
+}
+</template>
+<template data-answer data-answer-lines="24"><p>Go on to the next book:</p>
+<pre class="code-block">            continue;</pre>
+<p>The books are in the order they were added, so a thin book can come after any other.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 29.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 29.2 A condition as data</a></div>

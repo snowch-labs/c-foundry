@@ -7,16 +7,16 @@
 <title>29.5 Only the first rows · Chapter 29 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Lesson 5 of 6</span></p>
@@ -192,15 +192,15 @@ void show_first(struct table *t,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-queries-5" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-queries-5" data-predict data-answer="A" data-answer-text="The 5 rows">
+<div class="lesson-predict" id="predict-queries-5" data-predict data-question-version="2" data-answer="B" data-answer-text="The 5 rows">
 <p><span class="lesson-question" id="question-queries-5">What does show_first(&amp;s, 10) show, after --?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-queries-5">
-<label class="lesson-choice"><input type="radio" name="predict-queries-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>The 5 rows</span></label>
-<label class="lesson-choice"><input type="radio" name="predict-queries-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>10 rows: the 5 rows, then 5 rows of 0</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>10 rows: the 5 rows, then 5 rows of 0</span></label>
+<label class="lesson-choice"><input type="radio" name="predict-queries-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>The 5 rows</span></label>
 <label class="lesson-choice"><input type="radio" name="predict-queries-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing</span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The table has 5 rows, fewer than 10, so line 31 of query.c makes k 5, and the loop shows each row once.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That would read past the rows. When k is larger than n, line 31 of query.c makes k equal to n, so only rows are shown.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That would read past the rows. When k is larger than n, line 31 of query.c makes k equal to n, so only rows are shown.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The table has 5 rows, fewer than 10, so line 31 of query.c makes k 5, and the loop shows each row once.</template>
 <template data-feedback="C"><strong>You chose C.</strong> A k larger than n does not refuse the question: show_first shows every row there is, here all 5.</template>
 <template data-feedback=""><strong>Answer: the 5 rows.</strong> There are fewer rows than 10, so show_first makes k equal to n and shows every row.</template>
 <p class="lesson-result" data-predict-result></p>

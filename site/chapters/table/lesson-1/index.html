@@ -7,16 +7,16 @@
 <title>27.1 A key names one row · Chapter 27 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 27: A table in memory</a> <span>Lesson 1 of 6</span></p>
@@ -181,16 +181,16 @@ void show(struct table *t) {
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-table-1" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-table-1" data-predict data-answer="A" data-answer-text="Id 3 at place 1">
+<div class="lesson-predict" id="predict-table-1" data-predict data-question-version="2" data-answer="C" data-answer-text="Id 3 at place 1">
 <p><span class="lesson-question" id="question-table-1">What does the last line of Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-table-1">
-<label class="lesson-choice"><input type="radio" name="predict-table-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Id 3 at place 1</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Id 3 at place 3</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-table-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Id 3 at place 0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Id 3 at place 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Id 3 at place 0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-table-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Id 3 at place 1</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> add puts each row after the last one, so Ben, the second row, is at place 1. find hands back the place, not the id.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That takes the id for the place. Ben has id 3, but he was added second, so his row is at place 1. An id says which row it is, a place where the row is now.</template>
-<template data-feedback="C"><strong>You chose C.</strong> That keeps the rows in the order of their ids. add does not sort: it puts each row after the last one, so the rows keep the order of the adds, and Ben is at place 1.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That takes the id for the place. Ben has id 3, but he was added second, so his row is at place 1. An id says which row it is, a place where the row is now.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That keeps the rows in the order of their ids. add does not sort: it puts each row after the last one, so the rows keep the order of the adds, and Ben is at place 1.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> add puts each row after the last one, so Ben, the second row, is at place 1. find hands back the place, not the id.</template>
 <template data-feedback=""><strong>Answer: Id 3 at place 1.</strong> add puts each row after the last one, so Ben, the second row, is at place 1. find hands back the place, not the id.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>

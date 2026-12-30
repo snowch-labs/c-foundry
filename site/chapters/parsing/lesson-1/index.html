@@ -7,23 +7,23 @@
 <title>28.1 Cut a line into words · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
-<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
-<script src="../../../theme.js?v=d95655f0c606"></script>
-<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ec13d6ab73">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ec13d6ab73">
+<script src="../../../theme.js?v=96ec13d6ab73"></script>
+<script type="module" src="../../../app.mjs?v=96ec13d6ab73"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 1 of 6</span></p>
 <article id="lesson-1" data-lesson="parsing-1" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">28.1 Cut a line into words</h1>
 <div class="intro">
-<p>A database gets its commands as typed text, such as add 7 Ana 34. Before a program can follow a command, it must cut the line into words. In command.h, struct words keeps up to 4 words of up to 11 letters each, with n, the number of words.</p>
+<p>The <a href="../../table/task/">Chapter 27 task</a> asked for each value of a command on its own line. A database gets its commands as typed text, such as add 7 Ana 34. Before a program can follow a command, it must cut the line into words. In command.h, struct words keeps up to 4 words of up to 11 letters each, with n, the number of words.</p>
 <figure class="intro-picture">
 <svg viewBox="0 0 300 64" role="img" aria-label="The line add 7, two spaces, Ana 34, as 13 characters, places 0 to 12. Places 3, 5, 6 and 10 hold a space."><rect class="fig-box" x="6" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="16" y="43" text-anchor="middle">a</text><text class="fig-under" x="16" y="18" text-anchor="middle">0</text><rect class="fig-box" x="28" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="38" y="43" text-anchor="middle">d</text><rect class="fig-box" x="50" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="60" y="43" text-anchor="middle">d</text><rect class="fig-box" x="72" y="24" width="20" height="28" rx="3"/><rect class="fig-box" x="94" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="104" y="43" text-anchor="middle">7</text><rect class="fig-box" x="116" y="24" width="20" height="28" rx="3"/><text class="fig-under" x="126" y="18" text-anchor="middle">5</text><rect class="fig-box" x="138" y="24" width="20" height="28" rx="3"/><rect class="fig-box" x="160" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="170" y="43" text-anchor="middle">A</text><rect class="fig-box" x="182" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="192" y="43" text-anchor="middle">n</text><rect class="fig-box" x="204" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="214" y="43" text-anchor="middle">a</text><rect class="fig-box" x="226" y="24" width="20" height="28" rx="3"/><text class="fig-under" x="236" y="18" text-anchor="middle">10</text><rect class="fig-box" x="248" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="258" y="43" text-anchor="middle">3</text><rect class="fig-box" x="270" y="24" width="20" height="28" rx="3"/><text class="fig-name" x="280" y="43" text-anchor="middle">4</text></svg>
 <figcaption>The line of main.c, one box for each character. An empty box is a space.</figcaption>
@@ -173,18 +173,18 @@ int split(char *s,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-parsing-1" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-parsing-1" data-predict data-answer="A" data-answer-text="[add][7][Ana][34]
+<div class="lesson-predict" id="predict-parsing-1" data-predict data-question-version="2" data-answer="B" data-answer-text="[add][7][Ana][34]
 Words: 4">
 <p><span class="lesson-question" id="question-parsing-1">The line has two spaces between 7 and Ana. What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-parsing-1">
-<label class="lesson-choice"><input type="radio" name="predict-parsing-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">[add][7][Ana][34]
-Words: 4</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-parsing-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">[add][7][][Ana][34]
+<label class="lesson-choice"><input type="radio" name="predict-parsing-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">[add][7][][Ana][34]
 Words: 5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-parsing-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">[add][7][Ana][34]
+Words: 4</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-parsing-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Refused</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> The continue on line 18 of command.c goes past each space, so the second space starts no word. A word starts only at a character that is not a space.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That makes an empty word between the two spaces. split goes past each space with continue, on line 18 of command.c, and starts a word only at a character that is not a space.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That makes an empty word between the two spaces. split goes past each space with continue, on line 18 of command.c, and starts a word only at a character that is not a space.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The continue on line 18 of command.c goes past each space, so the second space starts no word. A word starts only at a character that is not a space.</template>
 <template data-feedback="C"><strong>You chose C.</strong> The line has 4 words, and none is longer than 11 letters, so split does not refuse it. Two spaces in a row are fine: split goes past each one.</template>
 <template data-feedback=""><strong>Answer: A.</strong> split goes past each space, so the second space starts no word. A word starts only at a character that is not a space.</template>
 <p class="lesson-result" data-predict-result></p>
