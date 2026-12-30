@@ -7,16 +7,16 @@
 <title>30.5 A check byte for the rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=ac1b2a0b1971">
-<link rel="stylesheet" href="../../../c-foundry.css?v=ac1b2a0b1971">
-<script src="../../../theme.js?v=ac1b2a0b1971"></script>
-<script type="module" src="../../../app.mjs?v=ac1b2a0b1971"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
+<script src="../../../theme.js?v=f6c2537c86cd"></script>
+<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 5 of 6</span></p>
@@ -703,12 +703,14 @@ void say(char *path) {
     }
     int k = fread(b, 1, 40, f);
     fclose(f);
-    int n = b[0];
-    uint8_t x = mix(0, b + 1, n);
-    if (k != n + 2) {
+    if (k &lt; 1 || k != b[0] + 2) {
         printf(&quot;%s: cut short\n&quot;,
                path);
-    } else if (b[n + 1] != x) {
+        return;
+    }
+    int n = b[0];
+    uint8_t x = mix(0, b + 1, n);
+    if (b[n + 1] != x) {
         printf(&quot;%s: damaged\n&quot;,
                path);
     } else {
@@ -749,7 +751,7 @@ game.db: damaged</pre>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
 game\.db:\ damaged\
 game\.db:\ damaged\
-game\.db:\ damaged(?![\s\S])" data-when-source="mix\(0, b \+ 1, n\)">Line 47 mixes the n bytes of d, from b[1], but not n itself, in b[0]. save mixed n in too, so the two check bytes differ for every file. Which bytes does save mix?</template>
+game\.db:\ damaged(?![\s\S])" data-when-source="mix\(0, b \+ 1, n\)">Line 52 mixes the n bytes of d, from b[1], but not n itself, in b[0]. save mixed n in too, so the two check bytes differ for every file. Which bytes does save mix?</template>
 <template data-hint-general>A file that nothing changed should load. Does say mix the same bytes as save?</template>
 <template data-fix-pass>say now mixes n and the bytes of d, as save does, so an unchanged file gives its check byte.</template>
 <template data-old-faulty>#include &lt;stdio.h&gt;
@@ -945,7 +947,7 @@ int main(void) {
     return 0;
 }
 </template>
-<template data-answer data-answer-lines="47"><p>Mix n as well, from b[0], as save does:</p>
+<template data-answer data-answer-lines="52"><p>Mix n as well, from b[0], as save does:</p>
 <pre class="code-block">    uint8_t x = mix(0, b, n + 1);</pre>
 <p>Only a changed bit now makes the two check bytes differ.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>

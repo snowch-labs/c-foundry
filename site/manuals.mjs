@@ -10382,7 +10382,6 @@ export const REFERENCE = {
    "bit-xor",
    "if",
    "else",
-   "else-if",
    "compare",
    "order",
    "and",
