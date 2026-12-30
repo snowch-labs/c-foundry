@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>30.4 Check the count first · Chapter 30 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
+<script src="../../../theme.js?v=d95655f0c606"></script>
+<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 4 of 6</span></p>
+<article id="lesson-4" data-lesson="saving-4" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">30.4 Check the count first</h1>
+<div class="intro">
+<p>A file can have the right head and still say something that cannot be: a file that was cut, changed, or written by a faulty program. load now checks n as soon as it has read it: a table has room for 8 rows, so any n below 0 or above 8 is TOO_MANY, before any row is read. main saves club.db, then writes big.db: a head, then the number 200, and no rows. report loads each file.</p>
+<div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
+<tr><td>3</td><td>Ben</td><td>19</td></tr>
+<tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
+
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-saving-4">main.c<span class="visually-hidden"> for lesson 30.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 30.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205</pre>
+<textarea id="code-saving-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="205" aria-describedby="position-saving-4">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+int main(void) {
+    struct table t = {{
+        {7, &quot;Ana&quot;, 34},
+        {3, &quot;Ben&quot;, 19},
+        {9, &quot;Kim&quot;, 30}}, 3};
+    save(&amp;t, &quot;club.db&quot;);
+    // A club file of 200 rows
+    uint8_t b[12] = {&#x27;C&#x27;, &#x27;L&#x27;, &#x27;U&#x27;,
+        &#x27;B&#x27;, 1, 0, 0, 0,
+        200, 0, 0, 0};
+    put_bytes(&quot;big.db&quot;, b, 12);
+    struct table u = {0};
+    report(&amp;u, &quot;club.db&quot;);
+    report(&amp;u, &quot;big.db&quot;);
+    return 0;
+}
+
+#file table.h
+#include &lt;stdint.h&gt;
+
+struct row {
+    int id;
+    char name[8];
+    int age;
+};
+// Room for 8 rows: rows[0] to
+// rows[n - 1]
+struct table {
+    struct row rows[8];
+    int n;
+};
+
+int save(struct table *t,
+         char *path);
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY };
+enum loaded load(struct table *t,
+                 char *path);
+void report(struct table *t,
+            char *path);
+void put_bytes(char *path,
+               uint8_t *b, int k);
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// v as 4 bytes, the low byte first
+// (Lesson 12.6)
+static void put4(uint8_t *b,
+                 int v) {
+    for (int i = 0; i &lt; 4; i++) {
+        int move = 8 * i;
+        b[i] = (v &gt;&gt; move) &amp; 0xff;
+    }
+}
+
+// A row as 16 bytes: the id, the 8
+// bytes of the name, then the age
+static void pack(struct row *r,
+                 uint8_t *b) {
+    put4(b, r-&gt;id);
+    for (int i = 0; i &lt; 8; i++) {
+        b[4 + i] = r-&gt;name[i];
+    }
+    put4(b + 12, r-&gt;age);
+}
+
+// 4 bytes back into a number
+// (Lesson 12.7)
+static int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        uint32_t part = b[i];
+        v = v | (part &lt;&lt; (8 * i));
+    }
+    return v;
+}
+
+// The row in 16 bytes, as pack
+// wrote it
+static void unpack(uint8_t *b,
+                   struct row *r) {
+    r-&gt;id = get4(b);
+    for (int i = 0; i &lt; 8; i++) {
+        r-&gt;name[i] = b[4 + i];
+    }
+    r-&gt;age = get4(b + 12);
+}
+
+// Reads k bytes into b. 1 if all k
+// were there (Lesson 13.6), else 0.
+static int got(FILE *f, uint8_t *b,
+               size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+// The first 8 bytes of a club file:
+// its name, then version 1
+static uint8_t head[8] = {&#x27;C&#x27;, &#x27;L&#x27;,
+    &#x27;U&#x27;, &#x27;B&#x27;, 1, 0, 0, 0};
+
+// Do the 8 bytes of b start a club
+// file?
+static int is_head(uint8_t *b) {
+    for (int i = 0; i &lt; 8; i++) {
+        if (b[i] != head[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Saves the head, n, then each row,
+// in path. -1 if it cannot.
+int save(struct table *t,
+         char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    fwrite(head, 1, 8, f);
+    uint8_t b[16];
+    put4(b, t-&gt;n);
+    fwrite(b, 1, 4, f);
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        pack(&amp;t-&gt;rows[i], b);
+        fwrite(b, 1, 16, f);
+    }
+    fclose(f);
+    return 0;
+}
+
+// Loads the rows of path into t.
+// t changes only when every check
+// has passed.
+enum loaded load(struct table *t,
+                 char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return NO_FILE;
+    }
+    uint8_t b[16];
+    int club = got(f, b, 8) &amp;&amp;
+               is_head(b);
+    if (!club) {
+        fclose(f);
+        return NOT_CLUB;
+    }
+    int ok = got(f, b, 4);
+    int n = get4(b);
+    // Room for 8 rows: check n
+    // before any row is read
+    if (ok &amp;&amp; (n &lt; 0 || n &gt; 8)) {
+        fclose(f);
+        return TOO_MANY;
+    }
+    struct table u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, b, 16);
+        unpack(b, &amp;u.rows[u.n]);
+        u.n++;
+    }
+    fclose(f);
+    if (!ok) {
+        return CUT_SHORT;
+    }
+    *t = u;
+    return LOADED;
+}
+
+// Loads path into t, and shows what
+// load said.
+void report(struct table *t,
+            char *path) {
+    char *said[] = {&quot;&quot;, &quot;no file&quot;,
+        &quot;cut short&quot;,
+        &quot;not a club file&quot;,
+        &quot;too many rows&quot;};
+    enum loaded r = load(t, path);
+    if (r == LOADED) {
+        printf(&quot;%s: %d rows\n&quot;,
+               path, t-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               said[r]);
+    }
+}
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-saving-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-saving-4" data-predict data-answer="B" data-answer-text="big.db: too many rows">
+<p><span class="lesson-question" id="question-saving-4">What does Output show for big.db?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-saving-4">
+<label class="lesson-choice"><input type="radio" name="predict-saving-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">big.db: cut short</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">big.db: too many rows</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-saving-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">big.db: 200 rows</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> big.db has no rows, so it is cut short too. But load checks n first, on line 110 of store.c, and 200 is more than 8: too many rows.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> 200 is more than the room of 8, so line 110 of store.c refuses the file before any row is read.</template>
+<template data-feedback="C"><strong>You chose C.</strong> A table has room for 8 rows: 200 rows cannot be loaded into it. load refuses the number before it reads a row.</template>
+<template data-feedback=""><strong>Answer: too many rows.</strong> 200 is more than the room of 8, so load refuses the file before any row is read.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which check refuses big.db?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 30.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-saving-4">Output<span class="visually-hidden"> of lesson 30.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-saving-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>club.db: 3 rows
+big.db: too many rows</pre>
+<div class="table-box"><table><caption>n, and what load does with it</caption><thead><tr><th scope="col">n</th><th scope="col">load</th></tr></thead><tbody><tr><td>0 to 8</td><td>reads n rows</td></tr>
+<tr><td>below 0, or above 8</td><td>TOO_MANY, before any row is read</td></tr></tbody></table></div>
+<p>Without the check, load would read row after row into u.rows[n] for n up to 199. Here big.db ends at once, so the first read fails. A file with 200 real rows would not end: load would write rows past u.rows[7], over whatever memory comes after (<a href="../../find-faults/lesson-6/">Lesson 15.6</a>).</p>
+<p>Every number that comes from a file, or from a person, is checked before it is used as a count or a place. The file is not the program's own memory: anything can be in it.</p>
+<h3>Watch for</h3>
+<p>Check a count against the room, not against what you expect. A file with 8 rows is right, and one with 9 is wrong, whatever the usual number of rows.</p>
+<p class="takeaway"><strong>Remember:</strong> Check every number read from a file before you use it: a count against the room it must fit in, before you read what it counts.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 200 on line 13 of main.c to 8, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-saving-4" data-fix data-fix-no-warnings data-fix-variant-pattern="&#x27;E&#x27;,\ 4,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="&#x27;E&#x27;, 6, 0, 0, 0};" data-fix-variant-find="the line &#x27;E&#x27;, 4, 0, 0, 0}; of four.db" data-fix-variant-change="the number in four.db to 6" aria-label="Fix this code">
+<p data-fix-goal>load should refuse a file that says more players than the board has room for: 4. Output should show too many players for big.db and for huge.db, and cut short for four.db, whose 4 players would fit. But it shows cut short for all three.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>game.db: loaded 2
+big.db: too many players
+huge.db: too many players
+four.db: cut short</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct player {
+    int id;
+    int points;
+};
+// Room for 4 players
+struct board {
+    struct player p[4];
+    int n;
+};
+
+// v as 4 bytes, the low byte first
+void put4(uint8_t *b, int v) {
+    for (int k = 0; k &lt; 4; k++) {
+        int shift = 8 * k;
+        b[k] = (v &gt;&gt; shift) &amp; 0xff;
+    }
+}
+
+// 4 bytes back into a number
+int get4(uint8_t *b) {
+    uint32_t v = 0;
+    for (int k = 0; k &lt; 4; k++) {
+        uint32_t part = b[k];
+        v = v | (part &lt;&lt; (8 * k));
+    }
+    return v;
+}
+
+// Reads k bytes into b: 1 if all k
+// were there
+int got(FILE *f, uint8_t *b,
+        size_t k) {
+    return fread(b, 1, k, f) == k;
+}
+
+
+// The first 4 bytes of a game file
+uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+                   &#x27;E&#x27;};
+
+// Does b start a game file?
+int is_head(uint8_t *b) {
+    for (int k = 0; k &lt; 4; k++) {
+        if (b[k] != head[k]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Saves the head, n, then each
+// player
+void save(struct board *b,
+          char *path) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f == NULL) {
+        return;
+    }
+    uint8_t buf[8];
+    fwrite(head, 1, 4, f);
+    put4(buf, b-&gt;n);
+    fwrite(buf, 1, 4, f);
+    for (int i = 0; i &lt; b-&gt;n; i++) {
+        struct player q = b-&gt;p[i];
+        put4(buf, q.id);
+        put4(buf + 4, q.points);
+        fwrite(buf, 1, 8, f);
+    }
+    fclose(f);
+}
+
+// The players of path, in place of
+// those of b. -1: no file or cut
+// short; -2: not a game file; -3:
+// too many players.
+int load(struct board *b,
+         char *path) {
+    FILE *f = fopen(path, &quot;rb&quot;);
+    if (f == NULL) {
+        return -1;
+    }
+    uint8_t buf[8];
+    int game = got(f, buf, 4) &amp;&amp;
+               is_head(buf);
+    int ok = game &amp;&amp; got(f, buf, 4);
+    int n = get4(buf);
+    if (ok &amp;&amp; n &lt; 0) {
+        fclose(f);
+        return -3;
+    }
+    struct board u = {0};
+    while (ok &amp;&amp; u.n &lt; n) {
+        ok = got(f, buf, 8);
+        u.p[u.n].id = get4(buf);
+        u.p[u.n].points =
+            get4(buf + 4);
+        u.n++;
+    }
+    fclose(f);
+    if (!game) {
+        return -2;
+    }
+    if (!ok) {
+        return -1;
+    }
+    *b = u;
+    return 0;
+}
+
+// Loads path into b, and says how
+// it went.
+void say(struct board *b,
+         char *path) {
+    char *why[] = {&quot;&quot;, &quot;cut short&quot;,
+        &quot;not a game file&quot;,
+        &quot;too many players&quot;,
+        &quot;damaged&quot;};
+    int r = load(b, path);
+    if (r == 0) {
+        printf(&quot;%s: loaded %d\n&quot;,
+               path, b-&gt;n);
+    } else {
+        printf(&quot;%s: %s\n&quot;, path,
+               why[-r]);
+    }
+}
+
+// Writes k bytes to path
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+int main(void) {
+    struct board s = {{
+        {5, 1000}, {8, 750}}, 2};
+    struct board b = {0};
+    save(&amp;s, &quot;game.db&quot;);
+    // A file that says 5 players,
+    // and holds 2
+    uint8_t big[24] = {
+        &#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;, &#x27;E&#x27;,
+        5, 0, 0, 0,
+        6, 0, 0, 0, 0xe8, 3, 0, 0,
+        8, 0, 0, 0, 0xee, 2, 0, 0};
+    put_bytes(&quot;big.db&quot;, big, 24);
+    // One that says 1000, and holds
+    // none
+    uint8_t h[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+        &#x27;E&#x27;, 0xe8, 3, 0, 0};
+    put_bytes(&quot;huge.db&quot;, h, 8);
+    // And one that says 4, and is
+    // cut short
+    uint8_t q[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
+        &#x27;E&#x27;, 4, 0, 0, 0};
+    put_bytes(&quot;four.db&quot;, q, 8);
+    say(&amp;b, &quot;game.db&quot;);
+    say(&amp;b, &quot;big.db&quot;);
+    say(&amp;b, &quot;huge.db&quot;);
+    say(&amp;b, &quot;four.db&quot;);
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>game.db: loaded 2
+big.db: too many players
+huge.db: too many players
+four.db: too many players</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line 'E', 4, 0, 0, 0}; of four.db.</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the number in four.db to 6, more than the room of 4, and Output did not show too many players for it. Keep the rest of the program as it is. Does load refuse every number that does not fit the room of 4, and no other?</template>
+<template data-fix-hint data-phase="source" data-when-code="while \(ok &amp;&amp; u\.n &lt; n\)[\s\S]*return -3;">load checks n after the loop that reads the players. A file of 5 players would have written u.p[4] by then, past the room of the board. Check n before the loop.</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
+big\.db:\ cut\ short\
+huge\.db:\ cut\ short\
+four\.db:\ cut\ short(?![\s\S])" data-when-source="if \(ok &amp;&amp; n &lt; 0\) \{">Line 90 refuses only an n below 0. big.db says 5 players, and the board has room for 4. What is the most players that fit?</template>
+<template data-hint-general>The board has room for 4 players. Does load refuse an n above 4, as well as below 0, before it reads a player?</template>
+<template data-fix-pass>load now refuses any n that does not fit the room of 4.</template>
+<template data-answer data-answer-lines="90"><p>Refuse an n that does not fit:</p>
+<pre class="code-block">    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {</pre>
+<p>The check comes before the loop that reads the players.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 30.5 A check byte for the rows</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 30.3 A file that says what it is</a><a rel="next" href="../lesson-5/">Next: 30.5 A check byte for the rows</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
