@@ -7,16 +7,16 @@
 <title>30.5 A check byte for the rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=262553bc939a">
-<script src="../../../theme.js?v=262553bc939a"></script>
-<script type="module" src="../../../app.mjs?v=262553bc939a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
+<script src="../../../theme.js?v=d95655f0c606"></script>
+<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 5 of 6</span></p>
@@ -559,11 +559,11 @@ void flip(char *path, int k) {
 club.db: damaged</pre>
 <div class="table-box"><table><caption>Byte 20, before and after flip</caption><thead><tr><th scope="col"></th><th scope="col">Byte 20</th><th scope="col">Name shown</th><th scope="col">Mix of the bytes</th></tr></thead><tbody><tr><td>saved</td><td>00</td><td>Ana</td><td>the check byte</td></tr>
 <tr><td>after flip</td><td>01</td><td>Ana</td><td>the check byte ^ 01</td></tr></tbody></table></div>
-<p>A ^ of all the bytes changes whenever one bit changes, whichever byte it is in. So the check byte finds every change of one bit. Two changes of the same bit in two bytes cancel each other, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
+<p>The check byte is the ^ of every byte after the head: the 4 bytes of n, then the 16 bytes of each row. So it finds a changed bit in the count as well as in a row. As {link("13.7")} showed, a check of one byte misses some changes, so larger programs use longer checks, such as CRC-32, which ZIP and PNG files carry.</p>
 <p>The check finds a change that nothing else would: the name still reads Ana, and the count is right. A program that loaded the file anyway would keep a row that is not what was saved, and save it again later.</p>
 <h3>Watch for</h3>
-<p>Mix the same bytes, in the same order, in save and in load. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
-<p class="takeaway"><strong>Remember:</strong> Save a check value made from every byte you saved, and compute it again when you load. Refuse the file when the two differ.</p>
+<p>save and load must mix the same bytes. A byte that one side leaves out makes every file look damaged, or a damaged one look right.</p>
+<p class="takeaway"><strong>Remember:</strong> In a file, let the check byte cover the count and every row, and mix exactly the same bytes when you save and when you load.</p>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
@@ -574,8 +574,8 @@ club.db: damaged</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="flip\(&quot;game\.db&quot;,\ 9\);" data-fix-variant-replacement="flip(&quot;game.db&quot;, 1);" data-fix-variant-find="the line flip(&quot;game.db&quot;, 9);" data-fix-variant-change="the byte that changes to byte 1, in the head" aria-label="Fix this code">
-<p data-fix-goal>mix should change the check byte for any bit that changes. Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load takes the file as it is.</p>
+<section class="lesson-fix" id="fix-saving-5" data-fix data-fix-no-warnings data-fix-variant-pattern="\{5,\ 1000\},\ \{8,\ 750\}\},\ 2\};" data-fix-variant-replacement="{5, 1000}, {8, 750}, {3, 9}}, 3};" data-fix-variant-find="the line {5, 1000}, {8, 750}}, 2};" data-fix-variant-change="the board to 3 players" aria-label="Fix this code">
+<p data-fix-goal>The first load should say loaded 2, as nothing has changed the file yet. Then Output should show damaged three times: after flip changes a bit of the id of player 5, a bit of its points, and a bit of the id of player 8. But load says damaged every time.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
 <pre data-fix-target>game.db: loaded 2
@@ -641,7 +641,7 @@ int is_head(uint8_t *b) {
 uint8_t mix(uint8_t x, uint8_t *b,
             int k) {
     for (int j = 0; j &lt; k; j++) {
-        x = x | b[j];
+        x = x ^ b[j];
     }
     return x;
 }
@@ -689,7 +689,7 @@ int load(struct board *b,
         fclose(f);
         return -3;
     }
-    uint8_t x = mix(0, buf, 4);
+    uint8_t x = 0;
     struct board u = {0};
     while (ok &amp;&amp; u.n &lt; n) {
         ok = got(f, buf, 8);
@@ -776,22 +776,22 @@ int main(void) {
     say(&amp;b, &quot;game.db&quot;);
     return 0;
 }</code></pre>
-<pre data-fix-variant-target hidden>game.db: loaded 2
-game.db: not a game file
+<pre data-fix-variant-target hidden>game.db: loaded 3
+game.db: damaged
 game.db: damaged
 game.db: damaged</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line flip("game.db", 9);.</template>
-<template data-fix-hint data-phase="variant-fail">The page changed a bit of byte 1, in the head, and Output did not show not a game file. Keep the rest of the program as it is. Does mix change x for each bit that changes?</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
-game\.db:\ loaded\ 2\
-game\.db:\ loaded\ 2\
-game\.db:\ loaded\ 2(?![\s\S])" data-when-source="x = x \| b\[j\];">Line 58 mixes with |, which keeps a bit that one byte has already set. The changed bit is 1 in another byte too, so x does not change. Which sign changes x for every bit (Lesson 13.7)?</template>
-<template data-hint-general>A check byte changes when any bit of the bytes changes. Does mix use the sign that does that?</template>
-<template data-fix-pass>mix now uses ^, so any changed bit changes the check byte.</template>
-<template data-answer data-answer-lines="58"><p>Mix with ^:</p>
-<pre class="code-block">        x = x ^ b[j];</pre>
-<p>A bit that changes, changes the same bit of x.</p></template>
+<template data-fix-hint data-phase="variant-missing">Keep the line {5, 1000}, {8, 750}}, 2};.</template>
+<template data-fix-hint data-phase="variant-fail">The page gave the board a third player, and the first load did not say loaded 3. Keep the rest of the program as it is. Does load mix the same bytes as save?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged\
+game\.db:\ damaged(?![\s\S])" data-when-source="uint8_t x = 0;">Line 106 starts the mix of load at 0, so the 4 bytes of n are left out. save mixed them in, so the two check bytes differ for every file. Which bytes does save mix first?</template>
+<template data-hint-general>A file that nothing changed should load. Does load mix the same bytes as save, in the same order?</template>
+<template data-fix-pass>load now mixes the 4 bytes of n first, as save does, so an unchanged file gives its check byte.</template>
+<template data-answer data-answer-lines="106"><p>Start with the bytes of n, as save does:</p>
+<pre class="code-block">    uint8_t x = mix(0, buf, 4);</pre>
+<p>Only a changed bit now makes the two check bytes differ.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
 <div class="lesson-done" data-donebar hidden><p><strong>Lesson 30.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 30.6 Save without losing the old file</a></div>

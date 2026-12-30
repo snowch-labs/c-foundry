@@ -7,16 +7,16 @@
 <title>30.6 Save without losing the old file · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=262553bc939a">
-<script src="../../../theme.js?v=262553bc939a"></script>
-<script type="module" src="../../../app.mjs?v=262553bc939a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
+<script src="../../../theme.js?v=d95655f0c606"></script>
+<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 6 of 6</span></p>
@@ -560,7 +560,10 @@ void report(struct table *t,
 <pre class="output has-output" data-step-output>club.db: 3 rows
 Save stopped
 club.db: 3 rows</pre>
-<div class="table-box"><table><caption>The files, step by step</caption><thead><tr><th scope="col">Step</th><th scope="col">club.db</th><th scope="col">club.db.new</th></tr></thead><tbody><tr><td>first save</td><td>3 rows</td><td>written, then renamed to club.db</td></tr>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 104" role="img" aria-label="Two files side by side. save writes club.db.new; load reads club.db. An arrow named rename goes from club.db.new to club.db, and is taken only when every byte was written. A save that stops removes club.db.new, and club.db keeps its old rows."><rect class="fig-box is-hot" x="10" y="40" width="110" height="28" rx="3"/><text class="fig-name" x="65" y="59" text-anchor="middle">club.db.new</text><rect class="fig-box" x="180" y="40" width="110" height="28" rx="3"/><text class="fig-name" x="235" y="59" text-anchor="middle">club.db</text><path class="fig-arrow" d="M122 54 L178 54"/><path class="fig-head" d="M178 54 L166.0 60.5 L166.0 47.5 Z"/><text class="fig-under" x="150" y="32" text-anchor="middle">rename</text><text class="fig-under" x="65" y="88" text-anchor="middle">save writes here</text><text class="fig-under" x="235" y="88" text-anchor="middle">load reads here</text></svg>
+<figcaption>Only a whole new file is renamed to club.db. A save that stops removes club.db.new, and club.db keeps its old rows.</figcaption>
+</figure><div class="table-box"><table><caption>The files, step by step</caption><thead><tr><th scope="col">Step</th><th scope="col">club.db</th><th scope="col">club.db.new</th></tr></thead><tbody><tr><td>first save</td><td>3 rows</td><td>written, then renamed to club.db</td></tr>
 <tr><td>second save stops</td><td>3 rows</td><td>cut short, then removed</td></tr>
 <tr><td>load</td><td>3 rows</td><td>–</td></tr></tbody></table></div>
 <p>rename either gives club.db.new the name club.db, or changes nothing: on Linux, no program ever sees a club.db that is half of each. So a program that loads club.db finds a whole file, the old one or the new one.</p>

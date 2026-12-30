@@ -7,25 +7,25 @@
 <title>Chapter 30 task: a table that keeps its rows · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=262553bc939a">
-<link rel="stylesheet" href="../../../c-foundry.css?v=262553bc939a">
-<script src="../../../theme.js?v=262553bc939a"></script>
-<script type="module" src="../../../app.mjs?v=262553bc939a"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=d95655f0c606">
+<link rel="stylesheet" href="../../../c-foundry.css?v=d95655f0c606">
+<script src="../../../theme.js?v=d95655f0c606"></script>
+<script type="module" src="../../../app.mjs?v=d95655f0c606"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Chapter task</span></p>
 <article id="chapter-task" data-lesson="saving-task" data-timeout="10" data-typed="text" data-files="store.c" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Chapter 30 task: a table that keeps its rows</h1>
 <div class="intro">
-<p>This is the whole database of Part 5. The table of the <a href="../../table/task/">Chapter 27 task</a> takes whole command lines, as in the <a href="../../parsing/task/">Chapter 28 task</a>: add ID NAME AGE, drop ID, show and end, and a line it cannot follow is refused at its words, its form or a value. It answers a question of <a href="../../queries/lesson-2/">Lesson 29.2</a>, such as count age &gt; 30. And now it keeps its rows in club.db: save and load. Two more commands harm the file on purpose, as a fault of the disk might: flip K changes one bit of byte K, and cut K keeps only the first K bytes. It leaves out change of <a href="../../table/lesson-4/">Lesson 27.4</a> and names in quotes of <a href="../../parsing/lesson-3/">Lesson 28.3</a>.</p>
+<p>This is the whole database of Part 5. The table of the <a href="../../table/task/">Chapter 27 task</a> takes whole command lines, as in the <a href="../../parsing/task/">Chapter 28 task</a>: add ID NAME AGE, drop ID, show and end, and a line it cannot follow is refused at its words, its form or a value. It answers the questions of the <a href="../../queries/task/">Chapter 29 task</a>: show, count, average and oldest, with a condition such as age &gt; 30. show alone shows every row. And now it keeps its rows in club.db: save and load. Two more commands harm the file on purpose, as a fault of the disk might: flip K changes one bit of byte K, and cut K keeps only the first K bytes. It leaves out change of <a href="../../table/lesson-4/">Lesson 27.4</a> and names in quotes of <a href="../../parsing/lesson-3/">Lesson 28.3</a>.</p>
 <p>The program is in several files. main.c reads each line and runs it. table.c keeps the rows and checks a condition, command.c turns a line into a command, and store.c keeps the rows in the file. club.h says what each .c file gives the others. store.c is yours. In it, save writes the file as Lesson 30.6 did: a head, n, the rows and a check byte, in a new file that rename puts in place of club.db. load already checks the head. Write the rest of load: n, the rows and the check byte, as <a href="../lesson-2/">Lessons 30.2</a> to <a href="../lesson-5/">30.5</a> did. load says loaded and the number of rows, cut short, too many rows or damaged, and changes the table only when every check has passed.</p>
-<p>main removes club.db when the program starts, so that the page's checks start from no file. When the page has passed your load, leave that line out, and build and run twice: what you saved in one run is loaded in the next. Put the line back before the page checks your program again.</p>
+<p>main removes club.db when the program starts, so that the page's checks start from no file. To see your rows come back in a new run, put // before that line. Type add 7 Ana 34 and save, then end the run with Stop program, as the page checks only a run that ends by itself. Build and run again, and type load and show: Ana is back. Stop that run too, and take the // away before your program next ends by itself.</p>
 </div>
 <h2>What your program should show</h2>
 <p>In this example you typed add 7 Ana 34, add 3 Ben 19, save, drop 7, show, load, show, count age &gt; 30 and end.</p>
@@ -47,12 +47,12 @@ loaded 2
 3 Ben 19
 Rows: 2
 &gt; <b class="program-typed">count age &gt; 30</b>
-Count: 1
+Rows: 1
 &gt; <b class="program-typed">end</b></pre></div>
 <section><h2>Try it</h2><ol>
 <li>Read the 4 bytes of n with got, and turn them into n with get4. If they are not all there, the file is cut short (<a href="../lesson-2/">Lesson 30.2</a>). Refuse an n below 0 or above 8 before you read a row (<a href="../lesson-4/">Lesson 30.4</a>).</li>
 <li>Read n rows of 16 bytes into a table u of your own, with unpack. Mix each byte into a check byte with mix, from the 4 bytes of n on (<a href="../lesson-5/">Lesson 30.5</a>).</li>
-<li>Read the last byte. Say damaged when it is not the check byte. Only then put u in place of t, and say LOADED. Close the file on every way out.</li>
+<li>Read the last byte. Hand back DAMAGED when it is not the check byte. Only then put u in place of t, and hand back LOADED. Close the file on every way out.</li>
 </ol><p>Keep the other files, and the rest of store.c, as they are. Build and run after each part. When your program ends, the page types other lines into it and says what is still missing.</p></section>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
@@ -628,8 +628,57 @@ Count: 1
 568
 569
 570
-571</pre>
-<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="571" aria-describedby="position-saving-task">#file main.c
+571
+572
+573
+574
+575
+576
+577
+578
+579
+580
+581
+582
+583
+584
+585
+586
+587
+588
+589
+590
+591
+592
+593
+594
+595
+596
+597
+598
+599
+600
+601
+602
+603
+604
+605
+606
+607
+608
+609
+610
+611
+612
+613
+614
+615
+616
+617
+618
+619
+620</pre>
+<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="620" aria-describedby="position-saving-task">#file main.c
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;string.h&gt;
@@ -684,17 +733,8 @@ void run(struct table *t,
     } else if (c-&gt;what == DROP) {
         int s = drop(t, c-&gt;id);
         printf(&quot;%s\n&quot;, said[s]);
-    } else if (c-&gt;what == SHOW) {
-        show(t);
-    } else if (c-&gt;what == COUNT) {
-        int n = 0;
-        int i = 0;
-        while (i &lt; t-&gt;n) {
-            n += match(&amp;t-&gt;rows[i],
-                       &amp;c-&gt;c);
-            i++;
-        }
-        printf(&quot;Count: %d\n&quot;, n);
+    } else if (c-&gt;what == ASK) {
+        answer(t, c-&gt;ask, &amp;c-&gt;c);
     } else if (c-&gt;what == SAVE) {
         if (save(t, db) == 0) {
             printf(&quot;saved\n&quot;);
@@ -788,8 +828,6 @@ enum status add(struct table *t,
 // it keep their order.
 enum status drop(struct table *t,
                  int id);
-// The rows, in their order
-void show(struct table *t);
 
 // A condition such as age &gt; 30
 // (Lesson 29.2)
@@ -802,6 +840,16 @@ struct cond {
 // Does r meet c?
 int match(struct row *r,
           struct cond *c);
+
+// The questions of Chapter 29
+enum ask { SHOW, COUNT, AVERAGE,
+           OLDEST };
+// Answers a question about the
+// rows that meet c, as in the
+// Chapter 29 task
+void answer(struct table *t,
+            enum ask a,
+            struct cond *c);
 
 // A line as a command: command.c
 
@@ -819,9 +867,8 @@ int split(char *s,
 
 // A command, and the values it
 // needs
-enum what { ADD, DROP, SHOW, COUNT,
-            SAVE, LOAD, FLIP, CUT,
-            END };
+enum what { ADD, DROP, ASK, SAVE,
+            LOAD, FLIP, CUT, END };
 struct command {
     enum what what;
     // the id, or the byte of flip
@@ -831,6 +878,9 @@ struct command {
     // refuses a name of 8 or more
     char name[12];
     int age;
+    // show, count, average or
+    // oldest, and its condition
+    enum ask ask;
     struct cond c;
 };
 // Where a line was refused, if it
@@ -918,15 +968,6 @@ enum status drop(struct table *t,
     return OK;
 }
 
-void show(struct table *t) {
-    for (int i = 0; i &lt; t-&gt;n; i++) {
-        struct row r = t-&gt;rows[i];
-        printf(&quot;%d %s %d\n&quot;, r.id,
-               r.name, r.age);
-    }
-    printf(&quot;Rows: %d\n&quot;, t-&gt;n);
-}
-
 int match(struct row *r,
           struct cond *c) {
     int v = r-&gt;age;
@@ -940,6 +981,44 @@ int match(struct row *r,
         return v &gt; c-&gt;value;
     }
     return v == c-&gt;value;
+}
+
+void answer(struct table *t,
+            enum ask a,
+            struct cond *c) {
+    int count = 0;
+    int sum = 0;
+    // The oldest row so far
+    struct row *old = NULL;
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        struct row *r = &amp;t-&gt;rows[i];
+        if (!match(r, c)) {
+            continue;
+        }
+        if (a == SHOW) {
+            printf(&quot;%d %s %d\n&quot;,
+                   r-&gt;id, r-&gt;name,
+                   r-&gt;age);
+        }
+        if (old == NULL ||
+            r-&gt;age &gt; old-&gt;age) {
+            old = r;
+        }
+        count++;
+        sum += r-&gt;age;
+    }
+    if (a == SHOW || a == COUNT) {
+        printf(&quot;Rows: %d\n&quot;, count);
+    } else if (count == 0) {
+        printf(&quot;No rows\n&quot;);
+    } else if (a == AVERAGE) {
+        printf(&quot;Average age: %d\n&quot;,
+               sum / count);
+    } else {
+        printf(&quot;Oldest: %d %s %d\n&quot;,
+               old-&gt;id, old-&gt;name,
+               old-&gt;age);
+    }
 }
 
 #file command.c
@@ -1002,40 +1081,59 @@ int same(char *a, char *b) {
 enum stop parse(struct words *ws,
                 struct command *c) {
     char *names[] = {&quot;add&quot;, &quot;drop&quot;,
-        &quot;show&quot;, &quot;count&quot;, &quot;save&quot;,
-        &quot;load&quot;, &quot;flip&quot;, &quot;cut&quot;,
-        &quot;end&quot;};
-    int counts[] = {4, 2, 1, 4, 1,
-                    1, 2, 2, 1};
+        &quot;show&quot;, &quot;count&quot;, &quot;average&quot;,
+        &quot;oldest&quot;, &quot;save&quot;, &quot;load&quot;,
+        &quot;flip&quot;, &quot;cut&quot;, &quot;end&quot;};
+    enum what whats[] = {ADD, DROP,
+        ASK, ASK, ASK, ASK, SAVE,
+        LOAD, FLIP, CUT, END};
+    int counts[] = {4, 2, 1, 4, 4,
+        4, 1, 1, 2, 2, 1};
     if (ws-&gt;n == 0) {
         return FORM;
     }
     char *first = ws-&gt;w[0];
     int k = 0;
-    while (k &lt; 9 &amp;&amp;
+    while (k &lt; 11 &amp;&amp;
            !same(first, names[k])) {
         k++;
     }
-    if (k == 9 ||
-        ws-&gt;n != counts[k]) {
+    if (k == 11) {
         return FORM;
     }
-    c-&gt;what = k;
-    if (k == ADD || k == DROP ||
-        k == FLIP || k == CUT) {
+    int want = counts[k];
+    // show alone, or with a
+    // condition
+    if (k == 2 &amp;&amp; ws-&gt;n == 4) {
+        want = 4;
+    }
+    if (ws-&gt;n != want) {
+        return FORM;
+    }
+    enum what w = whats[k];
+    c-&gt;what = w;
+    // show alone: every row, as
+    // each id is above 0
+    struct cond all = {ID, &#x27;&gt;&#x27;, 0};
+    // names[2] to names[5] are the
+    // questions, as ask has them
+    c-&gt;ask = k - 2;
+    c-&gt;c = all;
+    if (w == ADD || w == DROP ||
+        w == FLIP || w == CUT) {
         c-&gt;id = number(ws-&gt;w[1]);
         if (c-&gt;id == -1) {
             return VALUE;
         }
     }
-    if (k == ADD) {
+    if (w == ADD) {
         c-&gt;age = number(ws-&gt;w[3]);
         if (c-&gt;age == -1) {
             return VALUE;
         }
         strcpy(c-&gt;name, ws-&gt;w[2]);
     }
-    if (k == COUNT) {
+    if (w == ASK &amp;&amp; ws-&gt;n == 4) {
         char *col = ws-&gt;w[1];
         char *sign = ws-&gt;w[2];
         int v = number(ws-&gt;w[3]);
@@ -1214,7 +1312,7 @@ enum loaded load(struct table *t,
 <pre class="output" data-output tabindex="0" aria-labelledby="output-saving-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="563-571"><p>These lines go in place of lines 131 to 139 of store.c, the rest of the function load:</p>
+<template data-answer data-answer-lines="612-620"><p>These lines go in place of lines 131 to 139 of store.c, the rest of the function load:</p>
 <pre class="code-block">    int ok = got(f, b, 4);
     int n = get4(b);
     // Room for 8 rows: check n
@@ -1245,7 +1343,7 @@ enum loaded load(struct table *t,
 <p>load checks each thing that the file says before it uses it: n against the room, each read against the bytes asked for, and the bytes against the check byte. The table changes only at the end, so a file that fails a check leaves it as it was.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "drop 7", "show", "load", "show", "count age > 30", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "3 Ben 19\nRows: 1\n> ", "loaded 2\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", "Count: 1\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "save", "load", "add 9 Kim 30", "load", "show", "end"], "turns": ["> ", "no file\n> ", "saved\n> ", "loaded 0\n> ", "ok\n> ", "loaded 0\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 20", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "flip 0", "load", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "not a club file\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 11", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "cut 30", "load", "cut 12", "load", "cut 8", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 28", "load", "cut 28", "load", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "done\n> ", "cut short\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "loaded 8\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "flip 8", "load", "flip 8", "flip 9", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "done\n> ", "done\n> ", "too many rows\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "drop 7", "load", "count id = 7", "load now", "flip", "cut x", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "ok\n> ", "loaded 1\n> ", "Count: 1\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at value\n> ", ""]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "drop 7", "show", "load", "show", "count age > 30", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "3 Ben 19\nRows: 1\n> ", "loaded 2\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", "Rows: 1\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "save", "load", "add 9 Kim 30", "load", "show", "end"], "turns": ["> ", "no file\n> ", "saved\n> ", "loaded 0\n> ", "ok\n> ", "loaded 0\n> ", "Rows: 0\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 20", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "flip 0", "load", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "not a club file\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 11", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "7 Ana 34\nRows: 1\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "save", "cut 30", "load", "cut 12", "load", "cut 8", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "done\n> ", "cut short\n> ", "7 Ana 34\n3 Ben 19\nRows: 2\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "flip 28", "load", "cut 28", "load", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "done\n> ", "damaged\n> ", "done\n> ", "cut short\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "loaded 8\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}, {"lines": ["add 1 A 1", "add 2 B 2", "add 3 C 3", "add 4 D 4", "add 5 E 5", "add 6 F 6", "add 7 G 7", "add 8 H 8", "save", "flip 8", "load", "flip 8", "flip 9", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "done\n> ", "too many rows\n> ", "done\n> ", "done\n> ", "too many rows\n> ", "1 A 1\n2 B 2\n3 C 3\n4 D 4\n5 E 5\n6 F 6\n7 G 7\n8 H 8\nRows: 8\n> ", ""]}, {"lines": ["add 7 Ana 34", "save", "drop 7", "load", "count id = 7", "load now", "flip", "cut x", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "ok\n> ", "loaded 1\n> ", "Rows: 1\n> ", "Refused at form\n> ", "Refused at form\n> ", "Refused at value\n> ", ""]}, {"lines": ["add 7 Ana 34", "add 3 Ben 19", "add 9 Kim 30", "save", "drop 7", "drop 9", "load", "show age > 20", "average age > 20", "oldest id < 9", "average id > 50", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "ok\n> ", "loaded 3\n> ", "7 Ana 34\n9 Kim 30\nRows: 2\n> ", "Average age: 32\n> ", "Oldest: 7 Ana 34\n> ", "No rows\n> ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-code="(?&lt;![\s\S])(?![\s\S]*remove\(&quot;&quot;\);)"><span>main has no remove("club.db"); at its start, so the page's typed lines found the file of an earlier run. Put the line back before the page checks your program.</span></template>
 <template data-task-hint data-phase="status" data-when-code="(?&lt;![\s\S])(?![\s\S]*remove\(&quot;&quot;\);)"><span>main has no remove("club.db"); at its start, so the page's typed lines found the file of an earlier run. Put the line back before the page checks your program.</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])loaded \d+\n"><span>Your program said loaded where the page wanted another answer. Does load check n against the room of 8 before it reads a row, read every row and the check byte, and compare the check byte with the mix of the bytes it read?</span></template>
