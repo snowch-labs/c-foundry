@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: the best scores · Chapter 29 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=de4356bb7bad">
+<link rel="stylesheet" href="../../../c-foundry.css?v=de4356bb7bad">
+<script src="../../../theme.js?v=de4356bb7bad"></script>
+<script type="module" src="../../../app.mjs?v=de4356bb7bad"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 29: Answering questions</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="queries-write" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: the best scores</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>A program keeps the scores of a game. It asks with &gt; and a space, until the line end. A line has two words: a name of 1 to 7 characters and points of 0 to 999, with 1 to 3 digits. It keeps up to 8 scores, and says ok, Refused for any other line, or Full for a ninth score. After end it shows the best three: a place, the name and the points, the most points first, and with the same points in the order of the names. Then it shows Players: and the number of scores.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed Ana 30, Ben 45, Kim 30, Bo 12 and end.</p>
+<div class="wanted-output"><pre data-task-shown>> <b class="program-typed">Ana 30</b>
+ok
+&gt; <b class="program-typed">Ben 45</b>
+ok
+&gt; <b class="program-typed">Kim 30</b>
+ok
+&gt; <b class="program-typed">Bo 12</b>
+ok
+&gt; <b class="program-typed">end</b>
+1 Ben 45
+2 Ana 30
+3 Kim 30
+Players: 4</pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Read each line with fgets, and take off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>). Stop at end.</li>
+<li>Cut the line into words, as split did in <a href="../../parsing/lesson-1/">Lesson 28.1</a>. Check that there are two, and that the points are a number (<a href="../../parsing/lesson-4/">Lesson 28.4</a>).</li>
+<li>Keep each score in an array of structs, and check the room first (<a href="../../table/lesson-2/">Lesson 27.2</a>).</li>
+<li>After end, sort the scores with qsort, the most points first and then by name (<a href="../lesson-4/">Lesson 29.4</a>), and show at most three (<a href="../lesson-5/">Lesson 29.5</a>).</li>
+</ol><p>You choose the names of your variables and functions. When your program ends, the page types other lines into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. The rest of main goes above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: a score</summary><p>A struct for one score, with room for a name of 7 characters:</p><div class="project-code"><pre class="code-block">struct score {
+    char name[8];
+    int points;
+};</pre></div></details>
+<details class="step-more"><summary>Hint 3: the order</summary><p>The function for qsort compares the points first, the larger first. Only when they are equal does it compare the names, with strcmp.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// struct score; struct words,
+//     split
+// number(w): 0 to 999, or -1
+// best(a, b): for qsort
+// main: ask &gt; ; stop at end
+//     or when fgets hands back
+//     NULL; Refused, Full or
+//     keep the score and say ok
+//     sort, show the best three
+//     show Players:
+//     return 0</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>Reading a whole line, and taking off its line break (<a href="../../lines-text/lesson-1/">Lesson 6.1</a>, <a href="../../lines-text/lesson-2/">Lesson 6.2</a>)</li>
+<li>Cutting a line into words, and checking a number (<a href="../../parsing/lesson-1/">Lesson 28.1</a>, <a href="../../parsing/lesson-4/">Lesson 28.4</a>)</li>
+<li>Sorting rows with a second column for equal values, and taking the first k (<a href="../lesson-4/">Lesson 29.4</a>, <a href="../lesson-5/">Lesson 29.5</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and fgets, <code>stdlib.h</code> for qsort, and <code>string.h</code> for strcmp, strcpy, strlen and strcspn.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-queries-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-queries-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-queries-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-queries-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-queries-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-queries-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+struct score {
+    char name[8];
+    int points;
+};
+
+// The words of a line: at most 4,
+// each of 1 to 11 letters
+struct words {
+    char w[4][12];
+    int n;
+};
+
+// Puts the words of s in o. -1 for
+// a word that is too long or too
+// many words.
+int split(char *s,
+          struct words *o) {
+    o-&gt;n = 0;
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+            continue;
+        }
+        if (o-&gt;n == 4) {
+            return -1;
+        }
+        char *w = o-&gt;w[o-&gt;n];
+        int len = 0;
+        while (s[i] != &#x27; &#x27; &amp;&amp;
+               s[i] != &#x27;\0&#x27;) {
+            if (len == 11) {
+                return -1;
+            }
+            w[len] = s[i];
+            len++;
+            i++;
+        }
+        w[len] = &#x27;\0&#x27;;
+        o-&gt;n++;
+    }
+    return 0;
+}
+
+// The number of w, if it has 1 to
+// 3 digits and nothing else. Else
+// -1.
+int number(char *w) {
+    int len = strlen(w);
+    if (len &lt; 1 || len &gt; 3) {
+        return -1;
+    }
+    int n = 0;
+    for (int i = 0; i &lt; len; i++) {
+        char c = w[i];
+        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
+            return -1;
+        }
+        n = n * 10 + (c - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// Most points first; the same
+// points in order of name
+int best(const void *a,
+         const void *b) {
+    const struct score *x = a;
+    const struct score *y = b;
+    int d = y-&gt;points - x-&gt;points;
+    if (d != 0) {
+        return d;
+    }
+    return strcmp(x-&gt;name, y-&gt;name);
+}
+
+int main(void) {
+    struct score all[8];
+    int n = 0;
+    char s[40];
+    while (1) {
+        printf(&quot;&gt; &quot;);
+        if (fgets(s, 40, stdin) ==
+            NULL) {
+            break;
+        }
+        s[strcspn(s, &quot;\n&quot;)] = &#x27;\0&#x27;;
+        if (strcmp(s, &quot;end&quot;) == 0) {
+            break;
+        }
+        // A name of 1 to 7 letters,
+        // then 0 to 999 points
+        struct words ws;
+        int p = -1;
+        if (split(s, &amp;ws) == 0 &amp;&amp;
+            ws.n == 2 &amp;&amp;
+            strlen(ws.w[0]) &lt;= 7) {
+            p = number(ws.w[1]);
+        }
+        if (p == -1) {
+            printf(&quot;Refused\n&quot;);
+            continue;
+        }
+        if (n == 8) {
+            printf(&quot;Full\n&quot;);
+            continue;
+        }
+        char *name = ws.w[0];
+        strcpy(all[n].name, name);
+        all[n].points = p;
+        n++;
+        printf(&quot;ok\n&quot;);
+    }
+    qsort(all, n, sizeof(all[0]),
+          best);
+    int k = 3;
+    if (k &gt; n) {
+        k = n;
+    }
+    for (int i = 0; i &lt; k; i++) {
+        printf(&quot;%d %s %d\n&quot;, i + 1,
+               all[i].name,
+               all[i].points);
+    }
+    printf(&quot;Players: %d\n&quot;, n);
+    return 0;
+}</pre>
+<p>The scores are kept in the order they come, and sorted only after end. best compares the points first and the names only when the points are equal, so the order never depends on qsort.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["Ana 30", "Ben 45", "Kim 30", "Bo 12", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "1 Ben 45\n2 Ana 30\n3 Kim 30\nPlayers: 4\n"]}, {"lines": ["end"], "turns": ["> ", "Players: 0\n"]}, {"lines": ["Ana 30", "end"], "turns": ["> ", "ok\n> ", "1 Ana 30\nPlayers: 1\n"]}, {"lines": ["Ana", "Ana 30 4", "Ana x", "Ana 1000", "Margaret 3", "Ana 30", "Eleanor 9", "end"], "turns": ["> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "ok\n> ", "ok\n> ", "1 Ana 30\n2 Eleanor 9\nPlayers: 2\n"]}, {"lines": ["Kim 7", "Bo 7", "Ana 7", "Eva 7", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "1 Ana 7\n2 Bo 7\n3 Eva 7\nPlayers: 4\n"]}, {"lines": ["A 1", "B 2", "C 3", "D 4", "E 5", "F 6", "G 7", "H 8", "I 9", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "Full\n> ", "1 H 8\n2 G 7\n3 F 6\nPlayers: 8\n"]}, {"lines": ["Ana 0", "Ben 999", "Kim 05", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "1 Ben 999\n2 Kim 5\n3 Ana 0\nPlayers: 3\n"]}, {"lines": ["Ana  30", "Ben 45", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "1 Ben 45\n2 Ana 30\nPlayers: 2\n"]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?=[\s\S])(?:\d+ [^\n]*\n)*(?:Players: -?\d+\n?)?(?![\s\S])"><span>The best scores are not what the page wanted. After end, show at most three lines: a place, the name and the points, the most points first. With the same points, the names come in the order of strcmp. Then Players: and the number of scores kept.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused\n"><span>Your program refused a line where the page wanted ok. A line is a name of 1 to 7 characters and a number of 1 to 3 digits, with any number of spaces between them.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])ok\n"><span>Your program said ok where the page wanted Refused or Full. Does it check that there are exactly two words, a name of at most 7 characters and points of 1 to 3 digits, and that there is room for a ninth score? 8 scores fit.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Full\n"><span>Your program said Full where the page wanted another answer. It keeps 8 scores; only the ninth is Full.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&amp;gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space, and the answers are ok, Refused or Full.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does it check the room before it keeps a score, and the length of a name before it copies it?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop when the line is end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop stop when the line is end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after end. Stop reading there.</span></template>
+<template data-hint-general><span>Compare the questions and the last lines with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: scores read and checked line by line, kept in an array of structs, sorted with a second column for equal points, and the best three shown.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 29 task: questions to the table</a><a href="../">Back to Chapter 29 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/e50fed6c623782d1847ec958716d3bc2df740ab2">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
