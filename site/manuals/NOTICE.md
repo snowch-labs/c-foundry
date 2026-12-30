@@ -4,8 +4,9 @@ The pages in `pages/` are HTML conversions of manual pages from the Linux man-pa
 version 6.03, as Debian 12 (bookworm) ships them in its `manpages-dev` and `manpages` packages.
 The set has manual pages only. Each page is distributed under its own licence, listed below;
 the course's own files are under the course's MIT licence, which does not cover this folder.
-Each page was converted to HTML on 2026-12-28: anchors and links were added; the text is unchanged.
-Each page's notice block gives its copyright lines, its licence and links to its unmodified source.
+Each page was converted to HTML: anchors and links were added; the text is unchanged. Most pages were converted on
+2026-12-28, and rename(2) and remove(3) on 2026-12-30. Each page's notice block gives that date,
+its copyright lines, its licence and links to its unmodified source.
 
 | Page | Package | Licence | Licence text | Source |
 |---|---|---|---|---|
@@ -22,6 +23,8 @@ Each page's notice block gives its copyright lines, its licence and links to its
 | bsearch(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/bsearch.3](source/manpages-6.03-2/installed/usr/share/man/man3/bsearch.3) |
 | fopen(3) | manpages-dev 6.03-2 | `BSD-4-Clause-UC` | [BSD-4-Clause-UC.txt](licences/BSD-4-Clause-UC.txt) | [manpages-6.03-2/installed/usr/share/man/man3/fopen.3](source/manpages-6.03-2/installed/usr/share/man/man3/fopen.3) |
 | fread(3) | manpages-dev 6.03-2 | `BSD-4-Clause-UC` | [BSD-4-Clause-UC.txt](licences/BSD-4-Clause-UC.txt) | [manpages-6.03-2/installed/usr/share/man/man3/fread.3](source/manpages-6.03-2/installed/usr/share/man/man3/fread.3) |
+| rename(2) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man2/rename.2](source/manpages-6.03-2/installed/usr/share/man/man2/rename.2) |
+| remove(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/remove.3](source/manpages-6.03-2/installed/usr/share/man/man3/remove.3) |
 | assert(3) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/assert.3](source/manpages-6.03-2/installed/usr/share/man/man3/assert.3) |
 | NULL(3const) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/NULL.3const](source/manpages-6.03-2/installed/usr/share/man/man3/NULL.3const) |
 | void(3type) | manpages-dev 6.03-2 | `Linux-man-pages-copyleft` | [Linux-man-pages-copyleft.txt](licences/Linux-man-pages-copyleft.txt) | [manpages-6.03-2/installed/usr/share/man/man3/void.3type](source/manpages-6.03-2/installed/usr/share/man/man3/void.3type) |

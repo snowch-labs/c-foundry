@@ -26,8 +26,10 @@ const SHOTS = process.env.SHOTS;
       await call.locator('summary').click();
       const read = call.locator('[data-read-page="printf.3"]');
       await read.waitFor();
-      assert.equal(await read.innerText(), 'Read printf(3) here');
-      assert.ok(await call.locator('a[href="https://man7.org/linux/man-pages/man3/printf.3.html"]').count(), 'the official link stays');
+      // The button names the part of the page it opens at. The course ships the page, so the
+      // entry has no link to man7.org.
+      assert.equal(await read.innerText(), 'Read printf(3) at DESCRIPTION');
+      assert.equal(await call.locator('a[href*="man7.org"]').count(), 0, 'no man7.org link beside a shipped page');
       await read.click();
       const article = panel.locator('[data-manual-body] article[data-page="printf.3"]');
       await article.waitFor();
@@ -61,6 +63,17 @@ const SHOTS = process.env.SHOTS;
       assert.equal(await page.evaluate(() => document.activeElement?.dataset.readPage), 'printf.3', 'the focus goes back to the button');
 
       if (width === 1200 && colorScheme === 'light') {
+        // Every entry of the list: a part that is an option is in code, and only fclose, whose page
+        // the course does not ship, links to man7.org.
+        await panel.locator('[data-manuals-all]').click();
+        assert.equal(await panel.locator('.manuals-call[data-call="%d"] [data-read-page]').textContent(), 'Read printf(3) at d, i');
+        assert.equal(await panel.locator('.manuals-call[data-call="%d"] [data-read-page] code').textContent(), 'd, i');
+        assert.equal(await panel.locator('.manuals-call[data-call="newline"] [data-read-page]').textContent(), 'Read ascii(7) at DESCRIPTION');
+        const outside = await panel.locator('.manuals-call a[href*="man7.org"]').evaluateAll(links =>
+          links.map(link => [link.closest('[data-call]').dataset.call, link.getAttribute('href')]));
+        assert.deepEqual(outside, [['fclose', 'https://man7.org/linux/man-pages/man3/fclose.3.html']]);
+        assert.equal(await panel.locator('.manuals-call[data-call="fclose"] [data-read-page]').count(), 0);
+        await panel.locator('[data-manuals-here]').click();
         // Every page and part that an entry names opens there, as a link in a lesson's text would open it.
         const {REFERENCE} = await page.evaluate(async address => ({REFERENCE: (await import(address)).REFERENCE}), ROOT + 'manuals.mjs');
         const pairs = [...new Set(REFERENCE.calls.filter(item => item.page).map(item => `${item.page}#${item.anchor}`))];
