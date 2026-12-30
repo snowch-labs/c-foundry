@@ -24,7 +24,7 @@
 <h1 aria-describedby="lesson-place">Chapter 30 task: a table that keeps its rows</h1>
 <div class="intro">
 <p>This is the whole database of Part 5. The table of the <a href="../../table/task/">Chapter 27 task</a> takes whole command lines, as in the <a href="../../parsing/task/">Chapter 28 task</a>: add ID NAME AGE, drop ID, show and end, and a line it cannot follow is refused at its words, its form or a value. It answers a question of <a href="../../queries/lesson-2/">Lesson 29.2</a>, such as count age &gt; 30. And now it keeps its rows in club.db: save and load. Two more commands harm the file on purpose, as a fault of the disk might: flip K changes one bit of byte K, and cut K keeps only the first K bytes. It leaves out change of <a href="../../table/lesson-4/">Lesson 27.4</a> and names in quotes of <a href="../../parsing/lesson-3/">Lesson 28.3</a>.</p>
-<p>The program is in several files. main.c reads each line and runs it. table.c keeps the rows and checks a condition, command.c turns a line into a command, and store.c keeps the rows in the file. Each .h file says what its .c file gives the others. store.c is yours. In it, save writes the file as Lesson 30.6 did: a head, n, the rows and a check byte, in a new file that rename puts in place of club.db. load already checks the head. Write the rest of load: n, the rows and the check byte, as <a href="../lesson-2/">Lessons 30.2</a> to <a href="../lesson-5/">30.5</a> did. load says loaded and the number of rows, cut short, too many rows or damaged, and changes the table only when every check has passed.</p>
+<p>The program is in several files. main.c reads each line and runs it. table.c keeps the rows and checks a condition, command.c turns a line into a command, and store.c keeps the rows in the file. club.h says what each .c file gives the others. store.c is yours. In it, save writes the file as Lesson 30.6 did: a head, n, the rows and a check byte, in a new file that rename puts in place of club.db. load already checks the head. Write the rest of load: n, the rows and the check byte, as <a href="../lesson-2/">Lessons 30.2</a> to <a href="../lesson-5/">30.5</a> did. load says loaded and the number of rows, cut short, too many rows or damaged, and changes the table only when every check has passed.</p>
 <p>main removes club.db when the program starts, so that the page's checks start from no file. When the page has passed your load, leave that line out, and build and run twice: what you saved in one run is loaded in the next. Put the line back before the page checks your program again.</p>
 </div>
 <h2>What your program should show</h2>
@@ -628,22 +628,12 @@ Count: 1
 568
 569
 570
-571
-572
-573
-574
-575
-576
-577
-578
-579
-580</pre>
-<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="580" aria-describedby="position-saving-task">#file main.c
+571</pre>
+<textarea id="code-saving-task" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="571" aria-describedby="position-saving-task">#file main.c
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
 #include &lt;string.h&gt;
-#include &quot;command.h&quot;
-#include &quot;store.h&quot;
+#include &quot;club.h&quot;
 
 // For this task: changes bit 0 of
 // byte k of path, or, with cut,
@@ -766,9 +756,11 @@ int main(void) {
     }
 }
 
-#file table.h
-#ifndef TABLE_H
-#define TABLE_H
+#file club.h
+#ifndef CLUB_H
+#define CLUB_H
+
+// The table: table.c
 
 struct row {
     int id;
@@ -811,12 +803,73 @@ struct cond {
 int match(struct row *r,
           struct cond *c);
 
+// A line as a command: command.c
+
+// The words of a line: at most 4,
+// each of 1 to 11 letters
+struct words {
+    char w[4][12];
+    int n;
+};
+// Puts the words of s in o, as in
+// Lesson 28.1. -1 for a word that
+// is too long or too many words.
+int split(char *s,
+          struct words *o);
+
+// A command, and the values it
+// needs
+enum what { ADD, DROP, SHOW, COUNT,
+            SAVE, LOAD, FLIP, CUT,
+            END };
+struct command {
+    enum what what;
+    // the id, or the byte of flip
+    // and cut
+    int id;
+    // Room for any word: add then
+    // refuses a name of 8 or more
+    char name[12];
+    int age;
+    struct cond c;
+};
+// Where a line was refused, if it
+// was
+enum stop { FINE, WORDS, FORM,
+            VALUE };
+// Fills c from the words, as in
+// Lesson 28.6: FORM for a command
+// that is not known or the wrong
+// number of words, VALUE for a
+// value that is not right.
+enum stop parse(struct words *ws,
+                struct command *c);
+
+// The file: store.c
+
+// Saves t in path.new, then puts
+// that file in place of path. -1
+// if any step failed: path is then
+// as it was.
+int save(struct table *t,
+         char *path);
+
+// What load found
+enum loaded { LOADED, NO_FILE,
+              CUT_SHORT, NOT_CLUB,
+              TOO_MANY, DAMAGED };
+// Puts the rows of path in t, in
+// place of its own. t changes only
+// when every check has passed.
+enum loaded load(struct table *t,
+                 char *path);
+
 #endif
 
 #file table.c
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
-#include &quot;table.h&quot;
+#include &quot;club.h&quot;
 
 int find(struct table *t, int id) {
     for (int i = 0; i &lt; t-&gt;n; i++) {
@@ -889,56 +942,9 @@ int match(struct row *r,
     return v == c-&gt;value;
 }
 
-#file command.h
-#ifndef COMMAND_H
-#define COMMAND_H
-#include &quot;table.h&quot;
-
-// The words of a line: at most 4,
-// each of 1 to 11 letters
-struct words {
-    char w[4][12];
-    int n;
-};
-// Puts the words of s in o, as in
-// Lesson 28.1. -1 for a word that
-// is too long or too many words.
-int split(char *s,
-          struct words *o);
-
-// A command, and the values it
-// needs
-enum what { ADD, DROP, SHOW, COUNT,
-            SAVE, LOAD, FLIP, CUT,
-            END };
-struct command {
-    enum what what;
-    // the id, or the byte of flip
-    // and cut
-    int id;
-    // Room for any word: add then
-    // refuses a name of 8 or more
-    char name[12];
-    int age;
-    struct cond c;
-};
-// Where a line was refused, if it
-// was
-enum stop { FINE, WORDS, FORM,
-            VALUE };
-// Fills c from the words, as in
-// Lesson 28.6: FORM for a command
-// that is not known or the wrong
-// number of words, VALUE for a
-// value that is not right.
-enum stop parse(struct words *ws,
-                struct command *c);
-
-#endif
-
 #file command.c
 #include &lt;string.h&gt;
-#include &quot;command.h&quot;
+#include &quot;club.h&quot;
 
 int split(char *s,
           struct words *o) {
@@ -1054,34 +1060,10 @@ enum stop parse(struct words *ws,
     return FINE;
 }
 
-#file store.h
-#ifndef STORE_H
-#define STORE_H
-#include &quot;table.h&quot;
-
-// Saves t in path.new, then puts
-// that file in place of path. -1
-// if any step failed: path is then
-// as it was.
-int save(struct table *t,
-         char *path);
-
-// What load found
-enum loaded { LOADED, NO_FILE,
-              CUT_SHORT, NOT_CLUB,
-              TOO_MANY, DAMAGED };
-// Puts the rows of path in t, in
-// place of its own. t changes only
-// when every check has passed.
-enum loaded load(struct table *t,
-                 char *path);
-
-#endif
-
 #file store.c
 #include &lt;stdio.h&gt;
 #include &lt;stdint.h&gt;
-#include &quot;store.h&quot;
+#include &quot;club.h&quot;
 
 // v as 4 bytes, the low byte first
 // (Lesson 12.6)
@@ -1232,7 +1214,7 @@ enum loaded load(struct table *t,
 <pre class="output" data-output tabindex="0" aria-labelledby="output-saving-task">Waiting for your first build.</pre>
 <p class="page-note" data-hint hidden></p>
 <div class="lesson-feedback" data-task-feedback role="status" hidden></div>
-<template data-answer data-answer-lines="572-580"><p>These lines go in place of lines 131 to 139 of store.c, the rest of the function load:</p>
+<template data-answer data-answer-lines="563-571"><p>These lines go in place of lines 131 to 139 of store.c, the rest of the function load:</p>
 <pre class="code-block">    int ok = got(f, b, 4);
     int n = get4(b);
     // Room for 8 rows: check n
