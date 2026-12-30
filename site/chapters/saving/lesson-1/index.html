@@ -7,23 +7,23 @@
 <title>30.1 A row as bytes · Chapter 30 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=c74cc18979e4">
-<link rel="stylesheet" href="../../../c-foundry.css?v=c74cc18979e4">
-<script src="../../../theme.js?v=c74cc18979e4"></script>
-<script type="module" src="../../../app.mjs?v=c74cc18979e4"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=96ae93fe1911">
+<link rel="stylesheet" href="../../../c-foundry.css?v=96ae93fe1911">
+<script src="../../../theme.js?v=96ae93fe1911"></script>
+<script type="module" src="../../../app.mjs?v=96ae93fe1911"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 30: Keeping the data</a> <span>Lesson 1 of 6</span></p>
 <article id="lesson-1" data-lesson="saving-1" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.1 A row as bytes</h1>
 <div class="intro">
-<p>A table in memory is gone when the program ends. To keep it, the program saves its rows in a file. save, in store.c, writes n, then each row, as bytes in an order the program chooses: put4 writes a number as 4 bytes, the low byte first (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>), and pack writes a row as 16 bytes: the id, the 8 bytes of the name, then the age. save writes with fwrite (<a href="../../files/lesson-5/">Lesson 13.5</a>) and hands back the number of bytes it wrote. main saves the 3 rows of t in club.db.</p>
+<p>The table of Chapters 27 to 29 lives in memory, and is gone when the program ends (<a href="../../queries/">Chapter 29</a>). To keep it, the program saves its rows in a file. save, in store.c, writes n, then each row, as bytes in an order the program chooses: put4 writes a number as 4 bytes, the low byte first (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>), and pack writes a row as 16 bytes: the id, the 8 bytes of the name, then the age. save writes with fwrite (<a href="../../files/lesson-5/">Lesson 13.5</a>) and hands back the number of bytes it wrote. main saves the 3 rows of t in club.db.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>
@@ -228,7 +228,10 @@ int save(struct table *t,
 <div class="lesson-explain" data-explain>
 <p>The program prints:</p>
 <pre class="output has-output" data-step-output>52 bytes</pre>
-<div class="table-box"><table><caption>The 52 bytes of club.db</caption><thead><tr><th scope="col">Bytes</th><th scope="col">What</th><th scope="col">Value</th></tr></thead><tbody><tr><td>0 to 3</td><td>n</td><td>3</td></tr>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 170" role="img" aria-label="The 52 bytes of club.db in a line: bytes 0 to 3 hold n, bytes 4 to 19 rows[0], 20 to 35 rows[1] and 36 to 51 rows[2]. Below, rows[0] drawn larger: 4 bytes for the id 7, 8 bytes for the name Ana, and 4 bytes for the age 34."><rect class="fig-box" x="10" y="34" width="21.5385" height="26" rx="3"/><text class="fig-under" x="20.7692" y="26" text-anchor="middle">n</text><rect class="fig-box is-hot" x="31.5385" y="34" width="86.1538" height="26" rx="3"/><text class="fig-under" x="74.6154" y="26" text-anchor="middle">rows[0]</text><rect class="fig-box" x="117.692" y="34" width="86.1538" height="26" rx="3"/><text class="fig-under" x="160.769" y="26" text-anchor="middle">rows[1]</text><rect class="fig-box" x="203.846" y="34" width="86.1538" height="26" rx="3"/><text class="fig-under" x="246.923" y="26" text-anchor="middle">rows[2]</text><text class="fig-under" x="10" y="78" text-anchor="middle">0</text><text class="fig-under" x="31.5385" y="78" text-anchor="middle">4</text><text class="fig-under" x="117.692" y="78" text-anchor="middle">20</text><text class="fig-under" x="203.846" y="78" text-anchor="middle">36</text><text class="fig-under" x="290" y="78" text-anchor="middle">52</text><rect class="fig-box" x="10" y="112" width="70" height="28" rx="3"/><text class="fig-name" x="45" y="131" text-anchor="middle">7</text><text class="fig-under" x="45" y="158" text-anchor="middle">id</text><rect class="fig-box" x="80" y="112" width="140" height="28" rx="3"/><text class="fig-name" x="150" y="131" text-anchor="middle">Ana</text><text class="fig-under" x="150" y="158" text-anchor="middle">name</text><rect class="fig-box" x="220" y="112" width="70" height="28" rx="3"/><text class="fig-name" x="255" y="131" text-anchor="middle">34</text><text class="fig-under" x="255" y="158" text-anchor="middle">age</text><path class="fig-arrow is-copy" d="M31.5385 61 L10 111"/><path class="fig-arrow is-copy" d="M117.692 61 L290 111"/></svg>
+<figcaption>Each row takes 16 bytes: the id, the 8 bytes of the name, then the age.</figcaption>
+</figure><div class="table-box"><table><caption>The 52 bytes of club.db</caption><thead><tr><th scope="col">Bytes</th><th scope="col">What</th><th scope="col">Value</th></tr></thead><tbody><tr><td>0 to 3</td><td>n</td><td>3</td></tr>
 <tr><td>4 to 19</td><td>rows[0]: id, name, age</td><td>7, Ana, 34</td></tr>
 <tr><td>20 to 35</td><td>rows[1]</td><td>3, Ben, 19</td></tr>
 <tr><td>36 to 51</td><td>rows[2]</td><td>9, Kim, 30</td></tr></tbody></table></div>
