@@ -23,7 +23,7 @@
 <article id="lesson-1" data-lesson="saving-1" data-compiler="gcc" data-files class="pilot-lesson">
 <h1 aria-describedby="lesson-place">30.1 A row as bytes</h1>
 <div class="intro">
-<p>The table of Chapters 27 to 29 lives in memory, and is gone when the program ends (<a href="../../queries/">Chapter 29</a>). To keep it, the program saves its rows in a file. save, in store.c, writes n, then each row, as bytes in an order the program chooses: put4 writes a number as 4 bytes, the low byte first (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>), and pack writes a row as 16 bytes: the id, the 8 bytes of the name, then the age. save writes with fwrite (<a href="../../files/lesson-5/">Lesson 13.5</a>) and hands back the number of bytes it wrote. main saves the 3 rows of t in club.db.</p>
+<p>The table of the <a href="../../queries/task/">Chapter 29 task</a> lives in memory, and is gone when the program ends. To keep it, the program saves its rows in a file. save, in store.c, writes n, then each row, as bytes in an order the program chooses: put4 writes a number as 4 bytes, the low byte first (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>), and pack writes a row as 16 bytes: the id, the 8 bytes of the name, then the age. save writes with fwrite (<a href="../../files/lesson-5/">Lesson 13.5</a>) and hands back the number of bytes it wrote. main saves the 3 rows of t in club.db.</p>
 <div class="table-box"><table><caption>The rows of t</caption><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">age</th></tr></thead><tbody><tr><td>7</td><td>Ana</td><td>34</td></tr>
 <tr><td>3</td><td>Ben</td><td>19</td></tr>
 <tr><td>9</td><td>Kim</td><td>30</td></tr></tbody></table></div>

@@ -417,7 +417,7 @@ void report(struct table *t,
 <p>load reads in the order that save wrote. Each got must find all its bytes; when one does not, ok becomes 0, the loop stops, and load says CUT_SHORT. Only after the last row does it copy u over t, so a file that is cut short changes nothing.</p>
 <p>A loaded table replaces the one in memory: the file is the whole table, not rows to add. A program that adds the rows of a file to those it has would get each row twice after two loads.</p>
 <h3>Watch for</h3>
-<p>load believes the n of the file. A file that says 200 rows would make load write past u.rows[7]. Lesson 30.4 checks n before any row is read.</p>
+<p>load believes the n of the file. A file that says 200 rows would make load write past u.rows[7]. <a href="../lesson-4/">Lesson 30.4</a> checks n before any row is read.</p>
 <p class="takeaway"><strong>Remember:</strong> Load a file into a table of its own, in the order it was saved, and put that table in place of the old one only when every byte was there.</p>
 </div>
 <details class="lesson-try" open>
