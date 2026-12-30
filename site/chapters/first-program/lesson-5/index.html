@@ -7,16 +7,16 @@
 <title>1.5 What printf returns · Chapter 1 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=39d4270838c4">
-<link rel="stylesheet" href="../../../c-foundry.css?v=39d4270838c4">
-<script src="../../../theme.js?v=39d4270838c4"></script>
-<script type="module" src="../../../app.mjs?v=39d4270838c4"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=f83b5d458162">
+<link rel="stylesheet" href="../../../c-foundry.css?v=f83b5d458162">
+<script src="../../../theme.js?v=f83b5d458162"></script>
+<script type="module" src="../../../app.mjs?v=f83b5d458162"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 1: Your first C program</a> <span>Lesson 5 of 5</span></p>
@@ -85,7 +85,7 @@ int main(void) {
 <div class="lesson-feedback" data-predict-feedback hidden></div>
 <div class="lesson-explain" data-explain>
 <p>Each call to <code>printf</code> returns the number of characters it wrote. Hi! and a newline make four characters, so <code>written</code> holds 4 and the second call prints count=4.</p>
-<p>The <a href="https://man7.org/linux/man-pages/man3/printf.3.html">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. Some versions of the page say bytes, and some say characters. For the letters, digits and symbols in this course, the two counts are the same. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
+<p>The <a href="?manual=printf.3&amp;manual-at=return-value" data-manual-page="printf.3" data-manual-anchor="return-value">manual page for <code>printf</code></a> describes the returned number in its RETURN VALUE section. The page counts characters, and some other texts count bytes. For the letters, digits and symbols in this course, the two counts are the same. Other functions return other things, so check a function’s documentation before you use the value it returns.</p>
 <h3>Watch for</h3>
 <p>Count the characters <code>printf</code> writes, not the characters you typed. In the source, <code>\n</code> is two characters, but <code>printf</code> writes it as one newline.</p>
 <p class="takeaway"><strong>Remember:</strong> A call to <code>printf</code> returns how many characters it wrote. A function’s documentation says what the function returns.</p>

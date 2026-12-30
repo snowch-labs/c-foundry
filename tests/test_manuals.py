@@ -1,4 +1,5 @@
 """The Manuals panel: every entry builds and does what it says, and the lists follow the lessons."""
+import json
 import os
 import re
 import shutil
@@ -112,6 +113,25 @@ class Manuals(unittest.TestCase):
                 manual_set.check_entries()
         finally:
             del manuals.READ['no-such-entry']
+
+    def test_no_link_goes_to_man7_for_a_page_that_the_course_ships(self):
+        """The course's copy is Debian 12's, like its C library, and opens without a connection. man7.org
+        shows a newer page. So a link to a page of the set goes to the set: ?manual=ID in a page.
+        Every page of the site is read, so a new chapter is covered without a change here."""
+        index = json.loads((ROOT/'site/manuals/index.json').read_text())
+        shipped = {(name, page['section']) for page in index['pages'] for name in (page['name'], *page['aliases'])}
+        # The shared Manuals panel needs a docs link on every entry, so manuals.py's entries keep
+        # theirs for now. When the pinned shell no longer needs one, this fails: remove the links.
+        self.assertIn('manual: true, docs: true,', (ROOT/'site/shell/manuals.mjs').read_text(),
+                      'The panel no longer needs docs: remove the man7.org links of the entries with a page, and this exception')
+        entries = ROOT/'site/manuals.mjs'
+        files = [path for path in sorted((ROOT/'site').rglob('*')) if path.suffix in ('.html', '.mjs', '.js', '.json')
+                 and path != entries and ROOT/'site/manuals' not in path.parents]
+        self.assertIn(ROOT/'site/chapters/first-program/lesson-5/index.html', files)
+        for path in files:
+            with self.subTest(path.relative_to(ROOT).as_posix()):
+                linked = re.findall(r'man7\.org/linux/man-pages/man\w+/([\w.+-]+?)\.(\d\w*)\.html', path.read_text())
+                self.assertEqual([f'{name}({section})' for name, section in linked if (name, section) in shipped], [])
 
     def test_every_entry_of_the_linux_manual_has_a_page_to_read(self):
         """The set has a page for each function, type and sign whose link goes to a Linux manual page.

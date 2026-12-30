@@ -572,7 +572,7 @@
     },
     "CDG-47": {
       "verdict": "meets",
-      "evidence": "No manual text is shipped or quoted; the course links to gcc.gnu.org and man7.org (site/app.mjs:32-33). REVIEW.md, \"Provenance inventory\" states it."
+      "evidence": "The course ships 20 Linux man pages, man-pages 6.03 as Debian 12 packages them, in site/manuals/. Each page ends with its licence notice; the licence texts, unmodified sources, NOTICE.md and LICENCES.md are beside it. Licences were read in each page header before shipping, and fclose(3), whose Debian patch has no recorded licence, is left out. manual_set.py check runs on every build. The GNU C, GCC, GDB and CUDA manuals are links only. Record: REVIEW.md, \"2026-12-28 · Linux manual pages to read here\", https://github.com/snowch-labs/c-foundry/blob/main/REVIEW.md#2026-12-28--linux-manual-pages-to-read-here"
     },
     "CDG-48": {
       "verdict": "meets",
