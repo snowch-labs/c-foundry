@@ -55,9 +55,10 @@ jobs:
           set -eu
           for f in site/*.mjs site/shell/*.mjs site/chapters/*.mjs tests/*.cjs; do node --check "$f"; done
           bash -n tests/check-browser.sh
-  # The Python tests, in shards on separate machines: shard i of N runs every Nth test
-  # from the ith (tests/run_tests.py), so a new chapter's tests spread over all shards.
-  # Add a shard to the list when the slowest one nears half of timeout-minutes.
+  # The Python tests, in shards on separate machines. The shards share out the time that
+  # tests/durations.json records (tests/run_tests.py). Refresh that file from the artifact
+  # `durations` when the shards drift apart, and add a shard to the list when the
+  # slowest nears half of timeout-minutes.
   tests:
     strategy:
       fail-fast: false
@@ -90,7 +91,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   # Every test ran exactly once: each shard 1..N reported, and their records together
-  # name each test of the checkout once.
+  # name each test of the checkout once. The artifact `durations` holds this run's times.
   tests-ran:
     needs: tests
     runs-on: ubuntu-24.04
@@ -106,6 +107,14 @@ jobs:
           path: .work/ran
       - name: Check that every test ran exactly once
         run: python3 -B tests/run_tests.py --check-ran .work/ran/*.txt
+      - name: Collect the times of the tests
+        run: python3 -B tests/run_tests.py --durations .work/durations.json .work/ran/*.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: durations
+          path: .work/durations.json
+          include-hidden-files: true
+          if-no-files-found: error
   # Builds the site once. Every part tests these files.
   site:
     runs-on: ubuntu-24.04
