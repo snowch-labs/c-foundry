@@ -315,12 +315,12 @@ Words: 4</pre>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-parsing-3" data-fix data-fix-no-warnings data-fix-variant-pattern="words\(&quot;say \\&quot;hi there\\&quot; now&quot;\);" data-fix-variant-replacement="words(&quot;\&quot;a b\&quot;c&quot;);" data-fix-variant-find="the line words(&quot;say \&quot;hi there\&quot; now&quot;);" data-fix-variant-change="the line to &quot;a b&quot;c, with no space after the quote" aria-label="Fix this code">
-<p data-fix-goal>words should show each word of the line on a line of its own: say, then hi there, then now. But after the word in quotes, it says Refused.</p>
+<section class="lesson-fix" id="fix-parsing-3" data-fix data-fix-no-warnings data-fix-version="2" data-fix-variant-pattern="words\(&quot;replied \\&quot;hi you\\&quot; now&quot;\);" data-fix-variant-replacement="words(&quot;\&quot;a b\&quot;c&quot;);" data-fix-variant-find="the line words(&quot;replied \&quot;hi you\&quot; now&quot;);" data-fix-variant-change="the line to &quot;a b&quot;c, with no space after the quote" aria-label="Fix this code">
+<p data-fix-goal>words should show each word of the line on a line of its own: replied, then hi you, then now. But after the word in quotes, it says Refused.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
-<pre data-fix-target>[say]
-[hi there]
+<pre data-fix-target>[replied]
+[hi you]
 [now]</pre>
 </div>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
@@ -380,19 +380,79 @@ void words(char *s) {
 }
 
 int main(void) {
-    words(&quot;say \&quot;hi there\&quot; now&quot;);
+    words(&quot;replied \&quot;hi you\&quot; now&quot;);
     return 0;
 }</code></pre>
 <pre data-fix-variant-target hidden>[a b]
 [c]</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line words("say \"hi there\" now");.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line words("replied \"hi you\" now");.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the line to "a b"c, with no space after the closing quote, and Output did not show [a b] and [c]. Keep the rest of the program as it is. Does words move i past the text and both of its quotes?</template>
-<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])\[say\]\
-\[hi\ there\]\
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])\[replied\]\
+\[hi\ you\]\
 Refused(?![\s\S])" data-when-source="i = i \+ n \+ 1;">Line 41 moves i past the first quote and the text, but not past the closing quote. The loop then takes that quote as the start of a new word in quotes, which is never closed. How many characters does a word in quotes take?</template>
 <template data-hint-general>A word in quotes takes its text and two quotes. Does words move i past both quotes?</template>
 <template data-fix-pass>words now moves past the closing quote too, so the word after the quotes is read as a plain word.</template>
+<template data-old-faulty>#include &lt;stdio.h&gt;
+
+// Copies the text in quotes that
+// starts at s[i] into out, without
+// the quotes. Hands back its
+// length, or -1 when no quote ends
+// it.
+int quote(char *s, int i,
+          char *out) {
+    int n = 0;
+    i++;
+    while (s[i] != &#x27;&quot;&#x27;) {
+        if (s[i] == &#x27;\0&#x27;) {
+            return -1;
+        }
+        if (n == 15) {
+            return -1;
+        }
+        out[n] = s[i];
+        n++;
+        i++;
+    }
+    out[n] = &#x27;\0&#x27;;
+    return n;
+}
+
+// Shows each word of s on a line.
+void words(char *s) {
+    char w[16];
+    int i = 0;
+    while (s[i] != &#x27;\0&#x27;) {
+        if (s[i] == &#x27; &#x27;) {
+            i++;
+        } else if (s[i] == &#x27;&quot;&#x27;) {
+            int n = quote(s, i, w);
+            if (n == -1) {
+                printf(&quot;Refused\n&quot;);
+                return;
+            }
+            printf(&quot;[%s]\n&quot;, w);
+            i = i + n + 1;
+        } else {
+            int len = 0;
+            while (s[i] != &#x27; &#x27; &amp;&amp;
+                   s[i] != &#x27;\0&#x27;) {
+                w[len] = s[i];
+                len++;
+                i++;
+            }
+            w[len] = &#x27;\0&#x27;;
+            printf(&quot;[%s]\n&quot;, w);
+        }
+    }
+}
+
+int main(void) {
+    words(&quot;say \&quot;hi there\&quot; now&quot;);
+    return 0;
+}
+</template>
 <template data-answer data-answer-lines="41"><p>Move past the text and both quotes:</p>
 <pre class="code-block">            i = i + n + 2;</pre>
 <p>n counts only the text between the quotes.</p></template>
