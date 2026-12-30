@@ -24,23 +24,18 @@
 <h1 aria-describedby="lesson-place">Write it yourself: scores that last</h1>
 <div class="intro">
 <p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
-<p>A program keeps the scores of a game in a file. It asks with &gt; and a space, until the line end. A line of two words is a score: a name of 1 to 7 characters and points of 0 to 999. It keeps up to 8, and says ok, Refused or Full. save writes the scores to scores.db and says saved. load puts the scores of scores.db in place of those the program has, and says loaded and their number, or no file. show lists each score as name and points, then Scores: and their number. At the start, the program removes scores.db, so that each run starts fresh.</p>
+<p>A program keeps the scores of a game in a file. main starts with three scores: Ana 30, Ben 45 and Kim 12, in room for 8. The program asks with &gt; and a space, until the line end. save writes the scores to scores.db and says saved. load puts the scores of scores.db in place of those the program has, and says loaded and their number, or no file. show lists each score as name and points, then Scores: and their number. clear takes out every score and says cleared; drop takes out the last one and says dropped. Any other line is Refused, and so is drop when there is no score. At the start, the program removes scores.db, so that each run starts fresh.</p>
 </div>
 <h2>What your program should show</h2>
-<p>In this example you typed Ana 30, Ben 45, save, Kim 12, show, load, show and end.</p>
-<div class="wanted-output"><pre data-task-shown>> <b class="program-typed">Ana 30</b>
-ok
-&gt; <b class="program-typed">Ben 45</b>
-ok
+<p>In this example you typed drop, save, clear, show, load, show and end.</p>
+<div class="wanted-output"><pre data-task-shown>> <b class="program-typed">drop</b>
+dropped
 &gt; <b class="program-typed">save</b>
 saved
-&gt; <b class="program-typed">Kim 12</b>
-ok
+&gt; <b class="program-typed">clear</b>
+cleared
 &gt; <b class="program-typed">show</b>
-Ana 30
-Ben 45
-Kim 12
-Scores: 3
+Scores: 0
 &gt; <b class="program-typed">load</b>
 loaded 2
 &gt; <b class="program-typed">show</b>
@@ -49,8 +44,8 @@ Ben 45
 Scores: 2
 &gt; <b class="program-typed">end</b></pre></div>
 <section><h2>A way to build it</h2><ol>
-<li>Read each line with fgets, and cut it into words, as split did in <a href="../../parsing/lesson-1/">Lesson 28.1</a>. Stop at end.</li>
-<li>Keep the scores in an array of structs, and check the room first (<a href="../../table/lesson-2/">Lesson 27.2</a>).</li>
+<li>Read each line with fgets, take off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>), and compare it with each word with strcmp. Stop at end.</li>
+<li>Keep the scores in an array of structs, with their number (<a href="../../table/lesson-1/">Lesson 27.1</a>). clear and drop only change that number.</li>
 <li>For save, write the number of scores, then each score as bytes, in an order you choose (<a href="../lesson-1/">Lesson 30.1</a>).</li>
 <li>For load, read them back in the same order into scores of their own, check the number before you read the scores (<a href="../lesson-4/">Lesson 30.4</a>), and put them in place of the old ones only at the end (<a href="../lesson-2/">Lesson 30.2</a>).</li>
 </ol><p>You choose the names of your variables and functions, and how the bytes go in the file. When your program ends, the page types other lines into it and says what is still missing.</p>
@@ -65,23 +60,26 @@ int main(void) {
 <details class="step-more"><summary>Hint 3: load replaces</summary><p>After two loads of the same file, the program has the scores of the file once. Read them into scores of their own, and copy those over the old ones.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
 // struct score, room for 8
-// struct words, split, number
 // put4, get4
 // save: n, then each score
 // load: n, checked, then each
 //     score; replace at the end
+// show
 // main: remove the old file;
+//     the three scores;
 //     ask &gt; ; stop at end or
-//     when fgets hands back NULL
+//     when fgets hands back NULL;
+//     else save, load, show,
+//     clear, drop or Refused
 //     return 0</pre></div></details>
 </section>
 <h2>What you have learned and can use here</h2>
 <ul>
-<li>Cutting a line into words, and checking a number (<a href="../../parsing/lesson-1/">Lesson 28.1</a>, <a href="../../parsing/lesson-4/">Lesson 28.4</a>)</li>
+<li>Reading a line, and taking off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>)</li>
 <li>Numbers as bytes, and bytes in a file (<a href="../../bits-bytes/lesson-6/">Lesson 12.6</a>, <a href="../../files/lesson-5/">Lesson 13.5</a>)</li>
 <li>Saving rows, and loading them in place of the old ones (<a href="../lesson-1/">Lesson 30.1</a>, <a href="../lesson-2/">Lesson 30.2</a>)</li>
 </ul>
-<p>The first lines of your program include <code>stdio.h</code> for printf, fgets, fopen, fread, fwrite and remove, <code>stdint.h</code> for uint8_t, and <code>string.h</code> for strcmp, strcpy, strlen and strcspn.</p>
+<p>The first lines of your program include <code>stdio.h</code> for printf, fgets, fopen, fread, fwrite and remove, <code>stdint.h</code> for uint8_t, and <code>string.h</code> for strcmp, strcspn and memcpy.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
@@ -116,64 +114,6 @@ struct scores {
     int n;
 };
 
-// The words of a line: at most 4,
-// each of 1 to 11 letters
-struct words {
-    char w[4][12];
-    int n;
-};
-
-// Puts the words of s in o. -1 for
-// a word that is too long or too
-// many words.
-int split(char *s,
-          struct words *o) {
-    o-&gt;n = 0;
-    int i = 0;
-    while (s[i] != &#x27;\0&#x27;) {
-        if (s[i] == &#x27; &#x27;) {
-            i++;
-            continue;
-        }
-        if (o-&gt;n == 4) {
-            return -1;
-        }
-        char *w = o-&gt;w[o-&gt;n];
-        int len = 0;
-        while (s[i] != &#x27; &#x27; &amp;&amp;
-               s[i] != &#x27;\0&#x27;) {
-            if (len == 11) {
-                return -1;
-            }
-            w[len] = s[i];
-            len++;
-            i++;
-        }
-        w[len] = &#x27;\0&#x27;;
-        o-&gt;n++;
-    }
-    return 0;
-}
-
-// The number of w, if it has 1 to
-// 3 digits and nothing else. Else
-// -1.
-int number(char *w) {
-    int len = strlen(w);
-    if (len &lt; 1 || len &gt; 3) {
-        return -1;
-    }
-    int n = 0;
-    for (int i = 0; i &lt; len; i++) {
-        char c = w[i];
-        if (c &lt; &#x27;0&#x27; || c &gt; &#x27;9&#x27;) {
-            return -1;
-        }
-        n = n * 10 + (c - &#x27;0&#x27;);
-    }
-    return n;
-}
-
 // v as 4 bytes, the low byte first
 void put4(uint8_t *b, int v) {
     for (int i = 0; i &lt; 4; i++) {
@@ -192,49 +132,31 @@ int get4(uint8_t *b) {
     return v;
 }
 
-// A score as 12 bytes: the 8 bytes
-// of the name, then the points
-void pack(struct score *c,
-          uint8_t *b) {
-    for (int k = 0; k &lt; 8; k++) {
-        b[k] = c-&gt;name[k];
-    }
-    put4(b + 8, c-&gt;points);
-}
-
-// The score in 12 bytes, as pack
-// wrote it
-void unpack(uint8_t *b,
-            struct score *c) {
-    for (int k = 0; k &lt; 8; k++) {
-        c-&gt;name[k] = b[k];
-    }
-    c-&gt;points = get4(b + 8);
-}
-
-// n, then 12 bytes for each score:
-// the 8 bytes of the name, then the
-// points. -1 if it cannot.
-int save(struct scores *a,
-         char *path) {
+// Saves n, then 12 bytes for each
+// score: the 8 bytes of the name,
+// then the points
+void save(struct scores *a,
+          char *path) {
     FILE *f = fopen(path, &quot;wb&quot;);
     if (f == NULL) {
-        return -1;
+        return;
     }
     uint8_t b[12];
     put4(b, a-&gt;n);
     fwrite(b, 1, 4, f);
     for (int i = 0; i &lt; a-&gt;n; i++) {
-        pack(&amp;a-&gt;s[i], b);
+        struct score q = a-&gt;s[i];
+        memcpy(b, q.name, 8);
+        put4(b + 8, q.points);
         fwrite(b, 1, 12, f);
     }
     fclose(f);
-    return 0;
 }
 
 // The scores of path, in place of
-// those of a. -1 if there is no
-// file, or it is not whole.
+// those of a: their number, or -1
+// when the file is missing, cut
+// short or says too many
 int load(struct scores *a,
          char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);
@@ -249,10 +171,11 @@ int load(struct scores *a,
     }
     struct scores u = {0};
     while (ok &amp;&amp; u.n &lt; n) {
-        size_t k = fread(b, 1, 12,
-                         f);
+        int k = fread(b, 1, 12, f);
         ok = k == 12;
-        unpack(b, &amp;u.s[u.n]);
+        struct score *q = &amp;u.s[u.n];
+        memcpy(q-&gt;name, b, 8);
+        q-&gt;points = get4(b + 8);
         u.n++;
     }
     fclose(f);
@@ -260,104 +183,78 @@ int load(struct scores *a,
         return -1;
     }
     *a = u;
-    return 0;
-}
-
-// Are the two texts the same?
-int same(char *a, char *b) {
-    return strcmp(a, b) == 0;
+    return u.n;
 }
 
 void show(struct scores *a) {
     for (int i = 0; i &lt; a-&gt;n; i++) {
-        struct score c = a-&gt;s[i];
-        printf(&quot;%s %d\n&quot;, c.name,
-               c.points);
+        struct score q = a-&gt;s[i];
+        printf(&quot;%s %d\n&quot;, q.name,
+               q.points);
     }
     printf(&quot;Scores: %d\n&quot;, a-&gt;n);
 }
 
-// Adds a score; there is room
-void add(struct scores *a,
-         char *name, int p) {
-    struct score *c = &amp;a-&gt;s[a-&gt;n];
-    strcpy(c-&gt;name, name);
-    c-&gt;points = p;
-    a-&gt;n++;
+int same(char *a, char *b) {
+    return strcmp(a, b) == 0;
 }
 
-// Follows one line. 1 at end, else
-// 0.
-int follow(struct scores *a,
-           char *s) {
+// Runs one command on the scores
+void act(struct scores *a,
+         char *s) {
     char *db = &quot;scores.db&quot;;
-    struct words ws;
-    if (split(s, &amp;ws) == -1) {
-        ws.n = 0;
-    }
-    char *w = ws.w[0];
-    int one = ws.n == 1;
-    // A score: a name of 1 to 7
-    // letters, then 0 to 999
-    int p = -1;
-    if (ws.n == 2 &amp;&amp;
-        strlen(w) &lt;= 7) {
-        p = number(ws.w[1]);
-    }
-    if (one &amp;&amp; same(w, &quot;end&quot;)) {
-        return 1;
-    }
-    if (one &amp;&amp; same(w, &quot;save&quot;)) {
+    if (same(s, &quot;save&quot;)) {
         save(a, db);
         printf(&quot;saved\n&quot;);
-    } else if (one &amp;&amp;
-               same(w, &quot;load&quot;)) {
-        if (load(a, db) == 0) {
-            printf(&quot;loaded %d\n&quot;,
-                   a-&gt;n);
-        } else {
+    } else if (same(s, &quot;load&quot;)) {
+        int n = load(a, db);
+        if (n &lt; 0) {
             printf(&quot;no file\n&quot;);
+        } else {
+            printf(&quot;loaded %d\n&quot;,
+                   n);
         }
-    } else if (one &amp;&amp;
-               same(w, &quot;show&quot;)) {
+    } else if (same(s, &quot;show&quot;)) {
         show(a);
-    } else if (p == -1) {
-        printf(&quot;Refused\n&quot;);
-    } else if (a-&gt;n == 8) {
-        printf(&quot;Full\n&quot;);
+    } else if (same(s, &quot;clear&quot;)) {
+        a-&gt;n = 0;
+        printf(&quot;cleared\n&quot;);
+    } else if (same(s, &quot;drop&quot;) &amp;&amp;
+               a-&gt;n &gt; 0) {
+        a-&gt;n--;
+        printf(&quot;dropped\n&quot;);
     } else {
-        add(a, w, p);
-        printf(&quot;ok\n&quot;);
+        printf(&quot;Refused\n&quot;);
     }
-    return 0;
 }
 
 int main(void) {
-    // A fresh start
     remove(&quot;scores.db&quot;);
-    struct scores a = {0};
-    char s[40];
+    struct scores a = {{
+        {&quot;Ana&quot;, 30}, {&quot;Ben&quot;, 45},
+        {&quot;Kim&quot;, 12}}, 3};
+    char s[20];
     while (1) {
         printf(&quot;&gt; &quot;);
-        if (fgets(s, 40, stdin) ==
-            NULL) {
+        if (!fgets(s, 20, stdin)) {
             return 0;
         }
         s[strcspn(s, &quot;\n&quot;)] = &#x27;\0&#x27;;
-        if (follow(&amp;a, s)) {
+        if (same(s, &quot;end&quot;)) {
             return 0;
         }
+        act(&amp;a, s);
     }
 }</pre>
 <p>save writes the number of scores, then 12 bytes for each. load reads them back in the same order into scores of its own, checks the number first, and copies them over the old ones only when the whole file was there.</p></template>
 </div>
 </div>
-<script type="application/json" data-task-inputs>[{"lines": ["Ana 30", "Ben 45", "save", "Kim 12", "show", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "Ana 30\nBen 45\nKim 12\nScores: 3\n> ", "loaded 2\n> ", "Ana 30\nBen 45\nScores: 2\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "show", "save", "load", "end"], "turns": ["> ", "no file\n> ", "Scores: 0\n> ", "saved\n> ", "loaded 0\n> ", ""]}, {"lines": ["Ana", "Ana 30 4", "Ana x", "Ana 1000", "Margaret 3", "Ana 999", "show", "end"], "turns": ["> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "Refused\n> ", "ok\n> ", "Ana 999\nScores: 1\n> ", ""]}, {"lines": ["A 1", "B 2", "C 3", "D 4", "E 5", "F 6", "G 7", "H 8", "I 9", "save", "load", "show", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "Full\n> ", "saved\n> ", "loaded 8\n> ", "A 1\nB 2\nC 3\nD 4\nE 5\nF 6\nG 7\nH 8\nScores: 8\n> ", ""]}, {"lines": ["Ana 30", "save", "Ben 4", "save", "Kim 5", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "ok\n> ", "saved\n> ", "ok\n> ", "loaded 2\n> ", "Ana 30\nBen 4\nScores: 2\n> ", ""]}, {"lines": ["Ana 30", "save", "load", "load", "show", "end"], "turns": ["> ", "ok\n> ", "saved\n> ", "loaded 1\n> ", "loaded 1\n> ", "Ana 30\nScores: 1\n> ", ""]}]</script>
+<script type="application/json" data-task-inputs>[{"lines": ["drop", "save", "clear", "show", "load", "show", "end"], "turns": ["> ", "dropped\n> ", "saved\n> ", "cleared\n> ", "Scores: 0\n> ", "loaded 2\n> ", "Ana 30\nBen 45\nScores: 2\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["load", "show", "end"], "turns": ["> ", "no file\n> ", "Ana 30\nBen 45\nKim 12\nScores: 3\n> ", ""]}, {"lines": ["save", "drop", "drop", "show", "load", "load", "show", "end"], "turns": ["> ", "saved\n> ", "dropped\n> ", "dropped\n> ", "Ana 30\nScores: 1\n> ", "loaded 3\n> ", "loaded 3\n> ", "Ana 30\nBen 45\nKim 12\nScores: 3\n> ", ""]}, {"lines": ["clear", "save", "load", "show", "end"], "turns": ["> ", "cleared\n> ", "saved\n> ", "loaded 0\n> ", "Scores: 0\n> ", ""]}, {"lines": ["save", "clear", "save", "load", "show", "end"], "turns": ["> ", "saved\n> ", "cleared\n> ", "saved\n> ", "loaded 0\n> ", "Scores: 0\n> ", ""]}, {"lines": ["hello", "save now", "drop", "drop", "drop", "drop", "show", "end"], "turns": ["> ", "Refused\n> ", "Refused\n> ", "dropped\n> ", "dropped\n> ", "dropped\n> ", "Refused\n> ", "Scores: 0\n> ", ""]}, {"lines": ["drop", "save", "drop", "save", "show", "load", "show", "end"], "turns": ["> ", "dropped\n> ", "saved\n> ", "dropped\n> ", "saved\n> ", "Ana 30\nScores: 1\n> ", "loaded 1\n> ", "Ana 30\nScores: 1\n> ", ""]}]</script>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])loaded -?\d+\n"><span>Your program said loaded with another number than the page wanted, or loaded where the page wanted no file. Does load put the scores of the last save in place of those the program has, and say how many there are?</span></template>
 <template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])no file\n"><span>Your program said no file where the page wanted loaded. Does save write every score to the file, and load read back as many as save wrote?</span></template>
-<template data-task-hint data-phase="output" data-when-output="Scores: -?\d+\n"><span>show printed other scores than the page wanted. Does show list each score as name and points, in the order they were added or loaded, then Scores: and their number?</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])ok\n"><span>Your program said ok where the page wanted Refused or Full. A score is two words: a name of 1 to 7 characters, and points of 1 to 3 digits. 8 scores fit, and a ninth is Full.</span></template>
-<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:Refused|Full)\n"><span>Your program refused a line where the page wanted another answer. save, load, show and end are words alone on their line; any line of two words is a score.</span></template>
+<template data-task-hint data-phase="output" data-when-output="Scores: -?\d+\n"><span>show printed other scores than the page wanted. Does show list each score as name and points, in the order they are kept, then Scores: and their number? Do clear and drop take scores out?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])Refused\n"><span>Your program refused a line where the page wanted another answer. save, load, show, clear, drop and end are words alone on their line, and drop takes out the last score while there is one.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])(?:saved|loaded \d+|no file|cleared|dropped)\n"><span>Your program answered a line that the page wanted Refused. Any line that is not one of the six words is refused, and so is drop when there is no score.</span></template>
 <template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&amp;gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space.</span></template>
 <template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does load check the number that the file says before it reads the scores into the room for 8?</span></template>
 <template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>

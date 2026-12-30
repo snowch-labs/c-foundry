@@ -240,10 +240,40 @@
 202
 203
 204
-205</pre>
-<textarea id="code-saving-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="205" aria-describedby="position-saving-4">#file main.c
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234</pre>
+<textarea id="code-saving-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="234" aria-describedby="position-saving-4">#file main.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
+#include &quot;bytes.h&quot;
 
 int main(void) {
     struct table t = {{
@@ -287,17 +317,39 @@ enum loaded load(struct table *t,
                  char *path);
 void report(struct table *t,
             char *path);
+
+#file bytes.h
+#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+struct row;
+
+// The bytes of a row, as Lessons
+// 30.1 and 30.2 wrote and read them
+void put4(uint8_t *b, int v);
+void pack(struct row *r,
+          uint8_t *b);
+int get4(uint8_t *b);
+void unpack(uint8_t *b,
+            struct row *r);
+int got(FILE *f, uint8_t *b,
+        size_t k);
+
+// For this lesson: writes the k
+// bytes of b to path, as another
+// program might
 void put_bytes(char *path,
                uint8_t *b, int k);
 
-#file store.c
+#file bytes.c
 #include &lt;stdio.h&gt;
 #include &quot;table.h&quot;
+#include &quot;bytes.h&quot;
 
 // v as 4 bytes, the low byte first
 // (Lesson 12.6)
-static void put4(uint8_t *b,
-                 int v) {
+void put4(uint8_t *b,
+          int v) {
     for (int i = 0; i &lt; 4; i++) {
         int move = 8 * i;
         b[i] = (v &gt;&gt; move) &amp; 0xff;
@@ -306,8 +358,8 @@ static void put4(uint8_t *b,
 
 // A row as 16 bytes: the id, the 8
 // bytes of the name, then the age
-static void pack(struct row *r,
-                 uint8_t *b) {
+void pack(struct row *r,
+          uint8_t *b) {
     put4(b, r-&gt;id);
     for (int i = 0; i &lt; 8; i++) {
         b[4 + i] = r-&gt;name[i];
@@ -317,7 +369,7 @@ static void pack(struct row *r,
 
 // 4 bytes back into a number
 // (Lesson 12.7)
-static int get4(uint8_t *b) {
+int get4(uint8_t *b) {
     uint32_t v = 0;
     for (int i = 0; i &lt; 4; i++) {
         uint32_t part = b[i];
@@ -328,8 +380,8 @@ static int get4(uint8_t *b) {
 
 // The row in 16 bytes, as pack
 // wrote it
-static void unpack(uint8_t *b,
-                   struct row *r) {
+void unpack(uint8_t *b,
+            struct row *r) {
     r-&gt;id = get4(b);
     for (int i = 0; i &lt; 8; i++) {
         r-&gt;name[i] = b[4 + i];
@@ -339,10 +391,27 @@ static void unpack(uint8_t *b,
 
 // Reads k bytes into b. 1 if all k
 // were there (Lesson 13.6), else 0.
-static int got(FILE *f, uint8_t *b,
-               size_t k) {
+int got(FILE *f, uint8_t *b,
+        size_t k) {
     return fread(b, 1, k, f) == k;
 }
+
+// Writes the k bytes of b to path,
+// as another program might.
+void put_bytes(char *path,
+               uint8_t *b, int k) {
+    FILE *f = fopen(path, &quot;wb&quot;);
+    if (f != NULL) {
+        fwrite(b, 1, k, f);
+        fclose(f);
+    }
+}
+
+#file store.c
+#include &lt;stdio.h&gt;
+#include &quot;bytes.h&quot;
+#include &quot;table.h&quot;
+
 
 // The first 8 bytes of a club file:
 // its name, then version 1
@@ -435,17 +504,6 @@ void report(struct table *t,
                said[r]);
     }
 }
-
-// Writes the k bytes of b to path,
-// as another program might.
-void put_bytes(char *path,
-               uint8_t *b, int k) {
-    FILE *f = fopen(path, &quot;wb&quot;);
-    if (f != NULL) {
-        fwrite(b, 1, k, f);
-        fclose(f);
-    }
-}
 </textarea></div>
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-saving-4" data-position>Line 1, column 1</p></div>
@@ -457,8 +515,8 @@ void put_bytes(char *path,
 <label class="lesson-choice"><input type="radio" name="predict-saving-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">big.db: too many rows</code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-saving-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">big.db: 200 rows</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A.</strong> big.db has no rows, so it is cut short too. But load checks n first, on line 110 of store.c, and 200 is more than 8: too many rows.</template>
-<template data-feedback="B"><strong>You chose B. Output matches.</strong> 200 is more than the room of 8, so line 110 of store.c refuses the file before any row is read.</template>
+<template data-feedback="A"><strong>You chose A.</strong> big.db has no rows, so it is cut short too. But load checks n first, on line 62 of store.c, and 200 is more than 8: too many rows.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> 200 is more than the room of 8, so line 62 of store.c refuses the file before any row is read.</template>
 <template data-feedback="C"><strong>You chose C.</strong> A table has room for 8 rows: 200 rows cannot be loaded into it. load refuses the number before it reads a row.</template>
 <template data-feedback=""><strong>Answer: too many rows.</strong> 200 is more than the room of 8, so load refuses the file before any row is read.</template>
 <p class="lesson-result" data-predict-result></p>
@@ -497,14 +555,14 @@ big.db: too many rows</pre>
 </div>
 <details class="lesson-try" open>
 <summary>Try it (optional)</summary>
-<ol><li>Change 200 on line 13 of main.c to 8, and predict Output.</li></ol>
+<ol><li>Change 200 on line 14 of main.c to 8, and predict Output.</li></ol>
 </details>
 </div>
 </li>
 <li class="step" data-step="fix">
 <h2 class="step-title" id="step-4">Fix a program and check it</h2>
 <div class="step-body">
-<section class="lesson-fix" id="fix-saving-4" data-fix data-fix-no-warnings data-fix-variant-pattern="&#x27;E&#x27;,\ 4,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="&#x27;E&#x27;, 6, 0, 0, 0};" data-fix-variant-find="the line &#x27;E&#x27;, 4, 0, 0, 0}; of four.db" data-fix-variant-change="the number in four.db to 6" aria-label="Fix this code">
+<section class="lesson-fix" id="fix-saving-4" data-fix data-fix-no-warnings data-fix-variant-pattern="uint8_t\ q\[4\]\ =\ \{4,\ 0,\ 0,\ 0\};" data-fix-variant-replacement="uint8_t q[4] = {6, 0, 0, 0};" data-fix-variant-find="the line uint8_t q[4] = {4, 0, 0, 0}; of four.db" data-fix-variant-change="the number in four.db to 6" aria-label="Fix this code">
 <p data-fix-goal>load should refuse a file that says more players than the board has room for: 4. Output should show too many players for big.db and for huge.db, and cut short for four.db, whose 4 players would fit. But it shows cut short for all three.</p>
 <div class="wanted-output" data-fix-wanted>
 <p>Output should show:</p>
@@ -527,14 +585,6 @@ struct board {
     int n;
 };
 
-// v as 4 bytes, the low byte first
-void put4(uint8_t *b, int v) {
-    for (int k = 0; k &lt; 4; k++) {
-        int shift = 8 * k;
-        b[k] = (v &gt;&gt; shift) &amp; 0xff;
-    }
-}
-
 // 4 bytes back into a number
 int get4(uint8_t *b) {
     uint32_t v = 0;
@@ -552,46 +602,10 @@ int got(FILE *f, uint8_t *b,
     return fread(b, 1, k, f) == k;
 }
 
-
-// The first 4 bytes of a game file
-uint8_t head[4] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
-                   &#x27;E&#x27;};
-
-// Does b start a game file?
-int is_head(uint8_t *b) {
-    for (int k = 0; k &lt; 4; k++) {
-        if (b[k] != head[k]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// Saves the head, n, then each
-// player
-void save(struct board *b,
-          char *path) {
-    FILE *f = fopen(path, &quot;wb&quot;);
-    if (f == NULL) {
-        return;
-    }
-    uint8_t buf[8];
-    fwrite(head, 1, 4, f);
-    put4(buf, b-&gt;n);
-    fwrite(buf, 1, 4, f);
-    for (int i = 0; i &lt; b-&gt;n; i++) {
-        struct player q = b-&gt;p[i];
-        put4(buf, q.id);
-        put4(buf + 4, q.points);
-        fwrite(buf, 1, 8, f);
-    }
-    fclose(f);
-}
-
 // The players of path, in place of
-// those of b. -1: no file or cut
-// short; -2: not a game file; -3:
-// too many players.
+// those of b: n, then 8 bytes for
+// each. -1: no file or cut short;
+// -2: too many players.
 int load(struct board *b,
          char *path) {
     FILE *f = fopen(path, &quot;rb&quot;);
@@ -599,13 +613,11 @@ int load(struct board *b,
         return -1;
     }
     uint8_t buf[8];
-    int game = got(f, buf, 4) &amp;&amp;
-               is_head(buf);
-    int ok = game &amp;&amp; got(f, buf, 4);
+    int ok = got(f, buf, 4);
     int n = get4(buf);
     if (ok &amp;&amp; n &lt; 0) {
         fclose(f);
-        return -3;
+        return -2;
     }
     struct board u = {0};
     while (ok &amp;&amp; u.n &lt; n) {
@@ -616,9 +628,6 @@ int load(struct board *b,
         u.n++;
     }
     fclose(f);
-    if (!game) {
-        return -2;
-    }
     if (!ok) {
         return -1;
     }
@@ -627,13 +636,11 @@ int load(struct board *b,
 }
 
 // Loads path into b, and says how
-// it went.
+// it went
 void say(struct board *b,
          char *path) {
     char *why[] = {&quot;&quot;, &quot;cut short&quot;,
-        &quot;not a game file&quot;,
-        &quot;too many players&quot;,
-        &quot;damaged&quot;};
+        &quot;too many players&quot;};
     int r = load(b, path);
     if (r == 0) {
         printf(&quot;%s: loaded %d\n&quot;,
@@ -655,28 +662,25 @@ void put_bytes(char *path,
 }
 
 int main(void) {
-    struct board s = {{
-        {5, 1000}, {8, 750}}, 2};
     struct board b = {0};
-    save(&amp;s, &quot;game.db&quot;);
-    // A file that says 5 players,
-    // and holds 2
-    uint8_t big[24] = {
-        &#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;, &#x27;E&#x27;,
-        5, 0, 0, 0,
-        6, 0, 0, 0, 0xe8, 3, 0, 0,
+    // 2 players: 5 with 1000
+    // points, then 8 with 750
+    uint8_t g[20] = {2, 0, 0, 0,
+        5, 0, 0, 0, 0xe8, 3, 0, 0,
         8, 0, 0, 0, 0xee, 2, 0, 0};
-    put_bytes(&quot;big.db&quot;, big, 24);
+    put_bytes(&quot;game.db&quot;, g, 20);
+    // A file that says 5 players,
+    // and holds the same 2
+    g[0] = 5;
+    put_bytes(&quot;big.db&quot;, g, 20);
     // One that says 1000, and holds
     // none
-    uint8_t h[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
-        &#x27;E&#x27;, 0xe8, 3, 0, 0};
-    put_bytes(&quot;huge.db&quot;, h, 8);
+    uint8_t h[4] = {0xe8, 3, 0, 0};
+    put_bytes(&quot;huge.db&quot;, h, 4);
     // And one that says 4, and is
     // cut short
-    uint8_t q[8] = {&#x27;G&#x27;, &#x27;A&#x27;, &#x27;M&#x27;,
-        &#x27;E&#x27;, 4, 0, 0, 0};
-    put_bytes(&quot;four.db&quot;, q, 8);
+    uint8_t q[4] = {4, 0, 0, 0};
+    put_bytes(&quot;four.db&quot;, q, 4);
     say(&amp;b, &quot;game.db&quot;);
     say(&amp;b, &quot;big.db&quot;);
     say(&amp;b, &quot;huge.db&quot;);
@@ -688,16 +692,16 @@ big.db: too many players
 huge.db: too many players
 four.db: too many players</pre>
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
-<template data-fix-hint data-phase="variant-missing">Keep the line 'E', 4, 0, 0, 0}; of four.db.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line uint8_t q[4] = {4, 0, 0, 0}; of four.db.</template>
 <template data-fix-hint data-phase="variant-fail">The page changed the number in four.db to 6, more than the room of 4, and Output did not show too many players for it. Keep the rest of the program as it is. Does load refuse every number that does not fit the room of 4, and no other?</template>
-<template data-fix-hint data-phase="source" data-when-code="while \(ok &amp;&amp; u\.n &lt; n\)[\s\S]*return -3;">load checks n after the loop that reads the players. A file of 5 players would have written u.p[4] by then, past the room of the board. Check n before the loop.</template>
+<template data-fix-hint data-phase="source" data-when-code="while \(ok &amp;&amp; u\.n &lt; n\)[\s\S]*return -2;">load checks n after the loop that reads the players. A file of 5 players would have written u.p[4] by then, past the room of the board. Check n before the loop.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])game\.db:\ loaded\ 2\
 big\.db:\ cut\ short\
 huge\.db:\ cut\ short\
-four\.db:\ cut\ short(?![\s\S])" data-when-source="if \(ok &amp;&amp; n &lt; 0\) \{">Line 90 refuses only an n below 0. big.db says 5 players, and the board has room for 4. What is the most players that fit?</template>
+four\.db:\ cut\ short(?![\s\S])" data-when-source="if \(ok &amp;&amp; n &lt; 0\) \{">Line 44 refuses only an n below 0. big.db says 5 players, and the board has room for 4. What is the most players that fit?</template>
 <template data-hint-general>The board has room for 4 players. Does load refuse an n above 4, as well as below 0, before it reads a player?</template>
 <template data-fix-pass>load now refuses any n that does not fit the room of 4.</template>
-<template data-answer data-answer-lines="90"><p>Refuse an n that does not fit:</p>
+<template data-answer data-answer-lines="44"><p>Refuse an n that does not fit:</p>
 <pre class="code-block">    if (ok &amp;&amp; (n &lt; 0 || n &gt; 4)) {</pre>
 <p>The check comes before the loop that reads the players.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
