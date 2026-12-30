@@ -243,7 +243,7 @@ int main(void) {
 <template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
 <template data-fix-hint data-phase="variant-missing">Keep the line int n = thin(&amp;s, 100);.</template>
 <template data-fix-hint data-phase="variant-fail">The page asked for the books under 300 pages, and Output did not show Thin books: 3. Keep the rest of the program as it is. Does thin look at every book, whatever the books before it were?</template>
-<template data-fix-hint data-phase="source" data-when-source="Notes[\s\S]*Moby">Keep main as it is: its books are in the order they were added, and Moby comes before Notes. A question cannot count on any order of the rows. Mend thin.</template>
+<template data-fix-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\{2,[^}]*64\},\s*\{1,[^}]*585\},\s*\{3,[^}]*210\},\s*\{4,[^}]*90\}\})">Keep main as it is: its books are in the order they were added, and Moby, with 585 pages, comes before Notes. A question cannot count on any order of the rows. Mend thin.</template>
 <template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])Thin\ books:\ 1(?![\s\S])" data-when-source="break;">Line 24 stops the loop at the first book that is not thin: Moby. But the books are in the order they were added, so Notes, after Moby, is never looked at. Which word goes on to the next book instead?</template>
 <template data-hint-general>A question looks at every book. Does thin go on to the last book, whatever it finds before it?</template>
 <template data-fix-pass>thin now goes past a book that is not thin, so it looks at every book.</template>
