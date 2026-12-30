@@ -74,7 +74,11 @@ const PART = process.env.PART || 'all';
       await page.waitForFunction(({id, text}) => {
         const article = document.getElementById(id);
         return article.querySelector('[data-build]').getAttribute('aria-disabled') !== 'true' && (article.querySelector('[data-status]').textContent + ' ' + (article.querySelector('[data-task-feedback]:not([hidden])')?.textContent ?? '')).includes(text);
-      }, {id, text}, {timeout:370000});
+      }, {id, text}, {timeout:370000}).catch(async error => {
+        // A build that ended another way waits here the whole time: say how it ended.
+        const status = await page.textContent(`#${id} [data-status]`).catch(() => 'unknown');
+        throw new Error(`Waited for "${text}" in #${id}. Its status: ${status}`, {cause: error});
+      });
     };
     const build = async (id, expected) => {
       await open(id);
@@ -424,9 +428,12 @@ const PART = process.env.PART || 'all';
     await build('lesson-2', 'Built and ran');
     assert.match(await output('lesson-2'), /^Line 00000 of a long program\.\n[\s\S]*\nLine \d{5} of a long program\.$/);
     // Past the compiler's limit the page explains the limit, not an internal compiler error.
-    const rows = ['#define R1 1,2,3,4,5,6,7,8,9,10'];
-    for (let level = 2; level <= 5; level += 1) rows.push('#define R' + level + ' ' + Array(10).fill('R' + (level - 1)).join(','));
-    await fill('lesson-2', '#include <stdio.h>\n' + rows.join('\n') + '\nstatic const int table[] = {R5, R5, R5};\n\nint main(void) {\n    printf("%d\\n", table[7]);\n    return 0;\n}\n');
+    // A string of 500,000 bytes of \1 is quick for GCC to read, and its assembly, \001 for
+    // each byte, passes the limit. A table of 300,000 numbers took GCC up to two minutes to
+    // read on a busy machine, past the 120 seconds that the page gives a build.
+    const rows = ['#define S1 "' + '\\1'.repeat(10) + '"'];
+    for (let level = 2; level <= 5; level += 1) rows.push('#define S' + level + ' ' + Array(10).fill('S' + (level - 1)).join(' '));
+    await fill('lesson-2', '#include <stdio.h>\n' + rows.join('\n') + '\nstatic const char text[] = S5 S5 S5 S5 S5;\n\nint main(void) {\n    printf("%d\\n", text[7]);\n    return 0;\n}\n');
     await build('lesson-2', 'Build stopped: this program is too large for the compiler on this page.');
     assert.match(await output('lesson-2'), /grew past 1 MB, the limit on this page/);
     assert.doesNotMatch(await output('lesson-2'), /internal compiler error|bug report/);
