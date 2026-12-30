@@ -7,16 +7,16 @@
 <title>28.3 A name in quotes · Chapter 28 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=f6c2537c86cd">
-<link rel="stylesheet" href="../../../c-foundry.css?v=f6c2537c86cd">
-<script src="../../../theme.js?v=f6c2537c86cd"></script>
-<script type="module" src="../../../app.mjs?v=f6c2537c86cd"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=aa3846cbc317">
+<link rel="stylesheet" href="../../../c-foundry.css?v=aa3846cbc317">
+<script src="../../../theme.js?v=aa3846cbc317"></script>
+<script type="module" src="../../../app.mjs?v=aa3846cbc317"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
 <p class="place" id="lesson-place"><a href="../">Chapter 28: Understanding a command</a> <span>Lesson 3 of 6</span></p>
@@ -255,20 +255,20 @@ int split(char *s,
 <div class="code-foot"><p class="edit-note" data-storage role="status"></p>
 <p class="code-place" id="position-parsing-3" data-position>Line 1, column 1</p></div>
 </div>
-<div class="lesson-predict" id="predict-parsing-3" data-predict data-answer="A" data-answer-text="[add][7][Bo Li][34]
+<div class="lesson-predict" id="predict-parsing-3" data-predict data-question-version="2" data-answer="C" data-answer-text="[add][7][Bo Li][34]
 Words: 4">
 <p><span class="lesson-question" id="question-parsing-3">What does Output show?</span></p>
 <fieldset class="lesson-choices" data-choices aria-labelledby="question-parsing-3">
-<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">[add][7][Bo Li][34]
-Words: 4</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">[add][7][&quot;Bo][Li&quot;][34]
+<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">[add][7][&quot;Bo][Li&quot;][34]
 Words: 5</code></span></label>
-<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">[add][7][&quot;Bo Li&quot;][34]
+<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">[add][7][&quot;Bo Li&quot;][34]
+Words: 4</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-parsing-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">[add][7][Bo Li][34]
 Words: 4</code></span></label>
 </fieldset>
-<template data-feedback="A"><strong>You chose A. Output matches.</strong> quoted starts after the first quote, copies Bo, the space and Li, and stops at the second quote. The quotes are not part of the word.</template>
-<template data-feedback="B"><strong>You chose B.</strong> That cuts the name at its space, as plain would. A word that starts with a quote goes to quoted, which takes every character up to the next quote, spaces too.</template>
-<template data-feedback="C"><strong>You chose C.</strong> quoted does not copy the quotes: it starts after the first one, with i++, and stops when s[i] is the second.</template>
+<template data-feedback="A"><strong>You chose A.</strong> That cuts the name at its space, as plain would. A word that starts with a quote goes to quoted, which takes every character up to the next quote, spaces too.</template>
+<template data-feedback="B"><strong>You chose B.</strong> quoted does not copy the quotes: it starts after the first one, with i++, and stops when s[i] is the second.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> quoted starts after the first quote, copies Bo, the space and Li, and stops at the second quote. The quotes are not part of the word.</template>
 <template data-feedback=""><strong>Answer: A.</strong> quoted copies Bo, the space and Li, and stops at the second quote. The quotes are not part of the word.</template>
 <p class="lesson-result" data-predict-result></p>
 </div>
@@ -301,7 +301,7 @@ Words: 4</pre>
 <figcaption>quoted copies the characters between the two quotes, the space too. The quotes only say where the name starts and ends.</figcaption>
 </figure>
 <p>When split meets a quote, quoted moves past it with i++, then copies each character until s[i] is the next quote: B, o, the space, L and i. It ends the word with its zero byte and hands back i + 1, the place after the closing quote, so split goes on with the space before 34.</p>
-<p>The quotes are not part of the name: they only say where it starts and ends. So quoted takes any character but a quote, and the rest of the program never sees the quotes. Whether the word is then a name, kind_of decides (Lesson 28.2).</p>
+<p>The quotes are not part of the name: they only say where it starts and ends. So quoted takes any character but a quote, and the rest of the program never sees the quotes. Whether the word is then a name, kind_of decides (<a href="../lesson-2/">Lesson 28.2</a>).</p>
 <h3>Watch for</h3>
 <p>A quote that is never closed would make quoted read on past the end of the line. The test s[i] == '\0' stops it there, and split refuses the line. Without the test, the loop reads memory that is not the line. Two quotes with nothing between them are refused too: an empty word is no name.</p>
 <p class="takeaway"><strong>Remember:</strong> A word in quotes runs from one quote to the next, spaces included, without the quotes. Check for the end of the line inside it: a quote that is never closed makes the line wrong, not a word.</p>
