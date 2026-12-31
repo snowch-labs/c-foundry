@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>33.1 The index is not always faster · Chapter 33 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
+<script src="../../../theme.js?v=80c9e40bb113"></script>
+<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 33: Choosing the fast way</a> <span>Lesson 1 of 5</span></p>
+<article id="lesson-1" data-lesson="query-plans-1" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">33.1 The index is not always faster</h1>
+<div class="intro">
+<p>With an index, a database has two ways to find the rows with an id from 11 to 40. It can read every page of the table and look at each row. Or it can go through the index, which leads it to one row after another. The answer is the same, but not the work.</p>
+<p>The table in table.c has 40 rows in 8 pages. by_index reads the root, a leaf and a page for each row. both shows the pages that each way reads: first the index, then all pages.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-query-plans-1">main.c<span class="visually-hidden"> for lesson 33.1</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 33.1</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81</pre>
+<textarea id="code-query-plans-1" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="81" aria-describedby="position-query-plans-1">#file main.c
+#include &quot;table.h&quot;
+
+int main(void) {
+    make();
+    both(39, 40);
+    both(11, 40);
+    return 0;
+}
+
+#file table.h
+void make(void);
+void both(int lo, int hi);
+
+#file table.c
+#include &lt;stdio.h&gt;
+#include &quot;table.h&quot;
+
+// 40 rows with the ids 1 to 40, in
+// 8 pages. page_of is the index:
+// the page of each id.
+int pages[8][5];
+
+int page_of[41];
+int reads = 0;
+
+static int *read_page(int p) {
+    reads++;
+    return pages[p];
+}
+
+void make(void) {
+    for (int id = 1; id &lt;= 40;
+         id++) {
+        int p = id * 3 % 8;
+        page_of[id] = p;
+        pages[p][(id - 1) / 8] = id;
+    }
+}
+
+// The ids from lo to hi in one page
+static int in_page(int *id, int lo,
+                   int hi) {
+    int n = 0;
+    for (int i = 0; i &lt; 5; i++) {
+        n += id[i] &gt;= lo &amp;&amp;
+             id[i] &lt;= hi;
+    }
+    return n;
+}
+
+// Both count the rows with an id
+// from lo to hi
+static int all_pages(int lo,
+                     int hi) {
+    int n = 0;
+    for (int p = 0; p &lt; 8; p++) {
+        n += in_page(read_page(p),
+                     lo, hi);
+    }
+    return n;
+}
+
+static int by_index(int lo,
+                    int hi) {
+    // The root and one leaf
+    reads += 2;
+    for (int i = lo; i &lt;= hi; i++) {
+        read_page(page_of[i]);
+    }
+    return hi - lo + 1;
+}
+
+void both(int lo, int hi) {
+    reads = 0;
+    int n = by_index(lo, hi);
+    printf(&quot;%d rows: %d&quot;, n, reads);
+    reads = 0;
+    all_pages(lo, hi);
+    printf(&quot; or %d\n&quot;, reads);
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-query-plans-1" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-query-plans-1" data-predict data-answer="B" data-answer-text="30 rows: 32 or 8">
+<p><span class="lesson-question" id="question-query-plans-1">What does Output show for 11 to 40?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-query-plans-1">
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-1" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">30 rows: 2 or 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-1" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">30 rows: 32 or 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-1" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">30 rows: 8 or 8</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> 2 pages are only the root and the leaf. They say where the rows are. The rows themselves are in the table, and each step to one of them reads a page.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The index leads to 30 rows, one after another, and each step reads a page: 2 + 30. All pages together are only 8.</template>
+<template data-feedback="C"><strong>You chose C.</strong> There are only 8 pages, but by_index does not read them in order. It goes from id to id, and the next id is in another page. So it comes back to the same page again and again.</template>
+<template data-feedback=""><strong>Answer: 32 or 8.</strong> Going through the index costs a page for each of the 30 rows.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>For how many rows is the index better?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 33.1</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-query-plans-1">Output<span class="visually-hidden"> of lesson 33.1</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-query-plans-1">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>2 rows: 4 or 8
+30 rows: 32 or 8</pre>
+<div class="table-box"><table><caption>Pages read</caption><thead><tr><th scope="col">Rows</th><th scope="col">By the index</th><th scope="col">All pages</th><th scope="col">Better</th></tr></thead><tbody><tr><td>2</td><td>2 + 2</td><td>8</td><td>the index</td></tr>
+<tr><td>5</td><td>2 + 5</td><td>8</td><td>the index</td></tr>
+<tr><td>6</td><td>2 + 6</td><td>8</td><td>the same</td></tr>
+<tr><td>30</td><td>2 + 30</td><td>8</td><td>all pages</td></tr></tbody></table></div>
+<p>An index is good at finding a few rows. When a question asks for a large part of the table, reading all pages is less work, because each page is read once and gives several rows.</p>
+<p>A program that keeps some pages in memory (<a href="../../pages/lesson-6/">Lesson 31.6</a>) reads fewer of them again. The numbers change then, but the rule stays: the more rows a question asks for, the less an index helps.</p>
+<h3>Watch for</h3>
+<p>The number that decides is not the number of rows in the table, but the number of rows in the answer. The same table and the same index can need both ways, for two questions.</p>
+<p class="takeaway"><strong>Remember:</strong> An index costs one page for each row that it leads to. For a few rows it is the better way, and for many rows it is less work to read all pages once.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change both(11, 40) on line 6 of main.c to both(35, 40), and predict the two counts.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-query-plans-1" data-fix data-fix-no-warnings data-fix-variant-pattern="return\ 9;" data-fix-variant-replacement="return 7;" data-fix-variant-find="the line return 9;" data-fix-variant-change="the price of the parcel to 7" aria-label="Fix this code">
+<p data-fix-goal>price should give the price of the cheaper way: 4 for 2 letters, 8 for 4 letters, and 9 for 5 letters, in a parcel. But 5 letters cost 10.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>2 letters: 4
+4 letters: 8
+5 letters: 9</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// A letter costs 2 euros to send. A
+// parcel costs 9, for any number of
+// letters in it.
+int one_by_one(int letters) {
+    return 2 * letters;
+}
+
+int in_a_parcel(void) {
+    return 9;
+}
+
+// The price of the cheaper way
+int price(int letters) {
+    int a = one_by_one(letters);
+    int b = in_a_parcel();
+    if (letters &gt; 0) {
+        return a;
+    }
+    return b;
+}
+
+int main(void) {
+    int n[3] = {2, 4, 5};
+    for (int i = 0; i &lt; 3; i++) {
+        printf(&quot;%d letters: %d\n&quot;,
+               n[i], price(n[i]));
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>2 letters: 4
+4 letters: 7
+5 letters: 7</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line return 9;</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the price of the parcel to 7, and Output did not show what it should then. Keep the rest of the program as it is. Does price compare a with b, so that it is right for any price?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])2\ letters:\ 4\
+4\ letters:\ 8\
+5\ letters:\ 10(?![\s\S])" data-when-source="if \(letters &gt; 0\) \{">Line 18 sends the letters one by one whenever there are any. For 5 letters that costs 10, and the parcel costs 9. Which two numbers tell the cheaper way?</template>
+<template data-hint-general>a is the price one by one, and b the price of the parcel. When is a the right one?</template>
+<template data-fix-pass>price now works out both prices, and takes the smaller one.</template>
+<template data-answer data-answer-lines="18"><p>Compare the two prices:</p>
+<pre class="code-block">    if (a &lt; b) {</pre>
+<p>For 4 letters 8 is less than 9, and for 5 letters 10 is not.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 33.1 done.</strong></p><a class="button primary done-next" href="../lesson-2/">Next: 33.2 Guess the cost first</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../">Back to Chapter 33 lessons</a><a rel="next" href="../lesson-2/">Next: 33.2 Guess the cost first</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

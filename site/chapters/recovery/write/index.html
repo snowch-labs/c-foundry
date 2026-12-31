@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: points that survive a stop · Chapter 34 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
+<script src="../../../theme.js?v=80c9e40bb113"></script>
+<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 34: All or nothing</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="recovery-write" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: points that survive a stop</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>A game has one number, the points, which start at 0. The program asks with &gt; and a space, until the line end. + and a number adds points, and - and a number takes some away, but not more than there are. begin, commit and undo work as in the database: after begin, changes count together, and outside begin each change counts by itself. stop is a power cut: the program forgets its number, and also that begin was open.</p>
+<p>Whenever something counts, the program writes the points at the end of the file points.txt, on a line of their own. After stop it reads the last line of that file again, or takes 0 when there is no file. Every line that is typed gets the answer points and the number, or refused: for too many points taken, for begin while begin is open, and for commit or undo without begin. At the start, the program removes points.txt, so that each run starts fresh. Every line is one of these, and the numbers have 1 to 4 digits.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed +10, begin, -4, +1, stop, begin, -4, commit, stop, undo and end.</p>
+<div class="wanted-output"><pre data-task-shown>&gt; <b class="program-typed">+10</b>
+points 10
+&gt; <b class="program-typed">begin</b>
+points 10
+&gt; <b class="program-typed">-4</b>
+points 6
+&gt; <b class="program-typed">+1</b>
+points 7
+&gt; <b class="program-typed">stop</b>
+points 10
+&gt; <b class="program-typed">begin</b>
+points 10
+&gt; <b class="program-typed">-4</b>
+points 6
+&gt; <b class="program-typed">commit</b>
+points 6
+&gt; <b class="program-typed">stop</b>
+points 6
+&gt; <b class="program-typed">undo</b>
+refused
+&gt; <b class="program-typed">end</b></pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Read each line with fgets and take off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>). Its first letter, or the whole word, says what to do.</li>
+<li>Keep the points, the points at begin, and whether begin is open in a struct (<a href="../lesson-2/">Lesson 34.2</a>).</li>
+<li>Write a function that adds the points as a line at the end of the file (<a href="../../files/lesson-4/">Lesson 13.4</a>), and closes it (<a href="../lesson-4/">Lesson 34.4</a>). Call it when a change counts: after + or - outside begin, and at commit.</li>
+<li>Write a function that reads the file line by line, and hands back the number of the last line (<a href="../../files/lesson-2/">Lesson 13.2</a>). stop calls it.</li>
+</ol><p>You choose the names of your variables and functions. When your program ends, the page types other lines into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. The rest of main goes above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    remove(&quot;points.txt&quot;);
+    int points = 0;
+    printf(&quot;points %d\n&quot;, points);
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: the last line</summary><p>Read every line, and keep the number of each in the same variable. After the loop it holds the last one.</p></details>
+<details class="step-more"><summary>Hint 3: open and the file</summary><p>While begin is open, + and - change only the number in memory. So a stop in the middle finds the points of the last line, from before begin.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// struct: now, before, open
+// number: digits to a number
+// keep: a line at the end
+// last: the number of the last
+//     line, or 0
+// run: + - begin commit undo stop
+//     refused or not
+// main: remove the old file;
+//     ask &gt; ; stop at end or
+//     when fgets hands back NULL;
+//     else run the line, and show
+//     points or refused
+//     return 0</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>Adding to a file, and reading it line by line (<a href="../../files/lesson-4/">Lesson 13.4</a>, <a href="../../files/lesson-2/">Lesson 13.2</a>)</li>
+<li>Digits to a number (<a href="../../lines-text/lesson-5/">Lesson 6.5</a>)</li>
+<li>begin, commit and undo (<a href="../lesson-2/">Lesson 34.2</a>), and what is in the file (<a href="../lesson-4/">Lesson 34.4</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf, fgets, fopen, fprintf, fclose and remove, and <code>string.h</code> for strcmp and strcspn.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-recovery-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-recovery-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-recovery-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-recovery-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-recovery-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recovery-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// The points, what they were at
+// begin, and 1 while begin is open
+struct game {
+    int now;
+    int before;
+    int open;
+};
+
+int number(char *s) {
+    int n = 0;
+    for (int i = 0; s[i] &gt;= &#x27;0&#x27; &amp;&amp;
+         s[i] &lt;= &#x27;9&#x27;; i++) {
+        n = n * 10 + (s[i] - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// Adds the points as a line at the
+// end of the file
+void keep(struct game *g) {
+    FILE *f =
+        fopen(&quot;points.txt&quot;, &quot;a&quot;);
+    if (f == NULL) {
+        return;
+    }
+    fprintf(f, &quot;%d\n&quot;, g-&gt;now);
+    fclose(f);
+}
+
+// The last line of the file, or 0
+int last(void) {
+    FILE *f =
+        fopen(&quot;points.txt&quot;, &quot;r&quot;);
+    if (f == NULL) {
+        return 0;
+    }
+    int n = 0;
+    char s[20];
+    while (fgets(s, 20, f) !=
+           NULL) {
+        n = number(s);
+    }
+    fclose(f);
+    return n;
+}
+
+int same(char *a, char *b) {
+    return strcmp(a, b) == 0;
+}
+
+// Runs one line. 0 if it is
+// refused.
+int run(struct game *g, char *s) {
+    int n = number(s + 1);
+    if (s[0] == &#x27;+&#x27;) {
+        g-&gt;now += n;
+    } else if (s[0] == &#x27;-&#x27;) {
+        if (n &gt; g-&gt;now) {
+            return 0;
+        }
+        g-&gt;now = g-&gt;now - n;
+    } else if (same(s, &quot;begin&quot;)) {
+        if (g-&gt;open) {
+            return 0;
+        }
+        g-&gt;before = g-&gt;now;
+        g-&gt;open = 1;
+    } else if (same(s, &quot;stop&quot;)) {
+        g-&gt;now = last();
+        g-&gt;open = 0;
+        return 1;
+    } else {
+        if (!g-&gt;open) {
+            return 0;
+        }
+        if (same(s, &quot;undo&quot;)) {
+            g-&gt;now = g-&gt;before;
+        }
+        g-&gt;open = 0;
+    }
+    if (!g-&gt;open) {
+        keep(g);
+    }
+    return 1;
+}
+
+int main(void) {
+    remove(&quot;points.txt&quot;);
+    struct game g = {0};
+    char s[20];
+    while (1) {
+        printf(&quot;&gt; &quot;);
+        if (fgets(s, 20, stdin) ==
+            NULL) {
+            return 0;
+        }
+        s[strcspn(s, &quot;\n&quot;)] = &#x27;\0&#x27;;
+        if (same(s, &quot;end&quot;)) {
+            return 0;
+        }
+        if (run(&amp;g, s)) {
+            printf(&quot;points %d\n&quot;,
+                   g.now);
+        } else {
+            printf(&quot;refused\n&quot;);
+        }
+    }
+}</pre>
+<p>Only numbers that count reach the file, each on a line of its own, and the file is closed each time. So the last line is always the number that a new start should have.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["+10", "begin", "-4", "+1", "stop", "begin", "-4", "commit", "stop", "undo", "end"], "turns": ["> ", "points 10\n> ", "points 10\n> ", "points 6\n> ", "points 7\n> ", "points 10\n> ", "points 10\n> ", "points 6\n> ", "points 6\n> ", "points 6\n> ", "refused\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["stop", "-1", "-0", "commit", "undo", "end"], "turns": ["> ", "points 0\n> ", "refused\n> ", "points 0\n> ", "refused\n> ", "refused\n> ", ""]}, {"lines": ["begin", "+5", "begin", "+2", "undo", "stop", "+3", "stop", "end"], "turns": ["> ", "points 0\n> ", "points 5\n> ", "refused\n> ", "points 7\n> ", "points 0\n> ", "points 0\n> ", "points 3\n> ", "points 3\n> ", ""]}, {"lines": ["+20", "-20", "stop", "+7", "-8", "stop", "end"], "turns": ["> ", "points 20\n> ", "points 0\n> ", "points 0\n> ", "points 7\n> ", "refused\n> ", "points 7\n> ", ""]}, {"lines": ["+100", "begin", "-60", "-60", "commit", "begin", "+1", "undo", "stop", "commit", "end"], "turns": ["> ", "points 100\n> ", "points 100\n> ", "points 40\n> ", "refused\n> ", "points 40\n> ", "points 40\n> ", "points 41\n> ", "points 40\n> ", "points 40\n> ", "refused\n> ", ""]}, {"lines": ["+1234", "begin", "stop", "begin", "+1", "commit", "+1", "stop", "end"], "turns": ["> ", "points 1234\n> ", "points 1234\n> ", "points 1234\n> ", "points 1234\n> ", "points 1235\n> ", "points 1235\n> ", "points 1236\n> ", "points 1236\n> ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])points -?\d+\n"><span>The number is not the one that the page wanted. After stop, is it the last number that counted? While begin is open nothing counts yet, commit makes it count, and undo goes back to the number at begin.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])refused\n"><span>Your program refused a line where the page wanted another answer. Are all points allowed to go, down to 0? And is begin closed after commit, undo and stop?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space.</span></template>
+<template data-task-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?![\s\S]*\bfopen\s*\()"><span>Your program is right for every line that the page typed. But it never opens a file with fopen: the points that count should be in points.txt, or they would be lost with the memory of the program.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does it check for NULL after each fopen?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after end. Stop reading there.</span></template>
+<template data-hint-general><span>Compare the questions and the last lines with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: changes that count together or not at all, and a file that brings back the last number that counted.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 34 task: changes that count together</a><a href="../">Back to Chapter 34 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

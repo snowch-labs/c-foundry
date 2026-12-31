@@ -292,6 +292,11 @@ const PART = process.env.PART || 'all';
       'parsing': async () => starters(),
       'queries': async () => starters(),
       'saving': async () => starters(),
+      'pages': async () => starters(),
+      'index': async () => starters(),
+      'query-plans': async () => starters(),
+      'recovery': async () => starters(),
+      'finish-database': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {

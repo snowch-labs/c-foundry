@@ -123,13 +123,13 @@ subprocess_run = subprocess.run
 
 class Choice(unittest.TestCase):
     folders = ['one', 'two', 'three']
-    every = ['one', 'two', 'three', 'pages', 'linux']
+    every = ['one', 'two', 'three', 'all-pages', 'linux']
 
     def test_one_chapter_alone(self):
         found, why = parts.choose(['site/chapters/two/lesson-1/index.html', 'course.sha256', 'pages.sha256'], self.folders)
-        self.assertEqual(found, ['two', 'pages', 'linux'])
+        self.assertEqual(found, ['two', 'all-pages', 'linux'])
         self.assertEqual(why, 'Only pages of two changed. Not run: one, three.')
-        self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'pages', 'linux'])
+        self.assertEqual(parts.choose(['site/chapters/two/index.html', 'site/chapters/one/index.html'], self.folders)[0], ['one', 'two', 'all-pages', 'linux'])
 
     def test_everything_else_runs_all(self):
         for files in (None, [], ['course.sha256'], ['site/chapters/pilot.mjs'], ['site/chapters/four/index.html'], ['site/c-foundry.css'],
@@ -140,22 +140,22 @@ class Choice(unittest.TestCase):
                 self.assertEqual(parts.choose(files, self.folders)[0], self.every)
 
     def test_a_line_break_in_a_name_adds_no_output(self):
-        for name in ('site/a\nparts=["pages", "linux"]', 'site/chapters/two/index.html\n', 'a\rb', 'a\u2028b'):
+        for name in ('site/a\nparts=["all-pages", "linux"]', 'site/chapters/two/index.html\n', 'a\rb', 'a\u2028b'):
             with patch.object(parts, 'changed', lambda base: [name]), patch('builtins.print'):
                 self.assertEqual(parts.plan('x').splitlines(), [
-                    'parts=' + json.dumps([*parts.chapters(), 'pages', 'linux']),
+                    'parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']),
                     'why=All parts run: a file with an unusual name is not a page of one chapter.'])
 
     def test_changed_files_come_from_git_and_are_unknown_when_it_fails(self):
         self.assertIsNone(parts.changed('no-such-commit'))
-        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'pages', 'linux']) + '\n', parts.plan('no-such-commit'))
-        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'pages', 'linux']) + '\n', parts.plan(None))
+        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']) + '\n', parts.plan('no-such-commit'))
+        self.assertIn('parts=' + json.dumps([*parts.chapters(), 'all-pages', 'linux']) + '\n', parts.plan(None))
 
 
 class Verdict(unittest.TestCase):
     def needs(self, **results):
         jobs = {name: {'result': 'success', 'outputs': {}} for name in ('inputs', 'site', 'licence', 'parts')}
-        jobs['site']['outputs'] = {'parts': '["values", "pages", "linux"]'}
+        jobs['site']['outputs'] = {'parts': '["values", "all-pages", "linux"]'}
         for name, result in results.items():
             jobs[name]['result'] = result
         return jobs
@@ -171,7 +171,7 @@ class Verdict(unittest.TestCase):
             self.assertIn(f'{name}: not there', parts.verdict(left))
 
     def test_needs_a_plan_with_the_shared_parts(self):
-        for outputs in ({}, {'parts': ''}, {'parts': '[]'}, {'parts': '["values", "pages"]'}):
+        for outputs in ({}, {'parts': ''}, {'parts': '[]'}, {'parts': '["values", "all-pages"]'}):
             needs = self.needs()
             needs['site']['outputs'] = outputs
             self.assertEqual(len(parts.verdict(needs)), 1)

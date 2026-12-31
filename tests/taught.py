@@ -70,7 +70,9 @@ def untaught(order):
                 seen |= set().union(*map(feats, given + blocks)) | words(intro) | words(shown[1] if shown else '')
                 given = tpl(raw, r'data-fix-source><code>(.*?)</code>')
             here = words(intro + ''.join(re.findall(r'<p data-fix-goal>.*?</p>', raw, re.S)))
-            answers = tpl(raw, r'<template data-(?:answer|step-answer)[^>]*>.*?<pre[^>]*>(.*?)</pre>')
+            # An answer can have several parts, one for each place that changes
+            answers = [part for template in re.findall(r'<template data-(?:answer|step-answer)[^>]*>(.*?)</template>', raw, re.S)
+                       for part in tpl(template, r'<pre[^>]*>(.*?)</pre>')]
             own = {name + '()' for source in given + answers for name in re.findall(r'\b([a-z_]\w*)\([^()]*\) \{', source)}
             for source in given + answers:
                 found += [(path.relative_to(R).as_posix(), what) for what in sorted(feats(source) - seen - here - own)]

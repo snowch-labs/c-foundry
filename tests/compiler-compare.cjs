@@ -44,7 +44,12 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'table/lesson-1', 'table/lesson-2', 'table/lesson-3', 'table/lesson-4', 'table/lesson-5', 'table/lesson-6',
   'parsing/lesson-1', 'parsing/lesson-2', 'parsing/lesson-3', 'parsing/lesson-4', 'parsing/lesson-5', 'parsing/lesson-6',
   'queries/lesson-1', 'queries/lesson-2', 'queries/lesson-3', 'queries/lesson-4', 'queries/lesson-5', 'queries/lesson-6',
-  'saving/lesson-1', 'saving/lesson-2', 'saving/lesson-3', 'saving/lesson-4', 'saving/lesson-5', 'saving/lesson-6'];
+  'saving/lesson-1', 'saving/lesson-2', 'saving/lesson-3', 'saving/lesson-4', 'saving/lesson-5', 'saving/lesson-6',
+  'pages/lesson-1', 'pages/lesson-2', 'pages/lesson-3', 'pages/lesson-4', 'pages/lesson-5', 'pages/lesson-6',
+  'index/lesson-1', 'index/lesson-2', 'index/lesson-3', 'index/lesson-4', 'index/lesson-5',
+  'query-plans/lesson-1', 'query-plans/lesson-2', 'query-plans/lesson-3', 'query-plans/lesson-4', 'query-plans/lesson-5',
+  'recovery/lesson-1', 'recovery/lesson-2', 'recovery/lesson-3', 'recovery/lesson-4', 'recovery/lesson-5', 'recovery/lesson-6',
+  'finish-database/lesson-1', 'finish-database/lesson-2', 'finish-database/lesson-3', 'finish-database/lesson-4', 'finish-database/lesson-5', 'finish-database/lesson-6'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs
