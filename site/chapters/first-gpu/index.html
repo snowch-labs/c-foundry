@@ -4,33 +4,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Chapter 41: Your first GPU program · C Foundry</title>
+<title>Chapter 45: Your first GPU program · C Foundry</title>
 <meta name="c-foundry-base" content="../../">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
-<link rel="stylesheet" href="../../shell/course-parts.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/code-runner.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/app-status.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/manuals.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/manual-reader.css?v=4140103450be">
-<link rel="stylesheet" href="../../shell/program-input.css?v=4140103450be">
-<link rel="stylesheet" href="../../c-foundry.css?v=4140103450be">
-<script src="../../theme.js?v=4140103450be"></script>
-<script type="module" src="../../app.mjs?v=4140103450be"></script>
+<link rel="stylesheet" href="../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../c-foundry.css?v=c5d8800b7682">
+<script src="../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../app.mjs?v=c5d8800b7682"></script>
 <header class="site-header"><a class="brand" href="../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main data-chapter-lessons>
 <p class="place"><a href="../../">Contents</a></p>
-<h1>Chapter 41: Your first GPU program</h1>
+<h1>Chapter 45: Your first GPU program</h1>
 <p class="lead">A GPU runs one function with many threads at once. Start such a function, give each thread its own part of the work, and bring the results back.</p>
 <p>You need <a href="../pointers/">Chapter 7</a> on pointers and <a href="../heap-memory/">Chapter 9</a> on memory. You do not need the chapters just before this one.</p>
 <p><strong>Before you build:</strong> the first build of this chapter downloads about 70 MB more than the other chapters, and needs much memory. It worked on an Android phone and an Android tablet, but it may not work on an older or smaller device. You can also read the lessons without a build: each one shows what its program prints.</p>
 <ol class="lessons">
-<li id="lesson-1" data-moved data-lesson="first-gpu-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">41.1</span> <span class="what"><span class="name">A function for the GPU</span> <span class="objective">Start a function on the GPU, and copy its result back.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-2" data-moved data-lesson="first-gpu-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">41.2</span> <span class="what"><span class="name">Many threads at once</span> <span class="objective">Let each thread work on a place of its own in an array.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-3" data-moved data-lesson="first-gpu-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">41.3</span> <span class="what"><span class="name">Threads in blocks</span> <span class="objective">Work out a number of its own for each thread of every block.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-4" data-moved data-lesson="first-gpu-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">41.4</span> <span class="what"><span class="name">More threads than places</span> <span class="objective">Ask for enough blocks, and let no thread go past the end of the array.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-5" data-moved data-lesson="first-gpu-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">41.5</span> <span class="what"><span class="name">There and back</span> <span class="objective">Give the GPU values to work on, and fetch the results.</span></span><span class="state" data-state></span></a></li>
-<li id="lesson-6" data-moved data-lesson="first-gpu-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">41.6</span> <span class="what"><span class="name">A write past the end</span> <span class="objective">Notice when a thread writes outside its array.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-1" data-moved data-lesson="first-gpu-1"><a href="lesson-1/"><span class="tick" aria-hidden="true"></span><span class="n">45.1</span> <span class="what"><span class="name">A function for the GPU</span> <span class="objective">Start a function on the GPU, and copy its result back.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-2" data-moved data-lesson="first-gpu-2"><a href="lesson-2/"><span class="tick" aria-hidden="true"></span><span class="n">45.2</span> <span class="what"><span class="name">Many threads at once</span> <span class="objective">Let each thread work on a place of its own in an array.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-3" data-moved data-lesson="first-gpu-3"><a href="lesson-3/"><span class="tick" aria-hidden="true"></span><span class="n">45.3</span> <span class="what"><span class="name">Threads in blocks</span> <span class="objective">Work out a number of its own for each thread of every block.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-4" data-moved data-lesson="first-gpu-4"><a href="lesson-4/"><span class="tick" aria-hidden="true"></span><span class="n">45.4</span> <span class="what"><span class="name">More threads than places</span> <span class="objective">Ask for enough blocks, and let no thread go past the end of the array.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-5" data-moved data-lesson="first-gpu-5"><a href="lesson-5/"><span class="tick" aria-hidden="true"></span><span class="n">45.5</span> <span class="what"><span class="name">There and back</span> <span class="objective">Give the GPU values to work on, and fetch the results.</span></span><span class="state" data-state></span></a></li>
+<li id="lesson-6" data-moved data-lesson="first-gpu-6"><a href="lesson-6/"><span class="tick" aria-hidden="true"></span><span class="n">45.6</span> <span class="what"><span class="name">A write past the end</span> <span class="objective">Notice when a thread writes outside its array.</span></span><span class="state" data-state></span></a></li>
 <li id="chapter-task" data-moved data-lesson="first-gpu-task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span> <span class="what"><span class="name">A discount for every price</span> <span class="objective">Write a kernel and its launch for the prices of a shop.</span></span><span class="state" data-state></span></a></li>
 <li id="write-it-yourself" data-optional data-lesson="first-gpu-write"><a href="write/"><span class="tick" aria-hidden="true"></span><span class="n">Extra</span> <span class="what"><span class="name">Write it yourself: who is an adult?</span> <span class="objective">Start from an empty file.</span></span> <span class="state" data-state></span></a></li>
 </ol>

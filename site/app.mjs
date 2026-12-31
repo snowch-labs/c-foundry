@@ -65,6 +65,10 @@ const LESSONS = {
   'chapters/columns/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/row-masks/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/column-totals/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/bit-packing/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/varints/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/byte-order/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/half-floats/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
@@ -340,8 +344,8 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
     return kept;
   },
 });
-// Why a page always builds with GCC. The pages of the part on SIMD say data-needs="simd".
-const whyGcc = () => document.querySelector('article[data-lesson]')?.dataset.needs === 'simd' ? 'because TinyCC does not have the SIMD instructions' : 'because the lesson needs GCC’s messages';
+// Why a page always builds with GCC. The pages of the parts on SIMD and on compact columns say data-needs="simd".
+const whyGcc = () => document.querySelector('article[data-lesson]')?.dataset.needs === 'simd' ? 'because TinyCC does not have the special instructions of this part' : 'because the lesson needs GCC’s messages';
 function showCompiler() {
   const gpu = document.querySelector('article[data-lesson]')?.dataset.compiler === 'gpu';
   const fixed = lessonNeedsGcc();

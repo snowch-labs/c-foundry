@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>42.3 A number that does not end · Chapter 42 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
+<script src="../../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 42: Numbers of any length</a> <span>Lesson 3 of 6</span></p>
+<article id="lesson-3" data-lesson="varints-3" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">42.3 A number that does not end</h1>
+<div class="intro">
+<p>A program that waits for a byte below 128 trusts the file. But a file can be cut short, or damaged. Then the program would read past the end of its data, and take whatever is there as part of the number.</p>
+<p>So get, in get.c, has two limits. It looks at no more bytes than there are, and at no more than 5, as a uint32_t never needs more. If no byte ends the number by then, get hands back 0.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-varints-3">main.c<span class="visually-hidden"> for lesson 42.3</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 42.3</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45</pre>
+<textarea id="code-varints-3" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="45" aria-describedby="position-varints-3">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;get.h&quot;
+
+int main(void) {
+    uint8_t whole[2] = {172, 2};
+    uint8_t cut[1] = {172};
+    uint8_t bad[6] = {255, 255,
+        255, 255, 255, 255};
+    uint32_t x;
+    printf(&quot;Whole: %d\n&quot;,
+           get(whole, 2, &amp;x));
+    printf(&quot;Cut short: %d\n&quot;,
+           get(cut, 1, &amp;x));
+    printf(&quot;Too long: %d\n&quot;,
+           get(bad, 6, &amp;x));
+    return 0;
+}
+
+#file get.h
+#include &lt;stdint.h&gt;
+
+int get(uint8_t *b, int room,
+        uint32_t *x);
+
+#file get.c
+#include &quot;get.h&quot;
+
+// Reads a varint from b, which has
+// room bytes. Hands back how many
+// it used, or 0 for a number that
+// does not end, or is longer than 5
+int get(uint8_t *b, int room,
+        uint32_t *x) {
+    *x = 0;
+    for (int i = 0; i &lt; room &amp;&amp;
+         i &lt; 5; i++) {
+        uint32_t v = b[i] &amp; 127;
+        *x = *x | (v &lt;&lt; (7 * i));
+        if (b[i] &lt; 128) {
+            return i + 1;
+        }
+    }
+    return 0;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-varints-3" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-varints-3" data-predict data-answer="B" data-answer-text="Cut short: 0">
+<p><span class="lesson-question" id="question-varints-3">What does the second line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-varints-3">
+<label class="lesson-choice"><input type="radio" name="predict-varints-3" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Cut short: 1</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-varints-3" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Cut short: 0</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-varints-3" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Cut short: 44</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> get has looked at one byte. But 172 does not end the number, so that byte is no varint by itself.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The only byte is 172, which says that more follows. Nothing follows, so there is no whole number.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 44 is what the 7 bits of that byte hold. It is only a part, and get hands back a count of bytes, not the number.</template>
+<template data-feedback=""><strong>Answer: 0.</strong> The loop ends without a byte below 128, and get hands back 0.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which of the two limits stops each loop?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 42.3</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-varints-3">Output<span class="visually-hidden"> of lesson 42.3</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-varints-3">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Whole: 2
+Cut short: 0
+Too long: 0</pre>
+<div class="table-box"><table><caption>What stops get</caption><thead><tr><th scope="col">Bytes</th><th scope="col">Room</th><th scope="col">Stops because</th><th scope="col">Hands back</th></tr></thead><tbody><tr><td>172, 2</td><td>2</td><td>2 ends the number</td><td>2</td></tr>
+<tr><td>172</td><td>1</td><td>no byte is left</td><td>0</td></tr>
+<tr><td>six times 255</td><td>6</td><td>5 bytes are the most</td><td>0</td></tr></tbody></table></div>
+<p>0 can stand for a fault, because a varint always has one byte or more. The caller must look at the answer before it uses x or goes on to the next number.</p>
+<p>This is the rule of <a href="../../files/lesson-6/">Lesson 13.6</a> and <a href="../../saving/lesson-4/">Lesson 30.4</a> again: check what comes from a file before you use it.</p>
+<h3>Watch for</h3>
+<p>Without the limit of 5, the 6th group would move 35 places to the left. For a number of 32 bits, C does not say what comes out. So the limit also keeps the program correct.</p>
+<p class="takeaway"><strong>Remember:</strong> Give a reader the number of bytes that are left. It stops there, and says when a number has no end.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change the room on line 11 of main.c to 1, and predict the first line.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-varints-3" data-fix data-fix-no-warnings data-fix-variant-pattern="uint8_t\ b\[4\]\ =\ \{200,\ 130,\ 5,\ 0\};" data-fix-variant-replacement="uint8_t b[4] = {200, 7, 5, 0};" data-fix-variant-find="the line uint8_t b[4] = {200, 130, 5, 0};" data-fix-variant-change="the second byte to 7, so that the number ends there" aria-label="Fix this code">
+<p data-fix-goal>The varint has 3 bytes. When only 1 or 2 of them were read, size should hand back 0. Output shows 3 each time.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>1 read: 0
+2 read: 0
+3 read: 3</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+// How many bytes the varint at b
+// has. 0 if it does not end within
+// room bytes.
+int size(uint8_t *b, int room) {
+    int i = 0;
+    while (b[i] &gt; 127) {
+        i++;
+        if (room == 0) {
+            return 0;
+        }
+    }
+    return i + 1;
+}
+
+int main(void) {
+    // Only the first n bytes were
+    // read from the file
+    uint8_t b[4] = {200, 130, 5, 0};
+    for (int n = 1; n &lt; 4; n++) {
+        printf(&quot;%d read: %d\n&quot;, n,
+               size(b, n));
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>1 read: 0
+2 read: 2
+3 read: 2</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line uint8_t b[4] = {200, 130, 5, 0};</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the second byte to 7, so that the number ends there, and Output did not show what it should then. Keep the rest of the program as it is. Does size stop when it has looked at all the bytes that were read?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])1\ read:\ 3\
+2\ read:\ 3\
+3\ read:\ 3(?![\s\S])" data-when-source="room == 0">Line 11 asks whether there was any room at all, and there always is. The next byte to look at is b[i]. When is it no longer one of the bytes that were read?</template>
+<template data-hint-general>Bytes 0 to room - 1 were read. For which i must size stop?</template>
+<template data-fix-pass>size now looks only at bytes that were read, and says when the number has no end.</template>
+<template data-answer data-answer-lines="11"><p>Compare i with the room:</p>
+<pre class="code-block">        if (i == room) {</pre>
+<p>When i is as large as the room, b[i] is the first byte that was not read.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 42.3 done.</strong></p><a class="button primary done-next" href="../lesson-4/">Next: 42.4 Gaps are smaller than ids</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-2/">Previous: 42.2 Read them back</a><a rel="next" href="../lesson-4/">Next: 42.4 Gaps are smaller than ids</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

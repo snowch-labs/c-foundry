@@ -4,22 +4,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Write it yourself: who is an adult? · Chapter 41 · C Foundry</title>
+<title>Write it yourself: who is an adult? · Chapter 45 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
-<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
-<script src="../../../theme.js?v=4140103450be"></script>
-<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
+<script src="../../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
-<p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Optional</span></p>
+<p class="place" id="lesson-place"><a href="../">Chapter 45: Your first GPU program</a> <span>Optional</span></p>
 <article id="write-it-yourself" data-lesson="first-gpu-write" data-timeout="30" data-typed="number" data-compiler="gpu" class="pilot-lesson">
 <h1 aria-describedby="lesson-place">Write it yourself: who is an adult?</h1>
 <div class="intro">
@@ -44,7 +44,7 @@ Adult: 0 1 1</pre></div>
 int main(void) {
     return 0;
 }</pre></div></details>
-<details class="step-more"><summary>Hint 2: the kernel</summary><p>The kernel gets the address in GPU memory and the number of ages. Each thread works out its place and tests it, as in <a href="../lesson-4/">Lesson 41.4</a>. Then an if and an else store the 1 or the 0.</p></details>
+<details class="step-more"><summary>Hint 2: the kernel</summary><p>The kernel gets the address in GPU memory and the number of ages. Each thread works out its place and tests it, as in <a href="../lesson-4/">Lesson 45.4</a>. Then an if and an else store the 1 or the 0.</p></details>
 <details class="step-more"><summary>Hint 3: the number of blocks</summary><p>For blocks of 8 threads, add 7 to the number of ages before you divide by 8. So 11 ages get 2 blocks.</p></details>
 <details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
 // kernel: 1 or 0 for one age
@@ -62,8 +62,8 @@ int main(void) {
 <ul>
 <li>A loop that asks again until a value says stop (<a href="../../decisions-loops/lesson-6/">Lesson 3.6</a>)</li>
 <li>An array and a loop over it (<a href="../../arrays-text/lesson-2/">Lesson 5.2</a>)</li>
-<li>Enough blocks, and a test at the end of the array (<a href="../lesson-4/">Lesson 41.4</a>)</li>
-<li>A copy to the GPU and a copy back (<a href="../lesson-5/">Lesson 41.5</a>)</li>
+<li>Enough blocks, and a test at the end of the array (<a href="../lesson-4/">Lesson 45.4</a>)</li>
+<li>A copy to the GPU and a copy back (<a href="../lesson-5/">Lesson 45.5</a>)</li>
 </ul>
 <p>The first lines of your program include <code>stdio.h</code> for printf and scanf, and <code>gpu.h</code> for the words of the GPU. The compiler reads the program as C++. There an array works as before, but a pointer does not take the address from malloc by itself.</p>
 <p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
@@ -144,7 +144,7 @@ int main(void) {
 <template data-task-pass><span>You wrote a whole GPU program from an empty file. A database marks the rows that a query wants in the same way: a 1 for each row that fits.</span></template>
 </article>
 <p class="small" data-gpu-words>The GPU on this page is simulated, so a run says nothing about the speed of a real GPU. The words for the GPU in these programs come from CUDA, NVIDIA’s language for GPU programs. This project is independent of NVIDIA.</p>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 41 task: a discount for every price</a><a href="../">Back to Chapter 41 lessons</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 45 task: a discount for every price</a><a href="../">Back to Chapter 45 lessons</a></nav>
 </main>
 <footer>
 <details class="source-details">

@@ -54,7 +54,11 @@ const PAGES = ['first-program/lesson-1', 'first-program/lesson-2', 'first-progra
   'processor-choice/lesson-1', 'processor-choice/lesson-2', 'processor-choice/lesson-3', 'processor-choice/lesson-4', 'processor-choice/lesson-5', 'processor-choice/lesson-6', 'processor-choice/lesson-7',
   'columns/lesson-1', 'columns/lesson-2', 'columns/lesson-3', 'columns/lesson-4', 'columns/lesson-5',
   'row-masks/lesson-1', 'row-masks/lesson-2', 'row-masks/lesson-3', 'row-masks/lesson-4', 'row-masks/lesson-5',
-  'column-totals/lesson-1', 'column-totals/lesson-2', 'column-totals/lesson-3', 'column-totals/lesson-4', 'column-totals/lesson-5'];
+  'column-totals/lesson-1', 'column-totals/lesson-2', 'column-totals/lesson-3', 'column-totals/lesson-4', 'column-totals/lesson-5',
+  'bit-packing/lesson-1', 'bit-packing/lesson-2', 'bit-packing/lesson-3', 'bit-packing/lesson-4', 'bit-packing/lesson-5', 'bit-packing/lesson-6',
+  'varints/lesson-1', 'varints/lesson-2', 'varints/lesson-3', 'varints/lesson-4', 'varints/lesson-5', 'varints/lesson-6',
+  'byte-order/lesson-1', 'byte-order/lesson-2', 'byte-order/lesson-3', 'byte-order/lesson-4', 'byte-order/lesson-5',
+  'half-floats/lesson-1', 'half-floats/lesson-2', 'half-floats/lesson-3', 'half-floats/lesson-4', 'half-floats/lesson-5'];
 const lessonId = page => page.replace('/lesson-', '-').replace('/task', '-task');
 // An edit the lesson text describes but try-it-edits.json does not list,
 // because it reads a value that is not defined. The fix steps' programs

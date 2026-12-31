@@ -127,6 +127,20 @@
       ]
     },
     {
+      "title": "Compact columns",
+      "summary": "Store the columns of your database in fewer bytes, and let newer instructions pack and unpack them in fewer steps.",
+      "chapters": [
+        {"folder": "bit-packing", "title": "Packing numbers into bits",
+         "summary": "Store a column in fewer bits, and unpack eight values with one instruction."},
+        {"folder": "varints", "title": "Numbers of any length",
+         "summary": "Write small numbers in few bytes and large ones in more, and find how many bits a number needs."},
+        {"folder": "byte-order", "title": "Files from other machines",
+         "summary": "Read a file that was written in the other order of bytes, and turn four numbers around with one instruction."},
+        {"folder": "half-floats", "title": "Half-size floats",
+         "summary": "Store numbers with a fraction in 16 bits, and say what precision is lost."}
+      ]
+    },
+    {
       "title": "The database on a GPU",
       "summary": "Write GPU programs in C, and let the GPU choose, group and join your rows.",
       "chapters": [

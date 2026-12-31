@@ -20,6 +20,8 @@ def un(raw):
 def feats(src):
     code=re.sub(r'//[^\n]*|/\*.*?\*/','',src,flags=re.S); strs=''.join(re.findall(r'"(?:\\.|[^"\\\n])*"',code)); bare=re.sub(r'"(?:\\.|[^"\\\n])*"','""',code); bare=re.sub(r"'(?:\\.|[^'\\])'","'c'",bare)
     own=set(re.findall(r'(?m)^(?:static |const |struct |enum |unsigned |long )*\w+ \**(\w+)\(',bare))
+    # A variable with the address of a function is called by its own name
+    own|=set(re.findall(r'\(\*(\w+)\)\s*\(',bare))
     s={k for k,r in F.items() if r.search(bare)}
     s|={m+'()' for m in re.findall(r'\b([a-z_]\w*)\s*\(',bare) if m not in own and m not in 'if while for switch return sizeof'.split()}
     s|={'fmt '+re.sub(r'\d+(?=[a-z])','N',m) for m in re.findall(r'%[-+0 #]*\d*(?:\.\d+)?(?:hh|h|ll|l|z)?[a-zA-Z\[]',strs)}|{'esc '+m for m in re.findall(r'\\[a-z0"\\]',strs)}

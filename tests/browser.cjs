@@ -47,6 +47,10 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'columns-1', 'columns-2', 'columns-3', 'columns-4', 'columns-5', 'columns-task',
   'row-masks-1', 'row-masks-2', 'row-masks-3', 'row-masks-4', 'row-masks-5', 'row-masks-task',
   'column-totals-1', 'column-totals-2', 'column-totals-3', 'column-totals-4', 'column-totals-5', 'column-totals-task',
+  'bit-packing-1', 'bit-packing-2', 'bit-packing-3', 'bit-packing-4', 'bit-packing-5', 'bit-packing-6', 'bit-packing-task',
+  'varints-1', 'varints-2', 'varints-3', 'varints-4', 'varints-5', 'varints-6', 'varints-task',
+  'byte-order-1', 'byte-order-2', 'byte-order-3', 'byte-order-4', 'byte-order-5', 'byte-order-task',
+  'half-floats-1', 'half-floats-2', 'half-floats-3', 'half-floats-4', 'half-floats-5', 'half-floats-task',
   'first-gpu-1', 'first-gpu-2', 'first-gpu-3', 'first-gpu-4', 'first-gpu-5', 'first-gpu-6', 'first-gpu-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
@@ -257,9 +261,9 @@ async function verify(browser) {
     await context.close();
   }
 
-  // The part with the lesson to continue with is open. The last chapter is in the eighth part.
+  // The part with the lesson to continue with is open. The last chapter is in the ninth part.
   {
-    const last = LESSONS.at(-1).replace('-task', ''), part = 7;
+    const last = LESSONS.at(-1).replace('-task', ''), part = 8;
     const {context, page, errors} = await open(browser, {records: Object.fromEntries(LESSONS.filter(id => !id.startsWith(last)).map(id => [id, {done: true}]))});
     await page.goto(root);
     await page.locator('main > details.home-part').nth(part).locator(`[data-chapter="${last}"]`).waitFor();
@@ -312,8 +316,8 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 42 is planned');
-    assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
+    assert.equal(done.title, 'Chapter 46 is planned');
+    assert.equal(done.action, 'Review Chapter 45 | Review Chapter 45: Your first GPU program');
     assert.equal(done.href, 'chapters/first-gpu/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());
     assert.equal(done.progress, `${LESSONS.length} of ${LESSONS.length} lessons and chapter tasks done · your progress is kept in this browser`);

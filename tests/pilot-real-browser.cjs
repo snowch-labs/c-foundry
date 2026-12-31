@@ -302,6 +302,10 @@ const PART = process.env.PART || 'all';
       'columns': async () => starters(),
       'row-masks': async () => starters(),
       'column-totals': async () => starters(),
+      'bit-packing': async () => starters(),
+      'varints': async () => starters(),
+      'byte-order': async () => starters(),
+      'half-floats': async () => starters(),
       'first-gpu': async () => starters(),
     };
     const chapterChecks = async name => {
