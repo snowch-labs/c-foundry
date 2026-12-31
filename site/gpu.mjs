@@ -1,4 +1,4 @@
-// The simulated GPU for the lessons that teach it (Chapter 41). Its files and the
+// The simulated GPU for the lessons that teach it (Chapter 45). Its files and the
 // compiler Clang are in runtime-linux's add-on sets gpu and clang. The first GPU build
 // in a Linux puts the files of gpu into it, and Linux fetches Clang while the compiler
 // runs. The lesson says so, with the size, before its first build.

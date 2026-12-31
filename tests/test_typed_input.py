@@ -383,7 +383,8 @@ class DamagedFile(unittest.TestCase):
     def test_begin_and_commit_are_refused_until_a_file_is_open(self):
         databases = [task for task in TASKS if 'name[0] ==' in task['solutions'][0] and 'int begin(struct club *c)' in task['solutions'][0]]
         self.assertEqual([task['lesson'] for task in databases], [name + '-task' for name in (
-            'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals')])
+            'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals',
+            'bit-packing', 'varints', 'byte-order', 'half-floats')])
         for task in databases:
             with self.subTest(task['lesson']), tempfile.TemporaryDirectory() as folder:
                 sources = write_program(folder, task['solutions'][0])

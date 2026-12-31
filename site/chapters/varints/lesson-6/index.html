@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>42.6 Wrong, and no message · Chapter 42 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
+<script src="../../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 42: Numbers of any length</a> <span>Lesson 6 of 6</span></p>
+<article id="lesson-6" data-lesson="varints-6" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">42.6 Wrong, and no message</h1>
+<div class="intro">
+<p>PDEP stops a program on a processor without BMI2, with Illegal instruction. That is bad, but nobody can miss it. LZCNT is worse. A processor without it knows the same bytes as an older instruction, BSR, and runs that one.</p>
+<p>BSR gives the place of the highest 1, and not the number of zeros in front. No processor of this kind is here, so old_one, in zeros.c, works out what BSR would give. main uses both answers as if they came from LZCNT.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-varints-6">main.c<span class="visually-hidden"> for lesson 42.6</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 42.6</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</pre>
+<textarea id="code-varints-6" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="42" aria-describedby="position-varints-6">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;zeros.h&quot;
+
+int main(void) {
+    if (__builtin_cpu_supports(
+            &quot;lzcnt&quot;)) {
+        printf(&quot;New width: %d\n&quot;,
+               32 - new_one(300));
+    }
+    printf(&quot;Old width: %d\n&quot;,
+           32 - old_one(300));
+    return 0;
+}
+
+#file zeros.h
+#include &lt;stdint.h&gt;
+
+int new_one(uint32_t x);
+int old_one(uint32_t x);
+
+#file zeros.c
+#include &lt;x86gprintrin.h&gt;
+#include &quot;zeros.h&quot;
+
+// What LZCNT gives
+__attribute__((target(&quot;lzcnt&quot;)))
+int new_one(uint32_t x) {
+    return _lzcnt_u32(x);
+}
+
+// What an older processor makes of
+// the same instruction: the place
+// of the highest 1
+int old_one(uint32_t x) {
+    int place = 0;
+    while (x &gt; 1) {
+        x = x &gt;&gt; 1;
+        place++;
+    }
+    return place;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-varints-6" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-varints-6" data-predict data-answer="B" data-answer-text="Old width: 24">
+<p><span class="lesson-question" id="question-varints-6">300 needs 9 bits. What does a program on the older processor show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-varints-6">
+<label class="lesson-choice"><input type="radio" name="predict-varints-6" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Old width: 9</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-varints-6" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Old width: 24</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-varints-6" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>It stops with Illegal instruction.</span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> That is right, and it is what LZCNT leads to. But BSR gives 8 for 300, and not 23.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> The highest 1 of 300 is at place 8. The program takes that for the zeros in front, and 32 - 8 is 24.</template>
+<template data-feedback="C"><strong>You chose C.</strong> That would be so for PDEP or SSE4.1. The bytes of LZCNT are also a valid older instruction, so nothing stops.</template>
+<template data-feedback=""><strong>Answer: 24.</strong> 32 - 8 is 24, and nothing says that this is wrong.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which of the two numbers is wrong?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 42.6</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-varints-6">Output<span class="visually-hidden"> of lesson 42.6</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-varints-6">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>New width: 9
+Old width: 24</pre>
+<div class="table-box"><table><caption>300 on two processors</caption><thead><tr><th scope="col"></th><th scope="col">The instruction gives</th><th scope="col">The program shows</th></tr></thead><tbody><tr><td>with LZCNT</td><td>23 zeros</td><td>9 bits</td></tr>
+<tr><td>without it</td><td>place 8</td><td>24 bits</td></tr></tbody></table></div>
+<p>A file written with such a width would be damaged, and nobody would know why. So the question to the processor is not only there to prevent a stop. It also keeps results right.</p>
+<p>A test that compares both versions finds the fault, but only on such a computer (<a href="../../processor-choice/lesson-6/">Lesson 37.6</a>).</p>
+<h3>Watch for</h3>
+<p>Without target("lzcnt"), GCC has a safe way: __builtin_clz works on every processor, as GCC knows what BSR gives. But it is not defined for 0, and _lzcnt_u32 gives 32 there.</p>
+<p class="takeaway"><strong>Remember:</strong> A missing instruction does not always stop the program. Ask for the exact name before you use it.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change both numbers 300, on lines 8 and 11 of main.c, to 1. Predict both lines.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-varints-6" data-fix data-fix-no-warnings data-fix-variant-pattern="\{2014,\ 1,\ 1\}\};" data-fix-variant-replacement="{2014, 1, 0}};" data-fix-variant-find="the line {2014, 1, 1}};" data-fix-variant-change="the second computer to one without LZCNT" aria-label="Fix this code">
+<p data-fix-goal>The computer of 2010 has SSE4.2, but no LZCNT, so it needs the plain version. Output says LZCNT for both.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>2010: plain
+2014: LZCNT</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// What two computers answered: 1
+// for yes
+struct computer {
+    int year;
+    int sse42;
+    int lzcnt;
+};
+
+// The version for computer c
+char *version(struct computer *c) {
+    if (c-&gt;sse42 == 1) {
+        return &quot;LZCNT&quot;;
+    }
+    return &quot;plain&quot;;
+}
+
+int main(void) {
+    struct computer c[2] = {
+        {2010, 1, 0},
+        {2014, 1, 1}};
+    for (int i = 0; i &lt; 2; i++) {
+        printf(&quot;%d: %s\n&quot;,
+               c[i].year,
+               version(&amp;c[i]));
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>2010: plain
+2014: plain</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line {2014, 1, 1}};</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the second computer to one without LZCNT, and Output did not show what it should then. Keep the rest of the program as it is. Does version ask for the instruction that it is going to use?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])2010:\ LZCNT\
+2014:\ LZCNT(?![\s\S])" data-when-source="c-&gt;sse42 == 1">Line 13 asks about SSE4.2, which is older than LZCNT. The computer of 2010 has the one and not the other. Which answer matters here?</template>
+<template data-hint-general>Two answers are stored for each computer. Which one belongs to the version LZCNT?</template>
+<template data-fix-pass>version now asks for the very instruction that it uses.</template>
+<template data-answer data-answer-lines="13"><p>Ask about LZCNT itself:</p>
+<pre class="code-block">    if (c-&gt;lzcnt == 1) {</pre>
+<p>A yes for one name says nothing certain about another.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 42.6 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 42 task: ids in one byte each</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-5/">Previous: 42.5 The width in one step</a><a rel="next" href="../task/">Next: Chapter 42 task: ids in one byte each</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

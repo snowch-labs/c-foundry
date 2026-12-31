@@ -153,6 +153,10 @@ LESSON_PAGES = {
     'columns': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'row-masks': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'column-totals': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'bit-packing': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'varints': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'byte-order': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'half-floats': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
@@ -194,7 +198,11 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'columns': 'Chapter 38: Columns side by side',
                   'row-masks': 'Chapter 39: Choosing rows with a mask',
                   'column-totals': 'Chapter 40: Adding up a column',
-                  'first-gpu': 'Chapter 41: Your first GPU program'}
+                  'bit-packing': 'Chapter 41: Packing numbers into bits',
+                  'varints': 'Chapter 42: Numbers of any length',
+                  'byte-order': 'Chapter 43: Files from other machines',
+                  'half-floats': 'Chapter 44: Half-size floats',
+                  'first-gpu': 'Chapter 45: Your first GPU program'}
 
 
 # Lessons after a chapter's task that nobody has to do. The chapter does not count them.
@@ -668,7 +676,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'bit-packing', 'varints', 'byte-order', 'half-floats', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
         lessons |= {lesson['id']: lesson for chapter in OPTIONAL_LESSONS for lesson in parse_pages(optional_paths(chapter))[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
@@ -1217,7 +1225,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'first-gpu'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'bit-packing', 'varints', 'byte-order', 'half-floats', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1352,7 +1360,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 244)
+        self.assertEqual(found, 266)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1403,6 +1411,10 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('columns-%d' % n for n in range(1, 6)),
             *('row-masks-%d' % n for n in range(1, 6)),
             *('column-totals-%d' % n for n in range(1, 6)),
+            *('bit-packing-%d' % n for n in range(1, 7)),
+            *('varints-%d' % n for n in range(1, 7)),
+            *('byte-order-%d' % n for n in range(1, 6)),
+            *('half-floats-%d' % n for n in range(1, 6)),
             *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
@@ -1456,7 +1468,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7, 7.8 and 15.1 to 15.6 re-run with a changed value.
-        self.assertEqual(typed, 237)
+        self.assertEqual(typed, 259)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be

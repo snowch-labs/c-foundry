@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>41.5 There and back · Chapter 41 · C Foundry</title>
+<title>45.5 There and back · Chapter 45 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
-<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
-<script src="../../../theme.js?v=4140103450be"></script>
-<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
+<script src="../../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
-<p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Lesson 5 of 6</span></p>
+<p class="place" id="lesson-place"><a href="../">Chapter 45: Your first GPU program</a> <span>Lesson 5 of 6</span></p>
 <article id="lesson-5" data-lesson="first-gpu-5" data-compiler="gpu" class="pilot-lesson">
-<h1 aria-describedby="lesson-place">41.5 There and back</h1>
+<h1 aria-describedby="lesson-place">45.5 There and back</h1>
 <div class="intro">
 <p>A kernel can only work on values in GPU memory. Lines 13 and 14 copy the array a there. The first address says where the bytes go, and the second one where they come from.</p>
 <p>The kernel doubles each value. Line 16 shows the first value of a before the copy back, and line 19 shows it after.</p>
@@ -32,7 +32,7 @@
 <h2 class="step-title" id="step-1">Read the program and guess</h2>
 <div class="step-body">
 <div class="lesson-card lesson-code">
-<div class="bar"><label for="code-first-gpu-5">main.cu<span class="visually-hidden"> for lesson 41.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 41.5</span></button></div>
+<div class="bar"><label for="code-first-gpu-5">main.cu<span class="visually-hidden"> for lesson 45.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 45.5</span></button></div>
 <div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
 2
 3
@@ -101,9 +101,9 @@ int main(void) {
 <div class="step-body">
 <p>When does the array a change? The first GPU build on a device downloads about 70 MB. Without a build, the next step shows what the program prints.</p>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 41.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 45.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h3 class="output-title" id="output-first-gpu-5">Output<span class="visually-hidden"> of lesson 41.5</span></h3>
+<h3 class="output-title" id="output-first-gpu-5">Output<span class="visually-hidden"> of lesson 45.5</span></h3>
 <p class="page-note" data-stale hidden></p>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-first-gpu-5">Output appears here after you build and run.</pre>
 <p class="page-note" data-hint hidden></p>
@@ -184,7 +184,7 @@ int main(void) {
 <p>The address that the bytes go to comes first. For this copy that is the one in GPU memory.</p></template>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
-<div class="lesson-done" data-donebar hidden><p><strong>Lesson 41.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 41.6 A write past the end</a></div>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 45.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 45.6 A write past the end</a></div>
 </div>
 </li>
 </ol>
@@ -192,7 +192,7 @@ int main(void) {
 </div>
 </article>
 <p class="small" data-gpu-words>The GPU on this page is simulated, so a run says nothing about the speed of a real GPU. The words for the GPU in these programs come from CUDA, NVIDIA’s language for GPU programs. This project is independent of NVIDIA.</p>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 41.4 More threads than places</a><a rel="next" href="../lesson-6/">Next: 41.6 A write past the end</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 45.4 More threads than places</a><a rel="next" href="../lesson-6/">Next: 45.6 A write past the end</a></nav>
 </main>
 <footer>
 <details class="source-details">

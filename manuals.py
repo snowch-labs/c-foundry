@@ -33,6 +33,8 @@ DEBUG = 'GDB, the debugger'
 GPU = 'Programs for the GPU'
 CUDA_DOCS = 'https://docs.nvidia.com/cuda/cuda-programming-guide/index.html'
 SIMD = 'Several values at once'
+PACK = 'Numbers in fewer bytes'
+GCC_DOCS = 'https://gcc.gnu.org/onlinedocs/gcc-12.2.0/gcc/'
 INTEL_DOCS = 'https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html'
 ARM_DOCS = 'https://developer.arm.com/architectures/instruction-sets/intrinsics/'
 GDB_DOCS = 'https://sourceware.org/gdb/current/onlinedocs/gdb.html/'
@@ -88,6 +90,13 @@ def simd(name, title, what, example, lanes, shows, head='emmintrin.h', **more):
     whole = f'#include <stdio.h>\n#include <{head}>\n' + (f'__attribute__((target("{target}")))\n' if target else '') + 'void work(void) {\n' + body + '\n}\nint main(void) {\n    work();\n    return 0;\n}\n'
     docs = INTEL_DOCS + '#text=' + name
     return {'id': name, 'group': SIMD, 'name': title, 'what': what, 'example': example, 'code': rf'\b{name}\b', 'manual': 'Intel', 'docs': docs, 'head': head, 'program': whole, 'shows': shows, **more}
+
+
+def bits(name, title, what, example, shows, target, sign='%x', **more):
+    """An instruction for the bits of one number. The tests run the example, which puts its result in y."""
+    whole = (f'#include <stdio.h>\n#include <x86gprintrin.h>\n__attribute__((target("{target}")))\nvoid work(void) {{\n    {example}\n    printf("{sign}\\n", y);\n}}\n'
+             'int main(void) {\n    work();\n    return 0;\n}\n')
+    return {'id': name, 'group': PACK, 'name': title, 'what': what, 'example': example, 'code': rf'\b{name}\b', 'manual': 'Intel', 'docs': INTEL_DOCS + '#text=' + name, 'head': 'x86gprintrin.h', 'program': whole, 'shows': shows, **more}
 
 
 def neon(name, title, what, example):
@@ -162,7 +171,7 @@ ENTRIES = [
              note='To calculate with large numbers, one of the numbers must be a long long too.', code=r'\blong long\b', words='variable large big overflow'),
     language('unsigned-char', KEEP, 'unsigned char name = number', 'Makes a small variable for a whole number from 0 to 255.',
              'unsigned char light = 200;', 'Integer Types', after='printf("%d\\n", light);', shows='200\n', code=r'\bunsigned char\b', words='variable byte small'),
-    {'id': 'fixed-width', 'group': KEEP, 'name': 'uint8_t, uint32_t', 'what': 'Unsigned whole numbers of exactly 8 or 32 bits.',
+    {'id': 'fixed-width', 'group': KEEP, 'name': 'uint8_t, uint16_t, uint32_t, uint64_t', 'what': 'Unsigned whole numbers of exactly 8, 16, 32 or 64 bits.',
      'example': 'uint32_t n = 0x12345678;', 'note': 'A uint8_t is one byte, and a uint32_t is four bytes.', 'after': 'printf("%x\\n", n);', 'shows': '12345678\n',
      'head': 'stdint.h', 'code': r'\buint(?:8|16|32|64)_t\b', 'manual': 'Linux', 'words': 'byte bits exact size stdint'},
     {'id': 'size_t', 'group': KEEP, 'name': 'size_t', 'what': 'The type of a size: a whole number that is never below 0. sizeof and strlen hand it back.',
@@ -445,6 +454,34 @@ ENTRIES = [
     neon('vld1q_s32', 'vld1q_s32(address)', 'Loads four int values into the lanes of an int32x4_t.', 'int32x4_t x = vld1q_s32(a);'),
     neon('vaddq_s32', 'vaddq_s32(x, y)', 'Adds four pairs of int values, lane by lane.', 'x = vaddq_s32(x, y);'),
     neon('vst1q_s32', 'vst1q_s32(address, value)', 'Stores the four lanes in memory.', 'vst1q_s32(a, x);'),
+    bits('_pdep_u32', '_pdep_u32(x, mask)', 'Spreads bits: gives the lowest bits of x, in order, to the places where the mask has a 1.', 'unsigned int y =\n    _pdep_u32(0x79, 0x0f0f);', '709\n', 'bmi2',
+         note='Only for processors with BMI2.', words='pdep spread unpack deposit bmi2'),
+    bits('_pdep_u64', '_pdep_u64(x, mask)', 'The same as _pdep_u32, for numbers of 64 bits.', 'unsigned long y =\n    _pdep_u64(0x79, 0x0f0f);', '709\n', 'bmi2', sign='%lx',
+         note='Only for processors with BMI2.', words='pdep spread unpack deposit bmi2'),
+    bits('_pext_u32', '_pext_u32(x, mask)', 'Collects bits: takes those of x where the mask has a 1, and puts them side by side.', 'unsigned int y =\n    _pext_u32(0x0709, 0x0f0f);', '79\n', 'bmi2',
+         note='Only for processors with BMI2.', words='pext collect pack extract bmi2'),
+    bits('_lzcnt_u32', '_lzcnt_u32(x)', 'Counts the bits 0 in front of the highest 1 of a number of 32 bits. For 0 it gives 32.', 'unsigned int y =\n    _lzcnt_u32(300);', '23\n', 'lzcnt', sign='%u',
+         note='On a processor without LZCNT it gives another number, and no message.', words='lzcnt zeros width count'),
+    {'id': '__builtin_bswap32', 'group': PACK, 'name': '__builtin_bswap32(x)', 'what': 'Turns the four bytes of a number around.', 'example': 'unsigned int y =\n    __builtin_bswap32(0x12345678);', 'after': 'printf("%x\\n", y);',
+     'shows': '78563412\n', 'code': r'\b__builtin_bswap32\b', 'manual': 'GCC', 'docs': GCC_DOCS + 'Other-Builtins.html', 'note': 'It works on every processor. It is part of GCC, and not of C.', 'words': 'byte order endian swap turn'},
+    {'id': 'optimize', 'group': SIMD, 'name': 'optimize("O1")', 'what': 'Asks GCC to improve one function, so that it needs fewer instructions.', 'example': '__attribute__((optimize("O1")))\nint work(int n) {\n    return n + 1;\n}', 'code': r'\boptimize\("',
+     'manual': 'GCC', 'docs': GCC_DOCS + 'Common-Function-Attributes.html', 'note': 'GCC means it for trying things out. A real project uses an option such as -O2 for all files.', 'top': True, 'after': 'printf("%d\\n", work(4));', 'last': True, 'shows': '5\n', 'words': 'faster o1 o2 attribute'},
+    simd('_mm_shuffle_epi8', '_mm_shuffle_epi8(x, places)', 'Builds 16 new bytes from those of x. The list says for each new byte which old one it is.', '__m128i z = _mm_shuffle_epi8(x,\n    _mm_set1_epi8(4));', ('unsigned char', '%d'), '2 2 2 2\n', head='tmmintrin.h', target='ssse3',
+         note='Only for processors with SSSE3.', words='bytes order turn move pshufb simd'),
+    simd('_mm_set_epi8', '_mm_set_epi8(byte 15, …, byte 0)', 'Puts 16 numbers into the lanes of 8 bits. The number for the last byte comes first.', '__m128i z = _mm_set_epi8(\n    15, 14, 13, 12, 11, 10, 9, 8,\n    7, 6, 5, 4, 3, 2, 1, 0);', ('unsigned char', '%d'), '0 1 2 3\n', words='fill list bytes simd'),
+    simd('_mm_loadu_ps', '_mm_loadu_ps(address)', 'Copies four floats from memory into a value of type __m128.', '__m128 z = _mm_loadu_ps(\n    (float *)a);', ('int', '%d'), '1 2 3 4\n', store='_mm_storeu_ps((float *)b, z);', words='load float four simd'),
+    simd('_mm_storeu_ps', '_mm_storeu_ps(address, value)', 'Copies the four floats of an __m128 into memory.', '_mm_storeu_ps((float *)b, f);', ('int', '%d'), '1 2 3 4\n', before='__m128 f = _mm_castsi128_ps(x);', store='', words='store float four simd'),
+    simd('_mm_loadl_epi64', '_mm_loadl_epi64(address)', 'Copies 8 bytes from memory into the low half of a value with lanes. The high half becomes 0.', '__m128i z = _mm_loadl_epi64(\n    (__m128i *)a);', ('int', '%d'), '1 2 0 0\n', words='load half low eight bytes simd'),
+    simd('_mm_storel_epi64', '_mm_storel_epi64(address, value)', 'Copies only the low 8 bytes of a value with lanes into memory.', '_mm_storel_epi64(\n    (__m128i *)b, x);', ('int', '%d'), '1 2 2 1\n', store='', words='store half low eight bytes simd'),
+    language('float', KEEP, 'float name = number', 'Makes a variable for a number with a fraction, in 4 bytes. It keeps about 7 digits.', 'float part = 0.75;', 'Floating-Point Data Types', after='printf("%.2f\\n", part);', shows='0.75\n', code=r'\bfloat\b', words='fraction decimal small'),
+    {'id': '_Float16', 'group': KEEP, 'name': '_Float16 name = number', 'what': 'Makes a variable for a number with a fraction, in 2 bytes. It keeps about 3 digits, up to 65504.', 'example': '_Float16 h = 2049;\nfloat f = h;', 'after': 'printf("%.0f\\n", f);', 'shows': '2048\n',
+     'code': r'\b_Float16\b', 'manual': 'GCC', 'docs': GCC_DOCS + 'Half-Precision.html', 'note': 'It is part of GCC, and not of C17.', 'words': 'half float16 fraction small'},
+    {'id': '__builtin_ia32_vcvtph2ps', 'group': SIMD, 'name': '__builtin_ia32_vcvtph2ps(halves)', 'what': 'Turns the four halves in the low 8 bytes into four floats.', 'example': '__m128 f = __builtin_ia32_vcvtph2ps(\n    (__v8hi)_mm_set1_epi32(0x3c00));',
+     'code': r'\b__builtin_ia32_vcvtph2ps\b', 'manual': 'Intel', 'docs': INTEL_DOCS + '#text=_mm_cvtph_ps', 'head': 'emmintrin.h', 'shows': '1.0\n', 'note': 'Only for processors with F16C. In immintrin.h it is called _mm_cvtph_ps.', 'words': 'half float16 f16c convert back',
+     'program': '#include <stdio.h>\n#include <emmintrin.h>\n__attribute__((target("f16c")))\nvoid work(void) {\n    __m128 f = __builtin_ia32_vcvtph2ps(\n        (__v8hi)_mm_set1_epi32(0x3c00));\n    printf("%.1f\\n", f[0]);\n}\nint main(void) {\n    work();\n    return 0;\n}\n'},
+    {'id': '__builtin_ia32_vcvtps2ph', 'group': SIMD, 'name': '__builtin_ia32_vcvtps2ph(floats, 0)', 'what': 'Turns four floats into four halves, in the low 8 bytes of the result. The 0 means: to the nearest.', 'example': '__v8hi h = __builtin_ia32_vcvtps2ph(\n    _mm_set1_ps(1), 0);',
+     'code': r'\b__builtin_ia32_vcvtps2ph\b', 'manual': 'Intel', 'docs': INTEL_DOCS + '#text=_mm_cvtps_ph', 'head': 'emmintrin.h', 'shows': '3c00\n', 'note': 'Only for processors with F16C. In immintrin.h it is called _mm_cvtps_ph.', 'words': 'half float16 f16c convert',
+     'program': '#include <stdio.h>\n#include <emmintrin.h>\n__attribute__((target("f16c")))\nvoid work(void) {\n    __v8hi h = __builtin_ia32_vcvtps2ph(\n        _mm_set1_ps(1), 0);\n    printf("%x\\n", h[0]);\n}\nint main(void) {\n    work();\n    return 0;\n}\n'},
 ]
 MANUALS = [
     {'name': 'C', 'version': '0.1', 'docs': 'https://www.gnu.org/software/c-intro-and-ref/'},

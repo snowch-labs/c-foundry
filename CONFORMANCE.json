@@ -1388,7 +1388,7 @@
     },
     "LC-23": {
       "verdict": "meets",
-      "evidence": "CUDA's, NVIDIA's and the other vendor manuals are links only, and none ships. The independent audit compared Chapter 41, the CUDA entries of site/manuals.mjs and the GPU texts with 280,726 words of NVIDIA's CUDA documentation: 12 of 6,169 word 6-grams shared (0.19%, all common idioms such as the global-index line), against 0.06% for Chapter 21; prose, examples, figures and tables are the course's own (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231)."
+      "evidence": "CUDA's, NVIDIA's and the other vendor manuals are links only, and none ships. The independent audit compared Chapter 45 (then 41), the CUDA entries of site/manuals.mjs and the GPU texts with 280,726 words of NVIDIA's CUDA documentation: 12 of 6,169 word 6-grams shared (0.19%, all common idioms such as the global-index line), against 0.06% for Chapter 21; prose, examples, figures and tables are the course's own (https://github.com/snowch-labs/c-foundry/issues/156#issuecomment-8186098231)."
     },
     "LC-24": {
       "verdict": "meets",

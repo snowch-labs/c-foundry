@@ -4,24 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Chapter 41 task: a discount for every price · Chapter 41 · C Foundry</title>
+<title>Chapter 45 task: a discount for every price · Chapter 45 · C Foundry</title>
 <meta name="c-foundry-base" content="../../../">
 <link rel="icon" type="image/svg+xml" href="../../../icon.svg">
-<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
-<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
-<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
-<script src="../../../theme.js?v=4140103450be"></script>
-<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=c5d8800b7682">
+<link rel="stylesheet" href="../../../c-foundry.css?v=c5d8800b7682">
+<script src="../../../theme.js?v=c5d8800b7682"></script>
+<script type="module" src="../../../app.mjs?v=c5d8800b7682"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
 <main>
-<p class="place" id="lesson-place"><a href="../">Chapter 41: Your first GPU program</a> <span>Chapter task</span></p>
+<p class="place" id="lesson-place"><a href="../">Chapter 45: Your first GPU program</a> <span>Chapter task</span></p>
 <article id="chapter-task" data-lesson="first-gpu-task" data-timeout="30" data-typed="number" data-compiler="gpu" class="pilot-lesson">
-<h1 aria-describedby="lesson-place">Chapter 41 task: a discount for every price</h1>
+<h1 aria-describedby="lesson-place">Chapter 45 task: a discount for every price</h1>
 <div class="intro">
 <p>A shop lowers all its prices by some percent. The program asks for the percent, and the GPU works out the new prices, one thread for each price.</p>
 <p>Write the kernel cut, and the three missing parts of main. A new price is the old price minus the old price times percent / 100, in whole numbers.</p>
@@ -31,13 +31,13 @@
 <div class="wanted-output"><pre data-task-shown>Percent? <b class="program-typed">10</b>
 Prices: 1080 360 72 882 2250 270 4500 54 666 1800</pre></div>
 <section><h2>Try it</h2><ol>
-<li>In main, copy the prices to the GPU, start cut in blocks of 4 threads, and copy the prices back (<a href="../lesson-5/">Lesson 41.5</a>). The kernel gets gpu, n and percent. Build and run: the old prices should show.</li>
-<li>In cut, work out the place of each thread, test it against n, and store the new price (<a href="../lesson-4/">Lesson 41.4</a>).</li>
+<li>In main, copy the prices to the GPU, start cut in blocks of 4 threads, and copy the prices back (<a href="../lesson-5/">Lesson 45.5</a>). The kernel gets gpu, n and percent. Build and run: the old prices should show.</li>
+<li>In cut, work out the place of each thread, test it against n, and store the new price (<a href="../lesson-4/">Lesson 45.4</a>).</li>
 </ol><p>Keep the other lines of main as they are. When your program ends, the page types other numbers into it and says what is still missing.</p></section>
 <p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div class="lesson-form">
 <div class="lesson-card"><div class="lesson-code">
-<div class="bar"><label for="code-first-gpu-task">main.cu<span class="visually-hidden"> for the Chapter 41 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 41 task</span></button></div>
+<div class="bar"><label for="code-first-gpu-task">main.cu<span class="visually-hidden"> for the Chapter 45 task</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for the Chapter 45 task</span></button></div>
 <div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
 2
 3
@@ -108,9 +108,9 @@ int main(void) {
 </div>
 </div></div>
 <div class="lesson-card lesson-run">
-<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 41 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 41 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for the Chapter 45 task</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for the Chapter 45 task</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
-<h2 class="output-title" id="output-first-gpu-task">Output<span class="visually-hidden"> of the Chapter 41 task</span></h2>
+<h2 class="output-title" id="output-first-gpu-task">Output<span class="visually-hidden"> of the Chapter 45 task</span></h2>
 <p class="page-predicted" data-predicted hidden></p>
 <p class="page-note" data-stale hidden></p>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-first-gpu-task">Waiting for your first build.</pre>
@@ -165,11 +165,11 @@ int main(void) {
 </article>
 <p class="small" data-gpu-words>The GPU on this page is simulated, so a run says nothing about the speed of a real GPU. The words for the GPU in these programs come from CUDA, NVIDIA’s language for GPU programs. This project is independent of NVIDIA.</p>
 <section class="chapter-close" aria-labelledby="chapter-close-title">
-<h2 id="chapter-close-title">End of Chapter 41</h2>
-<p data-progress data-lessons="first-gpu-1 first-gpu-2 first-gpu-3 first-gpu-4 first-gpu-5 first-gpu-6 first-gpu-task" data-finished="You have finished Chapter 41." hidden></p>
+<h2 id="chapter-close-title">End of Chapter 45</h2>
+<p data-progress data-lessons="first-gpu-1 first-gpu-2 first-gpu-3 first-gpu-4 first-gpu-5 first-gpu-6 first-gpu-task" data-finished="You have finished Chapter 45." hidden></p>
 <p class="chapter-practice" data-extra>Want more practice? <a href="../write/">Write it yourself: who is an adult?</a> starts from an empty file. It is optional.</p>
 </section>
-<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 41.6 A write past the end</a><a href="../">Back to Chapter 41 lessons</a></nav>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-6/">Previous: 45.6 A write past the end</a><a href="../">Back to Chapter 45 lessons</a></nav>
 </main>
 <footer>
 <details class="source-details">
