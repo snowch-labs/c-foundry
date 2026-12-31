@@ -2,7 +2,7 @@
 
 Each chapter is a part, from the course's own list of chapters (contents.py),
 so a new chapter has a part without a change here. Two more parts hold what
-all chapters share: `pages` starts no Linux, and `linux` does. tests/test_browser_parts.py
+all chapters share: `all-pages` starts no Linux, and `linux` does. tests/test_browser_parts.py
 proves that every check belongs to exactly one part.
 
     python3 -B tests/browser_parts.py plan [BASE]   # which parts run, as JSON lines for GitHub
@@ -70,7 +70,7 @@ def chapter(folder):
 
 
 SHARED = {
-    'pages': [
+    'all-pages': [
         steps('tabs', 'early', 'motion'),
         steps('lesson', 'whole', 'saved', 'repeat', 'places', 'quiet'),
         steps('answer'), steps('start'), [check('file-tabs-browser')],
@@ -92,6 +92,8 @@ def chapters():
 
 
 def parts():
+    # A chapter with the name of a shared part would hide it, or be hidden.
+    assert not set(chapters()) & set(SHARED), 'A chapter has the name of a shared part'
     return {**{folder: chapter(folder) for folder in chapters()}, **SHARED}
 
 

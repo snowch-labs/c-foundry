@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: words in a page · Chapter 31 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
+<script src="../../../theme.js?v=80c9e40bb113"></script>
+<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 31: Pages</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="pages-write" data-timeout="10" data-typed="text" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: words in a page</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>The program keeps words in one page of 64 bytes, an array of uint8_t. Byte 0 is the number of slots, and byte 1 the place of the lowest word. Then come the slots, 2 bytes each: the place of a word and its length. The words fill the page from its end.</p>
+<p>The program asks with &gt; and a space, until the line end. A line that starts with + adds the word after it, in a new slot, and shows the number of the slot. If the word and its slot do not fit, the answer is full, and the page stays as it is. A line that starts with - and a number takes the word of that slot out and says gone, or no word when the slot holds none. The bytes of that word stay unused. show lists each word with its slot. Every line is one of these, and each word has at least one letter.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed +milk, +bread, +tea, -1, show, +eggs, show and end.</p>
+<div class="wanted-output"><pre data-task-shown>&gt; <b class="program-typed">+milk</b>
+slot 0
+&gt; <b class="program-typed">+bread</b>
+slot 1
+&gt; <b class="program-typed">+tea</b>
+slot 2
+&gt; <b class="program-typed">-1</b>
+gone
+&gt; <b class="program-typed">show</b>
+0 milk
+2 tea
+&gt; <b class="program-typed">+eggs</b>
+slot 3
+&gt; <b class="program-typed">show</b>
+0 milk
+2 tea
+3 eggs
+&gt; <b class="program-typed">end</b></pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Read each line with fgets and take off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>). Look at its first letter to choose what to do. Stop at end.</li>
+<li>Start with an empty page: 0 slots, and the lowest place 64 (<a href="../lesson-2/">Lesson 31.2</a>).</li>
+<li>For +, work out where the word would start and where the slots would end with one more. Only when the two do not meet, write the letters and the slot (<a href="../lesson-3/">Lesson 31.3</a>).</li>
+<li>For -, turn the digits into a number (<a href="../../lines-text/lesson-5/">Lesson 6.5</a>), check that there is such a slot, and set its length to 0 (<a href="../lesson-4/">Lesson 31.4</a>). For show, go through all slots and skip the empty ones.</li>
+</ol><p>You choose the names of your variables and functions. When your program ends, the page types other lines into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. The rest of main goes above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;string.h&gt;
+int main(void) {
+    uint8_t b[64] = {0, 64};
+    printf(&quot;%d\n&quot;, b[1]);
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: does it fit?</summary><p>A page with n slots uses its bytes up to 2 + 2 × n. The new slot needs 2 more. The word may start there at the lowest.</p></details>
+<details class="step-more"><summary>Hint 3: the letters of a word</summary><p>The page does not hold a zero byte after a word, so show its letters one by one with %c, as many as the slot says.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// add: the place, does it fit,
+//     the letters, the slot
+// take: the number, is there a
+//     word, the length to 0
+// show: each slot that is not
+//     empty
+// main: an empty page;
+//     ask &gt; ; stop at end or
+//     when fgets hands back NULL;
+//     else +, - or show
+//     return 0</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>Reading a line, and taking off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>)</li>
+<li>From digits to a number (<a href="../../lines-text/lesson-5/">Lesson 6.5</a>)</li>
+<li>A page with slots (<a href="../lesson-2/">Lesson 31.2</a>, <a href="../lesson-3/">Lesson 31.3</a>), and an empty slot (<a href="../lesson-4/">Lesson 31.4</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and fgets, <code>stdint.h</code> for uint8_t, and <code>string.h</code> for strlen, strcmp and strcspn.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-pages-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-pages-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-pages-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-pages-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-pages-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-pages-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;string.h&gt;
+
+// 64 bytes: b[0] slots, the lowest
+// word at b[1], then the slots
+struct page {
+    uint8_t b[64];
+};
+
+// Puts the word in p, and shows its
+// slot, or full
+void add(struct page *p, char *w) {
+    int len = strlen(w);
+    int k = p-&gt;b[0];
+    int s = 2 + 2 * k;
+    int at = p-&gt;b[1] - len;
+    if (at &lt; s + 2) {
+        printf(&quot;full\n&quot;);
+        return;
+    }
+    for (int i = 0; i &lt; len; i++) {
+        p-&gt;b[at + i] = w[i];
+    }
+    p-&gt;b[s] = at;
+    p-&gt;b[s + 1] = len;
+    p-&gt;b[0]++;
+    p-&gt;b[1] = at;
+    printf(&quot;slot %d\n&quot;, k);
+}
+
+// Empties the slot that the text
+// names, if it holds a word
+void take(struct page *p, char *w) {
+    int k = 0;
+    for (int i = 0; w[i] != &#x27;\0&#x27;;
+         i++) {
+        k = k * 10 + (w[i] - &#x27;0&#x27;);
+    }
+    int s = 2 + 2 * k;
+    if (k &gt;= p-&gt;b[0] ||
+        p-&gt;b[s + 1] == 0) {
+        printf(&quot;no word\n&quot;);
+        return;
+    }
+    p-&gt;b[s + 1] = 0;
+    printf(&quot;gone\n&quot;);
+}
+
+void show(struct page *p) {
+    int n = p-&gt;b[0];
+    for (int k = 0; k &lt; n; k++) {
+        int at = p-&gt;b[2 + 2 * k];
+        int len = p-&gt;b[3 + 2 * k];
+        if (len == 0) {
+            continue;
+        }
+        printf(&quot;%d &quot;, k);
+        while (len &gt; 0) {
+            printf(&quot;%c&quot;, p-&gt;b[at]);
+            at++;
+            len--;
+        }
+        printf(&quot;\n&quot;);
+    }
+}
+
+int main(void) {
+    struct page p = {{0, 64}};
+    char s[60];
+    while (1) {
+        printf(&quot;&gt; &quot;);
+        if (fgets(s, 60, stdin) ==
+            NULL) {
+            return 0;
+        }
+        s[strcspn(s, &quot;\n&quot;)] = &#x27;\0&#x27;;
+        if (s[0] == &#x27;+&#x27;) {
+            add(&amp;p, s + 1);
+        } else if (s[0] == &#x27;-&#x27;) {
+            take(&amp;p, s + 1);
+        } else if (strcmp(s, &quot;show&quot;)
+                   == 0) {
+            show(&amp;p);
+        } else {
+            return 0;
+        }
+    }
+}</pre>
+<p>The word goes in only when its first letter stays behind the new slot. A word that is taken out leaves its slot, so the other words keep their numbers.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["+milk", "+bread", "+tea", "-1", "show", "+eggs", "show", "end"], "turns": ["> ", "slot 0\n> ", "slot 1\n> ", "slot 2\n> ", "gone\n> ", "0 milk\n2 tea\n> ", "slot 3\n> ", "0 milk\n2 tea\n3 eggs\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["show", "-0", "end"], "turns": ["> ", "> ", "no word\n> ", ""]}, {"lines": ["+aaaaaaaaaaaaaaaaaaaa", "+bbbbbbbbbbbbbbbbbbbb", "+cccccccccccccccc", "+d", "show", "end"], "turns": ["> ", "slot 0\n> ", "slot 1\n> ", "slot 2\n> ", "full\n> ", "0 aaaaaaaaaaaaaaaaaaaa\n1 bbbbbbbbbbbbbbbbbbbb\n2 cccccccccccccccc\n> ", ""]}, {"lines": ["+aaaaaaaaaaaaaaaaaaaa", "+bbbbbbbbbbbbbbbbbbbb", "+ccccccccccccccccc", "+ddddddddddddddd", "show", "end"], "turns": ["> ", "slot 0\n> ", "slot 1\n> ", "full\n> ", "slot 2\n> ", "0 aaaaaaaaaaaaaaaaaaaa\n1 bbbbbbbbbbbbbbbbbbbb\n2 ddddddddddddddd\n> ", ""]}, {"lines": ["+a", "-0", "-0", "-1", "+b", "show", "end"], "turns": ["> ", "slot 0\n> ", "gone\n> ", "no word\n> ", "no word\n> ", "slot 1\n> ", "1 b\n> ", ""]}, {"lines": ["+a", "+b", "+c", "+d", "+e", "+f", "+g", "+h", "+i", "+j", "+k", "-10", "show", "-2", "show", "end"], "turns": ["> ", "slot 0\n> ", "slot 1\n> ", "slot 2\n> ", "slot 3\n> ", "slot 4\n> ", "slot 5\n> ", "slot 6\n> ", "slot 7\n> ", "slot 8\n> ", "slot 9\n> ", "slot 10\n> ", "gone\n> ", "0 a\n1 b\n2 c\n3 d\n4 e\n5 f\n6 g\n7 h\n8 i\n9 j\n> ", "gone\n> ", "0 a\n1 b\n3 d\n4 e\n5 f\n6 g\n7 h\n8 i\n9 j\n> ", ""]}, {"lines": ["+aaaaaaaaaaaaaaaaaaaa", "+bbbbbbbbbbbbbbbbbbbb", "-0", "+cccccccccccccccccccc", "+dddddddddddddd", "show", "end"], "turns": ["> ", "slot 0\n> ", "slot 1\n> ", "gone\n> ", "full\n> ", "slot 2\n> ", "1 bbbbbbbbbbbbbbbbbbbb\n2 dddddddddddddd\n> ", ""]}]</script>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])full\n"><span>Your program said full where the page wanted another answer. A word fits when its first letter can stand at 2 + 2 × n or higher, where n is the number of slots with the new one.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])slot \d+\n"><span>Your program gave the word a slot where the page wanted another answer. Is a new slot always the one after the last, also after a word was taken out? And is the page full as soon as the word and its slot do not fit?</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])gone\n"><span>Your program said gone where the page wanted another answer. A slot after the last one, or one that is empty already, holds no word.</span></template>
+<template data-task-hint data-phase="output" data-when-output="(?&lt;![\s\S])no word\n"><span>Your program said no word where the page wanted another answer. Slots are counted from 0, and a slot number can have two digits.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does it write only inside the 64 bytes?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after end. Stop reading there.</span></template>
+<template data-hint-general><span>Compare the questions and the last lines with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: a page of 64 bytes that holds words of any length, and finds each one through its slot.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 31 task: a table in pages</a><a href="../">Back to Chapter 31 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>
