@@ -37,6 +37,11 @@ const LESSONS = ['first-program-1', 'first-program-2', 'first-program-3', 'first
   'parsing-1', 'parsing-2', 'parsing-3', 'parsing-4', 'parsing-5', 'parsing-6', 'parsing-task',
   'queries-1', 'queries-2', 'queries-3', 'queries-4', 'queries-5', 'queries-6', 'queries-task',
   'saving-1', 'saving-2', 'saving-3', 'saving-4', 'saving-5', 'saving-6', 'saving-task',
+  'pages-1', 'pages-2', 'pages-3', 'pages-4', 'pages-5', 'pages-6', 'pages-task',
+  'index-1', 'index-2', 'index-3', 'index-4', 'index-5', 'index-task',
+  'query-plans-1', 'query-plans-2', 'query-plans-3', 'query-plans-4', 'query-plans-5', 'query-plans-task',
+  'recovery-1', 'recovery-2', 'recovery-3', 'recovery-4', 'recovery-5', 'recovery-6', 'recovery-task',
+  'finish-database-1', 'finish-database-2', 'finish-database-3', 'finish-database-4', 'finish-database-5', 'finish-database-6', 'finish-database-task',
   'first-gpu-1', 'first-gpu-2', 'first-gpu-3', 'first-gpu-4', 'first-gpu-5', 'first-gpu-6', 'first-gpu-task'];
 const CHAPTERS = [...new Set(LESSONS.map(id => id.replace(/-[^-]*$/, '')))];
 const UNTOUCHED = CHAPTERS.slice(1).map(() => '');
@@ -302,7 +307,7 @@ async function verify(browser) {
     const done = await state(page);
     // It names the next planned chapter, and the last chapter's part is open.
     assert.equal(done.label, 'Every lesson so far is done');
-    assert.equal(done.title, 'Chapter 31 is planned');
+    assert.equal(done.title, 'Chapter 36 is planned');
     assert.equal(done.action, 'Review Chapter 41 | Review Chapter 41: Your first GPU program');
     assert.equal(done.href, 'chapters/first-gpu/');
     assert.ok(await page.locator('main .home-rows a[href="chapters/first-gpu/"]').isVisible());

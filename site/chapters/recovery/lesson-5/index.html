@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>34.5 Only what was committed · Chapter 34 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
+<script src="../../../theme.js?v=80c9e40bb113"></script>
+<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 34: All or nothing</a> <span>Lesson 5 of 6</span></p>
+<article id="lesson-5" data-lesson="recovery-5" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">34.5 Only what was committed</h1>
+<div class="intro">
+<p>The power can go off between two changes that belong together. Then the first one is in the log and the second is not. A new start must not make half of a transaction. So commit writes a note of its own. Changes count only when a commit comes after them.</p>
+<p>replay, in log.c, makes the changes in next, a copy of the table. The table itself changes only at a commit. The log here has a change and a commit, and then two more changes. After them the power went off.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-recovery-5">main.c<span class="visually-hidden"> for lesson 34.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 34.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54</pre>
+<textarea id="code-recovery-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="54" aria-describedby="position-recovery-5">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;log.h&quot;
+
+int main(void) {
+    // The table as it was saved
+    struct table t = {{0}};
+    t.age[3] = 19;
+    t.age[7] = 34;
+    replay(&amp;t, 4);
+    printf(&quot;3: %d\n&quot;, t.age[3]);
+    printf(&quot;7: %d\n&quot;, t.age[7]);
+    return 0;
+}
+
+#file log.h
+struct table {
+    int age[10];
+};
+
+void replay(struct table *t,
+            int n);
+
+#file log.c
+#include &quot;log.h&quot;
+
+// The notes of a log, in order: a
+// member and an age, or COMMIT
+#define COMMIT 0
+struct note {
+    int id;
+    int age;
+};
+
+struct note notes[4] = {
+    {7, 35},
+    {COMMIT, 0},
+    {7, 36},
+    {3, 20}};
+
+// Makes the finished changes again
+void replay(struct table *t,
+            int n) {
+    struct table next = *t;
+    for (int i = 0; i &lt; n; i++) {
+        int id = notes[i].id;
+        if (id == COMMIT) {
+            *t = next;
+        } else {
+            next.age[id] =
+                notes[i].age;
+        }
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-recovery-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-recovery-5" data-predict data-answer="C" data-answer-text="3: 19
+7: 35">
+<p><span class="lesson-question" id="question-recovery-5">What does Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-recovery-5">
+<label class="lesson-choice"><input type="radio" name="predict-recovery-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">3: 20
+7: 36</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recovery-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">3: 19
+7: 34</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-recovery-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">3: 19
+7: 35</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> That is what next holds in the end. But line 24 of log.c comes only at a commit, and after the last two changes there is none.</template>
+<template data-feedback="B"><strong>You chose B.</strong> That is the saved table. The first change has a commit after it, so it counts, and replay makes it again.</template>
+<template data-feedback="C"><strong>You chose C. Output matches.</strong> The age 35 has a commit after it. The two changes after that have none, so they stay in next, and next is thrown away.</template>
+<template data-feedback=""><strong>Answer: 19 and 35.</strong> Only the first change is followed by a commit.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which change of member 7 counts?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 34.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-recovery-5">Output<span class="visually-hidden"> of lesson 34.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-recovery-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>3: 19
+7: 35</pre>
+<div class="table-box"><table><caption>The table and its copy, note by note</caption><thead><tr><th scope="col">Note</th><th scope="col">next</th><th scope="col">The table</th></tr></thead><tbody><tr><td>at the start</td><td>3: 19, 7: 34</td><td>3: 19, 7: 34</td></tr>
+<tr><td>7 is 35</td><td>3: 19, 7: 35</td><td>3: 19, 7: 34</td></tr>
+<tr><td>commit</td><td>3: 19, 7: 35</td><td>3: 19, 7: 35</td></tr>
+<tr><td>7 is 36</td><td>3: 19, 7: 36</td><td>3: 19, 7: 35</td></tr>
+<tr><td>3 is 20</td><td>3: 20, 7: 36</td><td>3: 19, 7: 35</td></tr></tbody></table></div>
+<p>One small note decides. Before it is in the log, none of the changes counts, and after it all of them do. There is no moment in between, whatever the number of changes.</p>
+<p>The note itself can be cut short too, or be damaged. So each note in a real log has a check byte (<a href="../../saving/lesson-5/">Lesson 30.5</a>), and reading ends at the first note that is not right.</p>
+<h3>Watch for</h3>
+<p>The changes without a commit are still in the log. If the next commit came straight after them, they would suddenly count. So a new start saves the table, and begins a new log.</p>
+<p class="takeaway"><strong>Remember:</strong> End the changes that belong together with a commit in the log. After a stop, make them again up to the last commit, and forget the rest.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change {3, 20}}; on line 15 of log.c to {COMMIT, 0}};, and predict both ages.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-recovery-5" data-fix data-fix-no-warnings data-fix-variant-pattern="8,\ 0,\ 4,\ 2\};" data-fix-variant-replacement="8, 0, 4, 0};" data-fix-variant-find="the line 8, 0, 4, 2};" data-fix-variant-change="the last price to 0, so that the last buyer has paid" aria-label="Fix this code">
+<p data-fix-goal>sum should hand back only what is paid. After 2 lines nobody has paid, so Output should show 0 paid and 8 open. After 3 lines 8 is paid, and after all 7 lines 16. But sum counts the open prices as paid too.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>0 paid, 8 open
+8 paid, 0 open
+16 paid, 6 open</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// What a till has typed in: prices,
+// and 0 each time somebody paid.
+// The last buyer has not paid yet.
+int till[7] = {5, 3, 0,
+               8, 0, 4, 2};
+
+// The sum of what is paid after n
+// lines. open gets the rest.
+int sum(int n, int *open) {
+    int paid = 0;
+    int all = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (till[i] == 0) {
+            paid = all;
+        }
+        all += till[i];
+    }
+    *open = all - paid;
+    return all;
+}
+
+int main(void) {
+    int n[3] = {2, 3, 7};
+    for (int i = 0; i &lt; 3; i++) {
+        int open;
+        int p = sum(n[i], &amp;open);
+        printf(&quot;%d paid, %d open\n&quot;,
+               p, open);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>0 paid, 8 open
+8 paid, 0 open
+20 paid, 0 open</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line 8, 0, 4, 2};</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the last price to 0, so that the last buyer has paid, and Output did not show what it should then. Keep the rest of the program as it is. Does sum count exactly the prices with a 0 after them?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])8\ paid,\ 8\ open\
+8\ paid,\ 0\ open\
+22\ paid,\ 6\ open(?![\s\S])" data-when-source="return all;">Line 21 hands back every price up to here. Which of the two numbers stops at the last 0?</template>
+<template data-hint-general>all goes on with each price. paid is set only when somebody pays. Which one should sum hand back?</template>
+<template data-fix-pass>sum now hands back only what is paid, and leaves out prices with no 0 after them.</template>
+<template data-answer data-answer-lines="21"><p>Hand back what was there at the last 0:</p>
+<pre class="code-block">    return paid;</pre>
+<p>paid gets the sum at each 0, so prices after the last one are not in it.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 34.5 done.</strong></p><a class="button primary done-next" href="../lesson-6/">Next: 34.6 Safe to do twice</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 34.4 When is it in the file?</a><a rel="next" href="../lesson-6/">Next: 34.6 Safe to do twice</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -143,6 +143,11 @@ LESSON_PAGES = {
     'parsing': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'queries': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'saving': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'pages': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'index': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'query-plans': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'recovery': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'finish-database': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
@@ -174,6 +179,11 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'parsing': 'Chapter 28: Understanding a command',
                   'queries': 'Chapter 29: Answering questions',
                   'saving': 'Chapter 30: Keeping the data',
+                  'pages': 'Chapter 31: Pages',
+                  'index': 'Chapter 32: An index',
+                  'query-plans': 'Chapter 33: Choosing the fast way',
+                  'recovery': 'Chapter 34: All or nothing',
+                  'finish-database': 'Chapter 35: Testing and finishing',
                   'first-gpu': 'Chapter 41: Your first GPU program'}
 
 
@@ -635,7 +645,7 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -1183,7 +1193,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'first-gpu'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1318,7 +1328,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 189)
+        self.assertEqual(found, 217)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1359,6 +1369,11 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('parsing-%d' % n for n in range(1, 7)),
             *('queries-%d' % n for n in range(1, 7)),
             *('saving-%d' % n for n in range(1, 7)),
+            *('pages-%d' % n for n in range(1, 7)),
+            *('index-%d' % n for n in range(1, 6)),
+            *('query-plans-%d' % n for n in range(1, 6)),
+            *('recovery-%d' % n for n in range(1, 7)),
+            *('finish-database-%d' % n for n in range(1, 7)),
             *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
@@ -1411,7 +1426,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7, 7.8 and 15.1 to 15.6 re-run with a changed value.
-        self.assertEqual(typed, 182)
+        self.assertEqual(typed, 210)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be
@@ -1457,6 +1472,16 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
     def test_a_program_uses_only_what_was_shown(self):
         """A fix step or a task needs no part of C that no lesson before it, nor its own page, has shown."""
         self.assertEqual(taught.untaught(list(LESSON_PAGES)), [])
+
+    def test_no_marker_is_left_in_the_words(self):
+        # A page is written with markers such as [[a line]], which become line numbers. None may reach a reader.
+        for path in sorted((ROOT/'site'/'chapters').rglob('index.html')):
+            text = re.sub(r'(?s)<(textarea|pre|code|script)\b.*?</\1>|<template data-old[^>]*>.*?</template>|<[^>]*>', ' ', path.read_text())
+            # book[page[1]] in the words is C: its brackets come in pairs
+            pairs = text
+            while re.search(r'\[[^][]*\]', pairs):
+                pairs = re.sub(r'\[[^][]*\]', '', pairs)
+            self.assertFalse('[[' in text or ']]' in pairs or re.search(r'&lt;&lt;\d', text), path.relative_to(ROOT).as_posix())
 
     def copying_the_example_does_not_pass(self, step):
         """The learner sees the example again in step 4. Neither the whole example nor any

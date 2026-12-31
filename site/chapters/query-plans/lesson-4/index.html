@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>33.4 Show the plan · Chapter 33 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=80c9e40bb113">
+<link rel="stylesheet" href="../../../c-foundry.css?v=80c9e40bb113">
+<script src="../../../theme.js?v=80c9e40bb113"></script>
+<script type="module" src="../../../app.mjs?v=80c9e40bb113"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 33: Choosing the fast way</a> <span>Lesson 4 of 5</span></p>
+<article id="lesson-4" data-lesson="query-plans-4" data-compiler="gcc" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">33.4 Show the plan</h1>
+<div class="intro">
+<p>When a question is slow, someone wants to know why. A database can show its plan: each way that it thought of, what it expects each to cost, and the one it takes. Showing the plan answers no question, so it reads no page of the table.</p>
+<p>why shows the plan for a question that finds 3 rows. run carries it out, and counts the pages in reads. Both are in plan.c, and ask use_index.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-query-plans-4">main.c<span class="visually-hidden"> for lesson 33.4</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 33.4</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</pre>
+<textarea id="code-query-plans-4" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="51" aria-describedby="position-query-plans-4">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;plan.h&quot;
+
+int main(void) {
+    why(3);
+    printf(&quot;Read: %d\n&quot;, reads);
+    run(3);
+    printf(&quot;Read: %d\n&quot;, reads);
+    return 0;
+}
+
+#file plan.h
+extern int reads;
+void why(int rows);
+void run(int rows);
+
+#file plan.c
+#include &lt;stdio.h&gt;
+#include &quot;plan.h&quot;
+
+// The table has 8 pages, and an
+// index on the id
+int reads = 0;
+
+// Is the index the better way to
+// this many rows?
+static int use_index(int rows) {
+    return 2 + rows &lt; 8;
+}
+
+// Shows the plan
+void why(int rows) {
+    printf(&quot;Index: %d pages\n&quot;,
+           2 + rows);
+    printf(&quot;All: 8 pages\n&quot;);
+    if (use_index(rows)) {
+        printf(&quot;Plan: index\n&quot;);
+    } else {
+        printf(&quot;Plan: all pages\n&quot;);
+    }
+}
+
+// Reads the rows
+void run(int rows) {
+    if (use_index(rows)) {
+        reads += 2 + rows;
+    } else {
+        reads += 8;
+    }
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-query-plans-4" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-query-plans-4" data-predict data-answer="B" data-answer-text="Read: 0
+Read: 5">
+<p><span class="lesson-question" id="question-query-plans-4">What does the last part of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-query-plans-4">
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-4" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Read: 5
+Read: 10</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-4" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Read: 0
+Read: 5</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-query-plans-4" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Read: 0
+Read: 8</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> why shows 5 pages, but it does not read them. Only run adds to reads, on line 29 of plan.c.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> why only works out numbers. The pages are read by run: 2 for the index and 3 for the rows.</template>
+<template data-feedback="C"><strong>You chose C.</strong> 8 pages is the other way. The plan is the index, as 5 is less than 8, and run takes the way that the plan names, because both ask use_index.</template>
+<template data-feedback=""><strong>Answer: 0, then 5.</strong> The plan is shown without a read, and run then reads 2 + 3 pages.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which function reads pages?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 33.4</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-query-plans-4">Output<span class="visually-hidden"> of lesson 33.4</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-query-plans-4">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>Index: 5 pages
+All: 8 pages
+Plan: index
+Read: 0
+Read: 5</pre>
+<div class="table-box"><table><caption>Who does what</caption><thead><tr><th scope="col">Function</th><th scope="col">Shows</th><th scope="col">Reads</th></tr></thead><tbody><tr><td>use_index</td><td>nothing</td><td>nothing: it only decides</td></tr>
+<tr><td>why</td><td>the plan</td><td>nothing</td></tr>
+<tr><td>run</td><td>nothing here</td><td>5 pages</td></tr></tbody></table></div>
+<p>The rule stands in one place, use_index, and both why and run ask it. If each had a rule of its own, somebody would change one of them some day and forget the other. Then the database would show one plan and carry out another.</p>
+<p>Large databases have such a command as well. In SQL, the language that most of them understand, it is called EXPLAIN.</p>
+<h3>Watch for</h3>
+<p>The numbers of a plan are guesses. How many pages were really read is known only after run. The next lesson compares the two.</p>
+<p class="takeaway"><strong>Remember:</strong> Let one function choose the way, and use it both to show the plan and to carry it out. Showing a plan reads no rows.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change both 3s in main to 7, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-query-plans-4" data-fix data-fix-no-warnings data-fix-variant-pattern="return\ kg\ &lt;=\ 5;" data-fix-variant-replacement="return kg &lt;= 3;" data-fix-variant-find="the line return kg &lt;= 5;" data-fix-variant-change="the limit of the bicycle to 3 kg" aria-label="Fix this code">
+<p data-fix-goal>tell should say the same way that send then takes. For 5 kg, Output should show the bike twice. But tell says car, and the parcel goes by bike.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>4 kg: bike, sent by bike
+5 kg: bike, sent by bike
+6 kg: car, sent by car</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// A bicycle carries up to 5 kg
+int by_bike(int kg) {
+    return kg &lt;= 5;
+}
+
+// Says how a parcel will be sent
+void tell(int kg) {
+    if (kg &lt; 5) {
+        printf(&quot;%d kg: bike, &quot;, kg);
+    } else {
+        printf(&quot;%d kg: car, &quot;, kg);
+    }
+}
+
+// Sends it
+void send(int kg) {
+    if (by_bike(kg)) {
+        printf(&quot;sent by bike\n&quot;);
+    } else {
+        printf(&quot;sent by car\n&quot;);
+    }
+}
+
+int main(void) {
+    int kg[3] = {4, 5, 6};
+    for (int i = 0; i &lt; 3; i++) {
+        tell(kg[i]);
+        send(kg[i]);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>4 kg: car, sent by car
+5 kg: car, sent by car
+6 kg: car, sent by car</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line return kg &lt;= 5;</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the limit of the bicycle to 3 kg, and Output did not show what it should then. Keep the rest of the program as it is. Does tell ask by_bike, or does it still have a rule of its own?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])4\ kg:\ bike,\ sent\ by\ bike\
+5\ kg:\ car,\ sent\ by\ bike\
+6\ kg:\ car,\ sent\ by\ car(?![\s\S])" data-when-source="if \(kg &lt; 5\) \{">Line 10 is a second rule, and it differs from the one in by_bike for 5 kg. Which function knows the rule already?</template>
+<template data-hint-general>The rule for the bicycle should stand in one place. Does tell use it?</template>
+<template data-fix-pass>tell and send now ask the same function, so they agree, also when the rule changes.</template>
+<template data-answer data-answer-lines="10"><p>Ask by_bike, as send does:</p>
+<pre class="code-block">    if (by_bike(kg)) {</pre>
+<p>When the limit changes, it changes in one place, and both functions follow.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 33.4 done.</strong></p><a class="button primary done-next" href="../lesson-5/">Next: 33.5 The guess and the count</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-3/">Previous: 33.3 An index on two columns</a><a rel="next" href="../lesson-5/">Next: 33.5 The guess and the count</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/a5c4d26ee105d5709aac52c100dde83e6c2b6988">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

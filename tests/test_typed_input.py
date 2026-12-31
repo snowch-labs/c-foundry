@@ -329,25 +329,35 @@ class TypedLessons(unittest.TestCase):
     def test_every_answer_is_right(self):
         """The answer that a page offers after three wrong tries: put in place of the lines
         that it names, it passes the page's own check, without a warning."""
-        for item in [*LESSONS, *TASKS]:
+        items = [*LESSONS, *TASKS]
+        found = [self.answered(item) for item in items]
+        # Most of the time goes to waiting for the programs, so several run at once.
+        with ThreadPoolExecutor(8) as pool:
+            results = list(pool.map(lambda pair: checked(pair[0], pair[1]['inputs']), found))
+        for item, (_, spec), result in zip(items, found, results, strict=True):
             with self.subTest(lesson=item['lesson']):
-                text = page(item['lesson'])
-                spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
-                # The answer of a program of several files names each file above its text (Chapter 14's optional page).
-                named = re.findall(r'<p>([\w-]+\.[ch]):</p>\n<pre class="code-block">(.*?)</pre>', re.search(r'<template data-answer[^>]*>(.*?)</template>', text, re.S)[1], re.S)
-                if named:
-                    source = ''.join(f'#file {name}\n{html.unescape(code)}\n' for name, code in named)
-                    self.assertEqual(checked(source, [])['warnings'], '')
-                    self.assertTrue(self.verdict(source, spec)['pass'])
-                    continue
-                (lines, lead, answer, why), = re.findall(r'<template data-answer data-answer-lines="([\d-]+)"><p>([^\n]*):</p>\n'
-                                                         r'<pre class="code-block">(.*?)</pre>\n<p>([^\n]*)\.</p></template>', text, re.S)
-                source = spec['faulty'].split('\n')
-                first, last = [int(line) for line in (lines.split('-') * 2)[:2]]
-                source[first - 1:last] = html.unescape(answer).split('\n')
-                source = '\n'.join(source)
-                self.assertEqual(checked(source, [])['warnings'], '')
-                self.assertTrue(self.verdict(source, spec)['pass'])
+                self.assertEqual(result['warnings'], '')
+                self.assertTrue(fix_verdict(shutil.which('node'), result, spec)['pass'])
+
+    def answered(self, item):
+        """The program with the page's answer in it, and what the page checks."""
+        text = page(item['lesson'])
+        spec, _ = (fix_spec if item in LESSONS else task_spec)(text)
+        # The answer of a program of several files names each file above its text (Chapter 14's optional page).
+        named = re.findall(r'<p>([\w-]+\.[ch]):</p>\n<pre class="code-block">(.*?)</pre>', re.search(r'<template data-answer[^>]*>(.*?)</template>', text, re.S)[1], re.S)
+        if named:
+            return ''.join(f'#file {name}\n{html.unescape(code)}\n' for name, code in named), spec
+        # One part, or several for an answer that changes several files (the task of Chapter 35):
+        # data-answer-lines has the lines of each, and each stands under a line that ends with a colon.
+        (lines, body), = re.findall(r'<template data-answer data-answer-lines="([\d,-]+)">((?:<p>[^\n]*:</p>\n<pre class="code-block">[^<]*</pre>\n)+)'
+                                    r'<p>[^\n]*\.</p></template>', text)
+        places = [[int(line) for line in (part.split('-') * 2)[:2]] for part in lines.split(',')]
+        answers = re.findall(r'<pre class="code-block">([^<]*)</pre>', body)
+        source = spec['faulty'].split('\n')
+        # From the last part to the first, so that each place still counts the given lines.
+        for (first, last), answer in sorted(zip(places, answers, strict=True), reverse=True):
+            source[first - 1:last] = html.unescape(answer).split('\n')
+        return '\n'.join(source), spec
 
     def test_copying_the_example_does_not_pass(self):
         """As in test_pilot.py: the whole example, and each of its lines over each line of the program."""
