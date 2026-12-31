@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Write it yourself: a table in two columns · Chapter 38 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
+<script src="../../../theme.js?v=4140103450be"></script>
+<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 38: Columns side by side</a> <span>Optional</span></p>
+<article id="write-it-yourself" data-lesson="columns-write" data-timeout="10" data-typed="text" data-compiler="gcc" data-needs="simd" class="pilot-lesson">
+<h1 aria-describedby="lesson-place">Write it yourself: a table in two columns</h1>
+<div class="intro">
+<p>You start with an empty file and write every line. You need only what the earlier chapters and this one have shown.</p>
+<p>The program keeps up to 12 rows of an id and an age, in two arrays. A line with two numbers, such as 7 34, adds a row: ok, or full for the 13th. A line with one number, such as 7, shows the age of this id, or missing.</p>
+<p>A line such as -7 takes the row out: ok, or missing. sum shows the sum of all ages, 0 without rows. The program asks with &gt; and a space, until the line end. Every line has one of these forms, the ids are all different, and the numbers have 1 to 3 digits.</p>
+</div>
+<h2>What your program should show</h2>
+<p>In this example you typed 7 34, 9 19, 3 41, sum, -7, 3, sum and end.</p>
+<div class="wanted-output"><pre data-task-shown>&gt; <b class="program-typed">7 34</b>
+ok
+&gt; <b class="program-typed">9 19</b>
+ok
+&gt; <b class="program-typed">3 41</b>
+ok
+&gt; <b class="program-typed">sum</b>
+94
+&gt; <b class="program-typed">-7</b>
+ok
+&gt; <b class="program-typed">3</b>
+41
+&gt; <b class="program-typed">sum</b>
+60
+&gt; <b class="program-typed">end</b></pre></div>
+<section><h2>A way to build it</h2><ol>
+<li>Keep the two arrays and the number of rows in a struct (<a href="../lesson-2/">Lesson 38.2</a>).</li>
+<li>Read each line with fgets and take off its line break (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>). A space in the line means two numbers.</li>
+<li>Write a function that finds the place of an id, or hands back -1. The lines 7 and -7 both need it.</li>
+<li>To take a row out, move the last row to its place, in both arrays (<a href="../lesson-2/">Lesson 38.2</a>).</li>
+<li>For sum, add up the ages in four lanes, and then the ones left over (<a href="../../lanes/lesson-3/">Lesson 36.3</a>).</li>
+</ol><p>You choose the names of your variables and functions. When your program ends, the page types other lines into it and says what is still missing.</p>
+<details class="step-more"><summary>Hint 1: the first lines</summary><p>This program builds, and does nothing yet. The rest of main goes above the return line.</p><div class="project-code"><pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;emmintrin.h&gt;
+int main(void) {
+    int id[12];
+    int n = 0;
+    id[n] = 0;
+    printf(&quot;%d\n&quot;, id[0]);
+    return 0;
+}</pre></div></details>
+<details class="step-more"><summary>Hint 2: two numbers in one line</summary><p>If your function for digits stops at the first character that is no digit, it reads 7 from the line 7 34. strchr finds the space, and the second number starts one place after it.</p></details>
+<details class="step-more"><summary>Hint 3: the last row is the one to go</summary><p>Then the row moves to its own place, and n is one less. Nothing special is needed.</p></details>
+<details class="step-more"><summary>Show an outline</summary><p>Each comment is one thing to write.</p><div class="project-code"><pre class="code-block">// include lines
+// struct with two arrays and n
+// number: digits up to another
+//     character
+// place: where an id is, or -1
+// sum: four lanes, then the rest
+// main: ask &gt; ; stop at end or
+//     when fgets hands back NULL;
+//     sum; -ID: take out, both
+//     arrays; ID: its age;
+//     ID AGE: full, or add
+//     return 0</pre></div></details>
+</section>
+<h2>What you have learned and can use here</h2>
+<ul>
+<li>Reading a line, and turning digits into a number (<a href="../../lines-text/lesson-2/">Lesson 6.2</a>, <a href="../../lines-text/lesson-5/">Lesson 6.5</a>)</li>
+<li>Columns, with the same place for each row (<a href="../lesson-2/">Lesson 38.2</a>)</li>
+<li>One sum from four lanes (<a href="../../lanes/lesson-3/">Lesson 36.3</a>)</li>
+</ul>
+<p>The first lines of your program include <code>stdio.h</code> for printf and fgets, <code>string.h</code> for strcmp, strchr and strcspn, and <code>emmintrin.h</code> for SIMD.</p>
+<p class="look-up" data-look-up>Forgotten how to write something? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div class="lesson-form">
+<div class="lesson-card"><div class="lesson-code">
+<div class="bar"><label for="code-columns-write">main.c<span class="visually-hidden"> for your own program</span></label><button type="button" data-reset>Empty the file<span class="visually-hidden"> for your own program</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1</pre>
+<textarea id="code-columns-write" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="16" aria-describedby="position-columns-write"></textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage></p>
+<p class="code-place" id="position-columns-write" data-position>Line 1, column 1</p>
+</div>
+</div></div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for your own program</span></button><button type="button" data-stop hidden>Stop program<span class="visually-hidden"> for your own program</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h2 class="output-title" id="output-columns-write">Output<span class="visually-hidden"> of your own program</span></h2>
+<p class="page-predicted" data-predicted hidden></p>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-columns-write">Waiting for your first build.</pre>
+<p class="page-note" data-hint hidden></p>
+<div class="lesson-feedback" data-task-feedback role="status" hidden></div>
+<template data-answer data-answer-lines="1"><p>This is one way to write the program:</p>
+<pre class="code-block">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;emmintrin.h&gt;
+
+struct columns {
+    int id[12];
+    int age[12];
+    int n;
+};
+
+int number(char *s) {
+    int n = 0;
+    for (int i = 0; s[i] &gt;= &#x27;0&#x27; &amp;&amp;
+         s[i] &lt;= &#x27;9&#x27;; i++) {
+        n = n * 10 + (s[i] - &#x27;0&#x27;);
+    }
+    return n;
+}
+
+// The place of id, or -1
+int place(struct columns *t,
+          int id) {
+    for (int i = 0; i &lt; t-&gt;n; i++) {
+        if (t-&gt;id[i] == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int sum(struct columns *t) {
+    __m128i four =
+        _mm_setzero_si128();
+    int i = 0;
+    while (i + 4 &lt;= t-&gt;n) {
+        four = _mm_add_epi32(four,
+            _mm_loadu_si128(
+            (__m128i *)(t-&gt;age +
+                        i)));
+        i += 4;
+    }
+    int p[4];
+    _mm_storeu_si128(
+        (__m128i *)p, four);
+    int s = p[0] + p[1] + p[2] +
+            p[3];
+    while (i &lt; t-&gt;n) {
+        s += t-&gt;age[i];
+        i++;
+    }
+    return s;
+}
+
+// Takes the row at place k out. The
+// last row goes there.
+void take_out(struct columns *t,
+              int k) {
+    t-&gt;n--;
+    t-&gt;id[k] = t-&gt;id[t-&gt;n];
+    t-&gt;age[k] = t-&gt;age[t-&gt;n];
+}
+
+int main(void) {
+    struct columns t = {{0}, {0},
+                        0};
+    char s[20];
+    while (1) {
+        printf(&quot;&gt; &quot;);
+        if (fgets(s, 20, stdin) ==
+            NULL) {
+            return 0;
+        }
+        s[strcspn(s, &quot;\n&quot;)] = &#x27;\0&#x27;;
+        if (strcmp(s, &quot;end&quot;) == 0) {
+            return 0;
+        }
+        char *gap = strchr(s, &#x27; &#x27;);
+        if (strcmp(s, &quot;sum&quot;) == 0) {
+            printf(&quot;%d\n&quot;, sum(&amp;t));
+        } else if (s[0] == &#x27;-&#x27;) {
+            int k = place(&amp;t,
+                      number(s +
+                             1));
+            if (k == -1) {
+                printf(&quot;missing\n&quot;);
+            } else {
+                take_out(&amp;t, k);
+                printf(&quot;ok\n&quot;);
+            }
+        } else if (gap == NULL) {
+            int k = place(&amp;t,
+                       number(s));
+            if (k == -1) {
+                printf(&quot;missing\n&quot;);
+            } else {
+                printf(&quot;%d\n&quot;,
+                       t.age[k]);
+            }
+        } else if (t.n == 12) {
+            printf(&quot;full\n&quot;);
+        } else {
+            t.id[t.n] = number(s);
+            t.age[t.n] =
+                number(gap + 1);
+            t.n++;
+            printf(&quot;ok\n&quot;);
+        }
+    }
+}</pre>
+<p>Both arrays change in the same function, so no other line can forget one of them.</p></template>
+</div>
+</div>
+<script type="application/json" data-task-inputs>[{"lines": ["7 34", "9 19", "3 41", "sum", "-7", "3", "sum", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "94\n> ", "ok\n> ", "41\n> ", "60\n> ", ""]}, {"lines": ["end"], "turns": ["> ", ""]}, {"lines": ["sum", "5", "-5", "5 22", "5", "-5", "5", "sum", "end"], "turns": ["> ", "0\n> ", "missing\n> ", "missing\n> ", "ok\n> ", "22\n> ", "ok\n> ", "missing\n> ", "0\n> ", ""]}, {"lines": ["1 10", "2 20", "3 30", "4 40", "5 50", "-1", "5", "sum", "-4", "5", "3", "sum", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "50\n> ", "140\n> ", "ok\n> ", "50\n> ", "30\n> ", "100\n> ", ""]}, {"lines": ["1 9", "2 18", "3 27", "4 36", "5 45", "6 54", "7 63", "8 72", "9 81", "10 90", "11 99", "12 108", "13 117", "12", "13", "sum", "-12", "13 100", "sum", "end"], "turns": ["> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "ok\n> ", "full\n> ", "108\n> ", "missing\n> ", "702\n> ", "ok\n> ", "ok\n> ", "694\n> ", ""]}]</script>
+<template data-task-hint data-phase="source" data-when-code="(?&lt;![\s\S])(?!(?=[\s\S]*(?:_mm_add_epi32)))"><span>The answers are right, but the program does not add four ages with one instruction. Add them up in four lanes with <code>_mm_add_epi32</code> (<a href="../../lanes/lesson-3/">Lesson 36.3</a>).</span></template>
+<template data-task-hint data-phase="output" data-when-output="^-?\d+\n"><span>The answer is a number, but not the one that the page wanted. For sum: do the ages left over take part? For an id: do both arrays change when a row is taken out?</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?:ok|missing|full)\n"><span>Your program said ok, missing or full where the page wanted another answer. An id without a row is missing, also after it was taken out. 12 rows fit, and only the next one is full.</span></template>
+<template data-task-hint data-phase="output" data-when-output="^(?![\s\S]*&gt; )"><span>This line is not what the page wanted. Compare it with the example at the top: each line is asked with &gt; and a space.</span></template>
+<template data-task-hint data-phase="status"><span>Your program stopped with an error, or main handed back a number other than 0. Does it look for the space before it reads the second number?</span></template>
+<template data-task-hint data-phase="flood"><span>Your program went on and on. Does the loop stop at end, and when fgets hands back NULL?</span></template>
+<template data-task-hint data-phase="time"><span>Your program went on and on. Does i grow by 4 after each load?</span></template>
+<template data-task-hint data-phase="more"><span>Your program asked for more after end. Stop reading there.</span></template>
+<template data-hint-general><span>Compare the questions and the last lines with the example at the top, character by character. The hints above can help you with one part at a time.</span></template>
+<template data-task-pass><span>You wrote a whole program from an empty file: a table stored in two columns, which stay together when a row goes.</span></template>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../task/">Previous: Chapter 38 task: columns beside the pages</a><a href="../">Back to Chapter 38 lessons</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

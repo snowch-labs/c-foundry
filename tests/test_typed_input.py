@@ -376,6 +376,31 @@ class TypedLessons(unittest.TestCase):
 
 
 
+@unittest.skipUnless(shutil.which('gcc'), 'GCC is unavailable')
+class DamagedFile(unittest.TestCase):
+    """The database of the tasks from Chapter 34 on, started with a club.db that is not right.
+    The page's own lines cannot do this, as every set of them begins with a new table."""
+    def test_begin_and_commit_are_refused_until_a_file_is_open(self):
+        databases = [task for task in TASKS if 'name[0] ==' in task['solutions'][0] and 'int begin(struct club *c)' in task['solutions'][0]]
+        self.assertEqual([task['lesson'] for task in databases], [name + '-task' for name in (
+            'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals')])
+        for task in databases:
+            with self.subTest(task['lesson']), tempfile.TemporaryDirectory() as folder:
+                sources = write_program(folder, task['solutions'][0])
+                subprocess.run([compiler(), '-std=c17', '-Wall', '-Wextra', '-Werror', *sources, '-o', 'program'], cwd=folder, check=True, timeout=60)
+                (Path(folder)/'club.db').write_bytes(b'CLUB\x02\0\0\0\x01\0\0\0damaged')
+
+                def said(*lines):
+                    ran = subprocess.run(['./program'], cwd=folder, input='\n'.join(lines) + '\n', capture_output=True, text=True, timeout=10)
+                    self.assertEqual((ran.returncode, ran.stderr), (0, ''))
+                    return ran.stdout.split('> ')
+                self.assertEqual(said('begin', 'commit', 'undo', 'add 1 Ana 34', 'new club', 'begin', 'add 1 Ana 34', 'commit', 'end'),
+                                 ['club.db is not right\n', *['refused\n'] * 3, 'failed\n', *['ok\n'] * 4, ''])
+                # The row is there at the next start, and no notes went to a file without a name.
+                self.assertEqual(said('find 1', 'end')[1].split('\n')[0], '1 Ana 34')
+                self.assertFalse((Path(folder)/'.log').exists())
+
+
 def task_test(task):
     def test(self):
         self.check_task(task)

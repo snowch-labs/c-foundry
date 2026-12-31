@@ -32,7 +32,7 @@ const CHAPTERS = process.env.CHAPTER ? process.env.CHAPTER.split(' ') : fs.readd
       }
       await page.waitForFunction(() => { const b = document.querySelector('[data-intro-back]'); if (b?.checkVisibility() && !document.querySelector('[data-build]').disabled) b.click(); const f = document.querySelector('[data-task-feedback]'); return !f.hidden; }, null, W);
       const said = (await page.innerText('[data-task-feedback]')).replace(/\s+/g, ' '); console.log(name, chapter, '=>', said.slice(0, 150)); assert.match(said, /^Task done|done\./i, chapter);
-      await page.goto(ROOT + `chapters/${chapter}/`); await page.waitForTimeout(300); assert.equal(await page.innerText('[data-optional] [data-state]'), 'Done');
+      await page.goto(ROOT + `chapters/${chapter}/`); await page.waitForTimeout(300); assert.equal(await page.innerText('[data-optional]:has(a[href="write/"]) [data-state]'), 'Done');
     }
     assert.deepEqual(errors, []); console.log(name, 'PASS');
   } finally { await browser.close(); }

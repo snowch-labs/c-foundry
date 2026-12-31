@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>39.5 The other columns come last · Chapter 39 · C Foundry</title>
+<meta name="c-foundry-base" content="../../../">
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="stylesheet" href="../../../shell/course-parts.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/code-runner.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/runtime-recovery.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/app-status.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manuals.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/manual-reader.css?v=4140103450be">
+<link rel="stylesheet" href="../../../shell/program-input.css?v=4140103450be">
+<link rel="stylesheet" href="../../../c-foundry.css?v=4140103450be">
+<script src="../../../theme.js?v=4140103450be"></script>
+<script type="module" src="../../../app.mjs?v=4140103450be"></script>
+<header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small class="header-subtitle" data-subtitle>C programming in your browser</small><div class="header-actions"></div></header>
+<main>
+<p class="place" id="lesson-place"><a href="../">Chapter 39: Choosing rows with a mask</a> <span>Lesson 5 of 5</span></p>
+<article id="lesson-5" data-lesson="row-masks-5" data-compiler="gcc" data-needs="simd" data-files class="pilot-lesson">
+<h1 aria-describedby="lesson-place">39.5 The other columns come last</h1>
+<div class="intro">
+<p>A list of row numbers is a small thing, and it leads to everything else. Place i is the same row in each column (<a href="../../columns/lesson-2/">Lesson 38.2</a>). So after the choice, the program takes the ids of the chosen rows from the column of ids, and reads the names of these rows only.</p>
+<p>members.c has 8 rows. Their names are not in a column. read_name stands for reading a page, and counts. main chooses the rows with an age above 40, and shows the id and the name of each.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-row-masks-5">main.c<span class="visually-hidden"> for lesson 39.5</span></label><button type="button" data-reset>Reset example<span class="visually-hidden"> for lesson 39.5</span></button></div>
+<div class="editor"><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56</pre>
+<textarea id="code-row-masks-5" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" rows="56" aria-describedby="position-row-masks-5">#file main.c
+#include &lt;stdio.h&gt;
+#include &quot;members.h&quot;
+
+int main(void) {
+    int row[8];
+    int n = choose(40, row);
+    for (int j = 0; j &lt; n; j++) {
+        int i = row[j];
+        printf(&quot;%d %s\n&quot;, id[i],
+               read_name(i));
+    }
+    printf(&quot;Names read: %d\n&quot;,
+           reads);
+    return 0;
+}
+
+#file members.h
+extern int id[8];
+extern int reads;
+char *read_name(int i);
+int choose(int limit, int *row);
+
+#file members.c
+#include &quot;members.h&quot;
+
+// Columns, and the names in pages.
+// Place i is the same row.
+int age[8] = {34, 19, 41, 30,
+              22, 56, 27, 63};
+
+int id[8] = {7, 9, 3, 5,
+             8, 1, 2, 6};
+int reads = 0;
+
+char *read_name(int i) {
+    char *name[8] = {&quot;Ana&quot;, &quot;Bo&quot;,
+        &quot;Cy&quot;, &quot;Di&quot;, &quot;Eve&quot;, &quot;Finn&quot;,
+        &quot;Gus&quot;, &quot;Hana&quot;};
+    reads++;
+    return name[i];
+}
+
+// The rows above limit, one by one.
+// Four at once finds the same rows
+// (Lesson 39.3).
+int choose(int limit, int *row) {
+    int n = 0;
+    for (int i = 0; i &lt; 8; i++) {
+        if (age[i] &gt; limit) {
+            row[n] = i;
+            n++;
+        }
+    }
+    return n;
+}
+</textarea></div>
+<div class="code-foot"><p class="edit-note" data-storage role="status"></p>
+<p class="code-place" id="position-row-masks-5" data-position>Line 1, column 1</p></div>
+</div>
+<div class="lesson-predict" id="predict-row-masks-5" data-predict data-answer="B" data-answer-text="Names read: 3">
+<p><span class="lesson-question" id="question-row-masks-5">What does the last line of Output show?</span></p>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question-row-masks-5">
+<label class="lesson-choice"><input type="radio" name="predict-row-masks-5" value="A" autocomplete="off"><span class="lesson-letter">A</span><span><code class="lesson-out">Names read: 8</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-row-masks-5" value="B" autocomplete="off"><span class="lesson-letter">B</span><span><code class="lesson-out">Names read: 3</code></span></label>
+<label class="lesson-choice"><input type="radio" name="predict-row-masks-5" value="C" autocomplete="off"><span class="lesson-letter">C</span><span><code class="lesson-out">Names read: 0</code></span></label>
+</fieldset>
+<template data-feedback="A"><strong>You chose A.</strong> choose looks at all 8 ages. But it needs no name for that, and it reads none.</template>
+<template data-feedback="B"><strong>You chose B. Output matches.</strong> Three ages are above 40: 41, 56 and 63. Only for them does main call read_name.</template>
+<template data-feedback="C"><strong>You chose C.</strong> The names are not in the columns. For the three rows of the answer they have to be read.</template>
+<template data-feedback=""><strong>Answer: 3 names.</strong> main reads a name for each row in the list, and three are there.</template>
+<p class="lesson-result" data-predict-result></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p>Which rows are shown?</p>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary build-button" data-build>Build and run<span class="visually-hidden"> for lesson 39.5</span></button> <a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p data-status role="status">JavaScript is required to build and run C.</p>
+<h3 class="output-title" id="output-row-masks-5">Output<span class="visually-hidden"> of lesson 39.5</span></h3>
+<p class="page-note" data-stale hidden></p>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-row-masks-5">Output appears here after you build and run.</pre>
+<p class="page-note" data-hint hidden></p>
+</div>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-predict-feedback hidden></div>
+<div class="lesson-explain" data-explain>
+<p>The program prints:</p>
+<pre class="output has-output" data-step-output>3 Cy
+1 Finn
+6 Hana
+Names read: 3</pre>
+<div class="table-box"><table><caption>From the row number to the row</caption><thead><tr><th scope="col">Row</th><th scope="col">age</th><th scope="col">id</th><th scope="col">Name</th></tr></thead><tbody><tr><td>2</td><td>41</td><td>3</td><td>Cy</td></tr>
+<tr><td>5</td><td>56</td><td>1</td><td>Finn</td></tr>
+<tr><td>7</td><td>63</td><td>6</td><td>Hana</td></tr></tbody></table></div>
+<p>The order of the work is what counts: first the condition, on one column. Then the row numbers. Then the other values, for these rows only. When a condition lets few rows through, nearly nothing else is read.</p>
+<h3>Watch for</h3>
+<p>Two kinds of numbers are in play: j counts the chosen rows, and row[j] is the place in the table. Every column has to be read at row[j].</p>
+<p class="takeaway"><strong>Remember:</strong> Choose with one column, keep the row numbers, and get the other values last, only for the chosen rows.</p>
+</div>
+<details class="lesson-try" open>
+<summary>Try it (optional)</summary>
+<ol><li>Change 40 on line 6 of main.c to 60, and predict Output.</li></ol>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" id="fix-row-masks-5" data-fix data-fix-no-warnings data-fix-variant-pattern="int\ n\ =\ cheap\(15,\ place\);" data-fix-variant-replacement="int n = cheap(26, place);" data-fix-variant-find="the line int n = cheap(15, place);" data-fix-variant-change="the limit to 26" aria-label="Fix this code">
+<p data-fix-goal>The program should show the tools that cost less than 15: 40 for 9, 42 for 14 and 44 for 7. The prices are right, but two numbers are not.</p>
+<div class="wanted-output" data-fix-wanted>
+<p>Output should show:</p>
+<pre data-fix-target>40: 9
+42: 14
+44: 7</pre>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<pre class="code-block" data-fix-source><code>#include &lt;stdio.h&gt;
+
+// Tools: number and price, column
+// by column
+int no[5] = {40, 41, 42, 43, 44};
+int price[5] = {9, 25, 14, 30, 7};
+
+// The places of the tools that
+// cost less than limit
+int cheap(int limit, int *place) {
+    int n = 0;
+    for (int i = 0; i &lt; 5; i++) {
+        if (price[i] &lt; limit) {
+            place[n] = i;
+            n++;
+        }
+    }
+    return n;
+}
+
+int main(void) {
+    int place[5];
+    int n = cheap(15, place);
+    for (int j = 0; j &lt; n; j++) {
+        printf(&quot;%d: %d\n&quot;, no[j],
+               price[place[j]]);
+    }
+    return 0;
+}</code></pre>
+<pre data-fix-variant-target hidden>40: 9
+41: 25
+42: 14
+44: 7</pre>
+<template data-fix-hint data-phase="warning">Output is right now, but GCC gave a warning beside the code. It names the line, and what is wrong there.</template>
+<template data-fix-hint data-phase="variant-missing">Keep the line int n = cheap(15, place);</template>
+<template data-fix-hint data-phase="variant-fail">The page changed the limit to 26, and Output did not show what it should then. Keep the rest of the program as it is. Does each number come from the same place as its price?</template>
+<template data-fix-hint data-phase="output" data-when-output="(?&lt;![\s\S])40:\ 9\
+41:\ 14\
+42:\ 7(?![\s\S])" data-when-source="no\[j\],">Line 25 takes the first three numbers of the column. j counts the chosen tools. Where does the place of a tool stand?</template>
+<template data-hint-general>price is read at place[j]. At which place is no read?</template>
+<template data-fix-pass>Number and price now come from the same place, so they belong to the same tool.</template>
+<template data-answer data-answer-lines="25"><p>Read the number at the chosen place:</p>
+<pre class="code-block">        printf(&quot;%d: %d\n&quot;,
+               no[place[j]],</pre>
+<p>For j = 1, place[1] is 2, and tool 42 is there.</p></template>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-donebar hidden><p><strong>Lesson 39.5 done.</strong></p><a class="button primary done-next" href="../task/">Next: Chapter 39 task: four rows in one comparison</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Previous and next"><a rel="prev" href="../lesson-4/">Previous: 39.4 Two conditions</a><a rel="next" href="../task/">Next: Chapter 39 task: four rows in one comparison</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p>Use trusted code only. Keep secrets out of the guest.</p>
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.5">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.5.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linux-base-source.tar">linux-base-source.tar</a>, 798,720,000 bytes (799 MB). SHA-256 <code>9adee73a8263ccd4a6898dcacabeaf1cf3cf38249f4f6fa9d5cb4f4e36b22fa4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 313,553 bytes (314 KB). SHA-256 <code>b19f06d59a5e6eb4015992cf714d8496feeeac85bb5fc18e2594b8d164c476e9</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-c3eeb6d-files-removed.tar.gz">gpgpu-sim-c3eeb6d-files-removed.tar.gz</a>, 605,782 bytes (606 KB). SHA-256 <code>b0c77daac5dc34dd4540fd34150590233cdb61820ab8439aefc148f50de73c42</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/gpgpu-sim-files-removed.txt">gpgpu-sim-files-removed.txt</a>, 21,474 bytes (21 KB). SHA-256 <code>684024b777f865881a04ac5ed4897e3e116e362c76ea04c2d2d990ed6d7ac735</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-1.3.1-files-removed.tar">zlib-1.3.1-files-removed.tar</a>, 1,392,640 bytes (1.4 MB). SHA-256 <code>4f079718bbbf31b9fa4f25a696547e5f5fda779990b39506fdcf9d13d65090ee</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/zlib-files-removed.txt">zlib-files-removed.txt</a>, 6,821 bytes (6.8 KB). SHA-256 <code>a17b9fcfdea215c6b36c386978a92e265be2c83fb4204ae506d2e367720ffa4f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-gpu-source.tar.gz">runtime-gpu-source.tar.gz</a>, 1,140,891 bytes (1.1 MB). SHA-256 <code>c1fcb56c1940690553d94d627c91d645a1d1b70e59d047d234dc7c03f5cded52</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/linked-objects.txt">linked-objects.txt</a>, 58,483 bytes (58 KB). SHA-256 <code>64b497236f822e0cdd03838bc881685352442bc0c037627d4d081a0860022d67</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/simulated-gpu-README.md">simulated-gpu-README.md</a>, 3,828 bytes (3.8 KB). SHA-256 <code>b70c9e83c5948ec4abf6fce7c33d012fec49cd87ca1f7f587a68c29be5dde545</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.5">runtime-linux v0.2.0-rc.5 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>The first build downloads Linux and may take a few minutes. Stopping Linux clears its programs and files. Your drafts stay in this browser.</p>
+<p class="source-links"><span>This course:</span> <a href="../../../LICENSE.txt">MIT licence</a> <a href="../../../shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="../../../manuals/NOTICE.md">Manual pages: their own licences</a> <a href="https://github.com/snowch-labs/c-foundry">Course repository</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d">App shell source</a></p>
+</section>
+</details>
+</footer>
+</html>

@@ -148,6 +148,11 @@ LESSON_PAGES = {
     'query-plans': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'recovery': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
     'finish-database': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'lanes': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'processor-choice': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
+    'columns': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'row-masks': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
+    'column-totals': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'task'],
     'first-gpu': ['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'task'],
 }
 # Old addresses of renamed lessons: Lesson 1.5 was Lesson 1.6 until 2026-12-21.
@@ -184,7 +189,16 @@ CHAPTER_TITLES = {'first-program': 'Chapter 1: Your first C program', 'values': 
                   'query-plans': 'Chapter 33: Choosing the fast way',
                   'recovery': 'Chapter 34: All or nothing',
                   'finish-database': 'Chapter 35: Testing and finishing',
+                  'lanes': 'Chapter 36: Several values at once',
+                  'processor-choice': 'Chapter 37: One program, several processors',
+                  'columns': 'Chapter 38: Columns side by side',
+                  'row-masks': 'Chapter 39: Choosing rows with a mask',
+                  'column-totals': 'Chapter 40: Adding up a column',
                   'first-gpu': 'Chapter 41: Your first GPU program'}
+
+
+# Lessons after a chapter's task that nobody has to do. The chapter does not count them.
+OPTIONAL_LESSONS = {'processor-choice': ['lesson-7']}
 
 
 def lesson_paths(name):
@@ -195,15 +209,24 @@ def all_pages():
     pages = [ROOT/'site/index.html', ROOT/'site/how-it-works/index.html']
     for name in LESSON_PAGES:
         pages += [ROOT/'site/chapters'/name/'index.html', *lesson_paths(name)]
+    pages += [ROOT/'site/chapters'/name/folder/'index.html' for name, folders in OPTIONAL_LESSONS.items() for folder in folders]
     return pages + sorted((ROOT/'site/projects').glob('*/index.html')) + sorted((ROOT/'site/chapters').glob('*/write/index.html'))
 
 
 def parse_chapter(name):
     """A chapter's lesson pages, in order, as one text, and their lessons."""
-    raw = ''.join(path.read_text() for path in lesson_paths(name))
+    return parse_pages(lesson_paths(name))
+
+
+def parse_pages(paths):
+    raw = ''.join(path.read_text() for path in paths)
     parser = PilotParser()
     parser.feed(raw)
     return raw, parser.lessons
+
+
+def optional_paths(name):
+    return [ROOT/'site/chapters'/name/folder/'index.html' for folder in OPTIONAL_LESSONS.get(name, [])]
 
 
 def host_build(gcc, source, werror=False, limit=3):
@@ -569,7 +592,7 @@ class PilotContent(unittest.TestCase):
             found.append(name)
             with self.subTest(page=name):
                 self.check_steps(raw)
-        self.assertEqual(found, [f'{chapter}/{folder}' for chapter, folders in LESSON_PAGES.items() for folder in folders if folder != 'task'])
+        self.assertEqual(found, [f'{chapter}/{folder}' for pages in (LESSON_PAGES, OPTIONAL_LESSONS) for chapter, folders in pages.items() for folder in folders if folder != 'task'])
 
     def test_step_3_shows_the_output_it_speaks_of(self):
         """On a phone Output stays in step 2. So when step 3 speaks of what the program printed, step 3 shows it:
@@ -645,7 +668,8 @@ class PilotContent(unittest.TestCase):
         # Edits the Try it steps ask for. tests/pilot-real-browser.cjs builds the same
         # edits in the guest with GCC 12.2; this check uses the host GCC.
         edits = json.loads((ROOT/'tests/try-it-edits.json').read_text())['edits']
-        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons = {lesson['id']: lesson for chapter in ('first-program', 'values', 'decisions-loops', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'first-gpu') for lesson in parse_chapter(chapter)[1]}
+        lessons |= {lesson['id']: lesson for chapter in OPTIONAL_LESSONS for lesson in parse_pages(optional_paths(chapter))[1]}
         self.assertGreaterEqual(len(edits), 13)
         for edit in edits:
             code = lessons[edit['lesson']]['code']
@@ -745,7 +769,7 @@ class PilotContent(unittest.TestCase):
         no punctuation straight after code; at most two code spans a sentence."""
         blocks = re.compile(r'<(p|li|legend|label|caption|figcaption|td|th|summary|template|h[1-6])\b[^>]*>(.*?)</\1>', re.S)
         for chapter in LESSON_PAGES:
-            raw, _ = parse_chapter(chapter)
+            raw, _ = parse_pages([*lesson_paths(chapter), *optional_paths(chapter)])
             # A step is a list item too, but it holds a whole part of the page.
             raw = re.sub(r'<pre\b.*?</pre>|<li class="step"[^>]*>', '', raw, flags=re.S)
             for tag, inner in blocks.findall(raw):
@@ -1193,7 +1217,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
         if gcc is None:
             self.skipTest('GCC is unavailable')
         steps = {item['lesson']: item for item in json.loads((ROOT/'tests/fix-steps.json').read_text())['lessons']}
-        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'first-gpu'):
+        for chapter in ('first-program', 'values', 'functions', 'arrays-text', 'pointers', 'number-limits', 'heap-memory', 'structs', 'more-pointers', 'bits-bytes', 'files', 'several-files', 'find-faults', 'counting-work', 'searching', 'recursion', 'sorting', 'strategies', 'lists', 'stacks-queues', 'hash-tables', 'search-trees', 'heaps', 'graphs', 'table', 'parsing', 'queries', 'saving', 'pages', 'index', 'query-plans', 'recovery', 'finish-database', 'lanes', 'processor-choice', 'columns', 'row-masks', 'column-totals', 'first-gpu'):
             _, lessons = parse_chapter(chapter)
             for lesson in lessons[:-1]:
                 # A program that asks for input runs with input in tests/test_typed_input.py.
@@ -1328,7 +1352,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     pattern, replacement = (html.unescape(part) for part in variant.groups())
                     want = re.search(r'<pre data-variant-target hidden>(.*?)</pre>', raw, re.S)[1]
                     self.assertEqual(host_build(gcc, re.sub(pattern, replacement, source))[1].stdout, want + '\n')
-        self.assertEqual(found, 217)
+        self.assertEqual(found, 244)
 
     def test_fix_steps(self):
         """Fix this code (CDG-81, CDG-82): every fix the approved draft lists passes the
@@ -1374,6 +1398,11 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             *('query-plans-%d' % n for n in range(1, 6)),
             *('recovery-%d' % n for n in range(1, 7)),
             *('finish-database-%d' % n for n in range(1, 7)),
+            *('lanes-%d' % n for n in range(1, 6)),
+            *('processor-choice-%d' % n for n in range(1, 8)),
+            *('columns-%d' % n for n in range(1, 6)),
+            *('row-masks-%d' % n for n in range(1, 6)),
+            *('column-totals-%d' % n for n in range(1, 6)),
             *('first-gpu-%d' % n for n in range(1, 7))])
         typed = 0
         for step in steps:
@@ -1393,7 +1422,8 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
             # The faulty program as loaded fails, and gets no hint yet.
             cases.append(({'name': 'faulty program as loaded', 'replace': []}, None, ''))
             # Lessons not marked for GCC also build with TinyCC, as the guest's TinyCC does.
-            compilers = [gcc] + ([tcc] if tcc and step['lesson'] not in GCC_ONLY and 'gpu.h' not in spec['faulty'] else [])
+            simd = 'data-needs="simd"' in (ROOT/'site/chapters'/chapter/('lesson-' + number)/'index.html').read_text()
+            compilers = [gcc] + ([tcc] if tcc and not simd and step['lesson'] not in GCC_ONLY and 'gpu.h' not in spec['faulty'] else [])
             for (case, phase, hint), compiler in [(item, compiler) for item in cases for compiler in compilers]:
                 source = spec['faulty']
                 for old, new in case['replace']:
@@ -1426,7 +1456,7 @@ console.log(JSON.stringify({one: [compileCommand('values-1'), compileCommand('va
                     text = re.sub(r'<[^>]+>', '', spec['hintText'][verdict['hint']])
                     self.assertTrue(html.unescape(text).startswith(hint), text)
         # 1.3, 1.5, 2.1 to 2.5, 3.9, 4.1 to 4.5, 4.7, 5.7, 7.8 and 15.1 to 15.6 re-run with a changed value.
-        self.assertEqual(typed, 210)
+        self.assertEqual(typed, 237)
 
     def test_each_try_gets_the_reply_that_fits(self):
         """Programs that a tester typed into the ten fixes (tests/fix-tries.json). A hint must be

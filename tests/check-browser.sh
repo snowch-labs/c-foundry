@@ -4,7 +4,7 @@
 # own path on http://127.0.0.1:8156, as GitHub Pages serves both on one
 # origin. runtime-browser.cjs starts its own server on a free port.
 # Usage: RUNTIME_ROOT=DIR bash tests/check-browser.sh [PART...]
-#   PART is a chapter's folder, `all-pages` or `linux` (tests/browser_parts.py).
+#   PART is a chapter's folder, `all-pages`, `repeat` or `linux` (tests/browser_parts.py).
 #   Without one, all parts run, one after another.
 #   DIR holds the release's SHA256SUMS and runtime-linux/<version>/, from its
 #   offline archive. Needs CHROMIUM and NODE_PATH (Playwright).

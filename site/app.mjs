@@ -60,6 +60,11 @@ const LESSONS = {
   'chapters/query-plans/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/recovery/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
   'chapters/finish-database/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/lanes/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/processor-choice/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
+  'chapters/columns/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/row-masks/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
+  'chapters/column-totals/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'task/'],
   'chapters/first-gpu/': ['lesson-1/', 'lesson-2/', 'lesson-3/', 'lesson-4/', 'lesson-5/', 'lesson-6/', 'task/'],
 };
 // Lesson 1.5 was Lesson 1.6 until 2026-12-21. Its old folder holds a page that
@@ -70,7 +75,9 @@ const CHAPTERS = Object.keys(LESSONS);
 const PROJECTS = ['projects/list-you-can-ask/', 'projects/high-scores/', 'projects/list-in-order/', 'projects/list-that-is-fast/'];
 // An optional page after each chapter's task: a whole program, from an empty file.
 const WRITE = CHAPTERS.map(chapter => chapter + 'write/');
-const ROUTES = ['', 'how-it-works/', ...PROJECTS, ...WRITE, ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
+// A lesson after a chapter's task that nobody has to do, such as one with a slow build.
+const OPTIONAL = ['chapters/processor-choice/lesson-7/'];
+const ROUTES = ['', 'how-it-works/', ...PROJECTS, ...WRITE, ...OPTIONAL, ...CHAPTERS.flatMap(chapter => [chapter, ...LESSONS[chapter].map(lesson => chapter + lesson)])];
 
 export const shell = defineShell({
   appId: 'c-foundry',
@@ -333,10 +340,12 @@ const compiler = document.getElementById('app-status-dialog') && mountSettingsCh
     return kept;
   },
 });
+// Why a page always builds with GCC. The pages of the part on SIMD say data-needs="simd".
+const whyGcc = () => document.querySelector('article[data-lesson]')?.dataset.needs === 'simd' ? 'because TinyCC does not have the SIMD instructions' : 'because the lesson needs GCC’s messages';
 function showCompiler() {
   const gpu = document.querySelector('article[data-lesson]')?.dataset.compiler === 'gpu';
   const fixed = lessonNeedsGcc();
-  compiler?.note(gpu ? 'This lesson uses Clang, because its program has a part for the GPU. Your choice of compiler is for the other lessons.' : fixed ? 'This lesson always uses GCC, because the lesson needs GCC’s messages. Your choice of compiler is for the other lessons.'
+  compiler?.note(gpu ? 'This lesson uses Clang, because its program has a part for the GPU. Your choice of compiler is for the other lessons.' : fixed ? 'This lesson always uses GCC, ' + whyGcc() + '. Your choice of compiler is for the other lessons.'
     : '');
   // A learner who chose TinyCC also reads it in the lesson, under the status line.
   document.querySelector('[data-uses-gcc]')?.remove();
@@ -344,7 +353,7 @@ function showCompiler() {
   const line = document.createElement('p');
   line.className = 'page-note';
   line.dataset.usesGcc = '';
-  line.textContent = 'This lesson uses GCC, not TinyCC, because the lesson needs GCC’s messages.';
+  line.textContent = 'This lesson uses GCC, not TinyCC, ' + whyGcc() + '.';
   document.querySelector('article[data-lesson] [data-status]')?.after(line);
 }
 // After three slow builds with GCC in a row, one offer to use TinyCC, after the
